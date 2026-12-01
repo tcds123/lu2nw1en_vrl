@@ -395,6 +395,51 @@ def admission_filter(child_skill, parent_skill, child_delta, per_item, items, ep
     return False, f"no-spike-no-diverse(sim={sim:.3f})"
 
 
+# ===================================================================
+# F0: Candidate Validity Gate (2026-12-01)
+# 前置有效性检查, 在正式 API 评估前过滤无效候选 (零 API 成本).
+# 审计依据: overlay 83-100% no-op, base 重复采样浪费 ~17k calls/run.
+# 详见 docs/candidate_validity_audit_summary_20261201.md
+# V1: 文本变化 (cand==comparator → NO-OP, 跳过 API)
+# V2: 历史重复 (同 cand+同 comparator+同协议 → 复用缓存; 不同 comparator → 允许重新竞争)
+# V3: (overlay) 无有效 donor / 组合结果==comparator → 跳过
+# 不改变 CI 门控/eval_k/donor 准入. 仅前置过滤.
+# ===================================================================
+def candidate_validity_gate(cand_skill, comparator_skill, operator, iter_t,
+                            seen_pairs=None, skip_v2=False):
+    """F0 候选有效性前置检查. 返回 (valid: bool, reason: str, cache_key: str|None).
+
+    cand_skill: 候选 skill 全文
+    comparator_skill: 实际比较基准 (paired parent: leaf.skill 或 best_skill)
+    operator: 来源算子 (facet_edit/overlay/expand/crossover)
+    iter_t: 当前迭代
+    seen_pairs: dict {(cand_hash, comparator_hash): eval_result} 用于 V2 重复检查
+    skip_v2: True 时跳过 V2 (诊断复评等合法重新评估场景)
+
+    V1 (文本变化): cand.strip() != comparator.strip()
+      失败 → INVALID_NOOP (跳过 API, 不更新 best_delta, 不产生晋升)
+    V2 (历史重复): 同 (cand_hash, comparator_hash) 已评估过
+      完全一致 → INVALID_DUP_CACHE (复用历史结果)
+      不同 comparator → 允许 (合法重新竞争)
+    V3 (overlay 前置): 无有效 donor 时调用方应在 Gate 前已跳过
+    """
+    from hashlib import md5
+    ch = md5(cand_skill.strip().encode()).hexdigest()[:10]
+    ph = md5(comparator_skill.strip().encode()).hexdigest()[:10]
+
+    # V1: 文本变化检查 (no-op)
+    if ch == ph:
+        return False, f"INVALID_NOOP({operator},cand==comparator)", None
+
+    # V2: 历史重复检查 (区分合法重新竞争)
+    if not skip_v2 and seen_pairs is not None:
+        key = (ch, ph)
+        if key in seen_pairs:
+            return False, f"INVALID_DUP_CACHE({operator},reuse iter{seen_pairs[key]})", key
+
+    return True, "VALID", None
+
+
 class _ArchiveNode:
     __slots__ = ("skill", "slots", "facet_label", "parent", "val_delta", "val_ci")
 
@@ -3570,88 +3615,105 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
             overlay_slots, overlay_skill, ov_slots_chk, ov_ok = _overlay_assemble(
                 title, root_slots, best_node.slots, donors, freeze)
             if ov_ok:  # root 段全存活 且 compose 未丢段 (key-set-only, 无 md5 检查)
-                iter_counts["overlay"]["evaluated"] += 1  # overlay: 进 eval (compose 成功)
-                # C2 (paired_rescore, 2026-11-24 移植自 AIME): 同批配对评 overlay vs parent(best_skill).
-                # d=cand_pass−best_pass 对消共享采样噪声. op 仍取 cand 原始 pass (LOST 守护 op<base_pass-0.06
-                # 仍 cache-anchored, 不变). paired delta 无 s0 项 → 跳过 lcb_score_from_deltas, 强制 bootstrap.
-                # flag off → eval_on 对位 s0_cache + select_lcb 可选 = 字节不变 (零回归).
-                if getattr(args, "paired_rescore", False):
-                    op, od, _, oitem, _ = eval_paired(
-                        probe_items, overlay_skill, best_skill,
-                        stage="evolver_overlay_paired", k=args.eval_k,
-                        eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
-                    ol = bootstrap_ci_lower(oitem)
+                # F0: Candidate Validity Gate (2026-12-01) — V1 no-op 检查
+                # overlay no-op: 组合结果==comparator(best_skill) → 跳过 API 评估
+                # 审计: B/C/D overlay 83-100% no-op, 浪费 ~7668 calls
+                _ov_valid, _ov_reason, _ = candidate_validity_gate(
+                    overlay_skill, best_skill, "overlay", t, skip_v2=True)
+                if not _ov_valid and _ov_reason.startswith("INVALID_NOOP"):
+                    iter_counts["overlay"]["f0_noop"] = iter_counts["overlay"].get("f0_noop", 0) + 1
+                    overlay_event = {"admitted": False, "reason": f"F0-{_ov_reason}",
+                                     "n_donors": len(donors)}
+                    gate_trace.record(
+                        iter_t=t, operator="overlay", facet="overlay",
+                        parent_hash=md5(best_skill), cand_hash=md5(overlay_skill),
+                        cand_skill_text=overlay_skill, val_delta=0.0, val_ci=0.0,
+                        per_item_delta={}, gate_decision="INVALID_NOOP",
+                        gate_reason=_ov_reason, extra={"base_pass": round(base_pass, 4), "n_donors": len(donors)})
+                    # 跳过 eval_paired, 不消耗 API
                 else:
-                    op, od, _, oitem = eval_on(probe_items, overlay_skill, s0_cache,
-                                               stage="evolver_overlay_val", k=args.eval_k,
-                                               eval_deadline_s=EVAL_DEADLINE_S)
-                    ol = lcb_score_from_deltas(oitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(oitem)
-                # 冻结方案 B (2026-11-27): per_item_delta 落盘补全 (overlay 分支). 纯观测零回归.
-                gate_trace.record(
-                    iter_t=t, operator="overlay", facet="overlay",
-                    parent_hash=md5(best_skill), cand_hash=md5(overlay_skill),
-                    cand_skill_text=overlay_skill, val_delta=od, val_ci=ol,
-                    per_item_delta=oitem, gate_decision="EVALUATED",
-                    gate_reason=None, extra={"base_pass": round(op, 4), "n_donors": len(donors)})
-                admitted = (op >= base_pass - 0.06) and (ol > 0)  # LOST guard + ci>0 准入
-                became_best = False
-                if admitted:
-                    ov_node = _ArchiveNode(overlay_skill, overlay_slots, "overlay",
-                                           parent="overlay", val_delta=od, val_ci=ol)
-                    archive.append(ov_node)
-                    iter_counts["overlay"]["admitted"] += 1  # overlay: LOST+ci>0 准入入 archive
-                    if od > best_val_delta and ol > 0:
-                        best_val_delta, best_val_ci, best_skill = od, ol, overlay_skill
-                        best_node = ov_node  # 诊断需 best_node.facet_label="overlay" (无本轴豁免)
-                        became_best = True
-                        print(f"  ✅ OVERLAY-BEST iter{t}: n_axes={len(donors)} delta={od:+.3f} CI={ol:+.3f}",
-                              flush=True)
-                        iter_counts["overlay"]["promoted"] += 1  # overlay: TREE-BEST 夺魁
+                    iter_counts["overlay"]["evaluated"] += 1  # overlay: 进 eval (compose 成功)
+                    # C2 (paired_rescore, 2026-11-24 移植自 AIME): 同批配对评 overlay vs parent(best_skill).
+                    # d=cand_pass−best_pass 对消共享采样噪声. op 仍取 cand 原始 pass (LOST 守护 op<base_pass-0.06
+                    # 仍 cache-anchored, 不变). paired delta 无 s0 项 → 跳过 lcb_score_from_deltas, 强制 bootstrap.
+                    # flag off → eval_on 对位 s0_cache + select_lcb 可选 = 字节不变 (零回归).
+                    if getattr(args, "paired_rescore", False):
+                        op, od, _, oitem, _ = eval_paired(
+                            probe_items, overlay_skill, best_skill,
+                            stage="evolver_overlay_paired", k=args.eval_k,
+                            eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
+                        ol = bootstrap_ci_lower(oitem)
                     else:
-                        # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 整体未超 best,
-                        # 看 per-subset/group 信号救援
-                        _promote, _sig, _src = _combined_rescue(oitem, best_val_delta, meta_mask, group_mask, args)
-                        # Bug C floor guard: 见 crossover 同名守卫注释. 救援晋升 best 不得显著拉低 delta.
-                        _eps_floor = 0.05
-                        if _promote and od >= best_val_delta - _eps_floor:
+                        op, od, _, oitem = eval_on(probe_items, overlay_skill, s0_cache,
+                                                   stage="evolver_overlay_val", k=args.eval_k,
+                                                   eval_deadline_s=EVAL_DEADLINE_S)
+                        ol = lcb_score_from_deltas(oitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(oitem)
+                    # 冻结方案 B (2026-11-27): per_item_delta 落盘补全 (overlay 分支). 纯观测零回归.
+                    gate_trace.record(
+                        iter_t=t, operator="overlay", facet="overlay",
+                        parent_hash=md5(best_skill), cand_hash=md5(overlay_skill),
+                        cand_skill_text=overlay_skill, val_delta=od, val_ci=ol,
+                        per_item_delta=oitem, gate_decision="EVALUATED",
+                        gate_reason=None, extra={"base_pass": round(op, 4), "n_donors": len(donors)})
+                    admitted = (op >= base_pass - 0.06) and (ol > 0)  # LOST guard + ci>0 准入
+                    became_best = False
+                    if admitted:
+                        ov_node = _ArchiveNode(overlay_skill, overlay_slots, "overlay",
+                                               parent="overlay", val_delta=od, val_ci=ol)
+                        archive.append(ov_node)
+                        iter_counts["overlay"]["admitted"] += 1  # overlay: LOST+ci>0 准入入 archive
+                        if od > best_val_delta and ol > 0:
                             best_val_delta, best_val_ci, best_skill = od, ol, overlay_skill
-                            best_node = ov_node
+                            best_node = ov_node  # 诊断需 best_node.facet_label="overlay" (无本轴豁免)
                             became_best = True
-                            _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
-                            _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f} n={_sig['not_meta']['n']}"
-                                       if _src == "subset" else
-                                       f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
-                            print(f"  ✅ OVERLAY-{_tag}-BEST iter{t}: n_axes={len(donors)} delta={od:+.3f} "
-                                  f"({_sigtxt})", flush=True)
-                            iter_counts["overlay"]["promoted"] += 1  # overlay: SUBSET/GROUP-BEST 救援晋升
-                        elif _promote:
-                            _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
-                            _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f}"
-                                       if _src == "subset" else
-                                       f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
-                            print(f"  🔶 OVERLAY-{_tag}-GATE iter{t}: n_axes={len(donors)} delta={od:+.3f} "
-                                  f"< best{best_val_delta:+.3f}-floor{_eps_floor} "
-                                  f"({_sigtxt}); archive-only",
+                            print(f"  ✅ OVERLAY-BEST iter{t}: n_axes={len(donors)} delta={od:+.3f} CI={ol:+.3f}",
                                   flush=True)
-                    overlay_event = {"delta": round(od, 4), "ci": round(ol, 4),
-                                     "admitted": True, "became_best": became_best,
-                                     "n_axes_combined": len(donors),
-                                     "n_sections": len(overlay_slots),
-                                     "carried_forward": len(overlay_slots) - len(root_slots)}
-                    print(f"  🔗 overlay iter{t}: n_axes={len(donors)} delta={od:+.3f} CI={ol:+.3f} "
-                          f"pass={op:.3f} n_sec={len(overlay_slots)} admitted={'Y' if admitted else 'N'} became_best={'Y' if became_best else 'N'}",
-                          flush=True)
-                else:
-                    # break-③ 诊断回路: 拒绝时记录 per-subset 信号 (不静默 skip)
-                    _sig = subset_signal(oitem, meta_mask)
-                    overlay_event = {"delta": round(od, 4), "ci": round(ol, 4),
-                                     "admitted": False, "reason": "lost-or-ci<=0",
-                                     "n_axes_combined": len(donors),
-                                     "n_sections": len(overlay_slots),
-                                     "not_meta_ci": round(_sig["not_meta"]["ci"], 4),
-                                     "meta_ci": round(_sig["meta"]["ci"], 4)}
-                    print(f"  🔗 overlay iter{t}: n_axes={len(donors)} delta={od:+.3f} CI={ol:+.3f} "
-                          f"admitted=N (lost={op < base_pass - 0.06}) not-meta_ci={_sig['not_meta']['ci']:+.3f}", flush=True)
+                            iter_counts["overlay"]["promoted"] += 1  # overlay: TREE-BEST 夺魁
+                        else:
+                            # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 整体未超 best,
+                            # 看 per-subset/group 信号救援
+                            _promote, _sig, _src = _combined_rescue(oitem, best_val_delta, meta_mask, group_mask, args)
+                            # Bug C floor guard: 见 crossover 同名守卫注释. 救援晋升 best 不得显著拉低 delta.
+                            _eps_floor = 0.05
+                            if _promote and od >= best_val_delta - _eps_floor:
+                                best_val_delta, best_val_ci, best_skill = od, ol, overlay_skill
+                                best_node = ov_node
+                                became_best = True
+                                _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
+                                _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f} n={_sig['not_meta']['n']}"
+                                           if _src == "subset" else
+                                           f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
+                                print(f"  ✅ OVERLAY-{_tag}-BEST iter{t}: n_axes={len(donors)} delta={od:+.3f} "
+                                      f"({_sigtxt})", flush=True)
+                                iter_counts["overlay"]["promoted"] += 1  # overlay: SUBSET/GROUP-BEST 救援晋升
+                            elif _promote:
+                                _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
+                                _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f}"
+                                           if _src == "subset" else
+                                           f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
+                                print(f"  🔶 OVERLAY-{_tag}-GATE iter{t}: n_axes={len(donors)} delta={od:+.3f} "
+                                      f"< best{best_val_delta:+.3f}-floor{_eps_floor} "
+                                      f"({_sigtxt}); archive-only",
+                                      flush=True)
+                        overlay_event = {"delta": round(od, 4), "ci": round(ol, 4),
+                                         "admitted": True, "became_best": became_best,
+                                         "n_axes_combined": len(donors),
+                                         "n_sections": len(overlay_slots),
+                                         "carried_forward": len(overlay_slots) - len(root_slots)}
+                        print(f"  🔗 overlay iter{t}: n_axes={len(donors)} delta={od:+.3f} CI={ol:+.3f} "
+                              f"pass={op:.3f} n_sec={len(overlay_slots)} admitted={'Y' if admitted else 'N'} became_best={'Y' if became_best else 'N'}",
+                              flush=True)
+                    else:
+                        # break-③ 诊断回路: 拒绝时记录 per-subset 信号 (不静默 skip)
+                        _sig = subset_signal(oitem, meta_mask)
+                        overlay_event = {"delta": round(od, 4), "ci": round(ol, 4),
+                                         "admitted": False, "reason": "lost-or-ci<=0",
+                                         "n_axes_combined": len(donors),
+                                         "n_sections": len(overlay_slots),
+                                         "not_meta_ci": round(_sig["not_meta"]["ci"], 4),
+                                         "meta_ci": round(_sig["meta"]["ci"], 4)}
+                        print(f"  🔗 overlay iter{t}: n_axes={len(donors)} delta={od:+.3f} CI={ol:+.3f} "
+                              f"admitted=N (lost={op < base_pass - 0.06}) not-meta_ci={_sig['not_meta']['ci']:+.3f}", flush=True)
             else:
                 overlay_event = {"admitted": False, "reason": "compose-section-loss",
                                  "n_axes_combined": len(donors),
@@ -3807,6 +3869,18 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                             iter_counts["expand"]["guard_rejected"] += 1  # expand: section guard 拒绝
                             continue
                         ex_skill = facet_compose(title, ex_slots)
+                        # F0: Candidate Validity Gate — V1 no-op 检查 (expand)
+                        _ex_valid, _ex_reason, _ = candidate_validity_gate(
+                            ex_skill, best_skill, "expand", t, skip_v2=True)
+                        if not _ex_valid and _ex_reason.startswith("INVALID_NOOP"):
+                            iter_counts["expand"]["f0_noop"] = iter_counts["expand"].get("f0_noop", 0) + 1
+                            gate_trace.record(
+                                iter_t=t, operator="expand", facet=exp_key,
+                                parent_hash=md5(best_skill), cand_hash=md5(ex_skill),
+                                cand_skill_text=ex_skill, val_delta=0.0, val_ci=0.0,
+                                per_item_delta={}, gate_decision="INVALID_NOOP",
+                                gate_reason=_ex_reason, extra={"target_type": target})
+                            continue  # 跳过 eval_paired, 不消耗 API
                         iter_counts["expand"]["evaluated"] += 1  # expand: 进 eval (guard 通过)
                         # C2 (paired_rescore, 2026-11-24 移植自 AIME): 同批配对评 expand vs parent(best_skill).
                         # d=cand_pass−best_pass 对消共享采样噪声. ep 仍取 cand 原始 pass (LOST 守护 ep<base_pass-0.06
