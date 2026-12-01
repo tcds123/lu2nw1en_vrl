@@ -37,11 +37,34 @@
 
 ## 已完成
 - [x] 阅读审计报告全文 (168行, 9节)
-- [x] 保存八候选复评快照 (7/8, saved_snapshot/)
+- [x] 保存八候选复评快照 (8/8 完成: 0 PROMOTE/3 POTENTIAL/5 UNCONFIRMED, 收缩66%)
 - [x] 停止 /loop 和 monitor
 - [x] 创建 e-corrected branch (基于 F0)
 - [x] 对比 53a9945: 仅 skill_evolver_math_e.py 改 (F0); tf_global_v2_math.py/gate_trace.py/eval_L2_L3_test.py 未改 → 审计缺陷全按原样存在
-- [x] Step 1 回归测试框架: test_e_corrected_regression.py (6场景, 12 passed/1 failed/1 skipped)
+- [x] Step 1 回归测试框架: test_e_corrected_regression.py (14场景, 14 passed/0 failed/1 skipped)
+- [x] **Step 2+4 部分修复 (5/16 缺陷)**: A1, A2, A5, A6, C16 — 已验证 (回归14/0/1 + bc18/0 + F0 8/0)
+- [x] Codex 补丁 vs E-corrected 对比文档 (docs/codex_vs_ecorrected_comparison_20261201.md)
+- [x] **推送到 GitHub**: e-corrected 分支 (origin/e-corrected, commit 687bbae)
+
+## 已推送 commit (origin/e-corrected)
+- 85d13c6 feat(F0): Candidate Validity Gate
+- 32ca8bf fix(A1): 配对通过率分子分母同口径 + 回归基线
+- d66ee2a fix(A2/A5/A6/C16): qid规范化+小样本覆盖门+subset ci_upper+Expand矛盾禁令
+- 8998632 fix(A5): 终局两入口控制台+JSON共用verdict + 向上取整
+- eece58e test(Step3): B7-B9 行为回归 (helper, 27/0/1)
+
+## B7-B11 实现暂停 (2026-12-01, 用户指示)
+简化修复 (paired `>0` / L≠G 永久排除) 存在算法语义偏差, 用户暂停实现.
+工作树有未提交的 B7-B11 尝试 diff (保留, 不 reset).
+设计冻结文档: `docs/b7_b11_design_freeze_20261201.md`
+- P/L/G/S0 四身份: inherit+pop_mutation 时三者全不同; 评估 reference ≠ 生成父本 P
+- comparator 矩阵 (源码核查): facet_edit(G if inherit else L) / overlay(G) / expand(G) / crossover+S0 / strengthen+S0
+- leaf.val_delta 口径不全清零: 初始 base_delta(vs S0) / 涌现 best_val_delta(vs G) / resume prior log
+- 三方案: A 完整双重(推荐) / B 共享采样 / C 有限送审(引入新政策, 不擅自采用)
+- ComparisonReport 设计: 评估分数绑定 actual_reference_hash
+- 真实入口测试 T1-T10 待完成 (需 mock llm + 完整 args + Codex fixture)
+- 待确认: 方案选择 / non-paired S0 可比性 / inherit 叶定义 / 涌现新叶 L 证据 / Codex fixture
+Issue 记录: `docs/phase2_issues.md` (2026-12-01 条目)
 
 ## Step 1 回归基线结果 (修改前, 确认审计缺陷存在)
 - **场景2 (A1 配对分子分母)**: ❌ 确认 mean_pass=2.0000 (200% bug 复现) — eval_paired L663 分子 sum(cand_res.values()) / 分母 len(deltas) 不一致

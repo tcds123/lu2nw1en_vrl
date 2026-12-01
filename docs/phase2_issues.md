@@ -5601,3 +5601,198 @@ python eval_L2_L3_test.py <RUN_DIR>
 - L2/L3 评估脚本 eval_L2_L3_test.py 自身只 setdefault TARGET_BACKEND/OPTIMIZER_BACKEND, 不设置 API key. 启动前必须 source _env.sh.
 - evolver 的 launch 脚本 (launch_livemath_runD_v32.sh) 内含 source _env.sh, 但独立跑 eval_L2_L3_test.py 无 wrapper, 手动启动时易漏.
 - 诊断 n=0 时先看 n_requests 走势: 停在原值=#25 wall/calls 拦截; +calls 但 n=0=API 失败 (key/网络/模型).
+
+## 2026-12-01: #27 rescue_on_reject 在 math evolver 中是死标志 — 未晋升潜力候选无救援机制
+
+**症状**: 机制审计发现, Run D (skill_evolver_math.py) 传了 `--rescue_on_reject=True`, 但该标志在 math evolver 中**完全不生效** — grep `getattr(args, "rescue_on_reject")` 在 skill_evolver_math.py / skill_evolver_math_e.py 中零使用, 仅 `add_argument` 定义存在. 该机制仅在 `skill_evolver_aime_v2.py` 实现 (:3559, :3717, :4105, :4364), **从未移植到 math evolver**.
+
+**根因**: `rescue_on_reject` 的设计意图是"整体 CI<=0 被门控拒绝时, 仍查子集/分组信号, 若有正向信号则救援晋升 best + 入 archive". 这是处理"正向点估计但 CI 跨零"候选的核心机制. 但 math evolver 的 launch 脚本 (launch_livemath_runD_v32.sh) 传了该 flag, 实际是死标志, 从未执行任何救援逻辑.
+
+**影响**:
+- Run D 中 34 个正向未晋升候选 (delta>0, CI<=0) 全部被严格 CI>0 门丢弃, 无任何救援.
+- 这直接解释了 D 仅 iter2 一次晋升后停滞 — 后续高 delta 候选 (如 iter1 Hyp +0.0516 CI=0, iter5 overlay +0.0563 CI-0.005) 无救援通道.
+- archive 保留了 facet_edit 路径的 31 个 ci<=0 候选 (keep-losers), 但 crossover/overlay 的 donor 选择有 `val_ci > 0` 硬门 (skill_evolver_math.py:2491), 永不选取它们 → archive 对潜力候选是"存储但不消费"的 graveyard.
+
+**附带发现 — pool_filter 静默丢弃**:
+- pool_filter (:377 admission_filter) 三关 (质量关必过 + 尖峰关/多样性关二选一), 被拒候选不入 archive, 直接丢弃, 无诊断记录.
+- overlay/expand/crossover 复合算子的准入门是 `admitted = (pass>=base-0.06) and (ci>0)`, ci<=0 的复合候选直接丢弃 (实测 D archive 中 0 个复合节点).
+
+**解决方案 (Run F 设计依据)**:
+1. 将 AIME v2 的 `rescue_on_reject` 机制移植到 skill_evolver_math_e.py (E 是 F 的基础)
+2. 放宽 select_section_donors 的 `val_ci > 0` 硬门, 允许 ci<=0 但 delta>0 或子集有信号的候选进入 crossover/overlay donor 池
+3. 但放宽 donor 门与 rescue_on_reject 是两个独立改动, 不应同时混合验证 (用户指令第9条)
+4. 历史候选诊断复评 (k=6 新 rollout) 先行: 若潜力候选在更多 rollout 下保持正收益过 CI → 支持救援机制; 若收益消失 → 改善候选生成而非救援
+
+**教训**:
+- 跨数据集移植 evolver 时, add_argument 定义 ≠ 逻辑实现. 冻结前应验证每个 flag 的实际消费路径.
+- "存储但不消费"的 archive 是隐蔽的资源浪费 — 31 个潜力候选占用存储但零复用, 等于丢弃.
+- CI>0 硬门在多个位置 (best_node 选择 :3184, donor 选择 :2491, 复合算子准入) 形成多层阻隔, 单点放宽无效, 需系统性设计.
+
+## 2026-12-01: #28 P0-1/P0-2/P0-3 复核中发现的评测与数据层问题 (0 API)
+
+本轮为 Flash 完整性复核 + 统一修复 + 扩容评估的配套问题清单。逐条给症状 / 根因 / 处置。
+所有证据在 `outputs/rq3/p0_1_flash/`, `outputs/rq3/p0_2_contract/`, `outputs/rq3/p0_3_expansion/`。
+
+### #28a 陈旧重复模块静默遮蔽生产 evaluator
+- **症状**: 从 `skill_evolution/` 目录导入 `tf_skill_optimizer_appsplus` 时，按 `sys.path` 顺序可能解析到
+  `skill_evolution/code/tf_skill_optimizer_appsplus.py`（720 行旧版，**没有 `_evaluate_fn_call`**），
+  导致 fn-call 题被按 stdin 判分 → 全部 0 分。
+- **根因**: 目录下存在两份同名模块，无命名空间隔离。
+- **处置**: `appsplus_eval_runner.py` 改用 importlib 按绝对路径加载生产文件 + 强制写入 `sys.modules`
+  + `ImportError` 守卫（缺 `_evaluate_fn_call` 直接拒绝启动，不静默降级）。
+- **教训**: 同名模块 = 定时炸弹；入口模块必须按绝对路径加载并校验版本。旧 `code/` 副本应删除或改名。
+
+### #28b fn-call harness 在 driver 进程 import 时执行 `__main__` 块 → 假通过
+- **症状**: Flash Val100 中 7 道题 (131, 2683, 4299, 4604, 4870, 737, 964) 旧口径 fail，v2 子进程隔离口径 pass。
+- **根因**: fn-call harness 把 `prediction + test driver` 拼在一起 exec；若作答/参考答案含
+  `if __name__ == '__main__':`，在 driver 进程里 `__name__` 不是 `'__main__'`（或反之）时行为与
+  stdin 环境不同，部分题在"用空输入运行 main"的情况下恰好输出与期望一致 → 假通过。
+- **处置**: v2 runner 每题独立 subprocess，调用函数本体而非执行模块顶层；重判后 58→65。
+- **教训**: 参考答案的入口语义（stdin 程序 vs 函数模块）必须显式标注，不能靠"跑一下看看"。
+
+### #28c APPS-Plus 参考答案为 def-only 临时解，缺入口守卫时无法验证 → 守卫失败题
+- **症状**: 15 道 test / 2 道 train / 3 道 val 题的 `raw_solution` 在题目期望的入口下不能全过
+  （oracle_pass_guarded < n_pairs）；若加 `if __name__ == '__main__': fn()` 又因依赖外部临时全局而
+  RuntimeError。直接跑 stdin 输出为空但 rc=0。
+- **根因**: 数据由在线判题系统导出，参考答案依赖 runner 注入的临时环境 (ephemeral globals)。
+- **处置**: 契约审计 `appsplus_contract_oracle.check_item` 打标 `guarded_fail`；训练失败池与门控题集
+  必须排除这些题（它们不是模型失败）。Test 2765 上 Flash 的救回/回归各 2 道落在其中，净效应 0。
+- **教训**: "参考解跑不过"≠"模型做错"；评测前应先做 oracle 自检，而不是事后敏感性分析。
+
+### #28d 题面 Sample Input 逐字包含 test pair 的 stdin (点级泄漏)
+- **症状**: train 41/80 题、val 198/395、test 1487/2765 的题面 Sample Input 中逐字出现至少一对 test stdin。
+- **根因**: 原始题面格式（CodeChef 风格）自带样例输入。
+- **处置**: 记录在案，不删题；绝对 pass rate 会系统性偏高，配对比较不受影响。报告 absolute 数字时注明。
+- **教训**: 数据集来源不在我们控制内 → 泄漏需要在报告里声明的"固定偏差"，而非可修复缺陷。
+
+### #28e `train_items = fail_items_all[:train_n]` — 扩容后静默截断
+- **症状**: 当前 Train80 只有 27 道失败，`train_n=80` 不咬。train 扩到 790 后失败池 ~267 道，
+  `train_n` 默认 80 会**再次静默截掉 187 道**，且 run log 只打 "取前 N"，不区分 pool vs used。
+- **根因**: 失败池与使用量没有分开记录。
+- **处置**: 扩容前改 run log：`train_fail_pool` / `train_used` 分列，不等时 warning；实验配置显式设 `--train_n`。
+  见 `docs/p0_3_train_val_expansion_recommendation.md` §4.1。
+- **教训**: 任何 `[:N]` 都要 log 被丢弃的数量。
+
+### #28f `max_pool=12` 经验合并在大池下成为新的静默瓶颈
+- **症状**: `merge_experiences` 每 iter 把每道训练题各自的蒸馏经验一次性合并成 ≤12 条。
+  Train80 下 27 份 → 12 条 (2.25:1)，Train790 下 ~267 份 → 12 条 (**22:1**)，绝大多数题的经验被抹掉。
+- **根因**: 上限固定，未随池规模调整。
+- **处置**: 预注册分层合并方案（先按路由类型/难度聚类，每簇合并后总合并）；D2′ 结论前不改冻结算法。
+- **教训**: 有损压缩参数必须随输入规模缩放。
+
+### #28g infra 失败按 0 分进入 S₀ cache / 门控分母
+- **症状**: GLM-5.2 train80 S₀ cache 中 26/80 为 infra 失败，val100 中 34/100；Pro 各 4 道。
+  `eval_on_routed` 不检查 `agent_ok` → infra 题在门控中 S₀ 侧恒输，候选"白送"一分。
+- **根因**: cache 持久化失败与模型失败混写；门控只读 hard。
+- **处置**: 训练失败池必须过滤 `agent_ok=False`；GLM 的 cache 在 infra 清零前不可用。D4 预注册 M3 为门控加 agent_ok 过滤。
+- **教训**: "基础设施失败不是模型解题失败"必须在 cache 层就分开，而不是在分析层。
+
+### #28h response 未持久化 → 历史结果不可离线重评
+- **症状**: baseline chunks 只存 `response_chars`，Arm1/S₀ 的 test response 未存盘 → 新 evaluator 下无法真实重评，
+  只能做集合排除式敏感性分析。
+- **根因**: 早期评测脚本只落统计量。
+- **处置**: `appsplus_eval_runner.persist_record` 写 response/extracted_code/逐题结果/版本哈希 + `JsonlResume`；
+  新实验必须接入。
+- **教训**: 任何付费推理的原始输出都是不可再生的证据，必须落盘。
+
+### #28i (2026-12-01) `subprocess.run(timeout=)` 对 fork 出子进程的参考解失效 → 夹具挂死
+- **症状**: P0-2 test 2765 夹具 job 跑了 10 分钟无任何进度，`ps` 显示某题 `/tmp/.../solution.py`
+  CPU 100% 持续不停；kill 后重启依旧。val 397 题只要 30 s，test 却卡死。
+- **根因**: `subprocess.run(..., timeout=)` 的实现是 `communicate(timeout=)`，超时后只 kill **直系子进程**
+  并再次 `communicate()` 等管道 EOF。参考解若 fork 出孙进程并持有 stdout 管道，孙进程不退出 → 永远等不到 EOF，
+  超时形同虚设。数据里确有这类参考解（多进程/死循环）。
+- **处置**: `appsplus_contract_oracle._run_killed`：`Popen(start_new_session=True)` 建进程组，
+  超时 `os.killpg(SIGKILL)` + 5 s 回收后抛 `TimeoutExpired`（调用方原有 `Timeout` 分支不变）。
+  实测 fork+死循环用例 2.01 s 返回 `Timeout`，无孤儿进程；正常用例耗时不变。
+- **附带**: 同一个坑在生产 `_evaluate_d5` 里是否存在**未核实**（模型作答极少 fork，但一旦出现就是一题挂死整轮）。
+  下一轮接入 v2 runner 时一并替换。
+- **教训**: 任何跑不可信代码的超时都必须杀进程组；`subprocess.run(timeout=)` 不是"超时保证"。
+
+### #28j (2026-12-01) 契约 tag `entry_guard_full_pass` 名不副实，被误读为"坏题"
+- **症状**: P0-2 `check_item` 在 test 上给 2456 道题打 `entry_guard_full_pass`，字面像 "guarded fail"，
+  一度被当成"2456 道坏题"。
+- **根因**: tag 实际语义是"参考解模块层从不执行、加题面入口调用后全过"=**参考解保存形态缺入口调用**，
+  与题目本身是否可评测无关（模型代码有没有 `if __name__` 与判分无关）。真正不可做正例夹具的只有 45 道。
+- **处置**: 改名 `entry_guard_rescues`，在源码与文档写明语义；`contract_test.json` 同批改名（不动判分字段）。
+  P0-1 的 "guarded_fail 15" 采用 fixture 口径（`make_fixture is None`），与 P0-3 文档并列引用时须注明口径。
+- **教训**: defect tag 名必须自解释；"题目自身不可验证"统一走 `make_fixture` 单点口径。
+
+### #28k (2026-12-01) 契约审计把所有 stdin 题的参考解判成 fail —— **根因是 #28l，本节初版归因错误，已更正**
+- **症状**: P0-2 test 夹具 2720 道里 2454 道 stdin 题 `positive_ok=False`，而 val 一度 387/387 全过；
+  `contract_test.json` 里 2474 道 stdin 题**只有 5 道** `oracle_pass>0`，全部带 `oracle_not_full_pass`。
+- **初版归因 (错误，2026-12-01 撤销)**: 曾判为"`make_fixture` 的 `base` 未拼守卫 → 正例是空程序 → 只对空期望假通过"。
+  反证：改正例为 guarded 后**数字一模一样的 266/2720**；直接跑 guarded 参考解 (2801) 报
+  `EOFError: EOF when reading a line` —— 程序看得到"无输入"，与守卫无关。
+- **实际根因**: `_run_killed` 未给 `stdin=subprocess.PIPE`（见 #28l）。所有 stdin 用例都读不到输入，
+  参考解与变异体一起全灭 → 表现为"正例全 fail"。夹具正例改 guarded 仍是**正确**的改动
+  （正例必须是评测器实跑形态），但它不是原因。val 早先的 387/387 也不是"数据好"，而是另一口径的假通过。
+- **处置**: 修 #28l → `contract_*_rerun.json` / `fixtures_*.json` 全部重跑（0 API），旧文件保留不覆盖。
+- **教训**: 同一个症状（"正例全 fail"）被两层 bug 叠加掩盖；先复现单题、看到真实报错再下根因，
+  不要用"看起来自洽"的机制叙事代替最小复现。
+
+### #28l (2026-12-01) `_run_killed` 没给 `stdin=PIPE` → 所有 stdin 用例运行时都读不到输入
+- **症状**: `run_stdin` 对每一道 stdin 题都返回 `RuntimeError: ... EOFError: EOF when reading a line`；
+  复现：同一份 guarded 参考解直接用 `subprocess.run(input=...)` 输出正确，走 `_run_killed` 报 EOF。
+  旁证：老实现传 `text=True` 却不给 `stdin=PIPE`，`communicate(input=str)` 抛 `TypeError`，
+  被 `run_stdin` 的 `if rc != 0` 分支吞成"运行失败"，所以连报错信息都不是真的。
+- **根因**: `subprocess.Popen(...)` 与 `subprocess.run(...)` 的默认值不同 —— `run` 在 `input=` 非空时
+  自动替 `stdin=PIPE`，`Popen` 不会；子进程于是继承了父进程的 stdin（无输入）。`text=True` 也只作用于
+  Popen 自己打开的管道。这是 #28i 从 `run` 改成 `Popen`(加 killpg) 时引入的回归。
+- **影响面**:
+  - `appsplus_contract_oracle.run_stdin` → contract/fixture 审计：**全部 stdin 题参考解判 fail**（已重跑修掉）。
+  - **生产评测不受影响**：`appsplus_eval_runner.evaluate` 的 stdin 路径直接调
+    `skillopt.envs.appsplus.evaluator.appsplus_evaluate`，那里是 `subprocess.run(input=stdin, ...)`，口径正确。
+    → Flash +2.68 pp 等已发表结论的判分不经此路径，**不动摇**。
+- **处置**: `_run_killed` 改为 binary 模式自管 encode/decode，`input` 非空时 `kw.setdefault("stdin", PIPE)`；
+  单测：`print(input())` + `input='hi'` → `(0, 'hi\n', '')`，无 input 路径不受影响。
+- **教训**: 任何 `run → Popen` 的改写都要逐参数核对默认值差异（`input` 隐含 `stdin=PIPE`、`text` 的作用范围）；
+  异常被 `except` 或 `if rc != 0` 吞掉时，错误信息会指向错误的方向。
+
+### #28m (2026-12-01) `_norm_stdout` 把"空输出"与"空期望"判等 (已核实, 影响面 <0.4%)
+- **症状**: 未执行的程序（exit 0、stdout 空）在与"期望输出为空"的用例上会被判通过。
+- **核实 (2026-12-01, 0 API)**: 在 `appsplus_contract_oracle.check_item` 里加探针 `_empty_program_passes`
+  —— 把参考解换成 `import sys; sys.exit(0)` 的空程序，看它在这道题的用例里是否拿到 ≥1 个 pass。
+  结果（最终判据 = 同时满足 `oracle_not_full_pass` + stdin 题，避免把本来就能全过的题误报）：
+  **train 0 / val 0 / test 2**（test id 2284、501）；`contract_{train,val,test}_rerun.json`。
+  - 更正：初版探针（未限定 `oracle_not_full_pass`）曾把 train 的 5743 标成 leniency，**那是误报** ——
+    5743 的参考解是真坏的（顶层调用 `jSzQy()` 里 `log2` 未定义，`oracle_not_full_pass` 且无守卫救回），
+    与空输出宽容无关。
+  - 比例 2/2765 ≈ 0.07%，**不足以解释任何历史多 pp 级差异**。
+- **生产影响面**: 生产 stdin 路径 `evaluator.py::_run_one` 额外检查 `returncode`，所以"程序崩溃"不会被
+  判 pass；只有"正常 exit 0 且不输出"才会命中。fn-call 路径无此问题（返回值解析失败显式 fail）。
+- **处置**: 只在契约审计里打 tag，**不改判分函数**（改判分会改变模型实际评测口径，属于新实验配置，不在本轮）。
+  接入 v2 runner 时把该 tag 带进 per-item record，供失败池过滤参考。
+
+---
+
+## 2026-12-01: B7–B11 简化修复语义偏差 — 暂停实现, 重新冻结设计
+
+**症状**: 在 e-corrected 分支尝试修复 B7/B8/B9/B10/B11 竞争语义时, 采用了简化方案
+(paired 模式 `>0` 替代 `>best_val_delta`; L≠G 且非 inherit 永久排除全局竞争). 
+用户指出这些简化存在算法语义偏差, 暂停实现.
+
+**根因** (3 处偏差):
+1. **B8 叶替换**: inherit 激活时 paired_parent=G, val_delta = cand vs G. 用 `>0` 判 "cand 优于 G",
+   但叶替换需 "cand 优于 L". cand 继承 G 非目标轴, 优于 G 不代表优于 L → 跨参考, 与旧 bug 同类.
+2. **B7/B9 全局晋升**: L≠G 且非 inherit 时 `_has_G_evidence=False` → 该分支永久失去全局竞争资格.
+   破坏多分支搜索 (T3 场景: G=60% L=55% cand=64% inherit=False 应能成为全局最佳却被排除).
+3. **Non-paired 假设**: 假定 cand.val_delta 和 leaf.val_delta 都 vs S0 可比较, 未核查样本批次/题集/评分器一致性.
+   leaf.val_delta 初始 = base_delta (vs S0 cache-anchored), paired 下不重置 → 旧 `> leaf.val_delta` 也跨参考.
+
+**已核实源码事实** (基线 eece58e):
+- P/L/G/S0 四身份: inherit+pop_mutation 时 P 是合成 Skill (L 的 ax + G 的非目标轴), 三者全不同.
+- 评估 reference ≠ 生成父本 P: 评估用 _paired_parent (G 或 L), 生成用 sampled_parent (P).
+- comparator 矩阵: facet_edit (G if inherit else L) / overlay (G) / expand (G) / crossover+S0 / strengthen+S0.
+- leaf.val_delta 口径: 初始 base_delta (vs S0); 涌现新叶 best_val_delta (vs G); resume = prior log. 不全清零.
+
+**解决方案**: 暂停 B7-B11 代码修改, 保留工作树 diff (不 reset). 产出设计冻结文档
+`docs/b7_b11_design_freeze_20261201.md`: P/L/G/S0 数据流 + comparator 矩阵 + ComparisonReport 设计 +
+三方案 (A 完整双重 / B 共享采样 / C 有限送审) + 消费者修改计划 + T1-T10 真实入口测试需求.
+待用户和 Codex 确认方案后再实施.
+
+**教训**:
+- 评估分数不是脱离 reference 的候选属性. child.val_delta 的 reference 随 paired/inherit 开关变化.
+- 不能根据开关推断历史分数有当前竞争资格 — 开关决定如何获取证据, 实际 reference 决定证据可用于什么决策.
+- 不能为节省预算/实现便利自行降低研究要求, 不能把工程困难转化为新算法约束.
+- helper 测试不代替真实主循环测试. 验收需调用真实 _run_facet_tree.
+- 见 `docs/b7_b11_design_freeze_20261201.md` 完整设计, `memory/e-corrected-phase-20261201.md` 阶段跟踪.
