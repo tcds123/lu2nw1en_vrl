@@ -642,6 +642,7 @@ def eval_paired(items, cand_skill, base_skill, stage="tf_v2_paired", k=1, eval_d
         except Exception:
             pass
     deltas, per_item, base_per_item = [], {}, {}
+    _valid_cand_pass = []  # 仅有效配对的 cand pass_rate (A1 修复: 分子分母同口径)
     _n_drop = 0
     for qid, cr in cand_res.items():
         br = base_res.get(qid, {})
@@ -657,10 +658,13 @@ def eval_paired(items, cand_skill, base_skill, stage="tf_v2_paired", k=1, eval_d
         deltas.append(d)
         per_item.setdefault(qid, []).append(d)
         base_per_item[qid] = bpr
+        _valid_cand_pass.append(cpr)  # A1: 与 deltas 同口径 (仅有效配对)
     if _n_drop:
         print(f"   ⚠ eval_paired[{stage}] {_n_drop}/{len(cand_res)} pairs dropped "
               f"(abandoned or all-k-exception) — not counted as 0", flush=True)
-    mean_pass = sum(cr["pass_rate"] for cr in cand_res.values() if cr["pass_rate"] >= 0) / max(1, len(deltas))
+    # A1 修复 (审计 §3): mean_pass 分子必须取与 deltas 分母相同的有效配对集,
+    # 不能用 cand_res.values() (含 base 异常被 drop 的候选题) → 旧版 mean_pass 可超 1.0 (200% bug).
+    mean_pass = sum(_valid_cand_pass) / max(1, len(deltas))
     mean_delta = sum(deltas) / max(1, len(deltas))
     return mean_pass, mean_delta, len(deltas), per_item, base_per_item
 
