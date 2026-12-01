@@ -122,6 +122,42 @@ def main() -> int:
     s0_only = set(arm_ok) - set(s0_ok)    # Arm1 有结果, S₀ 缺
     both_missing = split - set(arm_ok) - set(s0_ok)
 
+    # ── 收紧的已知侧界限 (用户 2026-11-28 复算): 未配对题按缺失类型分三类, 每类只用**已知一侧**约束 ──
+    #   arm_only (S₀ 有值, Arm1 缺): 可行范围 rescue∈[0,n], regress = S₀-pass 数 (已知)
+    #   s0_only  (Arm1 有值, S₀ 缺): 最大值取 Arm1-pass 数, 最小值取 0 (S₀ 侧无从得知)
+    #   both_missing: 全 0 / 全 1 两种极端
+    n_pair = len(valid)
+    r_p = sum(1 for k in valid if int(arm_ok[k]["hard"]) == 1 and int(s0_ok[k]["hard"]) == 0)
+    g_p = sum(1 for k in valid if int(arm_ok[k]["hard"]) == 0 and int(s0_ok[k]["hard"]) == 1)
+    a1_only_s0pass = sum(1 for k in arm_only if int(s0_ok[k]["hard"]) == 1)
+    s0_only_arm1pass = sum(1 for k in s0_only if int(arm_ok[k]["hard"]) == 1)
+    n_tot = len(split)
+
+    def _tight(dr, dg, extra_pass=0):
+        r_tot, g_tot = r_p + dr, g_p + dg
+        d = r_tot + g_tot + extra_pass
+        lo_p, hi_p = ev._clopper_pearson(r_tot + extra_pass, d, alpha=0.05) if d else (0.0, 1.0)
+        return {"net_gain_rate": (r_tot + extra_pass - g_tot) / n_tot,
+                "ci_lo_rate": (2 * lo_p - 1) * d / n_tot,
+                "ci_hi_rate": (2 * hi_p - 1) * d / n_tot,
+                "rescue": r_tot + extra_pass, "regress": g_tot,
+                "discordant": d,
+                "ci": "Clopper-Pearson on rescue/discordant, 与 paired_net_gain_ci 同式"}
+    tightened = {
+        "definition": "仅用已知一侧约束的界限 (不假设缺失题两臂同结果): "
+                      "Arm1 缺的 S₀-pass 题必然构成 regress, Arm1 缺的 S₀-fail 题若 Arm1 也 fail 则 both_fail; "
+                      "S₀ 缺题的 Arm1 结果已知, 但 S₀ 侧未知 → 该组只收紧上界。",
+        "lower_bound": _tight(0, a1_only_s0pass),
+        "upper_bound": _tight(0, a1_only_s0pass, extra_pass=s0_only_arm1pass),
+        # 上界收紧法 (用户 2026-11-28): 净增益在 "S₀ 缺失的 Arm1-pass 题若 S₀ 也 pass" 时达到最大,
+        # 前提是这些题不计 regress 且 Arm1 缺的 S₀-pass 题已全部记为 regress → rescue 多 +|s0_only∩arm1pass|。
+        "upper_bound_variant_net_gain_tightening": _tight(s0_only_arm1pass, a1_only_s0pass),
+        "detail": {"n_arm_only": len(arm_only), "arm_only_s0_pass": a1_only_s0pass,
+                   "n_s0_only": len(s0_only), "s0_only_arm1_pass": s0_only_arm1pass,
+                   "n_both_missing": len(both_missing)},
+        "note": "这是保守缺失敏感性界限 (不是真实效应置信区间); 端点假设极端可行情景。",
+    }
+
     # ── 1. 静态特征: 缺失 vs 可配对 ──
     feats = {k: _feats(v) for k, v in items.items()}
     keys = ["q_chars", "q_lines", "raw_solution_chars", "n_test_cases"]
@@ -195,15 +231,16 @@ def main() -> int:
         "sensitivity": {
             "definition": "未配对题 (arm_only ∪ s0_only ∪ both_missing) 按极端情景补齐后重算 McNemar 精确 p 与 Clopper-Pearson CI; "
                           "fav = Arm1 pass/S₀ fail, unfav = Arm1 fail/S₀ pass",
-            "paired_only_reference": {"mcnemar": {"rescue": r_ex, "regress": g_ex, "n_common": n_ex, "p_one_sided": p_ex},
+            "paired_only_reference": {"mcnemar": {"rescue": r_ex, "regress": g_ex, "n_common": n_ex, "p_two_sided": p_ex},
                                       "net_gain": ci_ex, "interpret": ev.interpret_ci(ci_ex, DELTA_MIN)},
-            "best_case_arm1_favorable": {"mcnemar": {"rescue": r_f, "regress": g_f, "n_common": n_f, "p_one_sided": p_f},
+            "best_case_arm1_favorable": {"mcnemar": {"rescue": r_f, "regress": g_f, "n_common": n_f, "p_two_sided": p_f},
                                          "net_gain": ci_f, "interpret": ev.interpret_ci(ci_f, DELTA_MIN)},
-            "worst_case_arm1_unfavorable": {"mcnemar": {"rescue": r_u, "regress": g_u, "n_common": n_u, "p_one_sided": p_u},
+            "worst_case_arm1_unfavorable": {"mcnemar": {"rescue": r_u, "regress": g_u, "n_common": n_u, "p_two_sided": p_u},
                                             "net_gain": ci_u, "interpret": ev.interpret_ci(ci_u, DELTA_MIN)},
             "n_edge_trials": len(unresolved),
+            "tightened_known_side_bounds": tightened,
         },
-        "conclusion_template": ("边界区间 [worst.net_gain_rate, best.net_gain_rate] 覆盖 0 ⇔ 缺失不能推翻结论; "
+        "conclusion_template": ("边界区间 [worst.net_gain_rate, best.net_gain_rate] 覆盖 0 ⇔ 缺失不能推翻结论; 该区间是保守缺失敏感性界限, 不是真实效应置信区间; "
                                 "若边界同号则结论对缺失情景稳健; 结合 other_arm_gap 判断缺失是否与可解性相关."),
     }
     json.dump(rep, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)

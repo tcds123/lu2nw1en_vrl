@@ -3073,7 +3073,11 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
             # 导致用旧/新 best 的 CI 决定晋升. 本循环内 best_skill 不更新 (更新在循环外 L3154+),
             # 此处显式锁定以使血缘可审计 + 防御未来重构. delta_global = cand_pass − s0_pass (vs S₀).
             _incumbent_locked_hash = md5(best_skill)
-            _s0_mean_pass = sum(v["pass_rate"] for v in s0_cache.values()) / len(s0_cache) if s0_cache else 0.0
+            # #20/#26 修复: s0_cache 含 _manifest 元数据键 (无 pass_rate), 直接 .values() 求和会 KeyError.
+            # 跳过非 pass_rate 键 (与 E 版 skill_evolver_math_e.py L3167 同修复).
+            _s0_valid = [v["pass_rate"] for v in s0_cache.values()
+                         if isinstance(v, dict) and "pass_rate" in v]
+            _s0_mean_pass = sum(_s0_valid) / len(_s0_valid) if _s0_valid else 0.0
             for cslots, ang_idx in cand_list:
                 child_skill = facet_compose(title, cslots)
                 if md5(child_skill) == md5(leaf.skill):

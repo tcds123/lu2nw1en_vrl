@@ -8,6 +8,7 @@
 import json
 import os
 import sys
+import time
 
 _LUNWEN = "/data/zhuldz/lunwen"
 if _LUNWEN not in sys.path:
@@ -44,8 +45,13 @@ def main():
     test_items = load_split(SPLIT_DEFAULT, "test", shuffle_seed=SHUFFLE_SEED)
     print(f"\ntest 集: {len(test_items)} 题 (shuffle_seed={SHUFFLE_SEED})")
 
-    # 安装 budget_guard (沿用 run 的账本累计, 不清零)
+    # 安装 budget_guard: 沿用 run 的 calls 累计 (防超 60k 总预算), 但墙钟重新计时.
+    # #25 修复: L2 是独立评测阶段, 不应沿用进化 run 的 start_ts (B 的 start_ts 在 56h 前,
+    # wall 早已超 129600s 上限 → 所有 API 调用被 BudgetExceeded 拦截, L2 评估 0 次成功).
+    # resume_from 仍保留以累计 n_requests (避免 L2 的 ~636 calls 把总预算推超 60k).
     budget_guard.install(RUN_DIR, max_calls=60000, wall_seconds=129600, resume_from=RUN_DIR)
+    budget_guard._state["start_ts"] = time.time()  # 墙钟重新计时 (calls 累计保留)
+    print(f"🛡️ budget_guard: 墙钟已重置 (start_ts=now), calls 累计沿用 n_requests={budget_guard._state['n_requests']}")
     gate_trace.init(RUN_DIR)
 
     # L2: paired 评测 best vs S₀ on test=106

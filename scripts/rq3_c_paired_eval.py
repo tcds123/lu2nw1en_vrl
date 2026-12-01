@@ -7,7 +7,7 @@
 
 统计口径 (复用生产代码的函数, 不另写实现):
   - 配对 = id 交集, **有效配对** = 两侧 agent_ok=True 的交集 (infra 失败两侧都排除)
-  - McNemar 精确单侧 p (rescue 0→1 vs regress 1→0, 方向: Arm1 更好)
+  - McNemar 精确**双侧** p (rescue 0→1 vs regress 1→0); 单侧需按方向另算, 见 p_interpretation
   - 净增益 g + Clopper-Pearson 95% CI (paired_net_gain_ci) + 预注册 δ=0.03 四象限判断
   - Retention: S₀-pass 子集上 Arm1 是否保持
 
@@ -147,8 +147,11 @@ def main() -> int:
         "mcnemar_arm1_vs_s0": {
             "both_pass": bp, "both_fail": bf, "rescue_s0fail_arm1pass": rescue,
             "regress_s0pass_arm1fail": regress, "discordant": rescue + regress,
-            "n_common": n_common, "p_one_sided": p,
+            "n_common": n_common, "p_exact_two_sided": p,
         },
+        "p_interpretation": ("p_exact_two_sided 是双侧精确二项 p (H0: discordant 对半; 复用 evolver "
+                             "_mcnemar_exact_p, 该函数内部 2*min-tail 故为双侧)。单侧数值可由同一 discordant "
+                             "计数直接导出: P(X>=regress) 与 P(X<=rescue), 不在报告内另立字段以免混用。"),
         "net_gain": ng, "ci_interpret": interp, "delta_min_preregistered": DELTA_MIN,
         "retention": {
             "n_s0_pass": len(s0_pass), "n_preserved": len(preserved),

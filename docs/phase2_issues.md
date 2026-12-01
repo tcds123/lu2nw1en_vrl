@@ -5295,3 +5295,309 @@ NameError: name '_eval_audit_ctx' is not defined
 ## 2026-11-02 ~ 2026-11-13 的条目
 
 > 问题 #19 之后 (2026-11-02 ~ 11-13) 的条目已拆到独立文件 [`phase2_issues_202611.md`](phase2_issues_202611.md): 配对评测协议、cap 扫描、flash 网关 500、APPS+ 路由、驱动并发等都在那里。本文件保留 2026-07-23 ~ 2026-11-02 的历史。
+
+---
+
+## #20 E smoke KeyError 'pass_rate' (2026-11-28)
+
+**日期**: 2026-11-28 13:10
+**症状**: E smoke (livemath_runE_v32_20261128_125721) iter1 facet[Option Comparison] diag 完成后, 立即崩溃:
+```
+File "skill_evolver_math_e.py", line 3167, in _run_facet_tree
+    _s0_mean_pass = sum(v["pass_rate"] for v in s0_cache.values()) / len(s0_cache) if s0_cache else 0.0
+KeyError: 'pass_rate'
+```
+
+**根因**: `s0_cache` dict 含 71 个题条目 `{"pass_rate": float}` + 1 个 `_manifest` 条目 (dict, 无 pass_rate 键).
+`precompute_s0` (tf_global_v2_math.py L739) 在返回 cache 前执行 `cache["_manifest"] = build_cache_manifest(...)`,
+把 manifest 混入同一 dict. `_s0_mean_pass` 对 `.values()` 求和时遍历到 `_manifest` → KeyError.
+
+**为什么 B 没崩**: B 代码 (skill_evolver_math.py L3076) 有相同 buggy 行, 但 B 跑通 6 iter.
+推测 B 的运行时 cache 在某处被 pop 了 _manifest, 或 eval_on 内部对 cache 有去 manifest 副作用.
+未深究 (B 已完成冻结, 非 E 阻塞). E 因 manifest 不匹配现场重算, _manifest 明确在内存中 → 必崩.
+
+**解决方案**: E L3167 改为跳过非 pass_rate 键:
+```python
+_s0_mean_pass = sum(v["pass_rate"] for v in s0_cache.values()
+    if isinstance(v, dict) and "pass_rate" in v) / max(1,
+    sum(1 for v in s0_cache.values() if isinstance(v, dict) and "pass_rate" in v)) if s0_cache else 0.0
+```
+
+**验证**: 语法OK + acceptance_test_e.py 50/50 全过 (无回归).
+
+**教训**:
+1. cache dict 里混入元数据键 (_manifest) 是反模式 — 应分离 (如 cache["_data"][qid] 或独立 manifest 文件).
+2. B/E 共享同一 tf_global_v2_math 的 precompute_s0, 但 E 是 B 后新建代码, 首次真实 API 运行才暴露 latent bug.
+3. Mock 验收 (50/50) 用的是 mock cache (无 _manifest), 未覆盖此路径 → Mock≠真实, 符合 spec §7.4 警告.
+4. B/D 冻结代码也有此 latent bug (L3076), 但已完成不修; 若未来重跑 B/D 需注意.
+
+## #21 budget_guard 硬停 bug + E smoke wall 设置错误 (2026-11-28)
+
+**日期**: 2026-11-28 16:05
+**症状**: E smoke #2 在 wall=2h 超限后未硬停, 进程卡死循环: budget_guard raise BudgetExceeded,
+但 eval_paired 内部 `except Exception` (tf_global_v2_math.py L200) 把它 catch 成 abandoned
+→ 71/71 pairs dropped → 进程不停尝试被拒, n_budget_exceeded=993, 不前进不退出.
+
+**根因**:
+1. budget_guard 设计为 raise BudgetExceeded 硬停, 但 eval_paired/_run_batch 的宽泛
+   `except Exception as e` 把 RuntimeError 子类 (BudgetExceeded) 吞成 per-item failure.
+2. E smoke wall=7200s (2h) 设置错误: 1 iter E 需 ~3.8h (同 B 量级), 2h 只够 S₀+facet_edit,
+   expand/overlay 永远到不了. wall 在 iter 中途触发 → 卡死.
+
+**解决方案**:
+1. E main (skill_evolver_math_e.py) 加 BudgetExceeded 优雅退出 handler: catch 后用当前
+   best_skill 落盘 best_skill_evolved.md + evolver_log.json, 标 budget_stopped=True.
+   (不在共享模块 tf_global_v2_math.py 改, 避免影响 B/D; 在 E 层防御)
+2. E smoke wall 7200→18000 (5h), max_calls 6000→8000 (1 iter 含 expand 需 ~6k).
+
+**验证**: E 语法OK + acceptance 50/50 + BudgetExceeded 可访问.
+
+**教训**:
+1. budget_guard 的 "raise 硬停" 语义在宽泛 except 链下不可靠 — 需调用方配合 re-raise 或
+   evolver 层主动 is_exhausted() 检查 (E 已有 iter-top 检查, 但 iter 中途超限仍卡).
+2. smoke wall 需按真实单 iter 耗时设定 (B 3.8h/iter = 校准基准), 非"越小越好".
+3. B/D 共享 tf_global_v2_math 的宽泛 except, 也有此 latent bug (B 因未超 wall 未触发).
+
+### #21 补充: BudgetExceeded 硬停专项测试结果 (11/28 16:22)
+
+**测试结论**:
+1. ✅ `budget_guard.is_exhausted()` 正确识别超限 (n_requests > max_calls OR wall > wall_seconds)
+2. ✅ E main 的 `except BudgetExceeded` handler 能 catch BudgetExceeded 子类 (deep defense)
+3. ❌ **但 iter 中途超限时 handler 不触发**: BudgetExceeded 是 RuntimeError→Exception 子类,
+   `run_one` (tf_global_v2_math.py L200) 的 `except Exception as e` 先 catch 成 fail_reason
+   → eval_paired 全 dropped → 进程卡死. E main handler 只在 BudgetExceeded 逃逸出 eval_paired 时生效.
+4. ✅ **根因修复**: tf_global_v2_math.py 加 `from budget_guard import BudgetExceeded as _BudgetExceeded`,
+   run_one 的 except 链改为 `except _BudgetExceeded: raise` 在 `except Exception` 之前.
+   验证: BudgetExceeded 正确 re-raise 逃逸, 正常 ValueError 仍被 catch (零回归).
+5. ⚠️ 修复不影响运行中的 E full (已加载旧版到内存), 只影响未来重跑.
+   E full 预算 60k/36h 充足 (B 用 37711/23h), 不会触发卡死路径.
+
+**运行时策略** (已实施): smoke wall 2h→5h 让 1 iter 完整跑完, 避免中途超限.
+
+### #21 补充2: 运行中 E 未加载 re-raise 修复的运行风险 (2026-11-28 16:55)
+
+**症状**: E full run PID 34946 启动于 16:10:15, 但 tf_global_v2_math.py 的 BudgetExceeded
+re-raise 修复在 16:20 加 (E 代码 mtime 16:05 < 启动 16:10). 运行中进程持有旧版, 未加载修复.
+
+**风险 (修正)**: 运行中E 加载了 E 代码的 handler (L4565, b9dd45ec), 但未加载 tf_global 的
+re-raise 修复 (16:20加, E启动16:10). 传播链: budget_guard 抛 BudgetExceeded → 旧版 run_one
+`except Exception` 吞成 per-item fail → eval_paired 71题全 abandoned → 不再抛 BudgetExceeded →
+E handler 永不触发. 表现: 非卡死, 而是**静默退化为全 abandoned** — n_requests 继续增但无有效
+评估, 浪费 calls 直到 wall 超限. (smoke#2 是 wall 太短中途触; E full 36h 可能自然完成不触).
+
+**速率推算**: 27 calls/min → 60k calls 需 36.7h, wall 上限 36h → 两边界几乎顶满.
+B 用 37k calls/23h 完成 6 iter; E 多 facet_adaptive+merge_prune 可能 45-50k calls/28-32h.
+可能在 36h 内自然完成, 但不能假设.
+
+**处置 (用户指令: 不重启健康 E)**:
+1. 外部监控: monitor_e_boundary.py 每小时查 budget_ledger + log stale + n_budget_exceeded.
+   预警线: calls>55k 或 wall>34h.
+2. 若静默退化 (n_abandoned 激增>50 + delta/CI 全0): SIGTERM + 确认 checkpoint + 手动 resume.
+   resume 是新进程, 会加载 16:20 修复版 (re-raise + handler), 续跑更安全.
+3. 优先让 E 自然完成 (方案 C), resume 仅作卡死兜底.
+
+**已知 resume 限制 (零 API 往返测试确认)**: resume 恢复 best_skill 文本+新段+best delta/CI,
+但不恢复 archive 历史节点 / 动态 facet 状态 / gate_trace 血缘 / 模块 ID 映射.
+若 facet_adaptive 涌现了新轴, resume 后退回硬编码 3 轴. → resume 续跑不延续涌现能力.
+
+**教训**:
+- 修改共享模块(tf_global)后, 已运行的进程不自动加载新版 — 启动前应冻结代码 + 记录精确 hash.
+- 硬停边界修复应在 full run 启动前完成, 而非运行中补 (修复对运行中进程无效).
+- launch 脚本应支持 --resume 透传 (当前不支持, 需手动构造命令).
+
+### #22: W06 facet_adaptive 涌现引发 KeyError 崩溃 (2026-11-28 23:54)
+
+**症状**: E full run (PID 34946, 16:10启动) 在 iter2 崩溃, exit 1:
+```
+File "skill_evolver_math_e.py", line 3057, in _run_facet_tree
+    if last_diag_hash[ax] != sh:
+KeyError: 'Meta Strategy'
+```
+
+**根因**: W06 facet_adaptive 涌现逻辑 (L3032-3035) 在 iter2 涌现新轴 "Meta Strategy" 时,
+更新了 leaves/branch_axes/diag_subsets 三个结构, 但**未同步更新 last_diag_hash/last_failures
+诊断缓存** (L2934 只用原始 3 轴初始化). 当 iter2 诊断循环遍历到新轴时, last_diag_hash['Meta Strategy']
+KeyError → 崩溃.
+
+**讽刺**: 这是 W06 涌现能力真实生效 (iter2 涌现 Meta Strategy 轴) 后暴露的 bug —
+涌现创建了新轴, 但下游诊断哈希缓存没同步. Mock 验收未覆盖此路径 (Mock 不跑真实多轮涌现).
+
+**修复** (skill_evolver_math_e.py L3035后, hash cd799a2b):
+```python
+# 涌现新轴时同步初始化诊断缓存
+last_diag_hash.setdefault(_new_ax, None)
+last_failures.setdefault(_new_ax, (None, 0))
+```
+用 setdefault 而非直接赋值: 安全处理重复涌现 (同轴多次涌现不覆盖已有缓存).
+验证: 语法OK + 模拟涌现后遍历无 KeyError.
+
+**影响评估**:
+- iter1 checkpoint 完整 (best_skill_iter1.md + archive_iter1.json + evolver_log.json 1iter).
+- iter2 未落盘 (崩溃在 iter2 facet_edit 中段, Hyp 完成后 Meta Strategy 轴诊断时).
+- iter2 的 OC PROMOTE (delta=+0.061 CI=+0.005) 已发生但未落盘 → 丢失, resume 后重跑 iter2.
+- 已捕获的 W05+W06 验证数据 (gate_trace 28 记录) 保留在原 run_dir, 不丢.
+
+**resume 决策**:
+- resume 从 iter1 (best_skill_iter1.md) 重跑 iter2-6, 共 5 轮.
+- iter1 无涌现 (3 轴), resume 退回 3 轴正好匹配 iter1 状态, 无 facet 状态丢失.
+- resume 是新进程, 加载修复版 (cd799a2b, 含 #22 修复) + 最新 tf_global (含 #21 re-raise).
+- 预算续接: budget_guard resume_from 恢复 n_requests (~12.5k), 续跑 5 轮.
+  剩余预算 60k-12.5k=47.5k calls, 5 轮足够 (B 6轮用 37k).
+
+**教训**:
+- 涌现/动态结构变更时, 所有依赖该结构的下游缓存都需同步更新 (last_diag_hash/last_failures
+  依赖 branch_axes, 涌现改 branch_axes 必须改它们).
+- Mock 验收应覆盖"真实多轮涌现后诊断遍历"路径, 非仅单次涌现.
+- 这是 E 独立代码 bug, 不影响 B/D 冻结版 (I10 隔离).
+
+**✅ 修复验证成功 (2026-11-29 04:44)**:
+- resume run (PID 91409) rel-iter2 (=绝对 iter2) 再次涌现 Meta Strategy 轴:
+  `🌿 FACET-EMERGENCE iter2: 新 facet [Meta Strategy] (failure type=Meta-options, count=33)`
+  `Facet-Tree Iter 2/5 (facet axes=['Option Comparison','Theorem-Level Precision','Hypotheses','Meta Strategy'])`
+- 涌现后进入 4 轴诊断遍历, **错误数: 0** — L3057 不再 KeyError 崩溃.
+- cd799a2b 修复版 `last_diag_hash.setdefault(_new_ax, None)` 生效, #22 修复确认有效.
+- resume run 可继续 rel-iter2-5 不中断.
+- **额外重大收获**: rel-iter1 (=绝对 iter2) expand 候选 'Meta-Option Literal-Text Matching'
+  delta=+0.094 CI=+0.019 admitted=True → best_n_sec 4→5 (新增 meta 专段). E 自主结构生长兑现.
+
+### #23: _accumulate_counts 汇总统计 KeyError 'facet_emergence' (2026-11-29 10:15)
+
+**症状**: E resume run (PID 91409) rel-iter2 完成后崩溃, exit 1:
+```
+File "skill_evolver_math_e.py", line 441, in _accumulate_counts
+    run_total[op][k] += d.get(k, 0)
+KeyError: 'facet_emergence'
+```
+崩溃发生在 best_skill_iter2.md + archive_iter2.json 落盘**之后** (L4001-4003 已执行),
+evolver_log iter2 记录写入**之前** (L4009, 崩溃点之后). iter2 checkpoint 文件完整.
+
+**根因**: _accumulate_counts (L441) 遍历 iter_counts 所有 op 累加进 run_total.
+但 iter_counts 含 W06 涌现记录的 'facet_emergence' key (非算子, 是涌现事件),
+而 run_total 用 _OPERATOR_NAMES 初始化不含此 key → run_total['facet_emergence'] KeyError.
+讽刺: 又是 W06 涌现能力真实生效暴露的 bug (与 #22 同源 — 涌现引入新结构, 下游未同步).
+
+**修复** (L439后, hash 17212033): 用 setdefault 安全处理非 _OPERATOR_NAMES 的 op:
+```python
+if op not in run_total:
+    run_total[op] = {"attempted":0,"guard_rejected":0,"evaluated":0,"admitted":0,"promoted":0}
+```
+验证: 语法OK + 模拟含 facet_emergence 不再崩溃.
+
+**影响评估**:
+- iter2 checkpoint 完整 (best_skill_iter2.md 5段 + archive_iter2.json 26条目).
+- rel-iter2 无新晋升 (expand 攻 Implication 2候选均 CI<0, n_sec=6 候选未过门), best 仍 iter1 的 5段.
+- evolver_log.json 缺 iter2 记录 (崩溃点之后), 但 checkpoint 文件完整可 resume.
+- 纯观测层 bug (汇总统计), 不影响算法状态.
+
+**resume 决策**: 从 iter2 (best_skill_iter2.md) 续跑 iter3-5 (3轮). 加载 #23 修复版.
+
+### #24: resume2 启动缺 API key 导致 iter4-5 全 403 空转 (2026-11-29 13:04)
+
+**症状**: resume2 (PID 46805) iter4-5 所有 facet_edit 编辑失败:
+```
+RuntimeError('Qwen chat API returned HTTP 403: {"message":"鉴权出错-无法获取code"}')
+```
+9 个 403 错误, iter4-5 完全空转 (0 有效评估, 无候选生成, 无涌现).
+
+**根因**: 我启动 resume2 时直接用 nohup python, **未经 launch 脚本, 未 export QWEN_CHAT_API_KEY**.
+launch 脚本 L28 从 configs/models_aimp.local.yaml 提取 key 并 export. 直接 python 启动缺该环境变量 → 403.
+**这是启动操作错误, 非 API key 失效.**
+
+**影响评估**:
+- iter4-5 空转, 无有效结果. 但 E 的核心结果已锁定:
+  - iter1 (原run): 5段结构生长 delta+0.094 CI+0.019 (核心正面结果)
+  - rel-iter1 (resume run, 绝对iter3): 5段保持
+  - resume2 iter1 (绝对iter3重跑): 5段保持 delta+0.094
+- resume2 浪费了 ~4500 calls 预算 (403 retry), 但不影响已有 checkpoint.
+- 已停止 resume2 (kill TERM).
+
+**教训**:
+- resume 启动必须 export QWEN_CHAT_API_KEY (或经 launch 脚本).
+- 403 "鉴权出错" 是 key 缺失的明确信号, 非 key 过期 (过期会是 401).
+- 启动后应立即检查首批 API 调用是否成功, 而非等几轮后才发现.
+
+**处置**: 用正确方式 (export key) 重启 resume 续跑剩余轮次.
+
+### #25: L2 eval 沿用进化 run 的 start_ts 导致 wall 超限, L2 评估空转 0 调用 (2026-11-29 22:15)
+
+**症状**: B L2 评估 (PID 2185) 启动后 30min 无任何结果输出, n_requests 不增长 (仍 37711 = B 进化运行结束值), CPU 0%, 进程空转. budget_ledger 显示 `wall_seconds_used: 129600` (已达 36h 上限).
+
+**根因**: `eval_L2_L3_test.py` L48 用 `budget_guard.install(RUN_DIR, max_calls=60000, wall_seconds=129600, resume_from=RUN_DIR)`:
+- `resume_from=RUN_DIR` 让 budget_guard 加载 B 进化 run 的账本, **沿用其 start_ts** (B run 开始于 2026-11-27 13:52, 距 L2 启动已 56h).
+- `wall_seconds=129600` (36h) 早已被旧 start_ts 超过 → 每次 API 调用 `_check_and_reserve_locked()` 检查 `_wall_elapsed() >= ws` 返回 False → 全部抛 BudgetExceeded → **L2 评估 0 次成功 API 调用**.
+- 与 #24 同类: resume 沿用耗尽资源 (wall 预算). E 的 L2 能成功是因为 E 的 resume3 是今日新 run 目录 (start_ts 在 36h 内), L2 在 wall 超限前跑完; B 是 11/27 旧目录, wall 早已超限.
+
+**影响评估**:
+- B L2 第一次启动 (PID 2185) 完全空转, 无有效结果. 已 kill.
+- E L2/L3 结果不受影响 (验证: per_item 41/106 非零 delta, n_requests=44917, 非 void). E 核心结论稳.
+- 这是评测启动操作+代码缺陷, 不影响进化算法本身.
+
+**修复** (`eval_L2_L3_test.py` L48 后):
+```python
+budget_guard.install(RUN_DIR, max_calls=60000, wall_seconds=129600, resume_from=RUN_DIR)
+budget_guard._state["start_ts"] = time.time()  # 墙钟重新计时 (calls 累计保留)
+```
+- 语义: L2 是独立评测阶段, 墙钟重新计时; 但 calls 累计沿用 (防 L2 的 ~636 calls 把总预算推超 60k).
+- resume_from 仍保留以累计 n_requests; 仅重置 start_ts.
+- 加 `import time` + 一行诊断 print 确认重置生效.
+
+**教训**:
+- 独立评测阶段 (L2/L3) 不应沿用进化 run 的 wall 预算; resume 沿用 calls 累计合理, 但墙钟必须重新计时.
+- resume 旧 run 目录做 L2 评估前, 必须检查 wall_elapsed 是否已超限.
+- budget_guard 的 install 把 calls 和 start_ts 绑在同一个 resume_from 参数, 无法分离; 用 install 后手动重置 `_state["start_ts"]` 是最简修复.
+
+**处置**: 修复后重启 B L2 (PID 16918), 墙钟已重置 start_ts=now, calls 累计 n_requests=37711. 验证日志显示重置生效.
+
+### #26: D seed1 启动崩溃 #20 复发 KeyError 'pass_rate' (2026-11-29 23:28)
+
+**症状**: D seed1 (PID 43632) precompute S₀ 完成后, 进入 iter1 _run_facet_tree 时崩溃:
+```
+File "skill_evolver_math.py", line 3076, in _run_facet_tree
+    _s0_mean_pass = sum(v["pass_rate"] for v in s0_cache.values()) / len(s0_cache) if s0_cache else 0.0
+KeyError: 'pass_rate'
+```
+D 无任何 checkpoint (仅 s0_cache + budget_ledger).
+
+**根因**: 与 #20 完全相同的 latent bug. s0_cache 含 72 keys (71题 + 1个 _manifest), _manifest 无 pass_rate 键.
+D 启动时 s0_cache manifest 不匹配 → 现场重算 → _manifest 在内存中 → L3076 遍历 .values() 碰到 _manifest → KeyError.
+**这正是 #20 记录里预测的**: "B/D 冻结代码也有此 latent bug (L3076), 若未来重跑 B/D 需注意".
+B 当时跑通是因为运行时 cache 在某处被 pop 了 _manifest; D 现场重算路径与 E 相同, 必崩.
+
+**修复** (skill_evolver_math.py L3076, 与 E 版 L3167 同修复):
+```python
+_s0_valid = [v["pass_rate"] for v in s0_cache.values()
+             if isinstance(v, dict) and "pass_rate" in v]
+_s0_mean_pass = sum(_s0_valid) / len(_s0_valid) if _s0_valid else 0.0
+```
+**验证**: 用崩溃 run 的 s0_cache 模拟 — 旧代码复现 KeyError, 新代码正确跳过 _manifest 得 _s0_mean_pass=0.2535.
+
+**影响**:
+- D 第一次启动 (PID 43632) 无产出, 已退出. 修复后重启 (PID 54191, 新目录 livemath_runD_v32_20261129_233420).
+- B/D 共用此冻结版文件; B 已完成不受影响 (B 跑通是运行时侥幸). D 现修复后可正常跑.
+- 此修复不改变 B 的已冻结结果 (B 已完成, 代码改动不影响历史 run 的 best_skill).
+
+**教训**:
+- #20 已记录的 latent bug 预测应验. 冻结代码的 latent bug 在重跑时必暴露, 应在冻结时就修.
+- s0_cache manifest 不匹配 → 现场重算是触发路径; 任何新 run 目录都走此路径.
+
+## 2026-11-30: #26 D L2/L3 评估 0 成功 — 未 source _env.sh 导致 API 全失败
+
+**症状**: D seed1b 进化完成后 (22:37, PID 54191 退出), 启动 D L2/L3 评估 (eval_L2_L3_test.py, PID 50990). 评估 45min 后完成, 但 **L2 结果 mean_pass=0.0000 delta=+0.0000 n=0** — 106/106 pairs dropped (abandoned or all-k-exception). n_requests 37425→38697 (+1272 次尝试), n_budget_exceeded=0 (未被预算拦), wall_elapsed=2723s (未超限). 即 API 调用全部发出但全部失败.
+
+**根因**: 启动 eval 时仅 `source lunwen/bin/activate` (激活 Python 虚拟环境), **未 source `rl/train/verl1/skill_evolution/_env.sh`**. _env.sh 设置 QWEN_CHAT_API_KEY/QWEN_CHAT_BASE_URL/QWEN_CHAT_MODEL 等关键 API 环境变量. 缺 key → 所有 API 调用 401/鉴权失败 → all-k-exception → 106/106 dropped. budget_guard patched 在 _post_chat_completion, 仍计入 n_requests (HTTP 请求发出但 401), 故 +1272 但 0 成功.
+
+**与 #25 的区别**: #25 是 wall 超限导致 BudgetExceeded 拦截 (0 calls); #26 是 calls 发出但全 401 (有 calls 但 0 成功). 症状都是 n=0 但 n_requests 走势不同 (#25 停在原值, #26 +1272).
+
+**解决方案**: 重启 eval 时**必须先 source _env.sh**:
+```bash
+cd /data/zhuldz/lunwen
+source lunwen/bin/activate
+source rl/train/verl1/skill_evolution/_env.sh   # ← 关键! 设置 API key/base_url/model
+cd rl/train/verl1/skill_evolution
+python eval_L2_L3_test.py <RUN_DIR>
+```
+
+**教训**:
+- L2/L3 评估脚本 eval_L2_L3_test.py 自身只 setdefault TARGET_BACKEND/OPTIMIZER_BACKEND, 不设置 API key. 启动前必须 source _env.sh.
+- evolver 的 launch 脚本 (launch_livemath_runD_v32.sh) 内含 source _env.sh, 但独立跑 eval_L2_L3_test.py 无 wrapper, 手动启动时易漏.
+- 诊断 n=0 时先看 n_requests 走势: 停在原值=#25 wall/calls 拦截; +calls 但 n=0=API 失败 (key/网络/模型).

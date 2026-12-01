@@ -2950,3 +2950,326 @@ id 作 dict key, value 里**不带** `id` 字段; 而 `_by_id` 按「list 或 di
 
 **教训**: 中间产物 schema 跨脚本共享时应有显式契约; 本轮先用事后校验兜住 (结果见 memory/rq3-pro-paired-eval-20261127.md:
 2676 配对、无重复 id、无越界 id), 后续统一产物 schema 时一并收敛。
+
+---
+
+## Issue #131 — GLM-5.2 失败池口径: `fail_pool` 含 infra 失败, 直接喂 Evolver 会学到不存在的题
+
+**日期**: 2026-11-28 16:20 · **状态**: 未修 (须在 GLM 训练前决定口径) · **来源**: 用户裁决 (2026-11-28)
+「基础设施失败不得作为模型真实失败纳入 Evolver 训练失败池」
+
+**现象**: GLM S₀ 的网关长尾远比 pro 严重, 导致 `fail_pool` 字段与实际真实失败严重分裂。
+
+| 阶段 | 题数 | agent_ok=True | **真实 fail (hard=0 且 ok)** | infra 失败 (agent_ok=False) |
+|---|---|---|---|---|
+| train | 80 | 52 | **9** | 28 |
+| val | 100 | 66 | **18** | 34 |
+
+对照 pro train: 80 题 / ok 76 / 真实 fail **17** / infra 4。
+
+**根因**: `scripts/rq3_a_s0_train.py:177-178` 的 `fail_ids` 只按 `hard==0` 过滤, 而 run_one 对 infra
+失败写 `hard=0, agent_ok=False` 占位 → infra 题被当成 fail。`s0_summary.json` 的 `fail_pool`(=80−hard_pass)
+同理。生产代码 `tf_skill_optimizer_appsplus.py:1170` 的训练池也只看 `hard==0`, 不看 `agent_ok` →
+若直接以当前 cache 启动 GLM Evolver, 训练池 37 题里 28 题是网关超时题, **不是模型不会做**。
+
+**影响**: 这是方法层面的口径污染, 不是性能问题。pro 只受 4 题影响 (可忽略), GLM 受影响 28/80。
+
+**追记 (16:30 / 16:55, 我方操作失误, 两次)**
+1. 首次补发: `--only-ids` 名单里混了一个不存在的 id `7362` (手抄笔误)。脚本只接受到 28 个合法 id 并在
+   "merge bases" 处**同步全量重算**, 实际只发了 28 题 (无重复计费, 无错误请求结果入库)。
+2. 16:55 复查发现该进程在 "merge bases: 盘上已有 80 题" 之后 **16 分钟无任何新调用落盘**
+   (calls_s0.jsonl 仍停在 15:11 的旧记录), 属卡死而非在跑; 已 kill 重启。
+   重启时又遇到 `BLOCKED: 未设置 QWEN_CHAT_API_KEY / AIMP_KEY` —— 补跑脚本不自己读 yaml,
+   key 需由调用方注入。已新增包装脚本 `scripts/rq3_a_refill.sh` (从 `configs/models_aimp.local.yaml`
+   读 key 进环境变量, **不打印**), 以 `--rpm 12 --burst 2 --workers 2 --only-ids @/tmp/glm_infra_ids.txt` 重启。
+3. 名单来源改为**直接从 cache 计算** (`agent_ok=False` 的 28 题), 不再手抄。
+
+**处置 (待执行, 0 API 可完成)**:
+1. 为 GLM cache 生成清洗副本: 剔除 `agent_ok=False` 的题, 并据 `--only-ids` 重发 (只重发真实失败的 9+18 题,
+   infra 题重发上限按既有停止规则)。
+2. 清洗后若训练池过小 (GLM 可能只剩 ~9 题, 默认 `--train_n 80`), 需先与用户确认是扩到 val 真实失败题
+   (共 27 题) 还是接受小池 —— 两者都会改变 GLM 与 pro 的可比口径, 不自行决定。
+3. 训练启动前断言: `RQ3_GLM` 训练池内不存在 `agent_ok=False` 的题。
+
+**教训**: `hard=0` 不等于"模型不会做"。任何下游消费 S₀ cache 的地方都必须同时看 `agent_ok`。
+
+## Issue #132 — 补跑进程"静默假活": 卡在 `merge bases` 后零 HTTP 发送, 进程却长时间挂住 (2026-11-28 16:20–16:45)
+
+**症状**: `bash scripts/rq3_a_refill.sh glm-5.2 train /tmp/glm_infra_ids.txt` 打出 `[rq3a] merge bases: 盘上已有 80 题`
+后, `calls_s0.jsonl` 在 16:23→16:30 之间**零新增行**, `/proc/<pid>/io` 的 `wchar` 恒为 14293 不动,
+进程 `State: S`, 全部工作线程 `futex_wait_queue_me` + 2 个 `poll_schedule_timeout` → 看起来像在等网络。
+两次重启 (PID 67065 / 79828) 表现完全一致, 排除了单次偶发。
+
+**定位 (0 API 可复现)**: 用 `PYTHONFAULTHANDLER=1 timeout -s ABRT 90 bash scripts/rq3_a_refill.sh glm-5.2 train 194`
+抓栈 (单题, 只为抓现场):
+
+```
+Thread ... :
+  ssl.py:1159 in read  ← socket.recv_into ← http.client._read_status ← getresponse ← urlopen
+  qwen_backend.py:255 _post_chat_completion
+  qwen_backend.py:311 _chat_messages_impl    ← 第 1 次 attempt
+  tf_skill_optimizer_appsplus.py:448 run_one → chat_target
+Main thread: concurrent.futures._base:245 as_completed  (正常等待)
+```
+
+**根因**: **不是死锁, 也不是 429。** 请求已发出且连接已建立, 进程卡在**等 GLM 网关的第一个响应字节**
+(等的是 HTTP 状态行, 连 header 都没回来)。`qwen_backend` 的 timeout 是 600 s, 且失败后还有最多 5 次
+retry + 退避 (`time.sleep(30 + min(2**attempt, 30))`), 最坏 6×(600+30) ≈ 63 min **不写任何日志** —
+而逐调用日志只在 `run_one` **返回后**才落盘 (`rq3_a_s0_train.py:153`)。所以"零新增行"与"在正常重试"
+在观测量上不可区分。
+
+旁证: `curl https://aimpapi.midea.com/` 在 54 ms 内返回 404 (TLS/DNS 正常), 说明不是本机网络故障,
+而是该端点在长 prompt (train 题 prompt ≈ 64k tokens, 见 calls_s0.jsonl 的 `prompt_tokens=64075`) 上的
+长尾/粘滞 — 与 Issue #125 (pro 网关对完整提示粘滞回 500) 同一类现象, 但此处表现为"不返回"而非 500。
+
+**影响**: 排队中的 28 题补跑进度不可观测, 用户/操作者会误判为"卡死"并反复 kill/重启,
+每次重启都从头再撞一次同样的长尾题 → 永远补不完。
+
+**处置**:
+1. 不再用"零新增行 ⇒ 卡死"作为判断依据; 判定"是否在跑"看 `/proc/<pid>/io` 的 `rchar` 是否增长
+   (有出站数据在收) 或 500 题级别以上的等待就视为正常长尾。
+2. 补跑按 `--only-ids` 单题串行小批量投喂 (一次 1–3 题), 让单题超时不会拖住整批; 每题仍受 600 s 上限保护。
+3. **不改 rpm/workers/burst** (用户已冻结 GLM 协议: workers=2 / rpm=12)。
+4. 每次补跑结束记录 `s0_summary.json` 的 `attempts_http`, 作为"真实打了几次网关"的唯一准数。
+
+**教训**:
+- "进程活着" ≠ "请求在飞" ≠ "在取得进展"; 只能靠 IO 计数和请求层日志区分。
+- 逐调用日志只记**完成**的事件 → 任何形态的"等待中"都是盲区; 长尾场景下应先加"请求已发出"的心跳。
+
+**#132 追记 — 探针实测 (16:31)**: 用独立探针 (`/tmp/rq3_probe.py`, 不改生产文件, 不发 cache) 对 train 题 194
+以 **120 s** socket 超时发 1 次请求 → 121.1 s 超时 `The read operation timed out`, 与 16:00 之前一致。
+说明该题在网关侧当前**确实不返回** (有请求 1 次, 0 增量 API 预算以外的成本)。
+历史分布对照: GLM S₀ 已完成的 56 题 train 调用延迟 min/中位/max = 5.8 / 64.0 / **1144 s**,
+val 66 题中位 134 s / max 1472 s, completion 中位 8.5 万 tokens → 任务本身就要跑数分钟到 20 分钟,
+但都不应超过 120 s 才出**第一个字节**。因此 194 属于长尾中最坏的一批。
+处置: 改单题投喂 (`--only-ids 194`), 让它吃满 600 s × 既有重试后自行落盘 `agent_ok=False`,
+不再整批挂住; 后续每题依此节奏推进。**未改动 rpm/workers/burst**。
+
+## Issue #133 · P0 §4a "NameError 是接口问题" 的判断被 D1 修正 (2026-11-28, 0 API)
+
+**症状**: `memory/pro-failure-analysis-p0-20261128.md` §4a 推断 109 个 NameError 题 "对任何 skill 都不可救, 应先修评测契约",
+并在 D1 第一版据此判定方向为 "修接口优先"。
+
+**根因**: 该推断只基于 1 个实锤样本 (id=1626)。0-API 复核已有产物
+`.../audit_0api_20261118/nameerror_107_evidence.json` 显示: 107 题确属 harness 缺陷
+(stdin 格式 test_code 被 fn-call 检测器判 True → `sol = Solution()`), 但
+- H 上 **Pro 双臂通过 40/214** (S₀ 36), Flash 双臂 0/214 → "必然 NameError" 只对未定义 Solution 的代码成立,
+  Pro 的部分提交自带了 class 定义 → **H 是数据缺陷但不是纯接口问题**;
+- 剔除 H 后 Pro 仍有 40 题 S₀ NameError, Flash 102, 其中 Flash-Arm1 救回 34/40, Pro-Arm1 仅 7/40 →
+  剩余 NameError 是**代码自包含能力**问题, 正是 r 差距所在。
+
+**处置**: D1 方向由 "修接口" 改为 "提高救回率 r"; H 降级为报告标注项 (净值两模型均 ≈0, 不携带方向信号)。
+剔除 H 的敏感性: Pro −19 不变 (p=0.331)、Flash +74→+67 (p=0.0017), 结论不变。
+
+**教训**: 单样本实锤只能提出假设; 对"某类失败不可救"这类会影响方向选择的断言,
+必须先在**全量**上做 0-API 分类 (已有产物应优先查) 再下结论。跨模型同题表现是最廉价的机制检验。
+
+## Issue #134 · GLM 单题 refill 死挂 13 分钟: non-stream 路径 socket 超时未生效 (2026-11-28)
+
+**症状**: PID 93248 (`rq3_a_s0_train.py --model glm-5.2 --only-ids 194`) 启动后 13 分钟无任何新行,
+`/proc/93248/io` rchar 两次采样完全不变 (17375356), utime/stime 冻结; 但 `ss -tnp` 看不到该进程的 TCP 连接,
+66 个线程全部 `futex_wait_queue_me`, 仅 1 个 `poll_schedule_timeout`。
+
+**根因**: 评测 serialized 为 `"stream": false` → 走 `_post_chat_completion` 非流式分支,
+`urllib.request.urlopen(timeout=...)` 的 timeout 是**逐次 socket read** 超时, 不覆盖"服务器持续发 TCP ACK/keepalive
+但永不返回 body"的情形。网关长尾 (历史 max 1144–1472 s) 一旦进入这种状态, 客户端永远等下去;
+`retries=5` 根本不会触发, 因为第 1 次尝试就没返回。日志里唯一记录到的是上一行 1530.93 s 的完成,
+说明这类请求最终会返回, 但没有客户端侧上界。
+
+**处置**: kill -9 该进程 (未写 cache, `train_s0_cache.json` 仍是 80 题, 无数据损坏)。
+改为 `--only-ids` 逐题串行重发, 每题设外部 `timeout <N>`; 若单题多次卡死 → 记入 infra_fail_ids 走
+"不在 Evolver 失败池" 通道 (用户既定规则), 不再无限等待。
+
+**教训**: 非流式路径的 `urlopen(timeout=)` 不是整请求上界。长尾网关必须用外部 `timeout` 包裹进程,
+或改用 stream=true (有首 chunk 与 stall 双重超时)。liveness 判据用 rchar + utime 双冻结, 不能只看日志行数。
+
+## Issue #135 · #26 诊断发现: Evolver fail pool 未过滤 agent_ok=False, infra 失败会被当作模型失败进训练池 (2026-11-30, 0 API)
+
+**症状**: `tf_skill_optimizer_appsplus.py` 的 Evolver 失败池构造只按 `hard==0` 取题:
+`fail_items_all = [it for it in train_all if s0_cache_train[id]["hard"] == 0]`。
+Pro train 80 题的 S₀ cache 里有 4 道 `agent_ok=False` (provider HTTP 错误), 已全部进池 (池 21 题, 其中 4 道 infra)。
+
+**根因**: 取池判据遗漏 `agent_ok` 过滤。`run_one` 已正确把基础设施失败标 `agent_ok=False`, 但下游未消费该标记。
+
+**为何是问题**: 违反既定规则 "基础设施失败不得作为模型真实失败纳入 Evolver 训练失败池"; 会教 evolver 去修
+一个不存在的解题错误。**GLM-5.2 已冻结的 28 道 infra 若不改口径, 会同样进池**。
+
+**处置 (D2 候选, 待新独立集确认)**: 失败池改为 `hard==0 and agent_ok is True`; 并在 #19 GLM Evolver
+启动**前**加断言 "池内 agent_ok=False 计数 == 0", 否则 abort。
+
+**教训**: 任何"由 S₀ cache 派生的训练信号"都要同时检查 `hard` 与 `agent_ok` 两个维度。
+
+## Issue #136 · #26 诊断修正: `s0_cache_val_d5*.json` 不是门控所用 cache, 不可与 canonical 混算 (2026-11-30, 0 API)
+
+**症状**: `arm1/run_20261125_154821/s0_cache_val_d5*.json` 显示 56P/21 EmptyCode/16 mismatch;
+canonical `val_s0_cache.json` 显示 68P/16mm/9RT/2nz/1to/4infra。
+
+**根因**: `tf_run_log.json → args.s0_cache_val` 指向 `arm1/val_s0_cache_list.json` (与 canonical 逐条一致);
+`*_d5*` 是另一批产物 (含 `_d5_pair_0.py` 痕迹), 非门控输入。
+
+**处置**: 既往会话中 "7 道 val NameError 由 legacy/截断路由造成" 的推断**撤回**;
+7 道 NameError 在门控所用 cache 中确有其事, **成因未定位**, 列入未知。
+
+**另一条推断: 撤回后又再更正 (2026-11-30, 见 Issue #138)**:
+"test 上 109 道 NameError 是被 D5 harness 错误路由" —— 本 Issue 曾撤回它, 理由是 d26 脚本对
+**raw** `test_code` 计 `_d5_is_fn_call_item` 得 0/0/0。**该计数口径本身是错的**: 生产路径
+`_evaluate_d5` 收到的是 `truncate_test_code` 之后的 test_code。按截断后口径实测
+**路由数 = train 9 / val 57 / test 291**。因此 "harness 无关" 的结论不成立, 见 #138。
+
+**教训**: 涉及 harness 路由的假设必须用**生产路径实际输入** (截断后 test_code) 逐题验证;
+用未经生产的中间态 (raw test_code) 计数会得到相反结论。
+
+## Issue #137 · #27 refill 三连坑: watchdog 自杀 / 训练脚本覆盖 socket 超时 / kill 错作用域 (2026-11-30)
+
+**症状 A**: `refill_one.sh` 在 600 s 处发出 `kill -TERM -- -$child` 后, 30 s 后的 `kill -KILL -- -$child` never fires;
+python 子进程 (107135) 在 TERM 后仍存活 6+ 分钟, 直到 300 s socket 超时才退出。
+**根因 A**: watchdog 子 shell 与 child 处于**同一进程组** (setsid 只给外层 bash), `bash` 对后台 job 也忽略 SIGTERM
+→ 整组 TERM 把 watchdog 一并打死, KILL 永不执行。
+
+**症状 B**: 修完 A 后单题仍在 600 s 处 rc=124, 每次都卡满。`/proc/<pid>/environ` 显示包装脚本导出的
+`QWEN_CHAT_TIMEOUT_SECONDS=240`, 但 `scripts/rq3_a_s0_train.py:76` 无条件 `= "600"` 覆盖 → 5 次重试 × 600 s
+远大于 600 s 外框, 重试一次都没发生过。
+**根因 B**: 训练脚本硬编码 env, 忽略调用方意图。
+
+**症状 C**: `kill -KILL -- -$child` 写成了 `kill -KILL -- -$$` (自杀), 且按单 PID kill 时进程组内的
+`bash rq3_a_refill.sh` 会重新 `exec` python 导致 id 变了 → 报 "No such process"。
+
+**处置**: `refill_one.sh` 重写 v2 — watchdog 与 child 同组, 超时时 `kill -TERM $child` (单 PID) 等至多 20 s,
+再 `kill -KILL $child`; 训练脚本改 `os.environ.setdefault(...)` 尊重外层设置; 引擎重开后逐题校验
+`/proc/<child>/environ` 确认 `QWEN_CHAT_TIMEOUT_SECONDS=240` 与 key 存在 (只查存在性, 不打印)。
+
+**教训**: (1) setsid + 整组 kill 时, watchdog 必须与被监控进程**互斥**作用域; (2) 任何 env 驱动的超时,
+下游不得无条件覆盖; (3) 单 PID kill 比整组 kill 更稳, 但要处理 `exec` 后的 PID 变化 — 此处靠 watchdog 同组 + 单 PID 解决。
+
+## Issue #138 · #26 二次更正: D5 harness 路由计数口径错误 (raw vs 截断后 test_code) (2026-11-30, 0 API)
+
+**症状**: #136 依 d26 脚本 `*_fncall_routed: 0/0/0` 撤回 "NameError 由 D5 harness 路由造成" 假设;
+但两份 train cache (Pro/GLM) 的 legal 失败 `fail_reason` 明写
+`/tmp/.../_d5_pair_0.py", line 22, in <module>  sol = Solution(); got = sol.numSub(...)` —— 即**确实**走了 fn-call 路径。
+
+**根因**: 生产路径 `_evaluate_d5(prediction_text, truncate_test_code(tc), q)` 检测的是**截断后** test_code;
+`truncate_test_code` 把每个 stdin 元素转成 `repr(str)`, 截断后 `stdin[0]` 是 str 字面量 → `ast.literal_eval` 得 list → 命中。
+canonical split 的 **raw** `test_code` 里 `stdin[0]` 已是 JSON list → `ast.literal_eval(list)` 抛 TypeError → 检测 False。
+d26 脚本读的是 raw items → 系统性地漏数。
+
+**实测 (截断后口径, 0 API)**:
+
+| split | raw 计数 | 截断后计数 | n_items |
+|---|---|---|---|
+| train | 0 | 9 | 80 |
+| val | 0 | 57 | 395 |
+| test | 0 | 291 | 2765 |
+
+**逐题归属 (GLM train 9 道 legal 失败)**: 7 道 class-Solution NameError (1430 3516 5395 5449 5987 6911 7205),
+2 道 stdin 输出格式 (5089 精度截断 / 6968 tab-vs-space)。Pro cache 里 5395/6911/7205 已被后续重评修正为 pass,
+故 Pro 池 class-Solution = 4 道。
+
+**定性**: NameError 是**模型输出缺 `class Solution` 自包含入口**的真实失败, 不是 harness bug;
+但 "harness 路由 0" 的计数错误, 以及据此得出的 "训练池纯 stdin、S₁→S₅ 看不到接口问题" 的论断 **撤回** ——
+训练池失败**以接口自包含失败为主体**。
+
+**处置**: `memory/p1-5-gate-diagnosis-20261130.md` §3.1/§3.4/§5.4 已更正;
+`memory/glm-s0-infra-refill-20261130.md` 与 `MEMORY.md` 索引同步更正。D3 (接口自包含条款) 优先级上调。
+
+**教训**: 统计 harness 行为必须用**生产调用点的实参**复算, 不能用上游中间态。
+
+## Issue #139 · 研究决策: Pro "非正向已定案" 的范围修正 (2026-11-30, 用户裁决)
+
+**决策**: "Pro 非正向已定案" = **当前 Evolver 版本的实验结果定案**, 不是 "Pro 研究线关闭"。
+- 定案部分: −0.71 pp (166 救回 / 185 回归 / 净 −19, 2676 题), 如实保留, 不再补跑同一配置。
+- 未定案部分: Pro 上的算法研究继续, 目标自动进化取得 +0.5~1.0 pp。
+
+**为什么重要**: 此前会话把 "定案" 泛化为 "Pro 线关闭 + 不再投入 API"。
+该泛化会让 D3 等改进 **永远得不到 API 验证**, 与 "离线诊断指导下一次实验" 的初衷相反。
+
+**纪律 (不变)**:
+- 研发目标 ≠ 事后放宽统计标准; 微弱正点估计与统计显著正效果必须分别报告。
+- 新 API 实验须有: 明确改进假设 + 独立版本记录 + 预注册评估协议; **禁止反复跑直到正向**。
+- 现有 2676 题已用于失效诊断 → 其上的改进结论属探索性证据; 最终确认尽量换独立评估集。
+
+**详见**: `memory/pro-research-line-20261130.md` + `MEMORY.md` 索引。
+
+## Issue #140 · D3 前置阻塞: 回归题产物缺 response/fail_reason, 0 API 不可归因 (2026-11-30)
+
+**症状**: 想回答 "185 道回归里 173 道 def_stdin 为什么掉下来", 发现
+`outputs/rq3/deepseek-v4-pro/arm1_test_combined.json` 每条仅 `{hard, pass_rate, agent_ok, src, skill_sha256}`,
+`test_s0_cache.json` 亦无 `response`。两份 cache 均合成了 `fail_reason` 为空串 (`''`), 只能得知 hard=0。
+
+**根因**: Arm1 正式评测时未把生成代码落盘 (只存分数), 与 S₀ cache 早期设计的差异。
+
+**处置**: D3 诊断 (`memory/d3-interface-diagnosis-20261130.md`) 的 A3 明确列为"不可判定";
+若要归因需 路径 A: 用 S₀/Arm1 各自 skill 对 185 题重新生成一次代码 (370 次单请求), 落 response 后再判。
+**不得**用 "def 组 −21" 或任何既有计数去补齐原因。
+
+**教训**: 正式评测除了分数, 必须至少落 `fail_reason` / error_type; 否则后续失效分析全部要靠重跑。
+后续 GLM 与任何新实验的评测脚本需检查该字段是否落盘。
+
+## Issue #141 · D1' 子进程假死: 共享进程组的 `timeout -s KILL` 循环杀掉 D5 判分子进程 (2026-11-30)
+
+**症状**: `scripts/rq3_d_regress_attribution.py` 首批 20 题验收时, id 11 B_arm1 / 140 A_s0 等单臂卡 5~6 分钟无任何输出;
+父进程 `subprocess.run(capture_output, timeout)` 内嵌的 D5 逐 pair 判分子进程 (`_d5_pair_N.py`) 不返回。
+
+**根因**: 会话共享进程组里存在第三方 `timeout -s KILL` 循环在杀/匹配 python 子进程;
+`_evaluate_fn_call` 的 `subprocess.run(timeout=6)` 被连带影响, 导致 run() 永不返回 (不是模型慢)。
+
+**处置**:
+1. child 侧: `os.setpgrp()` + `PYTHONUNBUFFERED=1`, 让 D5 判分子进程脱离父进程组;
+2. parent 侧: 用 `Popen(...)+communicate(timeout=item_timeout)` 替代 `subprocess.run`,
+   超时后 `killpg(TERM)` → `killpg(KILL)`, 并写 `Infra` 标记记录 (不进四类结果)。
+3. `report()` 尾行打印 key 修正 (`scope_n`→`target_n/scoped_n`), 否则 20/20 完成后主函数抛 KeyError (数据不受影响)。
+
+**教训**: 长跑批处理不要把"D5 判分"放进共享会话进程组; 单条记录必须同时落 rc / wall_s / attempts_http,
+否则无法区分"模型慢"和"harness 假死"。首批验收期间仅 3/40 单臂为 infra(600 s 外框), 已按 infra 隔离。
+
+## Issue #142 · manifest 被误覆盖: probe 复用主脚本且 OUT 由 model 名外的常量决定 (2026-11-30)
+
+**症状**: 用 `rq3_d_regress_attribution.py --model glm-5.2 --ids 2313` 做 GLM 单请求探针,
+它把 `outputs/rq3/deepseek-v4-pro/d1p/manifest.json` 与 `d1p_report.json` 改写成 `model=glm-5.2, scope_n=0`。
+**根因**: `OUT = ARMDIR + "/d1p"` 硬编码为 Pro 目录, 不随 `--model` 变化; `--ack-batch` 只写 warning 不阻断。
+请求未发出 (scope_n=0, 应立即退出), 但 manifest 在发请求前就写了。
+
+**处置**: 按同口径恢复 Pro manifest (model / serialized_request / skill sha / decoding / call_order),
+补 `batch_plan` (20 验收 + 165 剩余), 并把被覆盖后的字段原样存进 `old_fields_after_overwrite` 作为审计证据。
+逐题产物 `items/*.json` 与 `calls.jsonl` 未受影响 (运行中仅追加)。`d1p_report.json` 可随时 0 API 重建 (视为派生文件)。
+
+**教训**: 探针必须输出到独立目录; 任何写 pre-registration 文件的脚本, 应在 `--ids` 与 `--model` 不匹配时直接 BLOCKED。
+
+## Issue #143 · #27 GLM 剩余 26 题: 非长度问题, 是特定输入触发服务端静默断连 (2026-11-30, 探针实发 5 次)
+
+**症状**: 26 题在 11 月 27 日日志里全部恰好 1531 s 结束 (`attempts_item_upper` 10~12), 判为 infra。
+**探针 (今日, 单请求, retries=1, socket 500 s)**:
+
+| 探针 | 结果 |
+|---|---|
+| 极简 "Say OK" (max_tokens 64) | OK 2.9 s |
+| "数到 2000" (max_tokens 2048) | OK 51.2 s, 2048 tok 打满 |
+| "数到 2000" (max_tokens 16384) | OK 138.5 s, 5794 tok |
+| **真题 2313 (S₀ skill)** | 301.6 s → `Remote end closed connection without response` (单次请求, 无重试) |
+| 真题 362 + 6937 | 600 s 内无返回 (timeout 命令杀) |
+
+**结论**: 网关/vLLM 对这两个真实 prompt 的服务端处理挂起 (非我们的客户端超时, 非长输出: 362 在历史日志里
+只产出 3248 tok 就死)。同类短输出结束的题 (4367/427/2655) 是通的 → 是**特定输入**触发的服务端问题。
+上游 GLM 无法从客户端侧修复; 客户端调大超时只会让 infra 等待更久, 不产生合法结果。
+
+**处置 (待用户裁决)**: 冻结配置不变的前提下, 26 题计入"基础设施失败"并单独报告,
+80 题口径 = 有效通过 + 有效失败 + 基础设施失败 (26), 不把 infra 当模型失败。
+**不做**: 改 max_tokens / temperature / thinking 以期绕过 (会破坏与其余 54 题的配置一致性)。
+**另**: 原始 54 条合法结果里 6 条 completion=3248 恰好等于 2048×1.586 (疑似网关内部扣减), 记为观察, 不改判定。
+
+**审计补充 (0 API 复核)**: `calls_s0.jsonl` 86 条的 `latency_s` **最大值 1531.6 s, 95 分位也是 1531.6 s** ——
+即所有超 25 分钟的记录都停在同一个 1531 s 窗口上, 说明该批执行被外层 wall-clock 在约 1531 s 处整体终止,
+而不是逐题各自超时。pcov: 26 题的 `attempts_item_upper` (10~12) 也随之不可信, 不能当作"重试了 10 次"的证据。
+⟹ 26 题的 infra 判定仍成立 (确实无合法结果), 但**原因从"逐题重试耗尽"更正为"批次窗口终止 + 至今无法复现"**;
+今日探针 (2313 单请求 301 s 服务端断连) 是独立证据, 表明至少该题上游确有服务端问题。
+
+## Issue #144 · D1′ 残批: 单臂 600 s 外框超时达 26/370 (7%), 集中在长思考题 (2026-12-01)
+
+**症状**: 185 题两臂重生成 (370 arm), 26 个 arm 在 600 s 外框被杀 → 20 道题归入 infra
+(A_s0 超时 13 / B_arm1 超时 13, 其中两臂皆超时 6 题)。
+**根因**: Pro 在部分题上思考期极长 (合法 arm 延迟中位 44 s, p90 322 s, 35 个 arm >300 s), 与题目无关的
+随机服务端排队叠加后越过 600 s; 不是脚本 bug (`killpg` 按设计工作, 记录为 `pass_rate=-3.0, agent_ok=False`)。
+典型: id 5052 A_s0 600 s 超时, 同一题的 B_arm1 484.7 s 正常 Pass; 7094/884/7023 同型。
+**处置**: 按预注册规则不重试 (否则引入结果驱动偏差), 这 20 题**不进四分类**, 在报告中单列为 infra。
+**教训**: 归因类实验里 "历史 Arm1 失败" 与 "当次超时" 必须分开 —— 本次 20 道 infra 全部来自回归集合
+(历史标签即 S₀ pass / Arm1 fail); 其中 8 道另一臂当次是 Pass/fail 的可判结果, 若把超时臂当作失败
+就会把这部分错误计入 "回归复现", 高估复现率。

@@ -75,6 +75,14 @@ from experience.templates_math import (  # noqa: E402
     FAILURE_MODE_TEMPLATE, FAILURE_MERGE_TEMPLATE, COMPOSE_APPEND_TEMPLATE,
 )
 
+# budget_guard 的 BudgetExceeded 是预算硬停信号, 不应被 run_one 的宽泛 except Exception 吞成
+# per-item failure (否则 wall/calls 超限时进程卡死循环: guard raise → run_one catch 成 abandoned
+# → eval_paired 全 dropped → 进程不前进不退出). 这里 import 用于 run_one re-raise. 见 #21.
+try:
+    from budget_guard import BudgetExceeded as _BudgetExceeded  # noqa: E402
+except Exception:  # budget_guard 未 install 时 (如独立 import tf_global) 无 re-raise, 零回归
+    _BudgetExceeded = ()  # except _BudgetExceeded 永不匹配 → 行为同旧
+
 S0_DEFAULT = "/data/zhuldz/skillopt/skillopt/envs/livemathematicianbench/skills/initial.md"
 SPLIT_DEFAULT = "/data/zhuldz/skillopt/outputs/full_seed_0724/_generated_splits/livemathematicianbench_2-1-7_seed42"
 OUT_DIR = "/data/zhuldz/lunwen/rl/train/verl1/outputs/tf_skill_math_v2"
@@ -197,6 +205,8 @@ def run_one(item: dict, skill_content: str, stage: str = "tf_v2_b", k: int = 1,
                     })
                 except Exception:
                     pass  # 持久化失败不影响评测主链
+        except _BudgetExceeded:
+            raise  # #21: 预算硬停信号不被吞成 per-item failure, 向上传播促 evolver 优雅退出
         except Exception as e:
             res["fail_reason"] = f"exception: {e!r}"
             k_err += 1

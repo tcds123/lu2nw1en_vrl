@@ -73,7 +73,7 @@ def main() -> int:
     os.environ["QWEN_CHAT_ENABLE_THINKING"] = "false"
     os.environ["QWEN_CHAT_MAX_RPM"] = str(a.rpm)
     os.environ["QWEN_CHAT_BURST"] = str(a.burst)
-    os.environ["QWEN_CHAT_TIMEOUT_SECONDS"] = "600"
+    os.environ.setdefault("QWEN_CHAT_TIMEOUT_SECONDS", "600")  # #135: 允许包装脚本收紧 (单次 HTTP socket 超时)
     os.environ["TARGET_BACKEND"] = "qwen_chat"
     os.environ["OPTIMIZER_BACKEND"] = "qwen_chat"
     sys.path.insert(0, SKILLOPT)
@@ -168,6 +168,13 @@ def main() -> int:
                 cache[str(r["id"])] = r
             except Exception as e:  # noqa: BLE001
                 errs.append({"id": futs[fut], "err": repr(e)[:300]})
+            # 每题落盘 (2026-11-30 #27): 外层 wall-clock timeout 可能在最后一题上 SIGTERM,
+            # 原先只在全部结束后写 cache → 超时即全丢。逐题原子写保证可续跑。
+            if only:
+                _tmp = cache_path + ".tmp"
+                with open(_tmp, "w", encoding="utf-8") as f:
+                    json.dump(cache, f, ensure_ascii=False, indent=2)
+                os.replace(_tmp, cache_path)
             if n % 10 == 0:
                 print(f"[rq3a] {n}/{len(train_items)} done", flush=True)
 
