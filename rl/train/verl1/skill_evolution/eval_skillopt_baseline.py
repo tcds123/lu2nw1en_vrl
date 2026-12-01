@@ -65,10 +65,25 @@ def main():
         stage=f"{CAND_LABEL}_test_paired", k=K, eval_deadline_s=5400)
     ci = bootstrap_ci_lower(per_item)
     print(f"结果: mean_pass={mean_pass:.4f} delta={mean_delta:+.4f} n={n} CI_lower={ci:+.4f}")
-    if ci > 0:
-        print(f"✅ {CAND_LABEL} 强成功: Δ>0 且 CI_lower>0")
+    # A5 修复 (审计 §3, 2026-12-01): 最低覆盖门 — 控制台与 JSON 共用同一 verdict。
+    # n < min_coverage → INCOMPLETE (不判 strong); 不改 ci>0 正式阈值, 仅加覆盖前置门。
+    # 向上取整: (n+1)//2 保证 ≥50% (否则 52/105 会过 //2=52).
+    _L2_MIN_COV = max(2, (len(test_items) + 1) // 2)
+    _L2_cov_ok = n >= _L2_MIN_COV
+    if not _L2_cov_ok:
+        _L2_verdict = "incomplete"
+    elif ci > 0:
+        _L2_verdict = "strong"
     elif mean_delta > 0:
+        _L2_verdict = "medium"
+    else:
+        _L2_verdict = "weak"
+    if _L2_verdict == "strong":
+        print(f"✅ {CAND_LABEL} 强成功: Δ>0 且 CI_lower>0 且覆盖 {n}/{len(test_items)}≥{_L2_MIN_COV}")
+    elif _L2_verdict == "medium":
         print(f"🟡 {CAND_LABEL} 中等: Δ>0 但 CI 跨零")
+    elif _L2_verdict == "incomplete":
+        print(f"⚪ {CAND_LABEL} 不完整: 有效配对 {n}/{len(test_items)} < 最低覆盖 {_L2_MIN_COV}, 仅诊断不判强结论")
     else:
         print(f"🔴 {CAND_LABEL} 弱/失败: Δ≤0")
 
@@ -89,6 +104,10 @@ def main():
     print(f"  meta    (n={len(meta_deltas)}): mean={meta_mean:+.4f} CI_lower={meta_ci:+.4f}")
     print(f"  not_meta(n={len(nm_deltas)}): mean={nm_mean:+.4f} CI_lower={nm_ci:+.4f}")
 
+    # A5 修复: L3 分层最低覆盖 n<2 → 该层 INCOMPLETE
+    _L3_meta_cov = len(meta_deltas) >= 2
+    _L3_nm_cov = len(nm_deltas) >= 2
+
     result = {
         "eval": "skillopt_baseline_paired",
         "cand_skill_path": CAND_SKILL,
@@ -99,9 +118,12 @@ def main():
         "k": K, "shuffle_seed": SHUFFLE_SEED,
         "L2": {"mean_pass": round(mean_pass, 6), "delta": round(mean_delta, 6),
                "ci_lower": round(ci, 6), "n": n,
-               "verdict": "strong" if ci > 0 else ("medium" if mean_delta > 0 else "weak")},
-        "L3": {"meta": {"n": len(meta_deltas), "mean": round(meta_mean, 6), "ci_lower": round(meta_ci, 6)},
-               "not_meta": {"n": len(nm_deltas), "mean": round(nm_mean, 6), "ci_lower": round(nm_ci, 6)}},
+               "min_coverage": _L2_MIN_COV, "coverage_ok": _L2_cov_ok,
+               "verdict": _L2_verdict},
+        "L3": {"meta": {"n": len(meta_deltas), "mean": round(meta_mean, 6), "ci_lower": round(meta_ci, 6),
+                        "coverage_ok": _L3_meta_cov},
+               "not_meta": {"n": len(nm_deltas), "mean": round(nm_mean, 6), "ci_lower": round(nm_ci, 6),
+                            "coverage_ok": _L3_nm_cov}},
         "per_item_delta": {str(q): [round(float(x), 6) for x in v] for q, v in per_item.items()},
         "budget_final": budget_guard.status(),
     }

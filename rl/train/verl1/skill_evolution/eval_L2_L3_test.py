@@ -61,10 +61,25 @@ def main():
         stage="L2_test_paired", k=K, eval_deadline_s=5400)
     ci = bootstrap_ci_lower(per_item)
     print(f"L2 结果: mean_pass={mean_pass:.4f} delta={mean_delta:+.4f} n={n} CI_lower={ci:+.4f}")
-    if ci > 0:
-        print(f"✅ L2 强成功: Δ>0 且 CI_lower>0 (独立评测显著正向)")
+    # A5 修复 (审计 §3, 2026-12-01): 最低覆盖门 — 控制台与 JSON 共用同一 verdict。
+    # n < min_coverage → INCOMPLETE (不判 strong); 不改 ci>0 正式阈值, 仅加覆盖前置门。
+    # 向上取整: (n+1)//2 保证 ≥50% (否则 52/105 会过 //2=52).
+    _L2_MIN_COV = max(2, (len(test_items) + 1) // 2)
+    _L2_cov_ok = n >= _L2_MIN_COV
+    if not _L2_cov_ok:
+        _L2_verdict = "incomplete"
+    elif ci > 0:
+        _L2_verdict = "strong"
     elif mean_delta > 0:
+        _L2_verdict = "medium"
+    else:
+        _L2_verdict = "weak"
+    if _L2_verdict == "strong":
+        print(f"✅ L2 强成功: Δ>0 且 CI_lower>0 且覆盖 {n}/{len(test_items)}≥{_L2_MIN_COV}")
+    elif _L2_verdict == "medium":
         print(f"🟡 L2 中等: Δ>0 但 CI 跨零 (有信号待加固)")
+    elif _L2_verdict == "incomplete":
+        print(f"⚪ L2 不完整: 有效配对 {n}/{len(test_items)} < 最低覆盖 {_L2_MIN_COV}, 仅诊断不判强结论")
     else:
         print(f"🔴 L2 弱/失败: Δ≤0")
 
@@ -91,21 +106,8 @@ def main():
     print(f"  not_meta(n={len(nm_deltas)}): mean={nm_mean:+.4f} CI_lower={nm_ci:+.4f}")
 
     # 落盘 L2/L3 结果
-    # A5 修复 (审计 §3, 2026-12-01): 最低覆盖门 — n < min_coverage 不判 strong (只诊断)。
-    # 审计实测 106 题仅 1 个有效正配对时仍写出 strong (下界 +100pp)。
-    # 不改变正式 CI 阈值 (ci>0), 仅加覆盖前置门: n < max(2, 0.5*test_n) → INCOMPLETE。
-    _L2_MIN_COV = max(2, len(test_items) // 2)  # 整体最低覆盖: 至少 2 题 且 ≥ 50% 题集
-    _L2_cov_ok = n >= _L2_MIN_COV
-    if not _L2_cov_ok:
-        _L2_verdict = "incomplete"
-    elif ci > 0:
-        _L2_verdict = "strong"
-    elif mean_delta > 0:
-        _L2_verdict = "medium"
-    else:
-        _L2_verdict = "weak"
-
-    # L3 分层最低覆盖: n_meta < 2 或 n_nm < 2 → 该层 INCOMPLETE (不判 strong)
+    # A5 修复: 控制台与 JSON 共用同一 verdict (_L2_verdict / _L2_MIN_COV / _L2_cov_ok
+    # 已在上方控制台打印处计算)。L3 分层最低覆盖: n<2 → 该层 INCOMPLETE。
     _L3_meta_cov = len(meta_deltas) >= 2
     _L3_nm_cov = len(nm_deltas) >= 2
 

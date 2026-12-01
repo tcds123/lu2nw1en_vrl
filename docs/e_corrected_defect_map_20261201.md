@@ -20,9 +20,9 @@
 |---|------|---------|---------|------|
 | B7 | 全局晋升 if 跨参考比较 | e:3325(facet_edit),3400(xo-MP),3541(xo-2p),3665(overlay),3948(expand),2871(strengthen); 经典:3184,4883 | 全局只比较对锁定G的证据; 一批只提交一次赢家 | 待修 |
 | B8 | 叶替换比较异参考 | e:3307; 经典:3166; 涌现叶复制 e:3079-3081 | 叶替换绑定批开始锁定L; 涌现叶不复制全局分数 | 待修 |
-| B9 | 同批可重复提交全局 | e:3323-3332; 经典:3182-3191 | 锁定批开始best_val_delta作基准, 循环内不更新, 选max后单次提交 | 待修 |
+| B9 | 同批可重复提交全局 + 旧门槛拒绝连续小幅晋升 | e:3323-3332; 经典:3182-3191 | **锁定批开始时的 Skill L 和 G** (非 best_val_delta); 叶更新用对 L 的配对证据, 全局候选用对 G 的配对证据, 从合格候选提交一次全局赢家; L=G 时复用同一条证据; 预算只允许复评部分候选时先固定送审规则, 赢家=实际完成 G 比较的候选中的赢家. 锁 best_val_delta 只防同批重复提交, 不能解 50→60→64 第二步被旧 +10pp 拒绝. | 待修 |
 | B10 | expand历史增量饱和跨参考 | e:3918-3929 | 仅同参考同协议比较type_best_delta; 无同参考旧证据跳过 | 待修 |
-| B11 | crossover/strengthen开paired仍读S0缓存 | e:3520(xo-2p),3239(xo-MP),2841(strengthen) | paired_rescore=True时也改用eval_paired vs best_skill | 待修 |
+| B11 | crossover/strengthen开paired仍读S0缓存 | e:3520(xo-2p),3239(xo-MP),2841(strengthen) | paired_rescore=True时也改用eval_paired vs best_skill; Crossover/Strengthen 接同一全局竞争规则 | 待修 |
 
 ## C. E 生成/状态/事件 (§5, §6)
 
