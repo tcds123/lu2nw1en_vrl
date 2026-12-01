@@ -468,7 +468,9 @@ def eval_on(items, skill_content, s0_cache, stage="tf_v2_val", k=1, eval_deadlin
     deadline_hit = False
     try:
         for fut in done:
-            results.append((futs[fut]["id"], fut.result()))
+            # A2 修复 (审计 §3, 2026-12-01): 统一 qid 为 str, 与 s0_cache key (str) / per_item / done_qids 同口径.
+            # 旧行为用原始 item["id"] (LiveMath 数字 qid 是 int) → int 查 str-keyed cache 永远 miss → 回退 0 → delta 虚高.
+            results.append((str(futs[fut]["id"]), fut.result()))
     except (TimeoutError, _FuturesTimeoutError):
         # 墙钟超时: 已完成的结果保留, 未完成的取消 (socket 卡住时 future.result 永不返回).
         # 这避免 urllib socket.read 无超时导致整批 eval 永久死锁 (PID 53188 死锁根因).

@@ -505,18 +505,20 @@ def subset_signal(per_item_delta, meta_mask):
                   if meta_mask.get(q, False) and v]
     notmeta_means = [sum(v) / len(v) for q, v in per_item_delta.items()
                      if not meta_mask.get(q, True) and v]
-    def _ci(ms):
+    def _ci(ms, pct=2.5):
         if len(ms) < 2:
             return float("-inf")
         rng = _np.random.default_rng(42)
         arr = _np.asarray(ms)
         samples = rng.choice(arr, size=(1000, len(arr)), replace=True).mean(axis=1)
-        return float(_np.percentile(samples, 2.5))
+        return float(_np.percentile(samples, pct))
+    # A6 修复 (审计 §4, 2026-12-01): 补 ci_upper (97.5 分位), 镜像 group_signal.
+    # 旧版缺 ci_upper → _veto_regression 查 bucket.get("ci_upper", inf) → 缺键回退 inf → 两路上界 Veto 失效.
     return {
         "meta": {"mean": float(_np.mean(meta_means)) if meta_means else 0.0,
-                 "ci": _ci(meta_means), "n": len(meta_means)},
+                 "ci": _ci(meta_means), "ci_upper": _ci(meta_means, 97.5), "n": len(meta_means)},
         "not_meta": {"mean": float(_np.mean(notmeta_means)) if notmeta_means else 0.0,
-                     "ci": _ci(notmeta_means), "n": len(notmeta_means)},
+                     "ci": _ci(notmeta_means), "ci_upper": _ci(notmeta_means, 97.5), "n": len(notmeta_means)},
     }
 
 

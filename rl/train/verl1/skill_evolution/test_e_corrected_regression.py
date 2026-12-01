@@ -269,14 +269,18 @@ except Exception as e:
 # 场景 6: Expand prompt 矛盾 Meta 禁令 (审计 §5)
 # SECTION_EXPAND_PROMPT 含 "Do NOT address meta" 但 target_type 可能是 Meta
 # ===================================================================
-print("\n--- 场景 6: Expand prompt 矛盾 Meta 禁令 ---")
+print("\n--- 场景 6: Expand prompt 矛盾 Meta 禁令 (C16 已修) ---")
 
 try:
     with open("skill_evolver_math_e.py") as f:
         src = f.read()
+    # C16 修复后: 矛盾 Meta 禁令应已删除
     has_meta_ban = "Do NOT address" in src and "meta" in src.lower()
-    check("矛盾 Meta 禁令存在 (待删)", has_meta_ban,
-          "修复后: 删除实际 Expand prompt 中的矛盾 Meta 禁令")
+    check("矛盾 Meta 禁令已删除 (C16 修复)", not has_meta_ban,
+          "修复后: Expand prompt 不再含矛盾 Meta 禁令")
+    # 确认仍有"Do NOT restate existing guidance" (保留自主发现约束)
+    has_noreststate = "Do NOT restate" in src
+    check("保留 'Do NOT restate existing guidance'", has_noreststate)
 
 except Exception as e:
     check("场景6 执行", False, str(e))

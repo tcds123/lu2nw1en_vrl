@@ -91,6 +91,24 @@ def main():
     print(f"  not_meta(n={len(nm_deltas)}): mean={nm_mean:+.4f} CI_lower={nm_ci:+.4f}")
 
     # 落盘 L2/L3 结果
+    # A5 修复 (审计 §3, 2026-12-01): 最低覆盖门 — n < min_coverage 不判 strong (只诊断)。
+    # 审计实测 106 题仅 1 个有效正配对时仍写出 strong (下界 +100pp)。
+    # 不改变正式 CI 阈值 (ci>0), 仅加覆盖前置门: n < max(2, 0.5*test_n) → INCOMPLETE。
+    _L2_MIN_COV = max(2, len(test_items) // 2)  # 整体最低覆盖: 至少 2 题 且 ≥ 50% 题集
+    _L2_cov_ok = n >= _L2_MIN_COV
+    if not _L2_cov_ok:
+        _L2_verdict = "incomplete"
+    elif ci > 0:
+        _L2_verdict = "strong"
+    elif mean_delta > 0:
+        _L2_verdict = "medium"
+    else:
+        _L2_verdict = "weak"
+
+    # L3 分层最低覆盖: n_meta < 2 或 n_nm < 2 → 该层 INCOMPLETE (不判 strong)
+    _L3_meta_cov = len(meta_deltas) >= 2
+    _L3_nm_cov = len(nm_deltas) >= 2
+
     result = {
         "eval": "L2_L3_test_independent",
         "best_skill_md5": md5(best_skill)[:12],
@@ -99,9 +117,12 @@ def main():
         "k": K, "shuffle_seed": SHUFFLE_SEED,
         "L2": {"mean_pass": round(mean_pass, 6), "delta": round(mean_delta, 6),
                "ci_lower": round(ci, 6), "n": n,
-               "verdict": "strong" if ci > 0 else ("medium" if mean_delta > 0 else "weak")},
-        "L3": {"meta": {"n": len(meta_deltas), "mean": round(meta_mean, 6), "ci_lower": round(meta_ci, 6)},
-               "not_meta": {"n": len(nm_deltas), "mean": round(nm_mean, 6), "ci_lower": round(nm_ci, 6)}},
+               "min_coverage": _L2_MIN_COV, "coverage_ok": _L2_cov_ok,
+               "verdict": _L2_verdict},
+        "L3": {"meta": {"n": len(meta_deltas), "mean": round(meta_mean, 6), "ci_lower": round(meta_ci, 6),
+                        "coverage_ok": _L3_meta_cov},
+               "not_meta": {"n": len(nm_deltas), "mean": round(nm_mean, 6), "ci_lower": round(nm_ci, 6),
+                            "coverage_ok": _L3_nm_cov}},
         "per_item_delta": {str(q): [round(float(x), 6) for x in v] for q, v in per_item.items()},
         "budget_final": budget_guard.status(),
     }

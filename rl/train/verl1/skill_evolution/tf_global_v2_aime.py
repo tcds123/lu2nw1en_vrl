@@ -304,7 +304,8 @@ def eval_on(items, skill_content, s0_cache, stage="tf_v2_aime_val", k=1, eval_de
     deadline_hit = False
     try:
         for fut in done:
-            results.append((futs[fut]["id"], fut.result()))
+            # A2 修复 (审计 §3, 2026-12-01): 统一 qid 为 str, 与 s0_cache key (str) / per_item 同口径.
+            results.append((str(futs[fut]["id"]), fut.result()))
     except (TimeoutError, _FuturesTimeoutError):
         deadline_hit = True
         stuck = [f for f in futs if not f.done()]
