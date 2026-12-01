@@ -56,14 +56,18 @@
 ## B7-B11 实现暂停 (2026-12-01, 用户指示)
 简化修复 (paired `>0` / L≠G 永久排除) 存在算法语义偏差, 用户暂停实现.
 工作树有未提交的 B7-B11 尝试 diff (保留, 不 reset).
+**已独立归档**: docs/codex_review/b7_b11_paused_attempt_20261201.patch (339行, 不继承进正式修复).
 设计冻结文档: `docs/b7_b11_design_freeze_20261201.md`
+- **方案 A 已确认** (用户 2026-12-01): 完整 L/G 双重比较, 所有候选保留双路竞争, L==G 复用, 不引入送审
 - P/L/G/S0 四身份: inherit+pop_mutation 时三者全不同; 评估 reference ≠ 生成父本 P
-- comparator 矩阵 (源码核查): facet_edit(G if inherit else L) / overlay(G) / expand(G) / crossover+S0 / strengthen+S0
+- comparator 矩阵 (7算子全覆盖): facet_edit(G if inherit else L)/overlay(G)/expand(G)/crossover+S0/strengthen+S0/**E Prune(G)**
 - leaf.val_delta 口径不全清零: 初始 base_delta(vs S0) / 涌现 best_val_delta(vs G) / resume prior log
-- 三方案: A 完整双重(推荐) / B 共享采样 / C 有限送审(引入新政策, 不擅自采用)
 - ComparisonReport 设计: 评估分数绑定 actual_reference_hash
+- 证据兼容条件 7 项: reference/protocol/probe/qids/batch/score_kind/status
+- 叶竞争适用性: 仅 facet_edit 需双证据, 其余 5 算子只需 vs-G (无叶概念)
+- 14 处消费者全部有处理方案 (donor/archive/sample 已核查)
 - 真实入口测试 T1-T10 待完成 (需 mock llm + 完整 args + Codex fixture)
-- 待确认: 方案选择 / non-paired S0 可比性 / inherit 叶定义 / 涌现新叶 L 证据 / Codex fixture
+- 7 项待确认问题完整决策格式 (§11): Q1双评估触发/Q2 non-paired S0/Q3 inherit叶定义/Q4 leaf.val_delta/Q5涌现新叶L证据/Q6 rescue floor/Q7 Codex fixture
 Issue 记录: `docs/phase2_issues.md` (2026-12-01 条目)
 
 ## Step 1 回归基线结果 (修改前, 确认审计缺陷存在)
