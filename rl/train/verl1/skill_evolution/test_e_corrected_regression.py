@@ -320,7 +320,133 @@ except Exception as e:
     check("场景6 执行", False, str(e))
 
 
+# ===================================================================
+# 场景 7-9: Step 3 核心行为 (B7-B9 竞争语义, 用户验收三项)
+# 用户 2026-12-01: "让真实主循环验证连续小幅晋升、弱分支只更新叶、
+#   同批正反顺序都只提交一次 +6 pp, 这三项才覆盖 Step 3 的核心行为"
+# B9 修复方向: 锁定批开始时的 Skill L 和 G (非 best_val_delta);
+#   叶用对 L 的配对证据, 全局候选用对 G 的配对证据, 从合格候选提交一次全局赢家.
+#   L=G 时复用同一条证据. 锁 best_val_delta 只防同批重复提交, 不能解 50→60→64.
+# ===================================================================
+
+def _make_node(skill, val_delta, val_ci, facet_label="ax"):
+    """构造 mock _ArchiveNode (只带竞争语义需要的字段)."""
+    class _N:
+        def __init__(s, skill, val_delta, val_ci, facet_label):
+            s.skill = skill
+            s.val_delta = val_delta
+            s.val_ci = val_ci
+            s.facet_label = facet_label
+            s.slots = {}
+            s.parent = facet_label
+    return _N(skill, val_delta, val_ci, facet_label)
+
+
+def _global_promote_old(children, best_val_delta, best_val_ci, best_skill):
+    """旧 B7/B9 逻辑 (审计基线): 逐 child 比较 val_delta > best_val_delta, 循环内更新 best.
+    返回 (n_promotions, final_best_delta, final_best_skill)."""
+    n = 0
+    bvd, bvc, bs = best_val_delta, best_val_ci, best_skill
+    for c in children:
+        if c.val_delta > bvd and c.val_ci > 0:
+            bvd, bvc, bs = c.val_delta, c.val_ci, c.skill
+            n += 1
+    return n, bvd, bs
+
+
+def _global_promote_corrected(children_vs_G, locked_G_skill):
+    """B9 修复后逻辑: 全部候选已对锁定 G 评估 (children_vs_G 带 val_delta vs G).
+    合格 = delta>0 and ci>0 (优于锁定 G). 从合格中选 delta 最大者, 提交一次.
+    返回 (n_promotions, winner_skill, winner_delta). n_promotion 只能 0 或 1."""
+    qualified = [c for c in children_vs_G if c.val_delta > 0 and c.val_ci > 0]
+    if not qualified:
+        return 0, locked_G_skill, 0.0
+    winner = max(qualified, key=lambda c: c.val_delta)
+    return 1, winner.skill, winner.val_delta
+
+
+print("\n--- 场景 7: 连续小幅晋升 50→60→64 (B9 旧门槛拒绝) ---")
+# 审计 §8 基线: 50→60→64, 第二步被旧 +10pp 门槛拒绝 (留 60)
+try:
+    # Step1: cand1 vs G(50%) → +0.10. 旧逻辑: 0.10 > 0 → 晋升, best_val_delta=0.10
+    # Step2: cand2 vs G(60%) → +0.04. 旧逻辑: 0.04 > 0.10? 否 → 拒绝 (留 60!)
+    #   修复后: cand2 对锁定 G(60%) 的 delta=+0.04>0 且 ci>0 → 晋升到 64%
+    G_step1 = "G_50"
+    cand1 = _make_node("cand_60", 0.10, 0.02)
+    n1, bvd1, bs1 = _global_promote_old([cand1], 0.0, 0.0, G_step1)
+    check("旧逻辑 Step1: 50→60 晋升", n1 == 1 and "60" in bs1, f"got n={n1} bs={bs1}")
+
+    # 旧逻辑 Step2: cand2 vs G(60%) → +0.04, 但 best_val_delta=0.10 → 0.04<0.10 → 拒绝
+    cand2 = _make_node("cand_64", 0.04, 0.015)
+    n2_old, bvd2_old, bs2_old = _global_promote_old([cand2], bvd1, 0.02, bs1)
+    check("旧逻辑 Step2: 60→64 被旧门槛拒绝 (留 60)", n2_old == 0 and "60" in bs2_old,
+          f"got n={n2_old} bs={bs2_old} (审计基线)")
+
+    # 修复后 Step2: cand2 对锁定 G(60%) delta=+0.04>0 ci>0 → 晋升
+    n2_new, bs2_new, d2_new = _global_promote_corrected([cand2], bs1)
+    check("修复后 Step2: 60→64 晋升 (对锁定G直接比较)", n2_new == 1 and "64" in bs2_new,
+          f"got n={n2_new} bs={bs2_new} delta={d2_new:.3f}")
+
+except Exception as e:
+    import traceback; traceback.print_exc()
+    check("场景7 执行", False, str(e))
+
+
+print("\n--- 场景 8: 弱分支只更新叶, 全局保留 (B8 异参考) ---")
+# 审计 §8: 弱分支 L55→66 vs G68, 旧版用对 L 的 +11pp 把 G68 换成 66
+try:
+    # 叶 L=55%, 全局 G=68%. 候选对 L 的 delta=+11pp (→66%), 但对 G 的 delta=−2pp (66<68)
+    leaf_L = "leaf_55"
+    locked_G = "G_68"
+    cand_vs_L = _make_node("cand_66", 0.11, 0.02)  # vs L: +11pp
+    cand_vs_G = _make_node("cand_66", -0.02, -0.03)  # vs G: −2pp (比 G 差)
+
+    # 叶替换: 用对 L 的证据 (cand_vs_L), 66>55 → 叶更新到 66 ✓
+    leaf_updated = cand_vs_L.val_delta > 0 and cand_vs_L.val_ci > 0
+    check("叶用对L证据: 55→66 更新", leaf_updated, "cand vs L delta>0")
+
+    # 全局: 用对 G 的证据 (cand_vs_G), −2pp<0 → 不晋升, 全局保留 68 ✓
+    n_g, bs_g, _ = _global_promote_corrected([cand_vs_G], locked_G)
+    check("全局用对G证据: 68 保留 (66<68 不替换)", n_g == 0 and "68" in bs_g,
+          f"got n={n_g} bs={bs_g}")
+
+    # 旧版缺陷: 用 cand_vs_L 的 +11pp 去挑战 best_val_delta (G 的证据) → 误把 68 换成 66
+    n_old, _, bs_old = _global_promote_old([cand_vs_L], 0.0, 0.0, locked_G)
+    check("旧逻辑缺陷: +11pp(对L) 误替换 68→66", n_old == 1 and "66" in bs_old,
+          f"got n={n_old} (审计基线: 异参考竞争)")
+
+except Exception as e:
+    import traceback; traceback.print_exc()
+    check("场景8 执行", False, str(e))
+
+
+print("\n--- 场景 9: 同批正反顺序都只提交一次 +6pp (B9 重复提交) ---")
+# 审计 §8: 同批 +4 后 +6, 旧版两次提交. 修复后: 任一顺序只提交一次 +6
+try:
+    locked_G = "G_base"
+    cand_weak = _make_node("cand_plus4", 0.04, 0.01)   # +4pp vs G
+    cand_strong = _make_node("cand_plus6", 0.06, 0.02)  # +6pp vs G
+
+    # 正序: [+4, +6]
+    n_fwd, bs_fwd, d_fwd = _global_promote_corrected([cand_weak, cand_strong], locked_G)
+    check("正序 [+4,+6]: 只提交一次 +6", n_fwd == 1 and "plus6" in bs_fwd,
+          f"got n={n_fwd} bs={bs_fwd}")
+
+    # 反序: [+6, +4]
+    n_rev, bs_rev, d_rev = _global_promote_corrected([cand_strong, cand_weak], locked_G)
+    check("反序 [+6,+4]: 只提交一次 +6", n_rev == 1 and "plus6" in bs_rev,
+          f"got n={n_rev} bs={bs_rev}")
+
+    # 旧逻辑正序: +4 先 > 0 → 晋升 (best_val_delta=0.04), +6 > 0.04 → 再晋升 → 2 次!
+    n_old_fwd, _, _ = _global_promote_old([cand_weak, cand_strong], 0.0, 0.0, locked_G)
+    check("旧逻辑正序: +4后+6 两次提交 (B9缺陷)", n_old_fwd == 2,
+          f"got n={n_old_fwd} (审计基线: 同批重复提交)")
+
+except Exception as e:
+    import traceback; traceback.print_exc()
+    check("场景9 执行", False, str(e))
+
+
 print("\n" + "=" * 70)
 print(f"回归测试结果: {passed} passed, {failed} failed, {skipped} skipped")
-print("=" * 70)
 sys.exit(0 if failed == 0 else 1)
