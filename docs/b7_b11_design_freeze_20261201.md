@@ -5,6 +5,12 @@
 comparator 矩阵、三方案比较、ComparisonReport 设计、消费者修改计划,
 待用户和 Codex 确认后再实施.
 
+**用户 2026-12-01 方案确认**: 选择方案 A (完整 L/G 双重比较).
+- 所有合法候选保留局部和全局竞争机会
+- L==G 且协议一致时合法复用; L≠G 时分别取得合法证据
+- 不为节省预算限制其他分支参与全局竞争; 暂不引入有限送审政策
+- 共享采样优化作为后续独立事项; 保留 non-paired 合法逐题缓存比较能力
+
 **依据**: Codex 审计报告 §1 字段依赖 / §2 竞争语义 / §3 评估契约 / §8 真实入口回归.
 
 ---
@@ -23,7 +29,9 @@ comparator 矩阵、三方案比较、ComparisonReport 设计、消费者修改�
 ### 未提交 (工作树, **已暂停, 不 reset 不回退**)
 `skill_evolver_math_e.py` + `skill_evolver_math.py` 的 B7/B8/B9/B10/B11 尝试性修复.
 **这些修改存在本文档 §3-§5 记录的语义偏差, 不得作为最终实现.** 保留在工作树供设计参考.
-完整 diff 已记录 (见 git diff, 约 168+37 行).
+完整 diff 已独立归档: `docs/codex_review/b7_b11_paused_attempt_20261201.patch` (339 行) +
+说明 `docs/codex_review/b7_b11_paused_attempt_20261201.README.md`.
+后续正式修复从干净已审查版本 (eece58e) 开始, 不继承本尝试.
 
 ### 测试结果
 - test_e_corrected_regression: 27 passed / 0 failed / 1 skipped (helper, **不代替真实主循环**)
@@ -139,18 +147,42 @@ child.val_delta = delta   # ⚠ 这个 delta 绑定的 reference 取决于开关
 
 ## 6. Comparator 矩阵 (源码核查, 基线 eece58e)
 
-| 算子 | paired ON | paired OFF | B11 bug? |
-|------|-----------|------------|----------|
-| facet_edit | `best_skill`(G) if inherit, else `leaf.skill`(L) | `s0_cache`(S0) | 否 (随 inherit 切换) |
-| overlay | `best_skill`(G) — 始终 | `s0_cache`(S0) | 否 |
-| crossover 2p | **`s0_cache`(S0)** | `s0_cache`(S0) | **是**: paired ON 仍读 S0 |
-| crossover MP | **`s0_cache`(S0)** | `s0_cache`(S0) | **是** |
-| strengthen | **`s0_cache`(S0)** | `s0_cache`(S0) | **是** |
-| expand | `best_skill`(G) — 始终 | `s0_cache`(S0) | 否 |
+| 算子 | paired ON | paired OFF | eval ref 正确? | 晋升门槛缺陷 |
+|------|-----------|------------|----------------|-------------|
+| facet_edit | `best_skill`(G) if inherit, else `leaf.skill`(L) | `s0_cache`(S0) | 随 inherit 切换 (叶需 vs-L, 全局需 vs-G, 二者不同) | `> best_val_delta` 跨参考 + 旧门槛 + 循环内更新 (B7/B9) |
+| overlay | `best_skill`(G) — 始终 | `s0_cache`(S0) | 全局正确 | `> best_val_delta` 跨参考 (B7) |
+| crossover 2p | **`s0_cache`(S0)** | `s0_cache`(S0) | **B11**: paired ON 仍读 S0 | `> best_val_delta` 跨参考 (B7) |
+| crossover MP | **`s0_cache`(S0)** | `s0_cache`(S0) | **B11** | `> best_val_delta` 跨参考 (B7) |
+| strengthen | **`s0_cache`(S0)** | `s0_cache`(S0) | **B11** | `> best_val_delta` 跨参考 (B7) |
+| expand | `best_skill`(G) — 始终 | `s0_cache`(S0) | 全局正确 | `> best_val_delta` 跨参考 (B7) + 饱和门跨参考 (B10) |
+| **E Prune** | `best_skill`(G) — 始终 | `s0_cache`(S0) | 全局正确 | `> best_val_delta - 0.05` 跨参考 (floor guard, B7 同类) |
 
-**结论**: crossover + strengthen 在 paired 模式下评估 reference = S0, 但晋升比 `best_val_delta`
-(paired 下 = 0, vs G 语义) → 跨参考. overlay/expand 已 vs G, 仅晋升门槛跨参考.
-facet_edit 随 inherit 在 L/G 间切换.
+**结论** (7 算子全覆盖):
+- **eval ref = S0 的 B11 bug**: crossover 2p / crossover MP / strengthen (paired ON 仍读 S0)
+- **eval ref 正确但晋升门槛跨参考 (B7)**: 全部 7 算子 (`> best_val_delta` 或 `> best_val_delta - floor`)
+- **eval ref 随 inherit 在 L/G 间切换**: facet_edit (叶用需 vs-L, 全局用需 vs-G, 单次评估只能满足一个)
+- **饱和门跨参考 (B10)**: expand (`type_best_delta[target]` 存异参考历史增量)
+- overlay/expand/prune 在 paired 下已 vs G, 方案 A 下仅需补 vs-L 证据供叶竞争 (但这些算子无叶概念, 叶竞争不适用 — 见 §9 注)
+
+### 证据兼容条件 (用户 §2: 旧分数/不同 score_kind/不同 reference)
+
+两条历史 ComparisonReport 可合法用于同一决策, 当且仅当:
+
+| 条件 | 要求 |
+|------|------|
+| actual_reference_hash | 相同 (都 vs 同一 Skill) |
+| evaluation_protocol_id | 相同 (都 paired 或都 s0_cache; lcb 与 bootstrap 不可混) |
+| probe_id + expected_qids | 相同 (同一 probe 题集) |
+| valid_qids | 兼容 (取交集; 覆盖率重新计算) |
+| sampling_batch_id | paired: 候选与参考须同批采样 (对消共享噪声); non-paired: S0 缓存须同一批次 |
+| score_kind | 相同 (paired_delta 不可与 cache_delta 直接比; abs_pass 不可与 delta 比) |
+| evaluation_status | 都 COMPLETE (INCOMPLETE/MISMATCH/MISSING 不参与晋升决策) |
+
+**不可操作**:
+- 不能从 cand vs S0 的 CI 推断 cand vs L/G 的 CI (不同 reference, 不同分布)
+- 不能简单相减两个 CI 下界获得新比较区间
+- 不同 score_kind 的 delta 不可数值排序
+- Archive 历史证据不自动当作针对当前 incumbent 的证据 (actual_reference_hash 须重新校验)
 
 ---
 
@@ -246,20 +278,26 @@ ComparisonReport = {
 
 | 消费者 | 当前行为 | 需修 | 优先 |
 |--------|---------|------|------|
-| facet_edit 叶替换 | `promoted_node.val_delta > leaf.val_delta` (跨参考) | 改为消费 vs-L ComparisonReport, delta>0 & ci>0 | P0 |
-| facet_edit 全局 | `child.val_delta > best_val_delta` (跨参考+旧门槛+循环内更新) | 改为消费 vs-G report, 一批一赢家, delta>0 & ci>0 | P0 |
-| overlay 晋升 | `od > best_val_delta` (paired 下 od=vsG, 门槛跨参考) | 改为 vs-G report, delta>0 & ci>0 | P0 |
-| crossover 2p | `xd > best_val_delta` + **eval vs S0** (B11) | 先修 eval → vs-G (paired), 再修门槛 | P0 |
+| facet_edit 叶替换 | `promoted_node.val_delta > leaf.val_delta` (跨参考) | 改为消费 vs-L ComparisonReport, delta>0 & ci>0, reference==locked_L | P0 |
+| facet_edit 全局 | `child.val_delta > best_val_delta` (跨参考+旧门槛+循环内更新) | 改为消费 vs-G report, 一批一赢家, delta>0 & ci>0, reference==locked_G | P0 |
+| overlay 晋升 | `od > best_val_delta` (paired 下 od=vsG, 门槛跨参考) | 改为 vs-G report, delta>0 & ci>0 (无叶竞争: overlay 替换整 Skill, 非 facet 叶) | P0 |
+| crossover 2p | `xd > best_val_delta` + **eval vs S0** (B11) | 先修 eval → vs-G (paired), 再修门槛 (无叶竞争: crossover 产新组合, 非替某叶) | P0 |
 | crossover MP | 同 2p | 同 | P0 |
-| strengthen | `sd > best_val_delta` + **eval vs S0** (B11) | 同 | P0 |
-| expand 晋升 | `ed > best_val_delta` (paired 下 ed=vsG, 门槛跨参考) | 改为 vs-G report | P0 |
+| strengthen | `sd > best_val_delta` + **eval vs S0** (B11) | 同 (无叶竞争: strengthen 改 best_node 段, 非替叶) | P0 |
+| expand 晋升 | `ed > best_val_delta` (paired 下 ed=vsG, 门槛跨参考) | 改为 vs-G report (无叶竞争: expand 加段到 best, 非替叶) | P0 |
 | expand 饱和门 | `ed < type_best_delta[target]` (跨参考历史增量) | type_best_delta 键增 (target, ref_id, proto_id), 仅同参考同协议比较 | P0 |
-| donor 排序 | `val_ci` 排序 (整份 Skill CI 冒充单段贡献?) | 待核查 select_section_donors / select_donors_directed | P1 |
-| Archive admission | `pool_filter` / `admission_filter` | 待核查是否用异参考 delta | P1 |
-| 历史父本采样 | `sample_mutation_parent` 用 archive 节点 val_delta | 待核查 val_delta 口径一致性 | P1 |
-| subset rescue floor | `ed >= best_val_delta - _eps_floor` | 救援政策, 本阶段不放宽, 但需核查跨参考 | P2 |
-| 动态新叶初始化 | `val_delta = best_val_delta` (vs G 或 0) | 需明确新叶的 L 证据来源 | P1 |
-| checkpoint/resume | 从 log 恢复 best_val_delta (口径取决于 prior 模式) | 需随 ComparisonReport 一起持久化 | P2 |
+| **E Prune 晋升** | `_pd > best_val_delta - 0.05` (paired 下 _pd=vsG, 门槛跨参考 floor) | 改为 vs-G report, delta>0 & ci>0 (无叶竞争: prune 删段于 best, 非替叶) | P0 |
+| donor 排序 | `val_ci` 排序 (select_section_donors L2578 / select_donors_directed L2428) | 已核查: 按 `nd.val_ci` 降序选段 donor. val_ci 是整份 Skill CI (vs 各自评估 reference), 跨段跨参考排序. 不冒充单段贡献但跨参考排序影响 donor 选择公平性. 修: donor 排序需在同一 reference 下比较 (或按各自 reference 分组), 本阶段不放宽政策, 记为 P1 待方案 A 落地后统一 | P1 |
+| Archive admission | `admission_filter(child_skill, parent_skill, child_delta, per_item, ...)` L377 | 已核查: ① 质量关 `child_delta >= -eps` (child_delta 跨参考); ② 尖峰关 per_item CI; ③ 多样性关. child_delta 的 reference 取决于评估时 paired/inherit. 修: admission 用 ComparisonReport.delta, 校验 reference 一致 | P1 |
+| 历史父本采样 | `sample_mutation_parent(archive, ...)` L2699 | 已核查: 从 archive 按节点 val_delta/val_ci 加权采样. archive 节点 val_delta 口径异构 (facet=vs L/G, crossover/strengthen=vs S0). 修: 采样需校验 val_delta 口径, 或按 reference 分组采样 | P1 |
+| subset/group rescue floor | `ed >= best_val_delta - _eps_floor` (expand/crossover/prune 共用) | 救援政策, 本阶段不放宽, 但需核查跨参考; rescue 自身需合法 vs-G 证据 | P2 |
+| 动态新叶初始化 | `val_delta = best_val_delta` (vs G 或 0) | 需明确新叶的 L 证据来源 (新叶 skill=best_skill, L==G 时复用; L≠G 时需补 vs-L) | P1 |
+| checkpoint/resume | 从 log 恢复 best_val_delta (口径取决于 prior 模式) | 需随 ComparisonReport 一起持久化 reference/score_kind | P2 |
+
+**叶竞争适用性说明**: 只有 facet_edit 有叶替换 (每分支活跃叶 L).
+overlay/crossover/strengthen/expand/prune 产出的候选替换的是全局 G (整 Skill 级),
+不替换某分支叶 → 方案 A 下这些算子只需 vs-G 证据, 不需 vs-L. facet_edit 是唯一
+需要双证据 (vs-L 叶 + vs-G 全局) 的算子. L==G 时 vs-L 即 vs-G, 复用一条证据.
 
 **本阶段不擅自放宽 donor / Rescue / Veto 政策.**
 
@@ -298,17 +336,138 @@ ComparisonReport = {
 
 ---
 
-## 11. 待用户/Codex 确认的具体问题
+## 11. 待用户/Codex 确认的具体问题 (完整决策格式)
 
-1. **方案选择**: A (完整双重) / B (共享采样) / C (有限送审)? 用户优先 A, 但需确认调用量预算可接受.
-2. **non-paired vs-S0 可比性**: 是否需要核查 s0_cache 样本批次一致性? 或假定同 iter 内 S0 缓存固定?
-3. **inherit 模式叶定义**: inherit 激活时, 候选非目标轴 = G. 是否重新定义 "叶 = G 的 ax 变体"? (独立提案)
-4. **leaf.val_delta 口径统一**: 初始 leaf.val_delta = base_delta (vs S0), 但子节点 val_delta = vs parent. 是否在 ComparisonReport 中统一, leaf.val_delta 字段废弃?
-5. **涌现新叶 L 证据**: 动态新叶 val_delta = best_val_delta (vs G). 新叶的 vs-L 证据从何获取?
-6. **rescue floor 跨参考**: `ed >= best_val_delta - _eps_floor` 在 paired 下是 vs-G delta 比 0-floor. 救援政策本阶段不动, 但需确认是否记录为待修.
-7. **Codex fixture**: 是否可提供 test_livemath_revision_offline.py 或等效夹具供真实主循环回归?
+### Q1. 方案 A 的 L≠G 双评估触发条件
+
+**需要决定**: 方案 A 下, facet_edit 候选在 L≠G 时需要 vs-L 和 vs-G 两次 eval_paired.
+何时触发双评估? 是对所有候选无条件双评估, 还是先评 vs-L (叶竞争) 再对叶赢家评 vs-G (全局竞争)?
+
+**可选方案**:
+- (a) 无条件双评估: 每候选 vs-L + vs-G, L==G 复用. 调用量最高, 语义最直接.
+- (b) 先 vs-L 选叶赢家, 再对叶赢家评 vs-G: 调用量低, 但非叶赢家永久失去全局竞争资格 (退化为方案 C 的送审, 破坏多分支搜索 — T3 场景).
+- (c) 先 vs-G 选全局赢家, 再对该赢家评 vs-L (若需叶更新): 调用量低, 但非全局赢家失去叶竞争资格.
+
+**推荐**: (a) 无条件双评估. 理由: 用户明确"所有合法候选保留局部和全局竞争机会", (b)(c) 都会排除部分候选的某路竞争. L==G 时复用降为单评估, 实际双评估仅在 L≠G 的分支发生 (通常 <50% 分支). 调用量: paired 每批 C 候选, L≠G 分支 2C 次, L==G 分支 C 次.
+
+**是否改变原始算法语义**: 否. 原始多分支搜索保留完整, 仅修正确评估证据绑定. (b)(c) 会改变 (引入送审政策).
 
 ---
+
+### Q2. non-paired 模式 vs-S0 逐题比较的合法路径
+
+**需要决定**: non-paired 模式下, cand 和 leaf/best 的 val_delta 都 vs S0 (cache-anchored).
+如何合法构造 cand vs L 或 cand vs G 的逐题差值?
+
+**可选方案**:
+- (a) 假定同 iter 内 S0 缓存固定 (s0_cache 不跨 iter 重采), cand vs S0 的 per_item 与 leaf vs S0 的 per_item 题级相减 = cand vs leaf 的逐题差值. 需核查 s0_cache 是否跨 iter 复用.
+- (b) non-paired 也强制 fresh eval_paired vs L/G (放弃 S0 缓存). 调用量翻倍, 丢弃缓存价值.
+- (c) 标记 non-paired 模式证据不足 (INCOMPLETE), 不参与叶/全局竞争决策, 仅入 archive. 退化 non-paired 搜索能力.
+
+**推荐**: (a) 核查 s0_cache 跨 iter 一致性后采用. 理由: 保留 non-paired 缓存利用价值 (用户要求), 题级绝对成绩相减构造合法差值. 需先核查: s0_cache 是否在 _run_facet_tree 内固定 (不跨 iter 重采)、题集/评分器/k 一致. 若核查发现 s0_cache 跨 iter 变化 → 退回 (c) 标记不足.
+
+**是否改变原始算法语义**: (a) 否 (保留缓存比较); (b) 是 (强制 fresh, 改变 non-paired 语义); (c) 是 (退化 non-paired).
+
+---
+
+### Q3. inherit 模式的叶定义
+
+**需要决定**: inherit 激活时, 候选非目标轴 = G 的版本. 候选不再是 L 的纯 ax 变体.
+叶替换 "cand 优于 L" 的语义是否需要重新定义?
+
+**可选方案**:
+- (a) 叶 = "当前分支活跃 Skill" (不变). inherit 候选 vs L 评估: cand 含 G 非目标轴, delta 衡量 "G 非目标轴 + cand ax 轴" vs "L 全轴 (S0 非目标轴 + L ax 轴)". 合法但语义混合 (非目标轴差异也进 delta).
+- (b) inherit 模式重新定义叶 = "G 的 ax 变体" (叶的非目标轴也 = G). cand vs L 评估变成 "cand ax 轴" vs "G ax 轴" (同非目标轴对消). 但这改变叶的语义 (叶不再是分支独立, 而是绑定 G).
+- (c) inherit 模式下不执行叶替换 (仅全局竞争), 候选入 archive. 叶保持 L. 简化但失去 inherit 的叶更新能力.
+
+**推荐**: (a) 保持叶定义不变, inherit 候选 vs L 评估含非目标轴差异. 理由: 不改叶语义 (避免独立算法提案混入), delta 虽含非目标轴差异但仍是合法的 cand vs L 比较. inherit 的设计目的 (跨轴继承解叶隔离) 通过生成实现, 不通过改叶定义实现. 记录 (b) 为独立算法提案.
+
+**是否改变原始算法语义**: (a) 否; (b) 是 (重新定义叶); (c) 是 (失去 inherit 叶更新).
+
+---
+
+### Q4. leaf.val_delta 字段的去留
+
+**需要决定**: 初始 leaf.val_delta = base_delta (vs S0), 涌现叶 = best_val_delta (vs G), resume = prior log.
+口径异构. 是否废弃 leaf.val_delta 字段, 改为从 ComparisonReport 获取?
+
+**可选方案**:
+- (a) 废弃 leaf.val_delta, 叶节点只存 skill + slots, 所有 delta 从绑定的 ComparisonReport 查询. 最干净但改动面大 (所有 leaf.val_delta 消费者).
+- (b) 保留 leaf.val_delta 但统一口径为 "叶对自己最近一次合法评估的 delta" (vs 自己的 reference). 初始化时 vs S0, 晋升后 vs 旧叶. 仍需校验口径.
+- (c) 保留 leaf.val_delta 作为展示字段, 决策处改用 ComparisonReport. 双轨过渡.
+
+**推荐**: (c) 双轨过渡. 理由: 最小改动, leaf.val_delta 保留供日志/诊断, 决策处 (叶替换/全局晋升) 改用 ComparisonReport 的 actual_reference_hash 校验 + delta/ci. 后续可逐步清理 leaf.val_delta. 不强行一次性废弃 (避免大改动引入新 bug).
+
+**是否改变原始算法语义**: 否 (决策逻辑改用绑定的合法证据, leaf.val_delta 仅展示).
+
+---
+
+### Q5. 涌现新叶的 vs-L 证据来源
+
+**需要决定**: 动态新叶 (L3081) skill = best_skill, val_delta = best_val_delta (vs G).
+新叶加入某分支后, 其 vs-L 证据 (叶竞争) 从何获取? 新叶的 L = 自己, G = best_skill.
+
+**可选方案**:
+- (a) 涌现新叶 skill = best_skill = G, 故 L==G, vs-L 即 vs-G, 复用 best_val_delta 的 ComparisonReport. 新叶首轮不参与叶竞争 (无 cand vs 新叶的评估), 仅作分支起点.
+- (b) 涌现新叶初始化时额外做一次 eval vs S0 (cache-anchored), 作为叶基线. 调用量 +1.
+- (c) 涌现新叶标记 evidence=MISSING, 首轮候选评估时同时产出 vs 新叶的 ComparisonReport.
+
+**推荐**: (a) 涌现新叶 L==G (skill=best_skill), 复用 vs-G 证据. 理由: 新叶 skill 就是 G, 无需额外评估. 首轮候选 vs 新叶 = vs G, 一条评估满足叶+全局. 后续轮次新叶有了独立 val_delta (候选晋升) 后自然分化. 零额外调用.
+
+**是否改变原始算法语义**: 否 (新叶本就 = G, 复用合法).
+
+---
+
+### Q6. rescue floor 的跨参考处理
+
+**需要决定**: subset/group rescue 的 floor guard `ed >= best_val_delta - _eps_floor`
+在 paired 下是 vs-G delta 比 0-floor. 救援政策本阶段不动, 但是否记录为待修?
+
+**可选方案**:
+- (a) 本阶段不动 rescue, 记录为 P2 待修 (rescue 自身需合法 vs-G 证据 + floor 改为 vs-G delta > -eps). 不扩大审计范围.
+- (b) 本阶段一并修 rescue floor (改为 `_pd > -_eps_floor` 配合 vs-G report). 但 rescue 是独立政策, 用户指示不放宽/不改 rescue.
+- (c) rescue 完全禁用 (标记不触发). 退化救援能力.
+
+**推荐**: (a) 记录为 P2 待修, 本阶段不动. 理由: 用户明确"不擅自放宽 donor/Rescue/Veto 政策""本阶段不新增绕过整体 CI 救援". rescue floor 的跨参考是已知问题, 但修 rescue 需独立设计 (允许损失/检验端点/Veto 范围), 不混入本次正确性修复. 方案 A 落地后 rescue 的 vs-G 证据会自然合法 (rescue 消费 ComparisonReport), floor 届时一并修.
+
+**是否改变原始算法语义**: (a) 否 (不动 rescue); (b) 是 (改 rescue 政策); (c) 是 (禁用 rescue).
+
+---
+
+### Q7. Codex fixture 获取
+
+**需要决定**: 真实主循环 T1-T10 需要 mock llm + 完整 _run_facet_tree args + 两版树循环模拟夹具.
+Codex 审计报告 §8 提到"已执行 17 项离线回归"和"两版真实树循环模拟". 是否可获取这些 fixture?
+
+**可选方案**:
+- (a) 向 Codex 请求 test_livemath_revision_offline.py 或等效夹具 (mock llm + args 构造 + 两版树循环). 直接复用已验证的夹具.
+- (b) 本项目自行构建 mock llm (gen_facet_candidates/recombine/expand 的 LLM 替身) + args 默认值. 工作量大但自包含.
+- (c) 用 helper 测试 (_global_promote_corrected) 代替, 降低验收要求. 用户已明确不允许.
+
+**推荐**: (a) 优先请求 Codex fixture, (b) 作为备选自行构建. 理由: Codex 已实际模拟两版 _run_facet_tree, 复用其夹具最可靠且节省工作. 若 Codex 无法提供, 本项目按 (b) 自行构建 (mock llm 返回固定 skill 文本 + mock eval_paired 返回固定 per_item). (c) 不可接受 (用户 §11 明确 helper 不代替真实入口).
+
+**是否改变原始算法语义**: 否 (测试夹具不影响算法).
+
+---
+
+## 12. 本轮交付边界
+
+- ✅ 已记录当前代码修改状态与 commit (§1)
+- ✅ 已完成 helper 测试 (§1, 但不代替真实入口)
+- ⏳ 真实入口测试: 未完成, 列出 T1-T10 + fixture 需求 (§10)
+- ✅ P/L/G/S0 完整数据流 (§2, 源码核查)
+- ✅ paired/inherit 开关下 comparator 矩阵 (§6, 7 算子全覆盖, 含 E Prune)
+- ✅ 三方案比较 + 方案 A 确认 (§8)
+- ✅ ComparisonReport 设计 (§7)
+- ✅ 14 处消费者修改计划 (§9, 全部有处理方案)
+- ✅ 证据兼容条件 (§6)
+- ✅ 7 项待确认问题完整决策格式 (§11)
+- ✅ 暂停尝试独立归档 (docs/codex_review/b7_b11_paused_attempt_20261201.patch)
+- ✅ E Prune 纳入 comparator 矩阵 (§6)
+
+**不运行真实 API. 不启动新实验. 不将 helper 测试通过视为核心修复完成.**
+**不扩大审计范围. 不重复已确认的代码问题.**
+**待用户和 Codex 最终确认设计后, 再进入实际实现阶段.**
 
 ## 12. 本轮交付边界
 

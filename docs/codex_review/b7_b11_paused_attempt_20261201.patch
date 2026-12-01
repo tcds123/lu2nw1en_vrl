@@ -1,0 +1,339 @@
+diff --git a/rl/train/verl1/skill_evolution/skill_evolver_math.py b/rl/train/verl1/skill_evolution/skill_evolver_math.py
+index c4d55d5..eda1647 100644
+--- a/rl/train/verl1/skill_evolution/skill_evolver_math.py
++++ b/rl/train/verl1/skill_evolution/skill_evolver_math.py
+@@ -3163,9 +3163,14 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+             sv_nodes = [c for c, _, _ in survivors]
+             promoted_node = None
+             ci_pos = [c for c in sv_nodes if c.val_ci > 0]
++            # B8 修复 (审计 §1/§8, 2026-12-01): 叶替换用对当前叶的证据, 不跨参考.
++            # paired 模式: val_delta = cand vs paired_parent → 判 val_delta>0 (优于父, 非 > leaf.val_delta 异参考).
++            # non-paired: val_delta = cand vs S₀, leaf.val_delta = vs S₀ → 同参考, 保留旧 > leaf.val_delta.
++            _paired = getattr(args, "paired_rescore", False)
+             if ci_pos:
+                 promoted_node = max(ci_pos, key=lambda c: c.val_delta)
+-                if promoted_node.val_delta > leaf.val_delta:
++                _leaf_beat = (promoted_node.val_delta > 0) if _paired else (promoted_node.val_delta > leaf.val_delta)
++                if _leaf_beat:
+                     new_active.append(promoted_node)
+                     promoted = "PROMOTE"
+                 else:
+@@ -3181,16 +3186,28 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                 dvals = ", ".join(f"{c.val_delta:+.3f}" for c in sorted(sv_nodes, key=lambda x: -x.val_delta))
+                 log_line += f" | survivors_delta=[{dvals}]"
+             print(log_line, flush=True)
+-            # 全树 best 追踪 (probe 上 delta 最高且 CI>0 者) — 跨所有 survivor 取最优
++            # B7/B9 修复 (审计 §1/§8, 2026-12-01): 全局晋升改为"对锁定 G 直接比较 + 一批一赢家".
++            # 旧缺陷: child.val_delta > best_val_delta 跨参考 + 锁门槛不能解 50→60→64 + 循环内更新致同批重复提交.
++            # 修复: 只接受对锁定 G 的证据 (inherit 模式 val_delta 已 vs G; 或 L==G). 合格 = delta>0 且 ci>0
++            #   (优于锁定 G). 从合格 survivor 选 delta 最大者, 单次提交.
++            _locked_G_hash = _incumbent_locked_hash
++            _leaf_is_G = (md5(leaf.skill) == _locked_G_hash)
++            _global_qualified = []
+             for child in sv_nodes:
+-                if child.val_delta > best_val_delta and child.val_ci > 0:
+-                    best_val_delta, best_val_ci, best_skill = child.val_delta, child.val_ci, child.skill
+-                    best_node = child
+-                    no_improve = 0
+-                    iter_counts["facet_edit"]["promoted"] += 1  # 成为本轮/历史全局 best
+-                    print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={child.val_delta:+.3f} CI={child.val_ci:+.3f}")
+-                else:
+-                    no_improve += 1
++                _has_G_evidence = _inherit_active or _leaf_is_G
++                if _has_G_evidence and child.val_delta > 0 and child.val_ci > 0:
++                    _global_qualified.append(child)
++            if _global_qualified:
++                _gw = max(_global_qualified, key=lambda c: c.val_delta)
++                best_val_delta, best_val_ci, best_skill = _gw.val_delta, _gw.val_ci, _gw.skill
++                best_node = _gw
++                no_improve = 0
++                iter_counts["facet_edit"]["promoted"] += 1
++                _ev_tag = "vsG(inherit)" if _inherit_active else "vsG(L==G)"
++                print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={_gw.val_delta:+.3f} "
++                      f"CI={_gw.val_ci:+.3f} {_ev_tag} (单赢家, 对锁定G直接比较)")
++            else:
++                no_improve += 1
+         leaves = new_active  # 活跃叶 = 每分支 top-1 (精英晋级或父叶保留)
+ 
+         # 算子C: 交叉 (gen≥2, crossover 开, archive 有 ≥2 不同 facet 叶). Stage 0 最多触发 1 次.
+diff --git a/rl/train/verl1/skill_evolution/skill_evolver_math_e.py b/rl/train/verl1/skill_evolution/skill_evolver_math_e.py
+index e8f5b2f..0ec3de7 100644
+--- a/rl/train/verl1/skill_evolution/skill_evolver_math_e.py
++++ b/rl/train/verl1/skill_evolution/skill_evolver_math_e.py
+@@ -2840,11 +2840,22 @@ def _run_strengthen(args, t, counts, reps, best_node, freeze, title,
+     st_skill = facet_compose(title, st_slots)
+     if op_counts is not None:
+         op_counts["strengthen"]["evaluated"] += 1  # strengthen: 进 eval (guard 通过)
+-    sp, sd, _, sitem = eval_on(
+-        probe_items, st_skill, s0_cache,
+-        stage="evolver_strengthen_val", k=args.eval_k,
+-        eval_deadline_s=EVAL_DEADLINE_S)
+-    sl = lcb_score_from_deltas(sitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(sitem)
++    # B11 修复 (审计 §2, 2026-12-01): paired 模式下 strengthen 改用 eval_paired vs best_skill(G),
++    # 不再读 S₀ 缓存. 旧缺陷: 开 paired 仍 eval_on vs s0_cache → sd 是 vs S₀ 的异参考标量,
++    # 却与 best_val_delta (vs G) 比较 (跨参考). 接入与 facet/overlay 同一全局竞争规则.
++    # non-paired: 保留 eval_on vs s0_cache (零回归, Run A/B 路径).
++    if getattr(args, "paired_rescore", False):
++        sp, sd, _, sitem, _ = eval_paired(
++            probe_items, st_skill, best_skill,
++            stage="evolver_strengthen_paired", k=args.eval_k,
++            eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
++        sl = bootstrap_ci_lower(sitem)
++    else:
++        sp, sd, _, sitem = eval_on(
++            probe_items, st_skill, s0_cache,
++            stage="evolver_strengthen_val", k=args.eval_k,
++            eval_deadline_s=EVAL_DEADLINE_S)
++        sl = lcb_score_from_deltas(sitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(sitem)
+     st_admitted = (sp >= base_pass - 0.06) and (sl > 0)
+     if st_admitted:
+         st_node = _ArchiveNode(st_skill, st_slots,
+@@ -2870,12 +2881,15 @@ def _run_strengthen(args, t, counts, reps, best_node, freeze, title,
+                         "n_sections_after": len(st_slots)}
+         print(f"  🔧 strengthen iter{t}: ~{sec_key} delta={sd:+.3f} "
+               f"CI={sl:+.3f} pass={sp:.3f} admitted=Y", flush=True)
+-        if sd > best_val_delta and sl > 0:
++        # B7/B9 修复 (审计 §1/§8, 2026-12-01): paired 模式 sd 已 vs G → 用 sd>0 (优于锁定 G)
++        #   替代 sd>best_val_delta (旧门槛跨参考). non-paired 保留旧门槛 (vs S₀ 同参考).
++        _st_beat = (sd > 0) if getattr(args, "paired_rescore", False) else (sd > best_val_delta)
++        if _st_beat and sl > 0:
+             best_val_delta, best_val_ci, best_skill = sd, sl, st_skill
+             best_node = st_node
+             expand_event["became_best"] = True
+             print(f"  ✅ STRENGTHEN-BEST iter{t}: ~{sec_key} "
+-                  f"delta={sd:+.3f} CI={sl:+.3f}", flush=True)
++                  f"delta={sd:+.3f} CI={sl:+.3f} (对锁定G直接比较)", flush=True)
+             if op_counts is not None:
+                 op_counts["strengthen"]["promoted"] += 1  # strengthen: TREE-BEST 夺魁
+         else:
+@@ -3304,9 +3318,17 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+             sv_nodes = [c for c, _, _ in survivors]
+             promoted_node = None
+             ci_pos = [c for c in sv_nodes if c.val_ci > 0]
++            # B8 修复 (审计 §1/§8, 2026-12-01): 叶替换用对当前叶的证据, 不跨参考.
++            # paired 模式: val_delta = cand vs paired_parent (inherit=G, else=L). 叶替换判 "cand 优于
++            #   其 paired_parent" → val_delta>0 (非 > leaf.val_delta, 后者是 vs S₀ 的异参考标量).
++            #   inherit 模式 paired_parent=G: cand 优于 G → 更优于 L → 叶更新合理 (cand 已含 G 非目标轴).
++            #   非 inherit paired_parent=L: cand 优于 L → val_delta>0 → 叶更新.
++            # non-paired: val_delta = cand vs S₀, leaf.val_delta = vs S₀ → 同参考, 保留旧 > leaf.val_delta.
++            _paired = getattr(args, "paired_rescore", False)
+             if ci_pos:
+                 promoted_node = max(ci_pos, key=lambda c: c.val_delta)
+-                if promoted_node.val_delta > leaf.val_delta:
++                _leaf_beat = (promoted_node.val_delta > 0) if _paired else (promoted_node.val_delta > leaf.val_delta)
++                if _leaf_beat:
+                     new_active.append(promoted_node)
+                     promoted = "PROMOTE"
+                 else:
+@@ -3322,16 +3344,33 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                 dvals = ", ".join(f"{c.val_delta:+.3f}" for c in sorted(sv_nodes, key=lambda x: -x.val_delta))
+                 log_line += f" | survivors_delta=[{dvals}]"
+             print(log_line, flush=True)
+-            # 全树 best 追踪 (probe 上 delta 最高且 CI>0 者) — 跨所有 survivor 取最优
++            # B7/B9 修复 (审计 §1/§8, 2026-12-01): 全局晋升改为"对锁定 G 直接比较 + 一批一赢家".
++            # 旧缺陷: (1) child.val_delta > best_val_delta 跨参考 (对L证据挑战G的best_val_delta);
++            #   (2) 锁 best_val_delta 只防同批重复提交, 不能解 50→60→64 第二步被旧 +10pp 拒绝;
++            #   (3) 循环内更新 best_skill → 同批可重复提交 (+4后+6 两次).
++            # 修复: 只接受对锁定 G 的证据 (inherit 模式 val_delta 已 vs best_skill=G; 或 L==G 时
++            #   vs L 即 vs G). 合格 = delta>0 且 ci>0 (优于锁定 G, 非优于历史 best_val_delta).
++            #   从合格 survivor 中选 delta 最大者, 单次提交. L≠G 且非 inherit → 该候选无 vs G 证据,
++            #   不参与全局竞争 (用户: "赢家=实际完成 G 比较的候选中的赢家").
++            _locked_G_hash = _incumbent_locked_hash  # 批开始锁定的全局 best hash (L3222)
++            _leaf_is_G = (md5(leaf.skill) == _locked_G_hash)
++            _global_qualified = []
+             for child in sv_nodes:
+-                if child.val_delta > best_val_delta and child.val_ci > 0:
+-                    best_val_delta, best_val_ci, best_skill = child.val_delta, child.val_ci, child.skill
+-                    best_node = child
+-                    no_improve = 0
+-                    iter_counts["facet_edit"]["promoted"] += 1  # 成为本轮/历史全局 best
+-                    print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={child.val_delta:+.3f} CI={child.val_ci:+.3f}")
+-                else:
+-                    no_improve += 1
++                # 对 G 的证据: inherit 模式 (paired_parent=best_skill=G) 或 L==G (vs L 即 vs G)
++                _has_G_evidence = _inherit_active or _leaf_is_G
++                if _has_G_evidence and child.val_delta > 0 and child.val_ci > 0:
++                    _global_qualified.append(child)
++            if _global_qualified:
++                _gw = max(_global_qualified, key=lambda c: c.val_delta)
++                best_val_delta, best_val_ci, best_skill = _gw.val_delta, _gw.val_ci, _gw.skill
++                best_node = _gw
++                no_improve = 0
++                iter_counts["facet_edit"]["promoted"] += 1  # 本批全局赢家 (单次提交)
++                _ev_tag = "vsG(inherit)" if _inherit_active else "vsG(L==G)"
++                print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={_gw.val_delta:+.3f} "
++                      f"CI={_gw.val_ci:+.3f} {_ev_tag} (单赢家, 对锁定G直接比较)")
++            else:
++                no_improve += 1
+         leaves = new_active  # 活跃叶 = 每分支 top-1 (精英晋级或父叶保留)
+ 
+         # 算子C: 交叉 (gen≥2, crossover 开, archive 有 ≥2 不同 facet 叶). Stage 0 最多触发 1 次.
+@@ -3378,11 +3417,19 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                 if mp_ok and md5(facet_compose(title, mp_slots)) != md5(best_skill):
+                     mp_skill = facet_compose(title, mp_slots)
+                     mp_parents = "+".join(k for k, _ in _mp_donors[:_xo_mp_n])
+-                    iter_counts["crossover"]["evaluated"] += 1  # 进 eval_on
+-                    mp_p, mp_d, _, mp_item = eval_on(probe_items, mp_skill, s0_cache,
+-                                                    stage="evolver_crossover_mp_val", k=args.eval_k,
+-                                                    eval_deadline_s=EVAL_DEADLINE_S)
+-                    mp_l = lcb_score_from_deltas(mp_item, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(mp_item)
++                    iter_counts["crossover"]["evaluated"] += 1  # 进 eval
++                    # B11 修复 (审计 §2, 2026-12-01): paired 模式下 MP crossover 改用 eval_paired vs best_skill(G).
++                    if getattr(args, "paired_rescore", False):
++                        mp_p, mp_d, _, mp_item, _ = eval_paired(
++                            probe_items, mp_skill, best_skill,
++                            stage="evolver_crossover_mp_paired", k=args.eval_k,
++                            eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
++                        mp_l = bootstrap_ci_lower(mp_item)
++                    else:
++                        mp_p, mp_d, _, mp_item = eval_on(probe_items, mp_skill, s0_cache,
++                                                        stage="evolver_crossover_mp_val", k=args.eval_k,
++                                                        eval_deadline_s=EVAL_DEADLINE_S)
++                        mp_l = lcb_score_from_deltas(mp_item, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(mp_item)
+                     # 冻结方案 B (2026-11-27): per_item_delta 落盘补全 (crossover MP 分支). 纯观测零回归.
+                     gate_trace.record(
+                         iter_t=t, operator="crossover", facet=f"xomp:{mp_parents}",
+@@ -3399,12 +3446,15 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                         archive.append(mp_node)
+                         iter_counts["crossover"]["admitted"] += 1  # 进 archive
+                         crossover_fired += 1
+-                        if mp_d > best_val_delta and mp_l > 0:
++                        # B7/B9 修复 (审计 §1/§8, 2026-12-01): paired 模式 mp_d 已 vs G → 用 mp_d>0
++                        #   替代 mp_d>best_val_delta (旧门槛跨参考). non-paired 保留旧门槛.
++                        _xomp_beat = (mp_d > 0) if getattr(args, "paired_rescore", False) else (mp_d > best_val_delta)
++                        if _xomp_beat and mp_l > 0:
+                             best_val_delta, best_val_ci, best_skill = mp_d, mp_l, mp_skill
+                             best_node = mp_node
+                             iter_counts["crossover"]["promoted"] += 1  # XOVER-MP-BEST
+                             print(f"  ✅ XOVER-MP-BEST iter{t}: xomp[{mp_parents}] delta={mp_d:+.3f} CI={mp_l:+.3f} "
+-                                  f"(n_donors={len(_mp_donors)})", flush=True)
++                                  f"(n_donors={len(_mp_donors)}, 对锁定G直接比较)", flush=True)
+                         else:
+                             # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 与 2-parent 同口径
+                             _promote, _sig, _src = _combined_rescue(mp_item, best_val_delta, meta_mask, group_mask, args)
+@@ -3519,10 +3569,21 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                         iter_counts["crossover"]["guard_rejected"] += 1  # 2-parent: 重组无变化, 未进 eval
+                         break
+                     iter_counts["crossover"]["evaluated"] += 1  # 2-parent: 进 eval (recombine 产出有效重组)
+-                    xp, xd, _, xitem = eval_on(probe_items, x_skill, s0_cache,
+-                                               stage="evolver_crossover_val", k=args.eval_k,
+-                                               eval_deadline_s=EVAL_DEADLINE_S)
+-                    xl = lcb_score_from_deltas(xitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(xitem)
++                    # B11 修复 (审计 §2, 2026-12-01): paired 模式下 crossover 改用 eval_paired vs best_skill(G),
++                    # 不再读 S₀ 缓存. 旧缺陷: 开 paired 仍 eval_on vs s0_cache → xd 是 vs S₀ 异参考标量,
++                    # 却与 best_val_delta (vs G) 比较 (跨参考). 接入与 facet/overlay/strengthen 同一全局竞争规则.
++                    # non-paired: 保留 eval_on vs s0_cache (零回归, Run A/B 路径).
++                    if getattr(args, "paired_rescore", False):
++                        xp, xd, _, xitem, _ = eval_paired(
++                            probe_items, x_skill, best_skill,
++                            stage="evolver_crossover_paired", k=args.eval_k,
++                            eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
++                        xl = bootstrap_ci_lower(xitem)
++                    else:
++                        xp, xd, _, xitem = eval_on(probe_items, x_skill, s0_cache,
++                                                   stage="evolver_crossover_val", k=args.eval_k,
++                                                   eval_deadline_s=EVAL_DEADLINE_S)
++                        xl = lcb_score_from_deltas(xitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(xitem)
+                     # 冻结方案 B (2026-11-27): per_item_delta 落盘补全 (crossover 2-parent 分支). 纯观测零回归.
+                     gate_trace.record(
+                         iter_t=t, operator="crossover", facet=f"xo:{a_key}+{b_key}",
+@@ -3540,7 +3601,10 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                         archive.append(xo_node)
+                         iter_counts["crossover"]["admitted"] += 1  # 2-parent: ci>0 入 archive
+                         crossover_fired += 1
+-                        if xd > best_val_delta and xl > 0:
++                        # B7/B9 修复 (审计 §1/§8, 2026-12-01): paired 模式 xd 已 vs G → 用 xd>0
++                        #   (优于锁定 G) 替代 xd>best_val_delta (旧门槛跨参考). non-paired 保留旧门槛.
++                        _xo_beat = (xd > 0) if getattr(args, "paired_rescore", False) else (xd > best_val_delta)
++                        if _xo_beat and xl > 0:
+                             best_val_delta, best_val_ci, best_skill = xd, xl, x_skill
+                             best_node = xo_node  # 同步追踪 (诊断需 best_node.facet_label)
+                             print(f"  ✅ XOVER-BEST iter{t}: {a_key}+{b_key} delta={xd:+.3f} CI={xl:+.3f}",
+@@ -3664,12 +3728,16 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                                                parent="overlay", val_delta=od, val_ci=ol)
+                         archive.append(ov_node)
+                         iter_counts["overlay"]["admitted"] += 1  # overlay: LOST+ci>0 准入入 archive
+-                        if od > best_val_delta and ol > 0:
++                        # B7/B9 修复 (审计 §1/§8, 2026-12-01): overlay 始终 vs best_skill(G) 评估
++                        #   (paired: L3669 vs G; non-paired: vs S₀). paired 模式 od=vs G → 用 od>0
++                        #   (优于锁定 G) 替代 od>best_val_delta (旧门槛跨参考). non-paired 保留旧门槛 (vs S₀ 同参考).
++                        _ov_beat = (od > 0) if getattr(args, "paired_rescore", False) else (od > best_val_delta)
++                        if _ov_beat and ol > 0:
+                             best_val_delta, best_val_ci, best_skill = od, ol, overlay_skill
+                             best_node = ov_node  # 诊断需 best_node.facet_label="overlay" (无本轴豁免)
+                             became_best = True
+-                            print(f"  ✅ OVERLAY-BEST iter{t}: n_axes={len(donors)} delta={od:+.3f} CI={ol:+.3f}",
+-                                  flush=True)
++                            print(f"  ✅ OVERLAY-BEST iter{t}: n_axes={len(donors)} delta={od:+.3f} CI={ol:+.3f} "
++                                  f"(对锁定G直接比较)", flush=True)
+                             iter_counts["overlay"]["promoted"] += 1  # overlay: TREE-BEST 夺魁
+                         else:
+                             # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 整体未超 best,
+@@ -3917,17 +3985,26 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                         #   新变体 delta >= 旧段 (更强或持平, 如 iter4 +0.127 → iter6 +0.258) → 不饱和,
+                         #   expand 正常采纳并刷新 type_best_delta (坚持探索不半途而废 — 用户方法论锚点).
+                         _type_saturated = False
+-                        if target in type_best_delta and ed < type_best_delta[target]:
++                        # B10 修复 (审计 §1, 2026-12-01): 饱和门只比较同参考、同协议的历史记录.
++                        # 旧缺陷: type_best_delta[target] 存的是历史采纳段的最佳 delta (可能来自不同
++                        #   reference/protocol), 与当前 ed (vs G 或 vs S₀) 跨参考比较 → 误判饱和.
++                        # 修复: type_best_delta 键增 (target, reference_id, protocol_id). 无同参考旧证据
++                        #   → 不判饱和 (跳过). reference_id = best_skill hash (锁定 G), protocol = paired/non-paired.
++                        _ref_id = md5(best_skill)
++                        _proto_id = "paired" if getattr(args, "paired_rescore", False) else "s0"
++                        _tb_key = (target, _ref_id, _proto_id)
++                        if _tb_key in type_best_delta and ed < type_best_delta[_tb_key]:
+                             _type_saturated = True
+                         if _type_saturated:
+                             expand_event = {"section_name": exp_key, "target_type": target,
+                                             "delta": round(ed, 4), "ci": round(el, 4),
+                                             "admitted": False, "reason": "type-saturated",
+-                                            "prev_best_delta": round(type_best_delta[target], 4),
++                                            "prev_best_delta": round(type_best_delta[_tb_key], 4),
++                                            "ref_id": _ref_id, "proto": _proto_id,
+                                             "n_sections": len(best_node.slots)}
+                             print(f"  🕳️ expand iter{t} cand{cand_i}: [{target}] saturate "
+-                                  f"(new delta={ed:+.3f} < prev_best={type_best_delta[target]:+.3f}); "
+-                                  f"hand to strengthen", flush=True)
++                                  f"(new delta={ed:+.3f} < prev_best={type_best_delta[_tb_key]:+.3f}, "
++                                  f"同参考同协议); hand to strengthen", flush=True)
+                             break  # 判饱和: 停 expand, 跳候选循环交 strengthen 加固
+                         if admitted:
+                             ex_node = _ArchiveNode(ex_skill, ex_slots, f"expand:{exp_key}",
+@@ -3935,24 +4012,29 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                             archive.append(ex_node)
+                             iter_counts["expand"]["admitted"] += 1  # expand: LOST+ci>0 准入入 archive
+                             # 刷新该类型采纳段的最佳 delta (供后续饱和判定: 新变体回落到 < 此值时触发).
+-                            # 取 max 而非直接赋值: 同类型跨代多次 expand 只记历次最强变体, 避免偶发弱采纳
+-                            # 拉低阈值误判饱和. (坚持探索: 更强变体始终有机会通过 expand, 不被早 iter 弱段封顶.)
+-                            type_best_delta[target] = max(type_best_delta.get(target, float("-inf")), ed)
++                            # B10: 键用 (target, ref_id, proto_id) — 只与同参考同协议历史比较.
++                            # 取 max 而非直接赋值: 同参考同协议跨代多次 expand 只记最强变体.
++                            type_best_delta[_tb_key] = max(type_best_delta.get(_tb_key, float("-inf")), ed)
+                             # break-①: expand 节点现可作 donor (select_section_donors 看 section 名而非
+                             # facet_label), 新 section 进遗传池供后续 crossover/overlay 继承.
+                             expand_event = {"section_name": exp_key, "target_type": target,
+                                             "delta": round(ed, 4), "ci": round(el, 4),
+                                             "admitted": True, "became_best": became_best,
+-                                            "type_best_delta": round(type_best_delta[target], 4),
++                                            "type_best_delta": round(type_best_delta[_tb_key], 4),
++                                            "ref_id": _ref_id, "proto": _proto_id,
+                                             "n_sections_after": len(ex_slots)}
+                             print(f"  🧬 expand iter{t} cand{cand_i}: +{exp_key} [{target}] delta={ed:+.3f} CI={el:+.3f} "
+                                   f"pass={ep:.3f} admitted=Y n_sections={len(ex_slots)}", flush=True)
+-                            if ed > best_val_delta and el > 0:
++                            # B7/B9 修复 (审计 §1/§8, 2026-12-01): expand 始终 vs best_skill(G) 评估
++                            #   (paired: L3936 vs G; non-paired: vs S₀). paired 模式 ed=vs G → 用 ed>0
++                            #   (优于锁定 G) 替代 ed>best_val_delta (旧门槛跨参考). non-paired 保留旧门槛.
++                            _ex_beat = (ed > 0) if getattr(args, "paired_rescore", False) else (ed > best_val_delta)
++                            if _ex_beat and el > 0:
+                                 best_val_delta, best_val_ci, best_skill = ed, el, ex_skill
+                                 best_node = ex_node  # facet_label="expand:{name}", 进遗传池
+                                 expand_event["became_best"] = True
+-                                print(f"  ✅ EXPAND-BEST iter{t}: +{exp_key} [{target}] delta={ed:+.3f} CI={el:+.3f}",
+-                                      flush=True)
++                                print(f"  ✅ EXPAND-BEST iter{t}: +{exp_key} [{target}] delta={ed:+.3f} CI={el:+.3f} "
++                                      f"(对锁定G直接比较)", flush=True)
+                                 iter_counts["expand"]["promoted"] += 1  # expand: TREE-BEST 夺魁
+                             else:
+                                 # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 整体未超 best,
