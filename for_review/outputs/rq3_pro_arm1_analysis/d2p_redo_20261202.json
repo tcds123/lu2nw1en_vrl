@@ -1,0 +1,224 @@
+{
+ "oracle_sha256": "a5d40b7fb3af66d3ad9dc2d63e69f8ffc6ee17112b19a8fa6223d0613e5443c2",
+ "pro_train": {
+  "n_rows": 80,
+  "legal_fail": 17,
+  "legal_fail_oracle_full": 3,
+  "not_full": [
+   [
+    "262",
+    "stdout mismatch:\n--- got ---\n-1\n5\n5\n5\n--- want ---\n-1\n6\n5\n5"
+   ],
+   [
+    "2313",
+    "stdout mismatch:\n--- got ---\nYES\nNO\nNO\n--- want ---\nNO\nNO\nNO"
+   ],
+   [
+    "6968",
+    "stdout mismatch:\n--- got ---\n9\t2\n-4\t1\n-1\t8\n--- want ---\n9 2\n-4 1\n-1 8"
+   ],
+   [
+    "5089",
+    "stdout mismatch:\n--- got ---\n47052.10714286\n--- want ---\n47052.1071428"
+   ],
+   [
+    "5363",
+    "nonzero returncode=1"
+   ],
+   [
+    "5554",
+    "nonzero returncode=1"
+   ],
+   [
+    "3953",
+    "stdout mismatch:\n--- got ---\n21\n1\n321\n21\n1\n4321\n321\n21\n1\n--- want ---\n"
+   ],
+   [
+    "3085",
+    "stdout mismatch:\n--- got ---\n\n--- want ---\n2"
+   ],
+   [
+    "194",
+    "stdout mismatch:\n--- got ---\n2\n--- want ---\n1"
+   ],
+   [
+    "1430",
+    "RuntimeError: Traceback (most recent call last):\n  File \"/tmp/tmp8ldoc"
+   ],
+   [
+    "7128",
+    "nonzero returncode=1"
+   ],
+   [
+    "1052",
+    "stdout mismatch:\n--- got ---\nAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBA"
+   ],
+   [
+    "4566",
+    "stdout mismatch:\n--- got ---\n9\n9\n--- want ---\n9\n13"
+   ],
+   [
+    "6894",
+    "stdout mismatch:\n--- got ---\n-1 1\n--- want ---\n-2 0"
+   ]
+  ],
+  "pass_pool": 59,
+  "pass_pool_types": {},
+  "fail_types": {
+   "stdin": 13,
+   "fncall_cls": 4
+  }
+ },
+ "pro_val": {
+  "n_rows": 100,
+  "legal_fail": 28,
+  "legal_fail_oracle_full": 8,
+  "not_full": [
+   [
+    "6683",
+    "stdout mismatch:\n--- got ---\n45\n--- want ---\n60"
+   ],
+   [
+    "5700",
+    "stdout mismatch:\n--- got ---\n1\n--- want ---\n1.0"
+   ],
+   [
+    "3309",
+    "stdout mismatch:\n--- got ---\n15 0\n--- want ---\n15  0"
+   ],
+   [
+    "7041",
+    "stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+   ],
+   [
+    "5866",
+    "stdout mismatch:\n--- got ---\n250\n--- want ---\n299"
+   ],
+   [
+    "2360",
+    "stdout mismatch:\n--- got ---\n6\n3 9 2 4 3 0\n--- want ---\n6\n3 9 2 9 8 0"
+   ],
+   [
+    "6825",
+    "stdout mismatch:\n--- got ---\n2 4 7 11 16\n--- want ---\n2 3 5 8 11"
+   ],
+   [
+    "5837",
+    "stdout mismatch:\n--- got ---\n1407.0000000000\n1131.0000000000\n718.00000"
+   ],
+   [
+    "7219",
+    "stdout mismatch:\n--- got ---\n4\n--- want ---\n4.0"
+   ],
+   [
+    "4191",
+    "stdout mismatch:\n--- got ---\n4666.6666666667\n--- want ---\n4666.6666666"
+   ],
+   [
+    "6540",
+    "nonzero returncode=1"
+   ],
+   [
+    "705",
+    "timeout"
+   ],
+   [
+    "6775",
+    "RuntimeError: 1', '0'], ['1', '1', '0', '0', '0'], ['0', '0', '0', '0'"
+   ],
+   [
+    "72",
+    "stdout mismatch:\n--- got ---\n2.750000000\n5.500000000\n--- want ---\n11.0"
+   ],
+   [
+    "656",
+    "stdout mismatch:\n--- got ---\n12\n1 5\n--- want ---\n12\n4 5"
+   ],
+   [
+    "5235",
+    "stdout mismatch:\n--- got ---\n8\n--- want ---\n7"
+   ],
+   [
+    "7146",
+    "stdout mismatch:\n--- got ---\n7\n--- want ---\n10"
+   ],
+   [
+    "6679",
+    "stdout mismatch:\n--- got ---\n1.500000000000000\n4.000000000000000\n--- w"
+   ],
+   [
+    "1078",
+    "stdout mismatch:\n--- got ---\n1\n--- want ---\n2"
+   ],
+   [
+    "2871",
+    "nonzero returncode=1"
+   ]
+  ],
+  "pass_pool": 68,
+  "pass_pool_types": {},
+  "fail_types": {
+   "fncall_cls": 9,
+   "stdin": 19
+  }
+ },
+ "glm_train": {
+  "n_rows": 80,
+  "legal_fail": 9,
+  "legal_fail_oracle_full": 6,
+  "not_full": [
+   [
+    "6968",
+    "stdout mismatch:\n--- got ---\n9\t2\n-4\t1\n-1\t8\n--- want ---\n9 2\n-4 1\n-1 8"
+   ],
+   [
+    "5089",
+    "stdout mismatch:\n--- got ---\n47052.10714286\n--- want ---\n47052.1071428"
+   ],
+   [
+    "1430",
+    "RuntimeError: Traceback (most recent call last):\n  File \"/tmp/tmpx7h71"
+   ]
+  ],
+  "pass_pool": 45,
+  "pass_pool_types": {},
+  "fail_types": {
+   "fncall_cls": 7,
+   "stdin": 2
+  }
+ },
+ "glm_val": {
+  "n_rows": 100,
+  "legal_fail": 18,
+  "legal_fail_oracle_full": 13,
+  "not_full": [
+   [
+    "5700",
+    "stdout mismatch:\n--- got ---\n1\n--- want ---\n1.0"
+   ],
+   [
+    "3309",
+    "stdout mismatch:\n--- got ---\n15 0\n--- want ---\n15  0"
+   ],
+   [
+    "4191",
+    "stdout mismatch:\n--- got ---\n4666.6666666667\n--- want ---\n4666.6666666"
+   ],
+   [
+    "6775",
+    "RuntimeError:   sol = Solution(); got = sol.numIslands([['1', '1', '1'"
+   ],
+   [
+    "656",
+    "stdout mismatch:\n--- got ---\n12\n1 5\n--- want ---\n12\n4 5"
+   ]
+  ],
+  "pass_pool": 48,
+  "pass_pool_types": {},
+  "fail_types": {
+   "fncall_cls": 12,
+   "stdin": 4,
+   "fncall_def": 2
+  }
+ }
+}

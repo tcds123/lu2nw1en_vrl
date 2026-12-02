@@ -1,0 +1,447 @@
+{
+  "model": "deepseek-v4-pro",
+  "inputs": {
+    "arm1": "/data/zhuldz/lunwen/outputs/rq3/deepseek-v4-pro/arm1_test_combined.json",
+    "s0": "/data/zhuldz/lunwen/outputs/rq3/deepseek-v4-pro/test_s0_cache.json"
+  },
+  "n_split": 2765,
+  "n_paired": 2676,
+  "missing": {
+    "arm1_missing_out_of_s0_valid": 18,
+    "s0_missing_out_of_arm1_valid": 31,
+    "both_missing": 40,
+    "ids_arm1_missing": [
+      "92",
+      "94",
+      "495",
+      "747",
+      "1429",
+      "1469",
+      "1747",
+      "2314",
+      "2840",
+      "4018",
+      "4116",
+      "5242",
+      "6201",
+      "6339",
+      "6593",
+      "6635",
+      "7195",
+      "7302"
+    ],
+    "ids_s0_missing": [
+      "901",
+      "1017",
+      "1087",
+      "1114",
+      "1122",
+      "1183",
+      "1442",
+      "1727",
+      "1734",
+      "1906",
+      "2421",
+      "2911",
+      "2916",
+      "2975",
+      "3224",
+      "3282",
+      "3433",
+      "3782",
+      "3925",
+      "4101",
+      "4638",
+      "5281",
+      "5360",
+      "6406",
+      "6617",
+      "6693",
+      "6721",
+      "6831",
+      "6923",
+      "7194",
+      "7378"
+    ],
+    "ids_both_missing": [
+      "628",
+      "898",
+      "899",
+      "995",
+      "1180",
+      "1187",
+      "1377",
+      "1547",
+      "1815",
+      "1820",
+      "1821",
+      "2176",
+      "2603",
+      "2721",
+      "2773",
+      "2794",
+      "3087",
+      "3320",
+      "3536",
+      "3660",
+      "4189",
+      "4708",
+      "5443",
+      "5805",
+      "5857",
+      "5930",
+      "5971",
+      "6093",
+      "6094",
+      "6439",
+      "6692",
+      "6812",
+      "6917",
+      "7069",
+      "7091",
+      "7111",
+      "7133",
+      "7153",
+      "7158",
+      "7308"
+    ]
+  },
+  "features_note": "静态特征 (测试集自带题面/参考答案/用例), 与哪一臂缺失无关; 缺失题在某一臂缺 = 该臂网关 HTTP 500, 特征分布用于检验缺失是否与题目长度/复杂度相关 (MWU 双侧 p)",
+  "features": {
+    "paired": {
+      "n": 2676,
+      "q_chars": {
+        "n": 2676,
+        "mean": 1696.98,
+        "median": 1607.0,
+        "p25": 1171,
+        "p75": 2105
+      },
+      "q_lines": {
+        "n": 2676,
+        "mean": 46.55,
+        "median": 45.0,
+        "p25": 37,
+        "p75": 54
+      },
+      "raw_solution_chars": {
+        "n": 2676,
+        "mean": 729.99,
+        "median": 485.5,
+        "p25": 286,
+        "p75": 819
+      },
+      "n_test_cases": {
+        "n": 2676,
+        "mean": 2.19,
+        "median": 3.0,
+        "p25": 1,
+        "p75": 3
+      },
+      "has_stdin_rate": 1.0
+    },
+    "missing_arm1": {
+      "n": 18,
+      "q_chars": {
+        "n": 18,
+        "mean": 2281.44,
+        "median": 1992.0,
+        "p25": 1762,
+        "p75": 2570
+      },
+      "q_lines": {
+        "n": 18,
+        "mean": 56,
+        "median": 53.0,
+        "p25": 43,
+        "p75": 63
+      },
+      "raw_solution_chars": {
+        "n": 18,
+        "mean": 1351.11,
+        "median": 1256.5,
+        "p25": 744,
+        "p75": 1648
+      },
+      "n_test_cases": {
+        "n": 18,
+        "mean": 2.33,
+        "median": 3.0,
+        "p25": 1,
+        "p75": 3
+      },
+      "has_stdin_rate": 1.0
+    },
+    "missing_s0": {
+      "n": 31,
+      "q_chars": {
+        "n": 31,
+        "mean": 2192.87,
+        "median": 2106,
+        "p25": 1516,
+        "p75": 2647
+      },
+      "q_lines": {
+        "n": 31,
+        "mean": 52.06,
+        "median": 50,
+        "p25": 45,
+        "p75": 57
+      },
+      "raw_solution_chars": {
+        "n": 31,
+        "mean": 1133.87,
+        "median": 854,
+        "p25": 623,
+        "p75": 1227
+      },
+      "n_test_cases": {
+        "n": 31,
+        "mean": 2.23,
+        "median": 3,
+        "p25": 1,
+        "p75": 3
+      },
+      "has_stdin_rate": 1.0
+    },
+    "missing_both": {
+      "n": 40,
+      "q_chars": {
+        "n": 40,
+        "mean": 2192.43,
+        "median": 2149.5,
+        "p25": 1637,
+        "p75": 2642
+      },
+      "q_lines": {
+        "n": 40,
+        "mean": 54.6,
+        "median": 49.0,
+        "p25": 42,
+        "p75": 63
+      },
+      "raw_solution_chars": {
+        "n": 40,
+        "mean": 978.17,
+        "median": 762.0,
+        "p25": 465,
+        "p75": 1035
+      },
+      "n_test_cases": {
+        "n": 40,
+        "mean": 2.27,
+        "median": 3.0,
+        "p25": 1,
+        "p75": 3
+      },
+      "has_stdin_rate": 1.0
+    }
+  },
+  "feature_tests_mwu": [
+    {
+      "group": "missing_arm1",
+      "feature": "q_chars",
+      "mwu_p": 0.003,
+      "median_missing": 1992.0,
+      "median_paired": 1607.0
+    },
+    {
+      "group": "missing_arm1",
+      "feature": "q_lines",
+      "mwu_p": 0.021,
+      "median_missing": 53.0,
+      "median_paired": 45.0
+    },
+    {
+      "group": "missing_arm1",
+      "feature": "raw_solution_chars",
+      "mwu_p": 0.0005,
+      "median_missing": 1256.5,
+      "median_paired": 485.5
+    },
+    {
+      "group": "missing_arm1",
+      "feature": "n_test_cases",
+      "mwu_p": 0.568,
+      "median_missing": 3.0,
+      "median_paired": 3.0
+    },
+    {
+      "group": "missing_s0",
+      "feature": "q_chars",
+      "mwu_p": 0.0011,
+      "median_missing": 2106,
+      "median_paired": 1607.0
+    },
+    {
+      "group": "missing_s0",
+      "feature": "q_lines",
+      "mwu_p": 0.0171,
+      "median_missing": 50,
+      "median_paired": 45.0
+    },
+    {
+      "group": "missing_s0",
+      "feature": "raw_solution_chars",
+      "mwu_p": 0.0,
+      "median_missing": 854,
+      "median_paired": 485.5
+    },
+    {
+      "group": "missing_s0",
+      "feature": "n_test_cases",
+      "mwu_p": 0.835,
+      "median_missing": 3,
+      "median_paired": 3.0
+    },
+    {
+      "group": "missing_both",
+      "feature": "q_chars",
+      "mwu_p": 0.0002,
+      "median_missing": 2149.5,
+      "median_paired": 1607.0
+    },
+    {
+      "group": "missing_both",
+      "feature": "q_lines",
+      "mwu_p": 0.0081,
+      "median_missing": 49.0,
+      "median_paired": 45.0
+    },
+    {
+      "group": "missing_both",
+      "feature": "raw_solution_chars",
+      "mwu_p": 0.0012,
+      "median_missing": 762.0,
+      "median_paired": 485.5
+    },
+    {
+      "group": "missing_both",
+      "feature": "n_test_cases",
+      "mwu_p": 0.6243,
+      "median_missing": 3.0,
+      "median_paired": 3.0
+    }
+  ],
+  "other_arm_gap": {
+    "arm1_missing_examined_via_s0": {
+      "other_arm_pass_rate": 0.3889,
+      "paired_pass_rate": 0.7982,
+      "ratio": 0.487
+    },
+    "s0_missing_examined_via_arm1": {
+      "other_arm_pass_rate": 0.4516,
+      "paired_pass_rate": 0.7911,
+      "ratio": 0.571
+    },
+    "both_missing_examined_via_none": {
+      "n": 40
+    }
+  },
+  "sensitivity": {
+    "definition": "未配对题 (arm_only ∪ s0_only ∪ both_missing) 按极端情景补齐后重算 McNemar 精确 p 与 Clopper-Pearson CI; fav = Arm1 pass/S₀ fail, unfav = Arm1 fail/S₀ pass",
+    "paired_only_reference": {
+      "mcnemar": {
+        "rescue": 166,
+        "regress": 185,
+        "n_common": 2676,
+        "p_two_sided": 0.33667762909136817
+      },
+      "net_gain": {
+        "rescue": 166,
+        "regress": 185,
+        "discordant": 351,
+        "n_common": 2676,
+        "net_gain": -19,
+        "net_gain_rate": -0.0071,
+        "ci_lo_rate": -0.0211,
+        "ci_hi_rate": 0.007,
+        "ci_lo_count": -56,
+        "ci_hi_count": 19
+      },
+      "interpret": "尚不能确认正向效果 (CI 跨 0, 上界<δ)"
+    },
+    "best_case_arm1_favorable": {
+      "mcnemar": {
+        "rescue": 255,
+        "regress": 185,
+        "n_common": 2765,
+        "p_two_sided": 0.0009820525357707487
+      },
+      "net_gain": {
+        "rescue": 255,
+        "regress": 185,
+        "discordant": 440,
+        "n_common": 2765,
+        "net_gain": 70,
+        "net_gain_rate": 0.0253,
+        "ci_lo_rate": 0.0101,
+        "ci_hi_rate": 0.0401,
+        "ci_lo_count": 28,
+        "ci_hi_count": 111
+      },
+      "interpret": "正向但 CI 覆盖 δ (下界≥0, 上界≥δ)"
+    },
+    "worst_case_arm1_unfavorable": {
+      "mcnemar": {
+        "rescue": 166,
+        "regress": 274,
+        "n_common": 2765,
+        "p_two_sided": 2.963876217099105e-07
+      },
+      "net_gain": {
+        "rescue": 166,
+        "regress": 274,
+        "discordant": 440,
+        "n_common": 2765,
+        "net_gain": -108,
+        "net_gain_rate": -0.0391,
+        "ci_lo_rate": -0.0535,
+        "ci_hi_rate": -0.0241,
+        "ci_lo_count": -148,
+        "ci_hi_count": -67
+      },
+      "interpret": "无法判定 (CI=[-0.0535,-0.0241], δ=0.03)"
+    },
+    "n_edge_trials": 89,
+    "tightened_known_side_bounds": {
+      "definition": "仅用已知一侧约束的界限 (不假设缺失题两臂同结果): Arm1 缺的 S₀-pass 题必然构成 regress, Arm1 缺的 S₀-fail 题若 Arm1 也 fail 则 both_fail; S₀ 缺题的 Arm1 结果已知, 但 S₀ 侧未知 → 该组只收紧上界。",
+      "lower_bound": {
+        "net_gain_rate": -0.009403254972875226,
+        "ci_lo_rate": -0.023015230951485176,
+        "ci_hi_rate": 0.004365498215370988,
+        "rescue": 166,
+        "regress": 192,
+        "discordant": 358,
+        "ci": "Clopper-Pearson on rescue/discordant, 与 paired_net_gain_ci 同式"
+      },
+      "upper_bound": {
+        "net_gain_rate": -0.00433996383363472,
+        "ci_lo_rate": -0.018284329376933382,
+        "ci_hi_rate": 0.009673998720049742,
+        "rescue": 180,
+        "regress": 192,
+        "discordant": 372,
+        "ci": "Clopper-Pearson on rescue/discordant, 与 paired_net_gain_ci 同式"
+      },
+      "upper_bound_variant_net_gain_tightening": {
+        "net_gain_rate": -0.00433996383363472,
+        "ci_lo_rate": -0.018284329376933382,
+        "ci_hi_rate": 0.009673998720049742,
+        "rescue": 180,
+        "regress": 192,
+        "discordant": 372,
+        "ci": "Clopper-Pearson on rescue/discordant, 与 paired_net_gain_ci 同式"
+      },
+      "detail": {
+        "n_arm_only": 18,
+        "arm_only_s0_pass": 7,
+        "n_s0_only": 31,
+        "s0_only_arm1_pass": 14,
+        "n_both_missing": 40
+      },
+      "note": "这是保守缺失敏感性界限 (不是真实效应置信区间); 端点假设极端可行情景。"
+    }
+  },
+  "conclusion_template": "边界区间 [worst.net_gain_rate, best.net_gain_rate] 覆盖 0 ⇔ 缺失不能推翻结论; 该区间是保守缺失敏感性界限, 不是真实效应置信区间; 若边界同号则结论对缺失情景稳健; 结合 other_arm_gap 判断缺失是否与可解性相关."
+}

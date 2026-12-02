@@ -1,0 +1,63 @@
+{
+  "model": "deepseek-v4-pro",
+  "serialized_request": {
+    "model": "deepseek-v4-pro",
+    "base_url": "https://aimpapi.midea.com/t-aigc/llm-openai-api",
+    "max_tokens": 16384,
+    "stream": false,
+    "temperature": 0.0,
+    "thinking": "server_default"
+  },
+  "rpm": 20,
+  "burst": 2,
+  "split_dir": "/data/zhuldz/skillopt/data/appsplus_capped_seed42",
+  "train_n": 4,
+  "n_result": 80,
+  "hard_pass": 59,
+  "fail_pool": 21,
+  "fail_ids": [
+    194,
+    262,
+    1052,
+    1430,
+    2313,
+    2760,
+    3085,
+    3516,
+    3953,
+    4497,
+    4566,
+    5089,
+    5363,
+    5449,
+    5554,
+    5987,
+    6482,
+    6563,
+    6894,
+    6968,
+    7128
+  ],
+  "infra_fail_ids": [
+    "2760",
+    "4497",
+    "6482",
+    "6563"
+  ],
+  "only_ids": [
+    "4497",
+    "4566",
+    "6482",
+    "6563"
+  ],
+  "errors": [],
+  "cache_path": "outputs/rq3/deepseek-v4-pro/train_s0_cache.json",
+  "call_log": "outputs/rq3/deepseek-v4-pro/calls_s0.jsonl",
+  "attempts_http": 16,
+  "tracker": {
+    "calls": 1,
+    "prompt_tokens": 1291,
+    "completion_tokens": 685,
+    "total_tokens": 1976
+  }
+}

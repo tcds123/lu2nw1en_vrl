@@ -1,0 +1,63 @@
+{
+  "ts": "20261125_154821",
+  "baseline_val": {
+    "pass": 0.6083333333333333,
+    "delta": 0.0
+  },
+  "s0_chars": 1796,
+  "train_fail_pool": 21,
+  "train_used": 21,
+  "iters": [
+    {
+      "t": 1,
+      "secs": 20485.9,
+      "s_new_chars": 3361,
+      "s0_chars": 1796,
+      "char_delta": 1565,
+      "train_mean_best_delta": 1.1905,
+      "val_new_delta": 0.93,
+      "val_best_delta": 0.93,
+      "val_new_pass": 0.7883,
+      "accepted": true
+    },
+    {
+      "t": 2,
+      "secs": 17209.7,
+      "s_new_chars": 3354,
+      "s0_chars": 1796,
+      "char_delta": 1558,
+      "train_mean_best_delta": 1.1429,
+      "val_new_delta": 0.8605,
+      "val_best_delta": 0.93,
+      "val_new_pass": 0.7617,
+      "accepted": false
+    },
+    {
+      "t": 3,
+      "secs": 17610.6,
+      "s_new_chars": 3470,
+      "s0_chars": 1796,
+      "char_delta": 1674,
+      "train_mean_best_delta": 1.2063,
+      "val_new_delta": 0.8793,
+      "val_best_delta": 0.93,
+      "val_new_pass": 0.78,
+      "accepted": false
+    }
+  ],
+  "args": {
+    "s0": "/data/zhuldz/skillopt/skillopt/envs/appsplus/skills/initial.md",
+    "split_dir": "/data/zhuldz/skillopt/data/appsplus_capped_seed42",
+    "s0_cache_val": "/data/zhuldz/lunwen/outputs/rq3/deepseek-v4-pro/arm1/val_s0_cache_list.json",
+    "s0_cache_test": "/data/zhuldz/lunwen/outputs/rq3/deepseek-v4-pro/arm1/val_s0_cache_list.json",
+    "s0_cache_train": "/data/zhuldz/lunwen/outputs/rq3/deepseek-v4-pro/train_s0_cache.json",
+    "best_results": "/data/zhuldz/lunwen/outputs/rq3/deepseek-v4-pro/arm1/val_s0_cache_list.json",
+    "iters": 3,
+    "g": 4,
+    "train_n": 21,
+    "num_exp": 3,
+    "max_pool": 12,
+    "out_dir": "/data/zhuldz/lunwen/outputs/rq3/deepseek-v4-pro/arm1",
+    "ablation_arm": "full"
+  }
+}

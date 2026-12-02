@@ -62,6 +62,12 @@ for_review/incoming/*/
 for_review/incoming/*.zip
 for_review/dist/
 
+# 豁免 for_review 下的 data/ 和 outputs/ (审查核心证据, 抵消全局 data/ outputs/ 规则)
+!for_review/data/
+!for_review/data/**
+!for_review/outputs/
+!for_review/outputs/**
+
 # 备份文件 (*.bak / *.bak_phase2 / *.bak.phaseD / backups)
 outputs_backup/
 *.bak

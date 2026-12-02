@@ -304,7 +304,8 @@ def eval_on(items, skill_content, s0_cache, stage="tf_v2_aime_val", k=1, eval_de
     deadline_hit = False
     try:
         for fut in done:
-            results.append((futs[fut]["id"], fut.result()))
+            # A2 修复 (审计 §3, 2026-12-01): 统一 qid 为 str, 与 s0_cache key (str) / per_item 同口径.
+            results.append((str(futs[fut]["id"]), fut.result()))
     except (TimeoutError, _FuturesTimeoutError):
         deadline_hit = True
         stuck = [f for f in futs if not f.done()]
@@ -504,7 +505,10 @@ def eval_paired(items, cand_skill, base_skill, stage="tf_v2_aime_paired", k=1, e
             pass
     # 1′ (2026-10-29): 任一侧 abandoned / k 次全异常 → 该配对无有效观测, 排除而非计 0.
     # 排除后两臂对齐 (同题同剔), 配对语义不变; per_item 仍按 qid 聚 (bootstrap 按题均值, 缺该题则少一题).
+    # A1 修复 (审计 §3, 2026-12-01): mean_pass 分子必须取与 deltas 分母相同的有效配对集,
+    # 不能用 cand_res.values() (含 base 异常被 drop 的候选题) → 旧版 mean_pass 可超 1.0 (200% bug).
     deltas, per_item, base_per_item = [], {}, {}
+    _valid_cand_pass = []  # 仅有效配对的 cand pass_rate (A1: 分子分母同口径)
     _n_drop = 0
     for qid, cr in cand_res.items():
         br = base_res.get(qid, {})
@@ -520,10 +524,11 @@ def eval_paired(items, cand_skill, base_skill, stage="tf_v2_aime_paired", k=1, e
         deltas.append(d)
         per_item.setdefault(qid, []).append(d)
         base_per_item[qid] = bpr
+        _valid_cand_pass.append(cpr)  # A1: 与 deltas 同口径 (仅有效配对)
     if _n_drop:
         print(f"   ⚠ eval_paired[{stage}] {_n_drop}/{len(cand_res)} pairs dropped "
               f"(abandoned or all-k-exception) — not counted as 0", flush=True)
-    mean_pass = sum(cr["pass_rate"] for cr in cand_res.values() if cr["pass_rate"] >= 0) / max(1, len(deltas))
+    mean_pass = sum(_valid_cand_pass) / max(1, len(deltas))
     mean_delta = sum(deltas) / max(1, len(deltas))
     return mean_pass, mean_delta, len(deltas), per_item, base_per_item
 

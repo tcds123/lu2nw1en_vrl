@@ -1,0 +1,62 @@
+{
+  "ts": "20261113_101637",
+  "baseline_val": {
+    "pass": 0.6249999999999999,
+    "delta": 0.0
+  },
+  "s0_chars": 1796,
+  "train_fail_pool": 27,
+  "train_used": 27,
+  "iters": [
+    {
+      "t": 1,
+      "secs": 2534.8,
+      "s_new_chars": 3208,
+      "s0_chars": 1796,
+      "char_delta": 1412,
+      "train_mean_best_delta": 0.1975,
+      "val_new_delta": 0.0467,
+      "val_best_delta": 0.0467,
+      "val_new_pass": 0.6717,
+      "accepted": true
+    },
+    {
+      "t": 2,
+      "secs": 2342.3,
+      "s_new_chars": 3088,
+      "s0_chars": 1796,
+      "char_delta": 1292,
+      "train_mean_best_delta": 0.2469,
+      "val_new_delta": 0.0467,
+      "val_best_delta": 0.0467,
+      "val_new_pass": 0.6717,
+      "accepted": true
+    },
+    {
+      "t": 3,
+      "secs": 2109.2,
+      "s_new_chars": 3567,
+      "s0_chars": 1796,
+      "char_delta": 1771,
+      "train_mean_best_delta": 0.2469,
+      "val_new_delta": 0.06,
+      "val_best_delta": 0.06,
+      "val_new_pass": 0.685,
+      "accepted": true
+    }
+  ],
+  "args": {
+    "s0": "/data/zhuldz/skillopt/skillopt/envs/appsplus/skills/initial.md",
+    "split_dir": "/data/zhuldz/skillopt/data/appsplus_capped_seed42",
+    "s0_cache_val": "/data/zhuldz/lunwen/rl/train/verl1/outputs/crossmodel_baseline/appsplus-skillopt-flash-20261111-v2/train/selection_eval_baseline/results.json",
+    "s0_cache_test": "/data/zhuldz/lunwen/rl/train/verl1/outputs/crossmodel_baseline/appsplus-skillopt-flash-20261111-v2/train/test_eval_baseline/results.json",
+    "s0_cache_train": "/data/zhuldz/lunwen/rl/train/verl1/outputs/crossmodel_baseline/tf-appsplus-routing-formal-20261113/train_s0_cache.json",
+    "best_results": "/data/zhuldz/lunwen/rl/train/verl1/outputs/crossmodel_baseline/appsplus-skillopt-flash-20261111-v2/train/test_eval/results.json",
+    "iters": 3,
+    "g": 4,
+    "train_n": 80,
+    "num_exp": 3,
+    "max_pool": 12,
+    "out_dir": "/data/zhuldz/lunwen/rl/train/verl1/outputs/crossmodel_baseline/tf-appsplus-routing-formal-20261113"
+  }
+}

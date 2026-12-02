@@ -1,0 +1,472 @@
+{
+  "A_legality": {
+    "pro_train": {
+      "total": 80,
+      "pass": 59,
+      "legal_fail": 17,
+      "infra": 4
+    },
+    "pro_val": {
+      "total": 100,
+      "pass": 68,
+      "legal_fail": 28,
+      "infra": 4
+    },
+    "glm_train": {
+      "total": 80,
+      "pass": 45,
+      "legal_fail": 9,
+      "infra": 26
+    },
+    "glm_val": {
+      "total": 100,
+      "pass": 48,
+      "legal_fail": 18,
+      "infra": 34
+    }
+  },
+  "A_by_type": {
+    "pro_train": {
+      "array": {
+        "pass": 3,
+        "legal_fail": 1,
+        "infra": 1
+      },
+      "graph": {
+        "pass": 3
+      },
+      "math_other": {
+        "pass": 21,
+        "legal_fail": 8,
+        "infra": 2
+      },
+      "multi_case": {
+        "pass": 25,
+        "legal_fail": 7,
+        "infra": 1
+      },
+      "string": {
+        "pass": 7,
+        "legal_fail": 1
+      }
+    },
+    "glm_train": {
+      "array": {
+        "infra": 3,
+        "pass": 1,
+        "legal_fail": 1
+      },
+      "graph": {
+        "pass": 1,
+        "infra": 2
+      },
+      "math_other": {
+        "pass": 14,
+        "infra": 10,
+        "legal_fail": 7
+      },
+      "multi_case": {
+        "pass": 24,
+        "infra": 9
+      },
+      "string": {
+        "pass": 5,
+        "legal_fail": 1,
+        "infra": 2
+      }
+    },
+    "pro_val": {
+      "array": {
+        "legal_fail": 1,
+        "pass": 2
+      },
+      "graph": {
+        "pass": 1,
+        "legal_fail": 1
+      },
+      "math_other": {
+        "legal_fail": 14,
+        "pass": 34,
+        "infra": 1
+      },
+      "multi_case": {
+        "pass": 21,
+        "legal_fail": 7,
+        "infra": 3
+      },
+      "string": {
+        "pass": 10,
+        "legal_fail": 5
+      }
+    },
+    "glm_val": {
+      "array": {
+        "legal_fail": 1,
+        "infra": 1,
+        "pass": 1
+      },
+      "graph": {
+        "pass": 1,
+        "infra": 1
+      },
+      "math_other": {
+        "legal_fail": 13,
+        "pass": 25,
+        "infra": 11
+      },
+      "multi_case": {
+        "infra": 13,
+        "pass": 16,
+        "legal_fail": 2
+      },
+      "string": {
+        "infra": 8,
+        "pass": 5,
+        "legal_fail": 2
+      }
+    }
+  },
+  "B_coverage_val": {
+    "n_flash_valid": 100,
+    "n_pro_valid": 96,
+    "n_glm_valid": 66,
+    "flash_x_pro_2x2": {
+      "00": 21,
+      "01": 18,
+      "10": 7,
+      "11": 50
+    },
+    "flash_fail_ids_n": 42,
+    "pro_fail_ids_n": 28,
+    "note": "Flash 用于选 100 题集, 故其 pass 率天然偏高 = 选择偏差, 不可直接比较绝对失败率"
+  },
+  "C_representativeness": {
+    "pro_S0_pass1_x_pass2": {
+      "n_common": 2689,
+      "2x2": {
+        "00": 548,
+        "11": 2141
+      },
+      "flip_rate_among_fail": 0.0
+    }
+  },
+  "D_multi_failure": {
+    "n_legal_fail_pro": 17,
+    "by_reason_kind_pro": {
+      "stdout_mismatch": 10,
+      "other": 3,
+      "name_error": 2,
+      "runtime_other": 2
+    },
+    "by_type_pro": {
+      "math_other": 8,
+      "multi_case": 7,
+      "array": 1,
+      "string": 1
+    },
+    "type_x_reason_pro": {
+      "array|other": 1,
+      "math_other|name_error": 1,
+      "math_other|other": 1,
+      "math_other|runtime_other": 2,
+      "math_other|stdout_mismatch": 4,
+      "multi_case|other": 1,
+      "multi_case|stdout_mismatch": 6,
+      "string|name_error": 1
+    },
+    "largest_shared_group_pro": 10,
+    "share_covered_by_largest_group_pro": 0.5882,
+    "n_legal_fail_glm": 9,
+    "glm_by_reason_kind": {
+      "name_error": 7,
+      "stdout_mismatch": 2
+    },
+    "cross_model_same_fail_id": [
+      "1430",
+      "3516",
+      "5089",
+      "5449",
+      "5987",
+      "6968"
+    ],
+    "cross_model_note": "同一题在两个模型上都失败 ⟹ 该失败更可能与题目/接口相关而非模型采样; 仅在这些题上做 D2′-D 归纳, 可避免把采样噪声写成经验",
+    "fail_records": [
+      {
+        "id": "262",
+        "model": "pro",
+        "type": "multi_case",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\n-1\n5\n5\n5\n--- want ---\n-1\n6\n5\n5"
+      },
+      {
+        "id": "5987",
+        "model": "pro",
+        "type": "math_other",
+        "kind": "name_error",
+        "reason": "RuntimeError: Traceback (most recent call last):\n  File \"/tmp/tmpxducsvda/_d5_pair_0.py\", line 22, in <module>\n    sol = Solution(); got = sol.findKthNumber(13,"
+      },
+      {
+        "id": "2313",
+        "model": "pro",
+        "type": "multi_case",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\nYES\nNO\nNO\n--- want ---\nNO\nNO\nNO"
+      },
+      {
+        "id": "6968",
+        "model": "pro",
+        "type": "math_other",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\n9\t2\n-4\t1\n-1\t8\n--- want ---\n9 2\n-4 1\n-1 8"
+      },
+      {
+        "id": "5089",
+        "model": "pro",
+        "type": "math_other",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\n47052.10714286\n--- want ---\n47052.10714285714285714285714"
+      },
+      {
+        "id": "5363",
+        "model": "pro",
+        "type": "array",
+        "kind": "other",
+        "reason": "nonzero returncode=1"
+      },
+      {
+        "id": "5554",
+        "model": "pro",
+        "type": "multi_case",
+        "kind": "other",
+        "reason": "nonzero returncode=1"
+      },
+      {
+        "id": "3953",
+        "model": "pro",
+        "type": "multi_case",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\n21\n1\n321\n21\n1\n4321\n321\n21\n1\n--- want ---\n21\n1\n123\n21\n1\n4321\n123\n21\n1"
+      },
+      {
+        "id": "3085",
+        "model": "pro",
+        "type": "multi_case",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n2"
+      },
+      {
+        "id": "194",
+        "model": "pro",
+        "type": "multi_case",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\n2\n--- want ---\n1"
+      },
+      {
+        "id": "1430",
+        "model": "pro",
+        "type": "string",
+        "kind": "name_error",
+        "reason": "RuntimeError: Traceback (most recent call last):\n  File \"/tmp/tmp8ldoc0ed/_d5_pair_0.py\", line 22, in <module>\n    sol = Solution(); got = sol.numSub('0110111')"
+      },
+      {
+        "id": "5449",
+        "model": "pro",
+        "type": "math_other",
+        "kind": "runtime_other",
+        "reason": "RuntimeError: ution(); got = sol.maxDistance([[1, 0, 1], [0, 0, 0], [1, 0, 1], [], []])\n  File \"/tmp/tmp5tg1g8pc/_d5_solution.py\", line 16, in maxDistance\n    i"
+      },
+      {
+        "id": "3516",
+        "model": "pro",
+        "type": "math_other",
+        "kind": "runtime_other",
+        "reason": "RuntimeError: in range(n)) for j in range(n)]\n  File \"/tmp/tmptlao5etq/_d5_solution.py\", line 12, in <genexpr>\n    col_max = [max(grid[i][j] for i in range(n)) "
+      },
+      {
+        "id": "7128",
+        "model": "pro",
+        "type": "math_other",
+        "kind": "other",
+        "reason": "nonzero returncode=1"
+      },
+      {
+        "id": "1052",
+        "model": "pro",
+        "type": "math_other",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\nAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABB\nAABBAABBAABBAABBAABBAABBAABBAA"
+      },
+      {
+        "id": "4566",
+        "model": "pro",
+        "type": "multi_case",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\n9\n9\n--- want ---\n9\n13"
+      },
+      {
+        "id": "6894",
+        "model": "pro",
+        "type": "math_other",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\n-1 1\n--- want ---\n-2 0"
+      },
+      {
+        "id": "5987",
+        "model": "glm",
+        "type": "math_other",
+        "kind": "name_error",
+        "reason": "RuntimeError: Traceback (most recent call last):\n  File \"/tmp/tmpwqbd4kl4/_d5_pair_0.py\", line 22, in <module>\n    sol = Solution(); got = sol.findKthNumber(13,"
+      },
+      {
+        "id": "7205",
+        "model": "glm",
+        "type": "math_other",
+        "kind": "name_error",
+        "reason": "RuntimeError: Traceback (most recent call last):\n  File \"/tmp/tmpr5qba4a2/_d5_pair_0.py\", line 22, in <module>\n    sol = Solution(); got = sol.longestSubarray(["
+      },
+      {
+        "id": "6968",
+        "model": "glm",
+        "type": "math_other",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\n9\t2\n-4\t1\n-1\t8\n--- want ---\n9 2\n-4 1\n-1 8"
+      },
+      {
+        "id": "5089",
+        "model": "glm",
+        "type": "math_other",
+        "kind": "stdout_mismatch",
+        "reason": "stdout mismatch:\n--- got ---\n47052.10714286\n--- want ---\n47052.10714285714285714285714"
+      },
+      {
+        "id": "5395",
+        "model": "glm",
+        "type": "array",
+        "kind": "name_error",
+        "reason": "RuntimeError: ack (most recent call last):\n  File \"/tmp/tmpwtkp1a86/_d5_pair_0.py\", line 22, in <module>\n    sol = Solution(); got = sol.minSwap([1, 3, 5, 4], ["
+      },
+      {
+        "id": "1430",
+        "model": "glm",
+        "type": "string",
+        "kind": "name_error",
+        "reason": "RuntimeError: Traceback (most recent call last):\n  File \"/tmp/tmpx7h71pty/_d5_pair_0.py\", line 22, in <module>\n    sol = Solution(); got = sol.numSub('0110111')"
+      },
+      {
+        "id": "5449",
+        "model": "glm",
+        "type": "math_other",
+        "kind": "name_error",
+        "reason": "RuntimeError: ll last):\n  File \"/tmp/tmp807tkece/_d5_pair_0.py\", line 22, in <module>\n    sol = Solution(); got = sol.maxDistance([[1, 0, 1], [0, 0, 0], [1, 0, "
+      },
+      {
+        "id": "6911",
+        "model": "glm",
+        "type": "math_other",
+        "kind": "name_error",
+        "reason": "RuntimeError: Traceback (most recent call last):\n  File \"/tmp/tmpe8cpaqsh/_d5_pair_0.py\", line 22, in <module>\n    sol = Solution(); got = sol.maximumGap([3, 6,"
+      },
+      {
+        "id": "3516",
+        "model": "glm",
+        "type": "math_other",
+        "kind": "name_error",
+        "reason": "RuntimeError: 5_pair_0.py\", line 22, in <module>\n    sol = Solution(); got = sol.maxIncreaseKeepingSkyline([[3, 0, 8, 4], [2, 4, 5, 7], [9, 2, 6, 3], [0, 3, 1, "
+      }
+    ]
+  },
+  "E_success_contrast": {
+    "n_pass_pro": 59,
+    "by_type_pro": {
+      "multi_case": 25,
+      "math_other": 21,
+      "string": 7,
+      "array": 3,
+      "graph": 3
+    },
+    "fail_pass_type_overlap_pro": {
+      "array": {
+        "n_pass": 3,
+        "n_fail": 1
+      },
+      "graph": {
+        "n_pass": 3,
+        "n_fail": 0
+      },
+      "math_other": {
+        "n_pass": 21,
+        "n_fail": 8
+      },
+      "multi_case": {
+        "n_pass": 25,
+        "n_fail": 7
+      },
+      "string": {
+        "n_pass": 7,
+        "n_fail": 1
+      }
+    },
+    "note": "同一 IO 形态内既有 pass 又有 fail ⟹ 形态不是充分规则, 经验必须写成可判定的条件式; 成功题的 pass 记录本身可作为候选经验的**反例测试** (候选 skill 不得让这些题退化)",
+    "success_control_ids": [
+      "104",
+      "362",
+      "427",
+      "560",
+      "700",
+      "707",
+      "828",
+      "864",
+      "1230",
+      "1407",
+      "1541",
+      "1646",
+      "2295",
+      "2303",
+      "2319",
+      "2591",
+      "2592",
+      "2619",
+      "2655",
+      "2736",
+      "2784",
+      "3072",
+      "3113",
+      "3324",
+      "3618",
+      "3816",
+      "3964",
+      "4367",
+      "4452",
+      "4525",
+      "4651",
+      "4710",
+      "4716",
+      "4947",
+      "5134",
+      "5395",
+      "5435",
+      "5501",
+      "5655",
+      "5698",
+      "5716",
+      "5743",
+      "5833",
+      "5973",
+      "6299",
+      "6377",
+      "6473",
+      "6619",
+      "6686",
+      "6724",
+      "6818",
+      "6911",
+      "6919",
+      "6937",
+      "7051",
+      "7166",
+      "7205",
+      "7311",
+      "7379"
+    ]
+  }
+}

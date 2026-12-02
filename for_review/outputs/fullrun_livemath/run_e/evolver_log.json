@@ -1,0 +1,661 @@
+{
+  "ts": "20261129_131241",
+  "init_skill": "/data/zhuldz/skillopt/skillopt/envs/livemathematicianbench/skills/initial.md",
+  "init_skill_hash": "68571cb2a6",
+  "ablation": "FULL",
+  "baseline_val": {
+    "pass": 0.24882629107981216,
+    "delta": 0.018779342723004692,
+    "ci": -0.023474178403755867
+  },
+  "iters": [
+    {
+      "t": 1,
+      "facet_tree": true,
+      "secs": 15163.7,
+      "n_active": 3,
+      "n_archive": 14,
+      "best_val_delta": 0.0,
+      "best_val_ci": 0.0,
+      "best_n_sec": 4,
+      "best_facet": "Option Comparison",
+      "crossover": null,
+      "overlay": {
+        "delta": -0.061,
+        "ci": -0.108,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "n_axes_combined": 0,
+        "n_sections": 4,
+        "not_meta_ci": -0.1,
+        "meta_ci": -0.1202
+      },
+      "expand": {
+        "section_name": "Meta-Option: Stronger-Result Feasibility Check",
+        "target_type": "Meta-options ('a stronger result can be proven') decision procedure",
+        "delta": 0.0423,
+        "ci": -0.0141,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "not_meta_ci": -0.3333,
+        "not_meta_n": 10,
+        "meta_ci": 0.0109
+      },
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Option Comparison",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Theorem-Level Precision": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 7,
+          "Implication vs biconditional (one-way vs iff)": 1
+        },
+        "Hypotheses": {
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 1,
+          "Meta-options ('a stronger result can be proven') decision procedure": 7
+        }
+      },
+      "operator_counts": {
+        "facet_edit": {
+          "attempted": 3,
+          "guard_rejected": 0,
+          "evaluated": 12,
+          "admitted": 11,
+          "promoted": 0
+        },
+        "crossover": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "overlay": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "expand": {
+          "attempted": 2,
+          "guard_rejected": 0,
+          "evaluated": 2,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "strengthen": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        }
+      },
+      "pool_filter_gates": {
+        "quality": {
+          "pass": 11,
+          "reject": 1
+        },
+        "spike": {
+          "pass": 1,
+          "reject": 10
+        },
+        "diverse": {
+          "pass": 10,
+          "reject": 0
+        }
+      }
+    },
+    {
+      "t": 1,
+      "facet_tree": true,
+      "secs": 14972.6,
+      "n_active": 3,
+      "n_archive": 12,
+      "best_val_delta": 0.0939,
+      "best_val_ci": 0.0188,
+      "best_n_sec": 5,
+      "best_facet": "expand:Meta-Option Literal-Text Matching",
+      "crossover": null,
+      "overlay": {
+        "delta": 0.0141,
+        "ci": -0.0282,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "n_axes_combined": 0,
+        "n_sections": 4,
+        "not_meta_ci": -0.1667,
+        "meta_ci": -0.0219
+      },
+      "expand": {
+        "section_name": "Meta-Option Literal-Text Matching",
+        "target_type": "Meta-options ('a stronger result can be proven') decision procedure",
+        "delta": 0.0939,
+        "ci": 0.0188,
+        "admitted": true,
+        "became_best": true,
+        "type_best_delta": 0.0939,
+        "n_sections_after": 5
+      },
+      "cumulative_diag": {
+        "best_ratio": 0.75,
+        "best_native": "expand:Meta-Option Literal-Text Matching",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Theorem-Level Precision": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Hypotheses": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 7,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 1
+        }
+      },
+      "operator_counts": {
+        "facet_edit": {
+          "attempted": 3,
+          "guard_rejected": 0,
+          "evaluated": 12,
+          "admitted": 8,
+          "promoted": 0
+        },
+        "crossover": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "overlay": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "expand": {
+          "attempted": 2,
+          "guard_rejected": 0,
+          "evaluated": 2,
+          "admitted": 1,
+          "promoted": 1
+        },
+        "strengthen": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        }
+      },
+      "pool_filter_gates": {
+        "quality": {
+          "pass": 8,
+          "reject": 4
+        },
+        "spike": {
+          "pass": 2,
+          "reject": 6
+        },
+        "diverse": {
+          "pass": 6,
+          "reject": 0
+        }
+      }
+    },
+    {
+      "t": 1,
+      "facet_tree": true,
+      "secs": 3742.2,
+      "n_active": 3,
+      "n_archive": 3,
+      "best_val_delta": 0.0,
+      "best_val_ci": 0.0,
+      "best_n_sec": 5,
+      "best_facet": "Option Comparison",
+      "crossover": null,
+      "overlay": {
+        "delta": 0.0,
+        "ci": 0.0,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "n_axes_combined": 0,
+        "n_sections": 5,
+        "not_meta_ci": -Infinity,
+        "meta_ci": -Infinity
+      },
+      "expand": {
+        "admitted": false,
+        "reason": "all-covered-no-gap",
+        "n_fail": 0,
+        "n_sections": 5,
+        "failure_counts": {}
+      },
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Option Comparison",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {},
+        "Theorem-Level Precision": {},
+        "Hypotheses": {}
+      },
+      "operator_counts": {
+        "facet_edit": {
+          "attempted": 3,
+          "guard_rejected": 3,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "crossover": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "overlay": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "expand": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "strengthen": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        }
+      },
+      "pool_filter_gates": {
+        "quality": {
+          "pass": 0,
+          "reject": 0
+        },
+        "spike": {
+          "pass": 0,
+          "reject": 0
+        },
+        "diverse": {
+          "pass": 0,
+          "reject": 0
+        }
+      }
+    },
+    {
+      "t": 2,
+      "facet_tree": true,
+      "secs": 3744.0,
+      "n_active": 3,
+      "n_archive": 3,
+      "best_val_delta": 0.0,
+      "best_val_ci": 0.0,
+      "best_n_sec": 5,
+      "best_facet": "Option Comparison",
+      "crossover": null,
+      "overlay": {
+        "delta": 0.0,
+        "ci": 0.0,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "n_axes_combined": 0,
+        "n_sections": 5,
+        "not_meta_ci": -Infinity,
+        "meta_ci": -Infinity
+      },
+      "expand": {
+        "admitted": false,
+        "reason": "all-covered-no-gap",
+        "n_fail": 0,
+        "n_sections": 5,
+        "failure_counts": {}
+      },
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Option Comparison",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {},
+        "Theorem-Level Precision": {},
+        "Hypotheses": {}
+      },
+      "operator_counts": {
+        "facet_edit": {
+          "attempted": 3,
+          "guard_rejected": 3,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "crossover": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "overlay": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "expand": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "strengthen": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        }
+      },
+      "pool_filter_gates": {
+        "quality": {
+          "pass": 0,
+          "reject": 0
+        },
+        "spike": {
+          "pass": 0,
+          "reject": 0
+        },
+        "diverse": {
+          "pass": 0,
+          "reject": 0
+        }
+      }
+    },
+    {
+      "t": 1,
+      "facet_tree": true,
+      "secs": 15085.2,
+      "n_active": 3,
+      "n_archive": 13,
+      "best_val_delta": 0.0,
+      "best_val_ci": 0.0,
+      "best_n_sec": 5,
+      "best_facet": "Option Comparison",
+      "crossover": null,
+      "overlay": {
+        "delta": 0.0047,
+        "ci": -0.0469,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "n_axes_combined": 0,
+        "n_sections": 5,
+        "not_meta_ci": -0.1,
+        "meta_ci": -0.0546
+      },
+      "expand": {
+        "section_name": "Implication vs Biconditional (One-Way vs Iff) — Direction Audit",
+        "target_type": "Implication vs biconditional (one-way vs iff)",
+        "delta": 0.0329,
+        "ci": -0.0141,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "not_meta_ci": 0.0,
+        "not_meta_n": 10,
+        "meta_ci": -0.0219
+      },
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Option Comparison",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Theorem-Level Precision": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Hypotheses": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        }
+      },
+      "operator_counts": {
+        "facet_edit": {
+          "attempted": 3,
+          "guard_rejected": 0,
+          "evaluated": 12,
+          "admitted": 10,
+          "promoted": 0
+        },
+        "crossover": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "overlay": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "expand": {
+          "attempted": 2,
+          "guard_rejected": 0,
+          "evaluated": 2,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "strengthen": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        }
+      },
+      "pool_filter_gates": {
+        "quality": {
+          "pass": 10,
+          "reject": 2
+        },
+        "spike": {
+          "pass": 2,
+          "reject": 8
+        },
+        "diverse": {
+          "pass": 8,
+          "reject": 0
+        }
+      }
+    }
+  ],
+  "args": {
+    "init_skill": "/data/zhuldz/lunwen/rl/train/verl1/outputs/tf_skill_math_v2/run_20260728_131934/tf_global_skill_v2_math.md",
+    "s0": "/data/zhuldz/skillopt/skillopt/envs/livemathematicianbench/skills/initial.md",
+    "split_dir": "/data/zhuldz/skillopt/outputs/full_seed_0724/_generated_splits/livemathematicianbench_1-3-6_seed42",
+    "s0_cache": "/data/zhuldz/lunwen/rl/train/verl1/outputs/tf_skill_math_v2/s0_cache_math_1-3-6_k5.json",
+    "shuffle_seed": 0,
+    "iters": 2,
+    "K": 4,
+    "eval_k": 3,
+    "n_parallel": 4,
+    "parallel_diversity": "auto",
+    "global_inherit": true,
+    "n_diag": 8,
+    "train_n": 18,
+    "consolidate_every": 3,
+    "patience": 3,
+    "out_dir": "rl/train/verl1/outputs/livemath_runE_v32_resume3_20261129_131500",
+    "ablate_gepa": false,
+    "ablate_failure": false,
+    "ablate_consolidate": false,
+    "ablate_antideg": false,
+    "select_by_ci": false,
+    "fix_exploration": false,
+    "cache_failures": false,
+    "allow_modify": false,
+    "learn_positive": false,
+    "meta_contrast": false,
+    "gate_consolidate": false,
+    "data_driven_focus": false,
+    "coverage_diagnosis": false,
+    "structure_evolution": false,
+    "Kc": 4,
+    "struct_temp": 1.0,
+    "resume": "rl/train/verl1/outputs/livemath_runE_v32_resume2_20261129_101500/run_20261129_102405",
+    "probe_split": false,
+    "probe_ratio": 0.5,
+    "probe_seed": 42,
+    "select_exclude_train": false,
+    "select_lcb": false,
+    "self_test_facet": false,
+    "acceptance_test_e": false,
+    "facet_tree": true,
+    "facet_axes": "Option Comparison,Theorem-Level Precision,Hypotheses,Final Answer",
+    "freeze_facet": "Final Answer",
+    "failure_modes": "",
+    "no_emergence": false,
+    "bootstrap": true,
+    "crossover": true,
+    "overlay": true,
+    "preserve_extend": false,
+    "probe_replay": false,
+    "pop_mutation": false,
+    "pop_eps": 0.3,
+    "expand": true,
+    "expand_every": 1,
+    "expand_candidates": 2,
+    "legacy_meta_skip": false,
+    "dynamic_registry": true,
+    "facet_adaptive": true,
+    "merge_prune": true,
+    "expand_budget": 0,
+    "strengthen": false,
+    "strengthen_per_type": false,
+    "donor_topk": 1,
+    "xo_pair_retries": 0,
+    "xo_cohere_retries": 0,
+    "xo_allow_merge": false,
+    "xo_multiparent": 0,
+    "xo_donor_directed": false,
+    "subset_admit": true,
+    "pool_filter": true,
+    "pool_eps": 0.02,
+    "paired_rescore": true,
+    "facet_group_admit": true,
+    "veto_upper_bound": true,
+    "veto_skip_n1": true,
+    "rescue_on_reject": true,
+    "emergent_facets": false,
+    "efl_min_failures": 3,
+    "efl_min_problems": 2,
+    "held_out_split_dir": "",
+    "held_out_gate": false,
+    "held_out_k": 8,
+    "held_out_ci_gate": 0.0,
+    "max_calls": 50000,
+    "wall_seconds": 100800
+  },
+  "probe_split": false,
+  "probe_n": 71,
+  "diag_n": 71,
+  "n_select": 71,
+  "resumed_from": {
+    "path": "rl/train/verl1/outputs/livemath_runE_v32_resume2_20261129_101500/run_20261129_102405",
+    "n_prior_iters": 4
+  },
+  "param_warnings": []
+}

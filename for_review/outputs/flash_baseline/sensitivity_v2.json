@@ -1,0 +1,67 @@
+{
+ "val100_flip_rows": [
+  {
+   "id": "131",
+   "legacy_dispatched_fncall": true,
+   "v2_route": "fncall_def",
+   "old_hard": 0,
+   "new_hard": 1
+  },
+  {
+   "id": "2683",
+   "legacy_dispatched_fncall": true,
+   "v2_route": "fncall_def",
+   "old_hard": 0,
+   "new_hard": 1
+  },
+  {
+   "id": "4299",
+   "legacy_dispatched_fncall": true,
+   "v2_route": "fncall_def",
+   "old_hard": 0,
+   "new_hard": 1
+  },
+  {
+   "id": "4604",
+   "legacy_dispatched_fncall": true,
+   "v2_route": "fncall_cls",
+   "old_hard": 0,
+   "new_hard": 1
+  },
+  {
+   "id": "4870",
+   "legacy_dispatched_fncall": true,
+   "v2_route": "fncall_def",
+   "old_hard": 0,
+   "new_hard": 1
+  },
+  {
+   "id": "737",
+   "legacy_dispatched_fncall": true,
+   "v2_route": "fncall_def",
+   "old_hard": 0,
+   "new_hard": 1
+  },
+  {
+   "id": "964",
+   "legacy_dispatched_fncall": true,
+   "v2_route": "fncall_def",
+   "old_hard": 0,
+   "new_hard": 1
+  }
+ ],
+ "val100_flip_counter": {
+  "(True, 'fncall_def', 0, 1)": 6,
+  "(True, 'fncall_cls', 0, 1)": 1
+ },
+ "interpretation": {
+  "A_expectation": "修复只改出错分支; 若同一道题在 S₀ 与 Arm1 上都会因此改判, delta 期望不变, 绝对值上移",
+  "B_exclusion": "保守: 排除路由可疑题后重算配对 (见 flash_audit.json CD_test2765.sensitivity.defect_union)",
+  "C_not_done": "无法用模型历史 response 对 test 上 275/201 做真实重评 (response 未落盘), 标记不可还原"
+ },
+ "test_route_evidence_top": {
+  "('stdin', 'stdin[0] not a list literal')": 2474,
+  "('fncall_cls', 'stdin[0] list literal + declar')": 260,
+  "('fncall_def', 'stdin[0] list literal + declar')": 31
+ }
+}

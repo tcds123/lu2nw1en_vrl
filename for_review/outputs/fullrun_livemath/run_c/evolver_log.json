@@ -1,0 +1,822 @@
+{
+  "ts": "20261201_012721",
+  "init_skill": "/data/zhuldz/skillopt/skillopt/envs/livemathematicianbench/skills/initial.md",
+  "init_skill_hash": "68571cb2a6",
+  "ablation": "FULL",
+  "baseline_val": {
+    "pass": 0.21126760563380287,
+    "delta": 0.009389671361502346,
+    "ci": -0.03755868544600939
+  },
+  "iters": [
+    {
+      "t": 1,
+      "facet_tree": true,
+      "secs": 5603.6,
+      "n_active": 3,
+      "n_archive": 6,
+      "best_val_delta": 0.0,
+      "best_val_ci": 0.0,
+      "best_n_sec": 4,
+      "best_facet": "Option Comparison",
+      "crossover": null,
+      "overlay": {
+        "delta": 0.0094,
+        "ci": -0.0282,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "n_axes_combined": 0,
+        "n_sections": 4,
+        "not_meta_ci": 0.0,
+        "meta_ci": -0.0437
+      },
+      "expand": {
+        "section_name": "Quantifier Order & Uniformity Check",
+        "target_type": "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)",
+        "delta": 0.0047,
+        "ci": -0.0469,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "not_meta_ci": -0.0667,
+        "not_meta_n": 10,
+        "meta_ci": -0.0546
+      },
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Option Comparison",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Theorem-Level Precision": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Hypotheses": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        }
+      },
+      "operator_counts": {
+        "facet_edit": {
+          "attempted": 3,
+          "guard_rejected": 0,
+          "evaluated": 3,
+          "admitted": 3,
+          "promoted": 0
+        },
+        "crossover": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "overlay": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "expand": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "strengthen": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        }
+      },
+      "pool_filter_gates": {
+        "quality": {
+          "pass": 3,
+          "reject": 0
+        },
+        "spike": {
+          "pass": 0,
+          "reject": 3
+        },
+        "diverse": {
+          "pass": 3,
+          "reject": 0
+        }
+      }
+    },
+    {
+      "t": 2,
+      "facet_tree": true,
+      "secs": 5140.7,
+      "n_active": 3,
+      "n_archive": 9,
+      "best_val_delta": 0.0,
+      "best_val_ci": 0.0,
+      "best_n_sec": 4,
+      "best_facet": "Option Comparison",
+      "crossover": null,
+      "overlay": {
+        "delta": 0.0329,
+        "ci": -0.0282,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "n_axes_combined": 0,
+        "n_sections": 4,
+        "not_meta_ci": -0.1333,
+        "meta_ci": -0.0383
+      },
+      "expand": {
+        "section_name": "Quantifier Order & Uniformity Check",
+        "target_type": "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)",
+        "delta": 0.0,
+        "ci": -0.0563,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "not_meta_ci": -0.2,
+        "not_meta_n": 10,
+        "meta_ci": -0.0546
+      },
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Option Comparison",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Theorem-Level Precision": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Hypotheses": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        }
+      },
+      "operator_counts": {
+        "facet_edit": {
+          "attempted": 3,
+          "guard_rejected": 0,
+          "evaluated": 3,
+          "admitted": 3,
+          "promoted": 0
+        },
+        "crossover": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "overlay": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "expand": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "strengthen": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        }
+      },
+      "pool_filter_gates": {
+        "quality": {
+          "pass": 3,
+          "reject": 0
+        },
+        "spike": {
+          "pass": 0,
+          "reject": 3
+        },
+        "diverse": {
+          "pass": 3,
+          "reject": 0
+        }
+      }
+    },
+    {
+      "t": 3,
+      "facet_tree": true,
+      "secs": 5152.9,
+      "n_active": 3,
+      "n_archive": 12,
+      "best_val_delta": 0.0,
+      "best_val_ci": 0.0,
+      "best_n_sec": 4,
+      "best_facet": "Option Comparison",
+      "crossover": null,
+      "overlay": {
+        "delta": 0.0188,
+        "ci": -0.0235,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "n_axes_combined": 0,
+        "n_sections": 4,
+        "not_meta_ci": -0.1333,
+        "meta_ci": -0.0164
+      },
+      "expand": {
+        "section_name": "Quantifier Order & Parameter Dependence (∀∃ vs ∃∀, Uniform vs Dependent Bounds)",
+        "target_type": "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)",
+        "delta": 0.0188,
+        "ci": -0.0282,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "not_meta_ci": -0.1333,
+        "not_meta_n": 10,
+        "meta_ci": -0.0219
+      },
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Option Comparison",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Theorem-Level Precision": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Hypotheses": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        }
+      },
+      "operator_counts": {
+        "facet_edit": {
+          "attempted": 3,
+          "guard_rejected": 0,
+          "evaluated": 3,
+          "admitted": 3,
+          "promoted": 0
+        },
+        "crossover": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "overlay": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "expand": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "strengthen": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        }
+      },
+      "pool_filter_gates": {
+        "quality": {
+          "pass": 3,
+          "reject": 0
+        },
+        "spike": {
+          "pass": 1,
+          "reject": 2
+        },
+        "diverse": {
+          "pass": 2,
+          "reject": 0
+        }
+      }
+    },
+    {
+      "t": 4,
+      "facet_tree": true,
+      "secs": 5188.9,
+      "n_active": 3,
+      "n_archive": 15,
+      "best_val_delta": 0.0,
+      "best_val_ci": 0.0,
+      "best_n_sec": 4,
+      "best_facet": "Option Comparison",
+      "crossover": null,
+      "overlay": {
+        "delta": -0.0141,
+        "ci": -0.0704,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "n_axes_combined": 0,
+        "n_sections": 4,
+        "not_meta_ci": -0.3,
+        "meta_ci": -0.0546
+      },
+      "expand": {
+        "section_name": "Quantifier Order: Uniform vs. Dependent Thresholds",
+        "target_type": "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)",
+        "delta": 0.0188,
+        "ci": -0.0329,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "not_meta_ci": -0.3,
+        "not_meta_n": 10,
+        "meta_ci": -0.0109
+      },
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Option Comparison",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Theorem-Level Precision": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Hypotheses": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        }
+      },
+      "operator_counts": {
+        "facet_edit": {
+          "attempted": 3,
+          "guard_rejected": 0,
+          "evaluated": 3,
+          "admitted": 3,
+          "promoted": 0
+        },
+        "crossover": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "overlay": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "expand": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "strengthen": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        }
+      },
+      "pool_filter_gates": {
+        "quality": {
+          "pass": 3,
+          "reject": 0
+        },
+        "spike": {
+          "pass": 0,
+          "reject": 3
+        },
+        "diverse": {
+          "pass": 3,
+          "reject": 0
+        }
+      }
+    },
+    {
+      "t": 5,
+      "facet_tree": true,
+      "secs": 5158.6,
+      "n_active": 3,
+      "n_archive": 17,
+      "best_val_delta": 0.0,
+      "best_val_ci": 0.0,
+      "best_n_sec": 4,
+      "best_facet": "Option Comparison",
+      "crossover": null,
+      "overlay": {
+        "delta": -0.0094,
+        "ci": -0.0657,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "n_axes_combined": 0,
+        "n_sections": 4,
+        "not_meta_ci": 0.0,
+        "meta_ci": -0.0876
+      },
+      "expand": {
+        "section_name": "Classification Completeness (All Divisors vs Exactly Two Possibilities)",
+        "target_type": "Classification completeness (all divisors vs exactly two possibilities)",
+        "delta": 0.0094,
+        "ci": -0.0516,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "not_meta_ci": -0.1667,
+        "not_meta_n": 10,
+        "meta_ci": -0.0546
+      },
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Option Comparison",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Theorem-Level Precision": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Hypotheses": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        }
+      },
+      "operator_counts": {
+        "facet_edit": {
+          "attempted": 3,
+          "guard_rejected": 0,
+          "evaluated": 3,
+          "admitted": 2,
+          "promoted": 0
+        },
+        "crossover": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "overlay": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "expand": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "strengthen": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        }
+      },
+      "pool_filter_gates": {
+        "quality": {
+          "pass": 2,
+          "reject": 1
+        },
+        "spike": {
+          "pass": 0,
+          "reject": 2
+        },
+        "diverse": {
+          "pass": 2,
+          "reject": 0
+        }
+      }
+    },
+    {
+      "t": 6,
+      "facet_tree": true,
+      "secs": 5247.5,
+      "n_active": 3,
+      "n_archive": 20,
+      "best_val_delta": 0.0,
+      "best_val_ci": 0.0,
+      "best_n_sec": 4,
+      "best_facet": "Option Comparison",
+      "crossover": null,
+      "overlay": {
+        "delta": 0.0047,
+        "ci": -0.0376,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "n_axes_combined": 0,
+        "n_sections": 4,
+        "not_meta_ci": -0.1333,
+        "meta_ci": -0.0383
+      },
+      "expand": {
+        "section_name": "Quantifier Order: Uniform vs Dependent Bounds",
+        "target_type": "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)",
+        "delta": -0.0469,
+        "ci": -0.1033,
+        "admitted": false,
+        "reason": "lost-or-ci<=0",
+        "not_meta_ci": -0.3,
+        "not_meta_n": 10,
+        "meta_ci": -0.093
+      },
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Option Comparison",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Theorem-Level Precision": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        },
+        "Hypotheses": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 8
+        }
+      },
+      "operator_counts": {
+        "facet_edit": {
+          "attempted": 3,
+          "guard_rejected": 0,
+          "evaluated": 3,
+          "admitted": 3,
+          "promoted": 0
+        },
+        "crossover": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "overlay": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "expand": {
+          "attempted": 1,
+          "guard_rejected": 0,
+          "evaluated": 1,
+          "admitted": 0,
+          "promoted": 0
+        },
+        "strengthen": {
+          "attempted": 0,
+          "guard_rejected": 0,
+          "evaluated": 0,
+          "admitted": 0,
+          "promoted": 0
+        }
+      },
+      "pool_filter_gates": {
+        "quality": {
+          "pass": 3,
+          "reject": 0
+        },
+        "spike": {
+          "pass": 1,
+          "reject": 2
+        },
+        "diverse": {
+          "pass": 2,
+          "reject": 0
+        }
+      }
+    }
+  ],
+  "args": {
+    "init_skill": "/data/zhuldz/skillopt/skillopt/envs/livemathematicianbench/skills/initial.md",
+    "s0": "/data/zhuldz/skillopt/skillopt/envs/livemathematicianbench/skills/initial.md",
+    "split_dir": "/data/zhuldz/skillopt/outputs/full_seed_0724/_generated_splits/livemathematicianbench_1-3-6_seed42",
+    "s0_cache": "/data/zhuldz/lunwen/rl/train/verl1/outputs/tf_skill_math_v2/s0_cache_math_1-3-6_k5.json",
+    "shuffle_seed": 0,
+    "iters": 6,
+    "K": 4,
+    "eval_k": 3,
+    "n_parallel": 1,
+    "parallel_diversity": "auto",
+    "global_inherit": true,
+    "n_diag": 8,
+    "train_n": 18,
+    "consolidate_every": 3,
+    "patience": 3,
+    "out_dir": "rl/train/verl1/outputs/livemath_runC_v32_20261201_012720",
+    "ablate_gepa": false,
+    "ablate_failure": false,
+    "ablate_consolidate": false,
+    "ablate_antideg": false,
+    "select_by_ci": false,
+    "fix_exploration": false,
+    "cache_failures": false,
+    "allow_modify": false,
+    "learn_positive": false,
+    "meta_contrast": false,
+    "gate_consolidate": false,
+    "data_driven_focus": false,
+    "coverage_diagnosis": false,
+    "structure_evolution": false,
+    "Kc": 4,
+    "struct_temp": 1.0,
+    "resume": null,
+    "probe_split": false,
+    "probe_ratio": 0.5,
+    "probe_seed": 42,
+    "select_exclude_train": false,
+    "select_lcb": false,
+    "self_test_facet": false,
+    "facet_tree": true,
+    "facet_axes": "Option Comparison,Theorem-Level Precision,Hypotheses,Final Answer",
+    "freeze_facet": "Final Answer",
+    "failure_modes": "",
+    "no_emergence": false,
+    "bootstrap": true,
+    "crossover": true,
+    "overlay": true,
+    "preserve_extend": false,
+    "probe_replay": false,
+    "pop_mutation": false,
+    "pop_eps": 0.3,
+    "expand": true,
+    "expand_every": 1,
+    "expand_candidates": 1,
+    "strengthen": false,
+    "strengthen_per_type": false,
+    "donor_topk": 1,
+    "xo_pair_retries": 0,
+    "xo_cohere_retries": 0,
+    "xo_allow_merge": false,
+    "xo_multiparent": 0,
+    "xo_donor_directed": false,
+    "subset_admit": true,
+    "pool_filter": true,
+    "pool_eps": 0.02,
+    "paired_rescore": true,
+    "facet_group_admit": true,
+    "veto_upper_bound": true,
+    "veto_skip_n1": true,
+    "rescue_on_reject": true,
+    "emergent_facets": false,
+    "efl_min_failures": 3,
+    "efl_min_problems": 2,
+    "held_out_split_dir": "",
+    "held_out_gate": false,
+    "held_out_k": 8,
+    "held_out_ci_gate": 0.0,
+    "max_calls": 60000,
+    "wall_seconds": 129600
+  },
+  "probe_split": false,
+  "probe_n": 71,
+  "diag_n": 71,
+  "n_select": 71,
+  "param_warnings": [],
+  "crossover_fired": 0,
+  "archive_size": 20,
+  "operator_counts": {
+    "facet_edit": {
+      "attempted": 18,
+      "guard_rejected": 0,
+      "evaluated": 18,
+      "admitted": 17,
+      "promoted": 0
+    },
+    "crossover": {
+      "attempted": 0,
+      "guard_rejected": 0,
+      "evaluated": 0,
+      "admitted": 0,
+      "promoted": 0
+    },
+    "overlay": {
+      "attempted": 6,
+      "guard_rejected": 0,
+      "evaluated": 6,
+      "admitted": 0,
+      "promoted": 0
+    },
+    "expand": {
+      "attempted": 6,
+      "guard_rejected": 0,
+      "evaluated": 6,
+      "admitted": 0,
+      "promoted": 0
+    },
+    "strengthen": {
+      "attempted": 0,
+      "guard_rejected": 0,
+      "evaluated": 0,
+      "admitted": 0,
+      "promoted": 0
+    }
+  }
+}

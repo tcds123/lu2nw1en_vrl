@@ -53,6 +53,12 @@ from tf_global_v2_math import (  # noqa: E402
     load_s0_cache_with_manifest, check_skill_leakage, is_meta_item,
 )
 
+# 冻结方案 B+C (2026-11-26): per_item_delta 落盘 (gate_trace) + 预算硬停 (budget_guard).
+# 纯增量观测 + 预算护栏, 不改 skillopt 源码, 不改任何冻结门控/选择逻辑. 详见
+# docs/phase2_issues_202611.md #123 + memory/livemath-fullrun-plan-20261126.md.
+import budget_guard  # noqa: E402
+import gate_trace  # noqa: E402
+
 S0_DEFAULT = "/data/zhuldz/skillopt/skillopt/envs/livemathematicianbench/skills/initial.md"
 # 起点改为与 multiseed 的 v2 baseline 同源 (run_20260728_131934), 统一对比基准.
 V2_SKILL_DEFAULT = "/data/zhuldz/lunwen/rl/train/verl1/outputs/tf_skill_math_v2/run_20260728_131934/tf_global_skill_v2_math.md"
@@ -499,18 +505,20 @@ def subset_signal(per_item_delta, meta_mask):
                   if meta_mask.get(q, False) and v]
     notmeta_means = [sum(v) / len(v) for q, v in per_item_delta.items()
                      if not meta_mask.get(q, True) and v]
-    def _ci(ms):
+    def _ci(ms, pct=2.5):
         if len(ms) < 2:
             return float("-inf")
         rng = _np.random.default_rng(42)
         arr = _np.asarray(ms)
         samples = rng.choice(arr, size=(1000, len(arr)), replace=True).mean(axis=1)
-        return float(_np.percentile(samples, 2.5))
+        return float(_np.percentile(samples, pct))
+    # A6 修复 (审计 §4, 2026-12-01): 补 ci_upper (97.5 分位), 镜像 group_signal.
+    # 旧版缺 ci_upper → _veto_regression 查 bucket.get("ci_upper", inf) → 缺键回退 inf → 两路上界 Veto 失效.
     return {
         "meta": {"mean": float(_np.mean(meta_means)) if meta_means else 0.0,
-                 "ci": _ci(meta_means), "n": len(meta_means)},
+                 "ci": _ci(meta_means), "ci_upper": _ci(meta_means, 97.5), "n": len(meta_means)},
         "not_meta": {"mean": float(_np.mean(notmeta_means)) if notmeta_means else 0.0,
-                     "ci": _ci(notmeta_means), "n": len(notmeta_means)},
+                     "ci": _ci(notmeta_means), "ci_upper": _ci(notmeta_means, 97.5), "n": len(notmeta_means)},
     }
 
 
@@ -2945,6 +2953,18 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
 
     for t in range(1, args.iters + 1):
         t0 = time.time()
+        # 冻结方案 C (2026-11-26): 每轮前检查预算/墙钟. 已耗尽则提前停止派发, 保留已有 checkpoint.
+        # 不伪装成正常完成 6 轮 — 标记 stop_reason 后 break, 终局 log 记录真实停止原因.
+        if budget_guard.is_exhausted():
+            _bst = budget_guard.status()
+            print(f"\n🛑 预算耗尽, 提前停止于 iter {t}: n_requests={_bst['n_requests']} "
+                  f"max_calls={_bst['max_calls']} wall_elapsed={_bst['wall_elapsed']}s "
+                  f"wall_limit={_bst['wall_seconds']}s", flush=True)
+            log["stop_reason"] = "budget_exhausted"
+            log["budget_final"] = _bst
+            budget_guard.flush()
+            gate_trace.flush()
+            break
         # 每轮每算子计数器 (attempted/guard_rejected/evaluated/admitted/promoted) + pool_filter 三关计数.
         iter_counts = _new_operator_counts()
         pool_gates = _new_pool_filter_gates()
@@ -3001,6 +3021,32 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                     print(f"  🧬 facet[{ax}] pop-sample: parent δ={sampled_parent.val_delta:+.3f} "
                           f"ci={sampled_parent.val_ci:+.3f} (incumbent δ={leaf.val_delta:+.3f})", flush=True)
             cand_list = []  # list[(cand_slots, angle_idx)]
+            # 跨轴规则继承 (Full Run C/D, 2026-11-27): 非目标轴 slots 从全局 best_node 继承,
+            # 解 Run A 发现的叶隔离累积障碍 (iter2 Hypotheses 改动被 iter6 OC 候选丢弃, 因 OC 叶
+            # slots[Hypotheses] 仍是 S₀). 继承后: 目标轴 ax 仍用 sampled_parent.slots[ax] (本轴纵深),
+            # 非目标轴 = best_node.slots 的对应段 (已晋升规则). 只继承 leaf 拥有的轴 (不引 expand 第5段,
+            # 保 leaf 4 段结构). flag off = 零回归 (sampled_parent 不变).
+            _inherit_active = (getattr(args, "global_inherit", False)
+                               and best_node is not None
+                               and md5(getattr(best_node, "skill", "")) != md5(leaf.skill))
+            if _inherit_active:
+                _inh_slots = dict(sampled_parent.slots)  # 先复制本轴 leaf 的 slots (含 ax 本轴版本)
+                for _k in list(_inh_slots.keys()):
+                    if _k != ax and _k in best_node.slots:
+                        _inh_slots[_k] = best_node.slots[_k]  # 非目标轴 → 全局 best 版本
+                # 决策1补充 (用户 2026-11-27): 记录被排除的 slot (best_node 有但 leaf 没有的,
+                # 如 expand 长出的第5段). 若含已晋升内容 → 标记为当前继承机制的限制 (静默丢失风险).
+                _excluded = [k for k in best_node.slots if k not in leaf.slots]
+                _excluded_has_promoted = any(
+                    k in getattr(best_node, "slots", {}) and best_node.slots[k].strip() for k in _excluded)
+                if _excluded:
+                    print(f"  ⚠️ inherit[{ax}]: 排除 best 独有 slot {_excluded} "
+                          f"(含已晋升内容={_excluded_has_promoted}; 当前机制不继承跨结构段, 记为限制)",
+                          flush=True)
+                sampled_parent = _ArchiveNode(
+                    facet_compose(title, _inh_slots), _inh_slots, ax,
+                    parent=leaf.facet_label,
+                    val_delta=sampled_parent.val_delta, val_ci=sampled_parent.val_ci)
             iter_counts["facet_edit"]["attempted"] += 1  # 进入算子主体 (LLM/edit 调用前)
             try:
                 if n_par > 1:
@@ -3025,9 +3071,22 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                 continue
             # 过 md5 无改动 (与父叶相同 → 丢弃, 父叶留)
             evald = []  # list[(node, pass, item)] 通过 guard 且 != 父叶 的已评候选 (带 pass/citem 供 LOST & pool_filter 判)
+            # 用户 2026-11-27 决策3: 同一批候选评估时锁定 incumbent hash, 防止评估期间 best 更新
+            # 导致用旧/新 best 的 CI 决定晋升. 本循环内 best_skill 不更新 (更新在循环外 L3154+),
+            # 此处显式锁定以使血缘可审计 + 防御未来重构. delta_global = cand_pass − s0_pass (vs S₀).
+            _incumbent_locked_hash = md5(best_skill)
+            # #20/#26 修复: s0_cache 含 _manifest 元数据键 (无 pass_rate), 直接 .values() 求和会 KeyError.
+            # 跳过非 pass_rate 键 (与 E 版 skill_evolver_math_e.py L3167 同修复).
+            _s0_valid = [v["pass_rate"] for v in s0_cache.values()
+                         if isinstance(v, dict) and "pass_rate" in v]
+            _s0_mean_pass = sum(_s0_valid) / len(_s0_valid) if _s0_valid else 0.0
             for cslots, ang_idx in cand_list:
                 child_skill = facet_compose(title, cslots)
                 if md5(child_skill) == md5(leaf.skill):
+                    continue
+                # 跨轴继承 (C/D): 继承下 child 非目标轴=best. 若 ax 编辑恰好使 child==best_skill
+                # (本轴改成 best 的 ax 版本) → 与全局 best 重复, 无新增信息, 跳过.
+                if _inherit_active and md5(child_skill) == md5(best_skill):
                     continue
                 iter_counts["facet_edit"]["evaluated"] += 1  # 进 eval 算出 pass/delta/ci
                 # C2 (paired_rescore, 2026-11-24 移植自 AIME): 同批配对评 child vs parent(leaf.skill),
@@ -3037,12 +3096,17 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                 # lcb_score_from_deltas (其 (d+s0p)*k 计数重建不一致), 强制 bootstrap. flag off → eval_on
                 # 对位 s0_cache + select_lcb 可选 = 字节不变 (零回归).
                 if getattr(args, "paired_rescore", False):
+                    # 跨轴继承 (C/D): parent 改为 best_skill (继承语义下公平 — child 非目标轴=best,
+                    # delta 应衡量"在 best 基础上改 ax 是否更好", 而非 vs leaf 的 S₀ 非目标轴).
+                    # flag off: parent=leaf.skill (零回归, Run A/B 路径).
+                    _paired_parent = best_skill if _inherit_active else leaf.skill
                     cp, cd, _, citem, _ = eval_paired(
-                        probe_items, child_skill, leaf.skill,
+                        probe_items, child_skill, _paired_parent,
                         stage="evolver_facet_paired", k=args.eval_k,
                         eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
                     cl = bootstrap_ci_lower(citem)
                 else:
+                    _paired_parent = None  # eval_on 对位 s0_cache, 无 paired parent skill
                     cp, cd, _, citem = eval_on(probe_items, child_skill, s0_cache,
                                               stage="evolver_facet_val", k=args.eval_k,
                                               eval_deadline_s=EVAL_DEADLINE_S)
@@ -3053,6 +3117,23 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                 child = _ArchiveNode(child_skill, cslots, ax, parent=leaf.facet_label,
                                      val_delta=cd, val_ci=cl)
                 evald.append((child, cp, citem))
+                # 冻结方案 B (2026-11-26): per_item_delta 落盘. 用户 2026-11-27 决策3: 双指标+血缘.
+                # delta_incremental = val_delta (paired vs parent, 晋升决策用).
+                # delta_global = cp − s0_mean_pass (vs S₀, 整体优化效果/新旧Run比较用, 不直接累加).
+                # paired_parent_hash = 实际 paired 比较基准的 hash (继承ON=best, OFF=leaf).
+                # incumbent_locked_hash = 本批评估开始时锁定的全局 best hash (血缘审计).
+                _delta_global = cp - _s0_mean_pass if _s0_mean_pass else None
+                gate_trace.record(
+                    iter_t=t, operator="facet_edit", facet=ax,
+                    parent_hash=md5(leaf.skill), cand_hash=md5(child_skill),
+                    cand_skill_text=child_skill, val_delta=cd, val_ci=cl,
+                    per_item_delta=citem, gate_decision="EVALUATED",
+                    gate_reason=None,
+                    extra={"base_pass": round(cp, 4),
+                           "delta_global": round(_delta_global, 4) if _delta_global is not None else None,
+                           "paired_parent_hash": md5(_paired_parent) if getattr(args, "paired_rescore", False) else None,
+                           "incumbent_locked_hash": _incumbent_locked_hash,
+                           "inherit_active": _inherit_active})
             if not evald:
                 new_active.append(leaf)  # 全候选 == 父叶 (无改动) → 父叶留
                 continue
@@ -3082,9 +3163,14 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
             sv_nodes = [c for c, _, _ in survivors]
             promoted_node = None
             ci_pos = [c for c in sv_nodes if c.val_ci > 0]
+            # B8 修复 (审计 §1/§8, 2026-12-01): 叶替换用对当前叶的证据, 不跨参考.
+            # paired 模式: val_delta = cand vs paired_parent → 判 val_delta>0 (优于父, 非 > leaf.val_delta 异参考).
+            # non-paired: val_delta = cand vs S₀, leaf.val_delta = vs S₀ → 同参考, 保留旧 > leaf.val_delta.
+            _paired = getattr(args, "paired_rescore", False)
             if ci_pos:
                 promoted_node = max(ci_pos, key=lambda c: c.val_delta)
-                if promoted_node.val_delta > leaf.val_delta:
+                _leaf_beat = (promoted_node.val_delta > 0) if _paired else (promoted_node.val_delta > leaf.val_delta)
+                if _leaf_beat:
                     new_active.append(promoted_node)
                     promoted = "PROMOTE"
                 else:
@@ -3100,16 +3186,28 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                 dvals = ", ".join(f"{c.val_delta:+.3f}" for c in sorted(sv_nodes, key=lambda x: -x.val_delta))
                 log_line += f" | survivors_delta=[{dvals}]"
             print(log_line, flush=True)
-            # 全树 best 追踪 (probe 上 delta 最高且 CI>0 者) — 跨所有 survivor 取最优
+            # B7/B9 修复 (审计 §1/§8, 2026-12-01): 全局晋升改为"对锁定 G 直接比较 + 一批一赢家".
+            # 旧缺陷: child.val_delta > best_val_delta 跨参考 + 锁门槛不能解 50→60→64 + 循环内更新致同批重复提交.
+            # 修复: 只接受对锁定 G 的证据 (inherit 模式 val_delta 已 vs G; 或 L==G). 合格 = delta>0 且 ci>0
+            #   (优于锁定 G). 从合格 survivor 选 delta 最大者, 单次提交.
+            _locked_G_hash = _incumbent_locked_hash
+            _leaf_is_G = (md5(leaf.skill) == _locked_G_hash)
+            _global_qualified = []
             for child in sv_nodes:
-                if child.val_delta > best_val_delta and child.val_ci > 0:
-                    best_val_delta, best_val_ci, best_skill = child.val_delta, child.val_ci, child.skill
-                    best_node = child
-                    no_improve = 0
-                    iter_counts["facet_edit"]["promoted"] += 1  # 成为本轮/历史全局 best
-                    print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={child.val_delta:+.3f} CI={child.val_ci:+.3f}")
-                else:
-                    no_improve += 1
+                _has_G_evidence = _inherit_active or _leaf_is_G
+                if _has_G_evidence and child.val_delta > 0 and child.val_ci > 0:
+                    _global_qualified.append(child)
+            if _global_qualified:
+                _gw = max(_global_qualified, key=lambda c: c.val_delta)
+                best_val_delta, best_val_ci, best_skill = _gw.val_delta, _gw.val_ci, _gw.skill
+                best_node = _gw
+                no_improve = 0
+                iter_counts["facet_edit"]["promoted"] += 1
+                _ev_tag = "vsG(inherit)" if _inherit_active else "vsG(L==G)"
+                print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={_gw.val_delta:+.3f} "
+                      f"CI={_gw.val_ci:+.3f} {_ev_tag} (单赢家, 对锁定G直接比较)")
+            else:
+                no_improve += 1
         leaves = new_active  # 活跃叶 = 每分支 top-1 (精英晋级或父叶保留)
 
         # 算子C: 交叉 (gen≥2, crossover 开, archive 有 ≥2 不同 facet 叶). Stage 0 最多触发 1 次.
@@ -3161,6 +3259,15 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                                                     stage="evolver_crossover_mp_val", k=args.eval_k,
                                                     eval_deadline_s=EVAL_DEADLINE_S)
                     mp_l = lcb_score_from_deltas(mp_item, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(mp_item)
+                    # 冻结方案 B (2026-11-27): per_item_delta 落盘补全 (crossover MP 分支). 纯观测零回归.
+                    gate_trace.record(
+                        iter_t=t, operator="crossover", facet=f"xomp:{mp_parents}",
+                        parent_hash=md5(best_skill), cand_hash=md5(mp_skill),
+                        cand_skill_text=mp_skill, val_delta=mp_d, val_ci=mp_l,
+                        per_item_delta=mp_item, gate_decision="EVALUATED",
+                        gate_reason=None, extra={"base_pass": round(mp_p, 4),
+                                                 "recombine_parents": mp_parents,
+                                                 "n_donors": len(_mp_donors)})
                     mp_node = _ArchiveNode(mp_skill, mp_slots, f"xomp:{mp_parents}",
                                             parent=mp_parents, val_delta=mp_d, val_ci=mp_l)
                     mp_admitted = (mp_l > 0)
@@ -3292,6 +3399,14 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                                                stage="evolver_crossover_val", k=args.eval_k,
                                                eval_deadline_s=EVAL_DEADLINE_S)
                     xl = lcb_score_from_deltas(xitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(xitem)
+                    # 冻结方案 B (2026-11-27): per_item_delta 落盘补全 (crossover 2-parent 分支). 纯观测零回归.
+                    gate_trace.record(
+                        iter_t=t, operator="crossover", facet=f"xo:{a_key}+{b_key}",
+                        parent_hash=md5(best_skill), cand_hash=md5(x_skill),
+                        cand_skill_text=x_skill, val_delta=xd, val_ci=xl,
+                        per_item_delta=xitem, gate_decision="EVALUATED",
+                        gate_reason=None, extra={"base_pass": round(xp, 4),
+                                                 "recombine_parents": f"{a_key}+{b_key}"})
                     xo_node = _ArchiveNode(x_skill, x_slots, f"xo:{a_key}+{b_key}",
                                            parent=f"{a_key}+{b_key}",
                                            val_delta=xd, val_ci=xl)
@@ -3394,6 +3509,13 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                                                stage="evolver_overlay_val", k=args.eval_k,
                                                eval_deadline_s=EVAL_DEADLINE_S)
                     ol = lcb_score_from_deltas(oitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(oitem)
+                # 冻结方案 B (2026-11-27): per_item_delta 落盘补全 (overlay 分支). 纯观测零回归.
+                gate_trace.record(
+                    iter_t=t, operator="overlay", facet="overlay",
+                    parent_hash=md5(best_skill), cand_hash=md5(overlay_skill),
+                    cand_skill_text=overlay_skill, val_delta=od, val_ci=ol,
+                    per_item_delta=oitem, gate_decision="EVALUATED",
+                    gate_reason=None, extra={"base_pass": round(op, 4), "n_donors": len(donors)})
                 admitted = (op >= base_pass - 0.06) and (ol > 0)  # LOST guard + ci>0 准入
                 became_best = False
                 if admitted:
@@ -3549,6 +3671,14 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                                                        stage="evolver_expand_val", k=args.eval_k,
                                                        eval_deadline_s=EVAL_DEADLINE_S)
                             el = lcb_score_from_deltas(eitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(eitem)
+                        # 冻结方案 B (2026-11-27): per_item_delta 落盘补全 (expand 分支). 纯观测零回归.
+                        gate_trace.record(
+                            iter_t=t, operator="expand", facet=f"expand:{exp_key}",
+                            parent_hash=md5(best_skill), cand_hash=md5(ex_skill),
+                            cand_skill_text=ex_skill, val_delta=ed, val_ci=el,
+                            per_item_delta=eitem, gate_decision="EVALUATED",
+                            gate_reason=None, extra={"base_pass": round(ep, 4),
+                                                     "target_type": target, "n_sec": len(ex_slots)})
                         admitted = (ep >= base_pass - 0.06) and (el > 0)  # LOST guard + ci>0 准入 (镜像 overlay)
                         became_best = False
                         # 算子H 饱和判定 (修 strengthen run 暴露的设计缺口, 用户指定):
@@ -3739,6 +3869,24 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                              "pool_filter_gates": pool_gates})
         json.dump(log, open(os.path.join(out_dir, "evolver_log.json"), "w",
                             encoding="utf-8"), ensure_ascii=False, indent=2)
+        # 冻结方案 B+C (2026-11-26): 每轮末记录预算状态 + flush gate_trace.
+        gate_trace.record_budget(t, budget_guard.status())
+        gate_trace.flush()
+        budget_guard.flush()
+        # iter4 检查点 (用户要求: 第4轮必须保留检查点, 后续超限/崩溃前4轮可分析).
+        if t == 4:
+            import shutil
+            ckpt_dir = os.path.join(out_dir, "checkpoint_iter4")
+            os.makedirs(ckpt_dir, exist_ok=True)
+            for nm in ("evolver_log.json", f"best_skill_iter{t}.md",
+                       f"archive_iter{t}.json", "budget_ledger.json", "gate_trace.jsonl"):
+                src = os.path.join(out_dir, nm)
+                if os.path.exists(src):
+                    try:
+                        shutil.copy2(src, os.path.join(ckpt_dir, nm))
+                    except Exception:
+                        pass
+            print(f"📌 iter4 checkpoint 已保存 → {ckpt_dir}", flush=True)
     # archive 落盘 (终局 probe-replay 的素材池)
     json.dump([{"facet": nd.facet_label, "parent": nd.parent, "hash": md5(nd.skill),
                 "val_delta": round(nd.val_delta, 4), "val_ci": round(nd.val_ci, 4),
@@ -3773,6 +3921,11 @@ def main():
     ap.add_argument("--parallel_diversity", default="auto",
         help="Step1: N 候选多样性来源. auto=变体角度提示注入 FACET_EDIT_PROMPT (默认); "
              "temp=每候选 set_temp 扰动 (串行, 失并行). 仅 --n_parallel>1 生效")
+    ap.add_argument("--global_inherit", action="store_true",
+        help="跨轴规则继承 (Full Run C/D, 2026-11-27): facet_edit 编辑目标轴时, 非目标轴 slots "
+             "从全局 best_node 继承 (而非 leaf 的 S₀ 副本). 解 Run A 发现的叶隔离累积障碍 "
+             "(iter2 Hypotheses 改动被 iter6 OC 候选丢弃). paired parent 改为 best_skill (公平). "
+             "默认关 = 叶隔离零回归 (Run A/B 路径不变). gated by --facet_tree.")
     ap.add_argument("--n_diag", type=int, default=8, help="每轮诊断失败题数")
     ap.add_argument("--train_n", type=int, default=35, help="选择集用 train 题数")
     ap.add_argument("--consolidate_every", type=int, default=3, help="每 N 轮慢更新")
@@ -3972,6 +4125,14 @@ def main():
         help="Held-out 门每题采样投票次数. 默认 8.")
     ap.add_argument("--held_out_ci_gate", type=float, default=0.0,
         help="Held-out 门 bootstrap CI 下界阈值. 默认 0.0 (CI>0 才过).")
+    # 冻结方案 C (2026-11-26): 预算硬停护栏. 默认 None=不限 (向后兼容旧 run 脚本零回归).
+    # LiveMath 完整 run 冻结值: --max_calls 60000 --wall_seconds 129600 (60k/36h).
+    ap.add_argument("--max_calls", type=int, default=None,
+        help="真实 HTTP attempt 上限 (含重试). 达上限后不再派发新请求, 安全停止保留 checkpoint. "
+             "默认 None=不限. 冻结方案 LiveMath 用 60000.")
+    ap.add_argument("--wall_seconds", type=int, default=None,
+        help="墙钟上限秒. 超限后安全停止. --resume 时沿用最早 start_ts (不因重启重算). "
+             "默认 None=不限. 冻结方案 LiveMath 用 129600 (36h).")
     args = ap.parse_args()
 
     # 算子H 总开关落定: --strengthen 同时激活 classify_failure_type 后移 + 饱和分支 strengthen.
@@ -4027,6 +4188,17 @@ def main():
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     out_dir = os.path.join(args.out_dir, f"run_{ts}")
     os.makedirs(out_dir, exist_ok=True)
+
+    # 冻结方案 B+C (2026-11-26): 安装预算护栏 + gate_trace 落盘.
+    # budget_guard: monkey-patch skillopt _post_chat_completion, 每次 HTTP attempt 原子预留计数.
+    # --resume 时从 prior run 加载 budget_ledger 累计 (不清零). 默认 max_calls/wall_seconds=None=不限.
+    _resume_dir = args.resume if (args.resume and os.path.isdir(args.resume)) else None
+    budget_guard.install(out_dir, max_calls=args.max_calls, wall_seconds=args.wall_seconds,
+                         resume_from=_resume_dir)
+    gate_trace.init(out_dir)
+    if args.max_calls or args.wall_seconds:
+        print(f"🛡️ 预算护栏: max_calls={args.max_calls} wall_seconds={args.wall_seconds} "
+              f"(达上限自动停, 保留 checkpoint)", flush=True)
 
     # --resume: 从 prior run 目录恢复, 跳过 baseline 重测, 续跑 (治进程中途死亡丢进度, 见
     # docs/phase2_issues.md 2026-08-06 条). prior log 必须含 iters; 末轮 skill_iterN.md = resume 起点.
@@ -4535,7 +4707,22 @@ def main():
 
     with open(os.path.join(out_dir, "best_skill_evolved.md"), "w", encoding="utf-8") as f:
         f.write(best_skill)
+    # 冻结方案 B+C (2026-11-26): 终局落盘预算账本 + 关闭 gate_trace.
+    log["budget_final"] = budget_guard.status()
+    log.setdefault("stop_reason", "normal")
     json.dump(log, open(os.path.join(out_dir, "evolver_log.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    budget_guard.flush()
+    try:
+        _last_t = t  # 循环变量 (facet_tree/非 facet_tree 两条路径都定义)
+    except NameError:
+        _last_t = 0
+    gate_trace.record_budget(_last_t, budget_guard.status())
+    gate_trace.flush()
+    gate_trace.close()
+    _bf = budget_guard.status()
+    print(f"🛡️ 预算终局: n_requests={_bf['n_requests']} (max={_bf['max_calls']}) "
+          f"wall_elapsed={_bf['wall_elapsed']}s (limit={_bf['wall_seconds']}s) "
+          f"stop_reason={log.get('stop_reason', 'normal')}", flush=True)
 
     final_hash = md5(best_skill)
     init_hash = md5(init_skill)
