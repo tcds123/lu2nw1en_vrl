@@ -668,6 +668,163 @@ def _combined_rescue(item, best_val_delta, meta_mask, group_mask, args, eps=0.02
     return False, (sub_sig if args.subset_admit else grp_sig), None
 
 
+# ===================================================================
+# B7–B11: 统一竞争证据 ComparisonReport (用户 2026-12-02 冻结设计 Q1-Q7)
+# ===================================================================
+# 动机 (Codex 审计 §1/§2): 旧程序把不同 reference 下的 val_delta/val_ci 当可直接比较的分数,
+# 导致"跨参考竞争" (局部 +11pp 覆盖全局 68%; 第二次 +4pp 因低于历史 +10pp 被拒; 同批重复提交).
+# 修复: 每个评估证据显式绑定 (候选, 实际 reference, 协议, 题集, score_kind); 决策只消费
+# reference 与锁定身份一致的 COMPLETE 证据; 不再以历史增量作门槛.
+#
+# Q4 = C (双轨): 旧 val_delta/ci 字段保留供日志/诊断, 不再驱动叶替换与全局晋升.
+
+PROTO_PAIRED = "paired"            # eval_paired: cand 与 reference 同批采样, 对消共享噪声
+PROTO_S0CACHE = "s0_cache"         # eval_on vs 固定 S₀ 快照
+PROTO_INTERACTIVE = "interactive"  # 两参考均 vs 同一固定 S₀ 快照的逐题绝对成绩差
+SCORE_PAIRED = "paired_delta"
+SCORE_CACHE = "cache_delta"
+SCORE_INTERACTIVE = "interactive_abs_pass_delta"
+
+COMPLETE = "COMPLETE"
+INCOMPLETE = "INCOMPLETE"   # 覆盖不足 / 无共同题 / 样本不足
+MISMATCH = "MISMATCH"       # 协议或 S₀ 样本身份不一致
+MISSING = "MISSING"         # 未取得对锁定 reference 的证据
+
+# 正式 L1 覆盖政策: 至少 min_qids 个有效共同题, 且 coverage >= min_coverage.
+MIN_VALID_QIDS = 2
+MIN_COVERAGE = 0.5
+
+
+def _s0_sample_id(s0_cache):
+    """共享 S₀ 样本身份 (Q2: 一次运行固定 S₀ 身份及缓存)."""
+    return md5("s0|" + "|".join(sorted(str(k) for k in s0_cache.keys())))
+
+
+def _hz(skill):
+    return md5(skill) if skill else None
+
+
+def build_report(cand_skill, gen_parent_skill, ref_skill, locked_leaf_skill,
+                 locked_global_skill, proto, score_kind, expected_qids,
+                 per_item_delta, cand_pass, ref_pass=0.0, s0_sample_id=None,
+                 sampling_batch_id=None):
+    """由一次评估结果构造 ComparisonReport (dict). per_item_delta: {qid: [d]}.
+
+    叶竞争与全局竞争可复用同一 report 当且仅当 actual_reference_hash 与两者锁定身份都一致
+    (qid 集合与 coverage 都满足), 见 report_for()."""
+    qids = [str(q) for q in expected_qids]
+    exp = set(qids)
+    valid = [q for q in qids if q in per_item_delta and per_item_delta[q]]
+    coverage = (len(valid) / len(exp)) if exp else 0.0
+    sub = {q: per_item_delta[q] for q in valid}
+    delta = (sum(sum(v) / len(v) for v in sub.values()) / len(sub)) if sub else 0.0
+    ci_lower = bootstrap_ci_lower(sub) if len(sub) >= 2 else (delta if sub else 0.0)
+    if not sub:
+        status = INCOMPLETE
+    elif len(valid) < MIN_VALID_QIDS or coverage < MIN_COVERAGE:
+        status = INCOMPLETE
+    else:
+        status = COMPLETE
+    return {
+        "candidate_hash": _hz(cand_skill),
+        "generation_parent_hash": _hz(gen_parent_skill),
+        "actual_reference_hash": _hz(ref_skill),
+        "locked_leaf_hash": _hz(locked_leaf_skill),
+        "locked_global_hash": _hz(locked_global_skill),
+        "evaluation_protocol_id": proto,
+        "score_kind": score_kind,
+        "expected_qids": qids,
+        "valid_qids": valid,
+        "coverage": round(coverage, 4),
+        "candidate_pass_rate": float(cand_pass),
+        "reference_pass_rate": float(ref_pass),
+        "per_item_delta": sub,
+        "delta": float(delta),
+        "ci_lower": float(ci_lower),
+        "s0_sample_id": s0_sample_id,
+        "sampling_batch_id": sampling_batch_id,
+        "evaluation_status": status,
+    }
+
+
+def _report_brief(rep):
+    """gate_trace 用的精简证据摘要 (null 安全)."""
+    if rep is None:
+        return None
+    return {"cand": rep["candidate_hash"], "ref": rep["actual_reference_hash"],
+            "proto": rep["evaluation_protocol_id"], "status": rep["evaluation_status"],
+            "delta": round(rep["delta"], 4), "ci": round(rep["ci_lower"], 4),
+            "coverage": rep["coverage"]}
+
+
+def report_for(reports, target):
+    """从候选的证据集合中取可用于目标竞争目标的 report. target ∈ {"leaf","global"}.
+
+    返回 (report, reason):
+      - 存在 actual_reference_hash == 目标锁定身份, 协议匹配 (同批内), 状态 COMPLETE → (report, "ok")
+      - 该 reference 有证据但状态非 COMPLETE → (None, status)
+      - 没有对锁定身份的证据 → (None, MISSING)
+    协议一致性: 同批内所有 report 的 evaluation_protocol_id 必须相同, 否则视为证据不匹配.
+    """
+    if not reports:
+        return None, MISSING
+    protos = {r["evaluation_protocol_id"] for r in reports}
+    if len(protos) > 1:
+        return None, MISMATCH
+    want = target["locked_leaf_hash"] if target["kind"] == "leaf" else target["locked_global_hash"]
+    if want is None:
+        return None, MISSING
+    hits = [r for r in reports if r["actual_reference_hash"] == want]
+    if not hits:
+        return None, MISSING
+    ok = [r for r in hits if r["evaluation_status"] == COMPLETE]
+    if ok:
+        return max(ok, key=lambda r: r["ci_lower"]), "ok"
+    return None, hits[0]["evaluation_status"]
+
+
+def _report_passes(report, min_delta=0.0, min_ci=0.0):
+    """普通整体晋升门槛 (保留原标准: delta > 0 且 CI 下界 > 0; 不再要求超过历史增量)."""
+    return (report is not None and report["evaluation_status"] == COMPLETE
+            and report["delta"] > min_delta and report["ci_lower"] > min_ci)
+
+
+def _paired_diff_report(cand_skill, gen_parent_skill, ref_skill, locked_leaf_skill,
+                        locked_global_skill, citem, base_per_item, expected_qids,
+                        cand_pass, ref_pass, sampling_batch_id=None):
+    """同批配对比较按题差值重算 (方案 A: 只保留 reference 的有效题集, 复算 CI)."""
+    pd = {}
+    for q, v in citem.items():
+        if v and q in base_per_item:
+            pd[q] = [v[0]]
+    return build_report(cand_skill, gen_parent_skill, ref_skill, locked_leaf_skill,
+                        locked_global_skill, PROTO_PAIRED, SCORE_PAIRED, expected_qids,
+                        pd, cand_pass, ref_pass, sampling_batch_id=sampling_batch_id)
+
+
+def _interactive_report(cand_skill, gen_parent_skill, ref_skill, locked_leaf_skill,
+                        locked_global_skill, citem, ref_per_item, cand_pass, ref_pass,
+                        expected_qids, s0_sample_id):
+    """Q2 = A: 两参考均以同一固定 S₀ 快照评估时, 用逐题绝对成绩直接构造 cand − ref.
+
+    citem/ref_per_item: eval_on 返回的 {qid: [d_vs_s0]}; 两者共用同一 s0_cache (s0_sample_id 相同).
+    d_cand(q) − d_ref(q) = pass_cand(q) − pass_ref(q). 缺题/无效题不参与. 不直接比较汇总 delta/CI.
+    """
+    pd = {}
+    common = [str(q) for q in expected_qids if q in citem and q in ref_per_item
+              and citem[q] and ref_per_item[q]]
+    for q in common:
+        pd[q] = [citem[q][0] - ref_per_item[q][0]]
+    if not common:
+        # 无共同题 → 证据缺失 (不得静默回退为 0)
+        return build_report(cand_skill, gen_parent_skill, ref_skill, locked_leaf_skill,
+                            locked_global_skill, PROTO_INTERACTIVE, SCORE_INTERACTIVE,
+                            [], {}, cand_pass, ref_pass, s0_sample_id=s0_sample_id)
+    return build_report(cand_skill, gen_parent_skill, ref_skill, locked_leaf_skill,
+                        locked_global_skill, PROTO_INTERACTIVE, SCORE_INTERACTIVE,
+                        expected_qids, pd, cand_pass, ref_pass, s0_sample_id=s0_sample_id)
+
+
 def lcb_score_from_deltas(per_item, s0_cache, eval_k):
     """药一: 从 eval_on 返回的 per_item delta 分布重建每题 k 投票原始计数, 算 Beta-Binomial LCB delta 分数.
 
@@ -3075,6 +3232,22 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
             # 导致用旧/新 best 的 CI 决定晋升. 本循环内 best_skill 不更新 (更新在循环外 L3154+),
             # 此处显式锁定以使血缘可审计 + 防御未来重构. delta_global = cand_pass − s0_pass (vs S₀).
             _incumbent_locked_hash = md5(best_skill)
+            # B7–B11 批次上下文: G = 批次开始时**实际已提交**的全局最佳 Skill (不是候选重组体, 用户 2026-12-02).
+            _incumbent_locked_skill = best_skill
+            _s0_sid = _s0_sample_id(s0_cache)   # Q2: 本次运行固定的 S₀ 样本身份
+            _s0_per_item = {q: [0.0] for q, v in s0_cache.items()
+                            if isinstance(v, dict) and "pass_rate" in v}
+            _ref_pi_cache = {md5(init_skill): _s0_per_item}
+
+            def _ref_per_item(ref_skill):
+                """reference 对同一 S₀ 快照的逐题 delta (non-paired 差分用, 按题缓存)."""
+                h = md5(ref_skill)
+                if h not in _ref_pi_cache:
+                    _, _, _, _rpi = eval_on(probe_items, ref_skill, s0_cache,
+                                            stage=f"evolver_facet_ref:{md5(ref_skill)[:8]}",
+                                            k=args.eval_k, eval_deadline_s=EVAL_DEADLINE_S)
+                    _ref_pi_cache[h] = _rpi
+                return _ref_pi_cache[h]
             # #20/#26 修复: s0_cache 含 _manifest 元数据键 (无 pass_rate), 直接 .values() 求和会 KeyError.
             # 跳过非 pass_rate 键 (与 E 版 skill_evolver_math_e.py L3167 同修复).
             _s0_valid = [v["pass_rate"] for v in s0_cache.values()
@@ -3089,40 +3262,68 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                 if _inherit_active and md5(child_skill) == md5(best_skill):
                     continue
                 iter_counts["facet_edit"]["evaluated"] += 1  # 进 eval 算出 pass/delta/ci
-                # C2 (paired_rescore, 2026-11-24 移植自 AIME): 同批配对评 child vs parent(leaf.skill),
-                # d=cand_pass−leaf_pass 对消共享采样噪声. paired parent=leaf.skill (本分支 incumbent —
-                # facet_edit 变异的是叶). cp 仍取 cand 原始 pass (LOST 守护 cp<base_pass-0.06 仍
-                # cache-anchored, 不变 — 那是灾难检查非精比). paired delta 无 s0 项 → 跳过
-                # lcb_score_from_deltas (其 (d+s0p)*k 计数重建不一致), 强制 bootstrap. flag off → eval_on
-                # 对位 s0_cache + select_lcb 可选 = 字节不变 (零回归).
-                if getattr(args, "paired_rescore", False):
-                    # 跨轴继承 (C/D): parent 改为 best_skill (继承语义下公平 — child 非目标轴=best,
-                    # delta 应衡量"在 best 基础上改 ax 是否更好", 而非 vs leaf 的 S₀ 非目标轴).
-                    # flag off: parent=leaf.skill (零回归, Run A/B 路径).
-                    _paired_parent = best_skill if _inherit_active else leaf.skill
+                # B7–B11 (方案 A, 用户 2026-12-02 冻结): 每个合法候选分别取得对**锁定 L** 与
+                # **锁定 G** 的合法比较证据, 两路独立; no-op 按目标跳过 (cand==L 不评 L, cand==G 不评 G).
+                # G 路在本批末尾统一补评 (先定赢家, 再评 vs G), 避免同批重复提交.
+                # 旧 child.val_delta/val_ci 仍按 H2 口径记录 (paired vs P / non-paired vs S₀) 仅作展示,
+                # 不再驱动叶替换与全局晋升 (Q4=C 双轨).
+                _use_paired = getattr(args, "paired_rescore", False)
+                _exp_qids = [str(it["id"]) for it in probe_items]
+
+                def _eval_vs_g(child_skill, ax, sampled_parent, leaf, t):
+                    if _use_paired:
+                        _p, _d, _n, _it, _bp = eval_paired(
+                            probe_items, child_skill, _incumbent_locked_skill,
+                            stage="evolver_facet_paired_global", k=args.eval_k,
+                            eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
+                        return _paired_diff_report(
+                            child_skill, sampled_parent.skill, _incumbent_locked_skill,
+                            leaf.skill, _incumbent_locked_skill, _it, _bp, _exp_qids, _p, 0.0,
+                            sampling_batch_id=f"paired:G:{t}:{ax}")
+                    _cp, _cd, _n, _cit = eval_on(probe_items, child_skill, s0_cache,
+                                                 stage="evolver_facet_val_global", k=args.eval_k,
+                                                 eval_deadline_s=EVAL_DEADLINE_S)
+                    return _interactive_report(
+                        child_skill, sampled_parent.skill, _incumbent_locked_skill,
+                        leaf.skill, _incumbent_locked_skill, _cit,
+                        _ref_per_item(_incumbent_locked_skill), _cp, 0.0, _exp_qids, _s0_sid)
+
+                # H2 展示字段: paired → vs 生成父本 P; non-paired → vs S₀.
+                if _use_paired:
                     cp, cd, _, citem, _ = eval_paired(
-                        probe_items, child_skill, _paired_parent,
+                        probe_items, child_skill, sampled_parent.skill,
                         stage="evolver_facet_paired", k=args.eval_k,
                         eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
                     cl = bootstrap_ci_lower(citem)
                 else:
-                    _paired_parent = None  # eval_on 对位 s0_cache, 无 paired parent skill
                     cp, cd, _, citem = eval_on(probe_items, child_skill, s0_cache,
-                                              stage="evolver_facet_val", k=args.eval_k,
-                                              eval_deadline_s=EVAL_DEADLINE_S)
-                    if args.select_lcb:
-                        cl = lcb_score_from_deltas(citem, s0_cache, args.eval_k)[0]
-                    else:
-                        cl = bootstrap_ci_lower(citem)
+                                               stage="evolver_facet_val", k=args.eval_k,
+                                               eval_deadline_s=EVAL_DEADLINE_S)
+                    cl = (lcb_score_from_deltas(citem, s0_cache, args.eval_k)[0]
+                          if args.select_lcb else bootstrap_ci_lower(citem))
                 child = _ArchiveNode(child_skill, cslots, ax, parent=leaf.facet_label,
                                      val_delta=cd, val_ci=cl)
-                evald.append((child, cp, citem))
-                # 冻结方案 B (2026-11-26): per_item_delta 落盘. 用户 2026-11-27 决策3: 双指标+血缘.
-                # delta_incremental = val_delta (paired vs parent, 晋升决策用).
-                # delta_global = cp − s0_mean_pass (vs S₀, 整体优化效果/新旧Run比较用, 不直接累加).
-                # paired_parent_hash = 实际 paired 比较基准的 hash (继承ON=best, OFF=leaf).
-                # incumbent_locked_hash = 本批评估开始时锁定的全局 best hash (血缘审计).
-                _delta_global = cp - _s0_mean_pass if _s0_mean_pass else None
+                leaf_rep = None
+                if md5(child_skill) != md5(leaf.skill):
+                    if _use_paired:
+                        _p, _d, _n, _it, _bp = eval_paired(
+                            probe_items, child_skill, leaf.skill,
+                            stage="evolver_facet_paired_leaf", k=args.eval_k,
+                            eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
+                        leaf_rep = _paired_diff_report(
+                            child_skill, sampled_parent.skill, leaf.skill, leaf.skill,
+                            _incumbent_locked_skill, _it, _bp, _exp_qids, _p, 0.0,
+                            sampling_batch_id=f"paired:L:{t}:{ax}")
+                    else:
+                        _cp2, _cd2, _n2, _cit2 = eval_on(
+                            probe_items, child_skill, s0_cache,
+                            stage="evolver_facet_val_leaf", k=args.eval_k,
+                            eval_deadline_s=EVAL_DEADLINE_S)
+                        leaf_rep = _interactive_report(
+                            child_skill, sampled_parent.skill, leaf.skill, leaf.skill,
+                            _incumbent_locked_skill, _cit2, _ref_per_item(leaf.skill),
+                            _cp2, 0.0, _exp_qids, _s0_sid)
+                evald.append((child, cp, citem, leaf_rep))
                 gate_trace.record(
                     iter_t=t, operator="facet_edit", facet=ax,
                     parent_hash=md5(leaf.skill), cand_hash=md5(child_skill),
@@ -3130,67 +3331,80 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                     per_item_delta=citem, gate_decision="EVALUATED",
                     gate_reason=None,
                     extra={"base_pass": round(cp, 4),
-                           "delta_global": round(_delta_global, 4) if _delta_global is not None else None,
-                           "paired_parent_hash": md5(_paired_parent) if getattr(args, "paired_rescore", False) else None,
                            "incumbent_locked_hash": _incumbent_locked_hash,
-                           "inherit_active": _inherit_active})
+                           "inherit_active": _inherit_active,
+                           "leaf_report": _report_brief(leaf_rep)})
             if not evald:
                 new_active.append(leaf)  # 全候选 == 父叶 (无改动) → 父叶留
                 continue
             # LOST monitor + keep-losers: 非 LOST 候选全部入 archive (作交叉素材), LOST 拒.
-            survivors = []  # list[(node, pass, item)]
-            for child, cp, citem in evald:
+            survivors = []  # list[(node, pass, item, leaf_report)]
+            for child, cp, citem, lrep in evald:
                 if cp < base_pass - 0.06:
                     print(f"  facet[{ax}] LOST: pass={cp:.3f} delta={child.val_delta:+.3f} → 拒 (不入 archive)",
                           flush=True)
                     continue
-                survivors.append((child, cp, citem))
+                survivors.append((child, cp, citem, lrep))
             if not survivors:
                 new_active.append(leaf)  # 全候选 LOST → 父叶留
                 continue
             # 全部 survivor 入 archive (keep-losers: 含未晋级者作跨代交叉素材)
-            for child, _cp, citem in survivors:
+            for child, _cp, citem, _lr in survivors:
                 if args.pool_filter:
                     _adm, _reason = admission_filter(
                         child.skill, leaf.skill, child.val_delta, citem, probe_items, eps=args.pool_eps)
-                    _tally_pool_filter(_reason, _adm, pool_gates)  # 纯读 reason, 零回归
+                    _tally_pool_filter(_reason, _adm, pool_gates)
                     if not _adm:
                         print(f"  facet[{ax}] POOL-FILTER 拒: {_reason} → 不入 archive", flush=True)
                         continue
                 archive.append(child)
-                iter_counts["facet_edit"]["admitted"] += 1  # 过准入门进 archive (含 keep-losers)
-            # Step1 选择: 取 delta 最优且 ci>0 者晋级; 无 ci>0 者取 delta 最优但父叶留作活跃叶
-            sv_nodes = [c for c, _, _ in survivors]
+                iter_counts["facet_edit"]["admitted"] += 1
+            # ── 叶更新 (B8): 只消费 vs 锁定 L 的合法 COMPLETE 证据. delta>0 且 ci>0 (不再比较历史增量).
+            sv_nodes = [c for c, _, _, _ in survivors]
             promoted_node = None
-            ci_pos = [c for c in sv_nodes if c.val_ci > 0]
-            if ci_pos:
-                promoted_node = max(ci_pos, key=lambda c: c.val_delta)
-                if promoted_node.val_delta > leaf.val_delta:
-                    new_active.append(promoted_node)
-                    promoted = "PROMOTE"
-                else:
-                    new_active.append(leaf)  # 未超父叶 → 父叶留, promoted 仅入 archive
-                    promoted = "KEEP-PARENT"
+            leaf_ok = [(c, lr) for c, _, _, lr in survivors
+                       if lr is not None and _report_passes(lr)]
+            if leaf_ok:
+                promoted_node, _lw = max(leaf_ok, key=lambda p: p[1]["delta"])
+                new_active.append(promoted_node)
+                promoted = "PROMOTE"
             else:
+                _reasons = sorted({(lr["evaluation_status"] if lr else MISSING) for _, _, _, lr in survivors})
                 promoted_node = max(sv_nodes, key=lambda c: c.val_delta)
-                new_active.append(leaf)  # 全 ci<=0 → 父叶留, 候选仅入 archive
-                promoted = "KEEP-PARENT(NO-CI)"
-            log_line = (f"  facet[{ax}] N={len(evald)} cand: best_delta={promoted_node.val_delta:+.3f} "
-                        f"CI={promoted_node.val_ci:+.3f} | {promoted} (parent={leaf.val_delta:+.3f})")
+                new_active.append(leaf)
+                promoted = f"KEEP-PARENT[{','.join(_reasons)}]"
+            _best_leaf = max([lr for _, _, _, lr in survivors if lr], key=lambda r: r["delta"], default=None)
+            log_line = (f"  facet[{ax}] N={len(evald)} cand: vsL(delta={_best_leaf['delta']:+.3f} "
+                        f"ci={_best_leaf['ci_lower']:+.3f}) | {promoted}"
+                        if _best_leaf else f"  facet[{ax}] N={len(evald)} cand | {promoted}")
             if n_par > 1:
                 dvals = ", ".join(f"{c.val_delta:+.3f}" for c in sorted(sv_nodes, key=lambda x: -x.val_delta))
                 log_line += f" | survivors_delta=[{dvals}]"
             print(log_line, flush=True)
-            # 全树 best 追踪 (probe 上 delta 最高且 CI>0 者) — 跨所有 survivor 取最优
-            for child in sv_nodes:
-                if child.val_delta > best_val_delta and child.val_ci > 0:
-                    best_val_delta, best_val_ci, best_skill = child.val_delta, child.val_ci, child.skill
-                    best_node = child
-                    no_improve = 0
-                    iter_counts["facet_edit"]["promoted"] += 1  # 成为本轮/历史全局 best
-                    print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={child.val_delta:+.3f} CI={child.val_ci:+.3f}")
+            # ── 全局竞争 (B7/B9): 本批唯一赢家 = vs G 合格 (delta>0 且 ci>0) 中 delta 最大者.
+            # L==G 且协议一致时复用叶证据; cand==G 为 no-op 不参赛; 不比较历史增量.
+            _cand_g = []
+            for c, _, _, lr in survivors:
+                if md5(c.skill) == md5(best_skill):
+                    continue
+                if md5(leaf.skill) == md5(best_skill) and lr is not None \
+                        and lr["actual_reference_hash"] == _incumbent_locked_hash:
+                    greport = lr
                 else:
-                    no_improve += 1
+                    greport = _eval_vs_g(child_skill=c.skill, ax=ax, sampled_parent=sampled_parent,
+                                         leaf=leaf, t=t)
+                if _report_passes(greport):
+                    _cand_g.append((c, greport))
+            if _cand_g:
+                _gw, _gr = max(_cand_g, key=lambda p: p[1]["delta"])
+                best_val_delta, best_val_ci, best_skill = _gr["delta"], _gr["ci_lower"], _gw.skill
+                best_node = _gw
+                no_improve = 0
+                iter_counts["facet_edit"]["promoted"] += 1
+                print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] vsG delta={_gr['delta']:+.3f} "
+                      f"CI={_gr['ci_lower']:+.3f} (单赢家, 对锁定G)")
+            else:
+                no_improve += 1
         leaves = new_active  # 活跃叶 = 每分支 top-1 (精英晋级或父叶保留)
 
         # 算子C: 交叉 (gen≥2, crossover 开, archive 有 ≥2 不同 facet 叶). Stage 0 最多触发 1 次.
