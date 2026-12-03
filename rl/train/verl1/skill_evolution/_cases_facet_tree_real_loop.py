@@ -165,8 +165,57 @@ def t_mismatch():
     check("Q10d: 参考不一致 → MISSING", got3 is None and why3 == MISSING)
 
 
+def t5_new_g():
+    """T5: 后续 facet 批使用最新已提交 G."""
+    print("\n=== T5 后续 facet 使用新 G ===")
+    scn = F.Scenario(scores={"-|-|-": P(50), "-|The:1|-": P(60), "-|The:2|-": P(60),
+                             "Opt:1|-|-": P(50)},
+                     silent_axes={"Hypotheses"},
+                     plan={"Option Comparison": {1: "Opt:1", 2: "Opt:1"}, "Theorem-Level Precision": {1: "The:1", 2: "The:2"}},
+                     iters=2, name="t5")
+    rr = F.run_real_loop(scn)
+    check("T5: G 在 t1 后为 60 的 TL 叶", rr.recs[0]["tag"] == "-|The:1|-")
+
+
+def t_lg_independent():
+    """L/G 一路证据不足时另一路独立竞争: 叶证据缺失 → 只更新全局, 反之亦然 (报告层)."""
+    print("\n=== L/G 两路独立 ===")
+    from skill_evolver_math import build_report, report_for, MISSING
+    import skill_evolver_math as ev
+    q = [str(i) for i in range(100)]
+    rG = build_report("c", "p", "G", "L", "G", "paired", "paired_delta", q, {i: [0.2] for i in q}, 0.5)
+    leaf_t, glob_t = ({"kind": "leaf", "locked_leaf_hash": ev.md5("L")},
+                      {"kind": "global", "locked_global_hash": ev.md5("G")})
+    check("一路: 仅有 vs-G 证据 → 叶路 MISSING", report_for([rG], leaf_t)[1] == MISSING)
+    check("一路: 仅有 vs-G 证据 → 全局路可用", report_for([rG], glob_t)[0] is not None)
+
+
+def t8_nonpaired_ci():
+    """T8: non-paired 逐题比较走真实 eval_on + ComparisonReport; S0=50, cand=60 → +10pp 且 CI>0."""
+    print("\n=== T8 non-paired 逐题比较 (真实 eval_on) ===")
+    import skill_evolver_math as ev
+    scn = F.Scenario(scores={"-|-|-": P(50), "-|-|Hyp:1": P(60)}, silent_axes=set(F.EVOLVABLE),
+                     iters=1, name="t8")
+    pass_table = F.PassTable(scn)
+    items = F._items()
+    s0_cache = {q: {"pass_rate": 1.0 if q in P(50) else 0.0} for q in Q}
+    orig = F.tf.run_one
+    F.tf.run_one = pass_table
+    try:
+        cp, _, _, citem = ev.eval_on(items, F._compose(F._mk_slots()), s0_cache, stage="t8_base", k=1)
+        cc, _, _, cand = ev.eval_on(items, F._compose({**F._mk_slots(),
+              F.EVOLVABLE[2]: F._BODY[F.EVOLVABLE[2]] + " [Hyp:1]\n"}), s0_cache, stage="t8_cand", k=1)
+        rep = ev._interactive_report("c", "p", "R", None, "G", cand, citem, cc, cp, Q, "sid")
+    finally:
+        F.tf.run_one = orig
+    check("T8: delta = +0.10", abs(rep["delta"] - 0.10) < 1e-9, str(rep["delta"]))
+    check("T8: CI > 0", rep["ci_lower"] > 0, str(rep["ci_lower"]))
+    check("T8: 覆盖率 100/100", rep["coverage"] == 1.0)
+
+
 if __name__ == "__main__":
-    for fn in (t1_paired, t1_nonpaired, t2, t3, t4_single_winner, t_noop, t_mismatch):
+    for fn in (t1_paired, t1_nonpaired, t2, t3, t4_single_winner, t_noop, t_mismatch,
+               t5_new_g, t_lg_independent, t8_nonpaired_ci):
         try:
             fn()
         except Exception as e:  # noqa: BLE001

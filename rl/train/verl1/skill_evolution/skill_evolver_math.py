@@ -395,18 +395,6 @@ def admission_filter(child_skill, parent_skill, child_delta, per_item, items, ep
     return False, f"no-spike-no-diverse(sim={sim:.3f})"
 
 
-class _ArchiveNode:
-    __slots__ = ("skill", "slots", "facet_label", "parent", "val_delta", "val_ci")
-
-    def __init__(self, skill="", slots=None, facet_label=None, val_delta=0.0, val_ci=0.0):
-        self.skill = skill
-        self.slots = slots or {}
-        self.facet_label = facet_label
-        self.parent = None
-        self.val_delta = val_delta
-        self.val_ci = val_ci
-
-
 # ===================================================================
 # 算子触发计数 (F08 / RF Q6 / RF §6 Step 3, 2026-09-18)
 # ===================================================================
@@ -787,6 +775,53 @@ def _report_passes(report, min_delta=0.0, min_ci=0.0):
     """普通整体晋升门槛 (保留原标准: delta > 0 且 CI 下界 > 0; 不再要求超过历史增量)."""
     return (report is not None and report["evaluation_status"] == COMPLETE
             and report["delta"] > min_delta and report["ci_lower"] > min_ci)
+
+
+class _RefCache:
+    """single-lock 算子的 reference 逐题缓存 (同一锁定 incumbent 只评一次, 零 API 重复)."""
+
+    def __init__(self, probe_items, s0_cache, eval_k, s0_per_item, s0_sid):
+        self.probe_items = probe_items
+        self.s0_cache = s0_cache
+        self.eval_k = eval_k
+        self.s0_per_item = s0_per_item
+        self.s0_sid = s0_sid
+        self.pass_of = {}
+        self.pi = {}
+
+    def per_item(self, skill):
+        h = md5(skill)
+        if h not in self.pi:
+            mean_p, _, _, pi = eval_on(self.probe_items, skill, self.s0_cache,
+                                       stage="evolver_op_ref", k=self.eval_k,
+                                       eval_deadline_s=EVAL_DEADLINE_S)
+            self.pi[h] = pi
+            self.pass_of[h] = mean_p
+        return self.pi[h], self.pass_of[h]
+
+
+def _op_eval_report(child_skill, gen_parent_skill, locked_skill, st, use_paired):
+    """single-lock 算子 (overlay/crossover/strengthen/expand/prune/E Prune/更新后的 strengthen) 的
+    唯一全局证据: 候选 vs 批次开始时锁定的 G. paired: 同批配对; non-paired: 共享 S₀ 快照逐题差."""
+    exp = [str(it["id"]) for it in st["probe_items"]]
+    if use_paired:
+        cp, _, _, ci_, bp = eval_paired(st["probe_items"], child_skill, locked_skill,
+                                        stage="evolver_op_paired", k=st["eval_k"],
+                                        eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
+        return _paired_diff_report(child_skill, gen_parent_skill, locked_skill, None,
+                                   locked_skill, ci_, bp, exp, cp, 0.0,
+                                   sampling_batch_id=f"paired:{st.get('t')}")
+    ref_pi, _ = st["refs"].per_item(locked_skill)
+    cp, _, _, ci_ = eval_on(st["probe_items"], child_skill, st["s0_cache"],
+                            stage="evolver_op_val", k=st["eval_k"],
+                            eval_deadline_s=EVAL_DEADLINE_S)
+    return _interactive_report(child_skill, gen_parent_skill, locked_skill, None,
+                               locked_skill, ci_, ref_pi, cp, 0.0, exp, st["s0_sid"])
+
+
+def _op_commit(report):
+    """普通整体晋升: 唯一条件 = 对锁定 G 的 COMPLETE 证据 delta>0 且 ci>0. 不再比较历史增量."""
+    return _report_passes(report)
 
 
 def _paired_diff_report(cand_skill, gen_parent_skill, ref_skill, locked_leaf_skill,
@@ -2494,7 +2529,7 @@ def select_donors_directed(archive, root_slots, freeze, counts, topk=2):
     """
     best_per_sec = {}   # {sec_key: [(coverage_count, val_ci, node)]}
     for nd in archive:
-        if nd.val_ci <= 0:
+        if nd.val_ci <= 0 or not _donor_ref_ok(nd):
             continue
         for sec_key, body in nd.slots.items():
             if sec_key == freeze:
@@ -2623,6 +2658,24 @@ def recombine_facets_multi(base_slots, donors, freeze,
     return child_slots, True
 
 
+def _node_evidence(report):
+    """ComparisonReport → 节点上的 evidence 摘要 (排序分组键)."""
+    return {"ref": report["actual_reference_hash"], "proto": report["evaluation_protocol_id"],
+            "kind": report["score_kind"], "delta": round(report["delta"], 4),
+            "ci": round(report["ci_lower"], 4)}
+
+
+def _donor_ref_ok(nd):
+    """B7–B11 消费者迁移: donor/父本采样只用 evidence 自洽的节点.
+
+    - 带 evidence (本轮起写入): 需 ref/proto/kind 齐全 → 组内同 reference 可比, 组间不直接混排.
+    - 无 evidence 的旧节点: 历史产物或本轮未评估的旧结构 (如根叶) — 只允许作为 keep-losers 素材,
+      不按跨参考 val_ci 参与排序竞争 (select_* 调用方筛掉).
+    """
+    ev = getattr(nd, "evidence", None)
+    return bool(ev) and ev.get("ref") is not None and ev.get("proto") is not None
+
+
 def select_section_donors(archive, root_slots, freeze, topk=1):
     """section 级 donor 选取 (修 break-①: 放宽单轴叶限制, 让 expand/xo/overlay 复合节点的新段进遗传池).
 
@@ -2648,6 +2701,8 @@ def select_section_donors(archive, root_slots, freeze, topk=1):
     best_per_sec = {}   # {sec_key: [(val_ci, node), ...]}
     for nd in archive:
         if nd.val_ci <= 0:
+            continue
+        if not _donor_ref_ok(nd):
             continue
         for sec_key, body in nd.slots.items():
             if sec_key == freeze:
@@ -2681,18 +2736,23 @@ def select_axis_donors(archive, branch_axes, root_slots):
 
 
 class _ArchiveNode:
-    """archive_tree 节点 = {skill, facet_label, lineage(parent 指针), val_delta, val_ci, slots}.
+    """archive_tree 节点 = {skill, facet_label, lineage(parent 指针), val_delta, val_ci, slots, evidence}.
+
+    B7–B11: evidence = 决策所用 ComparisonReport 的 {ref, proto, kind}; val_delta/val_ci 仅按 evidence
+    口径展示。evidence=None 的旧节点来源未知, 不参与跨 reference 排序 (donor/采样/archive admission).
     MAP-Elites illumination (设计 §2.3): 输家不删, 保 facet 专家。Stage 0 最小版节点即此。
     """
-    __slots__ = ("skill", "slots", "facet_label", "parent", "val_delta", "val_ci")
+    __slots__ = ("skill", "slots", "facet_label", "parent", "val_delta", "val_ci", "evidence")
 
-    def __init__(self, skill, slots, facet_label, parent=None, val_delta=0.0, val_ci=0.0):
+    def __init__(self, skill, slots, facet_label, parent=None, val_delta=0.0, val_ci=0.0,
+                 evidence=None):
         self.skill = skill
         self.slots = slots
         self.facet_label = facet_label
         self.parent = parent
         self.val_delta = val_delta
         self.val_ci = val_ci
+        self.evidence = evidence
 
 
 def _facet_non_native_s0_ratio(node, freeze, root_slots):
@@ -2790,7 +2850,7 @@ def sample_mutation_parent(archive, facet, leaf, seed, t, eps=0.3):
     gen1 安全退回: 同 facet archive 仅 {根叶} (len<=1) → 返回 leaf, 等价单 lineage (与交叉 gating 一致)。
     确定性: seeded (seed*1000+t) → resume 可复现同一采样序列。
     """
-    pool = [nd for nd in archive if nd.facet_label == facet]
+    pool = [nd for nd in archive if nd.facet_label == facet and _donor_ref_ok(nd)]
     if len(pool) <= 1:  # gen1 无选择空间 → 退回单 lineage
         return leaf
     import random as _r
@@ -2875,7 +2935,7 @@ def gen_facet_candidates(leaf, ax, failures, n, system, prompt_tmpl, gen_temp, d
 def _run_strengthen(args, t, counts, reps, best_node, freeze, title,
                     s0_cache, probe_items, base_pass, meta_mask, archive,
                     best_val_delta, best_val_ci, best_skill, expand_event,
-                    op_counts=None, pool_gates=None):
+                    op_counts=None, pool_gates=None, compete=None):
     """算子H strengthen — 加固现有段 (加/精炼一条 bullet), 而非长新段. 供两处饱和入口复用:
 
       (1) find_uncovered_type_for_expand 返回 None: 全非-meta 类型已覆盖 (target is None);
@@ -2919,11 +2979,18 @@ def _run_strengthen(args, t, counts, reps, best_node, freeze, title,
     st_skill = facet_compose(title, st_slots)
     if op_counts is not None:
         op_counts["strengthen"]["evaluated"] += 1  # strengthen: 进 eval (guard 通过)
-    sp, sd, _, sitem = eval_on(
-        probe_items, st_skill, s0_cache,
-        stage="evolver_strengthen_val", k=args.eval_k,
-        eval_deadline_s=EVAL_DEADLINE_S)
-    sl = lcb_score_from_deltas(sitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(sitem)
+    # H2 展示字段: paired → vs 生成父本 (best_node); non-paired → vs S₀. 不再驱动晋升.
+    if getattr(args, "paired_rescore", False):
+        sp, sd, _, sitem, _ = eval_paired(
+            probe_items, st_skill, best_node.skill, stage="evolver_strengthen_paired",
+            k=args.eval_k, eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
+    else:
+        sp, sd, _, sitem = eval_on(
+            probe_items, st_skill, s0_cache,
+            stage="evolver_strengthen_val", k=args.eval_k,
+            eval_deadline_s=EVAL_DEADLINE_S)
+    sl = lcb_score_from_deltas(sitem, s0_cache, args.eval_k)[0] if (
+        args.select_lcb and not getattr(args, "paired_rescore", False)) else bootstrap_ci_lower(sitem)
     st_admitted = (sp >= base_pass - 0.06) and (sl > 0)
     if st_admitted:
         st_node = _ArchiveNode(st_skill, st_slots,
@@ -2934,73 +3001,30 @@ def _run_strengthen(args, t, counts, reps, best_node, freeze, title,
             _adm, _reason = admission_filter(
                 st_skill, best_node.skill, sd, sitem, probe_items, eps=args.pool_eps)
             if pool_gates is not None:
-                _tally_pool_filter(_reason, _adm, pool_gates)  # strengthen: pool_filter 闸门计数 (F08)
+                _tally_pool_filter(_reason, _adm, pool_gates)
             if not _adm:
                 print(f"  🔧 strengthen iter{t}: POOL-FILTER 拒 {_reason} → 不入 archive, 不触发", flush=True)
                 return did_strengthen, expand_event, best_val_delta, best_val_ci, best_skill, best_node
         archive.append(st_node)
         if op_counts is not None:
-            op_counts["strengthen"]["admitted"] += 1  # strengthen: LOST+ci>0 (+可选 pool_filter) 准入入 archive
+            op_counts["strengthen"]["admitted"] += 1
         did_strengthen = True
+        # B7/B11: strengthened 候选完整 (vs 锁定 G) 证据决定是否晋升.
+        _became, _srep = (compete("strengthen", st_skill, f"strengthen:{sec_key}", op_counts, t)
+                          if compete is not None else (False, None))
         expand_event = {"section_name": sec_key,
-                        "delta": round(sd, 4), "ci": round(sl, 4),
+                        "delta": round(_srep["delta"] if _srep else sd, 4),
+                        "ci": round(_srep["ci_lower"] if _srep else sl, 4),
                         "admitted": True, "reason": "strengthen",
-                        "became_best": False,
+                        "became_best": bool(_became),
                         "n_sections_after": len(st_slots)}
         print(f"  🔧 strengthen iter{t}: ~{sec_key} delta={sd:+.3f} "
               f"CI={sl:+.3f} pass={sp:.3f} admitted=Y", flush=True)
-        if sd > best_val_delta and sl > 0:
-            best_val_delta, best_val_ci, best_skill = sd, sl, st_skill
+        if _became:
+            best_val_delta, best_val_ci, best_skill = _srep["delta"], _srep["ci_lower"], st_skill
             best_node = st_node
-            expand_event["became_best"] = True
-            print(f"  ✅ STRENGTHEN-BEST iter{t}: ~{sec_key} "
-                  f"delta={sd:+.3f} CI={sl:+.3f}", flush=True)
-            if op_counts is not None:
-                op_counts["strengthen"]["promoted"] += 1  # strengthen: TREE-BEST 夺魁
-        else:
-            # break-③ 救援 (2026-11-24: 2-way subset → N-way group 统一入口): 整体未超 best 看
-            # per-subset/group 信号. --facet_group_admit OFF (默认) 时 _combined_rescue 退回纯
-            # 2-way subset (字节复现既有 run). _run_strengthen 独立函数, group_mask 本地算 (零 API,
-            # 仅 dict-comp — 与 _run_facet_tree 同口径 probe_items).
-            group_mask = group_qid_mask(probe_items)
-            _promote, _sig, _src = _combined_rescue(
-                sitem, best_val_delta, meta_mask, group_mask, args)
-            _eps_floor = 0.05
-            if _promote and sd >= best_val_delta - _eps_floor:
-                best_val_delta, best_val_ci, best_skill = sd, sl, st_skill
-                best_node = st_node
-                expand_event["became_best"] = True
-                if _src == "subset":
-                    expand_event["subset_promote"] = {
-                        "not_meta_ci": round(_sig["not_meta"]["ci"], 4),
-                        "not_meta_n": _sig["not_meta"]["n"]}
-                    print(f"  ✅ STRENGTHEN-SUBSET-BEST iter{t}: ~{sec_key} "
-                          f"delta={sd:+.3f} (not-meta ci={_sig['not_meta']['ci']:+.3f})",
-                          flush=True)
-                else:  # group:{name}
-                    _grp = _src.split(":", 1)[1]
-                    expand_event["rescue_source"] = _src  # 仅新路径标注 (OFF 路径字节不变)
-                    print(f"  ✅ STRENGTHEN-GROUP-BEST iter{t}: ~{sec_key} "
-                          f"delta={sd:+.3f} (group={_grp} ci={_sig[_grp]['ci']:+.3f} n={_sig[_grp]['n']})",
-                          flush=True)
-                if op_counts is not None:
-                    op_counts["strengthen"]["promoted"] += 1  # strengthen: SUBSET/GROUP-BEST 救援晋升
-            elif _promote:
-                if _src == "subset":
-                    expand_event["subset_gated"] = {
-                        "not_meta_ci": round(_sig["not_meta"]["ci"], 4),
-                        "not_meta_n": _sig["not_meta"]["n"]}
-                    print(f"  🔶 STRENGTHEN-SUBSET-GATE iter{t}: ~{sec_key} "
-                          f"delta={sd:+.3f} < best{best_val_delta:+.3f}-floor{_eps_floor} "
-                          f"(not-meta ci={_sig['not_meta']['ci']:+.3f}); archive-only",
-                          flush=True)
-                else:
-                    _grp = _src.split(":", 1)[1]
-                    expand_event["rescue_source"] = _src  # 仅新路径标注 (OFF 路径字节不变)
-                    print(f"  🔶 STRENGTHEN-GROUP-GATE iter{t}: ~{sec_key} "
-                          f"delta={sd:+.3f} < best{best_val_delta:+.3f}-floor{_eps_floor} "
-                          f"(group={_grp} ci={_sig[_grp]['ci']:+.3f}); archive-only",
-                          flush=True)
+            print(f"  ✅ STRENGTHEN-VSG-BEST iter{t}: ~{sec_key} delta={_srep['delta']:+.3f} "
+                  f"CI={_srep['ci_lower']:+.3f}", flush=True)
     else:
         _sig = subset_signal(sitem, meta_mask)
         expand_event = {"section_name": sec_key,
@@ -3093,6 +3117,36 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
     #   (更强或持平) 时 expand 正常采纳并刷新该类型最佳 delta (坚持探索不半途而废).
     # key = failure type label (FAILURE_FOCI[*]), val = 该类型历次 expand 采纳段的最佳 val_delta.
     type_best_delta = {}
+    # B7–B11: 算子全局竞争共享状态 (每轮开始时按锁定 G 重建; single-lock 算子共用一个 BatchLock).
+    op_state = {}
+
+    def _op_compete(op, cand_skill, gen_parent, iter_counts, t):
+        """single-lock 算子全局竞争 (B7/B9/B11): 唯一赢家 = 对轮起始锁定 G 的 COMPLETE 证据 delta>0 & ci>0.
+        每次调用一个候选; 不比较历史增量; 不读其他 reference 的历史分数. 返回 (became_best, report)."""
+        if not op_state:
+            op_state["G"] = best_skill
+            op_state["refs"] = _RefCache(probe_items, s0_cache, args.eval_k, {}, _s0_sample_id(s0_cache))
+            op_state["G_text"] = best_skill
+        rep = _op_eval_report(cand_skill, gen_parent, op_state["G"], {
+            "probe_items": probe_items, "s0_cache": s0_cache, "eval_k": args.eval_k,
+            "refs": op_state["refs"], "s0_sid": _s0_sample_id(s0_cache), "t": t},
+            getattr(args, "paired_rescore", False))
+        became = _op_commit(rep)
+        gate_trace.record(iter_t=t, operator=op, facet=op, parent_hash=md5(op_state["G"]),
+                          cand_hash=md5(cand_skill), cand_skill_text=cand_skill,
+                          val_delta=rep["delta"], val_ci=rep["ci_lower"],
+                          per_item_delta=rep["per_item_delta"], gate_decision="EVALUATED",
+                          gate_reason=None, extra={"gen_parent": rep["generation_parent_hash"],
+                                                   "report": _report_brief(rep)})
+        if became:
+            iter_counts.setdefault(op, _new_operator_counts()[op])
+            iter_counts[op]["promoted"] += 1
+            print(f"  ✅ {op.upper()}-VSG-BEST iter{t}: vs 锁定G delta={rep['delta']:+.3f} "
+                  f"CI={rep['ci_lower']:+.3f} (单候选, 对锁定G)", flush=True)
+        else:
+            print(f"  ↪️ {op} iter{t}: vs 锁定G delta={rep['delta']:+.3f} CI={rep['ci_lower']:+.3f} "
+                  f"status={rep['evaluation_status']} → 不晋升", flush=True)
+        return became, rep
     # GLM first-order 信号: {t: {ax: {failure_type: count}}} — 每分支每代 diag 子集的失败类型分布.
     # 用于验证 DIVE bootstrap 异构环境是否真发生 (弱轴是否吃到轴专有失败). 落盘到 evolver_log.
     branch_failure_types = {}
@@ -3234,6 +3288,8 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
             _incumbent_locked_hash = md5(best_skill)
             # B7–B11 批次上下文: G = 批次开始时**实际已提交**的全局最佳 Skill (不是候选重组体, 用户 2026-12-02).
             _incumbent_locked_skill = best_skill
+            # B7–B11: facet_edit 候选的 vs-G 证据共享 (用于 facade 不重复评估; 批末统一竞争).
+            _G_REPORTS = {}
             _s0_sid = _s0_sample_id(s0_cache)   # Q2: 本次运行固定的 S₀ 样本身份
             _s0_per_item = {q: [0.0] for q, v in s0_cache.items()
                             if isinstance(v, dict) and "pass_rate" in v}
@@ -3323,6 +3379,7 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                             child_skill, sampled_parent.skill, leaf.skill, leaf.skill,
                             _incumbent_locked_skill, _cit2, _ref_per_item(leaf.skill),
                             _cp2, 0.0, _exp_qids, _s0_sid)
+                child.evidence = _node_evidence(leaf_rep) if leaf_rep is not None else None
                 evald.append((child, cp, citem, leaf_rep))
                 gate_trace.record(
                     iter_t=t, operator="facet_edit", facet=ax,
@@ -3351,8 +3408,11 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
             # 全部 survivor 入 archive (keep-losers: 含未晋级者作跨代交叉素材)
             for child, _cp, citem, _lr in survivors:
                 if args.pool_filter:
+                    # B7–B11: 准入质量关使用决策口径 (vs 锁定 L) 的 delta, 不混用 vs-S₀ 展示字段.
+                    _adm_delta = (lrep["delta"] if lrep is not None
+                                  else (child.val_delta if md5(leaf.skill) == md5(init_skill) else 0.0))
                     _adm, _reason = admission_filter(
-                        child.skill, leaf.skill, child.val_delta, citem, probe_items, eps=args.pool_eps)
+                        child.skill, leaf.skill, _adm_delta, citem, probe_items, eps=args.pool_eps)
                     _tally_pool_filter(_reason, _adm, pool_gates)
                     if not _adm:
                         print(f"  facet[{ax}] POOL-FILTER 拒: {_reason} → 不入 archive", flush=True)
@@ -3393,6 +3453,7 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                 else:
                     greport = _eval_vs_g(child_skill=c.skill, ax=ax, sampled_parent=sampled_parent,
                                          leaf=leaf, t=t)
+                _G_REPORTS[md5(c.skill)] = greport
                 if _report_passes(greport):
                     _cand_g.append((c, greport))
             if _cand_g:
@@ -3401,8 +3462,8 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                 best_node = _gw
                 no_improve = 0
                 iter_counts["facet_edit"]["promoted"] += 1
-                print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] vsG delta={_gr['delta']:+.3f} "
-                      f"CI={_gr['ci_lower']:+.3f} (单赢家, 对锁定G)")
+                print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] vsG delta={best_val_delta:+.3f} "
+                      f"CI={best_val_ci:+.3f} (单赢家, 对锁定G)")
             else:
                 no_improve += 1
         leaves = new_active  # 活跃叶 = 每分支 top-1 (精英晋级或父叶保留)
@@ -3472,34 +3533,12 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                         archive.append(mp_node)
                         iter_counts["crossover"]["admitted"] += 1  # 进 archive
                         crossover_fired += 1
-                        if mp_d > best_val_delta and mp_l > 0:
-                            best_val_delta, best_val_ci, best_skill = mp_d, mp_l, mp_skill
+                        # B7/B11: 全局晋升唯一依据 = 对轮起始锁定 G 的证据 (删除 >best_val_delta 与 rescue floor).
+                        _became, _xrep = _op_compete("crossover", mp_skill, f"xomp:{mp_parents}",
+                                                     iter_counts, t)
+                        if _became:
+                            best_val_delta, best_val_ci, best_skill = _xrep["delta"], _xrep["ci_lower"], mp_skill
                             best_node = mp_node
-                            iter_counts["crossover"]["promoted"] += 1  # XOVER-MP-BEST
-                            print(f"  ✅ XOVER-MP-BEST iter{t}: xomp[{mp_parents}] delta={mp_d:+.3f} CI={mp_l:+.3f} "
-                                  f"(n_donors={len(_mp_donors)})", flush=True)
-                        else:
-                            # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 与 2-parent 同口径
-                            _promote, _sig, _src = _combined_rescue(mp_item, best_val_delta, meta_mask, group_mask, args)
-                            _eps_floor = 0.05
-                            if _promote and mp_d >= best_val_delta - _eps_floor:
-                                best_val_delta, best_val_ci, best_skill = mp_d, mp_l, mp_skill
-                                best_node = mp_node
-                                iter_counts["crossover"]["promoted"] += 1  # XOVER-MP-SUBSET/GROUP-BEST (夺 best)
-                                _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
-                                _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f} n={_sig['not_meta']['n']}"
-                                           if _src == "subset" else
-                                           f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
-                                print(f"  ✅ XOVER-MP-{_tag}-BEST iter{t}: xomp[{mp_parents}] delta={mp_d:+.3f} "
-                                      f"({_sigtxt})", flush=True)
-                            elif _promote:
-                                _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
-                                _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f}"
-                                           if _src == "subset" else
-                                           f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
-                                print(f"  🔶 XOVER-MP-{_tag}-GATE iter{t}: xomp[{mp_parents}] delta={mp_d:+.3f} "
-                                      f"< best{best_val_delta:+.3f}-floor{_eps_floor} "
-                                      f"({_sigtxt}); archive-only", flush=True)
                         xo_event = {"parents": [k for k, _ in _mp_donors], "mode": "multiparent",
                                     "delta": round(mp_d, 4), "ci": round(mp_l, 4),
                                     "admitted": True, "n_donors": len(_mp_donors),
@@ -3613,40 +3652,12 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                         archive.append(xo_node)
                         iter_counts["crossover"]["admitted"] += 1  # 2-parent: ci>0 入 archive
                         crossover_fired += 1
-                        if xd > best_val_delta and xl > 0:
-                            best_val_delta, best_val_ci, best_skill = xd, xl, x_skill
-                            best_node = xo_node  # 同步追踪 (诊断需 best_node.facet_label)
-                            print(f"  ✅ XOVER-BEST iter{t}: {a_key}+{b_key} delta={xd:+.3f} CI={xl:+.3f}",
-                                  flush=True)
-                            iter_counts["crossover"]["promoted"] += 1  # 2-parent: TREE-BEST 夺魁
-                        else:
-                            # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 整体未超 best,
-                            # 看 per-subset/group 信号 (not-meta 增益被整体淹没时救援)
-                            _promote, _sig, _src = _combined_rescue(xitem, best_val_delta, meta_mask, group_mask, args)
-                            # Bug C floor guard: 子集/分组救援晋升 best 必须有底线 — 候选 delta 不得显著低于
-                            # 当前 best (eps_floor 容忍噪声). 旧版无此守卫 → 低 delta 候选 (如 +0.268)
-                            # 替换高 delta best (如 +0.380) → best_node 污染 → overlay carry-forward 级联膨胀.
-                            _eps_floor = 0.05
-                            if _promote and xd >= best_val_delta - _eps_floor:
-                                best_val_delta, best_val_ci, best_skill = xd, xl, x_skill
-                                best_node = xo_node
-                                _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
-                                _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f} n={_sig['not_meta']['n']}"
-                                           if _src == "subset" else
-                                           f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
-                                print(f"  ✅ XOVER-{_tag}-BEST iter{t}: {a_key}+{b_key} delta={xd:+.3f} "
-                                      f"({_sigtxt})", flush=True)
-                                iter_counts["crossover"]["promoted"] += 1  # 2-parent: SUBSET/GROUP-BEST 救援晋升
-                            elif _promote:
-                                # 子集/分组信号正向但 delta 低于底线 — 入 archive 竞争, 但不夺 best (语义分离)
-                                _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
-                                _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f}"
-                                           if _src == "subset" else
-                                           f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
-                                print(f"  🔶 XOVER-{_tag}-GATE iter{t}: {a_key}+{b_key} delta={xd:+.3f} "
-                                      f"< best{best_val_delta:+.3f}-floor{_eps_floor} "
-                                      f"({_sigtxt}); archive-only",
-                                      flush=True)
+                        # B7/B11: 全局晋升唯一依据 = 对轮起始锁定 G 的证据.
+                        _became, _xrep = _op_compete("crossover", x_skill, f"{a_key}+{b_key}",
+                                                     iter_counts, t)
+                        if _became:
+                            best_val_delta, best_val_ci, best_skill = _xrep["delta"], _xrep["ci_lower"], x_skill
+                            best_node = xo_node
                         xo_event = {"parents": [a_key, b_key], "delta": round(xd, 4),
                                     "ci": round(xl, 4), "admitted": True,
                                     "attempts": _xo_attempts}
@@ -3713,46 +3724,22 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                     cand_skill_text=overlay_skill, val_delta=od, val_ci=ol,
                     per_item_delta=oitem, gate_decision="EVALUATED",
                     gate_reason=None, extra={"base_pass": round(op, 4), "n_donors": len(donors)})
-                admitted = (op >= base_pass - 0.06) and (ol > 0)  # LOST guard + ci>0 准入
+                admitted = (op >= base_pass - 0.06) and (ol > 0)  # LOST guard (灾难检查, vs S₀ 口径不变)
                 became_best = False
                 if admitted:
                     ov_node = _ArchiveNode(overlay_skill, overlay_slots, "overlay",
                                            parent="overlay", val_delta=od, val_ci=ol)
                     archive.append(ov_node)
-                    iter_counts["overlay"]["admitted"] += 1  # overlay: LOST+ci>0 准入入 archive
-                    if od > best_val_delta and ol > 0:
-                        best_val_delta, best_val_ci, best_skill = od, ol, overlay_skill
-                        best_node = ov_node  # 诊断需 best_node.facet_label="overlay" (无本轴豁免)
+                    iter_counts["overlay"]["admitted"] += 1  # overlay: 准入入 archive (admission ≠ promotion)
+                    # B7/B11: 全局晋升唯一依据 = 对轮起始锁定 G 的证据 (paired 下真实 vs G; 旧的 od 在
+                    # paired 时虽也是 vs G, 但 paired OFF 时 od 为 vs S₀ — 现统一走 _op_compete 重算).
+                    _became, _ovrep = _op_compete("overlay", overlay_skill,
+                                                  f"overlay:{','.join(donors.keys())}",
+                                                  iter_counts, t)
+                    if _became:
+                        best_val_delta, best_val_ci, best_skill = _ovrep["delta"], _ovrep["ci_lower"], overlay_skill
+                        best_node = ov_node
                         became_best = True
-                        print(f"  ✅ OVERLAY-BEST iter{t}: n_axes={len(donors)} delta={od:+.3f} CI={ol:+.3f}",
-                              flush=True)
-                        iter_counts["overlay"]["promoted"] += 1  # overlay: TREE-BEST 夺魁
-                    else:
-                        # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 整体未超 best,
-                        # 看 per-subset/group 信号救援
-                        _promote, _sig, _src = _combined_rescue(oitem, best_val_delta, meta_mask, group_mask, args)
-                        # Bug C floor guard: 见 crossover 同名守卫注释. 救援晋升 best 不得显著拉低 delta.
-                        _eps_floor = 0.05
-                        if _promote and od >= best_val_delta - _eps_floor:
-                            best_val_delta, best_val_ci, best_skill = od, ol, overlay_skill
-                            best_node = ov_node
-                            became_best = True
-                            _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
-                            _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f} n={_sig['not_meta']['n']}"
-                                       if _src == "subset" else
-                                       f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
-                            print(f"  ✅ OVERLAY-{_tag}-BEST iter{t}: n_axes={len(donors)} delta={od:+.3f} "
-                                  f"({_sigtxt})", flush=True)
-                            iter_counts["overlay"]["promoted"] += 1  # overlay: SUBSET/GROUP-BEST 救援晋升
-                        elif _promote:
-                            _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
-                            _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f}"
-                                       if _src == "subset" else
-                                       f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
-                            print(f"  🔶 OVERLAY-{_tag}-GATE iter{t}: n_axes={len(donors)} delta={od:+.3f} "
-                                  f"< best{best_val_delta:+.3f}-floor{_eps_floor} "
-                                  f"({_sigtxt}); archive-only",
-                                  flush=True)
                     overlay_event = {"delta": round(od, 4), "ci": round(ol, 4),
                                      "admitted": True, "became_best": became_best,
                                      "n_axes_combined": len(donors),
@@ -3804,7 +3791,7 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                         _run_strengthen(args, t, counts, reps, best_node, freeze, title,
                                         s0_cache, probe_items, base_pass, meta_mask, archive,
                                         best_val_delta, best_val_ci, best_skill, expand_event,
-                                        op_counts=iter_counts, pool_gates=pool_gates)
+                                        op_counts=iter_counts, pool_gates=pool_gates, compete=_op_compete)
                     if not did_strengthen and expand_event is None:
                         # 无 strengthen / strengthen 未触发 / 未采纳 → 记饱和 skip (保既有诊断)
                         # (守 §五纪律: 不为造段烧 API; strengthen 未产出 CI>0 候选时诚实回退)
@@ -3878,26 +3865,10 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                                                      "target_type": target, "n_sec": len(ex_slots)})
                         admitted = (ep >= base_pass - 0.06) and (el > 0)  # LOST guard + ci>0 准入 (镜像 overlay)
                         became_best = False
-                        # 算子H 饱和判定 (修 strengthen run 暴露的设计缺口, 用户指定):
-                        #   "已有专段且新变体 delta < 旧段 delta 才判饱和, 否则 expand 抢先".
-                        #   target 类型已在 type_best_delta 有记录 = 该类型已有采纳过的专段. 此时若新变体
-                        #   delta (ed) 回落到低于旧段最佳 delta → 判该类型饱和: 停止本代 expand (break),
-                        #   记 type-saturated 诊断, 交由下方 _run_strengthen 加固既有专段而非长冗余变体.
-                        #   新变体 delta >= 旧段 (更强或持平, 如 iter4 +0.127 → iter6 +0.258) → 不饱和,
-                        #   expand 正常采纳并刷新 type_best_delta (坚持探索不半途而废 — 用户方法论锚点).
+                        # B10 (用户 2026-12-02 冻结): 删除跨参考饱和判据 (type_best_delta 存的是
+                        # 异 reference 的历史增量). 饱和改由上层"所有合法类型均已有段"与 vs-G 竞争决定;
+                        # 不因异参考历史分数提前阻断 expand.
                         _type_saturated = False
-                        if target in type_best_delta and ed < type_best_delta[target]:
-                            _type_saturated = True
-                        if _type_saturated:
-                            expand_event = {"section_name": exp_key, "target_type": target,
-                                            "delta": round(ed, 4), "ci": round(el, 4),
-                                            "admitted": False, "reason": "type-saturated",
-                                            "prev_best_delta": round(type_best_delta[target], 4),
-                                            "n_sections": len(best_node.slots)}
-                            print(f"  🕳️ expand iter{t} cand{cand_i}: [{target}] saturate "
-                                  f"(new delta={ed:+.3f} < prev_best={type_best_delta[target]:+.3f}); "
-                                  f"hand to strengthen", flush=True)
-                            break  # 判饱和: 停 expand, 跳候选循环交 strengthen 加固
                         if admitted:
                             ex_node = _ArchiveNode(ex_skill, ex_slots, f"expand:{exp_key}",
                                                    parent=best_node.facet_label, val_delta=ed, val_ci=el)
@@ -3906,62 +3877,29 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                             # 刷新该类型采纳段的最佳 delta (供后续饱和判定: 新变体回落到 < 此值时触发).
                             # 取 max 而非直接赋值: 同类型跨代多次 expand 只记历次最强变体, 避免偶发弱采纳
                             # 拉低阈值误判饱和. (坚持探索: 更强变体始终有机会通过 expand, 不被早 iter 弱段封顶.)
-                            type_best_delta[target] = max(type_best_delta.get(target, float("-inf")), ed)
+                            # 展示用: 键含 reference 身份 (B10), 仅同参考可比; 不再用于饱和判定.
+                            _tbk = (target, md5(best_skill), (getattr(args, "paired_rescore", False), args.eval_k))
+                            type_best_delta[_tbk] = max(type_best_delta.get(_tbk, float("-inf")), ed)
                             # break-①: expand 节点现可作 donor (select_section_donors 看 section 名而非
                             # facet_label), 新 section 进遗传池供后续 crossover/overlay 继承.
                             expand_event = {"section_name": exp_key, "target_type": target,
                                             "delta": round(ed, 4), "ci": round(el, 4),
                                             "admitted": True, "became_best": became_best,
-                                            "type_best_delta": round(type_best_delta[target], 4),
+                                            "type_best_delta": round(type_best_delta[_tbk], 4),
                                             "n_sections_after": len(ex_slots)}
                             print(f"  🧬 expand iter{t} cand{cand_i}: +{exp_key} [{target}] delta={ed:+.3f} CI={el:+.3f} "
                                   f"pass={ep:.3f} admitted=Y n_sections={len(ex_slots)}", flush=True)
-                            if ed > best_val_delta and el > 0:
-                                best_val_delta, best_val_ci, best_skill = ed, el, ex_skill
+                            # B7: 全局晋升唯一依据 = 对轮起始锁定 G 的证据 (删除 >best_val_delta 与
+                            # 跨参考 rescue floor).
+                            _became, _erep = _op_compete("expand", ex_skill, f"expand:{exp_key}",
+                                                         iter_counts, t)
+                            if _erep is not None:
+                                expand_event["vsG_delta"] = round(_erep["delta"], 4)
+                                expand_event["vsG_ci"] = round(_erep["ci_lower"], 4)
+                            if _became:
+                                best_val_delta, best_val_ci, best_skill = _erep["delta"], _erep["ci_lower"], ex_skill
                                 best_node = ex_node  # facet_label="expand:{name}", 进遗传池
                                 expand_event["became_best"] = True
-                                print(f"  ✅ EXPAND-BEST iter{t}: +{exp_key} [{target}] delta={ed:+.3f} CI={el:+.3f}",
-                                      flush=True)
-                                iter_counts["expand"]["promoted"] += 1  # expand: TREE-BEST 夺魁
-                            else:
-                                # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 整体未超 best,
-                                # 看 per-subset/group 信号救援 (expand-v2 的价值正落在 not-meta 子集,
-                                # 整体被 meta 淹没时需救援)
-                                _promote, _sig, _src = _combined_rescue(eitem, best_val_delta, meta_mask, group_mask, args)
-                                # Bug C floor guard: 见 crossover/overlay 同名守卫注释. 救援晋升 best 不得显著拉低 delta.
-                                _eps_floor = 0.05
-                                if _promote and ed >= best_val_delta - _eps_floor:
-                                    best_val_delta, best_val_ci, best_skill = ed, el, ex_skill
-                                    best_node = ex_node
-                                    expand_event["became_best"] = True
-                                    _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
-                                    _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f} n={_sig['not_meta']['n']}"
-                                               if _src == "subset" else
-                                               f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
-                                    if _src == "subset":
-                                        expand_event["subset_promote"] = {
-                                            "not_meta_ci": round(_sig["not_meta"]["ci"], 4),
-                                            "not_meta_n": _sig["not_meta"]["n"]}
-                                    else:
-                                        expand_event["rescue_source"] = _src  # 仅新路径标注 (OFF 路径字节不变)
-                                    print(f"  ✅ EXPAND-{_tag}-BEST iter{t}: +{exp_key} [{target}] delta={ed:+.3f} "
-                                          f"({_sigtxt})", flush=True)
-                                    iter_counts["expand"]["promoted"] += 1  # expand: SUBSET/GROUP-BEST 救援晋升
-                                elif _promote:
-                                    _tag = "SUBSET" if _src == "subset" else f"GROUP-{_src.split(':',1)[1]}"
-                                    _sigtxt = (f"not-meta ci={_sig['not_meta']['ci']:+.3f}"
-                                               if _src == "subset" else
-                                               f"group={_src.split(':',1)[1]} ci={_sig[_src.split(':',1)[1]]['ci']:+.3f}")
-                                    if _src == "subset":
-                                        expand_event["subset_gated"] = {
-                                            "not_meta_ci": round(_sig["not_meta"]["ci"], 4),
-                                            "not_meta_n": _sig["not_meta"]["n"]}
-                                    else:
-                                        expand_event["rescue_source"] = _src  # 仅新路径标注 (OFF 路径字节不变)
-                                    print(f"  🔶 EXPAND-{_tag}-GATE iter{t}: +{exp_key} [{target}] delta={ed:+.3f} "
-                                          f"< best{best_val_delta:+.3f}-floor{_eps_floor} "
-                                          f"({_sigtxt}); archive-only",
-                                          flush=True)
                             break  # 采纳即停 (避免同代重复膨胀)
                         else:
                             # break-③ 诊断回路: 拒绝时记录 per-subset 信号 (不静默 skip — 研究"为什么没接受")
@@ -3972,16 +3910,8 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                                             "not_meta_ci": round(_sig["not_meta"]["ci"], 4),
                                             "not_meta_n": _sig["not_meta"]["n"],
                                             "meta_ci": round(_sig["meta"]["ci"], 4)}
-                    # expand 候选循环结束. 若因单类型饱和而 break (expand_event.reason == "type-saturated"),
-                    # 该类型已有专段且新变体 delta 回落 → 交 strengthen 加固既有专段 (复用 target is None 同一入口).
-                    # (用户: "已有专段且新变体 delta < 旧段 delta 才判饱和, 否则 expand 抢先" — 此处正是判饱和后
-                    #  把控制权从 expand 转给 strengthen, 关闭 strengthen run 暴露的"strengthen 永不触发"缺口.)
-                    if expand_event is not None and expand_event.get("reason") == "type-saturated":
-                        _ds, expand_event, best_val_delta, best_val_ci, best_skill, best_node = \
-                            _run_strengthen(args, t, counts, reps, best_node, freeze, title,
-                                            s0_cache, probe_items, base_pass, meta_mask, archive,
-                                            best_val_delta, best_val_ci, best_skill, expand_event,
-                                            op_counts=iter_counts, pool_gates=pool_gates)
+                    # B10: 原"单类型饱和 → 交 strengthen"路径已删除 (饱和判据跨参考; 全合法类型均
+                    # 已有段时由上层 target is None 分支进入 strengthen).
                     # 方案1 (per-type strengthen 触发放宽): expand 仍能找到新未覆盖类型 (target is not None)
                     # 时, 若存在「已覆盖但仍在失败」的既有类型, 也 fire strengthen 加固其专段.
                     # 这是 ADDITIVE 路径 — 不替换 expand (expand 已在上跑完), 不 block 探索 (find_uncovered_type
@@ -4004,7 +3934,7 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                                 _run_strengthen(args, t, counts, reps, best_node, freeze, title,
                                                 s0_cache, probe_items, base_pass, meta_mask, archive,
                                                 best_val_delta, best_val_ci, best_skill, expand_event,
-                                                op_counts=iter_counts, pool_gates=pool_gates)
+                                                op_counts=iter_counts, pool_gates=pool_gates, compete=_op_compete)
                             if _ds2:
                                 print(f"  🔧 per-type strengthen iter{t}: fired on covered-failing type "
                                       f"[{covered_target}] (expand target was [{target}])", flush=True)

@@ -61,6 +61,9 @@ def tag_of_skill(skill):
     for ax in EVOLVABLE:
         ts = _TAG_RE.findall(sl.get(ax, ""))
         out.append(ts[-1] if ts else "-")
+    for k in sl:
+        if k not in SECS:
+            out.append(k + ":" + ("y" if "[hEV" in sl[k] else "n"))
     return "|".join(out) if not out else "|".join(out)
 
 
@@ -99,7 +102,11 @@ def _mock_chat_target(system="", user="", max_completion_tokens=4096, retries=2,
                       stage="", timeout=300, reasoning_effort=None, **kw):
     scn = _LLM["scn"]
     if stage == "evolver_expand":
-        return "## New Section X\n\n- New targeted decision procedure. [Exp:1]\n\n", None
+        nm = "EV-Expanded"
+        full = _compose(_apply_actions(_mk_slots(), [("addsec", nm)]))
+        if _LLM.get("on_output"):
+            _LLM["on_output"](full)
+        return "## " + nm + "\n\n- New targeted decision procedure. [hEV:ddsec:0] \n\n", None
     fm = re.search(r"Only edit the section named `(.+?)`", user)
     if not fm:
         return user, None

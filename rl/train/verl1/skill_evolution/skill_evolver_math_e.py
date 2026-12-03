@@ -2957,6 +2957,16 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
     branch_axes = [a for a in axes if a != freeze]
     title, root_slots = facet_decompose(init_skill)
     n_branches = len(branch_axes)
+    _round_g = {"skill": init_skill}   # B7: 本轮起始已提交 G (每轮开头刷新)
+    _round_refs = {}
+
+    def _round_st(probe_items, s0_cache, args, t):
+        if md5(_round_g["skill"]) not in _round_refs:
+            _round_refs[md5(_round_g["skill"])] = _RefCache(
+                probe_items, s0_cache, args.eval_k, {}, _s0_sample_id(s0_cache))
+        return {"probe_items": probe_items, "s0_cache": s0_cache, "eval_k": args.eval_k,
+                "refs": _round_refs[md5(_round_g["skill"])],
+                "s0_sid": _s0_sample_id(s0_cache), "t": t}
 
     # 算子A: DIVE bootstrap — diag_items 切成 n_branches 不相交子集, 每分支诊断自己的子集.
     # bootstrap 关 (消融 E 组) → 各分支共享全 diag_items (退回 gonogo 原简化).
@@ -3031,6 +3041,7 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
 
     for t in range(1, args.iters + 1):
         t0 = time.time()
+        _round_g["skill"] = best_skill   # B7: 锁定本轮起始已提交的 G
         # 冻结方案 C (2026-11-26): 每轮前检查预算/墙钟. 已耗尽则提前停止派发, 保留已有 checkpoint.
         # 不伪装成正常完成 6 轮 — 标记 stop_reason 后 break, 终局 log 记录真实停止原因.
         if budget_guard.is_exhausted():
@@ -3769,7 +3780,10 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                                                      "pruned_section": _prune_key,
                                                      "n_sections_after": len(_pruned_slots)})
                         _prune_admitted = (_pp >= base_pass - 0.06) and (_pl > 0)
-                        _prune_best = _prune_admitted and (_pd > best_val_delta - 0.05)
+                        # B7 (用户 2026-12-02 冻结): 采用普通正向全局竞争规则 — 对**本轮起始已提交 G** 的
+                        # COMPLETE 证据 delta>0 且 ci>0; 删除跨参考 floor (_pd > best_val_delta - 0.05).
+                        _prep = _op_eval_report(_pruned_skill, best_skill, _round_g["skill"], _round_st(probe_items, s0_cache, args, t), getattr(args, "paired_rescore", False))
+                        _prune_best = _prune_admitted and _op_commit(_prep)
                         merge_event = {"pruned": _prune_key, "delta": round(_pd, 4),
                                        "ci": round(_pl, 4), "admitted": _prune_admitted,
                                        "became_best": _prune_best}
