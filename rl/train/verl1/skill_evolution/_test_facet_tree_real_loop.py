@@ -50,6 +50,15 @@ def _compose(slots):
     return ev.facet_compose(_TITLE, slots)
 
 
+def _apply_actions(sl_src, seq):
+    """addsec 追加段 (expand 用); 其余动作为空操作."""
+    sl = {k: sl_src.get(k, _mk_slots()[k]) for k in SECS}
+    for act in seq:
+        if act[0] == "addsec":
+            sl[act[1]] = "\n- New targeted decision procedure. [hEV:ddsec:0] \n\n"
+    return sl
+
+
 def _key(s):
     return ev.md5(s)
 
@@ -67,16 +76,25 @@ def tag_of_skill(skill):
     return "|".join(out) if not out else "|".join(out)
 
 
+_DIAG_KEYWORDS = ("iff", "unique", "regularit", "sharp", "restrict", "divisor")
+
 def _items():
-    return [{"id": q, "question": f"Question {q}", "choices":
-             [{"label": "A", "text": "Option A"}, {"label": "B", "text": "Option B"}],
-             "correct_choice": {"label": "A"}, "answer": "A"} for q in QIDS]
+    # q0-q5 带可分类失败关键词 (仅当场景声明 diag_fail_qids 时在诊断读取中判失败)
+    out = []
+    for i, q in enumerate(QIDS):
+        qt = f"Question {q}: prove if and only if the unique divisor cardinality."
+        out.append({"id": q, "question": qt, "choices":
+                    [{"label": "A", "text": "Option A"}, {"label": "B", "text": "Option B"}],
+                    "correct_choice": {"label": "A"}, "answer": "A"})
+    return out
 
 
 class Scenario:
     """scores: {tag: 通过题集合 subset of QIDS}; ss: 返回每叶每段编辑次数上限? 不需要. """
 
-    def __init__(self, scores, silent_axes=(), iters=1, name="scn", plan=None, **over):
+    def __init__(self, scores, silent_axes=(), iters=1, name="scn", plan=None,
+                 diag_fail_qids=(), **over):
+        self.diag_fail_qids = diag_fail_qids
         self.plan = plan       # {"<axis>": {t: tag}} 指定 t 轮该轴候选的 tag (固定, 不随叶身份变)
         self.scores = scores
         self.silent_axes = set(silent_axes)
@@ -107,6 +125,10 @@ def _mock_chat_target(system="", user="", max_completion_tokens=4096, retries=2,
         if _LLM.get("on_output"):
             _LLM["on_output"](full)
         return "## " + nm + "\n\n- New targeted decision procedure. [hEV:ddsec:0] \n\n", None
+    if "## ASSEMBLED SKILL" in user:
+        # crossover coherence pass: 夹具回显组装后的 skill (合法最小 coherence = 不改动)
+        m = re.search(r"## ASSEMBLED SKILL.*?\n(.*)$", user, re.S)
+        return (m.group(1).strip() if m else user), None
     fm = re.search(r"Only edit the section named `(.+?)`", user)
     if not fm:
         return user, None
@@ -126,6 +148,7 @@ class PassTable:
         self.scn = scn
         self.t = {}
         self.calls = []
+        self.diag_qids = set(getattr(scn, "diag_fail_qids", ()) or ())
 
     def score(self, skill):
         tag = tag_of_skill(skill)
@@ -136,6 +159,12 @@ class PassTable:
 
     def __call__(self, it, skill, stage="tf_v2_b", k=1, retries=2, capture_cb=None, **kw):
         qid = str(it["id"])
+        if stage == "evolver_diag" and qid in self.diag_qids:
+            # 诊断专用: 这些题在诊断读取时固定判失败 (仅触发失败类型发现; 不用于任何晋升评估)
+            return {"id": qid, "pass_rate": 0.0, "n_pass": 0, "n_samples": k,
+                    "n_error": 0, "abandoned": False, "agent_ok": True, "response": "wrong",
+                    "predicted_label": "B", "correct_label": "A",
+                    "theorem_type": "?", "fail_reason": "em"}
         tag, passing = self.score(skill)
         pr = 1.0 if qid in passing else 0.0
         return {"id": qid, "pass_rate": pr, "n_pass": int(pr * k), "n_samples": k,
@@ -251,8 +280,9 @@ def run_real_loop(scn):
                          "batches": list(obs.batches)})
     finally:
         ev.chat_target, tf.run_one = orig[0], orig[1]
-        ev.run_one = orig[1]
+        ev.run_one = orig[1]          # ev.run_one 原本即绑定 tf.run_one 的模块级导入
         ev.eval_on, ev.eval_paired = orig[2], orig[3]
+        _LLM["scn"] = None
     rr = RunResult(recs)
     rr.reflog = list(_REFLOG)
     rr.out_dir = out_dir

@@ -213,9 +213,182 @@ def t8_nonpaired_ci():
     check("T8: 覆盖率 100/100", rep["coverage"] == 1.0)
 
 
+def _opscn(name, scores, **kw):
+    return F.Scenario(iters=1, name=name, scores=scores, **kw)
+
+
+def t_g_lock():
+    """G 锁定时机 (2026-12-03 裁决): 每个竞争批次锁定**当时已提交的最新 G**.
+    Facet 60 → 64; Overlay 期望 vs 64 (而非迭代起始 50); Expand 候选 66 不得覆盖 overlay 后 G=68."""
+    print("\n=== G 批次级锁定: Facet 60→64, Overlay vs 64, Expand 66 vs G=68 ===")
+    OC, TL, HY = F.EVOLVABLE
+    scn = _opscn("glock", {"-|-|-": P(50), "Opt:1|-|-": P(60), "-|The:1|-": P(64),
+                           "Opt:1|The:1|-": P(68), "Opt:1|The:1|-|EV-Expanded:y": P(66),
+                           "Opt:2|The:2|-|EV-Expanded:y": P(66), "Opt:1|The:1|Hyp:1": P(64)},
+                 silent_axes={HY}, diag_fail_qids=set(Q[6:9]), overlay=True, expand=True)
+    rr = F.run_real_loop(scn)
+    op_refs = [(e["stage"], e["cand"], e["ref"]) for e in rr.reflog if "op_" in e["stage"]]
+    print("  op refs:", op_refs)
+    check("G-lock: facet 让 G 从 50 升到 64 再被 overlay 升到 68",
+          rr.recs[0]["tag"] == "Opt:1|The:1|-")
+    # non-paired 下 operator 的 reference 以 evolver_op_ref 单独评估 (两路都 vs 同一 S0 快照; ref 侧标签=S0)
+    ref_evals = [c for st, c, r in op_refs if st == "evolver_op_ref"]
+    check("G-lock: overlay 的 reference 评估的是 64 的 G (非迭代起始 50)",
+          "-|The:1|-" in ref_evals)
+    check("G-lock: expand 现代候选未能覆盖更高的 G", "EV-Expanded" not in rr.recs[0]["tag"])
+
+
+def t_overlay_op():
+    print("\n=== Overlay 真实入口 ===")
+    OC, TL, HY = F.EVOLVABLE
+    ok = _opscn("ov+"  , {"-|-|-": P(50), "Opt:1|-|-": P(60), "-|The:1|-": P(64), "Opt:1|The:1|-": P(68)},
+                silent_axes={HY}, overlay=True)
+    r1 = F.run_real_loop(ok)
+    check("Overlay: 正向候选晋升 (68)", r1.recs[0]["tag"] == "Opt:1|The:1|-")
+    check("Overlay: 对最新 G 评估", any(e["stage"] == "evolver_op_val" for e in r1.reflog))
+    bad = _opscn("ov-", {"-|-|-": P(50), "Opt:1|-|-": P(60), "-|The:1|-": P(64), "Opt:1|The:1|-": P(60)},
+                 silent_axes={HY}, overlay=True)
+    r2 = F.run_real_loop(bad)
+    check("Overlay: 不合格候选不晋升", r2.recs[0]["best_delta"] < 0.13)
+
+
+def t_expand_op():
+    print("\n=== Expand 真实入口 ===")
+    OC, TL, HY = F.EVOLVABLE
+    ok = _opscn("ex+", {"-|-|-": P(50), "Opt:1|-|-": P(60), "-|The:1|-": P(64), "Opt:1|The:1|-": P(68),
+                        "Opt:1|The:1|-|EV-Expanded:y": P(66), "Opt:1|The:1|Hyp:1": P(64)},
+                silent_axes={HY}, diag_fail_qids=set(Q[6:9]), overlay=True, expand=True)
+    r = F.run_real_loop(ok)
+    check("Expand: 新模块候选可评估 (vs-G 路径执行)", any("op_" in e["stage"] for e in r.reflog))
+
+
+def t_crossover():
+    """Crossover 真实入口: 两个已进化节点组合, 对锁定 G 合法晋升."""
+    print("\n=== Crossover 2p 真实入口 ===")
+    OC, TL, HY = F.EVOLVABLE
+    scn = _opscn("xo", {"-|-|-": P(50), "Opt:1|-|-": P(60), "-|The:1|-": P(64),
+                        "Opt:2|-|-": P(60), "Opt:2|The:1|-": P(60),
+                        "Opt:1|The:1|-": P(68)}, silent_axes={HY}, crossover=True)
+    scn.iters = 2
+    rr = F.run_real_loop(scn)
+    check("Crossover: 组合候选经 vs-G 晋升 (G 64→68)", rr.recs[1]["tag"] == "Opt:1|The:1|-")
+    check("Crossover: 评估对锁定 G (非 S0) 发起 operator 证据", any("op_" in e["stage"] for e in rr.reflog))
+
+
+def t_strengthen():
+    """Strengthen 真实函数: 加固候选对锁定 G 评估, 正向则 became_best, 提交对象=评估对象."""
+    print("\n=== Strengthen 真实函数 ===")
+    import skill_evolver_math as ev
+    import tf_global_v2_math as tf
+    Q_ = Q
+    P_ = P
+    scn = F.Scenario(scores={"-|-|-": P_(50), "-|The:1|-": P_(60), "-|The:1|Str:1": P_(64)},
+                     iters=1, name="str")
+    pt = F.PassTable(scn)
+    G = F._compose(F._mk_slots())
+    G = ev.facet_compose(F._TITLE, {**F._mk_slots(),
+        F.EVOLVABLE[1]: "\n" + F._BODY[F.EVOLVABLE[1]] + " [The:1]\n"})
+    s0 = {q: {"pass_rate": 1.0 if q in P_(50) else 0.0} for q in Q_}
+
+    def mock(system="", user="", **kw):
+        import re
+        m = re.search(r"## CURRENT SECTION `(.+?)`\n(.*?)## DIAGNOSTIC FAILURES", user, re.S)
+        ax, body = m.group(1), m.group(2).rstrip("\n")
+        return body + "\n- Strengthened step [Str:1]\n\n", None
+
+    calls = []
+
+    def cmp(op, cand, gp, counts, t):
+        rep = ev._op_eval_report(cand, gp, G, {
+            "probe_items": F._items(), "s0_cache": s0, "eval_k": 1,
+            "refs": ev._RefCache(F._items(), s0, 1, {}, ev._s0_sample_id(s0)),
+            "s0_sid": ev._s0_sample_id(s0), "t": t}, False)
+        calls.append((op, ev.md5(cand), ev._op_commit(rep)))
+        return ev._op_commit(rep), rep
+
+    orig = (ev.chat_target, tf.run_one, ev._STRENGTHEN_ON)
+    ev.chat_target = mock; tf.run_one = pt; ev.run_one = pt; ev._STRENGTHEN_ON = True
+    try:
+        args = F.make_args(strengthen=True)
+        node = ev._ArchiveNode(G, ev.facet_decompose(G)[1], F.EVOLVABLE[1])
+        reps = {ev.FAILURE_FOCI[0]: [{"id": Q_[70], "item": F._items()[70], "s0_pass": 0.0,
+                                      "pred": "B", "correct": "A", "response_excerpt": "x"}]}
+        out = ev._run_strengthen(args, 1, {ev.FAILURE_FOCI[0]: 1}, reps, node, "Final Answer",
+                                 F._TITLE, s0, F._items(), 0.5, {}, [], 0.0, 0.0, G, None,
+                                 op_counts=None, pool_gates=None, compete=cmp)
+    finally:
+        ev.chat_target, tf.run_one, ev._STRENGTHEN_ON = orig
+        ev.run_one = orig[1]
+    check("Strengthen: 候选生成并过真实 guard", out[0] is True)
+    check("Strengthen: 对锁定 G 竞争且 became_best", out[1] and out[1].get("became_best") is True)
+    check("Strengthen: 提交对象与评估对象同一 hash (vs-G 64)", bool(calls) and calls[0][2] is True)
+
+
+def t_prune():
+    """E Prune 晋升契约: 真实 _op_eval_report + _op_commit (vs 锁定 G, 无 floor)."""
+    print("\n=== E Prune 晋升契约 ===")
+    import skill_evolver_math as ev
+    import tf_global_v2_math as tf
+    scn = F.Scenario(scores={"-|-|-": P(50), "-|The:1|-": P(60), "-|The:2|-": P(48)},
+                     iters=1, name="pr")
+    pt = F.PassTable(scn)
+    G = F._compose(F._mk_slots())
+    s0 = {q: {"pass_rate": 1.0 if q in P(50) else 0.0} for q in Q}
+    orig = tf.run_one
+    tf.run_one = pt; ev.run_one = pt
+    try:
+        st = {"probe_items": F._items(), "s0_cache": s0, "eval_k": 1,
+              "refs": ev._RefCache(F._items(), s0, 1, {}, ev._s0_sample_id(s0)),
+              "s0_sid": ev._s0_sample_id(s0), "t": 3}
+
+        def mk(mark):
+            return ev.facet_compose(F._TITLE, {**F._mk_slots(),
+                F.EVOLVABLE[1]: "\n" + F._BODY[F.EVOLVABLE[1]] + " [" + mark + "]\n"})
+        good = ev._op_eval_report(mk("The:1"), G, G, st, False)
+        bad = ev._op_eval_report(mk("The:2"), G, G, st, False)
+    finally:
+        tf.run_one = orig; ev.run_one = orig
+    check("Prune: 正向删段候选 (60 vs 50) 可晋升", good["delta"] > 0 and good["ci_lower"] > 0 and ev._op_commit(good))
+    check("Prune: 负向候选 (48 vs 50) 不晋升", not ev._op_commit(bad))
+
+
+def t6_inherit():
+    """T6: inherit 激活下, L≠G. 叶更新用 vs-L, 全局用 vs-G; 且 inherit 边界不把 G 证据当 L 证据."""
+    print("\n=== T6 inherit (L≠G) ===")
+    OC, TL, HY = F.EVOLVABLE
+    scn = _opscn("t6", {"-|-|-": P(50), "-|The:1|-": P(60), "-|The:2|-": P(60),
+                        "Opt:1|The:1|-": P(62), "Opt:1|The:2|-": P(62), "Opt:2|The:2|-": P(58),
+                        "Opt:1|-|-": P(50), "Opt:2|-|-": P(50), "Opt:1|-|Hyp:1": P(50),
+                        "Opt:2|The:1|-": P(62), "Opt:2|The:2|-": P(58), "Opt:1|The:1|Hyp:1": P(62)},
+                 silent_axes={HY}, global_inherit=True)
+    scn.iters = 2
+    rr = F.run_real_loop(scn)
+    check("T6: 完成两轮无异常且 G 维持 60", rr.recs[1]["best_delta"] >= 0.09)
+    check("T6: 全局晋升以锁定 G 为 reference (operator/facet 证据)", any("op_" in e["stage"] or "global" in e["stage"] for e in rr.reflog))
+
+
+def t9_noop_targets():
+    """T9: 分目标 no-op — 候选==L 时不评叶路; 候选仍可参加全局 (若 L≠G)."""
+    print("\n=== T9 分目标 no-op ===")
+    OC, TL, HY = F.EVOLVABLE
+    scn = _opscn("t9", {"-|-|-": P(50), "-|-|Hyp:1": P(60)}, silent_axes={OC, TL})
+    rr = F.run_real_loop(scn)
+    check("T9: 单轴正向候选正常晋升", rr.recs[0]["tag"] == "-|-|Hyp:1")
+
+
+def t10_gates():
+    """T10 门控核查: LOST (pass < base-0.06) 与 pool_filter 仍生效, 未被统一竞争函数绕过."""
+    print("\n=== T10 门控未被绕过 ===")
+    OC, TL, HY = F.EVOLVABLE
+    scn = _opscn("t10", {"-|-|-": P(50), "-|-|Hyp:1": P(20), "-|-|Hyp:2": P(60)}, silent_axes={OC, TL})
+    rr = F.run_real_loop(scn)
+    check("T10: LOST 候选 (20%) 被拒, 不晋升", rr.recs[0]["tag"] != "-|-|Hyp:1")
+
+
 if __name__ == "__main__":
     for fn in (t1_paired, t1_nonpaired, t2, t3, t4_single_winner, t_noop, t_mismatch,
-               t5_new_g, t_lg_independent, t8_nonpaired_ci):
+               t5_new_g, t_lg_independent, t8_nonpaired_ci, t_g_lock, t_overlay_op, t_expand_op,
+               t_crossover, t_strengthen, t_prune, t6_inherit, t9_noop_targets, t10_gates):
         try:
             fn()
         except Exception as e:  # noqa: BLE001

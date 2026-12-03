@@ -59,6 +59,12 @@ from tf_global_v2_math import (  # noqa: E402
 import budget_guard  # noqa: E402
 import gate_trace  # noqa: E402
 
+# B7–B11 (2026-12-02 冻结设计): E Prune 的全局晋升统一走 math 模块的 ComparisonReport 竞争契约
+# (vs 本轮起始已提交 G 的 COMPLETE 证据; 删除跨参考 floor `_pd > best_val_delta - 0.05`).
+from skill_evolver_math import (  # noqa: E402
+    _RefCache, _s0_sample_id, _op_eval_report, _op_commit,
+)
+
 S0_DEFAULT = "/data/zhuldz/skillopt/skillopt/envs/livemathematicianbench/skills/initial.md"
 # 起点改为与 multiseed 的 v2 baseline 同源 (run_20260728_131934), 统一对比基准.
 V2_SKILL_DEFAULT = "/data/zhuldz/lunwen/rl/train/verl1/outputs/tf_skill_math_v2/run_20260728_131934/tf_global_skill_v2_math.md"

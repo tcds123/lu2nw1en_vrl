@@ -3117,16 +3117,21 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
     #   (更强或持平) 时 expand 正常采纳并刷新该类型最佳 delta (坚持探索不半途而废).
     # key = failure type label (FAILURE_FOCI[*]), val = 该类型历次 expand 采纳段的最佳 val_delta.
     type_best_delta = {}
-    # B7–B11: 算子全局竞争共享状态 (每轮开始时按锁定 G 重建; single-lock 算子共用一个 BatchLock).
+    # B7–B11: 算子全局竞争共享状态. 每**轮**结束即清空 (op_state.clear()), 下一轮按当时已提交 G 重建
+    # (否则跨轮复用陈旧 reference 缓存/锁定 G, 用户 2026-12-03 裁决: 每个竞争批次锁定最新已提交 G).
     op_state = {}
 
     def _op_compete(op, cand_skill, gen_parent, iter_counts, t):
         """single-lock 算子全局竞争 (B7/B9/B11): 唯一赢家 = 对轮起始锁定 G 的 COMPLETE 证据 delta>0 & ci>0.
         每次调用一个候选; 不比较历史增量; 不读其他 reference 的历史分数. 返回 (became_best, report)."""
-        if not op_state:
-            op_state["G"] = best_skill
+        # B7–B11 (2026-12-03 用户裁决): 锁定 = **本竞争开始时已提交的最新 G**, 而非迭代起始 G.
+        # 每次算子竞争前读当前 best_skill; 与上次锁定的 G 不同 → 重锁 (旧证据不得复用).
+        # 下列算子 (overlay/crossover) 是"轮级"保证: 它们在同一轮内对**同一**锁定 G 竞争
+        # (best 只在本轮全部算子结束后提交, 故本轮内 G 不变); 跨轮由 op_state.clear() 重建.
+        cur_G = best_skill
+        if not op_state or md5(op_state.get("G", "")) != md5(cur_G):
+            op_state["G"] = cur_G
             op_state["refs"] = _RefCache(probe_items, s0_cache, args.eval_k, {}, _s0_sample_id(s0_cache))
-            op_state["G_text"] = best_skill
         rep = _op_eval_report(cand_skill, gen_parent, op_state["G"], {
             "probe_items": probe_items, "s0_cache": s0_cache, "eval_k": args.eval_k,
             "refs": op_state["refs"], "s0_sid": _s0_sample_id(s0_cache), "t": t},
@@ -3443,6 +3448,9 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
             print(log_line, flush=True)
             # ── 全局竞争 (B7/B9): 本批唯一赢家 = vs G 合格 (delta>0 且 ci>0) 中 delta 最大者.
             # L==G 且协议一致时复用叶证据; cand==G 为 no-op 不参赛; 不比较历史增量.
+            # 全局竞争批次开始, 重新锁定最新已提交 G (用户 2026-12-03: 每个竞争批次, 非迭代起始)
+            _incumbent_locked_hash = md5(best_skill)
+            _incumbent_locked_skill = best_skill
             _cand_g = []
             for c, _, _, lr in survivors:
                 if md5(c.skill) == md5(best_skill):
@@ -3996,6 +4004,7 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                              "pool_filter_gates": pool_gates})
         json.dump(log, open(os.path.join(out_dir, "evolver_log.json"), "w",
                             encoding="utf-8"), ensure_ascii=False, indent=2)
+        op_state.clear()   # B7: 本轮所有算子结束; 下一轮按当时已提交 G 重建锁定
         # 冻结方案 B+C (2026-11-26): 每轮末记录预算状态 + flush gate_trace.
         gate_trace.record_budget(t, budget_guard.status())
         gate_trace.flush()

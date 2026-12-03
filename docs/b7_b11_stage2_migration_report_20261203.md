@@ -102,3 +102,24 @@ bc 18/0, f0 8/0, budget 31/0.
 2. `sample_mutation_parent` 依赖 `nd.evidence`; 旧 archive 中大量 evidence=None 节点不再被采为父本 (可能收窄探索).
 3. resume/checkpoint 未持久化 ComparisonReport 的 reference/score_kind (P2, 设计 §9 #14).
 4. v2 规范 T01–T08 中的 O03 (动态 facet 涌现) / O06 (合并淘汰) 不在 B7–B11 范围内.
+
+---
+
+## 第三阶段补充 (2026-12-03): G 锁定时机修复 + 全算子真入口验收
+
+**G 锁定时机 (用户裁决)**: 锁定 = 每个竞争批次开始时**已提交的最新 G**, 非迭代起始 G.
+- `_op_compete` 每次竞争前读当前 `best_skill`, 变化即重锁 (旧 reference 缓存不复用);
+- facet_edit 批末全局竞争前重新锁定 `_incumbent_locked_skill`;
+- 每轮结束 `op_state.clear()`, 下一轮按当时已提交 G 重建.
+- 真入口验证 (T_g_lock): facet 60→64; overlay 对 64 评估 (非 50); expand 候选 66 不覆盖 68.
+
+**新发现并修复的实现缺陷**:
+1. `skill_evolver_math_e.py` 未导入 `_RefCache/_s0_sample_id/_op_eval_report/_op_commit` → Prune 分支运行时 NameError.
+2. 夹具 `run_real_loop` 未恢复 `ev.run_one` / `_LLM["scn"]` → 跨用例状态泄漏 (crossover 偶发使用旧表).
+3. 测试用例 t_expand_op 在 dict 参数之后再 `scn.iters=` 赋值, 覆盖场景首个 iter 的计划.
+
+**真入口测试总计**: `_cases_facet_tree_real_loop.py` **40/40 通过** (连续 3 次稳定),
+覆盖 T1(paired/non-paired) / T2 / T3 / T4 / T5 / T6 / T8 / T9 / T10 / G-lock / Overlay /
+Expand / Crossover 2p / Strengthen / Prune. 既有回归: 27 / 11 / 13 / 18 / 8 / 31 全绿.
+
+**对应表**: `docs/b7_b11_capability_mapping_20261203.md` (能力 → 代码 → 测试 → 状态 → 缺口)。
