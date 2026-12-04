@@ -1,0 +1,236 @@
+{
+  "point1_pro_and_flash": {
+    "paired_2676": {
+      "n_common": 2676,
+      "both_pass": 1951,
+      "both_fail": 374,
+      "rescue": 166,
+      "regress": 185,
+      "s0_common_hard_rate": 0.798206,
+      "arm1_common_hard_rate": 0.791106,
+      "readme_s0_2141_2689": 0.796207,
+      "readme_arm1_2131_2707": 0.787218,
+      "net_gain": -19,
+      "net_gain_pp": -0.71,
+      "mcnemar_p_two_sided": 0.33667763,
+      "tested_arm1_skill_chars": 3361,
+      "tested_arm1_skill_sha256": "5be5cdf5b47e83a028f862d23d64b9db94af6cb42334c6a44da512057e467a16"
+    },
+    "missing_bounds_2765": {
+      "n_split": 2765,
+      "arm1_missing_18": {
+        "s0_pass": 7,
+        "s0_fail": 11
+      },
+      "s0_missing_31": {
+        "arm1_pass": 14,
+        "arm1_fail": 17
+      },
+      "both_missing": 40,
+      "sharp_manski_count": [
+        -83,
+        46
+      ],
+      "sharp_manski_pp": [
+        -3.0018,
+        1.6637
+      ],
+      "report_tightened_pp_invalid": [
+        -0.9403,
+        -0.434
+      ]
+    },
+    "val_gate_reconstruction": {
+      "logged_baseline_val_pass": 0.6083333333333333,
+      "reconstructed_raw_soft_with_neg3": 0.6083333333333333,
+      "valid_96_hard_rate": 0.708333,
+      "valid_96_soft_rate": 0.758681,
+      "n_val_infra_neg3": 4,
+      "n_val_fncall_wiped_to_neg3": 21,
+      "n_val_fncall_orig_s0_pass": 12,
+      "d5_in_memory_baseline_mean": -0.141667,
+      "logged_iter1_val_pass": 0.7883,
+      "logged_iter1_val_delta": 0.93,
+      "reconstructed_iter1_val_delta": 0.93,
+      "fncall_share_pct": {
+        "train790": 11.65,
+        "val395": 14.43,
+        "val100_prefix": 21,
+        "test2765": 10.52
+      }
+    },
+    "train_pool": {
+      "raw_hard0": 21,
+      "legal_fail": 17,
+      "infra_neg3": 4,
+      "logged_iter1_train_mean_best_delta": 1.1905,
+      "exact_25_div_21": 1.1905
+    },
+    "flash_comparison": {
+      "s0_2765_hard_rate": 0.724412,
+      "skillopt_2765_hard_rate": 0.707414,
+      "skillopt_vs_s0_2765_delta_pp": -1.6998,
+      "arm1_vs_s0_2765_delta_pp": 2.6763,
+      "arm1_vs_s0_mcnemar_p": 0.00080238
+    }
+  },
+  "point2_livemath": {
+    "total_items": 177,
+    "options_per_item": 5,
+    "literal_meta_total": 85,
+    "literal_meta_gold_rate": 1.0,
+    "select71_meta_split": {
+      "meta": 39,
+      "not_meta": 32
+    },
+    "test106_meta_split": {
+      "meta": 46,
+      "not_meta": 60
+    },
+    "select71_s0_stratified": {
+      "run_c": {
+        "overall": 0.2019,
+        "meta39": 0.0342,
+        "not_meta32": 0.4062
+      },
+      "run_e": {
+        "overall": 0.2582,
+        "meta39": 0.0855,
+        "not_meta32": 0.4688
+      }
+    },
+    "packaged_seed42_counts": {
+      "train": 35,
+      "val": 18,
+      "test": 124
+    },
+    "test106_overlap_with_pkg_train_val": 0,
+    "l2_l3_runs": {
+      "run_a": {
+        "n_test": 106,
+        "mean_pass_pct": 40.57,
+        "implied_s0_pct": 36.79,
+        "overall_delta_pp": 3.77,
+        "overall_ci95_pp": [
+          -1.57,
+          8.49
+        ],
+        "meta46_delta_pp": 10.14,
+        "meta46_ci95_pp": [
+          3.62,
+          17.39
+        ],
+        "not_meta60_delta_pp": -1.11,
+        "not_meta60_ci95_pp": [
+          -8.33,
+          6.11
+        ],
+        "meta_share_of_total_gain_pp": 4.4,
+        "not_meta_share_of_total_gain_pp": -0.63
+      },
+      "run_b": {
+        "n_test": 106,
+        "mean_pass_pct": 40.25,
+        "implied_s0_pct": 33.65,
+        "overall_delta_pp": 6.6,
+        "overall_ci95_pp": [
+          1.26,
+          12.58
+        ],
+        "meta46_delta_pp": 13.04,
+        "meta46_ci95_pp": [
+          7.25,
+          20.29
+        ],
+        "not_meta60_delta_pp": 1.67,
+        "not_meta60_ci95_pp": [
+          -6.67,
+          10.0
+        ],
+        "meta_share_of_total_gain_pp": 5.66,
+        "not_meta_share_of_total_gain_pp": 0.94
+      },
+      "run_d": {
+        "n_test": 106,
+        "mean_pass_pct": 37.74,
+        "implied_s0_pct": 35.22,
+        "overall_delta_pp": 2.52,
+        "overall_ci95_pp": [
+          -2.2,
+          7.86
+        ],
+        "meta46_delta_pp": 10.87,
+        "meta46_ci95_pp": [
+          3.62,
+          18.84
+        ],
+        "not_meta60_delta_pp": -3.89,
+        "not_meta60_ci95_pp": [
+          -10.56,
+          2.78
+        ],
+        "meta_share_of_total_gain_pp": 4.72,
+        "not_meta_share_of_total_gain_pp": -2.2
+      },
+      "run_e": {
+        "n_test": 106,
+        "mean_pass_pct": 41.51,
+        "implied_s0_pct": 34.59,
+        "overall_delta_pp": 6.92,
+        "overall_ci95_pp": [
+          0.94,
+          12.58
+        ],
+        "meta46_delta_pp": 18.12,
+        "meta46_ci95_pp": [
+          10.87,
+          26.09
+        ],
+        "not_meta60_delta_pp": -1.67,
+        "not_meta60_ci95_pp": [
+          -8.89,
+          5.56
+        ],
+        "meta_share_of_total_gain_pp": 7.86,
+        "not_meta_share_of_total_gain_pp": -0.94
+      },
+      "skillopt": {
+        "n_test": 106,
+        "mean_pass_pct": 37.11,
+        "implied_s0_pct": 35.85,
+        "overall_delta_pp": 1.26,
+        "overall_ci95_pp": [
+          -4.4,
+          6.92
+        ],
+        "meta46_delta_pp": 11.59,
+        "meta46_ci95_pp": [
+          4.35,
+          19.57
+        ],
+        "not_meta60_delta_pp": -6.67,
+        "not_meta60_ci95_pp": [
+          -15.0,
+          1.67
+        ],
+        "meta_share_of_total_gain_pp": 5.03,
+        "not_meta_share_of_total_gain_pp": -3.77
+      }
+    }
+  },
+  "point3_code_vs_spec": {
+    "skill_evolver_math_e_present_in_code": true,
+    "appsplus_evolver_present_in_code": false,
+    "f0_in_math_non_e": false,
+    "f0_in_math_e": true,
+    "f0_skip_v2_hardcoded_true_in_e": 2,
+    "rescue_on_reject_consumed_in_math": false,
+    "rescue_on_reject_consumed_in_e": false,
+    "facet_adaptive_in_e": true,
+    "merge_prune_in_e": true,
+    "non_paired_global_regression_bug_present": true,
+    "crossover_uses_eval_on_when_paired": true,
+    "budget_exceeded_resets_unreturned_best_in_e": true,
+    "precompute_s0_clamps_neg_pass_to_zero": true
+  }
+}
