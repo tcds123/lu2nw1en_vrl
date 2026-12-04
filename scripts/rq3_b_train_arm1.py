@@ -23,6 +23,7 @@ ROOT = "/data/zhuldz/lunwen"
 SKILLOPT = "/data/zhuldz/skillopt"
 SE = os.path.join(ROOT, "rl/train/verl1/skill_evolution")
 YAML = os.path.join(ROOT, "configs/models_aimp.local.yaml")
+RQ3_TRAIN_N = int(os.environ.get("RQ3_TRAIN_N", "80"))
 
 
 def load_test_ids():
@@ -82,8 +83,42 @@ def main() -> int:
             json.dump(lst, f, ensure_ascii=False, indent=2)
         return lst
 
+    # Issue #145: 有效状态分层 (不改生产算法, 只在包装层把 S₀ 来源切到"可判别题"):
+    #   train: 只留 agent_ok=True 的 45 pass + 9 legal fail → 派生 cache, 断言 fail pool 合法;
+    #          （生产 fail pool 只按 hard==0 取, train_n=80 会把 26 道 infra 当失败题）
+    #   val:   只留 agent_ok=True (66 题, 48 pass); infra 不进门控分母 (不重跑, 否则与 #27 裁决冲突)
+    with open(train_cache, encoding="utf-8") as f:
+        _tr = json.load(f)
+    _tr_items = list(_tr.values()) if isinstance(_tr, dict) else _tr
+    train_valid = {str(r["id"]): r for r in _tr_items if r.get("agent_ok") is True}
+    train_infra = [str(r["id"]) for r in _tr_items if r.get("agent_ok") is not True]
+    train_fail = sorted((k for k, r in train_valid.items() if int(r["hard"]) == 0), key=int)
+    assert all(train_valid[q].get("agent_ok") is True for q in train_fail), "fail pool 含非合法题"
+    train_cache_path = os.path.join(out_dir, "train_s0_cache_rq3b.json")
+    with open(train_cache_path, "w", encoding="utf-8") as f:
+        json.dump(train_valid, f, ensure_ascii=False, indent=2)
+    print(f"[rq3b] train S₀ 有效: {len(train_valid)} (pass={len(train_valid)-len(train_fail)}, "
+          f"legal_fail={len(train_fail)}, infra 剔除={len(train_infra)}) → {train_cache_path}",
+          flush=True)
+    # 生产 fail pool = train_all 中 cache hard==0 的题, 再按 (非 hard 难度优先) 稳定排序截前 train_n。
+    _split_items = json.load(open(os.path.join(SKILLOPT, "data/appsplus_capped_seed42/train/items.json"),
+                                  encoding="utf-8"))
+    _pool_legal = [it for it in _split_items
+                   if str(it["id"]) in train_valid and int(train_valid[str(it["id"])]["hard"]) == 0]
+    _pool_legal.sort(key=lambda it: (0 if it.get("difficulty") == "hard" else 1))
+    train_used = _pool_legal[:RQ3_TRAIN_N]
+    print(f"[rq3b] 生产 fail pool (legal∩难度排序): {len(_pool_legal)} 道; 实际用于诊断 {len(train_used)} 道 "
+          f"(train_n={RQ3_TRAIN_N}) → {sorted(str(it['id']) for it in train_used)}", flush=True)
+
     val_list_path = os.path.join(out_dir, "val_s0_cache_list.json")
-    _as_list(val_cache, val_list_path)
+    _val_all = _as_list(val_cache, os.path.join(out_dir, "val_s0_cache_raw_list.json"))
+    val_valid = [r for r in _val_all if r.get("agent_ok") is True]
+    with open(val_list_path, "w", encoding="utf-8") as f:
+        json.dump(val_valid, f, ensure_ascii=False, indent=2)
+    print(f"[rq3b] val 门控: {len(val_valid)}/{len(_val_all)} 有效 (infra 剔除 "
+          f"{len(_val_all)-len(val_valid)}, S₀ pass={sum(int(r['hard']) for r in val_valid)}"
+          f" → baseline={sum(int(r['hard']) for r in val_valid)/max(1,len(val_valid)):.4f})",
+          flush=True)
 
     # test 侧 S₀ cache 必须是目标模型在**全量 test split** 上的逐题结果 (issue #122):
     # 早期版本误用 val_list_path → test id 与 val id 零交集 → eval_independent 的 McNemar /
@@ -112,10 +147,10 @@ def main() -> int:
         "--split_dir", os.path.join(SKILLOPT, "data/appsplus_capped_seed42"),
         "--s0_cache_val", val_list_path,
         "--s0_cache_test", os.path.join(out_dir, "test_s0_cache_list.json"),  # issue #122
-        "--s0_cache_train", train_cache,
+        "--s0_cache_train", train_cache_path,
         "--best_results", val_list_path,    # 仅用于解析 id; 不与 flash 211 比较 (见 issue #122#4)
         "--iters", os.environ.get("RQ3_ITERS", "3"),
-        "--train_n", os.environ.get("RQ3_TRAIN_N", "80"),
+        "--train_n", str(RQ3_TRAIN_N),
         "--g", os.environ.get("RQ3_G", "4"),
         "--num_exp", "3",
         "--max_pool", "12",
@@ -123,7 +158,7 @@ def main() -> int:
         "--out_dir", out_dir,
     ]
     print(f"[rq3b] model={model} → {out_dir}", flush=True)
-    print(f"[rq3b] train={train_cache}\n[rq3b] val ={val_cache}", flush=True)
+    print(f"[rq3b] train={train_cache_path}\n[rq3b] val ={val_list_path} (有效 {len(val_valid)})", flush=True)
     print(f"[rq3b] argv={' '.join(argv[1:])}", flush=True)
 
     import runpy

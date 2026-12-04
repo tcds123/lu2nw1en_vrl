@@ -3163,9 +3163,14 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
             sv_nodes = [c for c, _, _ in survivors]
             promoted_node = None
             ci_pos = [c for c in sv_nodes if c.val_ci > 0]
+            # B8 修复 (审计 §1/§8, 2026-12-01): 叶替换用对当前叶的证据, 不跨参考.
+            # paired 模式: val_delta = cand vs paired_parent → 判 val_delta>0 (优于父, 非 > leaf.val_delta 异参考).
+            # non-paired: val_delta = cand vs S₀, leaf.val_delta = vs S₀ → 同参考, 保留旧 > leaf.val_delta.
+            _paired = getattr(args, "paired_rescore", False)
             if ci_pos:
                 promoted_node = max(ci_pos, key=lambda c: c.val_delta)
-                if promoted_node.val_delta > leaf.val_delta:
+                _leaf_beat = (promoted_node.val_delta > 0) if _paired else (promoted_node.val_delta > leaf.val_delta)
+                if _leaf_beat:
                     new_active.append(promoted_node)
                     promoted = "PROMOTE"
                 else:
@@ -3181,16 +3186,28 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                 dvals = ", ".join(f"{c.val_delta:+.3f}" for c in sorted(sv_nodes, key=lambda x: -x.val_delta))
                 log_line += f" | survivors_delta=[{dvals}]"
             print(log_line, flush=True)
-            # 全树 best 追踪 (probe 上 delta 最高且 CI>0 者) — 跨所有 survivor 取最优
+            # B7/B9 修复 (审计 §1/§8, 2026-12-01): 全局晋升改为"对锁定 G 直接比较 + 一批一赢家".
+            # 旧缺陷: child.val_delta > best_val_delta 跨参考 + 锁门槛不能解 50→60→64 + 循环内更新致同批重复提交.
+            # 修复: 只接受对锁定 G 的证据 (inherit 模式 val_delta 已 vs G; 或 L==G). 合格 = delta>0 且 ci>0
+            #   (优于锁定 G). 从合格 survivor 选 delta 最大者, 单次提交.
+            _locked_G_hash = _incumbent_locked_hash
+            _leaf_is_G = (md5(leaf.skill) == _locked_G_hash)
+            _global_qualified = []
             for child in sv_nodes:
-                if child.val_delta > best_val_delta and child.val_ci > 0:
-                    best_val_delta, best_val_ci, best_skill = child.val_delta, child.val_ci, child.skill
-                    best_node = child
-                    no_improve = 0
-                    iter_counts["facet_edit"]["promoted"] += 1  # 成为本轮/历史全局 best
-                    print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={child.val_delta:+.3f} CI={child.val_ci:+.3f}")
-                else:
-                    no_improve += 1
+                _has_G_evidence = _inherit_active or _leaf_is_G
+                if _has_G_evidence and child.val_delta > 0 and child.val_ci > 0:
+                    _global_qualified.append(child)
+            if _global_qualified:
+                _gw = max(_global_qualified, key=lambda c: c.val_delta)
+                best_val_delta, best_val_ci, best_skill = _gw.val_delta, _gw.val_ci, _gw.skill
+                best_node = _gw
+                no_improve = 0
+                iter_counts["facet_edit"]["promoted"] += 1
+                _ev_tag = "vsG(inherit)" if _inherit_active else "vsG(L==G)"
+                print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={_gw.val_delta:+.3f} "
+                      f"CI={_gw.val_ci:+.3f} {_ev_tag} (单赢家, 对锁定G直接比较)")
+            else:
+                no_improve += 1
         leaves = new_active  # 活跃叶 = 每分支 top-1 (精英晋级或父叶保留)
 
         # 算子C: 交叉 (gen≥2, crossover 开, archive 有 ≥2 不同 facet 叶). Stage 0 最多触发 1 次.

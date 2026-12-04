@@ -1191,3 +1191,46 @@ D完成+L2/L3 → P0-D(SkillOpt完整重跑) → 统一L2/L3+方法间配对 →
 - 因子设计: A(n_par1,leaf)✅ B(n_par4,leaf)✅ C(n_par1,inherit)⏳ D(n_par4,inherit)✅
 - C完成后可分离n_par和global_inherit各自效应(2×2析因)
 - 关键问题: n_par=1下global_inherit是否有害(对照A vs C), 还是n_par=4下才有害(对照B vs D)
+
+## Run C 完成 + 研究方向转向第二阶段 (2026-12-01 10:28)
+
+### Run C 进化结果 (n_par=1+global_inherit, 6 iter, ~9h)
+- **零晋升**: best_skill_evolved == S₀ (md5=68571cb2a6), 全程6 iter无任何候选过 CI>0 门
+- iter6 是最强一轮: OC +0.061 CI=0, TLP +0.047 CI-0.005, Hyp +0.042 CI-0.014 (三候选全正但CI卡零界)
+- iter1-5: 每轮最多一个候选 delta>0.03, 全部 CI≤0 被拒
+- global_inherit 全程从未激活 (因 best 始终=S₀, 需 best≠S₀ 才激活)
+- **修正此前不严谨表述**: C零晋升不能单独证明"n_par=1是零晋升的唯一原因", 也不能证明门控缺陷。C未发生首次晋升→global_inherit无机会发挥作用, 本次实验无法分离搜索宽度与继承机制的独立效应
+
+### 2×2 因子设计实际可得的结论
+| | leaf隔离 | global_inherit |
+|---|---|---|
+| n_par=1 | A: 2晋升, L2 medium | C: 0晋升, best=S₀ |
+| n_par=4 | B: 3晋升, L2 strong | D: 1晋升, L2 medium |
+- **可确认**: n_par=4比n_par=1产生更多晋升(A2/C0 vs B3/D1)
+- **可确认**: global_inherit在n_par=4下有害(B strong vs D medium)
+- **不可确认**: global_inherit在n_par=1下的独立效应(C零晋升→inherit未激活→无信息)
+
+### 🔬 研究方向转向第二阶段 (用户2026-12-01指令)
+**第一阶段(已完成)**: 让Skill Evolver具备自主发现、结构扩展、策略继承能力 (E成功)
+**第二阶段(新方向)**: 提高持续进化能力、候选选择效率、搜索效率
+
+**核心问题**: A/B/C/D/E反复暴露"正向候选难以转化为持续性能提升"。算法能产生正向候选(Δ>0), 但严格CI>0门控下大量候选被拒, best长期停滞。
+
+**关键修正**: 不降低CI门槛, 不把"正向点估计但CI跨零"直接认定为误杀。改为研究候选评估与搜索资源分配机制。
+
+**新P0任务**:
+1. 统计功效与候选筛选研究 (P0)
+2. Run F: Adaptive Evaluation Evolver (优先研究, 以E为基础)
+3. 历史候选诊断复评 (先做, 决定F设计方向)
+4. SkillOpt复现异常/原生重跑/GEPA基线 (保留原P0)
+
+**暂缓**: C/D更多重复seed, 大规模多seed (新机制验证后再展开)
+
+### 历史候选诊断复评设计 (2026-12-01)
+- **预注册筛选规则(固定)**: Δ≥+0.03 且 CI下界∈[-0.02, 0], 排除 cand_hash==parent_hash 的overlay no-op
+- **候选池**: A/B/C/D/E gate_trace.jsonl 中114个正向未晋升候选, 去重后28个, 选8个代表性样本
+- **预注册清单**: `rl/train/verl1/outputs/diag_reeval_20261201/prereg_candidates.json` (8 candidates, 含cand+parent全文)
+- **覆盖**: 5 runs (A/B/C/D/E) × 3 operators (facet_edit/expand/crossover) × 3 facets (OC/TLP/Hyp) × 2 parent类型 (S₀/B-best)
+- **复评协议**: val集n=71 (1-3-6 split), eval_paired, k=6新rollout (vs原k=3), shuffle_seed=0, EVAL_TEMP=0.3
+- **禁止**: 不断重测直到显著; 用test数据选候选
+- **复评结果解读分支**: 多个候选保持正收益过CI→支持自适应评估; 多数收益消失→改善候选生成; 点估计稳但CI仍跨零→题目异质性瓶颈; 局部有效整体不稳→研究策略组合

@@ -38,6 +38,7 @@ import ast  # D5: 恢复被 truncate_test_code str() 化的 list 结构 (Python 
 import json
 import math
 import os
+import random  # cover-rotation (lunwen #31): 跨 iter 覆盖式轮换训练池
 import re
 import subprocess  # D5: fn-call harness 每对独立子进程执行
 import sys
@@ -89,7 +90,81 @@ from skillopt.model import chat_target  # noqa: E402
 #   串行化后临界区内任意时刻仅 1 个 chat_target, 即正在控温者 → 无竞态。
 #   ⚠️ _update_config 是 in-place (返回 None), 直接 mutate TARGET_CONFIG 对象; 故保存原值
 #   而非整个对象引用, try/finally 还原, 不假设原值恒为 0.0。
-from skillopt.model.qwen_backend import TARGET_CONFIG, _update_config  # noqa: E402
+from skillopt.model.qwen_backend import TARGET_CONFIG, _update_config  # noqa: E402  # noqa: F401
+import contextlib  # noqa: E402  (rollout_group 并行 rewriter 的 nullcontext)
+import inspect  # noqa: E402
+import re  # noqa: E402
+from skillopt.model import qwen_backend as _qb  # noqa: E402  (并行 rewriter 温度注入)
+
+# ---- per-call 温度注入 (additive, 仅 --rewriter_parallel 路径; flag 默认关 → 零影响) ----
+# 背景: 后端 chat_target 无 per-call temperature, 原靠全局 TARGET_CONFIG.temperature + _TEMP_MUTEX
+# 串行。并行生成 g 个独立候选时, 下面用 thread-local per-call config (_THREAD_CFG.cfg) 注入温度,
+# 绝不 mutate 全局 TARGET_CONFIG。
+class _ThreadCfg(threading.local):
+    cfg = None
+
+
+_THREAD_CFG = _ThreadCfg()
+_TEMP_LOCAL = _THREAD_CFG  # 兼容别名
+_TEMPS_INSTALLED = False
+
+
+class _TempView:
+    """伪 TARGET_CONFIG: temperature 用显式 per-call 值, 其余属性委托全局。"""
+    __slots__ = ("_base", "_temp")
+
+    def __init__(self, base, temp):
+        object.__setattr__(self, "_base", base)
+        object.__setattr__(self, "_temp", temp)
+
+    @property
+    def temperature(self):
+        return self._temp
+
+    def __getattr__(self, name):
+        return getattr(self._base, name)
+
+
+def _install_cfg_override():
+    """一次性把后端 _chat_messages_impl 里 `config = OPTIMIZER_CONFIG if ... else TARGET_CONFIG`
+    改为先查 thread-local per-call config (`_TEMP_LOCAL.cfg`), 无则原逻辑。
+    默认 (_TEMP_LOCAL.cfg is None) 行为与后端逐字节一致 → 串行/B评测/其它调用零影响。
+    """
+    global _TEMPS_INSTALLED
+    if _TEMPS_INSTALLED or getattr(_qb._chat_messages_impl, "_cfg_override_ok", False):
+        _TEMPS_INSTALLED = True
+        return
+    orig = _qb._chat_messages_impl
+    pat = re.compile(r'^(?P<ind>[ \t]*)config = OPTIMIZER_CONFIG if role == "optimizer" '
+                     r'else TARGET_CONFIG$', re.M)
+    src = inspect.getsource(orig)
+    if not pat.search(src):
+        raise RuntimeError("后端 _chat_messages_impl config 行未匹配预期, 拒绝 patch (避免误改)")
+    new_src = pat.sub(
+        r'\g<ind>config = getattr(_THREAD_CFG, "cfg", None) or '
+        r'(OPTIMIZER_CONFIG if role == "optimizer" else TARGET_CONFIG)', src, count=1)
+    ns = dict(orig.__globals__)
+    # 注入线程局部容器: 用 REAL dict (iterable 无 .get); 每线程 .cfg 独立, 跨线程共享该对象引用
+    ns["_THREAD_CFG"] = _THREAD_CFG
+    exec(compile(new_src, orig.__code__.co_filename, "exec"), ns)
+    patched = ns[orig.__name__]
+    patched._cfg_override_ok = True
+    _qb._chat_messages_impl = patched
+    _TEMPS_INSTALLED = True
+
+
+def _chat_target_temp(system, user, max_tokens, temperature):
+    """并行 rewriter 专用 chat_target: per-call 温度 (本线程 _THREAD_CFG.cfg), 不触全局。"""
+    _install_cfg_override()
+    prev = _THREAD_CFG.cfg
+    _THREAD_CFG.cfg = _TempView(_qb.TARGET_CONFIG, temperature)
+    try:
+        resp, _usage = _qb.chat_target(
+            system=system, user=user, max_completion_tokens=max_tokens,
+            retries=5, stage="tf_rewriter", reasoning_effort=None, timeout=300)
+        return resp
+    finally:
+        _THREAD_CFG.cfg = prev
 
 # 进程级互斥: 串行化所有"临时改温"的 chat_target 调用。rewriter 串行化后本已无并发,
 # 此锁作为防御性护栏 (若未来有人重新并发化 rewriter, 此锁会强制串行而非静默串扰)。
@@ -118,15 +193,25 @@ BEST_RESULTS_DEFAULT = f"{V2_RUN}/test_eval/results.json"                 # Skil
 # ===================================================================
 # LLM 调用 (rewriter / 蒸馏, 复用 chat_target, stage 区分)
 # ===================================================================
-def llm(system: str, user: str, *, max_tokens=4096, temperature=0.7, stage="tf_rewriter") -> str:
+def llm(system: str, user: str, *, max_tokens=4096, temperature=0.7, stage="tf_rewriter",
+        temp_override=None, no_mutex=False) -> str:
     """单次 LLM 调用。rewriter/蒸馏用高 temp 采样变体; B 模型用 0 temp (run_one 单独调)。
 
     ⚠️ D2 修复: temperature 现在真正生效。chat_target 不收 temperature 参数,
     故通过临界区临时改 TARGET_CONFIG.temperature (in-place) → 调用 → 还原。
     _TEMP_MUTEX 保证串行, 避免并发时温度互相踩。原值不假设为 0.0, 实测保存。
+
+    temp_override / no_mutex (additive, 默认 None/False → 原行为逐字节不变): 供 rollout_group
+    --rewriter_parallel 使用。候选彼此独立, 并行时每题经 _chat_target_temp 用 thread-local per-call
+    config (_THREAD_CFG.cfg) 注入本线程温度, 绕过全局 _TEMP_MUTEX 的串行且**不 mutate 全局**
+    TARGET_CONFIG (串行/B评测温度零影响)。自检: 离线 fake-post 验证串行/并行/并发三档温度均正确。
     """
+    if temp_override is not None:
+        # 并行 rewriter 路径 (仅 --rewriter_parallel): thread-local per-call 温度, 不触全局、不取锁。
+        return _chat_target_temp(system, user, max_tokens, temp_override)
     saved_temp = TARGET_CONFIG.temperature
-    with _TEMP_MUTEX:
+    _mutex = contextlib.nullcontext() if no_mutex else _TEMP_MUTEX
+    with _mutex:
         try:
             if temperature is not None:
                 _update_config(TARGET_CONFIG, "target", temperature=temperature)
@@ -469,7 +554,7 @@ def load_split(split_dir, split, truncate=True):
     return items
 
 
-def rollout_group(item, s0, experiences, s0_pass, g, variant_temps):
+def rollout_group(item, s0, experiences, s0_pass, g, variant_temps, rewriter_parallel=0):
     """对单题生成 g 个 skill 变体并评测, 返回 (qid, [ {skill, pass, delta, temp} ])."""
     qid = str(item["id"])
     question = str(item["question"])
@@ -485,11 +570,16 @@ def rollout_group(item, s0, experiences, s0_pass, g, variant_temps):
     skills = [None] * g
     skill_real = [False] * g          # rewriter 是否产出真实非-S₀ 内容 (clean 后非空且 ≠ s0)
     fail_reasons = [None] * g         # 失败原因 (None=成功)
-    for i in range(g):
+
+    def _gen_one(i):
+        """生成第 i 个候选 (与串行版逐字节一致; 仅封装置入数组)。"""
         try:
             raw = llm(REWRITER_SYSTEM,
                       make_rewriter_user(s0, question, test_repr, experiences, hints[i]),
-                      max_tokens=4096, temperature=variant_temps[i], stage="tf_rewriter")
+                      max_tokens=4096, temperature=variant_temps[i], stage="tf_rewriter",
+                      # 并行模式: 温度走线程局部 override; 串行模式两参默认 → 原行为不变
+                      temp_override=(None if not rewriter_parallel else variant_temps[i]),
+                      no_mutex=bool(rewriter_parallel))
             cleaned = clean_skill_text(raw, "")
             if cleaned and cleaned.strip() != s0.strip():
                 skills[i] = cleaned
@@ -501,6 +591,15 @@ def rollout_group(item, s0, experiences, s0_pass, g, variant_temps):
         except Exception as e:
             skills[i] = s0
             fail_reasons[i] = f"{type(e).__name__}: {e}"
+
+    if rewriter_parallel:
+        # 候选彼此独立 (同 s0/question/test_repr/experiences, 仅 hint/temp 不同) → 并行生成不改变
+        # input/父skill/晋升顺序/语义; 每题温度用 thread-local override, 不互相踩。
+        with ThreadPoolExecutor(max_workers=min(g, 8)) as ex:
+            list(ex.map(_gen_one, range(g)))
+    else:
+        for i in range(g):
+            _gen_one(i)
     n_real = sum(skill_real)
     n_fail = g - n_real
     if n_real == 0:
@@ -628,8 +727,11 @@ def eval_on_routed(items, skill_content, s0_cache, stage="tf_val"):
         else:
             cr = cand_results.get(sid, s0r)          # S₀-fail, candidate 试着救
             routed.append(keep_better(s0r, cr))
-    deltas = [r["pass_rate"] - s0_cache[str(r["id"])]["pass_rate"] for r in routed if r["pass_rate"] >= 0]
-    mean_pass = sum(r["pass_rate"] for r in routed if r["pass_rate"] >= 0) / max(1, len(routed))
+    deltas = [r["pass_rate"] - s0_cache[str(r["id"])]["pass_rate"] for r in routed
+              if isinstance(r.get("pass_rate"), (int, float)) and r["pass_rate"] >= 0
+              and isinstance(s0_cache[str(r["id"])].get("pass_rate"), (int, float))]
+    _routed_pr = [r["pass_rate"] for r in routed if isinstance(r.get("pass_rate"), (int, float)) and r["pass_rate"] >= 0]
+    mean_pass = sum(_routed_pr) / max(1, len(_routed_pr))
     mean_delta = sum(deltas) / max(1, len(deltas))
     return mean_pass, mean_delta, len(routed), routed
 
@@ -1097,6 +1199,15 @@ def main():
     ap.add_argument("--num_exp", type=int, default=3, help="每题蒸馏经验条数")
     ap.add_argument("--max_pool", type=int, default=12, help="经验池上限")
     ap.add_argument("--out_dir", default=OUT_DIR)
+    # 覆盖式轮换 (lunwen #31 用户指令): 默认开, 跨 iters 用全部合法失败题; 禁固定 21 题截断。
+    ap.add_argument("--rewriter_parallel", type=int, default=0,
+                    help="g 个 rewriter 候选并行生成 (0=串行)。候选彼此独立 (同 s0/question/test_repr/"
+                    "experience, 仅 hint/temperature 不同), 并行不改变 input/父skill/晋升顺序/语义; "
+                    "经 _install_cfg_override 给后端注入 thread-local per-call config。MVP 保守默认关; "
+                    "语义与串行版一致, 仅吞吐不同, 候选 evaluation/gate/晋升顺序不变。")
+    ap.add_argument("--covering", type=int, default=1,
+                    help="1=覆盖式轮换 (每轮轮换 train_n 题, 跨 iters 覆盖全 fail 池); 0=旧固定前缀")
+    ap.add_argument("--seed", type=int, default=42, help="轮换/采样 RNG 种子 (独立于 sampling)")
     # #48 训练时消融: 唯一变量 = 训练输入 (各组独立跑完整进化 → 独立生成 skill)。
     #   full           = 对照 (现状训练, train=S₀-fail 全集含 fn-call 题)
     #   drop_interface = Arm2 去接口错误反馈 (train 过滤掉 _d5_is_fn_call_item)
@@ -1120,6 +1231,25 @@ def main():
     train_all = load_split(args.split_dir, "train")
     val_items = load_split(args.split_dir, "val")
     test_items = load_split(args.split_dir, "test")
+
+    # Issue #158 test cache 完整性 (2026-12-03, 0 API): 正式 Test 的 S₀ 缓存为"已评测 2694 + 未决 71"
+    # 两部分 (见 test_s0_finalized.json, 用户裁决 B 停止补跑)。#123 守卫要求 len(s0_cache_test)==2765
+    # 且逐 item id ⊆ cache。此处对 manifest test 中缺 S₀ 结果的 71 题注入占位行 (agent_ok=False,
+    # hard=0, 非数值 pass_rate) — **不改任何已评测行的数值, 不重跑**。下游一律按 agent_ok==True 且
+    # pass_rate 为数值过滤 (eval_on_routed / eval_independent / S₀基线), 占位行自然被排除; 守卫
+    # "full-key 行份数 ⊆2800" 与 "≥0 计数" 之外的结构不再被破坏。仅当 cache 行数 < test 集合时才注入。
+    _test_ids = {str(it["id"]) for it in test_items}
+    _placeholders = 0
+    for _tid in _test_ids:
+        if _tid not in _test_cache_raw:
+            _test_cache_raw[_tid] = {"id": _tid, "agent_ok": False, "hard": 0,
+                                     "soft": -3.0, "pass_rate": -3.0,
+                                     "fail_reason": "undetermined: 未决 (S₀ finalized 71 未定稿, 裁决 B=不补跑)",
+                                     "evaluator_version": "undetermined_placeholder"}
+            _placeholders += 1
+    if _placeholders:
+        print(f"  [S₀ test 占位] 注入 {_placeholders} 未决行 (agent_ok=False, 不改已评测行, 0 API) "
+              f"→ s0_cache_test={len(_test_cache_raw)} 题")
 
     # D5 (codex P0): fn-call 题 (test 30 / val 21) 在 SkillOpt v2 cache 被旧 str(list)
     # 评测烙死 hard=0。rebuild_fn_call_cache 用存储 response 经新 harness 重评 (路径 B,
@@ -1156,9 +1286,36 @@ def main():
                           and not _d5_is_fn_call_item(it)]
     else:
         fail_items_all = [it for it in train_all if int(s0_cache_train.get(str(it["id"]), {}).get("hard", 0)) == 0]
+    # 覆盖式轮换 vs 固定前缀截断 (lunwen #31 用户指令: 禁止退回固定 21 题截断模式)。
+    # 默认 --covering=1: 每个 iter 轮换出 train_n 题, 跨 iters 覆盖全 fail 池 (每 round 洗牌,
+    #   已覆盖题排后 → 优先新题; 不重复丢弃)。若本轮所需题超过池大小, 截断到池大小 (摊到全部题)。
+    # --covering=0: 旧行为 (按 hard 难易排序取前 train_n) — 仅作消融对照。
     fail_items_all.sort(key=lambda it: (0 if it.get("difficulty") == "hard" else 1))
-    train_items = fail_items_all[: args.train_n]
-    print(f"📄 S_0: {len(s0)} chars | train: {len(train_all)} (S₀-fail={len(fail_items_all)}, 取前 {len(train_items)}) "
+    rot_rng = random.Random(args.seed + 7919)  # 轮换独立 RNG (不影响 sampling seed)
+    rot_order = list(fail_items_all)
+    rot_rng.shuffle(rot_order)
+
+    def _covering_pick(iter_idx):
+        """返回本轮 iter 的训练子集 (≤ train_n), 跨轮用游标覆盖全池。"""
+        pool = rot_order
+        n = len(pool)
+        if n == 0:
+            return []
+        take = min(args.train_n, n)          # 池比 train_n 小时摊全部 (覆盖优先, 不缩轮次)
+        start = (iter_idx * take) % n
+        picked = []
+        for k in range(take):
+            picked.append(pool[(start + k) % n])
+        return picked
+
+    if args.covering:
+        first_pick = _covering_pick(0)
+        train_items = first_pick  # 第 1 轮 (print/统计用; 各轮在循环内重取)
+        _cov_note = f"覆盖式轮换 train_n={args.train_n}/池={len(fail_items_all)} 共{args.iters}轮"
+    else:
+        train_items = fail_items_all[: args.train_n]
+        _cov_note = f"固定前缀取前 {len(train_items)}"
+    print(f"📄 S_0: {len(s0)} chars | train: {len(train_all)} (S₀-fail={len(fail_items_all)}, {_cov_note}) "
           f"| val cache: {len(s0_cache_val)} | test cache: {len(s0_cache_test)} | train cache: {len(s0_cache_train)}")
 
     experience_pool = ""
@@ -1175,7 +1332,11 @@ def main():
     if args.ablation_arm == "drop_scaffold":
         print(f"  [#48 Arm3 drop_scaffold] 训练输入 s0_train='' (无 scaffold); 全局 s0 (cache/baseline/best_S 初始值) 仍 = 真 S₀ ({len(s0)} chars)")
     # baseline: val 上 S₀ (路由下 S₀ 是常数, 直接从 cache 算, 不重调)
-    base_pass = sum(r["pass_rate"] for r in s0_cache_val.values() if r["pass_rate"] >= 0) / max(1, len(s0_cache_val))
+    # infra 防线: agent_ok=False (S₀ 未返回) 的条目 pass_rate 可能是 list ([-3.0]) 或破坏性值,
+    # 不参与 baseline 均值 (与 fail 池/覆盖轮换同口径: infra 不算模型结果)。
+    _val_pr = [r["pass_rate"] for r in s0_cache_val.values()
+               if isinstance(r.get("pass_rate"), (int, float)) and r["pass_rate"] >= 0]
+    base_pass = sum(_val_pr) / max(1, len(_val_pr))
     base_delta = 0.0  # routed(S₀) − S₀ = 0 by construction
     print(f"📊 val baseline S₀ (cache): pass={base_pass:.4f} delta={base_delta:+.3f} "
           f"(hard={sum(int(r['hard']) for r in s0_cache_val.values())}/{len(s0_cache_val)})")
@@ -1188,13 +1349,17 @@ def main():
 
     for t in range(1, args.iters + 1):
         t0 = time.time()
-        print(f"\n{'='*50}\nIter {t}/{args.iters}  (experience_pool={len(experience_pool)} chars)\n{'='*50}")
+        if args.covering:
+            train_items = _covering_pick(t - 1)   # 覆盖式轮换: 本轮子集 (跨轮覆盖全池)
+        print(f"\n{'='*50}\nIter {t}/{args.iters}  (experience_pool={len(experience_pool)} chars, "
+              f"train_n={len(train_items)})\n{'='*50}")
         all_exp = []
         iter_deltas = []
         for qi, item in enumerate(train_items):
             qid, variants = rollout_group(item, s0_train, experience_pool,
                                           s0_cache_train.get(str(item["id"]), {}).get("pass_rate", 0.0),
-                                          args.g, [0.7 + 0.1 * (i % 3) for i in range(args.g)])
+                                          args.g, [0.7 + 0.1 * (i % 3) for i in range(args.g)],
+                                          rewriter_parallel=args.rewriter_parallel)
             best_d = max(v["delta"] for v in variants)
             iter_deltas.append(best_d)
             # #48 Arm4 (suppress_exp): fn-call 题不蒸馏经验 (exp=""), 不进 experience_pool。

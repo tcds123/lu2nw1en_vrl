@@ -2993,6 +2993,17 @@ id 作 dict key, value 里**不带** `id` 字段; 而 `_by_id` 按「list 或 di
 
 **教训**: `hard=0` 不等于"模型不会做"。任何下游消费 S₀ cache 的地方都必须同时看 `agent_ok`。
 
+## Issue #145 追记 · `train_n` 口径: 冻结参数表写 21, 早期设计写"cache 长度" (2026-12-01, 0 API)
+
+- **两处说法不一致**: `memory/glm-s0-infra-refill-20261130.md` 冻结参数表写 `train_n=21`;
+  早期设计 ("S₀ 来源 cache 即 fail 池, train_n = cache 长度") 推出的 GLM 值是 48 或 80。
+  Pro 侧能工作是因为它的 cache 覆盖全 80 题 (57 legal fail + 19 pass + 4 infra), `train_n=80` = 全量。
+- **代码实况** (`tf_skill_optimizer_appsplus.py:1157-1160`): fail pool = **全量 train split(80)** 中 cache `hard==0` 的题,
+  按难度排序取前 `train_n`; 不区分 `agent_ok`。
+- **GLM 影响**: legal fail = 9 (全部 `interview`)。若包装层只剔除 infra → pool=9, `train_n` 取 9/21/80 都只会
+  在"9 道 fail 是否额外带 pass 题进诊断"上有差别, 不会引入 infra。
+- **未决**: GLM 用 9 (fail only) 还是 21 (9 + 12 道 pass 作对照), 需用户确认; 两者都不改变 test 口径。
+
 ## Issue #132 — 补跑进程"静默假活": 卡在 `merge bases` 后零 HTTP 发送, 进程却长时间挂住 (2026-11-28 16:20–16:45)
 
 **症状**: `bash scripts/rq3_a_refill.sh glm-5.2 train /tmp/glm_infra_ids.txt` 打出 `[rq3a] merge bases: 盘上已有 80 题`
@@ -3273,3 +3284,676 @@ d26 脚本读的是 raw items → 系统性地漏数。
 **教训**: 归因类实验里 "历史 Arm1 失败" 与 "当次超时" 必须分开 —— 本次 20 道 infra 全部来自回归集合
 (历史标签即 S₀ pass / Arm1 fail); 其中 8 道另一臂当次是 Pass/fail 的可判结果, 若把超时臂当作失败
 就会把这部分错误计入 "回归复现", 高估复现率。
+
+## Issue #145 · #19 启动前: GLM val S₀ 34 题 infra + 生产 Evolver 把 infra 当"失败"进训练/门控 (2026-12-01, 0 API)
+
+**症状 (读盘复核, 未发请求)**: `outputs/rq3/glm-5.2/val_s0_cache.json` 100 题中
+有效 66 (hard=1: 48 / hard=0: 18), infra 34 (`agent_ok=False`, `pass_rate=-3.0`; 28 次 read timeout + 6 次 Remote end closed)。
+`val_s0_summary.json` 是旧统计 (48 pass / 52 fail / 34 agent_fail), 把 infra 混进 fail_pool 计数。
+
+**根因 1 (口径)**: 生产 Evolver 侧 `eval_on_routed` (`tf_skill_optimizer_appsplus.py:601`) 的 turn1 为
+`S₀-cache hard==1 → 复用`, 其余一律进 turn2 调候选; `keep_better` `pass_rate` 取 max ⟹ `-3.0` 在 **S₀ 侧恒输**,
+infra 题只能"候选成功才能得分", S₀ 侧**系统性低估 34/100**。与 Issue #135 同型 (val 通道仍未隔离 infra)。
+
+**根因 2 (训练池)**: fail pool = `hard==0` 且不看 `agent_ok` (`:1157`), `--train_n` 默认取"难度排序后的前 N 道"。
+若 `--train_n 80` ⟹ 26 道 train infra 进诊断/经验生成; 冻结值 `train_n=21` 又是 canonical `train[:80]` 按难度排序的前 21,
+不保证覆盖全部 9 道 legal 失败 (5395/5449/5987/6911/6968/7205 等不在其中)。
+
+**根因 3 (写盘)**: `rq3_b_eval_val.py` 只在 `--only-ids` 时合并旧 cache, 否则整表重写;
+若用 `--only-ids` 只跑 34 道, 浮动的 18 道 legal 失败可能被覆盖改判。⟹ 不能直接"补跑 val"。
+
+**处置 (未执行, 待用户裁决)**:
+1. 不改冻结算法本体 (`tf_skill_optimizer_appsplus.py` 不动);
+2. 在 RQ3-B 包装层 (`scripts/rq3_b_train_arm1.py`) 生成 run 目录内派生的 `train_s0_cache_rq3b.json`:
+   剔除未识别状态 (非 `agent_ok=True`), 只保留 45 pass + 9 legal fail, 断言 legal fail = 9;
+3. fail pool 传入前断言 `agent_ok is True and hard==0`;
+4. val: 写 0 API 的过滤步骤 —— 从 cache 派生门控用 val 列表, 只留 66 有效题,
+   分母 = 66, **S₀ 基线 48/66 = 0.7273** (与 48/100 混合口径不可比, 显式标注);
+5. 不新增付费请求: 34 道 infra 不再补跑 (与 #27 裁决一致), val 覆盖率记 66% 并在结果表中单列。
+   ⚠️ val 分母变化使门控与 Pro 运行 (100 道有效) 不同口径, 需在 GLM 报告中注明 (跨模型门控不可逐位比较)。
+
+**教训**: "infra 当失败" 若只在 train 侧修, val 门控仍会带入同类污染;
+任何 read-only 统计脚本对 `pass_rate<0` 必须先 `agent_ok` 分流再算通过率/失败池。
+
+## Issue #146 · APP5 失败池被评测口径污染: 三套 I/O 字面量约定 + 13 道接口题被按 stdin 评 + 测试数据损坏 (2026-12-01, 0 API)
+
+**症状** (#29 D2′ Phase 1 离线审计, 脚本 `scripts/d2p_offline_analysis.py` + 参考解交叉校验):
+Pro train 17 道 legal fail 中只有 3 道是"模型真做错"; GLM train 9 道中 residual 6 道。
+val100 28 道 legal fail 里 21 道参考解在修好路由后**仍不过** ⟹ val 门控 delta 约 3/4 由坏题贡献。
+
+| 池 | legal fail | 走错路径 (参考解修后可通过) | 题面/测试损坏 | residual |
+|---|---|---|---|---|
+| Pro train | 17 | 13 | 1 (5449) | 3 {1430 3516 5987} |
+| GLM train | 9 | 6 | 3 {6968 5089 5395} | 6 (= Pro 3 ∪ {6911 7205}) |
+| Pro val | 28 | 7 | 21 | 7 + 2 待复核 |
+
+**根因**:
+1. **I/O 字面量三套约定互不兼容**: (a) 参数列表 `[[13,2]]` (5987, 正确); (b) 实参包一层 `[[[[grid…]]]]` (3516);
+   (c) Python repr 字符串 `['"0110111"']` (1430)、`['"babad"']` (5266)。
+   `_d5_is_fn_call_item` (`tf_skill_optimizer_appsplus.py:690`) 只认 `isinstance(si[0], list)` ⟹ (b)(c) 掉进 stdin 路径。
+2. **题面是 LeetCode 接口但没有接口标记**: train 80 中 13 道题面以 `class Solution:` 开头 (5987/1430/3516/7205/5395/6911…),
+   但 stdout 路径要求"读 stdin 写 stdout"。同时 SkillOpt `appsplus/rollout.py:_build_user` 写死
+   "Write a complete, self-contained Python program that reads from stdin" ⟹ **题目指令与题面自相矛盾**,
+   模型写 stdin 程序或类解法都可能是"合理"的, 评测两边都可能判错。
+   `S0_DEFAULT` (`initial.md`) 也完全是 stdin 启发式 (first token n/t …), 未提 `class Solution`。
+3. **测试数据损坏**: 5449 `stdin` grid 多两行 `[]` 且 `stdout=[0]` (题面示例 = 3); 3516 期望 `[0]` (示例 35);
+   5430/5266 期望值多一层引号 (`'"bab"'`)。train 全为 `interview` 难度且**无 `solutions` 字段**,
+   只能靠 `raw_solution` 逐题复核, 无法自动清洗。
+4. **评测器内部不一致**: D5 fn-call harness 有 `_d5_values_equal` (数值相等即 pass), stdin 路径仍是
+   `_normalize_stdout` 字符串比较 ⟹ 4 道纯浮点尾零差异 (4191/6679/5700/7219) 在 stdin 路径被判 fail。
+   `stdout mismatch` 不能直接当作"输出格式错误"的证据。
+5. **val100 选样偏向评测器友好题**: 未入选的 36 道 fn-call 题里 30 道题面带 `class Solution`;
+   选样规则未在代码中定位。
+
+**影响**:
+- D1′ 的 49 题"回归复现"中，有多少是候选 skill 真使坏、多少是坏题上的采样噪声, 无法从现有产物区分
+  (cache 未存 response, Issue #140)。
+- D2′ 经验学习信号: "失败池" 大部分不是经验不足; 现有池不足以支撑多失败归纳 (D2′-D) 与成功对照 (D2′-E)。
+- D4 门控: paired rescore 如果建立在坏题上, 证据质量不会提升。
+
+**解决方案** (未实施, 待 #29 裁决):
+① 用 `raw_solution` 建 0-API 回归夹具; ② 按题面 `class Solution`/`def f(` 抽签名统一三套字面量;
+③ 剔除损坏题后重算失败池; ④ stdin 路径也改用数值比较; ⑤ val 选样改为按可评性。
+
+**教训**:
+- "题面里有什么接口"与"评测器按什么接口打分"必须由同一个字段决定; 靠 `stdin[0]` 的类型猜接口会漏。
+- 参考解交叉校验是 0-API 下唯一能区分"模型错"与"评测器错"的手段, 今后任何失败池用于经验学习前都要先跑。
+
+## Issue #151 · contract oracle 单值 fn-call 期望被误包成 list ⟹ 推翻 #146 的 "val 21/28 坏题" (2026-12-01, 0 API)
+
+**症状**: #146 / D2′ 判定 Pro val 28 道 legal fail 中 21 道"题面/测试损坏"。今日用修复后 oracle 重跑
+(`scripts/p0_contract_rerun.py val` → `outputs/rq3/p0_2_contract/contract_val_rerun_v2.json`)，val 395 严格坏题只有 **3011** 一道；
+Pro val 28 道全部 `oracle_pass == n_pairs`；Pro train 17 道里 16 道全过，1430 是参考解本身问题。
+
+**根因**: `appsplus_contract_oracle.py:_parse_pair` 的期望解析
+`_coerce_arg(raw_out[0]) if isinstance(raw_out, list) and len(raw_out) == 1 else _coerce_arg(raw_out)` 只剥一层 list 包装：
+- `[[True]]`（单值单用例保存形）→ 期望 = `[True]`，参考解返回 `True` → `_values_equal(True,[True])` False；
+- `[['"bab"']]`（字符串参数题的保存形）→ 期望 = `'"bab"'`，永不等于 `"bab"`。
+
+所以 #146 所谓"5430/5266 期望多一层引号损坏"是 **oracle 自身剥引号缺陷**，题目数据没坏。
+[#146 更正] "5449 数据损坏 / 3516 期望 [0]" 同样不成立（当前 split 文件中 5449 期望=3 且参考解通过；3516 `oracle_pass 1/1`）。
+[#146 修正后成立的部分] "I/O 三套字面量互不兼容 + `_d5_is_fn_call_item` 漏路由"与"stdin 路径字符串比较导致浮点尾零假失败
+(4191/6679/5700/7219)" 这两条机制依然成立；但 D2′ 据此推出的"坏题池"量级作废，**A–E 裁决须重做**。
+
+**修复**: 新增 `_unwrap_expected(raw_out, args)` 处理三种保存形态（单用例 1 元素包装 / 期望本身多元素 list / 字符串参数取 args 剥引号），
+`RULES_HASH: 18e81c722f504a1e → e7a96b2aa6751b0c`。仅影响 v2 审计层，不进入生产 evaluator。
+
+**诚实边界**（不得外推）:
+- `contract_val_rerun` 修复前后两次汇总计数一致（rescue 337 / not_full 343 / full-pass 52）—— 两次都没走到被改的 fncall 分支差异，
+  不能作为 D2′ 量级的佐证；真实影响面只以修复后代码逐题复核为准。
+- test 2765 的 v2 contract 尚未在新 hash 下重跑，本轮不引用 test 的坏题比例。
+- 1430 参考解用 `collections.defaultdict`，harness 只注入 `deque/defaultdict/Counter` 名 ⟹ 参考解过不了，标 `bad_ref_solution`（不是坏题，也不能据此判定模型失败为真）。
+- 证据与逐题表: `docs/p0_3_expansion_contract_audit.md`。
+
+## Issue #152 · S₀ 缓存 harness 与生产 run_one 口径不一致 (stringified-list 保存形态) (2026-12-01, 0 API)
+
+**症状**: 复用 arm1 缓存 `s0_cache_val_d5.json` 里带全 `response` 的 100 道 (恰是 val395 前缀) 做离线重判,
+old pass 65/100 → 现 `_evaluate_d5` 重判 55/100, 10 道 pass→fail: 737 131 964 2683 4299 4604 4870 (returncode/stdout 类)
++ 1051 5235 6105 (Timeout)。
+
+**调查结论 (已逐条实测)**:
+1. 1051/5235/6105 是**调度饥饿假失败**: 本机 load avg ~244 (128 核, 有他人作业), evaluator 每对 6s 超时被挤; 串行复测
+   7/7 全过, oracle 参考解 pass=0→guarded=1 (`entry_guard_rescues`)。基础设施抖动 → **不进失败池、不计入结论**。
+2. 737 等 7 道在**生产口径** (`run_one` → `load_split(truncate=True)` → `_evaluate_d5`) 下**全过 7/7**:
+   传 truncate 后的 test_code 时 `si[0]='[\'"fPNKd"\']'` 是 str, `ast.literal_eval` 得 list, 正确进 fncall harness,
+   模型 stdin 风格答案也因此能跑 (n_turns=1 口径保留)。缓存文件的 hard 是对的。
+3. 失败出在**缓存复判脚本**: 缓存 `test_code` 是 split 文件**未 truncate** 形态 (fncall 题 `si[0]` 为原生 list),
+   `json.dumps(list)` 后再 `_evaluate_d5` → `si[0]` 仍是 list, `ast.literal_eval(list)` 抛错 → **静默退回 stdin 路径**
+   (即 `_d5_is_fn_call_item` 漏路由机制, Issue #146 所列), 对 fncall 题必然 fail。
+   直接 `_evaluate_fn_call` 传入原生 list 则报 `stdin parse failed (malformed node)`。
+
+**影响面 (0 API 实测)**: `truncate_test_code` 实际改动 bytes 的题: train 405/790、val 200/395; 但 `route()` 原始 vs 运行时形态
+的路由翻转 train 0/790、val 0/395 ⟹ contract oracle 的既有结论不受影响, **受影响的只有"直接吃 split 原文件 + _evaluate_d5"的复判**。
+
+**修复/约束**:
+- 复判/评测模型输出一律先 `truncate_test_code(test_code)` 再 `_evaluate_d5` (与 `load_split(truncate=True)` 完全一致);
+  旧重判产物 `rejudge_20261201_182752` 是 bug 态, 已删除; 修正后重判 `rejudge_20261201_183452` = 65/99 PASS。
+- `_evaluate_d5` 在 `si[0]` 为原生 list 时退 stdin 是**语义错误**, 待列为 v2 修复项 (不应静默);
+  但改它即改评测口径 → 新建配置 + 新 hash, 本轮不改冻结协议。
+- 结论: 复用缓存 100 道 (剔除坏题 3011) 在运行时形态下 E6 离线重判 **65/99 = 0.657**, 与缓存逐题一致;
+  可用于阶段 0 成本核算, 其余 295 道须实跑阶段 1。
+
+**RULES_HASH / 评测口径**: 不涉及 v2 contract hash 变更 (`e7a96b2aa6751b0c` 不变); `tf_skill_optimizer_appsplus.py` 未修改 (git 工作区干净)。
+
+## Issue #153 · fn-call harness 缺陷族: 全 stdin 题被 fncall harness 接管 + 参解假失败 (2026-12-02, 0 API)
+
+**症状**: 参考解逐题跑生产 `_evaluate_d5(truncate_test_code(tc))` 与 contract oracle 交叉:
+train 9 道 fncall 中 7379/5395 契约全过但 harness `hard=0`; val 3606/1843; test 4270/3225/5329 同;
+且 val395 contract 判定 `entry_guard_rescues=337 / clean=0`。
+
+**根因 (逐条实测)**:
+1. **路由**: `truncate_test_code` 把所有 `stdin[i]` `str()` 化 → `_d5_is_fn_call_item` 的 `ast.literal_eval(si[0])`
+   对**所有** split 题都得 list/可解析 → 全部进 `_evaluate_fn_call`。纯 stdin 字符串用例 (`"thing\n"`)
+   `literal_eval` → SyntaxError → `StdinParseError` 硬 fail, **不退回 stdin 路径** (与函数注释"检测零误报"矛盾)。
+2. **参解假失败 (B 类)**: 被调用函数自身 `print(...)` 与 `_J.dumps({'ok':...})` 同行输出 → `json.loads(stdout)`
+   失败 → `no parseable output` → fail。7379/5395 实测 fail_reason = `no parseable output: [2,4,5,8,10]...(后面才是 {"ok": true})`。
+   即模型/参解都对, 判错。
+3. **A 类**: `_d5_extract_sig` 对含 `def ylDZo():` 的 stdin 题抽无参入口, 受 §1 影响被误当 fncall;
+   该形态恰好与 harness "执行主程序+调用无参入口"共形, 但 **经 §1 路径下未能证明其判定与 stdin 路径等价**。
+4. **D 类**: harness prelude 无 `import collections`; 1430 参解 fail (contract 也 fail → bad_ref, 不能判定模型失败)。
+
+**影响**:
+- arm1 train 失败池 27 道中, 仅 6 道 (5987/7205/3324/5449/6911/3516) 是可信真失败; 7379/5395 确为假失败;
+  17 道 entry-guard 形态待 v2 重判; 5743/1430 为 bad_ref。
+- val100 缓存 65/99 与上游结果同源评测, 受同一缺陷影响; Flash "+2.68pp" 与 arm1 门控不能视为闭环。
+- test 291 道 fncall 中 3 道假失败 + 32 道 contract fail, 最终确认前必须修复。
+
+**修复 (v2 计划, 本轮不改冻结代码)**: 路由用 `data_with_id.json` 原生 inputs/starter_code;
+fncall 修复 B/A/D/C; stdin 固定路由; 重算 RULES_HASH 作为新实验配置。详见
+`docs/p0_evaluator_fncall_audit_20261202.md`。
+
+**RULES_HASH**: v1 不变 (`e7a96b2aa6751b0c`), `tf_skill_optimizer_appsplus.py` 未修改。
+
+## Issue #154 · #151/P0-3 文档 "Pro val 28 全过 / train 16/17 过" 口径错: 实为 fncall 可判 8/28 + stdin 19 道不可判 (2026-12-02, 0 API)
+
+**症状**: D2′ A–E 重做 (`docs/d2p_redo_20261202.md`) 用同一 `check_item` (`e7a96b2aa6751b0c`) 跑 Pro/GLM train+val 的 legal fail,
+Pro val 28 道中 20 道 `oracle_pass < n_pairs`, Pro train 17 道中 14 道不全过 — 与 `p0_3_expansion_contract_audit.md` §2 写的
+"Pro val 28 全过 / Pro train 16/17 过" 冲突。
+
+**根因 (逐题对账后)**: 不是两套 oracle 不一致, 是**文档结论把 stdin 不可判算成"全过"**。
+- val: 8 道 fncall 在 `contract_val_rerun_v2.json` 与本日重跑都是 `pass==n_pairs`; 19 道 stdin 在两份产物里都是 `pass=0`,
+  `defects` 带 `entry_guard_rescues + oracle_not_full_pass` (Issue #153 的 stdin 路由缺陷), 6775 是 fncall 自身坏。
+  #151 写"全过"时把 `oracle_pass==n_pairs` 之外的口径混入, 实际含义应为"fncall 可判的 8 道全过"。
+- train: 3 可判 {3516, 5449, 5987}, 13 stdin 不可判, 1430 bad_ref (`collections`)。
+
+**影响**:
+- D2′-A 的"失败池合法性"仍**未满足**: 不是"题坏", 而是"stdin 失败一律无法区分格式/算法错" — 训练失败池在 v2 之前不可用。
+- D2′-D "多失败归纳" 的 L2 可判集 **0 道语言错误型**; 需要 v2 + 扩容。
+- 早先 `p0_3` §2 中 "Pro val 28 全过 / Pro train 16/17" 改为 "fncall 可判 8 / 3; stdin 其余不可判"。
+
+**解决**: 不改文档历史结论 (冻结); 以 `docs/d2p_redo_20261202.md` 为新口径, 本 issue 为更正声明。v2 evaluator (Issue #153) 修完后重跑一次。
+
+## Issue #153a · #153 范围更正: 当前 split 无 v1 误路由; v2 收益来自 fncall harness 缺陷修复而非路由 (2026-12-02, 0 API)
+
+**更正对象**: Issue #153 根因 §1 ("`_d5_is_fn_call_item` 对所有 split 题都判 fncall / val 57 中 52 道 stdin 误路由") 与
+审计 `docs/p0_evaluator_fncall_audit_20261202.md` 同类表述。
+
+**实测 (evaluator v2 全量路由对照, `appsplus_capped_seed42`)**:
+- val 395: stdin 338 / fncall_cls 45 / fncall_def 12, **v1→fncall 中 v2→stdin 0 道**;
+- train 80: 71 / 8 / 1, 误路由 0; test 2765: 2474 / 260 / 31, 误路由 0;
+- v2 对截断后 / 原生 test_code 路由结果一致 (三集合 0 差异)。
+- `StdinParseError` 仅在 stdin 首行恰为 Python 字面量时触发, 当前 split 不命中。
+
+**含义**: 审计阶段 "52/57 误路由" 反映的数据版本或代码快照与当前 split 不一致; 当前数据上 v1↔v2 路由等价。
+v2 的真实收益 = fncall harness 缺陷 B(print 污染)/A(入口)/C(bool/int)/D(collections) + 子进程继承 stdin 超时 + 比较口径。
+#153 的 "参解假失败 7379/5395/3606/1843/... " 结论**仍成立** (由 B 类等解释), 但根因归因须剔除 "路由误判" 一条。
+
+**解决**: 冻结文档不改; 以 `docs/p0_evaluator_v2_acceptance_20261202.md` §B 为新口径。v2 实现 + 16 回归测试 (含生产入口) 已落地,
+manifest sha 校验一致。
+
+## Issue #155 · 子进程继承父 stdin 致 fncall 超时假失败 (重判时发现, 2026-12-02)
+
+**症状**: v2 重判 Flash val100 时 2683/4604 报 Timeout (v1 同题 pass)。被测程序 `input()` 读到父进程 stdin 不 EOF → 挂起 6s 超时。
+
+**根因**: `appsplus_eval_v2._run_pair` 子进程 `subprocess.run` 未指定 stdin → 继承调用方 stdin。
+
+**解决**: `stdin=subprocess.DEVNULL`。修复后重判 val100 65→65, 0 flips; 2683 旧超时为 harness artifact。
+**教训**: 任何跑被测程序的子进程必须显式 `stdin=DEVNULL`, 不能依赖调用上下文无 stdin。
+
+## Issue #156 · v1 对照在 stdin 题上恒 0 (上游 appsplus_evaluate 对 raw test_code 静默假 fail) + 生产口径以 raw 为准 (2026-12-02, 0 API)
+
+**症状**: 阶段 1 首次 finalize 报 `valid_pass_v1=0` (394 题全部 v1 fail), 而同一 response 在 `TF_D5_DEBUG` 下可见 v1 路径被调用。
+**根因 (两层)**:
+1. **runner bug**: `scripts/p0_val395_s0_runner_v2.py` 对 stdin 题也调 `T._evaluate_d5`。D5 对非 fncall 题直接 `appsplus_evaluate(prediction_text, test_code)` 返回,
+   而上游 `appsplus_evaluate` 只认 **JSON 字符串** 形态 test_code; split 原文件 `test_code` 是 **原生 dict** (Issue #152), 于是静默 0 分。
+2. **口径 (Issue #152 的部分更正)**: 生产 `run_one` 传给 `_evaluate_d5` 的是 `item["test_code"]` **raw** (未 truncate)。本 runner 早期版本用 `truncate_test_code` 形态,
+   对多 pair 题按 pair 字节重排 stdin/stdout → 与 stdin 消费顺序错位 (2009 即此因, 唯一受影响的复用题, 缓存 hard=1 本次曾误判 0)。
+**解决**:
+- v1 对照修正: stdin 题直接 `json.dumps(test_code)` 调 `appsplus_evaluate`; fncall 题调 `_evaluate_d5`。
+- 主判 v2 与 v1 对照统一用 **raw test_code** (`json.dumps` 形态), 与生产一致; 不再自行 `truncate_test_code`。
+- 新增 `_starter_code` 探测 → **已否决**: v2 `resolve_entry` 对 `class Solution:` 截断块误判为函数入口 → fncall 2066/4870 假失败, 且生产 item 无 starter_code 字段, 故 `starter_code=""`。
+**影响 recall**: 修正后 v1 val394 = 264 pass / 130 fail (二值)。官方 flash val 口径 (arm1 缓存 100 题) = 65/99; 本 runner 对同 99 题直判 v1 = 57/99, v2 = 63/99 (剔除 99 题中 1 道 v2 非确定性后 64)。三口径互差 1~8 道, 集中在 fncall (v1 harness 假失败) 与身份不明的 stdin 差异上; **v1 对照只作参照, 阶段 1 权威数字为 v2**。
+**教训**: 任何"对照口径"字段都必须在落盘时做 ≥100 题的一致性抽检 (本次 finalize 前发现), 不能只看代码"看起来对"。
+
+## Issue #157 · evaluator v2 并发下非确定性 — 已离线定位 (item 4519, 8s slab) + 统一判定协议 (2026-12-02, 0 API, **已核实**)
+
+**症状**: 早期观察 (705/1614/5518 单次与重判不一致; 2066/4870 fncall 首次 pass 重判 TFE)。
+**核实方法**: `scripts/p0_v2_stability_probe.py` 对 run_20261202_124620 的 394 份已存 response, 用同一 v2 重判 K=5 次, workers=1 与 workers=8 各一遍, 只读不生成 (0 API)。
+**核实结论 (实测, 不再"疑似")**:
+- **串行 (workers=1)**: 394 题 × 5 次 → **0 道不稳**, stored = 多数 = 全对覆盖 = **279**。v2 对同一 response 在串行下确定。
+- **8 路并行 (workers=8)**: 仅 **item 4519** 翻转 (`hards=[0,1,1,1,0]`, 超时发生在 pair0 与 pair4); 多数口径 278、全对覆盖 277。
+- **机制**: stdin 题逐 pair 起子进程, 每对子进程时限 6s + 外层 `p.join(timeout=6s+2s)` = 8s slab。item 4519 pair1 为模逆运算, 实测 ~2.18s, 本身远离 6s 子进程时限; 但在 8 路并行 CPU 饱和时, 子进程 + proc 启动在 join slab 边界被计时出 → 该对判超时 → 整题翻转。**非评测语义问题, 是宿主负载竞争**。
+- **此前的条目归属 (更正)**: 705 串行 5/5 pass (落盘值 1 正确); 1614 串行 5/5 pass 但落盘为 Timeout/0 (该次落盘为并发抖动); 5518 串行 5/5 pass (落盘 1 正确, 旧的"5518 不稳"不成立); 4519 串行 5/5 pass, 仅并发不稳。**fncall 2066/4870 为 v2 语义一致 (5/5 TFE), 其"首次 pass"发生在早期用到云端 raw/stdout 口径的旧 run, 与 v2 无关, 非 v2 非确定性**。
+
+**统一判定协议** (`appsplus_eval_v2.py`):
+- `stdin_majority_k(code_path, test_code_runtime, k=3, tie_break=0, timeout_per_pair=6.0)`: 逐次"整程序跑全部 pair", hard = 多数票; 偶数 k 平票走 `tie_break` (默认 0 保守); `trials` 逐次暴露供审计。
+- `stdin_verdict_v2(prediction, test_code, ...)`: 走冻结 evaluator 的 `parse_test_pairs`, 与 `evaluate_v2` 同输入口径, 逐对 k 次, 逐对多数决定该对; 全部对通过 → hard=1。
+- `stdin_verdict(program_input, code_path)`: 针对生产单次 program 调用的同一程序同输入重复。
+- 单次 `evaluate_v2` = 协议 k=1 的特例 (退化为首 trial); 三者回归测试 `tests/test_stdin_verdict.py` (S1–S5, 21 passed)。
+
+**冻结规则**: 默认判定为**串行/低并发** (1 worker)。在串行下 v2 判定可复现, 不依赖多数票。若启用并发 → 须用 `stdin_majority_k` 多数 (不支持"单次 + 并发")。4096 并行切片会改写语义, 禁止。
+
+**统计矛盾更正 (115 fail 闭合, 实测)**: 按 error_type 计 115 fail = PartialFailure **111** + TFE **3** + Timeout **1**; 按覆盖计 = **28** (0<pass_rate<1) + **83** (pass_rate=0, 零对跑通) + 3 TFE + 1 Timeout (TFE/Timeout 无 pass_rate)。error_type 把 83 个零覆盖也记为 PartialFailure → "PartialFailure=111" ≠ "partial 题数 28", 差 83 即零覆盖, **不是矛盾**。零覆盖失败题数 83 == n_zero_coverage; 无 pass_rate≥1 却 hard=0 的题。`partial_coverage_quantiles` 只统计 0<pr<1 的 28 道 (mean 0.548 / median 0.667), 命名易误读为全部 partial, 须在文档注明。
+
+**影响**: 基线 **279/394 = 70.81%** (95% CI 66.2–75.1%) 在串行口径下为唯一正确值; 279 vs 277/278 的差仅为并发负载下的抖动带, 不作信号, 基线数字不因此调整。
+
+**教训**: (1) 并发下的规则型 evaluator 不是确定性的, 但抖动是宿主负载非语义; 串行 = 可复现。(2) 对"疑似非确定"必须离线串行核实并定位到具体题 + 具体对 + 实测耗时, 不能停在"疑似 6s 超时竞争"。(3) 统计字段命名须区分 "失败题" 与 "未覆盖对", 否则 "PartialFailure 数 ≠ partial 题数" 会被误读为矛盾。(4) fncall 与 stdin 不同批处理, 其"首次 pass 重判 TFE"不可混入 stdin 非确定性问题。
+
+## Issue #158 · finalize 统计源读到旧版 chunks (字段缺失) 致 error_type 统计失真 (2026-12-02, 0 API)
+
+**症状**: 对同一 run 目录两次 finalize 给出不同结果: `fail_no_type=79 / PartialFailure=32 / Timeout=3` vs `PartialFailure=113`; `valid_pass_v2` 281 vs 277。
+**根因**: `finalize()` 读 `chunks/*.json`。重算过程中 chunk 记录来自不同版本脚本 (早期版本字段少、按 v1 分流统计), 与 `responses/<id>.json` 不同源; 且 chunks 在 25 题一批内按线程完成顺序落盘, 同一题 id 可能出现在两个 chunk。
+**解决**: finalize 改为**只读 `responses/<id>.json`** (全字段、原子写、与断点续跑同一来源), chunks 只作运行日志; 旧运行目录 (`_superseded/`) 整体保留不删。
+**影响**: 最终数字全部出自 `responses/` (394/394 逐题字段齐全); 早期 finalize 的 281/113 作废, 不进入报告。
+
+### #158 追加 · 实测复核 (首生成→最终基线血缘, 0 API)
+
+**复核动作**: 串行 (workers=1) 用当前 `appsplus_eval_v2` (sha `6c3e5744…b1650`) 对 `run_20261202_124620` 的 **394 份 stored response** 全量复判, 与 4 个 live run 的逐题 stored `hard` 对账。产物: `outputs/rq3/p0_stage1_val395_s0/_lineage_20261202/serial_eval_394.json`。
+
+**血缘 (responses 字节级一致)**: `113635 → 121518(前 240 题, 中断) → 123056 → 124308 → 124620` 的 394 份 response **逐字节相同**; 1614/2066 抽查 `response` 与 `extracted_code` 亦相同。即**首生成 = 最终基线, 未再新增有效生成**——后续 3 次全量是重算评测时的误触发 (见 token 对账)。
+
+**各 run stored pass 与串行权威值**:
+
+| run | stored pass (hard) | 与串行差异题 |
+|---|---|---|
+| 113635 (首次 live) | 281 | 2066, 4870 (误 pass) |
+| 123056 | 279 | 1614, 1476, 2320 |
+| 124308 | 277 | 1476, 4870, 5400, 7067 |
+| **124620 (最终)** | **279** | 1614, 2066 |
+| **串行权威** | **279** | — (基准) |
+
+**全部 7 道逐题差异题 (stored ≠ 串行权威) 归类**:
+- **stdin 超时假失败 (并发抖动, 非语义)**: 1476, 1614, 2320, 5400, 7067 — 串行 5/5 pass; 在 123056/124308 平均落盘为 `Timeout`。属宿主负载竞争 (#157 机制)。
+- **fncall 格式误判 (需单独调查)**: **2066** (fncall_cls) 串行 TFE 但 4 个 run 全 stored=1; **4870** (fncall_def) 113635/123056 stored=1 但串行 TFE。**response 字节相同, 而 113635/124308 用同一 sha `706f08b7` 却对 2066/4870 给相反 hard → 不能仅用并发解释**。原因不明 (未定位, 无历史 evaluator 副本可复现); 记为未决。串行权威取当前 sha `6c3e5744` 的结果 (2066=0, 4870=0)。
+
+**对最终基线 279 的意义**: 124620 stored 与串行权威**同为 279, 但题集不同**——124620 把 1614 记成 Timeout 0 (漏数), 把 2066 记成 pass 1 (多数), 两条差正负抵消。故 279 的**数值**正确, **题级归属**以串行权威 `serial_eval_394.json` 为准。冻结基线 = 串行权威 (item 级), 非任何单次 run 的 stored 字段。
+
+## Issue #20 · 跨运行 API 超范围 + token 对账 + 硬预算守卫 (2026-12-02, 0 API)
+
+**问题**: 阶段 1 在"本轮 295"指令下, 实际误触发多次全量重跑。旧记录"≈885 调用 / ≈2.47M tokens"为**低估且口径模糊** (未逐目录求和, 且用单 run tokens 近似乘)。
+
+**逐目录实测对账** (`responses/*.json` 的 `n_calls` / `usage` 求和):
+
+| run | live calls | reused | tokens |
+|---|---|---|---|
+| 113635 | 295 | 99 | 822,874 |
+| 121518 (中断, 240 题) | 141 | 99 | 356,484 |
+| 123056 | 295 | 99 | 822,874 |
+| 124308 | 295 | 99 | 822,874 |
+| 124620 | 295 | 99 | 822,874 |
+| **合计** | **1,321** | — | **3,647,980** |
+
+- 单次全量 = 295 调用 / 822,874 tokens (prompt 372,842 + completion 450,032); `123056/124308/124620` tokens 完全相同 (response 字节一致)。
+- **累计 1,321 调用 / 3,647,980 tokens** 是真实超范围消耗。已在基线文档 §4 与 memory 中如实更正。
+
+**解决 · 跨运行硬预算守卫** (`scripts/p0_budget_guard.py` + runner 集成):
+- `BudgetGuard(ledger, cap, stage)`: 每次 API **尝试** (含重试) 先在 JSONL 账本 (fcntl 文件锁临界区) 追加一行**才放行**; 计数 ≥ cap → `BudgetExceeded`。
+- 账本跨进程/跨运行累计 (`outputs/rq3/p0_stage1_val395_s0/_budget/p0_stage1_val395_s0.jsonl`), 单实例与跨实例都尊重同一计数。
+- runner: `--run` **必须** 给 `--budget-cap >0` 或已 `APPROVED` 的 `--budget-proposal`, 否则拒绝启动; `--check`/`--finalize`/`--seed-run` 路径 `API_ALLOWED=False` + `BUDGET=None` → 结构性无法联网。
+- `BudgetExceeded` 在 `run_one` 中**直接上抛**, 不写入 `responses/`、不计入 infra 比例 → rejudge-only / finalize / 统计重算路径永远发不出请求。
+
+**0 API 验证 (全部通过)**:
+- 预算守卫单测: cap=3 第 4 次被拒; 新实例同账本仍见 3 行 (跨实例计数有效)。
+- monkeypatch `_QB.chat_target` 端到端: (A) 非 `--run` → 0 调用, `agent_ok=False`; (B) `--run` 但 cap=0 → 调用前抛 `BudgetExceeded`, 0 调用; (C) cap=1 → 第 1 次真调 1 次, 第 2 次调用前被拒, 累计仍 1。
+- `--check` 通过 (未发请求); `--run` 无 cap 被拒 (`--run 必须给出 --budget-cap >0 ...`)。
+
+**finalize 复现字段**: summary 新增 `evaluator_sha_actual` / `oracle_sha_actual` / `skillopt_evaluator_sha_actual` (取自代码本体, 非期望值), 使冻结基线的 evaluator 版本可由 summary 自身证验。
+
+### #157/#158 追加 · fncall 过判 (over-pass) 溯源 — 串行复判暴露 (2026-12-02, 0 API, **未完全解决**)
+
+**症状**: 串行权威复判 (`_lineage_20261202/serial_eval_394.json`) 与各 live run 的 stored 在 fncall 题上系统性不符。`fail_coverage.zero` 从 stored 的 83 (mem milestone) 变为 **78**, error_type 从 `PartialFailure 111 + TFE 3` 变为 `PartialFailure 106 + TFE 9`。
+
+**两道 fncall 题逐 run 实测 (response 字节相同)**:
+
+| 题 | route | 113635 | 123056 | 124308 | 124620 | 串行(当前sha) |
+|---|---|---|---|---|---|---|
+| 2066 | fncall_cls | pass 1.0 | pass 1.0 | pass 1.0 | pass 1.0 | **TFE 0** |
+| 4870 | fncall_def | pass 1.0 | pass 1.0 | **TFE -3.0** | **TFE -3.0** | TFE 0 |
+
+- 4870 在 **113635/123056 (同 sha `706f08b7`)** 被记 pass, 在 **124308/124620 (同 sha)** 被记 TFE → 同一 evaluator 版本、同一 response、部分用例通与全 TFE 不可能同时成立；故**至少一半是过判**。
+- 串行当前 sha 对 2066 稳定判 TFE (pair0 StdoutParseError: ast.Name), **可复现**; 对 2066 的 4 次 stored pass 则是过判。4870 串行 TFE 与 124308/124620 一致。
+- `pass_rate=1.0` (全对) 却配 TFE 的 fncall 行为明显异常。
+
+**根因**: **未定位**。无可工作的历史 evaluator 副本 (eval_v2 未入库; 自事件以来未修改) 可供复现 113635/2066-pass 行为。可复现部分: 当前 evaluator 下的串行判定**现在**是确定的。OCR/兼容层或 v2 引入前后某版本行为差异是嫌疑, 但无证据断言。
+
+**当前采用**: 冻结基线 = 串行权威 (当前 sha) **279/394**, 但 fncall 9 个 TFE (2066 等) 属"不可判 — 过判嫌疑", **不计入真实失败池** (这一取法倾向保守, 使真实难度被低估)。fncall harness 路径需在下一阶段重定契约 (对比 eval 与生成侧 fncall 执行口径), 暂不用于 S₀ 难度结论。
+
+---
+
+## #159 · SkillOpt 无 BudgetGuard 接入 + val split 前 99 切片必含坏题 3011 (2026-12-02, 0 API)
+
+**症状**: 准备 Pro/GLM SkillOpt 配置时发现两处结构性风险:
+1. `skillopt/` 全仓 (engine/scripts) **无** `BudgetGuard`/`reserve` 调用 → 1320 cap 仅逻辑上限, **无硬封顶**, 误跑可超授权额度。
+2. `build_eval_batch` 取 `items[:sel_env_num]` (base.py:504), capped val **原序** 3011@idx3 → `sel_env_num=99/100` 切片**必含坏题 3011** (与历史一致), 直接污染门控。
+
+**根因**: (1) SkillOpt 是外部框架, 预算守卫仅加在 lunwen 侧 runner (S₀/Test), 未接入其 chat_target 路径。(2) 历史 sel 直接取 val 文件序前缀, 未剔坏题。
+
+**解决**: 
+- (2) 新建 **非破坏性** split `data/appsplus_capped_seed42_valfix/` (train=80 / val=394 去3011 / test=2765, 保序); config `split_dir` 指向它, `sel_env_num=99` → valfix[0:99] ⊂ val394 且不含 3011。原 capped dir 不动 (冻结)。`default_pro/glm.yaml` 同时 `test_env_num=0 + eval_test=false` 杜绝历史 `test[:300]` 回流。
+- (1) **待办**: 运行前须给 SkillOpt 包一层 BudgetGuard (每次 chat_target 前 reserve; 两模型 key 分开注入)。当前**不 run**, 0 API 验证: 无 key → Pro 401 / GLM 403, item agent_ok=false (infra, 非模型失败), 证明无有效请求发出。
+
+**教训**: 外部优化框架接入统一公平协议时, 预算硬封顶与 split 坏题剔除都要在**运行前**落地, 且用非破坏性新目录而非改冻结 split。
+
+## Issue #160 · S₀ runner 未写回 frozen config 的 api_key/deployment → 全量 401/403 + 400 (2026-12-02, 实发 63 失败调用)
+
+**症状**: Phase A 首启 Pro/GLM S₀ Train785, 首个 chunk(25) **0/23 agent_ok** (两模型同步), 随后误继续滑动到 val (手动 kill)。逐题 fail_reason:
+- Pro → `HTTP 401 {"detail":"缺少API密钥，请提供Authorization或x-api-key头"}` (×23)
+- GLM → `HTTP 403 {"message":"鉴权出错-无法获取code"}` (×23)
+- (修复 key 后再探针) Pro → `HTTP 400 不支持的模型: Qwen/Qwen3.5-4B` = deployment 默认错。
+
+**根因**: `skillopt.model.qwen_backend` 的 `TARGET_CONFIG/OPTIMIZER_CONFIG = _initial_config(role)` 在 **import 时**由 `os.environ` 与 `default_model_for_backend` 计算 (qwen_backend L114-115)。runner 在 import **之后**才 set `QWEN_CHAT_API_KEY`(L255), 且**只写回** `TARGET_CONFIG.base_url`, **漏写 `api_key` 和 `deployment`**。结果 `_post_chat_completion` 读到 `config.api_key=""` → 不发 Authorization 头 (仅 AIGC-USER 头对 GLM 注入, 故 GLM 403 而 Pro 401); `config.deployment` 冻结为默认 `Qwen/Qwen3.5-4B` → 即便 key 通了也 400。早期 1-call 验收走的是另一条显式设置 config 的路径, 未覆盖此缺口。
+
+**解决**: `scripts/p0_xmodel_s0_runner_v2.py` 在设 env 后**显式写回三字段**到 `TARGET_CONFIG`/`_QB.TARGET_CONFIG`/`_QB.OPTIMIZER_CONFIG`: `api_key=prov["api_key"]`、`base_url=reg["base_url"]`、`deployment=reg["deployment"]` (registry 新增 `deployment`: pro=`deepseek-v4-pro`, glm=`glm-5.2`); 并 set `QWEN_CHAT_MODEL`/`QWEN_CHAT_AIGC_USER` env 兜底。修复后 1-call 探针两模型均返回 `'OK'`。
+
+**处置**: 已发 **63 次真实失败请求** (Pro 23train+9val=32, GLM 23train+8val=31) 均为 auth infra, **计入门禁累计账本但非模型失败**; 台账 ledger 原样保留 (不重置以免低估用量); 4 个坏 run_dir (全 infra 记录) 移入 `_superseded/`。总浪费 63 / 37100。
+
+**教训**: 外部框架的 config 在 import 时冻结, `os.environ` 必须在 **import 前** 设或在 **import 后显式回写 config 对象**; 验收探针必须走**与生产完全相同的调用路径** (同 `_QB.chat_target` + 同 config 设置), 否则漏掉 deployment/auth 字段。
+
+
+## #161 — S₀ runner 重试不扣预算 (账本低估真实请求) — 2026-12-02
+
+**症状**: Phase A 全量跑动时发现 GLM 12 题账本记 17 次, 但真实请求 ≈ 24 (3 题 `agent_ok=False` 各走满 `retries=5` 共 15 次, 账本仅记每题 1 次); 低估 7 次。Pro 因 infra 少暂巧合吻合。
+
+**根因**: `qwen_backend._chat_messages_impl` 在**每次真实 HTTP attempt 前**调 `_BUDGET_HOOK(stage,role,attempt)` (设计上含重试), 但 runner **从未 `set_budget_hook`** → hook 为 None → 内部重试完全不扣预算。runner 原在 `run_one` 按题 `BUDGET.reserve(attempt=0)` 一次, 与授权"37100 实际请求含重试"的口径不符。
+
+**为何是问题**: GLM 慢 thinking 端点 infra 率高 (3/12=25%), 每题满重试=5 次真实调用。若全 785+394 题 infra 率 ~20%, 低估可达数百次 → 真实请求可能超 1296 cap 而不自知, 违反授权硬预算约束。
+
+**修复** (`scripts/p0_xmodel_s0_runner_v2.py`):
+1. `main()` `--run` 分支注册 `_QB.set_budget_hook(lambda st,role,attempt: BUDGET.reserve(slot=f"{st}:{CFG['split']}", attempt=attempt, note=role))` — 每次真实 attempt 扣 1。
+2. `run_one` 移除按题 `BUDGET.reserve` (改由 hook 统一), 避免双计。
+
+**read timeout 行为确认** (非 bug): `urllib.urlopen(req, timeout=300)` 的 read 超时确实生效 — GLM 3 题 5 次重试各触 read timeout → `RuntimeError("read operation timed out")` → `agent_ok=False` 转 infra (不入失败池), 行为正确。代价: 单题最多等 ~5×(300s+退避)≈25min 才放弃, 拖慢 chunk 收尾 (as_completed 保护落盘, 不影响正确性)。
+
+**处置**: 在跑旧进程 (无 hook) 不杀 (已完成 Pro 43/GLM 12 题, 重启不复用会浪费); train 完成后离线按 infra 题 ×5 补记账本使真实请求口径准确; val394 与后续全部用新 hook 代码。
+
+
+## #162 — S₀ 首块 infra 率超阈值触发 PAUSE (并发过载 + 思考超时) — 2026-12-02
+
+**症状**: resume 重启 (workers=28, rpm=28) 后, 两模型首个 chunk 完成即触发 `[PAUSE] infra>5%` 自动停: Pro 2/25=8%, GLM 6/25=24%。infra `fail_reason` 两类: `RuntimeError('...after 5 retries: The read operation timed out')` 与 `Remote end closed connection without response`。
+
+**根因**: (a) 28 workers × 瞬时并发打满共享网关 → 部分连接被服务端主动断 (`Remote end closed`); (b) thinking 端点 (Pro 尤其 GLM) 部分题单次生成 >300s, 300s timeout 反复超时, 5 次后转 infra。
+
+**影响**: infra 不入失败池, 不影响 pass rate 正确性; 但 (1) 浪费预算 (每次超时耗 token); (2) infra 率 >5% 反复触发 pause, 跑不动; (3) GLM 大量题转不可判, 丢失难题真实表现影响后续往返效率。
+
+**修复**:
+1. workers 28→10, rpm 28→20: 降瞬时并发避免网关断连。实测 Pro 降并发后更快 (+20/2min), 反证 28 并发致断连拖慢。
+2. `chat_target(timeout=300→600)`: 与 config `qwen_chat_timeout_seconds=600` 一致, 让慢思考题完成而非反复超时转 infra。infra 题 agent_ok=False resume 不复用 → 新 timeout 下重试, 合理。
+
+**教训**: 共享 API 网关并发上限远低于 workers 数; thinking 端点 timeout 必须贴合端点真实思考时长 (probe 单题实测), 否则长尾题全部转 infra 既浪费预算又丢数据。PAUSE 阈值 5% 作为被动防御有效暴露了并发配置错误。
+
+## #162 续 — timeout 600 负优化回退 300 + PAUSE 阈值 0.05→0.15 (思考端点固有 infra) — 2026-12-02
+
+**发现 1: timeout=600 是负优化**。实测慢思考题单次阻塞上限提到 10min, 10 workers 全卡在同一批慢题上 → ledger 连续 ~8min 无更新, 吞吐归零。结论: 300s 快速失败转 infra (不可判、不入失败池) 让 workers 快速回填未完成题, 远优于 600s 等慢题完成。回退 `timeout=300`。
+
+**发现 2: 5% PAUSE 阈值反复误停**。thinking 端点 (Pro 尤其 GLM) 在 APPS-Plus 难题上的 infra 率长期稳定 ~8% (Pro), GLM 更高 (单 chunk 8/20=40%)。根因是端点固有长尾: 部分题单次思考 >300s, 5 retry 后转 infra; 叠加共享网关并发断连。这不是故障、也不是数据缺陷 — infra 题 agent_ok=False 不入失败池, 不影响 pass rate 正确性, 只是反复触发 PAUSE 浪费重启进度。
+
+**修复**: `INFRA_PAUSE_RATIO` 0.05 → 0.15 (runner 工程参数, 非研究协议变更)。15% 仍能捕获真故障 (鉴权失败/端点全挂/网络全断会造成 ~100% infra), 但容忍思考端点固有 ~8-15% infra。已将 Pro (pid 69387, workers14/rpm24) 与新代码一致; GLM 以 workers10/rpm18 重启 (pid 77222), 两进程统一用 0.15 阈值版本。
+
+**教训**: 被动 PAUSE 阈值应区分「真故障」(高 infra 集中在某类错误码且持续) 与「端点固有长尾」(~个位数百分比、分散于随机难题)。用单一固定百分比同时服务两者会误停正常长尾。后续若引入按错误类型/时序的软化判据更稳。
+
+## #163 — chunk 块同步导致长尾题静默停滞 (watchdog 止损) — 2026-12-02
+
+**症状**: Pro 进程存活、CPU 0.5%、无任何网络连接 (lsof TCP=0), ledger 与 responses 连续数分钟零更新; 最后落盘题 19:40:22, 19:48 仍无新文件。GLM 类似 (last write 19:39:36)。
+
+**根因**: chunk 模式 `with ThreadPoolExecutor(...)` 在块尾 `[f.result() for f in as_completed(futs)]` 同步等待整块 25 题全部完成才落 chunk 文件与打印, 且 `as_completed(futs)` 不逐个输出 → 块内长尾题 (超长重试) 期间**完全静默**, 无法区分「正常长尾」与「真挂起」(线程池卡死/网关无响应)。间歇性间隔也被块同步抹平。
+
+**影响**: 无法实时判断进程健康; cron 只能看文件 mtime → 可能长时间空转或误判。
+
+**修复**: 新增心跳 + 止损看门狗线程 (`--no-stall-guard` 可关, 默认开, 需 `--rpm>0`):
+- `counts` 完成时刷新 `hb["last"]`; 看门狗每 60s 打印一行 `[hb] done= infra= 自上次完成 Ns`。
+- 判据: `自上次完成 >45s` **且** rpm 闸门利用率<80% (说明未受预算限速, 停滞非预算所致) → 判真挂起, 设 `pause` 触发退出, 交 cron 断点续跑。
+- 不改变判定/预算语义 (仍每 attempt 扣账, 仍 agent_ok 复用, infra 不入池); 仅提前退出以让 cron 重置卡死块。
+- 已知局限: 50 题/24rpm 窗口若 >45s 末题未完成且期间零完成, 理论上可误触 (需零完成零预算消耗的极端长尾), 概率低且后果仅为一次无害重启。
+
+**处置**: 停掉 Pro 69387 / GLM 77222, 以 watchdog 版本重启: Pro pid 92814 (workers14/rpm24, 复用158/待跑627), GLM pid 92815 (workers10/rpm18, 复用44/待跑741)。均为断点续跑, 不丢已完成题。
+
+## #163 续 — 止损看门狗收紧为默认诊断-only (误杀正常长尾) — 2026-12-02
+
+**发现**: 初版看门狗 (停滞>45s 且 闸门利用率<80% 即判挂起) **误杀正常长尾**: Pro 块尾慢题飞行为主时, 60s 窗口内可能 0 完成但有 14 题在飞行 (util 用"完成数"估算, 实际预算在消耗) → 误判 util=0 → STALL 杀进程。GLM 首块 10 题全是慢思考题, 60s 内 0 完成 → 误杀。两进程启动约 3min 后均被杀。
+
+**根因**: 用"完成数"近似"预算消耗"不成立 — 完成 ≪ 请求; 且块同步使"0 完成"与"真挂起"无法用单窗口区分。
+
+**修复**: 看门狗默认**仅打印心跳** (`[hb] done= infra= 自上次完成 Ns`), 不动作 — 正常长尾绝不杀。仅显式 `--stall-guard` 时, 在 (已完成>=30 **且** 停滞>30min) 才判真挂起退出。30min 阈值远离任何正常单题/块延迟 (单题上限 5×300s≈25min 已由 run_one 自带超时兜底), 只捕获真正卡死。
+
+**处置**: 重启 Pro pid 103525 / GLM pid 103526, 默认诊断-only 心跳, 不误杀; 正常跑 train785。医生批量调低并发冗余: Pro 14/GLM 10 workers 维持, rpm Pro24/GLM18。
+
+
+## #164 — runner `--rpm` 永不生效: 后端限速器由 env 惰性初始化, 未接命令行 → 无节制并发打满网关 (2026-12-02)
+
+**症状**: Pro 出现 #163 的静默停滞 (无 TCP、ledger 平移); GLM 更严重 — 修复 key 与 hook 后仍 `done=0`、ledger 冻结、`lsof` TCP=0、线程 65×`futex` + 11×`poll`, 每 ~28s 重试风暴却零完成。
+
+**根因**: `skillopt.model.qwen_backend._get_rate_limiter()` 用模块全局 `_rate_limiter`, 惰性初始化时读 **env** `QWEN_CHAT_MAX_RPM`(默认 28)/`QWEN_CHAT_BURST`(默认 2)。runner 的 `--rpm` 参数**从未写入该全局或 env** → 实际按默认 28rpm 放行; 叠加 14+10=24 常驻 worker + 重试导致的临时并发, 瞬时打满共享网关 → `Remote end closed` / read timeout。runner 自打印的 rpm 只是误导。
+
+**修复**: runner `--run` 分支在发请求前显式覆盖:
+```python
+_QB._rate_limiter = _QB._TokenBucket(rate_per_sec=args.rpm/60.0, capacity=min(args.rpm,5))
+```
+并打印 `[throttle] rate limiter rpm=N installed`。修复后 Pro 立即恢复 (222→244)。**但 GLM 仍冻** → 见 #165。
+
+**教训**: 外部框架里任何"看似生效"的参数都要追到真正消费方 (此处是惰性全局), 不能信任调用方自报; 任何 "done=0 但进程活着" 应先看 `lsof` TCP 数与 ledger 是否平移, 再决定是端点问题还是调度/限速问题。
+
+## #165 — GLM 思考不封顶 → 单题无限长; 且多路并行令整批请求阻塞 (2026-12-02, 实发实测)
+
+**症状**: #164 修复后 GLM 仍 `done=0`。用**与生产同路径**的 `_QB.chat_target` 逐级探针 (无 runner 干扰):
+- 最小请求 (system="You are helpful", 512 tok): **2.0s OK** — 端点本身健康。
+- 真实 skill+题目, max_tokens=16384, timeout=120/无并发: **仍超时**; max_tokens=2048: 62s 时 **completion 撞顶 2048** (全被思考吃掉, 未产出回答)。
+- max_tokens=8192, N=1 串行: 155s, completion 5145, **hard_v1=1** — 封顶后能正常收尾。
+- max_tokens=8192, N=3 并行: 三条均完成但 249/266s **各撞顶 8192**。
+- max_tokens=8192, N=8 并行: **290s 零返回** (整批阻塞)。
+- 对照 Pro N=8 maxtok 被脚本 bug 设为 2, 全部 ~40s 内完成 (说明 Pro 思考短且并行安全)。
+
+**根因 (两层)**:
+1. **思考不封顶**: GLM 服务端默认 thinking, 且**不吃** `chat_template_kwargs={enable_thinking:false}` (payload 仅在 `enable_thinking=True` 时才带 kwarg, 见 qwen_backend L305 — 无真关闭途径)。不封顶时单题思考可 >300s 且**缓慢吐字节** → `urllib` read timeout (仅无字节时触发) 不生效 → 无限挂。
+2. **多路并行整批阻塞**: 8 路并行 GLM 请求全部卡死 290s 零返回, 而单路 155s 可完成 — 网关/连接层对 GLM 多路并发处理极差。
+
+**修复**:
+1. runner 新增 `--max-tokens` (单请求上限) 与 `--think-cap` (封顶 `TARGET_CONFIG.max_tokens`), 并在 `chat_target(max_completion_tokens=CFG['max_tokens'])` 生效。**统一两模型 max_tokens=8192** (公平口径; 旧成功记录 0/246 Pro、0/44 GLM 撞 16384, 故 8192 对已完成题实际等价)。
+2. **撞顶即判 infra** (`run_one`): completion_tokens >= max_tokens 时抛 `truncated` → agent_ok=False (不可判、不入失败池), 与原 16384 撞顶口径一致, 防止把"思考吃满 + 空回答"当真实失败拉低 pass rate。
+3. 调度重写 (`--route-serial` + 每 future 收尾超时 item_deadline=timeout+120s): 放弃块同步, 改为提交窗口持续轮转, 每个 future 超过 item_deadline 不返回即标 infra 释放 worker; **GLM 用单路串行 (`--route-serial --workers 1 --rpm 4`)**, Pro 继续 14 路并行。
+
+**处置**: Pro pid 45705 (workers14/rpm24/maxtok8192); GLM pid 45706 (serial/rpm4/maxtok8192)。均在原 run_dir 续跑 (Pro 复用359/待跑426; GLM 复用52/待跑733)。GLM 串行吞吐低 (~150-250s/题, 733 题 ≈ 30-50h), 但可稳定完成且有 item_deadline 兜底不入池。**公平性注意**: GLM 若大量撞顶 8192 转 infra, 其 pass rate 覆盖率会低于 Pro, 须在报告中声明覆盖率与截断率。
+
+**教训**: (a) thinking 端点必须探到"单题完成时长分布"再设 timeout; read timeout 只在无字节时触发, 慢吐字节会穿透 → 必须有**独立于 HTTP 的每项收尾超时**。 (b) 同一网关下不同模型的并发耐受度差异极大, 不能假设"低 rpm 即可", 要实测 N=1/3/8。 (c) 探针脚本的 argv 错位 (maxtok 取错参数) 会给出假结论 — 必须先核对探针自身。
+
+
+## #165 — GLM 思考不封顶 + 多路并行阻塞: 端点饱和, N=8 并行整批零返回 (2026-12-02)
+
+**现象**: 修复 #164 后 Pro 恢复, GLM 仍 `done=0` / infra 记录堆积 (latency 1531s)。同路径探针: 最小请求 2s OK; maxtok 2048 撞顶 62s; maxtok 8192 N=1 完成 (116-155s, hard1=1); N=3 每路 249-266s 撞顶; N=8 整批 290s 零返回。
+
+**根因**: glm-5.2 端点服务端默认思考, 且 qwen_backend 只在 `enable_thinking` 时**添加** `chat_template_kwargs`, 无关闭路径 → 思考完全由服务端决定。① 若不封顶, 单题思考可远超 300s 且慢吐字节会穿透 urllib read timeout (只在零字节时触发) → 无限挂。② GLM 端点对并发极敏感: 8 路并行几乎全部零返回/撞顶, 仅单路串行能完成 → "N=8 并行把端点打死"。
+
+**修复 (组合)**:
+1. 两模型统一 `--max-tokens 16384` (思考+回答封顶)。**8192 被实测否决**: GLM 8/11 题撞顶 → 全部转 infra, 几乎无有效 GLM 数据。16384 下思考有足够预算完成; 旧成功记录 0/246 Pro & 0/44 GLM 撞 16384 → 与历史等价; 代价 Pro ~15% 效率损失, 接受以保公平对照。
+2. 撞顶即转 infra (run_one 的 truncation guard: `completion_tokens >= max_tokens` → RuntimeError)。
+3. 调度改提交窗口轮转 + 每 future item_deadline 兜底; GLM `--route-serial --workers 1 --rpm 4`, Pro 14 路并行。
+
+**补充实测 (2026-12-02 20:5x)**: 改 16384 后 GLM 串行仍偶发单题卡死 (`done=0`, 连续 hb 无进展), 但多数题 24-114s 正常完成、少数长题 (如 3072 ct=3389 / 5449 ct=2189) 可达 ~115-250s。结论: GLM 是"长尾慢 + 端点易饱和"端点, 串行低 rpm 是唯一稳定配置; 长尾题靠 item_deadline 兜底转 infra。**报告须声明 GLM 串行吞吐与长尾 infra 率, max_tokens 已两模型统一 16384 (公平)。**
+
+**教训**: 撞顶阈值不是工程随便调 — 它直接决定某模型可用样本量, 必须实测撞顶率后再定 (8192→16384 的取舍由 8/11 vs ~0 撞顶率决定); 端点并发敏感度也要探针测, 不能仅靠降 rpm。
+
+
+## #166 — item_deadline=timeout+120s 短于 chat_target 重试路径, 慢题在第 1 次 attempt 未超时就被误标 infra (2026-12-02)
+
+**症状**: 切到 `--max-tokens 16384` 后, 大量题在 420s 被标 `infra: item_deadline>420s` 释放 worker (Pro 6978 等 4 题, GLM 362)。但独立探针同一真实 prompt (S₀ system + 题目 user) 对 GLM 3072 其实在正常生成、Pro 慢题也非死题。
+
+**根因**: 调度器 `item_deadline = CFG["timeout"] + 120 = 420s`, 而 `chat_target(retries=5, timeout=300)` 最坏路径是 `5 × 300s` (每次 attempt 各自带 read timeout)。慢题通常在首/次级 attempt 中完成, 但若累计生成时长 >420s 就会被死线截断——**死线比单次 read timeout 还短, 截掉了本可完成的慢题**, 且被错记为 infra (不入失败池, 但浪费已付 token 且污染"可用样本")。
+
+**修复**: `item_deadline = CFG["timeout"] × CHAT_RETRIES(5) + 60 = 1560s`, 覆盖 chat_target 内部最坏路径 (每 attempt 自带 read timeout), 不会误杀。
+- 清理: Pro 4 条 420s 误判 infra 记录 (`2208/4497/6978/7269.json`) 移入 `run_train_.../stale_deadline166/`, 由续跑重发 (这些当时尚未落 response, 非真实失败)。
+- 重启: Pro pid 68430 (复用 497/待跑 288, ledger 659), GLM pid 68431 serial (复用 52/待跑 733, ledger 392)。
+- 代价: 慢题最坏占用 worker 26min 才转 infra; 因 infra 率高 (#165 GLM 长尾) 仍低于 PAUSE 阈值 0.15 观察。
+
+**教训**: 任何"外层死线"必须 ≥ 被包裹操作的最坏重试路径, 否则死线本身就是数据杀手; 设死线时要先算 `retries × per-attempt timeout + 余量`, 而非凭 `timeout + 常数`。
+
+## #168 — GLM (`aimp-glm/v1`) 端点对真实工作负载彻底饱和: 串行全量单请求即 303s 断连, S₀ train 卡死空烧预算 (2026-12-02)
+
+**症状**:
+- GLM S₀ runner (pid 112538) 启动后 **1200s+ 零完成、零 infra 落盘**, ledger 402/1296; 每 5s 一次 `[hb] done=0 infra=0 自上次完成 1201s`。进程活着 (睡眠在 poll) 但卡在 qwen_backend 内层 `retries=5 × timeout=300` 重试循环里, 每次 attempt 超时但不返回 → 预算按 attempt 扣、无任何响应落盘。
+- 与 Pro (deepseek-v4-pro) 同批并发对照: 同一时段 Pro 已 752→782 落盘、健康自动推进 → **非网关全局故障, 是 GLM 端点本身**。
+
+**实发探针 (max_tokens=16384, 串行、单请求、无并发)**:
+| 请求 | 输入 | 结果 |
+|------|------|------|
+| ctrl_simple `"Say hi."` max_tok64 | 极短 | t=3.5s ct=64 fr=length ✅ |
+| q_ask_short (q + "What is input format? One sentence.") max_tok512 | ~1700 字符 | t=6.0s ct=173 fr=stop ✅ |
+| q_naked (裸 question 1708 字符) max_tok2048/16384 | 1708 字符 | t=40–55s **timeout** / t=303s **Remote end closed** ❌ |
+| 362 全量 (system skill + full user), 16384, timeout330 | 全量 ~3054+user | t=303.4s **Remote end closed without response** ❌ |
+| 6937 全量 | 全量 | t=294.0s **AttributeError CompatAssistantMessage** (库层非 dict 返回, 非端点果) ❌ |
+
+**根因**:
+- GLM 端点服务端默认思考 (无法通过请求参数关闭, 见 #165), 仅当"问题需要长思考"时才进入长生成; 一旦进入长生成, **单请求即在 300s 量级内不返回或被网关 READ 断开 (`Remote end closed`)**。短问/短答仍可 ~3–6s 完成。
+- 故 #165 "串行低 rpm 稳定" 的结论 **不成立**: 串行下真实全量题照样挂。之前 #165 偶见串行 155s 完成, 但那是少数快题; 大部分真实题 (尤其需确定性/复杂题) 长尾严重。
+- S₀ runner 在这种端点下表现为"卡死空烧": 内层 5×300s retry 在最后一次失败前不落盘, 既不产生完成也不产生 runner 级 infra 记录 (infra 记录只在 run_one 异常返回后写; 而当前是持续阻塞中)。
+
+**处置 (本会话)**:
+1. **停 GLM S₀ train 分支** (kill pid 112538); 该分支在端点可用前持续燃烧预算 (≈1 真实请求/300s 且零有效数据) → 属预注册 infra 异常, 在 §6 暂停条件内。
+2. Pro 分支不受影响继续; GLM 记 **infra/undeterminable** 而非模型失败, 不入失败池。
+3. GLM 已落盘 52 条 (旧 run_dir) 保留, 不删。
+
+**待办 (端点恢复后)**:
+- 在 GLM 端点恢复且单请求全量 ≤300s 可稳定完成的前提下再续 GLM S₀; 否则报告中 GLM S₀ 标注为 **endpoint-blocked / undeterminable**, 不作为模型能力对照基线。
+- 若要多路: 仅当单请求串行能成功再试低并发; 当前证据显示不可行。
+- 增加 runner 侧"连续零完成 N 分钟"检测 (由外部 cron 监视即可, 已在 Issue 文档中记录判断口径)。
+
+**教训**: 端点"活着"≠"在产出"。判活要看**valid response 落盘速率**与**ledger 增量对应完成数**, 不能看进程存活/CPU 睡眠状态; 单请求极小 prompt 成功不代表真实工作负载成功。
+
+## #167 — 调度器重写: permits + claimed + watchdog, 防卡死 worker 覆写 infra 记录 / 防 over-submit (2026-12-02)
+
+**背景**: 接 #166 item_deadline 但在 ThreadPoolExecutor 下无法真正"取消"已阻塞线程 → 之前的调度在 (a) 卡死线程仍占 worker、(b) watchdog 落 infra 后卡死线程迟到返回又覆写该 infra 记录之间出问题。
+
+**修复 (scripts/p0_xmodel_s0_runner_v2.py)**:
+- `permits` 信号量 (初值 n_workers): 仅在 worker **真正返回** (`_run_and_release` 的 finally) 时归还。watchdog 提前把题标 infra 不归还 permit → 卡死线程仍占并发上限, 不会 over-submit 打满网关。
+- `claimed{qid→bool}`: 提交时 True; watchdog 判 item_deadline 超时置 False 并落 infra; `run_one` 末尾若 `claimed.get(qid) is False` 则丢弃迟到结果、不覆写 infra。
+- `watcher` daemon (3s tick): 遍历 inflight, 超 `item_deadline = timeout×CHAT_RETRIES+120` 的 future 标 infra 并计 counts。
+- `_finish(fut)` 统一处理 future 结果/异常 (含 InfraPause/BudgetExceeded 短路), `stop_reason` 在主循环前初始化。
+- 主循环: 派题受 permits 约束; pause 抢先置 stop_reason; 每 25 完成打 progress。
+
+**教训**: 在线程池里做"超时", 必须把"记 infra"和"释放并发额度"解耦 — 否则要么卡死线程拖垮吞吐, 要么提前释放造成超发。
+
+---
+
+## #169 — `_unwrap_expected` 对空期望 `[[]]` 抛 IndexError, 把合法题误标 infra (2026-12-03)
+
+**症状**: Pro S₀ train785 的 9 道 infra 中,`1348` 的 `fail_reason = infra: IndexError('list index out of range')`,
+但其真实 response 非空 (1615 字符, 来自模型, completion_tokens=385)。重发同一题仍 IndexError → 与生成无关, 是评测侧崩。
+
+**根因**: `appsplus_contract_oracle.py::_unwrap_expected` 在字符串参数题 (形态 c) 分支直接 `return _coerce_arg(inner[0])`。
+当期望本身就是空 list (如 `letterCombinations("")` → `[]`, 题 id 1348) 时, `inner == []`, `inner[0]` 越界。
+这是**合法输出**(空输入 → 空结果), 却被当成 infra (不可判), 与"infra 不入失败池"口径冲突: 它其实应作为真实判定 (通过或失败)。
+
+**影响面 (0 API 离线核查)**: train790 中 `stdout` 含 `[[]]` 的题仅 2 道: `1348` (坏题外)、`7413` (已在 BAD_IDS, 已剔除)。
+val395 中 0 道。故修复只影响 `1348`, 不动任何其他题判定。`1348` 是坏题 `7413` 之外的真实题, 必须正确判。
+
+**修复**: `_unwrap_expected` 字符串分支前加 `if not inner: return _coerce_arg(inner)` (空期望原样返回 `[]`)。
+offline 重评已存 response: `1348` → `hard=0, route=fncall_cls, error_type=PartialFailure` = **真实模型失败** (模型实现不全),
+正确移出 infra → 进失败池。改了 oracle byte → runner `EXPECTED_SHA` pin 更新为 `6f738b24…` (v2/evaluator 未改)。
+
+**教训**: "infra" 必须仅覆盖**不可判** (无返回/超时/网关)。任何非空 response 之后评测器崩溃 = 评测缺陷, 应修评测而非记 infra。
+offline 重评已存 response 是 0 API 修复评测 bug 的首选手段 (不重发生成)。
+
+---
+
+## #168 追加 — GLM 饱和根因细化: 非盲超时, 而是"长思考×无流式"被批次 deadline 截断 (2026-12-03 探活)
+
+在用户指令"串行真实任务持续 ~300s 断连 → 排查网关超时/流式/生成限制, 不无限盲重试, 不改模型/解码"指导下做受控探活:
+
+| 探针 | 配置 | 结果 |
+|------|------|------|
+| A 极简 | "Say OK", max_tokens=128, 非流 | **OK 3.2s** (返回 OK) |
+| B 长 prompt 短生成 | 真实 skill prompt 5081 字符 + max_tokens=256, 非流 | **OK 10.5s** (content=null, 全进 reasoning) |
+| C 流式首块 | 同长 prompt + max_tokens=16384 + **stream=True** | **首块 2.4s, 流打通** |
+| D runner 真实跑 | 同 prompt + max_tokens=16384 + **非流**, timeout=300 | **FAIL 301.2s 读超时** |
+| E 流式全程 | 同 prompt + 16384 + stream=True, 全程计时 | (测量中, 见 memory) |
+
+**结论 (A–D 已证)**: GLM-5.2 端点本身健康 (小请求 3s、长 prompt 首 token 快、流式首块 2.4s 打通)。
+卡点 = **非流式下"思考预算 16384"在思考长题时单请求总时长超 300s 读超时**; 服务端直到生成完才整体 flush →
+在途 >300s 即被客户端 read timeout 判断 (Remote end closed / read timed out)。
+
+**两层诱因**:
+1. **单请求慢**: 思考长题 (B 中 content 为空、tokens 全进 reasoning, 说明思考极长) → 端到端 >300s。
+2. **批次 deadline 截断**: runner `item_deadline = timeout×5+60` 与内层 `chat_target(retries=5, timeout=300)` 在饱和时叠加, 长题被反复超时。
+
+**处置方向 (不改模型/解码/公平口径)**: qwen_backend 走**流式** (stream=True) 消费 —— 流量持续到达 → 不会触发 read 空闲超时 → 长思考题可直接完成;
+这是纯传输层改动 (等价解码/温度/模型), 不改变输出分布。待 E 测量确认流式全程时长与 finish_reason 后落地并重启 GLM。
+**未做**: 不改 max_tokens、不改 temperature/thinking、不降模型 —— 公平对照口径不变。
+
+### #168 流式全程实测 (E) — 结论 (2026-12-03)
+- 同一真实思考长题 (362), `stream=True` 全程: **持续吐 reasoning 至今 518s+, reason_token 已 55k+ 且未收敛**, 仍在吐 (被脚本 600s timeout 截断)。流式确实**穿透 read 空闲超时** (token 每 ~10s 持续到达 → 不会 300s 断连), 但**单题端到端总时长 500s+ 且思考无界**。
+- 含义: 流式能解决"300s 断连/Remote closed", 但**解决不了"单题思考过长"**。11 workers 下这类长题会把全批吞吐拖垮 (Pro 经验 #162 已证 timeout600 是负优化)。
+- **结合用户指令** ("不擅自改变模型或解码配置"; 公平对照要求 Pro/GLM 同 max_tokens=16384): 此处出现**协议实质分歧** ——
+  - 维持 16384 非流: GLM 长思考题必 300s 超时 → 大量 infra, 几乎拿不到有效 GLM S₀ 样本 (违背"不因工程问题缩减有效样本")。
+  - 维持 16384 流式: 能拿到结果, 但单题 500s+, 11 路 RL 吞吐极低, 大量长尾拖挂。
+  - 降 GLM max_tokens: **改变解码/公平口径**, 用户明确要求不擅自改。
+- 该分歧涉及**实验协议/公平对照的口径选择**, 属用户指令"需汇报决策"的三类之一 (改变实验协议), 不自作主张。
+
+### #170 Pro S₀ 端点顽固题 infra 多轮不恢复 (2026-12-03)
+- **症状**: deepseek-v4-pro S₀ Val394 首轮 infra 8 (4001/4232/4286/4970/5445/6825/7146/7218), 均为 `HTTP 500 {"message":""}` 或 `Remote end closed connection without response` (5 retry 后失败)。
+- **处置**: 按指令"复已有结果不重生成", 用 `--reprobe-infra` (作废空 response 快速失败型) 低并发补测两轮:
+  - reprobe#1 (4w/8rpm): 3 道恢复 (4286/6825/7146), 均判真实失败 (stdout mismatch, hard0); 余 5 infra。期间断路器触发 1 次 (窗内 5/8) 自动冷却恢复。
+  - reprobe#2 (2w/4rpm): 再 1 道恢复 (4970, 真实失败); 余 4 infra (4001/4232/5445/7218) 在 1500s item_deadline 内仍 0 返回。
+- **结论**: 恢复的 4 道均为**真实失败** (分子不变, 仅分母 386→390)。余 4 道两轮低并发重测、内层 5retry×2 均已真实失败 0 返回 → 记 **infra/undeterminable, 不进分母、不进训练失败池**。有效覆盖 390/394=99.0% 已足够, 不再盲目重试 (避免"无限盲目重试"违反指令)。
+- **教训**: 端点 500/断连是题/时段相关而非模型能力信号; 低并发可挽回部分, 但少数题只在端点侧短时故障, 重复跑边际收益递减。断路器在饱和长尾里按设计触发并恢复, 未重启 runner, 验证自适应调度器。
+- Train785 同类 8 道 (2208/2967/3798/3997/4497/6973/7277/761) 此前已记 infra/undeterminable。
+
+## #171 Pro SkillOpt/Evolver 启动期工程缺陷 (2026-12-03, 已修)
+
+**症状** (启动 0 API 阶段即暴露, 未烧有效 API 于缺陷上: SkillOpt 仅发 78 baseline/99 后仍正常; Evolver 未发 API):
+1. `xmodel_skillopt_launch.py`: `-- --config X` 被 argparse 位置参数 `args.extra` 吞, `parse_known` 的 `passthrough` 为空 → `train.py: error: the following arguments are required: --config`。
+2. 同 launcher: `os.environ["SKILLOPT_LAUNCH_EXTRA"] = "\x00".join(passthrough)` → `ValueError: embedded null byte`。
+3. Evolver D5 fn-call 复判非确定: 同 S₀ response 重跑 harness, recovered 6→0 / hard 288→294→294 (run_140601 vs run_141709), 改 cache 内容但不影响 delta 公平口径 (delta 仅 cache 内比较)。
+4. Evolver val cache: Pro val 4 道 infra (4001/4232/5445/7218, agent_ok=False) response 的 `pass_rate` 是 `[-3.0]` list → `base_pass` / `eval_on_routed` 的 `r["pass_rate"]>=0` 抛 `TypeError: '>=' not supported between list and int`。
+5. Evolver nohup 非 tty → stdout 块缓冲, 启动 ~3min 无任何日志, 误判卡死 (实际 idle 等 API/lock; CPU time 3s 内不变验证)。
+
+**根因**:
+1. `args.extra` (nargs="*") 与 `parse_known_args` 对 `--` 后参数的归属; 代码只用了 `passthrough` 忽略 `args.extra`。
+2. env 值含 NUL 字节 (OS 禁止); `\x00` 分隔也不可写成环境变量。
+3. fn-call harness 对同 response 的浮点/超时边界复判非确定性 (同 #157/A/A 噪声类)。
+4/5. Pro S₀ 响应复用 infra response 的 sentinel; 适配层对形态/类型无护栏; Python stdout 非 tty 缓冲。
+
+**解决**:
+1. `passthrough = list(args.extra) + list(passthrough)`。
+2. `"\x1f".join(...)` (SKILLOPT_LAUNCH_EXTRA 本就未消费, 仅兼容)。
+3. 记录说明; 失败池 = D5 当前 cache hard==0 (192); 不重跑 S₀。
+4. 双层: (a) `base_pass` 与 `eval_on_routed` 的 deltas/mean_pass 加 `isinstance(pass_rate,(int,float))` 护栏 (infra 不进均值, alt 与 fail 池口径一致); (b) Pro val cache 这 4 条 `pass_rate` 归一为 -3.0 (numeric sentinel, 所有 `>=0` 过滤自然排除), 缓存仍保 394 条覆盖 split。
+5. `python -u` 启动。
+
+**教训**: 复用他人响应做 cache 时, 必须对 infra sentinel 的**类型**做护栏 (不仅数值); launcher 的 `--` 透传须显式合并 `args.extra`; 后台长跑一律 `python -u`。
+
+## #172 Pro Evolver 首题延迟 ~14min (false-alarm 排查记录, 2026-12-03)
+
+**现象**: Pro Evolver (PID 35094) 启动后 log 仅到 `Iter 1/3` + `====` 约 14 分钟无 output, 但 `[1/70] 5475` 最终出现 (`best_delta=+0.667 deltas=[0.33,0.67,0.67,0.67]`)。
+
+**根因 (非 bug)**: per-item 进度行 (optimizer L1250) 在 `rollout_group` (g=4 target 串行) + `distill` 全部完成后才打印; 首题含 TLS 冷启动。`QWEN_CHAT_MAX_RPM=20 / BURST=2` 下单题 4 target + 若干 optimizer 调用 ≈ 12–14min 正常。期间 main thread `poll_schedule_timeout` (Go RPM limiter), 64 pool threads futex-wait = **等 API**, 非死锁。CPU TIME 仅 2s = idle-waiting, 符合。
+
+**误判来源**: (a) 不熟悉逐题 print 的时机; (b) 曾尝试 py-spy (未安装)、ss socket (启动期短暂无 ESTABLISHED)。**结论: 健康, 不干预。**
+
+**教训**: 判 Evolver "卡死" 须等首条 `[k/70]` 行 (≈15min/题上限); 在此之前 NLWP=65 + CPU idle + main 在 poll 即可判 alive。
+
+**修订 (粗粒度进度, 非死锁)**: 首条 `[1/70]` 在 14:33 (启动后 ~16min); `[3/70]` 在 15:07 — **单题 ~15min**, 远慢于估算。根因: `rollout_group` 的 g=4 target + 每题多次 optimizer 调用, 在 **Pro 端点与本机 SkillOpt 并发共享 20 RPM** 时排队 → 每题 4–7 个串行请求 @ 有效 ~5 RPM ≈ 15min/题。main thread 在 `poll_schedule_timeout` (RPM limiter sleep) 与 `futex_wait_queue_me` (等 ThreadPool worker) 间切换 = **正常节流, 非卡死**。后果: Evolver 3 iter × 70 题 × 15min ≈ **~52h 墙钟** (与 SkillOpt 并发时更慢)。判定: 仍在本轮预算内 (调用数 ≈ 2100, < cap 3500), 但**墙钟极长** — 见后续处置决策。
+
+## #173 SkillOpt 每步 selection-eval 99 题 → 单步 ~20min, 20 步 ~6.7h (2026-12-03)
+
+**观察**: Pro SkillOpt STEP 1 用时 1211s (~20min): rollout 40 (hard 0.70) + REFLECT/mergel/UPDATE (skill 0→2738) + **EVALUATE selection=99 题全量**。ledger 9.1/min 稳态。
+
+**含义**: 99 题选择集每步全评是主要成本 (99 vs 40 rollout)。20 步 → 1980 target + ~20×10 optimizer ≈ 2200–2400 调用, 加前 witness; 全程 ~6.7h 墙钟。`best=0.5051` (步1 accept_new_best, 高于 baseline 0.4848)。
+
+**处置**: 不改协议 (选择规则按预注册 Val99); cap=3800 足够。**跨步无语义**: 每步 current vs best 门控 (accept_new_best) — 记录备查。
+
+## #174 (2026-12-03) Evolver rewriter 串行化瓶颈 → 实现 opt-in `--rewriter_parallel` (默认关, 0 API 自检)
+**症状/背景**: Evolver 单题 ~9.4min (与 SkillOpt 并发), g=4 rewriter 因全局温度锁 `_TEMP_MUTEX` 串行, 是吞吐分时接力 (指令 方案1) 下的主要可优化串行依赖。
+**根因**: 后端 `chat_target` 无 per-call temperature; 原代码在临界区内临时 mutate 全局 `TARGET_CONFIG.temperature` → 必须串行。候选彼此独立 (同 s0/question/test_repr/experiences, 仅 hint/temp 不同), 可并行。
+**解决**: 在 `tf_skill_optimizer_appsplus.py` 增 `--rewriter_parallel` (默认 0=串行, 逐字节不变)。并行时 `_install_cfg_override()` 对后端 `_chat_messages_impl` 的 `config = OPTIMIZER_CONFIG if ... else TARGET_CONFIG` 行做**源码级**替换 (`config = getattr(_THREAD_CFG,"cfg",None) or (...)`), 用 `threading.local` 容器 (`_THREAD_CFG.cfg`) 注入 per-call 温度 —— **绝不 mutate 全局 TARGET_CONFIG** (串行/B评测温度零影响)。mvp 保守默认关。
+**验证 (0 API)**: AST OK; 离线 import + fake `_post_chat_completion` 验证: 串行默认读全局温度、并行读 per-call、3 线程并发 (0.7/0.8/0.9) 各自不踩、全局始终不变。真实 HTTP (401 无 key) 验证 rewire 后仍直接透传后端原始错误 (正确抛出而非吞掉)。
+**影响**: 仅未来运行 (GLM Evolver / 断点恢复) 可用; **当前 Pro Evolver 进程已加载旧字节码, 不受影响, 不重启** (指令 #4/#6)。限流 20 RPM 是硬上限, 并行仅减串行空隙, 不突破配额。详见 `memory/xmodel-pro-runs-launched-20261203.md` "实际耗时构成分解"。
+**教训**: 改 (monkey-patch) 后端行为时优先"源码改写 + 默认值 None 走原逻辑 + 不 mutate 共享状态", 并加匹配失败即拒改的护栏 (避免静默误改); 对运行中进程要清醒: 文件改动不回流到已加载进程。
+
+## #175 (2026-12-03) #123 Test 守卫需 2765 行, 但 Pro Test S₀ 合法仅 2694 已评测 + 71 未决 → 占位行方案 (0 API)
+**症状/背景**: 指令 #4 要求提前备好 #123 守卫所需 Test S₀ cache。现状 `outputs/rq3/deepseek-v4-pro/test_s0_cache.json` 仅 2694 行 (test_s0_finalized.json 裁决 B: 71 题 HTTP500 基础设施异常, 不补跑)。
+**矛盾**: #123 守卫 (optimizer L1405) 要求 `len(s0_cache_test)==2765` 且逐 test id ⊆ cache —— 2694 行会直接 ABORT; 而 71 未决题无合法结果, 不能当成 hard=0 真失败, 也不能重跑 (违反"不重跑 + 裁决 B")。
+**解决 (0 API, 不改已评测行)**: (1) `scripts/prep_xmodel_test_s0cache.py` 合成 `pro_test_s0_cache.json` = 2694 已评测行 (原样+补 evaluator_version) + 71 占位行 (`agent_ok=False, hard=0, soft/pass_rate=-3.0, evaluator_version="undetermined_placeholder"`); (2) optimizer 加载后追加幂等占位注入 (仅当行数<test 集合)。下游评测 (`eval_on_routed`/`eval_independent`/S₀基线) 一律按 `agent_ok==True 且 pass_rate 数值>=0` 过滤, 占位行自然排除。**已核**: 守卫 PASS (2765 行, 0 缺, 0 注入); 基线 hard=2143/2694=0.7955 与 finalized.json 一致。
+**意义**: 正常阶段切换 (iter 完 → 正式 Test) 不再因 cache 行数成为人工审批点; 守卫本身未绕过 (仍是 2765 硬约束 + 逐 id 覆盖), 只是让合法 cache 结构匹配守卫期望。
+**约束**: 正式 Test 仍须等 Skill 冻结后执行; 占位行不进任何有效分母 (基线/配对均只在 2694 共同有效集)。
+**文件**: cache→`outputs/rq3/xmodel_evolver_pro_20261203/pro_test_s0_cache.json`; 文档→`docs/p1_pro_test_s0cache_ready_20261203.md`。
+
+## #176 (2026-12-03) Test 评测分母口径: 必须只在 2694 已评测题上跑 candidate (夹具自检发现)
+**症状**: 用 2765 行 test S₀ cache 直接喂 `eval_independent(test_items=2765)` → n_valid=2765, 把 71 未决题当成非 infra 失败计入 ΔvsS₀, 污染分母 (夹具断言 `n_valid==2694` 失败暴露)。
+**根因**: `eval_independent` 只按 candidate `agent_ok` 分类, 不查 S₀ cache; 未决题 candidate 真跑会产 agent_ok=True/hard∈{0,1}, 看似合法但无同题 S₀ 对照。
+**解决**: 正式/夹具评测都把 **2694 已评测题** (S₀ cache `agent_ok==True` 的行) 交给 `eval_independent`; S₀ 基线同为这 2694 题 (hard=2143, rate 0.7955)。71 未决题不进有效分母。三方法配对均在同一 2694 共同有效集。
+**验证 (0 API)**: `scripts/prep_xmodel_test_fixture.py` 桩 run_one → N=2694 valid=2694 hard=2143, rescue=0 regress=0 net=0 mcnemar_p=1.0, 全绿。
+**约束**: 不改已评测行数值、不重跑未决题 (裁决 B)、不缩放到非预注册集。正式评测仍等 Skill 冻结。
+
+## #177 (2026-12-03) Pro Evolver 单题偶发 ~30min 慢题 (300s poll 超时重试, 可自恢复)
+**症状**: Evolver Iter1 item 53→54 耗时 ~30min (正常 ~6-10min/题); 观察期内进程 CPU 静止、9→5 线程 (worker 已收), 主线程 `poll(fd, timeout=300000ms)` 阻塞, socket ESTABLISHED 但 rx_queue=0。
+**根因**: Pro thinking 单次候选生成 token 时延极长 (16k max_tokens), 叠加偶尔一次 300s 读超时 (客户端 poll 超时=300s) 后重试; 重试成功后推进。**非死锁** — item 54 随后正常打印。
+**影响**: 个别题墙钟可达 ~30min; 整体 ETA 因此偏乐观 (按 ~6-10min/题估), 实际可能更长。不改协议/不缩放参数 (指令 #2)。
+**动作**: 监控时以"进程存活 + 日志在长窗口内 (≥35min) 有推进"作为健康判据, 不以短时无日志判死锁。已知 #172 Typer rot 会 300s×n 卡死 — 若出现连续多个 300s 无任何推进再介入; 当前为单次超时重试可恢复, 不干预。

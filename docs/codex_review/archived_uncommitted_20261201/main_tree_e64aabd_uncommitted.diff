@@ -1,0 +1,839 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index d761aa4..3900460 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -149,3 +149,10 @@ python eva/tf_global_v2_aime.py --data ... --skill ...
+ ## 下一步方向
+ 
+ 详见 `memory/next-steps.md` 和 `docs/` 下的设计文档。
++
++**2026-12-01 P0 阶段 (APPS-Plus 基线可靠性, 0 API 完成)**:
++- P0-1 Flash 完整性复核: 原始 +2.68 pp 保留; 训练失败池 27/27 真实; 剔除全部已知缺陷后 +2.691 pp (p=7.6e-4) → "坏题贡献 75%" 不成立 → `docs/p0_1_flash_integrity_review.md`
++- P0-2 统一评测层: `appsplus_eval_runner.py` (`runner_v2_contract_route`) + `appsplus_contract_oracle.py` + 回归夹具
++- P0-3 扩容: 保持 2:1:7 seed42 不重切分; 取消 train 80 截断 + val 覆盖 395; 静默截断三处待修 → `docs/p0_3_train_val_expansion_recommendation.md`
++- P0-4 D4 门控证据层预注册 (M1~M4, 只更严) → `docs/d4_gate_evidence_preregistration.md`
++- 问题清单: `docs/phase2_issues.md` #28a~#28h; 里程碑: `memory/p0-baseline-reliability-20261201.md`
+diff --git a/docs/phase2_issues_202611.md b/docs/phase2_issues_202611.md
+index a7c70ed..16becc9 100644
+--- a/docs/phase2_issues_202611.md
++++ b/docs/phase2_issues_202611.md
+@@ -2993,6 +2993,17 @@ id 作 dict key, value 里**不带** `id` 字段; 而 `_by_id` 按「list 或 di
+ 
+ **教训**: `hard=0` 不等于"模型不会做"。任何下游消费 S₀ cache 的地方都必须同时看 `agent_ok`。
+ 
++## Issue #145 追记 · `train_n` 口径: 冻结参数表写 21, 早期设计写"cache 长度" (2026-12-01, 0 API)
++
++- **两处说法不一致**: `memory/glm-s0-infra-refill-20261130.md` 冻结参数表写 `train_n=21`;
++  早期设计 ("S₀ 来源 cache 即 fail 池, train_n = cache 长度") 推出的 GLM 值是 48 或 80。
++  Pro 侧能工作是因为它的 cache 覆盖全 80 题 (57 legal fail + 19 pass + 4 infra), `train_n=80` = 全量。
++- **代码实况** (`tf_skill_optimizer_appsplus.py:1157-1160`): fail pool = **全量 train split(80)** 中 cache `hard==0` 的题,
++  按难度排序取前 `train_n`; 不区分 `agent_ok`。
++- **GLM 影响**: legal fail = 9 (全部 `interview`)。若包装层只剔除 infra → pool=9, `train_n` 取 9/21/80 都只会
++  在"9 道 fail 是否额外带 pass 题进诊断"上有差别, 不会引入 infra。
++- **未决**: GLM 用 9 (fail only) 还是 21 (9 + 12 道 pass 作对照), 需用户确认; 两者都不改变 test 口径。
++
+ ## Issue #132 — 补跑进程"静默假活": 卡在 `merge bases` 后零 HTTP 发送, 进程却长时间挂住 (2026-11-28 16:20–16:45)
+ 
+ **症状**: `bash scripts/rq3_a_refill.sh glm-5.2 train /tmp/glm_infra_ids.txt` 打出 `[rq3a] merge bases: 盘上已有 80 题`
+@@ -3273,3 +3284,77 @@ d26 脚本读的是 raw items → 系统性地漏数。
+ **教训**: 归因类实验里 "历史 Arm1 失败" 与 "当次超时" 必须分开 —— 本次 20 道 infra 全部来自回归集合
+ (历史标签即 S₀ pass / Arm1 fail); 其中 8 道另一臂当次是 Pass/fail 的可判结果, 若把超时臂当作失败
+ 就会把这部分错误计入 "回归复现", 高估复现率。
++
++## Issue #145 · #19 启动前: GLM val S₀ 34 题 infra + 生产 Evolver 把 infra 当"失败"进训练/门控 (2026-12-01, 0 API)
++
++**症状 (读盘复核, 未发请求)**: `outputs/rq3/glm-5.2/val_s0_cache.json` 100 题中
++有效 66 (hard=1: 48 / hard=0: 18), infra 34 (`agent_ok=False`, `pass_rate=-3.0`; 28 次 read timeout + 6 次 Remote end closed)。
++`val_s0_summary.json` 是旧统计 (48 pass / 52 fail / 34 agent_fail), 把 infra 混进 fail_pool 计数。
++
++**根因 1 (口径)**: 生产 Evolver 侧 `eval_on_routed` (`tf_skill_optimizer_appsplus.py:601`) 的 turn1 为
++`S₀-cache hard==1 → 复用`, 其余一律进 turn2 调候选; `keep_better` `pass_rate` 取 max ⟹ `-3.0` 在 **S₀ 侧恒输**,
++infra 题只能"候选成功才能得分", S₀ 侧**系统性低估 34/100**。与 Issue #135 同型 (val 通道仍未隔离 infra)。
++
++**根因 2 (训练池)**: fail pool = `hard==0` 且不看 `agent_ok` (`:1157`), `--train_n` 默认取"难度排序后的前 N 道"。
++若 `--train_n 80` ⟹ 26 道 train infra 进诊断/经验生成; 冻结值 `train_n=21` 又是 canonical `train[:80]` 按难度排序的前 21,
++不保证覆盖全部 9 道 legal 失败 (5395/5449/5987/6911/6968/7205 等不在其中)。
++
++**根因 3 (写盘)**: `rq3_b_eval_val.py` 只在 `--only-ids` 时合并旧 cache, 否则整表重写;
++若用 `--only-ids` 只跑 34 道, 浮动的 18 道 legal 失败可能被覆盖改判。⟹ 不能直接"补跑 val"。
++
++**处置 (未执行, 待用户裁决)**:
++1. 不改冻结算法本体 (`tf_skill_optimizer_appsplus.py` 不动);
++2. 在 RQ3-B 包装层 (`scripts/rq3_b_train_arm1.py`) 生成 run 目录内派生的 `train_s0_cache_rq3b.json`:
++   剔除未识别状态 (非 `agent_ok=True`), 只保留 45 pass + 9 legal fail, 断言 legal fail = 9;
++3. fail pool 传入前断言 `agent_ok is True and hard==0`;
++4. val: 写 0 API 的过滤步骤 —— 从 cache 派生门控用 val 列表, 只留 66 有效题,
++   分母 = 66, **S₀ 基线 48/66 = 0.7273** (与 48/100 混合口径不可比, 显式标注);
++5. 不新增付费请求: 34 道 infra 不再补跑 (与 #27 裁决一致), val 覆盖率记 66% 并在结果表中单列。
++   ⚠️ val 分母变化使门控与 Pro 运行 (100 道有效) 不同口径, 需在 GLM 报告中注明 (跨模型门控不可逐位比较)。
++
++**教训**: "infra 当失败" 若只在 train 侧修, val 门控仍会带入同类污染;
++任何 read-only 统计脚本对 `pass_rate<0` 必须先 `agent_ok` 分流再算通过率/失败池。
++
++## Issue #146 · APP5 失败池被评测口径污染: 三套 I/O 字面量约定 + 13 道接口题被按 stdin 评 + 测试数据损坏 (2026-12-01, 0 API)
++
++**症状** (#29 D2′ Phase 1 离线审计, 脚本 `scripts/d2p_offline_analysis.py` + 参考解交叉校验):
++Pro train 17 道 legal fail 中只有 3 道是"模型真做错"; GLM train 9 道中 residual 6 道。
++val100 28 道 legal fail 里 21 道参考解在修好路由后**仍不过** ⟹ val 门控 delta 约 3/4 由坏题贡献。
++
++| 池 | legal fail | 走错路径 (参考解修后可通过) | 题面/测试损坏 | residual |
++|---|---|---|---|---|
++| Pro train | 17 | 13 | 1 (5449) | 3 {1430 3516 5987} |
++| GLM train | 9 | 6 | 3 {6968 5089 5395} | 6 (= Pro 3 ∪ {6911 7205}) |
++| Pro val | 28 | 7 | 21 | 7 + 2 待复核 |
++
++**根因**:
++1. **I/O 字面量三套约定互不兼容**: (a) 参数列表 `[[13,2]]` (5987, 正确); (b) 实参包一层 `[[[[grid…]]]]` (3516);
++   (c) Python repr 字符串 `['"0110111"']` (1430)、`['"babad"']` (5266)。
++   `_d5_is_fn_call_item` (`tf_skill_optimizer_appsplus.py:690`) 只认 `isinstance(si[0], list)` ⟹ (b)(c) 掉进 stdin 路径。
++2. **题面是 LeetCode 接口但没有接口标记**: train 80 中 13 道题面以 `class Solution:` 开头 (5987/1430/3516/7205/5395/6911…),
++   但 stdout 路径要求"读 stdin 写 stdout"。同时 SkillOpt `appsplus/rollout.py:_build_user` 写死
++   "Write a complete, self-contained Python program that reads from stdin" ⟹ **题目指令与题面自相矛盾**,
++   模型写 stdin 程序或类解法都可能是"合理"的, 评测两边都可能判错。
++   `S0_DEFAULT` (`initial.md`) 也完全是 stdin 启发式 (first token n/t …), 未提 `class Solution`。
++3. **测试数据损坏**: 5449 `stdin` grid 多两行 `[]` 且 `stdout=[0]` (题面示例 = 3); 3516 期望 `[0]` (示例 35);
++   5430/5266 期望值多一层引号 (`'"bab"'`)。train 全为 `interview` 难度且**无 `solutions` 字段**,
++   只能靠 `raw_solution` 逐题复核, 无法自动清洗。
++4. **评测器内部不一致**: D5 fn-call harness 有 `_d5_values_equal` (数值相等即 pass), stdin 路径仍是
++   `_normalize_stdout` 字符串比较 ⟹ 4 道纯浮点尾零差异 (4191/6679/5700/7219) 在 stdin 路径被判 fail。
++   `stdout mismatch` 不能直接当作"输出格式错误"的证据。
++5. **val100 选样偏向评测器友好题**: 未入选的 36 道 fn-call 题里 30 道题面带 `class Solution`;
++   选样规则未在代码中定位。
++
++**影响**:
++- D1′ 的 49 题"回归复现"中，有多少是候选 skill 真使坏、多少是坏题上的采样噪声, 无法从现有产物区分
++  (cache 未存 response, Issue #140)。
++- D2′ 经验学习信号: "失败池" 大部分不是经验不足; 现有池不足以支撑多失败归纳 (D2′-D) 与成功对照 (D2′-E)。
++- D4 门控: paired rescore 如果建立在坏题上, 证据质量不会提升。
++
++**解决方案** (未实施, 待 #29 裁决):
++① 用 `raw_solution` 建 0-API 回归夹具; ② 按题面 `class Solution`/`def f(` 抽签名统一三套字面量;
++③ 剔除损坏题后重算失败池; ④ stdin 路径也改用数值比较; ⑤ val 选样改为按可评性。
++
++**教训**:
++- "题面里有什么接口"与"评测器按什么接口打分"必须由同一个字段决定; 靠 `stdin[0]` 的类型猜接口会漏。
++- 参考解交叉校验是 0-API 下唯一能区分"模型错"与"评测器错"的手段, 今后任何失败池用于经验学习前都要先跑。
+diff --git a/memory/d1p-attribution-20261130.md b/memory/d1p-attribution-20261130.md
+index 9e95b2f..70742eb 100644
+--- a/memory/d1p-attribution-20261130.md
++++ b/memory/d1p-attribution-20261130.md
+@@ -4,6 +4,9 @@
+ 不是"重跑到正向"。脚本: `scripts/rq3_d_regress_attribution.py` / `scripts/rq3_d_run.sh`。
+ 产物: `outputs/rq3/deepseek-v4-pro/d1p/` (items/ pairs/ calls.jsonl manifest.json d1p_report.json)。
+ 
++> **2026-12-01 报告修订 (按用户裁定执行)**: 本版四处数字/定义更正, 均由 `pairs/*.json` 与
++> 独立的 `items/*.json` 两路重算得到, **未假定任何一组旧数字正确**; 不重新开展 D1′ 实验。
++
+ ## 预注册设计 (结果前固定)
+ 
+ | 项 | 值 |
+@@ -22,53 +25,87 @@
+ 
+ ## 进度
+ 
+-- [x] 工程验收批 20 题 (id 按号排序前 20, 结果前固定): 20/20 配对落盘, response/code/usage/wall/fail_reason 齐全
++- [x] 工程验收批 20 题 (id 按号排序前 20, 结果前固定): 20/20 配对落盘
+ - [x] 剩余 165 题 (rest165.ids): 165/165 配对落盘, 结束于 2026-12-01 00:57
+-- [x] 报告 `--report` (185/185, missing=0) + 六假设分析 (见下)
+-- 调用量: 370 逻辑请求, **344 合法 arm + 26 infra arm** (逐 arm 600 s 外框超时, 事件 ~600 s 墙上时间)
++- [x] 报告 `--report` (185/185, missing=0)
++- 调用量: 370 逻辑请求 = **344 合法 arm + 26 infra arm** (逐 arm 600 s 外框超时; 20 题至少一臂 infra, 其中 6 题两臂皆超时)
+ 
+-## 全量结果 (185 题, 2026-12-01 `--report`)
++## 全量结果 (185 题, 从逐题记录重算)
+ 
+-| 类别 | n | 含义 |
+-|---|---|---|
+-| not_reproduced | **76** | 新 S₀ Pass / 新 Arm1 Pass → 历史回归**未复现** |
+-| reproduced | **49** | 新 S₀ Pass / 新 Arm1 fail → 历史回归复现 (其中 hard=1 的 Hard 类 21 道, pass_rate 0/0.33/0.67) |
+-| both_fail | 20 | 两臂皆 fail |
+-| flipped | 20 | 方向翻转 (新 S₀ fail / 新 Arm1 Pass) |
+-| infra | 20 | 至少一臂 600 s 超时 (26 个 infra arm: A_s0 超时 13 / B_arm1 超时 13, 其中两臂皆超时 6 题) |
++### 四格表与边际 (非 infra 165 题)
+ 
+-**非 infra 165 题的左右分布**: S₀ pass 116 / fail 49; Arm1 pass 96 / fail 69 → 净 −20。
+-同配置同 skill 的重生成下, 这一子集净变化仍是负的, 但 185 题集合按历史回归挑选, **不能**外推为总体退化率。
++| | 新 Arm1 pass | 新 Arm1 fail | 合计 |
++|---|---|---|---|
++| **新 S₀ pass** | 76 (both pass) | 49 (reproduced) | **125 (75.76%)** |
++| **新 S₀ fail** | 20 (flipped) | 20 (both fail) | **40** |
++| 合计 | **96 (58.18%)** | **69** | 165 |
+ 
+-**最大事实**: 76/165 (46%) 的历史回归**复现不了**。历史回归题在 Pro + temp 0.0 + 同 skill 下并不稳定,
+-回归计数中采样波动占比很大 (与验收批 13/17 一致)。
++- S₀ 125/165 = 75.76%; Arm1 96/165 = 58.18%; 净变化 = 救回 20 − 回归 49 = **−29**
++- 不一致对 b=49, c=20 → McNemar 精确双侧 **p = 0.000636**
++- infra 20 题单列, 不进上表 (另: 四分类里的 not_reproduced 即 both pass 76)
+ 
+-**复现的 49 道分布**: 32 道 pass_rate=0.0, 4 道 0.33, 13 道 0.67 —— 2/3 是**部分通过**,
+-说明多是"少数测试用例错"而非崩坏。按 fail_reason 定型 (armB):
+-stdout mismatch 31 (29 道输出值与历史不同, **没有一道是逐字相同** → 不是判题器抖动, 是模型给出不同答案);
+-nonzero 10; RuntimeError 5; timeout 3。
++### 状态的明确区分 (避免 "not_reproduced" 一名双义)
+ 
+-**flipped / both_fail 的新 Arm1 全部 hard=0** → 这些题在新生成里本来就不可能通过
+-(与 A_s0 同步失败或翻转为 S₀ 失败), 不构成"skill 把题做坏了"的证据。
++| 状态 | n | 占 185 | 占 165 非 infra |
++|---|---|---|---|
++| 两臂皆 pass (历史回归**不成立**) | 76 | 41.1% | 46.1% |
++| **回归复现** (S₀ pass / Arm1 fail) | 49 | 26.5% | **29.7%** |
++| 两臂皆 fail | 20 | 10.8% | 12.1% |
++| 翻转 (S₀ fail / Arm1 pass) | 20 | 10.8% | 12.1% |
++| infra (至少一臂超时) | 20 | 10.8% | — |
+ 
+-**infra 与延迟**: 超时集中在长时间思考后仍 Pass/部分通过的题 (10/30/60 s 桶里 not_reproduced 分别 25/26/6,
+->300 s 桶里则多为 reproduced/infra)。典型 case: id 5052 A_s0 600 s 超时而 B_arm1 484.7 s Pass;
+-7094 / 884 / 7023 同型。⟹ 历史 Arm1 失败里至少有一部分是**当次生成长度/时延吃满**,
+-定位为 infra 而非模型能力问题。
++**未复现 = 116/165 = 70.3%** (两臂皆 pass 76 + 两臂皆 fail 20 + 翻转 20)。
++"未复现" 中只有 76 道能支持"skill 无害", 另 40 道里仍有 20 道 Arm1 pass 而 S₀ fail。
+ 
+-## 六假设裁决 (基于上述证据)
++### 复现的 49 道: 通过率分布 (Arm1 当次 pass_rate)
+ 
+-| 假设 | 裁决 | 证据 |
++| pass_rate | n | 占比 |
+ |---|---|---|
+-| 随机性与模型波动 | **主因 (高置信)** | 46% 未复现; 复现的 49 道里 2/3 是部分通过; temp 0.0 下仍如此 |
+-| 输出格式经验过度泛化 | **部分成立 (中)** | 复现失败的 31 道 stdout mismatch 是"输出值不同", 未见"格式变形"模式; 但 hard 类 21 道复现失败不排除泛化 |
+-| 入口规范冲突 | **无证据** | 复现失败中 RuntimeError(NameError/入口) 仅 5 道, 且 185 题中 class 风格极少 (D3 §A2) |
+-| 算法逻辑负迁移 | **弱支持 (低)** | 复现失败的 29 道输出值不同不能区分"逻辑错"与"同一思路采样差异" |
+-| 经验之间相互干扰 | **不可判定** | 单 skill 重生成无法分离条款贡献; 需 D3 路径 B 的定向条款配对 |
+-| 失败池覆盖不足 | **未涉及** | 属 D2′; 本实验不提供该证据 |
++| 0.0 (完全失败) | **32** | **65.3%** |
++| 0.33 | 4 | 8.2% |
++| 0.67 | 13 | 26.5% |
++
++⟹ 约 **1/3 是部分通过, 约 2/3 是完全失败** (此前写成"2/3 部分通过"系方向写反, 已更正)。
++按 hard 口径: 49 道中 hard=0 的 45 道 (0.00×32 + 0.33×4 + 0.67×9), hard=1 的 4 道 (0.67×4)。
++
++### flipped 与 both_fail 的 hard 值 (定义澄清)
++
++- flipped 按定义 = 新 S₀ fail / 新 Arm1 pass ⟹ **Arm1 必为 hard=1** (20/20 实测 pass_rate=1.0)。
++  此前 "flipped 的新 Arm1 全部 hard=0" 与定义冲突, 系对字段的误读: 为 hard=0 的是**同一题的 A_s0 臂**, 不是 B_arm1。
++- both_fail 的 Arm1 pass_rate: 0.0×16 / 0.33×1 / 0.67×3 (均 hard=0)。
++- 已核验 370 arm 整体 `hard=1 ⇔ pass_rate=1.0`: (1,1.0)=227, (0,0.0)=80, (0,infra)=26, (0,0.667)=24, (0,0.333)=12, (0,0.5)=1。
++
++### fail_reason 与"输出值与历史不同"的来源说明
+ 
+-**适用边界 (必须随数字一起报)**: 这是 185 道按历史回归选出的诊断集合, 其重测结果不能估计 Evolver 在
+-测试集上的总体效果; 未复现的题, 其新生成代码里的错误不得解释为历史回归原因。
++复现的 49 道按当次 Arm1 fail_reason: stdout mismatch 31 / nonzero 10 / RuntimeError 5 / timeout 3。
++
++> **来源限制 (必须注明)**: 历史 Arm1 产物**没有 response、没有 fail_reason** (Issue #140 已确认,
++> 见 `d3-interface-diagnosis-20261130.md` §A3)。因此"29 道输出值与历史不同、无一道逐字相同"这句话
++> **无法与历史原始输出比对**, 其唯一可核验的表述是"当次 29 道 mismatch 之间互不相同"。
++> ⟹ 不能据此排除 evaluator 波动, 也不能据此认定是模型算法差异。
++> 同理: stdout mismatch 不必然 = 输出格式错误 (也可能是算法算错); RuntimeError 不必然 = 入口错误。
++
++## 裁决 (2026-12-01 按用户修订口径)
++
++| 假设 | 裁决 | 现状 |
++|---|---|---|
++| 模型生成波动 | **波动现象明确** | 两臂皆 pass 76 + 两臂皆 fail 20 + 翻转 20, 同 skill 同 temp 0.0 下方向不稳定 |
++| — 波动是否为主因 | **主因归属未证实 (P0)** | 185 题是按回归挑选 + 条件选择 + 均值回归; 回归复现 49 > 翻转 20, 不能把 skill 的负效应完全归给随机性 |
++| 输出格式经验过度泛化 | 存在可疑信号, **需代码证据 (P1)** | mismatch 31 道的实际代码未与 skill 条款逐条对照 |
++| 算法逻辑负迁移 | **尚未排除 (P1)** | mismatch 同样兼容"算法错" |
++| 失败池覆盖不足 | **尚未研究 (P0)** | 移交 D2′ |
++| 经验相互干扰 | **尚未确定 (P1)** | 单 skill 重生成无法分离条款贡献 |
++| 入口规范冲突 | 暂无充分支持证据 (P2) | RuntimeError 仅 5, 且不等同入口错误 |
++
++## 下一步的问题形式 (D2′/D4 的共同前提)
++
++把每题视为生成分布: p_i(S) = P(hard_i = 1 | S), 目标量 J(S) = (1/N) Σ p_i(S)。
++单次生成只是 p_i 的一次 0/1 采样, 所以 185、2676 上的任何差值都是**噪声估计**。
++四个风险区 (均为待验证的机制假设, 不是已确认缺陷):
++1. 失败池构建 — 单次失败可能是噪声 (D2′-A/B);
++2. 经验生成 — 从单个失败样本归纳 (D2′-C/D/E);
++3. 候选评估 — 单样本打分 (D4 paired rescore / adaptive resampling);
++4. 晋升门控 — 在噪声上做选择 (D4 success preservation / subgroup)。
+ 
+ ## 验收批的分类结果 (仅工程验收, 不作为继续与否的依据)
+ 
+@@ -80,9 +117,8 @@ nonzero 10; RuntimeError 5; timeout 3。
+ | both_fail | 1 |
+ | infra | 3 |
+ 
+-在 17 道非 infra 题中 13 道未复现, 与全量 76/165 = 46% 同向。
+-
+ ## 期间发现 (详见 `docs/phase2_issues_202611.md`)
+ 
+-- #141 子进程假死 (共享进程组 timeout -s KILL) — 已修
++- #141 子进程假死 — 已修
+ - #142 manifest 被 GLM 探针误覆盖 — 已恢复并留审计字段
++- #144 长思考题 600 s 外框超时 — 记录为 infra, 不并入模型失败
+diff --git a/memory/glm-s0-infra-refill-20261130.md b/memory/glm-s0-infra-refill-20261130.md
+index 576463a..3eb1fdd 100644
+--- a/memory/glm-s0-infra-refill-20261130.md
++++ b/memory/glm-s0-infra-refill-20261130.md
+@@ -1,55 +1,43 @@
+-# GLM-5.2 (#27/#19) train S₀ 基建失败补跑 — 2026-11-30 状态快照
++# GLM-5.2 (#27/#19) train S₀ 基建失败补跑 — 2026-11-30 起, 12-01 结束
+ 
+-**状态**: 进行中 (engine4, 串行逐题, 每题外框 600 s, 单次 socket 超时 240 s)
++**状态**: **已结束 (2026-12-01 用户裁决: 停止补跑, 不再同配置 refill, 不改冻结配置)**
+ 引擎: `data/offline/rq3_engine/refill_one.sh` (v2) + `scripts/rq3_a_refill.sh`; 1 API 请求/次, RPM 12, workers 2 冻结不变。
+ 日志: `outputs/rq3/glm-5.2/refill_engine4.log`, `refill_engine.tsv`, 单题 `refill_engine_<id>.log`。
+ 
+-## 当前口径 (80 题, train[:80] seed42 capped split)
++## 最终口径 (80 题, train[:80] seed42 capped split)
+ 
+ | 类别 | n | 说明 |
+ |---|---|---|
+-| 有效通过 | 43 | 全部 `interview` 难度 |
++| 有效通过 | 45 | 全部 `interview` 难度 (43 → 45: 补跑中 **262** (291 s) 与 **5435** (98 s) 两题 RECOVERED, 其余 26 题 600 s 外框 rc=143 判 infra) |
+ | 有效失败 (legal) | 9 | 1430 3516 5089 5395 5449 5987 6911 6968 7205 |
+-| 基础设施失败 | 28 | 194 262 362 560 864 1052 2295 … 7379 (见 cache) |
+-| 合计 | **80** | ✅ 43+9+28=80 |
++| 基础设施失败 | 26 | 194 362 560 864 1052 2295 2303 2313 2591 2760 3113 3324 3618 3816 4497 4525 4566 5554 5698 5743 6563 6894 6937 7128 7166 7379 |
++| 合计 | **80** | ✅ 45+9+26=80 |
+ 
+-**⚠️ 更正 (2026-11-30, 见 p1-5 §3.4)**: 上句 "7 道 stdin" 是错的 —— 用 `^def` 正则判风格时 `class Solution:`
+-题面被误判为 stdin。实测 9 道 legal 失败的构成:
+-- **7 道 `class Solution` NameError**: 1430 3516 5395 5449 5987 6911 7205 (fail_reason 为
+-  `_d5_pair_0.py line 22: sol = Solution() ... NameError`), 均被 `_evaluate_fn_call` 路由
+-- **2 道 stdin 输出格式**: 5089 (精度 47052.10714286 vs …857), 6968 (tab vs space)
+-
+-⟹ 训练池 legal 失败 **以接口自包含失败为主体**, 与 Pro 池同构 (Pro 4 道 class-Solution + 其余格式)。
+-"D2 按风格分层在本 split 不可直接实施" 的结论 **需重新评估**: 训练题里 fn-call 路由有 9 道,
+-其中 7 道真实失败 → def/class 类失败 **确实在训练池里** (只是被旧口径漏数)。
+-→ 原三路径 (a)/(b)/(c) **撤回**, 待重新裁决。
+-
+-## 可选留 (不可更改) 参数
+-
+-config 均为 frozen: model glm-5.2, base https://aimpapi.midea.com/t-aigc/aimp-glm/v1, max_tokens 16384,
+-temp 0, stream false, thinking server_default, g=4, iters=3, num_exp=3, max_pool=12, train_n=21, val 100, test 2675。
++- **有效评测 54 / 基础设施失败 26 / 覆盖率 54/80 = 67.5%**
++- `s0_summary.json` 曾被子单题 `--only-ids` 运行覆盖 (train_n=1), 已由 `scripts/glm_s0_finalize.py`
++  从 cache 重算 (0 API), 含断言 `45+9+26=80` 与 fail pool 全部 `agent_ok is True and hard==0`。
++- 训练侧缺 32.5% **与 Pro test 缺口不可类比**: 训练题缺失只削弱失败池采样面, 不改变评测口径/分母。
+ 
+-## 补跑前的关键事实 (用户要求的 80 题口径核对)
++## 9 道 legal 失败的构成 (2026-11-30 更正, 见 p1-5 §3.4)
+ 
+-- 有效通过 43 + 有效失败 9 + 基础设施失败 28 = **80** ✅
+-- API attempts: 上一个 summary `attempts_http=208` (含重试), tracker=`calls=52, completion_tokens=162471`
+-  → 单题上限超长生成 (162471 ≈ 16384 × 10, 说明多次重试/多次生成被计费)
+-- 缓存覆盖: `train_s0_cache.json` 80/80 条, 每条 `agent_ok` 已标 False 的 28 道 infra 全在。
+-
+-## 中期结果 (2026-11-30 02:29 UTC, engine4)
++- **7 道 `class Solution` NameError**: 1430 3516 5395 5449 5987 6911 7205 (fn-call 路由)
++- **2 道 stdin 输出格式**: 5089 (精度 47052.10714286 vs …857), 6968 (tab vs space)
++⟹ 训练池 legal 失败以**接口自包含失败**为主体, 与 Pro 池同构。
+ 
+-| id | 结果 | wall |
+-|---|---|---|
+-| 194 | STILL_INFRA | 600 s (×2) |
+-| 262 | **RECOVERED** (hard=1) | 291 s |
+-| 362 | STILL_INFRA | 600 s |
+-| 560 | STILL_INFRA | 600 s |
++## 冻结参数 (不可更改)
+ 
+-单题 600 s 仍未回的题 → 网关长尾 (>600 s) 是主因; 262 在 291 s 内正常返回, 说明网关基本可行,
+-问题在于长尾概率高 (~3/4 长尾)。串行 28 题的最坏情况 ≈ 28 × 600 s ≈ 4.7 h。
++model glm-5.2, base https://aimpapi.midea.com/t-aigc/aimp-glm/v1, max_tokens 16384, temp 0,
++stream false, thinking server_default, g=4, iters=3, num_exp=3, max_pool=12, train_n=21, val 100, test 2675。
+ 
+-## 待办
++## 待办与裁决结果
+ 
+-- [ ] engine4 完成 28 道 → 记录最终 43/9/28 是否变化
+-- [ ] 裁决 legal fail pool 路径 (a)/(b)/(c)
+-- [ ] 加 Evolver fail pool `agent_ok is True` 硬断言后, 再启动 #19 GLM Evolver
++- [x] engine4 完成 → 最终 45/9/26 (不再是 43/9/28)
++- [x] legal fail pool 路径: 只取 `agent_ok is True and hard==0` 的 9 道; 不用其它 train 题替代, 不手工写经验
++- [x] 加 Evolver fail pool `agent_ok is True` 硬断言
++- [ ] **#19 阻塞点 (已定位并修复包装层, 见 Issue #145)**: 生产 fail pool 只按 `hard==0` 取、不看 `agent_ok`
++      → 26 道 train infra 与 34 道 val infra 会被当失败/进分母。已在 `scripts/rq3_b_train_arm1.py` 加分层:
++      train 派生 cache 只留 54 道 `agent_ok=True` (45 pass + 9 legal fail), 断言 fail pool 合法;
++      val 门控列表只留 66 道 (48 pass → baseline 48/66 = 0.7273)。
++- [ ] **#19 待用户确认**: (a) 诊断池 = 9 道 legal fail 还是 21 道 (9 + 12 pass 对照; 冻结表写 21);
++      (b) test S₀ cache 全量 2765 是否已产出 (`rq3_b_train_arm1.py` 缺则 rc=3 BLOCKED);
++      (c) 本轮不新增付费请求 ⟹ Evolver 未启动。
+diff --git a/memory/mathline-weekend-execution-20261128.md b/memory/mathline-weekend-execution-20261128.md
+index 6a8b2be..791313e 100644
+--- a/memory/mathline-weekend-execution-20261128.md
++++ b/memory/mathline-weekend-execution-20261128.md
+@@ -1191,3 +1191,46 @@ D完成+L2/L3 → P0-D(SkillOpt完整重跑) → 统一L2/L3+方法间配对 →
+ - 因子设计: A(n_par1,leaf)✅ B(n_par4,leaf)✅ C(n_par1,inherit)⏳ D(n_par4,inherit)✅
+ - C完成后可分离n_par和global_inherit各自效应(2×2析因)
+ - 关键问题: n_par=1下global_inherit是否有害(对照A vs C), 还是n_par=4下才有害(对照B vs D)
++
++## Run C 完成 + 研究方向转向第二阶段 (2026-12-01 10:28)
++
++### Run C 进化结果 (n_par=1+global_inherit, 6 iter, ~9h)
++- **零晋升**: best_skill_evolved == S₀ (md5=68571cb2a6), 全程6 iter无任何候选过 CI>0 门
++- iter6 是最强一轮: OC +0.061 CI=0, TLP +0.047 CI-0.005, Hyp +0.042 CI-0.014 (三候选全正但CI卡零界)
++- iter1-5: 每轮最多一个候选 delta>0.03, 全部 CI≤0 被拒
++- global_inherit 全程从未激活 (因 best 始终=S₀, 需 best≠S₀ 才激活)
++- **修正此前不严谨表述**: C零晋升不能单独证明"n_par=1是零晋升的唯一原因", 也不能证明门控缺陷。C未发生首次晋升→global_inherit无机会发挥作用, 本次实验无法分离搜索宽度与继承机制的独立效应
++
++### 2×2 因子设计实际可得的结论
++| | leaf隔离 | global_inherit |
++|---|---|---|
++| n_par=1 | A: 2晋升, L2 medium | C: 0晋升, best=S₀ |
++| n_par=4 | B: 3晋升, L2 strong | D: 1晋升, L2 medium |
++- **可确认**: n_par=4比n_par=1产生更多晋升(A2/C0 vs B3/D1)
++- **可确认**: global_inherit在n_par=4下有害(B strong vs D medium)
++- **不可确认**: global_inherit在n_par=1下的独立效应(C零晋升→inherit未激活→无信息)
++
++### 🔬 研究方向转向第二阶段 (用户2026-12-01指令)
++**第一阶段(已完成)**: 让Skill Evolver具备自主发现、结构扩展、策略继承能力 (E成功)
++**第二阶段(新方向)**: 提高持续进化能力、候选选择效率、搜索效率
++
++**核心问题**: A/B/C/D/E反复暴露"正向候选难以转化为持续性能提升"。算法能产生正向候选(Δ>0), 但严格CI>0门控下大量候选被拒, best长期停滞。
++
++**关键修正**: 不降低CI门槛, 不把"正向点估计但CI跨零"直接认定为误杀。改为研究候选评估与搜索资源分配机制。
++
++**新P0任务**:
++1. 统计功效与候选筛选研究 (P0)
++2. Run F: Adaptive Evaluation Evolver (优先研究, 以E为基础)
++3. 历史候选诊断复评 (先做, 决定F设计方向)
++4. SkillOpt复现异常/原生重跑/GEPA基线 (保留原P0)
++
++**暂缓**: C/D更多重复seed, 大规模多seed (新机制验证后再展开)
++
++### 历史候选诊断复评设计 (2026-12-01)
++- **预注册筛选规则(固定)**: Δ≥+0.03 且 CI下界∈[-0.02, 0], 排除 cand_hash==parent_hash 的overlay no-op
++- **候选池**: A/B/C/D/E gate_trace.jsonl 中114个正向未晋升候选, 去重后28个, 选8个代表性样本
++- **预注册清单**: `rl/train/verl1/outputs/diag_reeval_20261201/prereg_candidates.json` (8 candidates, 含cand+parent全文)
++- **覆盖**: 5 runs (A/B/C/D/E) × 3 operators (facet_edit/expand/crossover) × 3 facets (OC/TLP/Hyp) × 2 parent类型 (S₀/B-best)
++- **复评协议**: val集n=71 (1-3-6 split), eval_paired, k=6新rollout (vs原k=3), shuffle_seed=0, EVAL_TEMP=0.3
++- **禁止**: 不断重测直到显著; 用test数据选候选
++- **复评结果解读分支**: 多个候选保持正收益过CI→支持自适应评估; 多数收益消失→改善候选生成; 点估计稳但CI仍跨零→题目异质性瓶颈; 局部有效整体不稳→研究策略组合
+diff --git a/memory/pro-research-line-20261130.md b/memory/pro-research-line-20261130.md
+index 2bf044b..527e3d0 100644
+--- a/memory/pro-research-line-20261130.md
++++ b/memory/pro-research-line-20261130.md
+@@ -36,10 +36,10 @@
+ 
+ ⟹ 保持回归水平 + 额外救回 33~46 题 = 约 +0.5~1.0 pp。
+ 
+-> **2026-12-01 D1′ 交叉核对**: 同一配置同 skill 重生成下, 185 道回归里有 **49 道复现 / 76 道不复现 / 20 道翻转**,
+-> 且复现的 49 道中 2/3 是部分通过、hard 类 21 道。⟹ 这里的 "回归数固定 185" 是**单次采样下的观测值**,
+-> 不是稳定量; 情景表只作条件测算, 不能当作 "只要多救 33 题就转正" 的因果断言 (未复现的 76 道说明
+-> 该批次回归本身有可观波动)。详见 [[d1p-attribution-20261130]]。
++> **2026-12-01 D1′ 交叉核对 (12-01 修订)**: 185 道回归重生成: 复现 49 (29.7%) / 两臂皆 pass 76 / 双 fail 20 / 翻转 20 / infra 20,
++> 非 infra 165 题上 S₀ 125 (75.76%) vs Arm1 96 (58.18%), 净 −29 (McNemar p=0.000636)。复现的 49 道多为部分通过 (0.67×13), 32 道是完全失败。
++> ⟹ 回归 49 仍大于翻转 20, 上表的 "回归数固定 185" 是**单次采样观测值**, 同时 **skill 的负效应也不能全部归因于随机性**;
++> 情景表只作条件测算, 不构成 "多救 33 题就转正" 的因果断言。详见 [[d1p-attribution-20261130]]。
+ **上界提醒**: D1 结论是"现有反事实下完全兑现预计救回收益, 净上限约 +22 题" → 单靠 D3 最多触及 +0.5 pp 附近, 之后需其他瓶颈。
+ 
+ ## 六个研究环节 (按此顺序查)
+diff --git a/rl/train/verl1/skill_evolution/skill_evolver_math.py b/rl/train/verl1/skill_evolution/skill_evolver_math.py
+index c4d55d5..eda1647 100644
+--- a/rl/train/verl1/skill_evolution/skill_evolver_math.py
++++ b/rl/train/verl1/skill_evolution/skill_evolver_math.py
+@@ -3163,9 +3163,14 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+             sv_nodes = [c for c, _, _ in survivors]
+             promoted_node = None
+             ci_pos = [c for c in sv_nodes if c.val_ci > 0]
++            # B8 修复 (审计 §1/§8, 2026-12-01): 叶替换用对当前叶的证据, 不跨参考.
++            # paired 模式: val_delta = cand vs paired_parent → 判 val_delta>0 (优于父, 非 > leaf.val_delta 异参考).
++            # non-paired: val_delta = cand vs S₀, leaf.val_delta = vs S₀ → 同参考, 保留旧 > leaf.val_delta.
++            _paired = getattr(args, "paired_rescore", False)
+             if ci_pos:
+                 promoted_node = max(ci_pos, key=lambda c: c.val_delta)
+-                if promoted_node.val_delta > leaf.val_delta:
++                _leaf_beat = (promoted_node.val_delta > 0) if _paired else (promoted_node.val_delta > leaf.val_delta)
++                if _leaf_beat:
+                     new_active.append(promoted_node)
+                     promoted = "PROMOTE"
+                 else:
+@@ -3181,16 +3186,28 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                 dvals = ", ".join(f"{c.val_delta:+.3f}" for c in sorted(sv_nodes, key=lambda x: -x.val_delta))
+                 log_line += f" | survivors_delta=[{dvals}]"
+             print(log_line, flush=True)
+-            # 全树 best 追踪 (probe 上 delta 最高且 CI>0 者) — 跨所有 survivor 取最优
++            # B7/B9 修复 (审计 §1/§8, 2026-12-01): 全局晋升改为"对锁定 G 直接比较 + 一批一赢家".
++            # 旧缺陷: child.val_delta > best_val_delta 跨参考 + 锁门槛不能解 50→60→64 + 循环内更新致同批重复提交.
++            # 修复: 只接受对锁定 G 的证据 (inherit 模式 val_delta 已 vs G; 或 L==G). 合格 = delta>0 且 ci>0
++            #   (优于锁定 G). 从合格 survivor 选 delta 最大者, 单次提交.
++            _locked_G_hash = _incumbent_locked_hash
++            _leaf_is_G = (md5(leaf.skill) == _locked_G_hash)
++            _global_qualified = []
+             for child in sv_nodes:
+-                if child.val_delta > best_val_delta and child.val_ci > 0:
+-                    best_val_delta, best_val_ci, best_skill = child.val_delta, child.val_ci, child.skill
+-                    best_node = child
+-                    no_improve = 0
+-                    iter_counts["facet_edit"]["promoted"] += 1  # 成为本轮/历史全局 best
+-                    print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={child.val_delta:+.3f} CI={child.val_ci:+.3f}")
+-                else:
+-                    no_improve += 1
++                _has_G_evidence = _inherit_active or _leaf_is_G
++                if _has_G_evidence and child.val_delta > 0 and child.val_ci > 0:
++                    _global_qualified.append(child)
++            if _global_qualified:
++                _gw = max(_global_qualified, key=lambda c: c.val_delta)
++                best_val_delta, best_val_ci, best_skill = _gw.val_delta, _gw.val_ci, _gw.skill
++                best_node = _gw
++                no_improve = 0
++                iter_counts["facet_edit"]["promoted"] += 1
++                _ev_tag = "vsG(inherit)" if _inherit_active else "vsG(L==G)"
++                print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={_gw.val_delta:+.3f} "
++                      f"CI={_gw.val_ci:+.3f} {_ev_tag} (单赢家, 对锁定G直接比较)")
++            else:
++                no_improve += 1
+         leaves = new_active  # 活跃叶 = 每分支 top-1 (精英晋级或父叶保留)
+ 
+         # 算子C: 交叉 (gen≥2, crossover 开, archive 有 ≥2 不同 facet 叶). Stage 0 最多触发 1 次.
+diff --git a/rl/train/verl1/skill_evolution/skill_evolver_math_e.py b/rl/train/verl1/skill_evolution/skill_evolver_math_e.py
+index e8f5b2f..0ec3de7 100644
+--- a/rl/train/verl1/skill_evolution/skill_evolver_math_e.py
++++ b/rl/train/verl1/skill_evolution/skill_evolver_math_e.py
+@@ -2840,11 +2840,22 @@ def _run_strengthen(args, t, counts, reps, best_node, freeze, title,
+     st_skill = facet_compose(title, st_slots)
+     if op_counts is not None:
+         op_counts["strengthen"]["evaluated"] += 1  # strengthen: 进 eval (guard 通过)
+-    sp, sd, _, sitem = eval_on(
+-        probe_items, st_skill, s0_cache,
+-        stage="evolver_strengthen_val", k=args.eval_k,
+-        eval_deadline_s=EVAL_DEADLINE_S)
+-    sl = lcb_score_from_deltas(sitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(sitem)
++    # B11 修复 (审计 §2, 2026-12-01): paired 模式下 strengthen 改用 eval_paired vs best_skill(G),
++    # 不再读 S₀ 缓存. 旧缺陷: 开 paired 仍 eval_on vs s0_cache → sd 是 vs S₀ 的异参考标量,
++    # 却与 best_val_delta (vs G) 比较 (跨参考). 接入与 facet/overlay 同一全局竞争规则.
++    # non-paired: 保留 eval_on vs s0_cache (零回归, Run A/B 路径).
++    if getattr(args, "paired_rescore", False):
++        sp, sd, _, sitem, _ = eval_paired(
++            probe_items, st_skill, best_skill,
++            stage="evolver_strengthen_paired", k=args.eval_k,
++            eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
++        sl = bootstrap_ci_lower(sitem)
++    else:
++        sp, sd, _, sitem = eval_on(
++            probe_items, st_skill, s0_cache,
++            stage="evolver_strengthen_val", k=args.eval_k,
++            eval_deadline_s=EVAL_DEADLINE_S)
++        sl = lcb_score_from_deltas(sitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(sitem)
+     st_admitted = (sp >= base_pass - 0.06) and (sl > 0)
+     if st_admitted:
+         st_node = _ArchiveNode(st_skill, st_slots,
+@@ -2870,12 +2881,15 @@ def _run_strengthen(args, t, counts, reps, best_node, freeze, title,
+                         "n_sections_after": len(st_slots)}
+         print(f"  🔧 strengthen iter{t}: ~{sec_key} delta={sd:+.3f} "
+               f"CI={sl:+.3f} pass={sp:.3f} admitted=Y", flush=True)
+-        if sd > best_val_delta and sl > 0:
++        # B7/B9 修复 (审计 §1/§8, 2026-12-01): paired 模式 sd 已 vs G → 用 sd>0 (优于锁定 G)
++        #   替代 sd>best_val_delta (旧门槛跨参考). non-paired 保留旧门槛 (vs S₀ 同参考).
++        _st_beat = (sd > 0) if getattr(args, "paired_rescore", False) else (sd > best_val_delta)
++        if _st_beat and sl > 0:
+             best_val_delta, best_val_ci, best_skill = sd, sl, st_skill
+             best_node = st_node
+             expand_event["became_best"] = True
+             print(f"  ✅ STRENGTHEN-BEST iter{t}: ~{sec_key} "
+-                  f"delta={sd:+.3f} CI={sl:+.3f}", flush=True)
++                  f"delta={sd:+.3f} CI={sl:+.3f} (对锁定G直接比较)", flush=True)
+             if op_counts is not None:
+                 op_counts["strengthen"]["promoted"] += 1  # strengthen: TREE-BEST 夺魁
+         else:
+@@ -3304,9 +3318,17 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+             sv_nodes = [c for c, _, _ in survivors]
+             promoted_node = None
+             ci_pos = [c for c in sv_nodes if c.val_ci > 0]
++            # B8 修复 (审计 §1/§8, 2026-12-01): 叶替换用对当前叶的证据, 不跨参考.
++            # paired 模式: val_delta = cand vs paired_parent (inherit=G, else=L). 叶替换判 "cand 优于
++            #   其 paired_parent" → val_delta>0 (非 > leaf.val_delta, 后者是 vs S₀ 的异参考标量).
++            #   inherit 模式 paired_parent=G: cand 优于 G → 更优于 L → 叶更新合理 (cand 已含 G 非目标轴).
++            #   非 inherit paired_parent=L: cand 优于 L → val_delta>0 → 叶更新.
++            # non-paired: val_delta = cand vs S₀, leaf.val_delta = vs S₀ → 同参考, 保留旧 > leaf.val_delta.
++            _paired = getattr(args, "paired_rescore", False)
+             if ci_pos:
+                 promoted_node = max(ci_pos, key=lambda c: c.val_delta)
+-                if promoted_node.val_delta > leaf.val_delta:
++                _leaf_beat = (promoted_node.val_delta > 0) if _paired else (promoted_node.val_delta > leaf.val_delta)
++                if _leaf_beat:
+                     new_active.append(promoted_node)
+                     promoted = "PROMOTE"
+                 else:
+@@ -3322,16 +3344,33 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                 dvals = ", ".join(f"{c.val_delta:+.3f}" for c in sorted(sv_nodes, key=lambda x: -x.val_delta))
+                 log_line += f" | survivors_delta=[{dvals}]"
+             print(log_line, flush=True)
+-            # 全树 best 追踪 (probe 上 delta 最高且 CI>0 者) — 跨所有 survivor 取最优
++            # B7/B9 修复 (审计 §1/§8, 2026-12-01): 全局晋升改为"对锁定 G 直接比较 + 一批一赢家".
++            # 旧缺陷: (1) child.val_delta > best_val_delta 跨参考 (对L证据挑战G的best_val_delta);
++            #   (2) 锁 best_val_delta 只防同批重复提交, 不能解 50→60→64 第二步被旧 +10pp 拒绝;
++            #   (3) 循环内更新 best_skill → 同批可重复提交 (+4后+6 两次).
++            # 修复: 只接受对锁定 G 的证据 (inherit 模式 val_delta 已 vs best_skill=G; 或 L==G 时
++            #   vs L 即 vs G). 合格 = delta>0 且 ci>0 (优于锁定 G, 非优于历史 best_val_delta).
++            #   从合格 survivor 中选 delta 最大者, 单次提交. L≠G 且非 inherit → 该候选无 vs G 证据,
++            #   不参与全局竞争 (用户: "赢家=实际完成 G 比较的候选中的赢家").
++            _locked_G_hash = _incumbent_locked_hash  # 批开始锁定的全局 best hash (L3222)
++            _leaf_is_G = (md5(leaf.skill) == _locked_G_hash)
++            _global_qualified = []
+             for child in sv_nodes:
+-                if child.val_delta > best_val_delta and child.val_ci > 0:
+-                    best_val_delta, best_val_ci, best_skill = child.val_delta, child.val_ci, child.skill
+-                    best_node = child
+-                    no_improve = 0
+-                    iter_counts["facet_edit"]["promoted"] += 1  # 成为本轮/历史全局 best
+-                    print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={child.val_delta:+.3f} CI={child.val_ci:+.3f}")
+-                else:
+-                    no_improve += 1
++                # 对 G 的证据: inherit 模式 (paired_parent=best_skill=G) 或 L==G (vs L 即 vs G)
++                _has_G_evidence = _inherit_active or _leaf_is_G
++                if _has_G_evidence and child.val_delta > 0 and child.val_ci > 0:
++                    _global_qualified.append(child)
++            if _global_qualified:
++                _gw = max(_global_qualified, key=lambda c: c.val_delta)
++                best_val_delta, best_val_ci, best_skill = _gw.val_delta, _gw.val_ci, _gw.skill
++                best_node = _gw
++                no_improve = 0
++                iter_counts["facet_edit"]["promoted"] += 1  # 本批全局赢家 (单次提交)
++                _ev_tag = "vsG(inherit)" if _inherit_active else "vsG(L==G)"
++                print(f"  ✅ TREE-BEST iter{t}: facet[{ax}] delta={_gw.val_delta:+.3f} "
++                      f"CI={_gw.val_ci:+.3f} {_ev_tag} (单赢家, 对锁定G直接比较)")
++            else:
++                no_improve += 1
+         leaves = new_active  # 活跃叶 = 每分支 top-1 (精英晋级或父叶保留)
+ 
+         # 算子C: 交叉 (gen≥2, crossover 开, archive 有 ≥2 不同 facet 叶). Stage 0 最多触发 1 次.
+@@ -3378,11 +3417,19 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                 if mp_ok and md5(facet_compose(title, mp_slots)) != md5(best_skill):
+                     mp_skill = facet_compose(title, mp_slots)
+                     mp_parents = "+".join(k for k, _ in _mp_donors[:_xo_mp_n])
+-                    iter_counts["crossover"]["evaluated"] += 1  # 进 eval_on
+-                    mp_p, mp_d, _, mp_item = eval_on(probe_items, mp_skill, s0_cache,
+-                                                    stage="evolver_crossover_mp_val", k=args.eval_k,
+-                                                    eval_deadline_s=EVAL_DEADLINE_S)
+-                    mp_l = lcb_score_from_deltas(mp_item, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(mp_item)
++                    iter_counts["crossover"]["evaluated"] += 1  # 进 eval
++                    # B11 修复 (审计 §2, 2026-12-01): paired 模式下 MP crossover 改用 eval_paired vs best_skill(G).
++                    if getattr(args, "paired_rescore", False):
++                        mp_p, mp_d, _, mp_item, _ = eval_paired(
++                            probe_items, mp_skill, best_skill,
++                            stage="evolver_crossover_mp_paired", k=args.eval_k,
++                            eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
++                        mp_l = bootstrap_ci_lower(mp_item)
++                    else:
++                        mp_p, mp_d, _, mp_item = eval_on(probe_items, mp_skill, s0_cache,
++                                                        stage="evolver_crossover_mp_val", k=args.eval_k,
++                                                        eval_deadline_s=EVAL_DEADLINE_S)
++                        mp_l = lcb_score_from_deltas(mp_item, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(mp_item)
+                     # 冻结方案 B (2026-11-27): per_item_delta 落盘补全 (crossover MP 分支). 纯观测零回归.
+                     gate_trace.record(
+                         iter_t=t, operator="crossover", facet=f"xomp:{mp_parents}",
+@@ -3399,12 +3446,15 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                         archive.append(mp_node)
+                         iter_counts["crossover"]["admitted"] += 1  # 进 archive
+                         crossover_fired += 1
+-                        if mp_d > best_val_delta and mp_l > 0:
++                        # B7/B9 修复 (审计 §1/§8, 2026-12-01): paired 模式 mp_d 已 vs G → 用 mp_d>0
++                        #   替代 mp_d>best_val_delta (旧门槛跨参考). non-paired 保留旧门槛.
++                        _xomp_beat = (mp_d > 0) if getattr(args, "paired_rescore", False) else (mp_d > best_val_delta)
++                        if _xomp_beat and mp_l > 0:
+                             best_val_delta, best_val_ci, best_skill = mp_d, mp_l, mp_skill
+                             best_node = mp_node
+                             iter_counts["crossover"]["promoted"] += 1  # XOVER-MP-BEST
+                             print(f"  ✅ XOVER-MP-BEST iter{t}: xomp[{mp_parents}] delta={mp_d:+.3f} CI={mp_l:+.3f} "
+-                                  f"(n_donors={len(_mp_donors)})", flush=True)
++                                  f"(n_donors={len(_mp_donors)}, 对锁定G直接比较)", flush=True)
+                         else:
+                             # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 与 2-parent 同口径
+                             _promote, _sig, _src = _combined_rescue(mp_item, best_val_delta, meta_mask, group_mask, args)
+@@ -3519,10 +3569,21 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                         iter_counts["crossover"]["guard_rejected"] += 1  # 2-parent: 重组无变化, 未进 eval
+                         break
+                     iter_counts["crossover"]["evaluated"] += 1  # 2-parent: 进 eval (recombine 产出有效重组)
+-                    xp, xd, _, xitem = eval_on(probe_items, x_skill, s0_cache,
+-                                               stage="evolver_crossover_val", k=args.eval_k,
+-                                               eval_deadline_s=EVAL_DEADLINE_S)
+-                    xl = lcb_score_from_deltas(xitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(xitem)
++                    # B11 修复 (审计 §2, 2026-12-01): paired 模式下 crossover 改用 eval_paired vs best_skill(G),
++                    # 不再读 S₀ 缓存. 旧缺陷: 开 paired 仍 eval_on vs s0_cache → xd 是 vs S₀ 异参考标量,
++                    # 却与 best_val_delta (vs G) 比较 (跨参考). 接入与 facet/overlay/strengthen 同一全局竞争规则.
++                    # non-paired: 保留 eval_on vs s0_cache (零回归, Run A/B 路径).
++                    if getattr(args, "paired_rescore", False):
++                        xp, xd, _, xitem, _ = eval_paired(
++                            probe_items, x_skill, best_skill,
++                            stage="evolver_crossover_paired", k=args.eval_k,
++                            eval_deadline_s=EVAL_DEADLINE_S, persist_ctx=None)
++                        xl = bootstrap_ci_lower(xitem)
++                    else:
++                        xp, xd, _, xitem = eval_on(probe_items, x_skill, s0_cache,
++                                                   stage="evolver_crossover_val", k=args.eval_k,
++                                                   eval_deadline_s=EVAL_DEADLINE_S)
++                        xl = lcb_score_from_deltas(xitem, s0_cache, args.eval_k)[0] if args.select_lcb else bootstrap_ci_lower(xitem)
+                     # 冻结方案 B (2026-11-27): per_item_delta 落盘补全 (crossover 2-parent 分支). 纯观测零回归.
+                     gate_trace.record(
+                         iter_t=t, operator="crossover", facet=f"xo:{a_key}+{b_key}",
+@@ -3540,7 +3601,10 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                         archive.append(xo_node)
+                         iter_counts["crossover"]["admitted"] += 1  # 2-parent: ci>0 入 archive
+                         crossover_fired += 1
+-                        if xd > best_val_delta and xl > 0:
++                        # B7/B9 修复 (审计 §1/§8, 2026-12-01): paired 模式 xd 已 vs G → 用 xd>0
++                        #   (优于锁定 G) 替代 xd>best_val_delta (旧门槛跨参考). non-paired 保留旧门槛.
++                        _xo_beat = (xd > 0) if getattr(args, "paired_rescore", False) else (xd > best_val_delta)
++                        if _xo_beat and xl > 0:
+                             best_val_delta, best_val_ci, best_skill = xd, xl, x_skill
+                             best_node = xo_node  # 同步追踪 (诊断需 best_node.facet_label)
+                             print(f"  ✅ XOVER-BEST iter{t}: {a_key}+{b_key} delta={xd:+.3f} CI={xl:+.3f}",
+@@ -3664,12 +3728,16 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                                                parent="overlay", val_delta=od, val_ci=ol)
+                         archive.append(ov_node)
+                         iter_counts["overlay"]["admitted"] += 1  # overlay: LOST+ci>0 准入入 archive
+-                        if od > best_val_delta and ol > 0:
++                        # B7/B9 修复 (审计 §1/§8, 2026-12-01): overlay 始终 vs best_skill(G) 评估
++                        #   (paired: L3669 vs G; non-paired: vs S₀). paired 模式 od=vs G → 用 od>0
++                        #   (优于锁定 G) 替代 od>best_val_delta (旧门槛跨参考). non-paired 保留旧门槛 (vs S₀ 同参考).
++                        _ov_beat = (od > 0) if getattr(args, "paired_rescore", False) else (od > best_val_delta)
++                        if _ov_beat and ol > 0:
+                             best_val_delta, best_val_ci, best_skill = od, ol, overlay_skill
+                             best_node = ov_node  # 诊断需 best_node.facet_label="overlay" (无本轴豁免)
+                             became_best = True
+-                            print(f"  ✅ OVERLAY-BEST iter{t}: n_axes={len(donors)} delta={od:+.3f} CI={ol:+.3f}",
+-                                  flush=True)
++                            print(f"  ✅ OVERLAY-BEST iter{t}: n_axes={len(donors)} delta={od:+.3f} CI={ol:+.3f} "
++                                  f"(对锁定G直接比较)", flush=True)
+                             iter_counts["overlay"]["promoted"] += 1  # overlay: TREE-BEST 夺魁
+                         else:
+                             # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 整体未超 best,
+@@ -3917,17 +3985,26 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                         #   新变体 delta >= 旧段 (更强或持平, 如 iter4 +0.127 → iter6 +0.258) → 不饱和,
+                         #   expand 正常采纳并刷新 type_best_delta (坚持探索不半途而废 — 用户方法论锚点).
+                         _type_saturated = False
+-                        if target in type_best_delta and ed < type_best_delta[target]:
++                        # B10 修复 (审计 §1, 2026-12-01): 饱和门只比较同参考、同协议的历史记录.
++                        # 旧缺陷: type_best_delta[target] 存的是历史采纳段的最佳 delta (可能来自不同
++                        #   reference/protocol), 与当前 ed (vs G 或 vs S₀) 跨参考比较 → 误判饱和.
++                        # 修复: type_best_delta 键增 (target, reference_id, protocol_id). 无同参考旧证据
++                        #   → 不判饱和 (跳过). reference_id = best_skill hash (锁定 G), protocol = paired/non-paired.
++                        _ref_id = md5(best_skill)
++                        _proto_id = "paired" if getattr(args, "paired_rescore", False) else "s0"
++                        _tb_key = (target, _ref_id, _proto_id)
++                        if _tb_key in type_best_delta and ed < type_best_delta[_tb_key]:
+                             _type_saturated = True
+                         if _type_saturated:
+                             expand_event = {"section_name": exp_key, "target_type": target,
+                                             "delta": round(ed, 4), "ci": round(el, 4),
+                                             "admitted": False, "reason": "type-saturated",
+-                                            "prev_best_delta": round(type_best_delta[target], 4),
++                                            "prev_best_delta": round(type_best_delta[_tb_key], 4),
++                                            "ref_id": _ref_id, "proto": _proto_id,
+                                             "n_sections": len(best_node.slots)}
+                             print(f"  🕳️ expand iter{t} cand{cand_i}: [{target}] saturate "
+-                                  f"(new delta={ed:+.3f} < prev_best={type_best_delta[target]:+.3f}); "
+-                                  f"hand to strengthen", flush=True)
++                                  f"(new delta={ed:+.3f} < prev_best={type_best_delta[_tb_key]:+.3f}, "
++                                  f"同参考同协议); hand to strengthen", flush=True)
+                             break  # 判饱和: 停 expand, 跳候选循环交 strengthen 加固
+                         if admitted:
+                             ex_node = _ArchiveNode(ex_skill, ex_slots, f"expand:{exp_key}",
+@@ -3935,24 +4012,29 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
+                             archive.append(ex_node)
+                             iter_counts["expand"]["admitted"] += 1  # expand: LOST+ci>0 准入入 archive
+                             # 刷新该类型采纳段的最佳 delta (供后续饱和判定: 新变体回落到 < 此值时触发).
+-                            # 取 max 而非直接赋值: 同类型跨代多次 expand 只记历次最强变体, 避免偶发弱采纳
+-                            # 拉低阈值误判饱和. (坚持探索: 更强变体始终有机会通过 expand, 不被早 iter 弱段封顶.)
+-                            type_best_delta[target] = max(type_best_delta.get(target, float("-inf")), ed)
++                            # B10: 键用 (target, ref_id, proto_id) — 只与同参考同协议历史比较.
++                            # 取 max 而非直接赋值: 同参考同协议跨代多次 expand 只记最强变体.
++                            type_best_delta[_tb_key] = max(type_best_delta.get(_tb_key, float("-inf")), ed)
+                             # break-①: expand 节点现可作 donor (select_section_donors 看 section 名而非
+                             # facet_label), 新 section 进遗传池供后续 crossover/overlay 继承.
+                             expand_event = {"section_name": exp_key, "target_type": target,
+                                             "delta": round(ed, 4), "ci": round(el, 4),
+                                             "admitted": True, "became_best": became_best,
+-                                            "type_best_delta": round(type_best_delta[target], 4),
++                                            "type_best_delta": round(type_best_delta[_tb_key], 4),
++                                            "ref_id": _ref_id, "proto": _proto_id,
+                                             "n_sections_after": len(ex_slots)}
+                             print(f"  🧬 expand iter{t} cand{cand_i}: +{exp_key} [{target}] delta={ed:+.3f} CI={el:+.3f} "
+                                   f"pass={ep:.3f} admitted=Y n_sections={len(ex_slots)}", flush=True)
+-                            if ed > best_val_delta and el > 0:
++                            # B7/B9 修复 (审计 §1/§8, 2026-12-01): expand 始终 vs best_skill(G) 评估
++                            #   (paired: L3936 vs G; non-paired: vs S₀). paired 模式 ed=vs G → 用 ed>0
++                            #   (优于锁定 G) 替代 ed>best_val_delta (旧门槛跨参考). non-paired 保留旧门槛.
++                            _ex_beat = (ed > 0) if getattr(args, "paired_rescore", False) else (ed > best_val_delta)
++                            if _ex_beat and el > 0:
+                                 best_val_delta, best_val_ci, best_skill = ed, el, ex_skill
+                                 best_node = ex_node  # facet_label="expand:{name}", 进遗传池
+                                 expand_event["became_best"] = True
+-                                print(f"  ✅ EXPAND-BEST iter{t}: +{exp_key} [{target}] delta={ed:+.3f} CI={el:+.3f}",
+-                                      flush=True)
++                                print(f"  ✅ EXPAND-BEST iter{t}: +{exp_key} [{target}] delta={ed:+.3f} CI={el:+.3f} "
++                                      f"(对锁定G直接比较)", flush=True)
+                                 iter_counts["expand"]["promoted"] += 1  # expand: TREE-BEST 夺魁
+                             else:
+                                 # break-③ 救援 (2026-11-24: 2-way subset → N-way group): 整体未超 best,
+diff --git a/scripts/rq3_b_train_arm1.py b/scripts/rq3_b_train_arm1.py
+index cca8883..752b443 100644
+--- a/scripts/rq3_b_train_arm1.py
++++ b/scripts/rq3_b_train_arm1.py
+@@ -23,6 +23,7 @@ ROOT = "/data/zhuldz/lunwen"
+ SKILLOPT = "/data/zhuldz/skillopt"
+ SE = os.path.join(ROOT, "rl/train/verl1/skill_evolution")
+ YAML = os.path.join(ROOT, "configs/models_aimp.local.yaml")
++RQ3_TRAIN_N = int(os.environ.get("RQ3_TRAIN_N", "80"))
+ 
+ 
+ def load_test_ids():
+@@ -82,8 +83,42 @@ def main() -> int:
+             json.dump(lst, f, ensure_ascii=False, indent=2)
+         return lst
+ 
++    # Issue #145: 有效状态分层 (不改生产算法, 只在包装层把 S₀ 来源切到"可判别题"):
++    #   train: 只留 agent_ok=True 的 45 pass + 9 legal fail → 派生 cache, 断言 fail pool 合法;
++    #          （生产 fail pool 只按 hard==0 取, train_n=80 会把 26 道 infra 当失败题）
++    #   val:   只留 agent_ok=True (66 题, 48 pass); infra 不进门控分母 (不重跑, 否则与 #27 裁决冲突)
++    with open(train_cache, encoding="utf-8") as f:
++        _tr = json.load(f)
++    _tr_items = list(_tr.values()) if isinstance(_tr, dict) else _tr
++    train_valid = {str(r["id"]): r for r in _tr_items if r.get("agent_ok") is True}
++    train_infra = [str(r["id"]) for r in _tr_items if r.get("agent_ok") is not True]
++    train_fail = sorted((k for k, r in train_valid.items() if int(r["hard"]) == 0), key=int)
++    assert all(train_valid[q].get("agent_ok") is True for q in train_fail), "fail pool 含非合法题"
++    train_cache_path = os.path.join(out_dir, "train_s0_cache_rq3b.json")
++    with open(train_cache_path, "w", encoding="utf-8") as f:
++        json.dump(train_valid, f, ensure_ascii=False, indent=2)
++    print(f"[rq3b] train S₀ 有效: {len(train_valid)} (pass={len(train_valid)-len(train_fail)}, "
++          f"legal_fail={len(train_fail)}, infra 剔除={len(train_infra)}) → {train_cache_path}",
++          flush=True)
++    # 生产 fail pool = train_all 中 cache hard==0 的题, 再按 (非 hard 难度优先) 稳定排序截前 train_n。
++    _split_items = json.load(open(os.path.join(SKILLOPT, "data/appsplus_capped_seed42/train/items.json"),
++                                  encoding="utf-8"))
++    _pool_legal = [it for it in _split_items
++                   if str(it["id"]) in train_valid and int(train_valid[str(it["id"])]["hard"]) == 0]
++    _pool_legal.sort(key=lambda it: (0 if it.get("difficulty") == "hard" else 1))
++    train_used = _pool_legal[:RQ3_TRAIN_N]
++    print(f"[rq3b] 生产 fail pool (legal∩难度排序): {len(_pool_legal)} 道; 实际用于诊断 {len(train_used)} 道 "
++          f"(train_n={RQ3_TRAIN_N}) → {sorted(str(it['id']) for it in train_used)}", flush=True)
++
+     val_list_path = os.path.join(out_dir, "val_s0_cache_list.json")
+-    _as_list(val_cache, val_list_path)
++    _val_all = _as_list(val_cache, os.path.join(out_dir, "val_s0_cache_raw_list.json"))
++    val_valid = [r for r in _val_all if r.get("agent_ok") is True]
++    with open(val_list_path, "w", encoding="utf-8") as f:
++        json.dump(val_valid, f, ensure_ascii=False, indent=2)
++    print(f"[rq3b] val 门控: {len(val_valid)}/{len(_val_all)} 有效 (infra 剔除 "
++          f"{len(_val_all)-len(val_valid)}, S₀ pass={sum(int(r['hard']) for r in val_valid)}"
++          f" → baseline={sum(int(r['hard']) for r in val_valid)/max(1,len(val_valid)):.4f})",
++          flush=True)
+ 
+     # test 侧 S₀ cache 必须是目标模型在**全量 test split** 上的逐题结果 (issue #122):
+     # 早期版本误用 val_list_path → test id 与 val id 零交集 → eval_independent 的 McNemar /
+@@ -112,10 +147,10 @@ def main() -> int:
+         "--split_dir", os.path.join(SKILLOPT, "data/appsplus_capped_seed42"),
+         "--s0_cache_val", val_list_path,
+         "--s0_cache_test", os.path.join(out_dir, "test_s0_cache_list.json"),  # issue #122
+-        "--s0_cache_train", train_cache,
++        "--s0_cache_train", train_cache_path,
+         "--best_results", val_list_path,    # 仅用于解析 id; 不与 flash 211 比较 (见 issue #122#4)
+         "--iters", os.environ.get("RQ3_ITERS", "3"),
+-        "--train_n", os.environ.get("RQ3_TRAIN_N", "80"),
++        "--train_n", str(RQ3_TRAIN_N),
+         "--g", os.environ.get("RQ3_G", "4"),
+         "--num_exp", "3",
+         "--max_pool", "12",
+@@ -123,7 +158,7 @@ def main() -> int:
+         "--out_dir", out_dir,
+     ]
+     print(f"[rq3b] model={model} → {out_dir}", flush=True)
+-    print(f"[rq3b] train={train_cache}\n[rq3b] val ={val_cache}", flush=True)
++    print(f"[rq3b] train={train_cache_path}\n[rq3b] val ={val_list_path} (有效 {len(val_valid)})", flush=True)
+     print(f"[rq3b] argv={' '.join(argv[1:])}", flush=True)
+ 
+     import runpy

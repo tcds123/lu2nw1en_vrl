@@ -1,0 +1,33 @@
+# Pro (deepseek-v4-pro) SkillOpt config — cross-model comparison (2026-12-03).
+# 基于 baselines/skillopt/configs/appsplus/default.yaml 派生.
+# 公平口径: Train785 (boltonsplit, 排除 BAD_IDS) 全程优化, Val99 选择, 不碰 Test.
+# 20 步优化流程 (num_epochs=1 × ceil(785/40)=20) + 每步 checkpoint (skill_v{step:04d}.md).
+_base_: /data/zhuldz/lunwen/baselines/skillopt/configs/appsplus/default.yaml
+
+train:
+  num_epochs: 1          # 1 epoch × ceil(785/40)=20 steps = 用户要求的 20 步流程
+  batch_size: 40
+  accumulation: 1
+  train_size: 0          # → boltonsplit train = 785
+
+model:
+  backend: qwen_chat
+  optimizer: deepseek-v4-pro
+  target: deepseek-v4-pro
+  optimizer_backend: qwen_chat
+  target_backend: qwen_chat
+  qwen_chat_temperature: ""            # 省略 temperature (与 S₀ 评测口径一致, 不硬塞温度)
+  qwen_chat_max_tokens: 16384
+  # 不发任何 thinking 字段 = 完全 server_default (与 Pro S₀ runner 一致: 不注入 enable_thinking)。
+  # 硬证: S₀ runner manifest enable_thinking=False 即"未注入", 非"禁用"。
+  qwen_chat_timeout_seconds: 300
+
+evaluation:
+  use_gate: true
+  sel_env_num: 99        # 预注册 Val99 选择规则 (boltonsplit val 前 99)
+  test_env_num: 0
+  eval_test: false       # 冻结 Test, 不在此阶段触碰
+
+env:
+  split_mode: split_dir
+  split_dir: /data/zhuldz/lunwen/data/appsplus_seed42_boltonsplit   # train785/val394/test2765

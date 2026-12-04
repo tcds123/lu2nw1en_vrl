@@ -149,3 +149,12 @@ python eva/tf_global_v2_aime.py --data ... --skill ...
 ## 下一步方向
 
 详见 `memory/next-steps.md` 和 `docs/` 下的设计文档。
+
+**2026-12-01 P0 阶段 (APPS-Plus 基线可靠性, 0 API 完成)**:
+- P0-1 Flash 完整性复核: 原始 +2.68 pp 保留; 训练失败池 27/27 真实; 剔除全部已知缺陷后 +2.691 pp (p=7.6e-4) → "坏题贡献 75%" 不成立 → `docs/p0_1_flash_integrity_review.md`
+- P0-2 统一评测层: `appsplus_eval_runner.py` (`runner_v2_contract_route`) + `appsplus_contract_oracle.py` + 回归夹具
+- P0-3 扩容: 保持 2:1:7 seed42 不重切分; 取消 train 80 截断 + val 覆盖 395; 静默截断三处待修 → `docs/p0_3_train_val_expansion_recommendation.md`
+- P0-4 D4 门控证据层预注册 (M1~M4, 只更严) → `docs/d4_gate_evidence_preregistration.md`
+- P0-3 后续: 710 新增 train 契约审计 (0 坏题) + val395 S₀ runner (复用 100 道 65/99 PASS); Issue #152 发现 split 原文件 test_code 未 truncate → 复判须先 `truncate_test_code`
+- train_n/max_pool 预注册 `docs/p0_train_n_maxpool_preregistration.md`; 下一轮分阶段 API 预算 `docs/next_round_api_budget.md`
+- 问题清单: `docs/phase2_issues_202611.md` #28a~#28h, #146, #151, #152; 里程碑: `memory/p0-baseline-reliability-20261201.md`, `memory/p0-val395-s0-runner-20261201.md`
