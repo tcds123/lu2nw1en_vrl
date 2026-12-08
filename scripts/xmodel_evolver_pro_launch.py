@@ -36,8 +36,25 @@ def main():
     ap.add_argument("--g", type=int, default=4)
     # S₀ skill = 共享 scaffold (skillopt initial.md), Pro/GLM/Flash 同款, 与 S₀ 评测一致性。
     ap.add_argument("--s0", default="/data/zhuldz/skillopt/skillopt/envs/appsplus/skills/initial.md")
+    ap.add_argument("--out_dir", default=None,
+                    help="覆盖输出根目录 (默认 launcher OUT). 新实验须指向新目录, 不覆盖历史 run.")
     ap.add_argument("extra", nargs="*")
     args, passthrough = ap.parse_known_args()
+    # 关键: nargs="*" + parse_known_args 对未知 flag 的值吞吐不稳 (会留下裸 flag / 漂移 value)。
+    # 改为: 从原始 argv 重建 forward 列表, 只保留 **evolver 专有** flag (launcher 已消费的 train-n/
+    # iters/g/s0/out_dir 不重复传, 它们已显式并入 argv)。
+    _LAUNCHER_OWNED = {"--train-n", "--iters", "--g", "--s0", "--out_dir"}
+    _raw = sys.argv[1:]
+    passthrough = []
+    _i = 0
+    while _i < len(_raw):
+        _tok = _raw[_i]
+        if _tok.startswith("--") and _tok not in _LAUNCHER_OWNED:
+            passthrough.append(_tok)
+            if _i + 1 < len(_raw) and not _raw[_i + 1].startswith("-"):
+                passthrough.append(_raw[_i + 1])
+                _i += 1
+        _i += 1
 
     # 1. 注入 Pro route/key (仅本进程 env, 不打印/不落盘)
     prov = yaml.safe_load(open(ROOT + "/configs/models_aimp.local.yaml", encoding="utf-8"))["providers"]["deepseek-v4-pro"]
@@ -56,6 +73,9 @@ def main():
     # 2. 组装 Evolver argv
     if not os.path.exists(args.s0):
         raise SystemExit(f"S0 skill 缺失: {args.s0}")
+    # 允许 --out_dir 覆盖: 否则 passthrough (=args.extra) 与下面 "--out_dir", OUT 冲突,
+    # evolver argparse 取第一个 "out_dir"、把后一个 OUT 当 position (报错)。默认仍 OUT。
+    out_dir = args.out_dir if args.out_dir else OUT
     evolver = ROOT + "/rl/train/verl1/skill_evolution/tf_skill_optimizer_appsplus.py"
     argv = [
         evolver,
@@ -69,12 +89,12 @@ def main():
         "--train_n", str(args.train_n),
         "--iters", str(args.iters),
         "--g", str(args.g),
-        "--out_dir", OUT,
+        "--out_dir", out_dir,
     ] + passthrough
 
     print(f"[evolver-launch] Pro model=deepseek-v4-pro route={PRO_BASE_URL} (aigc_user=none, thinking=server_default)", flush=True)
     print(f"[evolver-launch] split=boltonsplit train_n={args.train_n} iters={args.iters} g={args.g} covering=1", flush=True)
-    print(f"[evolver-launch] out_dir={OUT}", flush=True)
+    print(f"[evolver-launch] out_dir={out_dir}", flush=True)
     sys.argv = argv
     runpy.run_path(evolver, run_name="__main__")
 

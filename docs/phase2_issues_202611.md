@@ -3957,3 +3957,333 @@ offline 重评已存 response 是 0 API 修复评测 bug 的首选手段 (不重
 **根因**: Pro thinking 单次候选生成 token 时延极长 (16k max_tokens), 叠加偶尔一次 300s 读超时 (客户端 poll 超时=300s) 后重试; 重试成功后推进。**非死锁** — item 54 随后正常打印。
 **影响**: 个别题墙钟可达 ~30min; 整体 ETA 因此偏乐观 (按 ~6-10min/题估), 实际可能更长。不改协议/不缩放参数 (指令 #2)。
 **动作**: 监控时以"进程存活 + 日志在长窗口内 (≥35min) 有推进"作为健康判据, 不以短时无日志判死锁。已知 #172 Typer rot 会 300s×n 卡死 — 若出现连续多个 300s 无任何推进再介入; 当前为单次超时重试可恢复, 不干预。
+
+## #178 (2026-12-04) A.2/A.3 源码级核实: 失败池 infra 进池缺口 + iteration Val 门控门控目标错配 (rescue-only) (0 API)
+
+指令: Gemini review 后续 P0-2/P0-3, 仅核实当前运行版本, 不改冻结算法。
+
+**判定对象**: 运行时 `tf_skill_optimizer_appsplus.py` SHA `8b6023fc…cb2b` = git HEAD `ed9b2e4` (git status 干净)。PID 35094 实际加载。归档 `for_review/audit_runtime_20261204/`。
+
+- **A.2 哨兵污染**: 均值/delta 侧均 `pass_rate>=0` 过滤 (L730-733, L1337-1339) → -3.0 **不进均值**。但 (i) **训练失败池构池只按 `hard==0` (L1288), agent_ok=False 的 infra 题结构上可进池**; (ii) keep_better 平局时哨兵候选 (~soft=0.0 tie) 可在 routed 列表残留 -3.0 (均值侧仍过滤, 惰性)。实盘 `pro_val_s0_cache.json` 394 行: 有效 390, 哨兵 4 (4001/4232/5445/7218); 失败率 96/390≈25% ≫ infra 1% → **失败池实盘几乎全真失败, 未证实污染**。
+- **A.3 门控目标**: `eval_on_routed` (L700-736) 真实语义 = **只对 S₀-fail 题调候选, S₀-pass 直接复用 S₀ (零退化盲区)**; delta 用 **soft pass_rate** 逐题减 **S₀**; 晋升 `new_delta >= best_val_delta`。离线断言 mock: 100 题候选仅调 44 次, "救回+10/退化-30" 候选门控看到 +0.10 (Oracle 上界) 真实应为 -0.20 → **确认门控优化 rescue-only 上界, 非独立部署净收益**。
+- **影响边界** (源码核实): A.3 **仅影响 iteration 内 Val 选方向**, **不影响最终 Test**——#48 最终评测走 `eval_independent` 全 2765 题独立非路由 (L1429), 带 #123 守卫 (L1424-1429)。
+
+**修复方案 (待阶段边界后, 不在运行中改)**: (1) 失败池加 `agent_ok==True and pass_rate>=0` 过滤; (2) P1-6 新增独立部署净收益门控 (候选对全 Val394 独立评测, net=rescue−regress, 不做每轮硬显著门), 先 mock 验证再接入; Iter3 产物保留, 修复后**离线回放**复评, 不重训。
+
+**证据**: `scripts/audit_runtime_a2_a3_offline.py` (11/11 PASS), `docs/a2_a3_source_verdict_20261204.md`, `for_review/audit_runtime_20261204/MANIFEST.md`。
+
+**教训**: A.2/A.3 中"A.2 污染"在均值侧早已过滤、失败池虽有结构缺口但实盘干净; "A.3 错配"真实存在但只影响选方向不影响终评。分类核实 (数学路径 vs 门控语义 vs 终评路径) 比笼统"存在/不存在"更准确。
+
+## #179 (2026-12-04) P1-6 前置分析的实盘证据: 14 条 TestFormatError 基建题以 +3/+4 假 delta 被实际训练 (0 API)
+
+**症状**: P1-6 净收益门控前置分析中, 对 `outputs/rq3/xmodel_evolver_pro_20261203/train_s0_cache.json` (777 行) 拆池: 184 题 `hard==0` 进训练池, 其中 **170 题真实算法失败** (pass_rate 0.0~0.667) + **14 题 `TestFormatError` 基建异常** (pass_rate=-3.0, **但 `agent_ok=True`**)。14 条 sentinel id: `[65,142,261,264,1801,2982,3379,3837,4301,4801,5998,6038,6694,7159]`。
+
+**根因**: 失败池 L1288 仅 `hard==0` 过滤。基建题 `agent_ok=True` (agent 正常返回, 是测试用例解析失败 `StdoutParseError: malformed node`), 故 **仅加 `agent_ok` 过滤无法剔除** —— 必须 `pass_rate>=0`。`rollout_group` delta = `pr - s0_pass`, 这 14 题 `s0_pass=-3.0` 未截断 → 训练日志实证 `best_delta=+3.000`/`+4.000` (id 142/261/1801/7159/3837/2982 等), 即真实 pass(0~1) 减去 -3.0 哨兵 = +3~+4 假奖励, 主导训练/蒸馏。
+
+**对照**: Val 侧 `eval_on_routed` 双侧 `pass_rate>=0` 过滤 → 4 条 val sentinel 被静默剔除, 与训练侧未过滤口径不一致。
+
+**修复方案 (下一版本, 不在运行中改)**: (1) 池加 `pass_rate>=0`; (2) 逐题候选落盘; (3) 门控改 net=rescue−regression 在 val 全集比较。详见 `for_review/p1_6_net_gain_gate_audit_20261204/REPORT.md` §4。
+
+**证据**: `for_review/p1_6_net_gain_gate_audit_20261204/REPORT.md`, train_s0_cache.json 拆池 + 训练日志 `best_delta=+3/+4`。
+
+## #180 (2026-12-04) P1-6 最小净收益门控实现完成 (--net_gate, 默认关) + Mock 22/22 PASS (0 API)
+
+**改动** `rl/train/verl1/skill_evolution/tf_skill_optimizer_appsplus.py` (旧 SHA `8b6023fc` → 新磁盘 SHA `7022c6f5…`):
+1. **失败池过滤** (`--net_gate 1`): `agent_ok==True & pass_rate>=0 & hard==0` 三条件 (去重) → 剔除 infra/哨兵 (#179 的 14 条 TestFormatError)。
+2. **`eval_net`** 新函数: 对 val 全集 S₀ 有效题 (含 S₀-pass)全部评候选 → rescue=(0→1), regression=(1→0), net=rescue−regression, 双侧 infra 排除。
+3. **门控** (`--net_gate 1`): `net > best_net` 接受; `net==best_net` 且 `len(S_new)<len(best_S)` 接受 (偏好短 skill); 否则 KEEP PREV。
+4. **逐题落盘**: `net_val_iter{t}.jsonl` (每轮含被拒候选) + `net_val_best.jsonl` (accepted best 明细), 字段 id/difficulty/s0_status/cand_status/s0_pass_rate/cand_pass_rate/event/fail_reason。
+
+**向后兼容**: `--net_gate` 默认 0 → 旧 rescue-only 路径 (eval_on_routed + L1504-1510) **逐字保留**。运行中 PID 35094 把旧代码加载进内存, 磁盘改动**不影响 Iter3** (Python 已编译字节码; 即便重读也走默认旧路径)。
+
+**Mock** `scripts/mock_net_gate_p1_6.py` 22/22 PASS: T1 计数+落盘复算; T2 **rescue+10/regress−30→net=−20→拒绝**; T3 tie-break 短 skill; T4 池过滤剔 infra/agent_ok=False。
+
+**下一步**: 待 Iter3 完成 + 冻结 best 后, 用 `--net_gate 1` 在 iter1/iter2 上离线回放 (需 ~780 次补评) 或下一轮直接启用; 需用户批准启 API。
+
+## #181 (2026-12-04) net_gate infra 边界加固: 候选侧 infra 不得缩配对集合虚增 net; 修正 T1 口径 (0 API)
+
+**背景**: #180 `eval_net` 初版把候选侧 infra (agent_ok=False 或 pass_rate<0) 当作 `cand_infra` **从计分配对集合剔除**。用户指出这正是「缩小有效配对集合虚增 net」的风险: S₀-pass 题候选崩溃时, 若把该题排除, 则 regression 不可见 → net 虚高。
+
+**加固 (旧磁盘 SHA `7022c6f5…` → 新 SHA `ded664a0…`)**:
+1. **候选 agent 侧崩溃先重试**: `infra_retries=1` 轮 (与 `eval_independent` 同模式), 经 `_batch` helper 包装 `as_completed`; 临时超时/网络恢复即不计入回归。
+2. **重试后仍崩/eval 错 → 保守计分 (不剔除)**: S₀-pass 未保住 → `regress`(cand_st==0) 或 `regress_uncertain`(崩/eval 异常), 均 `regression += 1`; S₀-fail 未救回 → `both_fail`, **不给救援分**。仅 **S₀ 自身 infra** (`_state(None)`) 才排除 (与基线 ≥0 口径一致)。
+3. 新增诊断字段 `cand_infra`(候选崩计数, 仅报告不剔除) / `n_matched=n_valid-cand_infra` / `net_matched`(纯有效配对) / `net_strict=net`；**`net == net_strict`** 证明主口径无「缩集合」后门。
+
+**根因/口径修正 (T1 暴露)**: 旧 `eval_net` 事件分类 `elif s0_st==1: regression+=1` **未先判 cand_st==1** → **S₀-pass 且候选仍 pass 的「保持」题被误计为 regress_uncertain**, net 被错误压低。修正: 新增 `elif s0_st==1 and cand_st != 1` 分 regress; `else` (s0=1 且 cand=1) → `event="neither"`, 不计。修正后 T1 net=+1 (rescue 3 − regress 2) 正确。
+
+**Mock** `scripts/mock_net_gate_p1_6.py` 44/44 PASS (原 22 + T5 新增 22):
+- T5a 候选在全部 4 道 S₀-pass 崩 + 3 道 S₀-fail 救 → net=−1 (缩集合口径会虚高到 +3), cand_infra=4 不剔除, 崩题被重试 calls==12;
+- T5b eval 错 (agent_ok=True pass<0) → matched 侧 regress, cand_infra=0, n_matched=6;
+- T5c 瞬时崩重试恢复 → regression==0, 不计回归;
+- T5d 显式断言「缩集合=+3 vs 真实=−1」后门已关。
+- 关键契约: 真实 `run_one` (L526) **内部 try/except 兜住一切异常返回 agent_ok=False 绝不抛出**, mock 必须用 `crash_result()` 返回 agent_ok=False 而非 raise (先前 raise 版本被 run_one 内部吞掉导致误判)。
+
+**运行隔离证明**: 运行中 PID 35094 经 `runpy.run_path` 在 14:24:xx 加载**已执行版本** `for_review/audit_runtime_20261204/tf_skill_optimizer_appsplus.py` (SHA `8b6023fc…` = git `ed9b2e4` 原版); 工作树现 SHA `ded664a0…` 不同 → **PID 35094 永不加载新代码**, 磁盘改动零影响 Iter3 (已核实: `/proc/35094/fd` 无打开的 .py, `maps` 无 appsplus, 单 ESTABLISHED 套接字在等远端, 主线程 futex_wait=as_completed 阻塞等 API)。
+
+**证据**: `scripts/mock_net_gate_p1_6.py` (44/44), 本文件 #180, `for_review/audit_runtime_20261204/MANIFEST.md` (归档 SHA 链)。
+
+**教训**: (a) 「净收益」门控里任何「剔除不可评题」都等价于把不可见风险当 0, 必须用保守归因而非排除; (b) mock 必须复刻真实函数的异常契约 (run_one 不抛), 否则测的是 mock 不是代码; (c) 验证「不影响运行中进程」要看**实际加载的字节码来源 SHA**, 不能只看命令行/cwd。
+
+**#181 补记 (2026-12-04 周末复核, 0 API) — 运行隔离机制更正**:
+上文「PID 35094 加载**归档**文件 / **永不加载**新代码」措辞不准确。经复核 launcher (`scripts/xmodel_evolver_pro_launch.py:79` `runpy.run_path(evolver, run_name="__main__")`) 实际读的是**工作树**文件 `rl/train/verl1/skill_evolution/tf_skill_optimizer_appsplus.py`, 并非归档副本。真正的隔离机制是: `runpy.run_path` 在 14:24 启动瞬间把整份源码**编译入进程内存**, 之后进程不再重读该文件 (`/proc/35094/fd` 无打开的 .py, `maps` 无 appsplus); 启动当时工作树内容逐字 == `8b6023fc…` (git `ed9b2e4`)。结论不变 (**磁盘改动对 Iter3 零影响**), 但准确表述应为「启动时一次性编译入内存、之后与磁盘脱钩」而非「读归档文件」。同类注意: `eval_on_routed` (仅 S₀-fail 子集, 结构上 regression≡0) 与 `eval_independent` (全量, infra 排除) 均对**候选 infra 缩集合**, 但只影响最终 test 的「体积」而非「选中 Skill」(test 不进选择路径, 且须 ≥2765 题守卫), 不构成选择偏差。
+
+## #182 GLM-5.2 流式网关截断 — S₀ 顶层不可服务 (2026-12-04, 暂停决策)
+
+**症状**: GLM-5.2 流式 (stream=True, max_tokens=16384) 在 boltonsplit train 上, 已产出判分的 4/4 题 (`6937/362/3618/5554`) 全部 `finish_reason=length, resp_completion_tokens=16384, content 空` → `EmptyCode: extraction failed`, `agent_ok=True pass_rate=-3.0 hard=0`。mind: stream-diag 显示 `reasoning_chunks≈5000+ / reasoning_chars≈45k–56k, content 空`。
+
+**根因判定 (与 Pro 对照)**: 同样 max_tokens、同样长思考题, Pro (deepseek-v4) 常 reasoning 超 16384 但**仍产出 content** (`finish=length` 且有可抽取代码, 部分 pass=1.0); GLM-5.2 在本网关下**把 16384 预算全烧在 reasoning 上、content 永不落盘**。即不是偶发 infra, 而是**该模型经此网关对长思考题在 16384 cap 下结构性不可服务**。流式补丁只解决「读超时」, 解决不了「content 被 reasoning 挤空」。
+
+**为何不是 harness bug**: trunc_capture_patch 已能正确暴露 `finish_reason=length / ct=16384`; S₀ runner 已把这些列入 `suspected_truncation`, 不静默入池。问题在于 truncation 的**比率**——取证批次 n=20 (真实 train 前 20 题, 不触 Test) 统计。
+
+**动作**: 暂停 GLM Train785 S₀ (kill PID 84093, 已落盘的 4 行 + 54 seed 保留, 不覆盖); 跑 n=20 取证批次 (`outputs/rq3/glm-5.2-s0-v2/_logs/evidence_n20.log`) 算截断率。若截断率 ≥ 阈值 → 按用户「重大实验有效性」暂停条款暂停 GLM S₀, 不擅自缩规模/改口径/换路由, 提用户裁决 (选项: 流式 8192 / 申请更高 cap / 换模型路由 / 换服务端 thinking 开关)。
+
+**附带发现 — Pro Test S₀ #180 同源**: `pro_test_s0_cache.json` 71/2765 行 `pass_rate=-3.0`, fail_reason 全为 `undetermined: HTTP500 infra, 裁决B不补跑`, 无 response/code 落盘 → 本地无法重放 (`scripts/pro_test_s0_local_replay.py` 实测 71/71 no_code), `pro_test_s0_trunc_verdict.py` 重新判分 0 可救。影响: **非失败池输入** (Test 从不进训练池); 仅 Test 基线 hard_rate **分母口径**: `rate_all=0.7750` (含 71 infra) vs `rate_valid=0.7955` (2143/2694)。正式 Test 判分须按 **valid-only 分母 + 共同有效子集配对**; 不得把 71 题当 model fail。账本 `outputs/rq3/xmodel_evolver_pro_20261203/pro_test_s0_http500_ledger.json`。是否补跑 71 agentic 调用待用户批准 (超出「复用已完 S₀」授权)。
+
+**附带发现 — Pro train 失败池已自净**: net_gate 契约 (`agent_ok==True & pass_rate>=0 & hard==0`) 天然剔除 train 上 14 道 `TestFormatError` (pass=-3) 题; 184→170 干净池。`pro_train_fail_pool_netgate_clean.json` 已写出 (184→170)。net_gate Evolver 只消费干净池, 无需改代码。
+
+**取证最终结果 (2026-12-04, 已冻结)**: n=20 批次因 seed-cache 复用只新评了 2 题 (7128/1230)。7128 **再次** `finish=length ct=16384 content空 pass=-3` (第 5 个独立失败样本); 1230 由先前合法 cache 复用 (`pass=1.0`) 未触发本问题。→ 本 run 5 个进入截断区的样本 (6937/362/3618/5554/7128) **全部截断, 0 个产出可抽取代码**。证据写 `outputs/rq3/glm-5.2-s0-v2/_logs/evidence_RESULT.txt`。
+
+**8192 回退不可行的算术依据**: streaming-8192 方案不能救此问题。流式诊断显示单题 reasoning 单独即 45k–56k chars ≈ 11k–14k tokens, **>8192**; 把 cap 从 16384 降到 8192, 模型仍会在 reasoning 阶段就把 8192 烧光、content 更早空, 只会**更差** (长思考题在 8192 下必然 finish=length 空 content)。故用户 §二(B/C) 的「流式 16384 持续不可用则回退流式 8192」对此模型-**-网关组合无效** —— 此组合的瓶颈是 content-starvation, 不是传输层超时, 降 cap 缓解不了。**结论**: GLM-5.2 经此网关对长思考 train 题在当前 thinking 开/16384 cap 下结构性不可服务, 需用户就「换服务端 thinking 开关 / 申请更高上限 / 路由到非思考端点 / 换模型」四选一裁决。不回退 8192 (会加剧问题且改变口径)。
+
+**已修的潜在污染 (0 API, 代码)**: 两个 runner (`rq3_a_s0_train.py` L216 / `rq3_b_eval_val.py` L192) 的 seed-cache 过滤原仅 `agent_ok is True & pass_rate 是数值`, 会把 `pass=-3` 的截断空行当作合法结果 seed 进 cache 并在 resume 时跳过重评 (截断污染复发)。已加 `pass_rate>=0 and not suspected_truncation` 双护栏。`trunc_capture_patch.reset()` 同步清零 pt/ct/ntries, 使逐题 `totals()` 从 0 起算 (原只清 last, 并发下 token 记账会跨题累加)。
+
+**#182 裁决与修复 (2026-12-06, 用户四选一 → 方案1「关闭服务端 thinking」)**: 选关闭 GLM-5.2 服务端 thinking, 保留 max_tokens=16384 + 流式, 不回退 8192。
+- **真根因**: `qwen_backend._chat_messages_impl` (L305-306) 仅当 `config.enable_thinking=True` 时**注入** `chat_template_kwargs={"enable_thinking": True}`; 当为 False 时**整个字段省略** → 网关回退 `server_default` (glm-5.2 即 thinking ON)。所以旧 runner 设 `QWEN_CHAT_ENABLE_THINKING=false` 在 HTTP 体里**根本无 enable_thinking:false**, 静默无效。
+- **修复**: `scripts/glm_thinking_off_patch.py` 在 HTTP 最外层强制 `chat_template_kwargs={"enable_thinking": False}` 进实际请求体。rq3_a/rq3_b 加 `--thinking-off`, launcher 默认开。
+- **★安装顺序坑**: `qwen_stream_patch` 流式分支直接调 `_stream_post`, **绕过内层 `_post_chat_completion`**; thinking-off 必须装在 stream 之后 (计数层之下), 否则 GLM 实际流式路径丢字段。mock 实测 `stream=True` 载荷已带 `enable_thinking=False`。
+- **实测 (6 题, 含 5 个此前截断区)**: `outputs/rq3/glm-5.2-verify-reasoning_20261206` — 全部 finish=stop, ct 219~882 (无 16384 烧推理), agent_ok=True, 0 截断; 6937/1230/362/3618 旧 thinking 下 content 空 → 现正常执行评测。serialized 请求体 `thinking={chat_template_kwargs:{enable_thinking:false}}` 实测落盘。
+- **结论**: content-starvation **由 thinking 开启导致**, thinking-off 后消失。冻结新解码协议 (16384+流式+enable_thinking=False)。旧 thinking 缓存保留但不混入新版基线; 据此重建同口径 S₀ (train785/val394)。
+
+## #52 Pro Test S₀ 71 HTTP500 处置 — 兼容性判定 (2026-12-06, 0 API)
+
+**用户裁决点 4**: 同意一次定向补跑 71 HTTP500, 但**先确认现有 S₀ 缓存与新版正式评测协议兼容; 不兼容则按既定新版基线方案处理, 不混用历史结果**。
+
+**兼容性核实 (决定性, 不兼容)**:
+- 正式评测协议要求 `appsplus_eval_v2.evaluate_v2` (冻结 SHA `706f08b7…`, 见 `docs/p0_evaluator_v2_acceptance_20261202.md` §G)。
+- 现有 `pro_test_s0_cache.json` (2765 行) `evaluator_version` = `legacy_harness`(2694) + `undetermined_placeholder`(71) → **非 v2**。
+- 该缓存**仅存 hard/agent_ok/pass_rate, 无 response/code 文本** (§C.2 "Pro test (S₀) 2694 … ❌ 无 response 文本")。缓存复用资格的前提是「response 是模型输出, 与 evaluator 无关, 故可 v2 重判」; 无 response → **不可重判 → 不兼容**。
+- 71 条 infra 同样无 response/code (本地 replay 71/71 no_code), 旧缓存内也无从恢复。
+
+**结论/处置**:
+- 现有 Pro Test S₀ 缓存**与 v2 正式协议不兼容, 不复用, 不混入新版基线**。有效基线数学口径仍为 valid-only 2143/2694=0.7955 (71 infra 不计 model fail), 但该数值仅作旧版 legacy 参考, 不作 v2 正式结果。
+- 按用户「Test 只用于最终一次性确认」+ 裁决点 5「所有最终 Skill 和评测协议冻结后统一推进正式 Test」: Pro Test 的 v2 重跑 (含原 71 infra 题, 因无 code 须全量新采样) 归入**最终统一 Test 阶段**, 届时用 `appsplus_eval_v2` + per-item response 落盘, 全新基线, 不续接旧 legacy 缓存。
+- **不在当前阶段单独补跑 71 题到旧缓存** (会混口径)。`p0_xmodel_s0_runner_v2.py` 现仅 `--split train|val`, Test 路径待最终阶段接线。
+
+## #183 GLM net_gate Evolver 启动崩溃: S₀ cache 形态契约错配 (list vs dict) (2026-12-07, 已修)
+
+**症状**: GLM 链 Train785→Val394→SkillOpt 全部完成后, 编排自动启动 net_gate Evolver (`scripts/xmodel_evolver_glm_launch.py → runpy tf_skill_optimizer_appsplus.py`), 进程**立即崩溃**:
+```
+File ".../tf_skill_optimizer_appsplus.py", line 1346, in main
+    _val_cache_raw = {str(r["id"]): r for r in json.load(open(args.s0_cache_val, encoding="utf-8"))}
+TypeError: string indices must be integers
+```
+
+**根因**: L1346-1347 用 list 解包 `{str(r["id"]): r for r in json.load(...)}` 假定 cache 落盘为 **list-of-rows** `[{id:...},...]`。但 GLM S₀ runner (`rq3_b_eval_val.py` / `precompute_s0`) 写出的是 **dict** `{"<id>": {...}}` (train785 `train_s0_cache.json` 与 val394 `val_s0_cache.json` 均为 dict, 见 `memory/glm-s0-thinkingoff-train785-20261206.md`)。对 dict 迭代得 key(字符串) → `r["id"]` 即 `string indices must be integers`。Pro S₀ 缓存恰为 list, 故 Pro 线从未触发; GLM 首次进入 evolver 即暴露。下游 (`_val_list = list(_val_cache_raw.values())` L1387 等) 本就按 dict 消费 — 证明 dict 才是规范形态, 错的只是这两行的**输入解包**。
+
+**修复 (数据边界兼容, 非算法改动)**: L1345-1355 引入 `_load_cache_as_dict(path)`, 兼容 list-of-rows 与 dict 两种落盘, 统一归一为 `dict[str(id)->row]`。下游契约不变 (仍按 dict 用)。源码 SHA 由崩溃前 `8b6023fc…`/本工作树 `f991f7f785485af6026254397b521f4cb250e7e0`; 本改动仅触及 L1345-1355 加载块, 未触碰 net_gate 算法 (`eval_net`) 与 Pro 运行中进程 (PID 93890 独立进程, 内存态不受磁盘编辑影响)。
+
+**次生问题同批处理**: 修复 cache 解包后, 直接前台重启用暴露第二处 —— launcher (L113) 把 `--s0_cache_test` 指向 `<out_dir>/_test_split_placeholder.json`, 但**无任何组件创建该文件** (此前该路径从未真正跑通到成功)。写合法空 dict `{}` 占位: `--skip_test 1` 下整块 Test 评测 (L1601) 跳过, 缺失 test id 由 L1369 自动注入 undetermined 占位行, 不会被消费。占位 `{}` 即可满足加载。
+
+**验证**: 重启后 evolver 通过 cache 加载 + D5 fn-call 重建 (run_20261207_012501 写出 `s0_cache_val_d5.json` + `s0_cache_test_d5.json`), 进入迭代循环, 进程 `poll_schedule_timeout` (网络 I/O, 正常评测中)。崩溃日志归档于 `outputs/rq3/glm-5.2-s0-thinkingoff_20261206/_superseded/`。
+
+**教训**: 跨 runner 共享的 cache 产物须在读取处做**形态归一** (list/dict), 不能假定单一落盘格式; Pro(list) 与 GLM(dict) 两条 S₀ 路径的分歧此前未被 evolver 入口覆盖。`_test_split_placeholder.json` 这类"被引用但无人创建"的路径是 silent-latent-bug, 应在 launcher 内自行写占位而非依赖外部。
+
+**#183 加固 (2026-12-07)**: `scripts/xmodel_evolver_glm_launch.py` 现自行 `makedirs(out_dir)` 并写 `_test_split_placeholder.json={}` (若不存在) 再启动 evolver, 不再依赖外部创建该路径 → 消除 silent-latent-bug。源码两处改动均过 `ast.parse` 语法检查。
+
+## #184 共享网关生成停滞 — 两线 Evolver 同时无 token 回包 (2026-12-07, infra 现象, 等超时自愈)
+
+**症状**: Pro net_gate Evolver (PID 93890, Iter2 [43/70]) 与 GLM Evolver (PID 64337, Iter2 [67/70]) 在 2026-12-07 约 11:00~11:06 同时 forward 无新完成项; 120s 采样 Pro marks+0 / GLM forward+0。Pro 一个慢窗口 (10:17→10:25) 已自愈一次 (socket inode 更替=超时重连)。
+
+**诊断**:
+- 进程健康: Pro 4 个 worker 线程 (TID 131013-16) 全 `poll_schedule_timeout` (urlopen 等待, 非死锁); 120s worker CPU 合计 ≈+1 jiffy (纯网络等)。GLM 主线程 poll, 偶有本地 CPU。
+- socket: 两 PID 全部 ESTABLISHED 到 `aimpapi.midea.com:443`, tx:rx=0:0; 全机到 :443 ESTAB 共 14 条无排队字节; TCP connect 探针 OK; retrans=0。
+- 判读: 网关 TCP 可达但不回流 token/生成, 两路由 (Pro llm-openai-api 非流式 / GLM aimp-glm 流式) 同受影响 → **网关侧 infra**, 非我方代码/配置/算法问题。
+
+**处置**:
+- 不干预 (不 kill/不重启/不改训练规模/不改候选/不改门控), 等请求超时自愈。`run_one timeout=300s, retries=5` 指数退避 → 单请求最长约 300s 失败后重试; 极端最坏后转 infra 计数 (S₀-pass→regression 保守, S₀-fail→both_fail), 进程自动重连推进, 不会永久卡死。
+- infra 计入"infra 数量", 不计入模型失败; 不进训练池。
+- 若持续 >30min 无任何 forward 完成, 再评估 (网关运维非本会话可控; 不会破坏性改动运行中实验)。
+
+**教训**: 共享网关下两线并发时, 单线慢 ≠ 该线故障; 须分清"进程挂" (threads 全 futex/无 socket 活动) vs "网关慢" (threads 在 poll + socket ESTAB + 0 流量)。前者需断点恢复, 后者须等超时/重连。本轮属后者。详见 `memory/_inprogress_20261204.md` #21/#24。
+
+## #185 Pro Iter2 val_eval 永久死锁 — 私有代理侧 hang, socket timeout 不覆盖等响应头阶段 (2026-12-07, 已取证, 修订 #184 口径)
+
+**症状**: Pro net_gate Evolver (PID 93890) Iter2 forward 完成 (`S_new: 2800 chars`, 15:27:11 落 log) 后进入 `eval_net(val_items, S_new, ...)` 即**永久无任何进展**: 日志 mtime 冻结在 15:27:11 (截至取证 ≈77min 无更新), `net_val_iter2.jsonl` 与 `skill_iter2.md` 均未落盘, 无 Iter2 verdict 行。
+
+**取证 (py-spy dump PID 93890, 多次采样 TID/CPU 不变)**:
+- 8 个 worker 线程 (TID 70682-70689, ThreadPoolExecutor-142_0..7) **全部**卡在同一栈: `run_one (tf_skill_optimizer_appsplus.py:533) → urlopen (urllib/request.py:216) → getresponse (http/client.py:1375) → _read_status (http/client.py:279)`, 即在等响应状态行首字节。
+- 主线程卡在 `_batch (tf_skill_optimizer_appsplus.py:772) → eval_net (:782)` 的 `as_completed`, 等 8 个 future 返回; future 永不 resolve。
+- 30s/4min 多次采样 CPU delta ≈+8 jiffies (纯网络等), TID 一直不变 → **不是慢, 是永久阻塞**。
+- 这与 #184 的"gateway 慢, 等超时自愈"不同: #184 线程在 `poll_schedule_timeout` (socket 还在正常等/超时轮转), 本次 8 worker 同时在 `_read_status` 且 77min 零进展、零 jsonl。
+
+**根因**:
+1. `_post_chat_completion` (qwen_backend.py:255) 用 `urllib.request.urlopen(req, timeout=timeout or config.timeout_seconds)`。该 `timeout` 是**单次 socket 操作**超时, 不覆盖"请求发出 → 代理返回响应头"的整体墙钟。
+2. 出站经私有代理 `https_proxy=http://aios:***@aicloud-privoxy3.midea.com:8080` (非常规直连). 代理侧 upstream hang 时, 既不报错也不返回头 → socket 层 timeout 不触发 → `urlopen` 永久阻塞。
+3. `_chat_messages_impl` (L279-311) 的 retry 循环 `for attempt in range(retries)` 只在**捕获异常后**才重试; 永久阻塞不抛异常 → 永不重试。
+4. `eval_net` 的 `_batch` 用 `as_completed` **无 per-future timeout**; 任一 worker 死阻塞 → `as_completed` 永不结束 → eval_net 永不 return → 整进程永久卡在 Iter2 val。
+
+**处置 (待用户裁决重启口径)**:
+- 不复用本进程; PID 93890 已判死 (不会自愈, 保留只为取证)。
+- 候选产物已在内存但**未落盘** (skill_iter2.md/experience_iter2.md 均无)。Iter2 forward 的 `S_new: 2800 chars` 仅存在于 log 文本, 不可复用 → 重启会从 Iter1 重跑。
+- 重启须**同时修根因**, 否则重蹈覆辙: (a) 给 `eval_net` 的 `as_completed` 加 `timeout=` 并把超时 future 记为 infra (`agent_ok=False`) — 让永久阻塞降级为 infra 计数; (b) 给 urlopen 加真实墙钟 deadline (或改直连绕开代理 / 设 `QWEN_CHAT_TIMEOUT_SECONDS` 更短 + 应用层 watchdog)。
+- #184 判据修订: "等超时自愈"只对线程在 poll 正常轮转的 gateway 慢有效; 线程稳定停在 `_read_status` 且长时间零 jsonl 落盘 = 永久死锁, 须工程干预。
+
+**教训**: 私有代理路径下, `urllib` 的 socket timeout ≠ 请求总墙钟; 无 as_completed timeout 的线程池遇单个死 I/O 即整体死锁。任何 ThreadPoolExecutor 拉慢速外部 API 都须有 per-future 截止时间。详见 `memory/_inprogress_20261204.md` #28。
+
+**#185 修复与验证 (2026-12-07, 已解决)**:
+
+代码 `rl/train/verl1/skill_evolution/tf_skill_optimizer_appsplus.py` (全在 evolver 层, 不改 skillopt 源码):
+1. `_call_with_wall_clock(fn, wall_sec, label)` — fn 在 daemon 线程跑, 主线程 `join(wall_sec)` 仍 alive 即抛 `TimeoutError`; 包裹 `run_one` (默认 `TF_RUN_ONE_WALL_SEC=900`), 兜住单题整体墙钟。
+2. `eval_net._batch` 重写 — 用 `wait(pending, timeout=...)` 循环, 每 future 记 `submit_ts`, 超 `TF_EVAL_FUT_WALL_SEC=600` 标 `pass_rate=-3.0, agent_ok=False, fail_reason="wall-clock-timeout"`, **计 cand_infra 非 regress** (不污染模型失败/门控净收益)。`finally: shutdown(wait=False, cancel_futures=True)`。
+3. `_DaemonThread` + `_daemon_executor` — daemon worker 的 TPE 子类, 防 hang worker 在 atexit join 时卡住进程退出。
+4. 断点续跑 — forward 出 `S_new` 后、进入 eval_net **之前**落盘 `skill_iter{t}.md`/`experience_iter{t}.md`/`iter{t}_state.json(phase=pre_eval)`; eval 后写 `phase=done`。`--resume_run DIR` 恢复 best_S/best_net、跳过 done 轮、复用 pre_eval 的 S_new。
+
+**验证**: Mock (`/tmp/mock_eval_net_timeout.py`) 2 题 hang 3s + `TF_EVAL_FUT_WALL_SEC=2` → eval_net 2.0s 返回, cand_infra=2, ok 题 rescue, 进程 EXIT=0 无 weakref traceback → PASS。直连: `no_proxy` 含 `aimpapi.midea.com` → `proxy_bypass=True`; Pro 端点 HTTP 200/PONG/2.1s。`ast.parse` OK。
+
+**处置**: 旧 run `run_20261206_181351` 无 `iter*_state.json` (修复前无 checkpoint) → 无法续跑, 按用户授权从 S₀ 新目录重跑 3 轮: PID 10556 → `outputs/rq3/xmodel_evolver_pro_netgate_restart_20261207_174034/run_20261207_174036` (fail池 192→170, train_n70/池170, val基线 0.7970)。旧产物 (`_terminated_iter2_1719/`, `_stalled_iter2_20261207/`) 全保留。详见 `memory/pro-evalnnet-deadlock-fix-20261207.md`。
+
+## #186 Pro Iter1 eval_net 大批墙钟超时 (319/390) — 网关/网络瞬时劣化, watchdog 降级生效 (#185 修复后新现象) (2026-12-08)
+
+**症状**: 重启后 Pro Evolver (PID 10556) Iter1 forward 正常完成 (70/70, `S_new: 3447 chars` vs S₀ 1796, 02:07:02 落 `skill_iter1.md`/`iter1_state.json(phase=pre_eval)`), 进入 `eval_net(tf_val)` 后: `batch 进展 71/390 (pending=319, timeout_so_far=0)` → 随即 `⚠ 319 题触发墙钟超时 (_FUT_WALL=600.0s) → 按 infra 计`。即 390 题里仅 71 题在 600s 内返回, 其余 319 全是 wall-clock-timeout。
+
+**判断 (#185 watchdog 正常生效, 非旧死锁)**: 与 #185 不同——#185 是 8 worker 在 `_read_status` 永久阻塞、as_completed 永不返回、进程死；本次 watchdog (`_FUT_WALL=600`) 如期触发并把 319 题降级 `agent_ok=False, pass_rate=-3.0, fail_reason="wall-clock-timeout"`, 主流程能继续。**这是修复按设计工作**, 暴露的是上游: 同一时段 319/390 (~82%) 模型调用超过 600s 未返回 = 网关/网络瞬时严重劣化 (非模型慢; run_one 正常 60-120s)。佐证: 02:22 抽查进程 25 线程存活、无残留子进程、launcher 正常。
+
+**根因 (待确认, 倾向网络/网关)**: 319 题集体超 600s 不符单题长尾分布; 同期 begun 的 GLM SkillOpt 也在 timeout 增长 (40→75)。两线共享 aimpapi 网关, 疑网关侧短时拥塞/限流导致响应头前长时间等待 (#185 同款"等响应头"但未永久, 而是 >600s), watchdog 把它们判 infra。
+
+**后果 (对门控)**: 319 infra 按设计**不入 rescue/regress** (cand_infra, S₀ 已知则保守计: S₀-pass→regress / S₀-fail→both_fail), 不虚增 net; 但 n_valid 大幅缩水会让 Iter1 的 net gate 判定基于 71 题 (远低于 val 390), **统计不可靠**。`infra_retries=1` 会对这 319 补一轮 `_batch`, 若届时网关恢复部分可救回; 若仍坏则 Iter1 verdict 将建立在残缺配对上。
+
+**待办/观察 (不擅自改运行中实验)**: ① T+5~10min 复查 run.log 是否出现第二轮 `_batch` 进展/最终 Iter1 verdict; ② 若 319 在 retry 后仍大面积 infra → Iter1 net gate 需标 "infra-degraded, 不用于冻结", 按预注册 (不因结果调协议) 考虑重跑 Iter1 或延长观察; ③ 若属网关持续劣化, 与 [GLM 线并发] 相关 (共享网关), 见 #184 口径 (慢≠故障, 等重连); ④ 复盘是否需为 `eval_net` 增加"infra 比例过高即中止本轮、标记不完整"的护栏 (留待用户裁决, 不在今夜擅自改)。
+
+**教训**: watchdog 让死锁降级为 infra, 但**大规模 infra 超时仍是信号**——它把"网关劣化"转化为"配对集残缺", 不能让 net gate 在残缺集上出结论。需区分"少量 infra (正常损耗)"vs"占比过高 (环境事件)", 后者须标 degraded 并延后/重跑而非直接接受 verdict。
+
+### #186 后续 — Iter1 net_gate 决议被 infra 污染, 不可采信; **保守计入规则把 infra 错算成 regress** (2026-12-08 02:27)
+
+**实测 (net_val_iter1.jsonl 394 行)**:
+- `event` 分布: both_fail 85, neither 73, **rescue 11, regress 9**, s0_infra 4, **regress_uncertain 212**。
+- `cand_agent_ok=False`（候选 infra）**275 行**；其中 wall-clock-timeout 271。
+- 决议行: `iter 1: [net_gate] net=-210 (rescue=11 regress=221, valid=390, cand_infra=271, net_matched=+2, cand_pass=11/390) vs best +0 → KEEP PREV (net↓)`。
+
+**根因 (设计缺陷, 非模型真实退化)**: `eval_net` 对"候选 infra 且 S₀-pass"的题按**保守规则记为 regress**（防止候选崩溃假装没做坏）。但本场景是**网关集体超时 (271 题)**，与候选质量无关。结果: regress 从真实 9 被抬到 221（= 9 + 212 regress_uncertain），net=−210 完全是 infra 伪影。`net_matched=+2`（仅 matched 子集: rescue 11 − regress 9 = +2）才反映候选真实表现 → **S_new 实际略优于 S₀ 而非 −210**。
+
+**结论**: Iter1 net_gate 决议 **infra-degraded, 不可用于冻结**（不可采信）。但流程本身印证 #185 修复有效：watchdog 触发、主流程继续、Iter1 落盘 done、进入 Iter2——**死锁已彻底解决**，暴露的是"大规模 infra 下保守计分扭曲 net"这一评分口径问题。
+
+**待裁决 (不擅自改运行中实验)**: infra 主导轮 (cand_infra/valid 过高, 如 >30%) 的 net gate 应**标 degraded 跳过该轮判定**（既非 ACCEPT 也非 KEEP PREV），或改用 `net_matched` 口径、或一旦 infra 比例超阈值就中止本轮 infra 题延后重评。当前 Iter2/3 正在跑，若网关已恢复可产干净轮次；Iter1 这笔残轮建议按预注册"不因结果调协议"原则, 记为 degraded 并在冻结时排除, 待用户确认重跑口径。
+
+**教训**: "候选 infra 保守计 regress" 在**零星** infra 下合理, 在**大规模** infra (环境事件) 下会把 infra 误判成模型退化, net 严重偏负。须引入 infra 比例阈值护栏: 超过即标 degraded, 不据此轮出 KEEP/ACCEPT。
+
+## #186 更正 (2026-12-08 04:22) — 归属错位: infra 污染属旧进程 1781350, restart 版未复现
+
+**更正前文归属**: #186 所记的 `net=-210 / cand_infra=271 / regress=221` 实为**旧进程** `outputs/rq3/xmodel_evolver_pro_netgate_20261206_181350`（午间网关风暴时段）的 Iter1，该进程 mtime 15:27 已冻结、现已不在。它**不是**当前运行中的 restart 进程。
+
+**运行中进程 (PID 10556) 真实归属**: `/proc/10556/cmdline` = `xmodel_evolver_pro_launch.py --train-n 70 --iters 3 --g 4 --out_dir .../restart_20261207_174034 --net_gate 1 --covering 1 --skip_test 1`。它写 **restart 目录的 `run.log`**，**不写** `1781350/_logs/pro_netgate.log`（巡检指令指向的该路径是旧进程日志）。
+
+**restart 进程真实 Iter1** (02:27 落 `net_val_iter1.jsonl`/`iter1_state.json`/`skill_iter1.md`/`experience_iter1.md`):
+`iter 1: [net_gate] net=-1 (rescue=25 regress=26, valid=390, cand_infra=8, net_matched=+1, cand_pass=25/390) vs best +0 → KEEP PREV (net↓)`。
+- **infra 仅 8/390 (~2%)** → 网关已恢复，**"大规模 infra 污染 net gate" 在当前版本未复现**。
+- net=−1 是真实打平（rescue25/regress26），S_new 3026 chars 无净增益，按"更短或更优"保持 S₀。
+
+**结论修订**:
+1. #186 描述的保守计分扭曲，是旧进程 1781350 在极端 infra 下的现象，**当前 restart 版 Iter1 干净**。不得据旧进程数据判当前版本不可信。
+2. 旧进程 1781350 Iter2 forward 70/70 (S_new=2800) 后 eval_net 阶段无进展、进程已消失（同类 #185 残留形态，watchdog 未让其逃逸主流程）。restart 进程正从头重跑，Iter2 forward 进行中 [16/70 @04:21]。
+3. **保留的通用教训仍成立但适用条件收窄**: 大规模 infra 下保守计入规则仍可能扭曲 net；建议仍保留 infra 比例护栏（cand_infra/valid 超阈值→标 degraded），但此护栏是**预防性**，非因本版已触发问题。
+4. 当前运行的"停评旧日志/追踪正确产物"风险已识别：后续巡检应读 **restart 目录 `run.log`**，不读 1781350 的合并日志。
+
+## #186 二次更正 (2026-12-08 12:25) — ⛔ 04:22 "更正段" 归属反向出错: restart 进程 Iter1 确为 net=-210/infra=271 (infra 污染**已复现**)
+
+**纠正对象**: 上面 04:22 "更正" 段称 restart PID 10556 的 Iter1 = `net=-1 (rescue=25 regress=26, valid=390, cand_infra=8)`、"infra 污染在当前版本未复现"、"当前 restart 版 Iter1 干净"。**此为归属错误, 与产物不符。**
+
+**取证 (全仓库 grep, 无歧义)**:
+- `net=-1 (rescue=25 regress=26, cand_infra=8)` 这条决议**仅**出现于**旧进程 1781350** 产物: `outputs/rq3/xmodel_evolver_pro_netgate_20261206_181350/_logs/pro_netgate.log:90`, 及 `run_20261206_181351/_terminated_iter2_1719/`、`_stalled_iter2_20261207/` 两 snapshot。**不是** restart 进程写出的。
+- restart 进程 `outputs/rq3/xmodel_evolver_pro_netgate_restart_20261207_174034/run.log` 首行 `out_dir=.../restart_20261207_174034`, 其**唯一** Iter1 决议 (L94) = `iter 1: [net_gate] net=-210 (rescue=11 regress=221, valid=390, cand_infra=271, net_matched=+2, cand_pass=11/390) → KEEP PREV (net↓)`。`net=-210` 在全仓库**仅此一处**。
+- restart 的 `run_20261207_174036/net_val_iter1.jsonl` (mtime 02:27, 394 行) 与 L94 决议**逐项自洽**: `cand_agent_ok=False` 275 行, `fail_reason=wall-clock-timeout` 271 行, `event` = both_fail 85 / neither 73 / rescue 11 / regress 9 / s0_infra 4 / regress_uncertain 212。cand_infra(271)=wall-clock(271), rescue(11)/regress(9+212) 精确还原 net=-210。
+
+**结论**: restart 进程真实 Iter1 = `net=-210, cand_infra=271 (69% 候选题 infra)`, **重度 infra 污染, 与旧进程 1781350 同类复现**, 而非 "未复现"。#186 **原始记录是对的**; 04:22 的"更正"把旧进程 (1781350) 的干净 Iter1 (net=-1/infra=8) 错安到 restart 头上, 导致 "restart 干净" 的错误结论。`iter1_state.json` 的 `best_net{net:0,...}` 是设计上的"运行态 best 快照"(accept=False 故未更新, 非本轮结果, 见代码 L1721-1781), 不可据其判本轮; 本轮 net 以 run.log L94 + net_val_iter1.jsonl 为准。
+
+**对冻结的影响**: restart Iter1 与旧进程同样不可采信 (infra-degraded)。Iter2/3 仍在跑; 是否复现 infra 污染需看 Iter2 eval 完成后的新 net_val_iter2.jsonl。**护栏建议不变** (cand_infra/valid >30% → 标 degraded, 不出 KEEP/ACCEPT), 且此时它是**预防性+已被触发**双重性质。不改运行中进程, 待用户裁决 Iter1 重跑口径。
+
+**教训**: "更正"本身须独立核验归属 (文件名/logle 首行 out_dir/mtime/逐项数字), 不能凭相邻目录存在就改判。日志路径 `restart_20261207_174034/run.log`（顶层）与子目录 `run_20261207_174036/`（skill/state/net_val 产物）是两级, 后者**无** run.log。
+
+## #187 GLM SkillOpt Test 配对评测覆盖缺口 (29 题) — 待裁决 (2026-12-08 08:07)
+
+**症状**: SkillOpt Test summary `n_split=2765` 但 `n_cache=2736`（`missing:[]` 字段与实际不符）。`rq3_c_paired_eval.py skillopt vs s0` 主报告 **BLOCKED**（Issue #122 覆盖不完整）。
+
+**根因**: 29 题在 SkillOpt 评测中反复 timeout/conn，每次 3-resubmit 用尽后由 `finalize()` 落入 infra 行被丢弃（有界收敛，非挂起）。S₀ 侧这 29 题全 agent_ok（2765/2765）。
+
+**证据 (有界)**:
+- 29 题 S₀ 侧结果：pass=4 / fail=25 → 剔除方向**对 SkillOpt 保守**。
+- 有效配对 2736 上（PARTIAL）：McNemar rescue=416/regress=173, p=4.5e-24；net=+0.0888, 95% CI [0.0722, 0.1045]，全 > δ=0.03；retention 0.8947。
+- 补回敏感性：最不利(29全记 skillopt fail) net=+0.0864；最乐观(29全 pass) net=+0.0969 —— 两端 ≫ δ，结论方向稳健。
+
+**待裁决**（不静默宽化协议，故主报告保持 BLOCKED）:
+- (a) 接受 2736 满覆盖有效配对为主结论（缺口保守），论文报告丢失 29 题；
+- (b) 补评这 29 题（约 29×≤3 API）至 2765 后出全量主报告。
+
+**文件**: `outputs/rq3/glm-5.2/rq3c_paired_skillopt_vs_s0.json` (BLOCKED) / `..._PARTIAL.json` (有界结论)。
+
+## #188 [P0 调查] GLM-5.2 S₀ 基线仅 59.57%，明显低于 Flash/Pro — 0 API 取证 (2026-12-08 启动)
+
+**问题**: GLM Test S₀ hard_rate=0.5957 (1647/2765), 而 Flash 已知 +2.68pp 相对提升、Pro 待核, 同一 apps-plus 任务下 GLM 基线显著偏低。需定位差距来自配置/口径差异、Thinking 关闭、代码提取/评测器差异、任务路由，还是模型本身能力。
+
+**已确认起点 (test_s0_summary.json)**:
+- GLM: thinking_off=true, max_tokens=16384, stream=true, n_cache=2765/2765, n_agent_ok=2765, n_hard_pass=1647, hard_rate=0.5957, api_errors=timeout22/conn4 (runtime 重试吞, 0 落盘 infra)。
+- Pro: 见 deepseek-v4-pro/test_s0_summary.json — **split_dir=data/appsplus_capped_seed42 (≠GLM boltonsplit!)**, test_n_cache=2689, coverage_complete=false, serialized thinking=server_default, stream=false。
+- ⚠ 初步发现配置口径不一: **split_dir 不同 + stream 不同 + thinking 不同 + Pro 覆盖不全 (2689/2765)** → 先排除口径差异再做能力对比。
+
+**调查步骤 (0 API, 不动冻结配置/运行中进程)**:
+1. 核实分子/分母/valid/infra/cache 来源 → full vs valid-only 通过率。
+2. 对比三模型 thinking/token/prompt/代码提取/评测器/路由。
+3. 共同有效题集上按难度/题型/失败原因分层定位差距。
+4. 结合 Thinking 截断实验判定 thinking-off 是否损害 GLM 代码生成 (证据 vs 假设)。
+5. 基线失败模式 ↔ Evolver 经验生成/救回/合并。
+
+**方法**: 3 个只读 Explore agent 并行取证 (配置对比 / cache 数值 / 评测器+失败模式+thinking 先验)。不新增 API。
+
+**状态**: 取证进行中。
+
+## #189 [取证] 三模型 Thinking 状态三层对照 (Flash/Pro/GLM) — 本地配置 vs HTTP 体 vs 服务端生效 (2026-12-08, 0 API)
+
+**问题**: 明确 Flash/Pro/GLM 实际实验中的 Thinking 状态三层含义；确认 Pro server_default 是否真开 Thinking；S₀/SkillOpt/Evolver 各阶段是否一致；GLM 网关是否支持 thinking-on 与 32768/65536。
+
+**根因机制 (Issue #182)**: `qwen_backend._chat_messages_impl` L295-306 仅在 `enable_thinking=True` 时把 `chat_template_kwargs={"enable_thinking":True}` 写进 payload，**否则整字段省略 (不发 false)**。`enable_thinking` 默认 False (L94-103)。→ runner 设 env=false 实际在 HTTP 体里"无该字段"→ 网关回落 `server_default` ≠ 关闭。GLM 因需真正关闭，用 `glm_thinking_off_patch` 在最外层强制写入 `enable_thinking:false` (须在 stream patch 之后安装)。
+
+| 模型 | (A) 本地配置 | (B) 实际 HTTP 体 | (C) 服务端生效 | 证据 |
+|---|---|---|---|---|
+| Flash | 各 runner 均 `enable_thinking=false`；yaml `extra_body.thinking.type=disabled` | 无 thinking 字段 | **OFF / 未测** (协议 non-thinking；无 reasoning 实测) | latency p90 68.8s；无 flash probe |
+| Pro | env false(S₀)/未设(SkillOpt/Evolver)→enable_thinking False | **无字段(omit，全阶段)**；summary `thinking="server_default"` | **OFF** — 512-token 探针实测 `reasoning_chars=0` | **#118 直接探针** (L2413): max_tokens=512, finish=length, content 2026c, **reasoning_chars=0**；高 cap 被网关超时/500 主导 |
+| GLM | `glm_thinking_off_patch.install(enable_thinking=False)` | **显式 `{"enable_thinking":false}`**；verify summary 实证 | **OFF** (显式下 false；实测 reasoning_chars=null 全 785 行) | latency p90 35.5s 紧致 |
+
+**⚠ 撤销先前错误结论**: 最初据 doc L2476 "v4-pro completion 均值 36.5k" 判 Pro=thinking ON —— **错**。该 completion 值是损坏的 process-level token 汇总 (p50 1.4M、max 2.9M，远超 16384 cap，与 call log completion_tokens 损坏同源)，且 `default_pro.yaml:22` 注释"服务端默认思考"亦非实测。**Pro server_default 实为 thinking OFF (512-token 探针 reasoning_chars=0)，p90 137.6s 重尾是网关超时/500 长尾，不是 reasoning 链。**
+
+**阶段一致性**: 同模型内部 HTTP 体形态一致。GLM 在 S₀ runner (`rq3_run_eval_test_s0.py` L182-191)、SkillOpt launcher (`xmodel_skillopt_launch.py` L87-91)、Evolver (`xmodel_evolver_glm_launch.py` L87-88) **三处均装 glm_thinking_off_patch 并强制 stream → 一致 OFF**。Pro 三阶段均 omit 字段 (SkillOpt/Evolver 甚至不设 env) → 一致落 server_default(实测 OFF)。→ Pro 与 GLM HTTP 体形态不同 (omit vs 显式 false) 但生效趋同 OFF。**唯一确凿 thinking-ON = #182 之前 GLM 的 server_default (reasoning 45k-56k chars)。**
+
+**GLM 预算**: 网关**支持** thinking-on (但仅经 server_default 观测，显式 `enable_thinking:True` 未验证实发)；16384 下 reasoning 11k-14k 逼近/吃满 cap 饿死 content (EmptyCode -3)，故关 thinking (关后 completion p99 ~4k)。**经 run_one/Evolver/SkillOpt 路径无法发出 32768/65536**: `evolver.py:633` 硬编码 `max_completion_tokens=16384`，`qwen_backend.py:282` `min(...)` 钳顶；`configs/models_aimp.yaml` GLM max_context 202752 无 max_output (SDK 路径)。**32768/65536 服务端接受度 = UNVERIFIED (无 >16384 请求日志，无 probe)。**
+
+**遗留**: completion_tokens 在 Pro/GLM call log 大面积损坏 (可达 2.9M，仅末次 clean retry 可靠)，改用 latency + reasoning_chars 代理；Flash 服务端实态无 probe (仅协议意图)；Pro 长 cap 被网关 500/超时主导、512-探针是否泛化未验；GLM 65536 服务端接受度未验、显式 thinking:True 未验证实发；GLM #188 残留 reasoning 可疑行待 probe；Pro(capped_seed42) vs GLM(boltonsplit) split 不同；Pro hard_rate 2141/2689=0.7962 vs 有效配对 ÷2694 口径需 #62 收尾统一。
+
+**状态**: 取证完成 (静态证据链闭合，含代码级交叉核对)。三模型当前均 thinking-OFF；唯一确凿 thinking-ON 为 #182 前 GLM server_default。GLM 65536 / Flash 服务端实态 / Pro 512-探针泛化性均需 API probe 才能定论 (本轮 0 API 不跑)。无配置修改、未动 PID 10556/107221。详见 `memory/thinking-state-3layer-forensics-20261208.md`。
+
+**⚠ 因果表述边界 (2026-12-08 用户指正，必须遵守)**: "三模型均 thinking-OFF" **不能**推论"GLM 不依赖 Thinking / GLM 低分纯属本体质量"。三模型同处 thinking-off **并不能排除 GLM 对 thinking 的依赖程度更高** (例如 GLM 在 thinking-off 下多步推导退化更严重)。本文目前**只能确认：GLM 在既定 thinking-off 配置下表现较弱 (hard_rate 0.5957)**；低分是否部分由"缺 thinking"造成，是**待 probe 验证的假设，非已证结论**。#62 的一切"本体质量"表述同受此约束，不得作为因果定论。
+
+---
+
+### #189 补充: 轻量 Thinking/Budget HTTP probe 实测 (2026-12-08, 用户批准, 独立脚本)
+
+**脚本**: `scripts/rq3_thinking_budget_probe.py` (原始 urllib 直发, 绕过 qwen_backend 的 omit 逻辑与本地 `min` 钳, 确保 32768/65536 真正发到服务端)。**范围**: 配置/工程可行性验证, 不跑 100 题 A/B、不重建基线、不改冻结配置、不重跑 Evolver。**未干扰** PID 10556 (Pro) / 107221 (GLM 补评)。**key 仅从 `configs/models_aimp.local.yaml` 读, 未打印/未落盘**。结果: `outputs/rq3/probe_thinking_budget.main.jsonl`。
+**题目**: 预先固定 val 第 1 题 (Flash/Pro=split id12 capped_seed42; GLM=boltonsplit 首题), S₀=initial.md, max_tokens=16384, temp=0。
+
+**实测结果 (逐条)**:
+
+| 模型 | server_default (不发字段) | 显式 off | 显式 on | 判定 |
+|---|---|---|---|---|
+| **Flash** | reason=0, ct=145, 5.3s | reason=0, ct=145, 6.2s | reason=0, **ct=145**, 3.8s | **OFF; `enable_thinking:true` 被完全忽略** (三模式 ct 恒定 145、reason 恒 0 = 后端无 thinking 能力, 字段无效) |
+| **Pro** | reason=0, ct=338, 12.6s | reason=0, ct=258, 9.5s | reason=0, ct=261, **10.3s** | **OFF; `enable_thinking:true` 被静默忽略** (不报错但 reasoning=0 = 服务端不支持该字段, server_default 即 OFF) |
+| **GLM** | reason=None **FAIL 304s 超时** | reason=0, ct=158, 5.2s | reason=None **FAIL 180s+ 超时** | **OFF; 显式 off 正常, 但 `enable_thinking:true`(及 server_default) 网关侧挂死/超时** |
+
+**核心裁决 (实测确认, 升级 #189 原静态推断)**:
+1. **Flash/Pro 服务端 = thinking OFF 已直接实测** (不止 #118 的 512-探针推断): 两模型 server_default + 显式 on + 显式 off **三档全部 reasoning=0**。**关键**: Flash/Pro 的 `enable_thinking:true` **不报错但完全不生效** (reasoning 仍 0) → **即使下游强发 on 也拿不到 reasoning**。这**确证**了"三模型当前都拿不到 thinking"不是配置遗漏, 是**服务端/网关不支持或被忽略**。
+2. **GLM 显式 `enable_thinking:true` = 网关侧不可用 (超时挂死)**: 显式 off 5.2s 正常返回, 但 on 与 server_default 都 **180~304s 超时 FAIL**。→ **GLM 在当前网关无法诚实开启 thinking** (不是内容问题, 是请求挂死)。这回答了用户"GLM 显式 enable_thinking=true 是否生效": **不生效, 且会超时**。#182 前 GLM server_default 曾产出 reasoning 45k-56k 的历史, 与今日网关行为**不一致** (网关侧策略已变或仅特定 route/时段支持)。
+3. **对因果边界的影响 (重要, 强化用户指正)**: 既然 Flash/Pro/GLM **实测都无法稳定拿到 thinking-on** (Flash/Pro 被忽略、GLM 超时), 则"**给 GLM 开 thinking 能否提升**"在本网关下**当前不可测** (GLM on 会超时拿不到结果)。→ 用户担忧的"GLM 是否更依赖 thinking"**仍然无法证伪也无法证实**, 因为**无法在本网关跑出干净的 GLM-thinking-on 对照**。"缺 thinking → GLM 低分"仍为**未决假设**, 不可作因果定论。本轮反而新增约束: **GLM thinking-on 对照在当前网关工程上不可行** (超时)。
+4. **32768/65536 预算 = 服务端接受 (已实测, 部分结论)**: 以 off 模式复测 (`outputs/rq3/probe_bigbudget_thinkoff.jsonl`): Flash/Pro/GLM 在 **32768 与 65536 均 status=OK、5~12s 返回、finish_reason=stop**、completion_tokens 145~328 (远低于预算)。→ **网关接受 32768/65536, 未报错、未立即截断**。**限制**: val 首题输出短 (~150-330 tok), 未触及上限边界, 故"**触顶截断边界**"未测 (需长输出题, 范围外); 但"**网关是否拒大预算**"已确认 = **不拒**。#182 前"reasoning 吃满 16384 致 content 饿死"的机理**不受此推翻** (那是 thinking-on 下 reasoning+content 共享预算, 与本处 off 模式不矛盾)。
+5. **Pro on 的偶发超时非确定性**: 首轮 Pro-on 曾 299s FAIL, 短超时复测 10.3s OK —— 网关存在**间歇性长尾**, 单次超时不等于 thinking-on 必然失败 (但 reasoning=0 恒定)。GLM on 两次均超时更稳定 = GLM thinking 路径确实坏。
+
+**状态**: 完成 (本轮范围)。A (Flash/Pro 服务端 thinking 实态) **已实测确认 OFF 且 on 字段无效/被忽略**; B (GLM 显式 thinking=true) **已实测确认不生效且超时 (网关挂死)**; C (32768/65536 大预算) **已实测确认服务端接受、不报错不截断** (触顶边界因题目输出短未验, 范围外)。产物: `scripts/rq3_thinking_budget_probe.py` + `outputs/rq3/probe_thinking_budget.main.jsonl` + `outputs/rq3/probe_bigbudget_thinkoff.jsonl`。**无配置修改、未动运行中进程 (PID 10556/107221 全程未扰)**。

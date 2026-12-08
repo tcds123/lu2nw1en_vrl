@@ -26,7 +26,7 @@ import sys
 
 ROOT = "/data/zhuldz/lunwen"
 EVOLVER = os.path.join(ROOT, "rl/train/verl1/skill_evolution/tf_skill_optimizer_appsplus.py")
-SPLIT_DIR = "/data/zhuldz/skillopt/data/appsplus_capped_seed42"
+SPLIT_DIR = "/data/zhuldz/lunwen/data/appsplus_seed42_boltonsplit"
 DELTA_MIN = 0.03
 
 
@@ -67,10 +67,13 @@ def main() -> int:
     ap.add_argument("--out", default="")
     ap.add_argument("--allow-partial", action="store_true",
                     help="仅在明确标注 partial 时使用; 默认要求全量 2765 覆盖")
+    ap.add_argument("--split-dir", default=SPLIT_DIR,
+                    help="test 划分来源 (默认 boltonsplit: 2765, 已排除 BAD_IDS)")
     a = ap.parse_args()
 
     ev = _load_evolver()
-    test_items = ev.load_split(SPLIT_DIR, "test", truncate=False)
+    split_dir = a.split_dir
+    test_items = ev.load_split(split_dir, "test", truncate=False)
     split_ids = [str(it["id"]) for it in test_items]
     split_set = set(split_ids)
 
@@ -128,7 +131,7 @@ def main() -> int:
 
     rep = {
         "status": "OK" if len(valid) == n_split and not missing_arm and not missing_s0 else "PARTIAL",
-        "model": a.model, "split_dir": SPLIT_DIR,
+        "model": a.model, "split_dir": split_dir,
         "inputs": {"arm1": os.path.abspath(a.arm1), "s0": os.path.abspath(a.s0)},
         "coverage": {
             "n_split": n_split, "n_arm1": len(arm), "n_s0": len(s0),

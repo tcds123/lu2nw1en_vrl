@@ -79,6 +79,17 @@ def main():
         install_stream_patch()
         print(f"[stream] enabled via {stream_flag}=1", flush=True)
 
+    # 2c. GLM 服务端 thinking 关闭 (#182): 与 S₀ runner / GLM Evolver 同口径。
+    #     skillopt 的 _post_chat_completion_stream 在 enable_thinking=False 时同样会**省略**
+    #     chat_template_kwargs → 网关走 server_default(glm-5.2 开思考) → content-starvation。
+    #     必须在 stream patch **之后**安装 (该流式函数 body=dict(payload) 忠实转发, 故此处注入
+    #     的 chat_template_kwargs 会进到出站 body)。仅对 glm-5.2 生效, Pro 零影响。
+    if args.model == "glm-5.2":
+        import glm_thinking_off_patch  # noqa: E402
+        qb_mod = __import__("skillopt.model.qwen_backend", fromlist=["qwen_backend"])
+        glm_thinking_off_patch.install(qb_mod, enable_thinking=False)
+        print("[thinking-off] glm-5.2 chat_template_kwargs.enable_thinking=False installed", flush=True)
+
     # 3. 安装预算钩子
     from p0_budget_guard import BudgetGuard, BudgetExceeded  # noqa: E402
     import skillopt.model.qwen_backend as qb  # noqa: E402

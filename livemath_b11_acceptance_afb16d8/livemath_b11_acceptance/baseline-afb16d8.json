@@ -1,0 +1,4588 @@
+{
+  "sha": "afb16d83bd54745f772e4403147b937ce6d670dc",
+  "mode": "baseline",
+  "cases": [
+    {
+      "case": "e-paired-continuation",
+      "baseline_expected": {
+        "winner": "A60/-/-/-",
+        "commits": 1,
+        "second_refs": [
+          "A60/-/-/-"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A64/-/-/-",
+        "commits": 2,
+        "second_refs": [
+          "A60/-/-/-"
+        ]
+      },
+      "actual": {
+        "winner": "A60/-/-/-",
+        "commits": 1,
+        "second_refs": [
+          "A60/-/-/-"
+        ]
+      },
+      "evidence": {
+        "winner": "A60/-/-/-",
+        "rounds": [
+          "A60/-/-/-",
+          "A60/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "A60/-/-/-",
+          "A64/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A64/-/-/-",
+            "reference": "A60/-/-/-",
+            "n": 100,
+            "delta": 0.04
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A60"
+          ],
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A64"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A64/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-noninherit-global",
+      "baseline_expected": {
+        "winner": "A64/-/-/-",
+        "a_leaf": "A64/-/-/-",
+        "new_refs": [
+          "-/B60/-/-",
+          "A55/-/-/-"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A64/-/-/-",
+        "a_leaf": "A64/-/-/-",
+        "new_refs": [
+          "-/B60/-/-",
+          "A55/-/-/-"
+        ]
+      },
+      "actual": {
+        "winner": "A64/-/-/-",
+        "a_leaf": "A64/-/-/-",
+        "new_refs": [
+          "-/B60/-/-",
+          "A55/-/-/-"
+        ]
+      },
+      "evidence": {
+        "winner": "A64/-/-/-",
+        "rounds": [
+          "-/B60/-/-",
+          "A64/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A64/-/-/-",
+          "Theorem-Level Precision": "-/B60/-/-"
+        },
+        "promotions": {
+          "facet_edit": 3,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A55/-/-/-",
+          "-/B60/-/-",
+          "A64/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A55/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.05
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A55/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.05
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "-/B60/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "-/B60/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_global",
+            "candidate": "-/B60/-/-",
+            "reference": "A55/-/-/-",
+            "n": 100,
+            "delta": 0.05
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A64/-/-/-",
+            "reference": "A55/-/-/-",
+            "n": 100,
+            "delta": 0.09
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A64/-/-/-",
+            "reference": "A55/-/-/-",
+            "n": 100,
+            "delta": 0.09
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_global",
+            "candidate": "A64/-/-/-",
+            "reference": "-/B60/-/-",
+            "n": 100,
+            "delta": 0.04
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A55"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            "B60"
+          ],
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A64"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            null
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "A55/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "-/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A55/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A64/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_base",
+            "skill": "-/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_base",
+            "skill": "A55/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_cand",
+            "skill": "-/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_cand",
+            "skill": "A64/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "A55/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "-/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A55/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A64/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-inherit-reference",
+      "baseline_expected": {
+        "winner": "A60/B55/-/-",
+        "b_leaf": "A60/B55/-/-",
+        "child_refs": [
+          "-/-/-/-",
+          "A60/-/-/-"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A60/B55/-/-",
+        "b_leaf": "A60/B55/-/-",
+        "child_refs": [
+          "-/-/-/-",
+          "A60/-/-/-"
+        ]
+      },
+      "actual": {
+        "winner": "A60/B55/-/-",
+        "b_leaf": "A60/B55/-/-",
+        "child_refs": [
+          "-/-/-/-",
+          "A60/-/-/-"
+        ]
+      },
+      "evidence": {
+        "winner": "A60/B55/-/-",
+        "rounds": [
+          "A60/B55/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-",
+          "Theorem-Level Precision": "A60/B55/-/-"
+        },
+        "promotions": {
+          "facet_edit": 2,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A60/-/-/-",
+          "A60/B55/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/B55/-/-",
+            "reference": "A60/-/-/-",
+            "n": 100,
+            "delta": 0.12
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A60/B55/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.22
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_global",
+            "candidate": "A60/B55/-/-",
+            "reference": "A60/-/-/-",
+            "n": 100,
+            "delta": 0.12
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A60"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            "B55"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/B55/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_base",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_cand",
+            "skill": "A60/B55/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A60/B55/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-inherit-leaf-only",
+      "baseline_expected": {
+        "winner": "A68/-/-/-",
+        "b_leaf": "A68/B64/-/-",
+        "child_refs": [
+          "-/-/-/-",
+          "A68/-/-/-"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A68/-/-/-",
+        "b_leaf": "A68/B64/-/-",
+        "child_refs": [
+          "-/-/-/-",
+          "A68/-/-/-"
+        ]
+      },
+      "actual": {
+        "winner": "A68/-/-/-",
+        "b_leaf": "A68/B64/-/-",
+        "child_refs": [
+          "-/-/-/-",
+          "A68/-/-/-"
+        ]
+      },
+      "evidence": {
+        "winner": "A68/-/-/-",
+        "rounds": [
+          "A68/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A68/-/-/-",
+          "Theorem-Level Precision": "A68/B64/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A68/-/-/-",
+          "A68/B64/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A68/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.18
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A68/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.18
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A68/B64/-/-",
+            "reference": "A68/-/-/-",
+            "n": 100,
+            "delta": -0.04
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A68/B64/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.14
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_global",
+            "candidate": "A68/B64/-/-",
+            "reference": "A68/-/-/-",
+            "n": 100,
+            "delta": -0.04
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A68"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            "B64"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "A68/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A68/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A68/B64/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_base",
+            "skill": "A68/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_cand",
+            "skill": "A68/B64/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A68/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A68/B64/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-batch-forward",
+      "baseline_expected": {
+        "winner": "A56/-/-/-",
+        "commits": 1,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A56/-/-/-",
+        "commits": 1,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "actual": {
+        "winner": "A56/-/-/-",
+        "commits": 1,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "evidence": {
+        "winner": "A56/-/-/-",
+        "rounds": [
+          "A56/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A56/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A54/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.04
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A54/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.04
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A56/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.06
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A56/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.06
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet_p0",
+            "Option Comparison",
+            "A54"
+          ],
+          [
+            "evolver_facet_p1",
+            "Option Comparison",
+            "A56"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A54/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A56/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A54/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A56/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-batch-reverse",
+      "baseline_expected": {
+        "winner": "A56/-/-/-",
+        "commits": 1,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A56/-/-/-",
+        "commits": 1,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "actual": {
+        "winner": "A56/-/-/-",
+        "commits": 1,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "evidence": {
+        "winner": "A56/-/-/-",
+        "rounds": [
+          "A56/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A56/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "A56/-/-/-",
+          "A54/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A56/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.06
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A56/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.06
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A54/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.04
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A54/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.04
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet_p0",
+            "Option Comparison",
+            "A56"
+          ],
+          [
+            "evolver_facet_p1",
+            "Option Comparison",
+            "A54"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A54/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A56/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A54/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A56/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-nonpaired-warm-start",
+      "baseline_expected": {
+        "winner": "A64/-/-/-",
+        "leaf": "A64/-/-/-",
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "A68/-/-/-",
+        "leaf": "A68/-/-/-",
+        "commits": 0
+      },
+      "actual": {
+        "winner": "A64/-/-/-",
+        "leaf": "A64/-/-/-",
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A64/-/-/-",
+        "rounds": [
+          "A64/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A64/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "A68/-/-/-",
+          "A64/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "cache",
+            "stage": "evolver_facet_val",
+            "candidate": "A64/-/-/-",
+            "n": 100,
+            "delta": 0.14
+          },
+          {
+            "entry": "cache",
+            "stage": "evolver_facet_val_leaf",
+            "candidate": "A64/-/-/-",
+            "n": 100,
+            "delta": 0.14
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A64"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_val",
+            "skill": "A64/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_val_leaf",
+            "skill": "A64/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-noop-leaf",
+      "baseline_expected": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "other_route": false,
+        "self_compared": false,
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "other_route": true,
+        "self_compared": false,
+        "commits": 1
+      },
+      "actual": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "other_route": false,
+        "self_compared": false,
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A60/-/-/-",
+        "rounds": [
+          "A60/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-",
+          "Theorem-Level Precision": "-/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A60/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A60"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            null
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-noop-global",
+      "baseline_expected": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "other_route": false,
+        "self_compared": false,
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "A60/-/-/-",
+        "other_route": true,
+        "self_compared": false,
+        "commits": 1
+      },
+      "actual": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "other_route": false,
+        "self_compared": false,
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A60/-/-/-",
+        "rounds": [
+          "A60/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-",
+          "Theorem-Level Precision": "-/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A60/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A60"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            null
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-l1-half",
+      "baseline_expected": {
+        "winner": "A60/-/-/-",
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "-/-/-/-",
+        "commits": 0
+      },
+      "actual": {
+        "winner": "A60/-/-/-",
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A60/-/-/-",
+        "rounds": [
+          "A60/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "A60/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 50,
+            "delta": 0.5
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 50,
+            "delta": 0.5
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A60"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 300
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 300
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 300
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A60/-/-/-",
+            "count": 300
+          }
+        ],
+        "transport_errors": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 150
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 150
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 150
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A60/-/-/-",
+            "count": 150
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-l1-partial",
+      "baseline_expected": {
+        "winner": "A60/-/-/-",
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "-/-/-/-",
+        "commits": 0
+      },
+      "actual": {
+        "winner": "A60/-/-/-",
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A60/-/-/-",
+        "rounds": [
+          "A60/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "A60/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.333333
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.333333
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A60"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 300
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 300
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 300
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A60/-/-/-",
+            "count": 300
+          }
+        ],
+        "transport_errors": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "case": "e-noninherit-global",
+      "baseline_expected": {
+        "winner": "-/B60/-/-",
+        "a_leaf": "A64/-/-/-",
+        "new_refs": [
+          "A55/-/-/-"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A64/-/-/-",
+        "a_leaf": "A64/-/-/-",
+        "new_refs": [
+          "-/B60/-/-",
+          "A55/-/-/-"
+        ]
+      },
+      "actual": {
+        "winner": "-/B60/-/-",
+        "a_leaf": "A64/-/-/-",
+        "new_refs": [
+          "A55/-/-/-"
+        ]
+      },
+      "evidence": {
+        "winner": "-/B60/-/-",
+        "rounds": [
+          "-/B60/-/-",
+          "-/B60/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A64/-/-/-",
+          "Theorem-Level Precision": "-/B60/-/-"
+        },
+        "promotions": {
+          "facet_edit": 2,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A55/-/-/-",
+          "-/B60/-/-",
+          "A64/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A55/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.05
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "-/B60/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A64/-/-/-",
+            "reference": "A55/-/-/-",
+            "n": 100,
+            "delta": 0.09
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A55"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            "B60"
+          ],
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A64"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            null
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "A55/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "-/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A55/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A64/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "e-inherit-reference",
+      "baseline_expected": {
+        "winner": "A60/B55/-/-",
+        "b_leaf": "A60/B55/-/-",
+        "child_refs": [
+          "A60/-/-/-"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A60/B55/-/-",
+        "b_leaf": "A60/B55/-/-",
+        "child_refs": [
+          "-/-/-/-",
+          "A60/-/-/-"
+        ]
+      },
+      "actual": {
+        "winner": "A60/B55/-/-",
+        "b_leaf": "A60/B55/-/-",
+        "child_refs": [
+          "A60/-/-/-"
+        ]
+      },
+      "evidence": {
+        "winner": "A60/B55/-/-",
+        "rounds": [
+          "A60/B55/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-",
+          "Theorem-Level Precision": "A60/B55/-/-"
+        },
+        "promotions": {
+          "facet_edit": 2,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A60/-/-/-",
+          "A60/B55/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/B55/-/-",
+            "reference": "A60/-/-/-",
+            "n": 100,
+            "delta": 0.12
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A60"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            "B55"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/B55/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "e-inherit-leaf-only",
+      "baseline_expected": {
+        "winner": "A68/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "child_refs": [
+          "A68/-/-/-"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A68/-/-/-",
+        "b_leaf": "A68/B64/-/-",
+        "child_refs": [
+          "-/-/-/-",
+          "A68/-/-/-"
+        ]
+      },
+      "actual": {
+        "winner": "A68/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "child_refs": [
+          "A68/-/-/-"
+        ]
+      },
+      "evidence": {
+        "winner": "A68/-/-/-",
+        "rounds": [
+          "A68/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A68/-/-/-",
+          "Theorem-Level Precision": "-/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A68/-/-/-",
+          "A68/B64/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A68/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.18
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A68/B64/-/-",
+            "reference": "A68/-/-/-",
+            "n": 100,
+            "delta": -0.04
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A68"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            "B64"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "A68/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A68/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A68/B64/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "e-batch-forward",
+      "baseline_expected": {
+        "winner": "A56/-/-/-",
+        "commits": 2,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A56/-/-/-",
+        "commits": 1,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "actual": {
+        "winner": "A56/-/-/-",
+        "commits": 2,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "evidence": {
+        "winner": "A56/-/-/-",
+        "rounds": [
+          "A56/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A56/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 2,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A54/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.04
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A56/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.06
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet_p0",
+            "Option Comparison",
+            "A54"
+          ],
+          [
+            "evolver_facet_p1",
+            "Option Comparison",
+            "A56"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A54/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A56/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "e-batch-reverse",
+      "baseline_expected": {
+        "winner": "A56/-/-/-",
+        "commits": 1,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A56/-/-/-",
+        "commits": 1,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "actual": {
+        "winner": "A56/-/-/-",
+        "commits": 1,
+        "evaluated": [
+          "A54/-/-/-",
+          "A56/-/-/-"
+        ]
+      },
+      "evidence": {
+        "winner": "A56/-/-/-",
+        "rounds": [
+          "A56/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A56/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "A56/-/-/-",
+          "A54/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A56/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.06
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A54/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.04
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet_p0",
+            "Option Comparison",
+            "A56"
+          ],
+          [
+            "evolver_facet_p1",
+            "Option Comparison",
+            "A54"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A54/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A56/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "e-nonpaired-warm-start",
+      "baseline_expected": {
+        "winner": "A64/-/-/-",
+        "leaf": "A64/-/-/-",
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "A68/-/-/-",
+        "leaf": "A68/-/-/-",
+        "commits": 0
+      },
+      "actual": {
+        "winner": "A64/-/-/-",
+        "leaf": "A64/-/-/-",
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A64/-/-/-",
+        "rounds": [
+          "A64/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A64/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "A68/-/-/-",
+          "A64/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "cache",
+            "stage": "evolver_facet_val",
+            "candidate": "A64/-/-/-",
+            "n": 100,
+            "delta": 0.14
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A64"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_val",
+            "skill": "A64/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "e-noop-leaf",
+      "baseline_expected": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "other_route": false,
+        "self_compared": false,
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "other_route": true,
+        "self_compared": false,
+        "commits": 1
+      },
+      "actual": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "other_route": false,
+        "self_compared": false,
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A60/-/-/-",
+        "rounds": [
+          "A60/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-",
+          "Theorem-Level Precision": "-/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A60/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A60"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            null
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "e-noop-global",
+      "baseline_expected": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "other_route": false,
+        "self_compared": false,
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "A60/-/-/-",
+        "other_route": true,
+        "self_compared": false,
+        "commits": 1
+      },
+      "actual": {
+        "winner": "A60/-/-/-",
+        "b_leaf": "-/-/-/-",
+        "other_route": false,
+        "self_compared": false,
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A60/-/-/-",
+        "rounds": [
+          "A60/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-",
+          "Theorem-Level Precision": "-/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A60/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A60"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            null
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "e-l1-half",
+      "baseline_expected": {
+        "winner": "A60/-/-/-",
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "-/-/-/-",
+        "commits": 0
+      },
+      "actual": {
+        "winner": "A60/-/-/-",
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A60/-/-/-",
+        "rounds": [
+          "A60/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "A60/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 50,
+            "delta": 0.5
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A60"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 300
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 300
+          }
+        ],
+        "transport_errors": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 150
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 150
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "case": "e-l1-partial",
+      "baseline_expected": {
+        "winner": "A60/-/-/-",
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "-/-/-/-",
+        "commits": 0
+      },
+      "actual": {
+        "winner": "A60/-/-/-",
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A60/-/-/-",
+        "rounds": [
+          "A60/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "A60/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.333333
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A60"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 300
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 300
+          }
+        ],
+        "transport_errors": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 100
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "case": "e-prune-current-g",
+      "baseline_expected": {
+        "winner": "A64/-/-/-",
+        "first": "-/-/-/M",
+        "prune_commits": 1,
+        "prune_refs": [
+          "-/-/-/M"
+        ]
+      },
+      "repair_expected": {
+        "winner": "A64/-/-/M",
+        "first": "-/-/-/M",
+        "prune_commits": 0,
+        "prune_refs": [
+          "A64/-/-/M"
+        ]
+      },
+      "actual": {
+        "winner": "A64/-/-/-",
+        "first": "-/-/-/M",
+        "prune_commits": 1,
+        "prune_refs": [
+          "-/-/-/M"
+        ]
+      },
+      "evidence": {
+        "winner": "A64/-/-/-",
+        "rounds": [
+          "-/-/-/M",
+          "-/-/-/M",
+          "A64/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A64/-/-/M"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 1,
+          "strengthen": 0,
+          "merge_prune": 1
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/M",
+          "A64/-/-/M"
+        ],
+        "calls": [
+          {
+            "entry": "cache",
+            "stage": "evolver_expand_val",
+            "candidate": "-/-/-/M",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "cache",
+            "stage": "evolver_facet_val",
+            "candidate": "A64/-/-/M",
+            "n": 100,
+            "delta": 0.18
+          },
+          {
+            "entry": "cache",
+            "stage": "evolver_prune_val",
+            "candidate": "A64/-/-/-",
+            "n": 100,
+            "delta": 0.14
+          },
+          {
+            "entry": "operator_report",
+            "candidate": "A64/-/-/-",
+            "reference": "-/-/-/M"
+          },
+          {
+            "entry": "cache",
+            "stage": "evolver_op_ref",
+            "candidate": "-/-/-/M",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "cache",
+            "stage": "evolver_op_val",
+            "candidate": "A64/-/-/-",
+            "n": 100,
+            "delta": 0.14
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            null
+          ],
+          [
+            "evolver_expand",
+            "M"
+          ],
+          [
+            "evolver_facet",
+            "Option Comparison",
+            null
+          ],
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A64"
+          ],
+          [
+            "evolver_expand",
+            null
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_diag",
+            "skill": "-/-/-/-",
+            "count": 8
+          },
+          {
+            "stage": "evolver_diag",
+            "skill": "-/-/-/M",
+            "count": 4
+          },
+          {
+            "stage": "evolver_diag",
+            "skill": "A64/-/-/-",
+            "count": 4
+          },
+          {
+            "stage": "evolver_expand_val",
+            "skill": "-/-/-/M",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_val",
+            "skill": "A64/-/-/M",
+            "count": 100
+          },
+          {
+            "stage": "evolver_op_ref",
+            "skill": "-/-/-/M",
+            "count": 100
+          },
+          {
+            "stage": "evolver_op_val",
+            "skill": "A64/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_prune_val",
+            "skill": "A64/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "commit-reference-mismatch",
+      "baseline_expected": {
+        "wrong_accepted": true,
+        "valid_accepted": true
+      },
+      "repair_expected": {
+        "wrong_accepted": false,
+        "valid_accepted": true
+      },
+      "actual": {
+        "wrong_accepted": true,
+        "valid_accepted": true
+      },
+      "evidence": {
+        "wrong_report": {
+          "candidate_hash": "0d61f8370c",
+          "generation_parent_hash": "44c29edb10",
+          "actual_reference_hash": "3902ee7e14",
+          "locked_leaf_hash": "d20caec3b4",
+          "locked_global_hash": "dfcf28d073",
+          "evaluation_protocol_id": "paired",
+          "score_kind": "paired_delta",
+          "expected_qids": [
+            "q0",
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5",
+            "q6",
+            "q7",
+            "q8",
+            "q9",
+            "q10",
+            "q11",
+            "q12",
+            "q13",
+            "q14",
+            "q15",
+            "q16",
+            "q17",
+            "q18",
+            "q19",
+            "q20",
+            "q21",
+            "q22",
+            "q23",
+            "q24",
+            "q25",
+            "q26",
+            "q27",
+            "q28",
+            "q29",
+            "q30",
+            "q31",
+            "q32",
+            "q33",
+            "q34",
+            "q35",
+            "q36",
+            "q37",
+            "q38",
+            "q39",
+            "q40",
+            "q41",
+            "q42",
+            "q43",
+            "q44",
+            "q45",
+            "q46",
+            "q47",
+            "q48",
+            "q49",
+            "q50",
+            "q51",
+            "q52",
+            "q53",
+            "q54",
+            "q55",
+            "q56",
+            "q57",
+            "q58",
+            "q59",
+            "q60",
+            "q61",
+            "q62",
+            "q63",
+            "q64",
+            "q65",
+            "q66",
+            "q67",
+            "q68",
+            "q69",
+            "q70",
+            "q71",
+            "q72",
+            "q73",
+            "q74",
+            "q75",
+            "q76",
+            "q77",
+            "q78",
+            "q79",
+            "q80",
+            "q81",
+            "q82",
+            "q83",
+            "q84",
+            "q85",
+            "q86",
+            "q87",
+            "q88",
+            "q89",
+            "q90",
+            "q91",
+            "q92",
+            "q93",
+            "q94",
+            "q95",
+            "q96",
+            "q97",
+            "q98",
+            "q99"
+          ],
+          "valid_qids": [
+            "q0",
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5",
+            "q6",
+            "q7",
+            "q8",
+            "q9",
+            "q10",
+            "q11",
+            "q12",
+            "q13",
+            "q14",
+            "q15",
+            "q16",
+            "q17",
+            "q18",
+            "q19",
+            "q20",
+            "q21",
+            "q22",
+            "q23",
+            "q24",
+            "q25",
+            "q26",
+            "q27",
+            "q28",
+            "q29",
+            "q30",
+            "q31",
+            "q32",
+            "q33",
+            "q34",
+            "q35",
+            "q36",
+            "q37",
+            "q38",
+            "q39",
+            "q40",
+            "q41",
+            "q42",
+            "q43",
+            "q44",
+            "q45",
+            "q46",
+            "q47",
+            "q48",
+            "q49",
+            "q50",
+            "q51",
+            "q52",
+            "q53",
+            "q54",
+            "q55",
+            "q56",
+            "q57",
+            "q58",
+            "q59",
+            "q60",
+            "q61",
+            "q62",
+            "q63",
+            "q64",
+            "q65",
+            "q66",
+            "q67",
+            "q68",
+            "q69",
+            "q70",
+            "q71",
+            "q72",
+            "q73",
+            "q74",
+            "q75",
+            "q76",
+            "q77",
+            "q78",
+            "q79",
+            "q80",
+            "q81",
+            "q82",
+            "q83",
+            "q84",
+            "q85",
+            "q86",
+            "q87",
+            "q88",
+            "q89",
+            "q90",
+            "q91",
+            "q92",
+            "q93",
+            "q94",
+            "q95",
+            "q96",
+            "q97",
+            "q98",
+            "q99"
+          ],
+          "coverage": 1.0,
+          "candidate_pass_rate": 0.7,
+          "reference_pass_rate": 0.5,
+          "per_item_delta": {
+            "q0": [
+              0.2
+            ],
+            "q1": [
+              0.2
+            ],
+            "q2": [
+              0.2
+            ],
+            "q3": [
+              0.2
+            ],
+            "q4": [
+              0.2
+            ],
+            "q5": [
+              0.2
+            ],
+            "q6": [
+              0.2
+            ],
+            "q7": [
+              0.2
+            ],
+            "q8": [
+              0.2
+            ],
+            "q9": [
+              0.2
+            ],
+            "q10": [
+              0.2
+            ],
+            "q11": [
+              0.2
+            ],
+            "q12": [
+              0.2
+            ],
+            "q13": [
+              0.2
+            ],
+            "q14": [
+              0.2
+            ],
+            "q15": [
+              0.2
+            ],
+            "q16": [
+              0.2
+            ],
+            "q17": [
+              0.2
+            ],
+            "q18": [
+              0.2
+            ],
+            "q19": [
+              0.2
+            ],
+            "q20": [
+              0.2
+            ],
+            "q21": [
+              0.2
+            ],
+            "q22": [
+              0.2
+            ],
+            "q23": [
+              0.2
+            ],
+            "q24": [
+              0.2
+            ],
+            "q25": [
+              0.2
+            ],
+            "q26": [
+              0.2
+            ],
+            "q27": [
+              0.2
+            ],
+            "q28": [
+              0.2
+            ],
+            "q29": [
+              0.2
+            ],
+            "q30": [
+              0.2
+            ],
+            "q31": [
+              0.2
+            ],
+            "q32": [
+              0.2
+            ],
+            "q33": [
+              0.2
+            ],
+            "q34": [
+              0.2
+            ],
+            "q35": [
+              0.2
+            ],
+            "q36": [
+              0.2
+            ],
+            "q37": [
+              0.2
+            ],
+            "q38": [
+              0.2
+            ],
+            "q39": [
+              0.2
+            ],
+            "q40": [
+              0.2
+            ],
+            "q41": [
+              0.2
+            ],
+            "q42": [
+              0.2
+            ],
+            "q43": [
+              0.2
+            ],
+            "q44": [
+              0.2
+            ],
+            "q45": [
+              0.2
+            ],
+            "q46": [
+              0.2
+            ],
+            "q47": [
+              0.2
+            ],
+            "q48": [
+              0.2
+            ],
+            "q49": [
+              0.2
+            ],
+            "q50": [
+              0.2
+            ],
+            "q51": [
+              0.2
+            ],
+            "q52": [
+              0.2
+            ],
+            "q53": [
+              0.2
+            ],
+            "q54": [
+              0.2
+            ],
+            "q55": [
+              0.2
+            ],
+            "q56": [
+              0.2
+            ],
+            "q57": [
+              0.2
+            ],
+            "q58": [
+              0.2
+            ],
+            "q59": [
+              0.2
+            ],
+            "q60": [
+              0.2
+            ],
+            "q61": [
+              0.2
+            ],
+            "q62": [
+              0.2
+            ],
+            "q63": [
+              0.2
+            ],
+            "q64": [
+              0.2
+            ],
+            "q65": [
+              0.2
+            ],
+            "q66": [
+              0.2
+            ],
+            "q67": [
+              0.2
+            ],
+            "q68": [
+              0.2
+            ],
+            "q69": [
+              0.2
+            ],
+            "q70": [
+              0.2
+            ],
+            "q71": [
+              0.2
+            ],
+            "q72": [
+              0.2
+            ],
+            "q73": [
+              0.2
+            ],
+            "q74": [
+              0.2
+            ],
+            "q75": [
+              0.2
+            ],
+            "q76": [
+              0.2
+            ],
+            "q77": [
+              0.2
+            ],
+            "q78": [
+              0.2
+            ],
+            "q79": [
+              0.2
+            ],
+            "q80": [
+              0.2
+            ],
+            "q81": [
+              0.2
+            ],
+            "q82": [
+              0.2
+            ],
+            "q83": [
+              0.2
+            ],
+            "q84": [
+              0.2
+            ],
+            "q85": [
+              0.2
+            ],
+            "q86": [
+              0.2
+            ],
+            "q87": [
+              0.2
+            ],
+            "q88": [
+              0.2
+            ],
+            "q89": [
+              0.2
+            ],
+            "q90": [
+              0.2
+            ],
+            "q91": [
+              0.2
+            ],
+            "q92": [
+              0.2
+            ],
+            "q93": [
+              0.2
+            ],
+            "q94": [
+              0.2
+            ],
+            "q95": [
+              0.2
+            ],
+            "q96": [
+              0.2
+            ],
+            "q97": [
+              0.2
+            ],
+            "q98": [
+              0.2
+            ],
+            "q99": [
+              0.2
+            ]
+          },
+          "delta": 0.2,
+          "ci_lower": 0.2,
+          "s0_sample_id": null,
+          "sampling_batch_id": null,
+          "evaluation_status": "COMPLETE"
+        },
+        "valid_report": {
+          "candidate_hash": "0d61f8370c",
+          "generation_parent_hash": "44c29edb10",
+          "actual_reference_hash": "dfcf28d073",
+          "locked_leaf_hash": "d20caec3b4",
+          "locked_global_hash": "dfcf28d073",
+          "evaluation_protocol_id": "paired",
+          "score_kind": "paired_delta",
+          "expected_qids": [
+            "q0",
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5",
+            "q6",
+            "q7",
+            "q8",
+            "q9",
+            "q10",
+            "q11",
+            "q12",
+            "q13",
+            "q14",
+            "q15",
+            "q16",
+            "q17",
+            "q18",
+            "q19",
+            "q20",
+            "q21",
+            "q22",
+            "q23",
+            "q24",
+            "q25",
+            "q26",
+            "q27",
+            "q28",
+            "q29",
+            "q30",
+            "q31",
+            "q32",
+            "q33",
+            "q34",
+            "q35",
+            "q36",
+            "q37",
+            "q38",
+            "q39",
+            "q40",
+            "q41",
+            "q42",
+            "q43",
+            "q44",
+            "q45",
+            "q46",
+            "q47",
+            "q48",
+            "q49",
+            "q50",
+            "q51",
+            "q52",
+            "q53",
+            "q54",
+            "q55",
+            "q56",
+            "q57",
+            "q58",
+            "q59",
+            "q60",
+            "q61",
+            "q62",
+            "q63",
+            "q64",
+            "q65",
+            "q66",
+            "q67",
+            "q68",
+            "q69",
+            "q70",
+            "q71",
+            "q72",
+            "q73",
+            "q74",
+            "q75",
+            "q76",
+            "q77",
+            "q78",
+            "q79",
+            "q80",
+            "q81",
+            "q82",
+            "q83",
+            "q84",
+            "q85",
+            "q86",
+            "q87",
+            "q88",
+            "q89",
+            "q90",
+            "q91",
+            "q92",
+            "q93",
+            "q94",
+            "q95",
+            "q96",
+            "q97",
+            "q98",
+            "q99"
+          ],
+          "valid_qids": [
+            "q0",
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5",
+            "q6",
+            "q7",
+            "q8",
+            "q9",
+            "q10",
+            "q11",
+            "q12",
+            "q13",
+            "q14",
+            "q15",
+            "q16",
+            "q17",
+            "q18",
+            "q19",
+            "q20",
+            "q21",
+            "q22",
+            "q23",
+            "q24",
+            "q25",
+            "q26",
+            "q27",
+            "q28",
+            "q29",
+            "q30",
+            "q31",
+            "q32",
+            "q33",
+            "q34",
+            "q35",
+            "q36",
+            "q37",
+            "q38",
+            "q39",
+            "q40",
+            "q41",
+            "q42",
+            "q43",
+            "q44",
+            "q45",
+            "q46",
+            "q47",
+            "q48",
+            "q49",
+            "q50",
+            "q51",
+            "q52",
+            "q53",
+            "q54",
+            "q55",
+            "q56",
+            "q57",
+            "q58",
+            "q59",
+            "q60",
+            "q61",
+            "q62",
+            "q63",
+            "q64",
+            "q65",
+            "q66",
+            "q67",
+            "q68",
+            "q69",
+            "q70",
+            "q71",
+            "q72",
+            "q73",
+            "q74",
+            "q75",
+            "q76",
+            "q77",
+            "q78",
+            "q79",
+            "q80",
+            "q81",
+            "q82",
+            "q83",
+            "q84",
+            "q85",
+            "q86",
+            "q87",
+            "q88",
+            "q89",
+            "q90",
+            "q91",
+            "q92",
+            "q93",
+            "q94",
+            "q95",
+            "q96",
+            "q97",
+            "q98",
+            "q99"
+          ],
+          "coverage": 1.0,
+          "candidate_pass_rate": 0.7,
+          "reference_pass_rate": 0.5,
+          "per_item_delta": {
+            "q0": [
+              0.2
+            ],
+            "q1": [
+              0.2
+            ],
+            "q2": [
+              0.2
+            ],
+            "q3": [
+              0.2
+            ],
+            "q4": [
+              0.2
+            ],
+            "q5": [
+              0.2
+            ],
+            "q6": [
+              0.2
+            ],
+            "q7": [
+              0.2
+            ],
+            "q8": [
+              0.2
+            ],
+            "q9": [
+              0.2
+            ],
+            "q10": [
+              0.2
+            ],
+            "q11": [
+              0.2
+            ],
+            "q12": [
+              0.2
+            ],
+            "q13": [
+              0.2
+            ],
+            "q14": [
+              0.2
+            ],
+            "q15": [
+              0.2
+            ],
+            "q16": [
+              0.2
+            ],
+            "q17": [
+              0.2
+            ],
+            "q18": [
+              0.2
+            ],
+            "q19": [
+              0.2
+            ],
+            "q20": [
+              0.2
+            ],
+            "q21": [
+              0.2
+            ],
+            "q22": [
+              0.2
+            ],
+            "q23": [
+              0.2
+            ],
+            "q24": [
+              0.2
+            ],
+            "q25": [
+              0.2
+            ],
+            "q26": [
+              0.2
+            ],
+            "q27": [
+              0.2
+            ],
+            "q28": [
+              0.2
+            ],
+            "q29": [
+              0.2
+            ],
+            "q30": [
+              0.2
+            ],
+            "q31": [
+              0.2
+            ],
+            "q32": [
+              0.2
+            ],
+            "q33": [
+              0.2
+            ],
+            "q34": [
+              0.2
+            ],
+            "q35": [
+              0.2
+            ],
+            "q36": [
+              0.2
+            ],
+            "q37": [
+              0.2
+            ],
+            "q38": [
+              0.2
+            ],
+            "q39": [
+              0.2
+            ],
+            "q40": [
+              0.2
+            ],
+            "q41": [
+              0.2
+            ],
+            "q42": [
+              0.2
+            ],
+            "q43": [
+              0.2
+            ],
+            "q44": [
+              0.2
+            ],
+            "q45": [
+              0.2
+            ],
+            "q46": [
+              0.2
+            ],
+            "q47": [
+              0.2
+            ],
+            "q48": [
+              0.2
+            ],
+            "q49": [
+              0.2
+            ],
+            "q50": [
+              0.2
+            ],
+            "q51": [
+              0.2
+            ],
+            "q52": [
+              0.2
+            ],
+            "q53": [
+              0.2
+            ],
+            "q54": [
+              0.2
+            ],
+            "q55": [
+              0.2
+            ],
+            "q56": [
+              0.2
+            ],
+            "q57": [
+              0.2
+            ],
+            "q58": [
+              0.2
+            ],
+            "q59": [
+              0.2
+            ],
+            "q60": [
+              0.2
+            ],
+            "q61": [
+              0.2
+            ],
+            "q62": [
+              0.2
+            ],
+            "q63": [
+              0.2
+            ],
+            "q64": [
+              0.2
+            ],
+            "q65": [
+              0.2
+            ],
+            "q66": [
+              0.2
+            ],
+            "q67": [
+              0.2
+            ],
+            "q68": [
+              0.2
+            ],
+            "q69": [
+              0.2
+            ],
+            "q70": [
+              0.2
+            ],
+            "q71": [
+              0.2
+            ],
+            "q72": [
+              0.2
+            ],
+            "q73": [
+              0.2
+            ],
+            "q74": [
+              0.2
+            ],
+            "q75": [
+              0.2
+            ],
+            "q76": [
+              0.2
+            ],
+            "q77": [
+              0.2
+            ],
+            "q78": [
+              0.2
+            ],
+            "q79": [
+              0.2
+            ],
+            "q80": [
+              0.2
+            ],
+            "q81": [
+              0.2
+            ],
+            "q82": [
+              0.2
+            ],
+            "q83": [
+              0.2
+            ],
+            "q84": [
+              0.2
+            ],
+            "q85": [
+              0.2
+            ],
+            "q86": [
+              0.2
+            ],
+            "q87": [
+              0.2
+            ],
+            "q88": [
+              0.2
+            ],
+            "q89": [
+              0.2
+            ],
+            "q90": [
+              0.2
+            ],
+            "q91": [
+              0.2
+            ],
+            "q92": [
+              0.2
+            ],
+            "q93": [
+              0.2
+            ],
+            "q94": [
+              0.2
+            ],
+            "q95": [
+              0.2
+            ],
+            "q96": [
+              0.2
+            ],
+            "q97": [
+              0.2
+            ],
+            "q98": [
+              0.2
+            ],
+            "q99": [
+              0.2
+            ]
+          },
+          "delta": 0.2,
+          "ci_lower": 0.2,
+          "s0_sample_id": null,
+          "sampling_batch_id": null,
+          "evaluation_status": "COMPLETE"
+        },
+        "entry": "skill_evolver_math._op_commit"
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-incomplete-batch-winner",
+      "baseline_expected": {
+        "winner": "A60/-/-/-",
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "A54/-/-/-",
+        "commits": 1
+      },
+      "actual": {
+        "winner": "A60/-/-/-",
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A60/-/-/-",
+        "rounds": [
+          "A60/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "A54/-/-/-",
+          "A60/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A54/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.4
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A54/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.4
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 50,
+            "delta": 0.6
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 50,
+            "delta": 0.6
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet_p0",
+            "Option Comparison",
+            "A54"
+          ],
+          [
+            "evolver_facet_p1",
+            "Option Comparison",
+            "A60"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A54/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A54/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": [
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 50
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A60/-/-/-",
+            "count": 50
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-mp-direct-control",
+      "baseline_expected": {
+        "winner": "A64/B60/-/-",
+        "compared_to_G": true,
+        "commits": 1
+      },
+      "repair_expected": {
+        "winner": "A64/B60/-/-",
+        "compared_to_G": true,
+        "commits": 1
+      },
+      "actual": {
+        "winner": "A64/B60/-/-",
+        "compared_to_G": true,
+        "commits": 1
+      },
+      "evidence": {
+        "winner": "A64/B60/-/-",
+        "rounds": [
+          "A64/-/-/-",
+          "A64/B60/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A64/-/-/-",
+          "Theorem-Level Precision": "-/B60/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 1,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A64/-/-/-",
+          "-/B60/-/-",
+          "A64/B60/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A64/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.14
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A64/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.14
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "-/B60/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "-/B60/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_global",
+            "candidate": "-/B60/-/-",
+            "reference": "A64/-/-/-",
+            "n": 100,
+            "delta": -0.04
+          },
+          {
+            "entry": "cache",
+            "stage": "evolver_crossover_mp_val",
+            "candidate": "A64/B60/-/-",
+            "n": 100,
+            "delta": 0.24
+          },
+          {
+            "entry": "operator_report",
+            "candidate": "A64/B60/-/-",
+            "reference": "A64/-/-/-"
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_op_paired",
+            "candidate": "A64/B60/-/-",
+            "reference": "A64/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A64"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            "B60"
+          ],
+          [
+            "evolver_facet",
+            "Option Comparison",
+            null
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            null
+          ],
+          [
+            "evolver_crossover_mp",
+            "coherence echo"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_crossover_mp_val",
+            "skill": "A64/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "-/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A64/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_base",
+            "skill": "A64/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_cand",
+            "skill": "-/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "-/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A64/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_op_paired_base",
+            "skill": "A64/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_op_paired_cand",
+            "skill": "A64/B60/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-mp-prescreen",
+      "baseline_expected": {
+        "winner": "A64/-/-/-",
+        "compared_to_G": false,
+        "commits": 0
+      },
+      "repair_expected": {
+        "winner": "A64/B60/-/-",
+        "compared_to_G": true,
+        "commits": 1
+      },
+      "actual": {
+        "winner": "A64/-/-/-",
+        "compared_to_G": false,
+        "commits": 0
+      },
+      "evidence": {
+        "winner": "A64/-/-/-",
+        "rounds": [
+          "A64/-/-/-",
+          "A64/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A64/-/-/-",
+          "Theorem-Level Precision": "-/B60/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "-/-/-/-",
+          "A64/-/-/-",
+          "-/B60/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A64/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.14
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A64/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.14
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "-/B60/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "-/B60/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_global",
+            "candidate": "-/B60/-/-",
+            "reference": "A64/-/-/-",
+            "n": 100,
+            "delta": -0.04
+          },
+          {
+            "entry": "cache",
+            "stage": "evolver_crossover_mp_val",
+            "candidate": "A64/B60/-/-",
+            "n": 100,
+            "delta": 0.0
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet",
+            "Option Comparison",
+            "A64"
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            "B60"
+          ],
+          [
+            "evolver_facet",
+            "Option Comparison",
+            null
+          ],
+          [
+            "evolver_facet",
+            "Theorem-Level Precision",
+            null
+          ],
+          [
+            "evolver_crossover_mp",
+            "coherence echo"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_crossover_mp_val",
+            "skill": "A64/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "-/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A64/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_base",
+            "skill": "A64/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_global_cand",
+            "skill": "-/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "-/B60/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A64/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-admission-candidate-evidence",
+      "baseline_expected": {
+        "deltas": {
+          "A54/-/-/-": 0.1,
+          "A60/-/-/-": 0.1
+        }
+      },
+      "repair_expected": {
+        "deltas": {
+          "A54/-/-/-": 0.04,
+          "A60/-/-/-": 0.1
+        }
+      },
+      "actual": {
+        "deltas": {
+          "A54/-/-/-": 0.1,
+          "A60/-/-/-": 0.1
+        }
+      },
+      "evidence": {
+        "winner": "A60/-/-/-",
+        "rounds": [
+          "A60/-/-/-"
+        ],
+        "leaves": {
+          "Option Comparison": "A60/-/-/-"
+        },
+        "promotions": {
+          "facet_edit": 1,
+          "crossover": 0,
+          "overlay": 0,
+          "expand": 0,
+          "strengthen": 0
+        },
+        "archive": [
+          "-/-/-/-",
+          "A54/-/-/-",
+          "A60/-/-/-"
+        ],
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A54/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.04
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A54/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.04
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "paired",
+            "stage": "evolver_facet_paired_leaf",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 100,
+            "delta": 0.1
+          },
+          {
+            "entry": "admission",
+            "candidate": "A54/-/-/-",
+            "reference": "-/-/-/-",
+            "delta": 0.1,
+            "n": 100,
+            "returned": [
+              true,
+              "spike@0"
+            ]
+          },
+          {
+            "entry": "admission",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "delta": 0.1,
+            "n": 100,
+            "returned": [
+              true,
+              "spike@0"
+            ]
+          }
+        ],
+        "model_returns": [
+          [
+            "evolver_facet_p0",
+            "Option Comparison",
+            "A54"
+          ],
+          [
+            "evolver_facet_p1",
+            "Option Comparison",
+            "A60"
+          ]
+        ],
+        "rollouts": [
+          {
+            "stage": "evolver_facet_paired_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A54/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_base",
+            "skill": "-/-/-/-",
+            "count": 200
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A54/-/-/-",
+            "count": 100
+          },
+          {
+            "stage": "evolver_facet_paired_leaf_cand",
+            "skill": "A60/-/-/-",
+            "count": 100
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "classic-donor-and-parent",
+      "baseline_expected": {
+        "rank_independent_of_legacy_ci": false,
+        "has_ranked_donor": true,
+        "directed_independent_of_legacy_ci": false,
+        "has_directed_donor": true,
+        "historical_text_reachable": false
+      },
+      "repair_expected": {
+        "rank_independent_of_legacy_ci": true,
+        "has_ranked_donor": true,
+        "directed_independent_of_legacy_ci": true,
+        "has_directed_donor": true,
+        "historical_text_reachable": true
+      },
+      "actual": {
+        "rank_independent_of_legacy_ci": false,
+        "has_ranked_donor": true,
+        "directed_independent_of_legacy_ci": false,
+        "has_directed_donor": true,
+        "historical_text_reachable": false
+      },
+      "evidence": {
+        "rank_before": [
+          "ref-two"
+        ],
+        "rank_after": [
+          "ref-one"
+        ],
+        "sampled_texts": [
+          "ref-one"
+        ],
+        "directed_before": [
+          "ref-two"
+        ],
+        "directed_after": [
+          "ref-one"
+        ],
+        "n_seeds": 128,
+        "entry": "select_section_donors and sample_mutation_parent"
+      },
+      "ok": true
+    },
+    {
+      "case": "l2-coverage-1",
+      "baseline_expected": {
+        "verdict": "incomplete"
+      },
+      "repair_expected": {
+        "verdict": "incomplete"
+      },
+      "actual": {
+        "verdict": "incomplete"
+      },
+      "evidence": {
+        "L2": {
+          "mean_pass": 1.0,
+          "delta": 1.0,
+          "ci_lower": 1.0,
+          "n": 1,
+          "min_coverage": 53,
+          "coverage_ok": false,
+          "verdict": "incomplete"
+        },
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "L2_test_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 1,
+            "delta": 1.0
+          }
+        ],
+        "rollouts": [
+          {
+            "stage": "L2_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 318
+          },
+          {
+            "stage": "L2_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 318
+          }
+        ],
+        "transport_errors": [
+          {
+            "stage": "L2_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 315
+          },
+          {
+            "stage": "L2_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 315
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "case": "l2-coverage-53",
+      "baseline_expected": {
+        "verdict": "strong"
+      },
+      "repair_expected": {
+        "verdict": "incomplete"
+      },
+      "actual": {
+        "verdict": "strong"
+      },
+      "evidence": {
+        "L2": {
+          "mean_pass": 1.0,
+          "delta": 1.0,
+          "ci_lower": 1.0,
+          "n": 53,
+          "min_coverage": 53,
+          "coverage_ok": true,
+          "verdict": "strong"
+        },
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "L2_test_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 53,
+            "delta": 1.0
+          }
+        ],
+        "rollouts": [
+          {
+            "stage": "L2_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 318
+          },
+          {
+            "stage": "L2_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 318
+          }
+        ],
+        "transport_errors": [
+          {
+            "stage": "L2_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 159
+          },
+          {
+            "stage": "L2_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 159
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "case": "l2-coverage-partial",
+      "baseline_expected": {
+        "verdict": "strong"
+      },
+      "repair_expected": {
+        "verdict": "incomplete"
+      },
+      "actual": {
+        "verdict": "strong"
+      },
+      "evidence": {
+        "L2": {
+          "mean_pass": 1.0,
+          "delta": 0.333333,
+          "ci_lower": 0.333333,
+          "n": 106,
+          "min_coverage": 53,
+          "coverage_ok": true,
+          "verdict": "strong"
+        },
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "L2_test_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 106,
+            "delta": 0.333333
+          }
+        ],
+        "rollouts": [
+          {
+            "stage": "L2_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 318
+          },
+          {
+            "stage": "L2_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 318
+          }
+        ],
+        "transport_errors": [
+          {
+            "stage": "L2_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 106
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "case": "l2-coverage-106",
+      "baseline_expected": {
+        "verdict": "strong"
+      },
+      "repair_expected": {
+        "verdict": "strong"
+      },
+      "actual": {
+        "verdict": "strong"
+      },
+      "evidence": {
+        "L2": {
+          "mean_pass": 1.0,
+          "delta": 1.0,
+          "ci_lower": 1.0,
+          "n": 106,
+          "min_coverage": 53,
+          "coverage_ok": true,
+          "verdict": "strong"
+        },
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "L2_test_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 106,
+            "delta": 1.0
+          }
+        ],
+        "rollouts": [
+          {
+            "stage": "L2_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 318
+          },
+          {
+            "stage": "L2_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 318
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    },
+    {
+      "case": "skillopt-coverage-1",
+      "baseline_expected": {
+        "verdict": "incomplete"
+      },
+      "repair_expected": {
+        "verdict": "incomplete"
+      },
+      "actual": {
+        "verdict": "incomplete"
+      },
+      "evidence": {
+        "L2": {
+          "mean_pass": 1.0,
+          "delta": 1.0,
+          "ci_lower": 1.0,
+          "n": 1,
+          "min_coverage": 53,
+          "coverage_ok": false,
+          "verdict": "incomplete"
+        },
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "audit_b11_test_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 1,
+            "delta": 1.0
+          }
+        ],
+        "rollouts": [
+          {
+            "stage": "audit_b11_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 318
+          },
+          {
+            "stage": "audit_b11_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 318
+          }
+        ],
+        "transport_errors": [
+          {
+            "stage": "audit_b11_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 315
+          },
+          {
+            "stage": "audit_b11_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 315
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "case": "skillopt-coverage-53",
+      "baseline_expected": {
+        "verdict": "strong"
+      },
+      "repair_expected": {
+        "verdict": "incomplete"
+      },
+      "actual": {
+        "verdict": "strong"
+      },
+      "evidence": {
+        "L2": {
+          "mean_pass": 1.0,
+          "delta": 1.0,
+          "ci_lower": 1.0,
+          "n": 53,
+          "min_coverage": 53,
+          "coverage_ok": true,
+          "verdict": "strong"
+        },
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "audit_b11_test_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 53,
+            "delta": 1.0
+          }
+        ],
+        "rollouts": [
+          {
+            "stage": "audit_b11_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 318
+          },
+          {
+            "stage": "audit_b11_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 318
+          }
+        ],
+        "transport_errors": [
+          {
+            "stage": "audit_b11_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 159
+          },
+          {
+            "stage": "audit_b11_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 159
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "case": "skillopt-coverage-partial",
+      "baseline_expected": {
+        "verdict": "strong"
+      },
+      "repair_expected": {
+        "verdict": "incomplete"
+      },
+      "actual": {
+        "verdict": "strong"
+      },
+      "evidence": {
+        "L2": {
+          "mean_pass": 1.0,
+          "delta": 0.333333,
+          "ci_lower": 0.333333,
+          "n": 106,
+          "min_coverage": 53,
+          "coverage_ok": true,
+          "verdict": "strong"
+        },
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "audit_b11_test_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 106,
+            "delta": 0.333333
+          }
+        ],
+        "rollouts": [
+          {
+            "stage": "audit_b11_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 318
+          },
+          {
+            "stage": "audit_b11_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 318
+          }
+        ],
+        "transport_errors": [
+          {
+            "stage": "audit_b11_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 106
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "case": "skillopt-coverage-106",
+      "baseline_expected": {
+        "verdict": "strong"
+      },
+      "repair_expected": {
+        "verdict": "strong"
+      },
+      "actual": {
+        "verdict": "strong"
+      },
+      "evidence": {
+        "L2": {
+          "mean_pass": 1.0,
+          "delta": 1.0,
+          "ci_lower": 1.0,
+          "n": 106,
+          "min_coverage": 53,
+          "coverage_ok": true,
+          "verdict": "strong"
+        },
+        "calls": [
+          {
+            "entry": "paired",
+            "stage": "audit_b11_test_paired",
+            "candidate": "A60/-/-/-",
+            "reference": "-/-/-/-",
+            "n": 106,
+            "delta": 1.0
+          }
+        ],
+        "rollouts": [
+          {
+            "stage": "audit_b11_test_paired_base",
+            "skill": "-/-/-/-",
+            "count": 318
+          },
+          {
+            "stage": "audit_b11_test_paired_cand",
+            "skill": "A60/-/-/-",
+            "count": 318
+          }
+        ],
+        "transport_errors": []
+      },
+      "ok": true
+    }
+  ]
+}

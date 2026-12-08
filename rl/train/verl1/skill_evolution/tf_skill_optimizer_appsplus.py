@@ -45,7 +45,7 @@ import sys
 import tempfile  # D5: fn-call harness 写临时 .py
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed, wait
 from datetime import datetime
 
 _SKILLOPT = "/data/zhuldz/skillopt"
@@ -523,20 +523,123 @@ def _evaluate_d5(prediction_text: str, test_code: str, question: str) -> dict:
 # ===================================================================
 # B 模型生成 + 单测 (3. cap=16384; env=appsplus)
 # ===================================================================
+def _load_resume_state(run_dir):
+    """扫描 run_* 目录的 iter{N}_state.json, 汇总可恢复状态。
+    返回:
+      done_iters: phase==done 的轮号集合 (可跳过)
+      pre_eval:   {t: S_new} 已完成 forward 但评测未完成/丢失的轮 (pre_eval checkpoint 存在,
+                  skill_iter{t}.md 已落盘) —— 可直接用已落盘 S_new 重跑 eval_net, 不重训。
+      last_best: 已完成轮中最后一个 done checkpoint 的 best_S / best_net (运行态恢复)。
+      last_done_t: 最大的 done 轮号 (从 next 继续)。
+    """
+    import glob as _glob
+    done_iters, pre_eval = set(), {}
+    last_best_S, last_best_net, last_done_t = None, None, 0
+    for fp in sorted(_glob.glob(os.path.join(run_dir, "iter*_state.json"))):
+        try:
+            st = json.load(open(fp, encoding="utf-8"))
+        except Exception:
+            continue
+        t = int(st.get("t", 0))
+        if st.get("phase") == "done":
+            done_iters.add(t)
+            if t > last_done_t:
+                last_done_t = t
+                last_best_S = st.get("best_S")
+                last_best_net = st.get("best_net")
+        elif st.get("phase") == "pre_eval":
+            sk = os.path.join(run_dir, f"skill_iter{t}.md")
+            if os.path.exists(sk):
+                pre_eval[t] = open(sk, encoding="utf-8").read()
+    summary = (f"done_iters={sorted(done_iters)} pre_eval_iters={sorted(pre_eval)} "
+               f"last_done_t={last_done_t} best_S={'yes' if last_best_S else 'no'}")
+    return {"done_iters": done_iters, "pre_eval": pre_eval,
+            "last_best_S": last_best_S, "last_best_net": last_best_net,
+            "last_done_t": last_done_t, "summary": summary}
+
+
+def _call_with_wall_clock(fn, wall_sec, label):
+    """在守护线程里跑 fn(); 主线程最多等 wall_sec 秒。
+    超时: 抛 TimeoutError (worker 线程无法强杀, 留作 daemon 后台, 进程退出时回收)。
+    用于兜住 http.client 在 '等响应头' 阶段无限阻塞 —— 这种 hang 不触发 socket 读超时, 只能靠墙钟。
+    fn 的返回值经 holder 传回。异常在 holder 里原样重抛。"""
+    holder = {}
+
+    def _runner():
+        try:
+            holder["val"] = fn()
+        except BaseException as e:   # noqa: BLE001 — 原样传递, 由调用方 except 接
+            holder["err"] = e
+
+    th = threading.Thread(target=_runner, name=f"wall-{label}", daemon=True)
+    th.start()
+    th.join(wall_sec)
+    if th.is_alive():
+        raise TimeoutError(f"{label}: wall-clock {wall_sec}s exceeded")
+    if "err" in holder:
+        raise holder["err"]
+    return holder.get("val")
+
+
+class _DaemonThread(threading.Thread):
+    """daemon worker: 不阻塞解释器退出。"""
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.daemon = True
+
+
+def _daemon_executor(max_workers):
+    """ThreadPoolExecutor, 但 worker 为 daemon 线程。
+    Python TPE 的 worker 默认非 daemon 且 atexit 会 join → 若有 worker 永久 hang, 进程退出也卡住
+    (#185 Mock 实测: eval_net 主流程 2s 返回, 但进程被 hang worker 拖到超时)。daemon worker 随进程
+    退出被回收, 不会卡住收尾。提交/回收逻辑与标准 TPE 一致, 只是线程线程工厂不同。"""
+    from concurrent.futures import thread as _ct
+    import weakref
+
+    class _Ex(ThreadPoolExecutor):
+        def _adjust_thread_count(self):
+            if self._idle_semaphore.acquire(timeout=0):
+                return
+            q = self._work_queue
+            def weakref_cb(wr):
+                # wr = weakref to the thread; pop the now-dead thread key & wake the deque
+                thr = wr()
+                if thr is not None:
+                    _ct._threads_queues.pop(thr, None)
+                q.put(None)
+            num_threads = len(self._threads)
+            if num_threads < self._max_workers:
+                name = f"{self._thread_name_prefix}_{num_threads}"
+                t = _DaemonThread(name=name, target=_ct._worker,
+                                  args=(weakref.ref(self, weakref_cb), q,
+                                        self._initializer, self._initargs))
+                t.start()
+                self._threads.add(t)
+                _ct._threads_queues[t] = q
+    return _Ex(max_workers=max_workers, thread_name_prefix="tfdaemon")
+
+
 def run_one(item: dict, skill_content: str, stage: str = "tf_b") -> dict:
     qid = str(item["id"])
     res = {"id": qid, "difficulty": item.get("difficulty", "?"),
            "hard": 0, "soft": 0.0, "pass_rate": -3.0, "agent_ok": False, "fail_reason": ""}
+    # 单题墙钟: 覆盖 build+chat(含重试退避+socket)+eval 全链路。run_one 正常约 60-120s;
+    # 给到远大于之的上限, 仅用于兜底 http.client 等头阶段的"无限 hang" (#185)。
+    _RUN_ONE_WALL = float(os.environ.get("TF_RUN_ONE_WALL_SEC", "900"))
     try:
-        system = _build_system(skill_content)
-        user = _build_user(item)
-        response, _ = chat_target(system=system, user=user, max_completion_tokens=16384,
-                                  retries=5, stage=stage, timeout=300)
-        # D5 (codex P0): fn-call 题 (stdin 是 stringified list) 走 function-call harness,
-        # 其余 stdin 题走原 SkillOpt appsplus_evaluate。唯一拦截点, 270 stdin 题路径不变。
-        ev = _evaluate_d5(response, item["test_code"], str(item.get("question", "")))
+        def _work():
+            system = _build_system(skill_content)
+            user = _build_user(item)
+            response, _ = chat_target(system=system, user=user, max_completion_tokens=16384,
+                                      retries=5, stage=stage, timeout=300)
+            # D5 (codex P0): fn-call 题 (stdin 是 stringified list) 走 function-call harness,
+            # 其余 stdin 题走原 SkillOpt appsplus_evaluate。唯一拦截点, 270 stdin 题路径不变。
+            return _evaluate_d5(response, item["test_code"], str(item.get("question", "")))
+        ev = _call_with_wall_clock(_work, _RUN_ONE_WALL, f"run_one:{qid}")
         res.update({"hard": ev["hard"], "soft": ev["soft"], "pass_rate": ev["pass_rate"],
                     "agent_ok": True, "fail_reason": ev.get("fail_reason", "")[:200]})
+    except TimeoutError as e:
+        res["fail_reason"] = f"wall-clock-timeout: {e}"
     except Exception as e:
         res["fail_reason"] = f"exception: {e!r}"
     return res
@@ -734,6 +837,156 @@ def eval_on_routed(items, skill_content, s0_cache, stage="tf_val"):
     mean_pass = sum(_routed_pr) / max(1, len(_routed_pr))
     mean_delta = sum(deltas) / max(1, len(deltas))
     return mean_pass, mean_delta, len(routed), routed
+
+
+# 5b. 独立净收益评测 (P1-6, --net_gate 路径) — 修正 eval_on_routed 的"纯 rescue、回归盲"
+def _state(pass_rate):
+    """单题状态: pass=1 / fail=0 / None=infra (非数值或 <0 哨兵, 双侧同口径排除)。"""
+    if isinstance(pass_rate, (int, float)) and pass_rate >= 0:
+        return 1 if pass_rate >= 1.0 else 0
+    return None
+
+
+def eval_net(items, skill_content, s0_cache, stage="tf_net", infra_retries=1):
+    """在"完整 val 集"上同时评 rescue 与 regression (独立部署净收益)。
+    与 eval_on_routed 的关键区别:
+      - 对 val 全集里 S₀ 有效题 (state∈{0,1}) **全部**调候选 (不只 S₀-fail) → regression 可观测;
+      - rescue = S₀-fail(0)→候选 pass(1); regression = S₀-pass(1)→候选 fail(0);
+      - net = rescue − regression。
+    ⚠️ infra 边界 (P1-6 加固, 防"缩配对集虚增 net"):
+      - 候选 agent_ok=False (崩/超时) 先 infra_retries 轮重试 (与 eval_independent 同模式);
+      - 仍失败: S₀ 已知则按真实状态保守计 → S₀-fail 记为**救援失败**(both_fail, 不加分),
+        S₀-pass 记为 **regress** (不能因候选崩溃就假装没做坏, 否则 net 虚高);
+      - eval 异常 (pass_rate<0, 如 TestFormatError) 在 S₀ 有效的题上必为确定性 → 同样保守计
+        (S₀-fail→both_fail / S₀-pass→regress) 且该题本身就不可救, 不计入 rescue;
+      - 只有 S₀ 自身 infra (state=None) 才排除 (与基线 ≥0 口径一致)。
+    返回 dict: net/rescue/regression/n_valid/cand_pass/cand_total/s0_pass/cand_infra/
+    n_matched/net_matched/net_strict, per_item。
+    """
+    items = [it for it in items if str(it["id"]) in s0_cache]
+    scoreable = [it for it in items if _state(s0_cache[str(it["id"])].get("pass_rate")) is not None]
+
+    # 每个 future 的"看门狗"墙钟上限。stage 的具体超时 (run_one→chat_target timeout=300) 只覆盖
+    # 单次 socket 读; 一旦远端/中间层在等响应头阶段卡住 (http.client._read_status), socket 超时不会
+    # 触发 (每个 recv 都 reset), as_completed 无 timeout 即永久阻塞 (#185 实证: 8 worker 全部 hang)。
+    # 这里给每个 future 一个远大于正常单题耗时 (~60-120s) 的墙钟上限; 超时的题按 infra 处置,
+    # 绝不拖死整批。worker 线程本身无法强杀, 但 as_completed 带 timeout + executor 不阻塞退出,
+    # 主流程必定返回 (遗留 daemon worker 由进程退出回收)。
+    _FUT_WALL = float(os.environ.get("TF_EVAL_FUT_WALL_SEC", "600"))
+
+    def _batch(batch):
+        out = {}
+        if not batch:
+            return out
+        _t_start = time.time()
+        submit_ts = {}
+        n_timeout = 0
+        ex = _daemon_executor(8)
+        futs = {}
+        for it in batch:
+            _f = ex.submit(run_one, it, skill_content, stage)
+            submit_ts[_f] = time.time()
+            futs[_f] = it
+        try:
+            pending = set(futs)
+            while pending:
+                _now = time.time()
+                # 等到"下一个 per-future 到期"或全部完成。以 submit_ts 为基准算单题墙钟, 而非 socket 读。
+                _next_exp = min(submit_ts[f] + _FUT_WALL for f in pending)
+                _wait = max(0.1, _next_exp - _now)
+                done, still = wait(pending, timeout=_wait)
+                for fut in done:
+                    it = futs[fut]
+                    try:
+                        r = fut.result()
+                        out[str(r["id"])] = r
+                    except Exception:
+                        out[str(it["id"])] = {"id": str(it["id"]), "agent_ok": False,
+                                              "pass_rate": -3.0, "fail_reason": "future-exception"}
+                pending = set(still)
+                _now = time.time()
+                # 任何超过单题 _FUT_WALL 仍未完成的 future → infra 超时, 不阻塞整批
+                for fut in list(pending):
+                    if _now - submit_ts[fut] >= _FUT_WALL:
+                        it = futs[fut]
+                        out[str(it["id"])] = {"id": str(it["id"]), "agent_ok": False,
+                                              "pass_rate": -3.0, "fail_reason": "wall-clock-timeout"}
+                        pending.discard(fut)
+                        n_timeout += 1
+                if pending:
+                    print(f"  [eval_net:{stage}] batch 进展 {len(out)}/{len(batch)} "
+                          f"(pending={len(pending)}, timeout_so_far={n_timeout})", flush=True)
+        finally:
+            # 不阻塞主流程等 hang 的 worker; 取消尚未开始的排队 future。
+            ex.shutdown(wait=False, cancel_futures=True)
+        if n_timeout:
+            print(f"  [eval_net:{stage}] ⚠ {n_timeout} 题触发墙钟超时 (_FUT_WALL={_FUT_WALL}s) → 按 infra 计",
+                  flush=True)
+        return out
+
+    cand_results = _batch(scoreable)
+    # 候选 agent 侧崩溃 (agent_ok=False) 重试 — 临时网络/超时不应缩配对集
+    for _ in range(infra_retries):
+        retry = [it for it in scoreable
+                 if not (cand_results.get(str(it["id"]), {}).get("agent_ok") is True)]
+        if not retry:
+            break
+        cand_results.update(_batch(retry))
+
+    rescue = regression = 0
+    n_valid = 0
+    cand_pass = s0_pass = 0
+    cand_infra = 0
+    m_rescue = m_regress = 0          # 仅在"matched"(agent_ok 有效候选) 上的 rescue/regress, 不保守补
+    per_item = []
+    for it in items:
+        sid = str(it["id"])
+        s0r = s0_cache[sid]
+        s0_st = _state(s0r.get("pass_rate"))
+        cr = cand_results.get(sid)
+        cand_st = _state(cr.get("pass_rate")) if cr is not None else None
+        agent_ok = bool(cr.get("agent_ok")) if cr is not None else False
+        if s0_st is None:
+            event = "s0_infra"
+        else:
+            if not agent_ok:
+                cand_infra += 1        # 候选崩溃 (重试后仍失败) — 报告中单列, 计分保守
+            else:
+                # matched: 有效候选 → 真实状态转移 (此时 cand_st 必非 None: agent_ok 但 pass<0 是 eval 异常)
+                if s0_st == 0 and cand_st == 1:
+                    m_rescue += 1
+                elif s0_st == 1 and cand_st == 0:
+                    m_regress += 1
+            n_valid += 1
+            s0_pass += s0_st
+            if s0_st == 0 and cand_st == 1:        # 真救回 (需有效候选 pass)
+                rescue += 1
+                cand_pass += 1
+                event = "rescue"
+            elif s0_st == 1 and cand_st != 1:      # S₀-pass 未保住 (fail/崩溃/eval 异常) → 保守计 regress
+                regression += 1
+                event = "regress" if cand_st == 0 else "regress_uncertain"
+            elif s0_st == 0:                       # S₀-fail 未救回 (仍 fail/崩溃/eval 异常)
+                event = "both_fail"
+            else:                                  # S₀-pass 且候选仍 pass → 保持 (neither)
+                event = "neither"
+        per_item.append({
+            "id": sid, "difficulty": it.get("difficulty", "?"),
+            "s0_status": s0_st, "cand_status": cand_st, "cand_agent_ok": agent_ok,
+            "s0_pass_rate": s0r.get("pass_rate"),
+            "cand_pass_rate": cr.get("pass_rate") if cr is not None else None,
+            "event": event,
+            "fail_reason": (cr.get("fail_reason", "") if cr is not None else "no_candidate_result"),
+        })
+    return {
+        "net": rescue - regression, "rescue": rescue, "regression": regression,
+        "n_valid": n_valid, "cand_pass": cand_pass, "cand_total": n_valid,
+        "s0_pass": s0_pass, "cand_infra": cand_infra,
+        "n_matched": n_valid - cand_infra,
+        "net_matched": m_rescue - m_regress,   # 仅有效配对; net(保守)≤net_matched 当且有 cand_infra
+        "net_strict": rescue - regression,
+        "per_item": per_item,
+    }
 
 
 # 4. train S₀-cache 预计算 (幂等: 存在则读盘)
@@ -1216,18 +1469,45 @@ def main():
     ap.add_argument("--ablation_arm", default="full",
                     choices=["full", "drop_interface", "drop_scaffold", "suppress_exp"],
                     help="#48 训练时消融: 唯一变量=训练输入 (full/drop_interface/drop_scaffold/suppress_exp)")
+    # P1-6 净收益门控 (默认关 → 旧 rescue-only 路径不变, 当前运行 PID 不受影响)。
+    #   --net_gate 1: (1) 失败池加 agent_ok==True & pass_rate>=0 过滤 (剔除 infra/哨兵);
+    #                 (2) 门控在完整 val 集用 net=rescue−regression (候选对 S₀-pass 题也评测);
+    #                 (3) net 相等时偏好更短 Skill (减少上下文负担); 逐题结果落盘读/评估可复算。
+    ap.add_argument("--net_gate", type=int, default=0,
+                    help="P1-6 净收益门控 (1=开: 池过滤 infra + rescue−regression 网; 0=旧 rescue-only)")
+    ap.add_argument("--skip_test", type=int, default=0,
+                    help="1=跳过末轮 Test 评测块 (eval_independent/routed/retention, 省 ~5520 calls), "
+                         "只做训练+gating+逐题落盘; 0=原行为不变。用于未获 Test 预算授权的 gating 轮。")
+    ap.add_argument("--resume_run", default=None,
+                    help="#185 断点续跑: 指向已有的 run_* 目录, 从其 iter{N}_state.json + log 恢复, "
+                         "跳过 phase=done 的轮, 从下一轮或未完成轮的 pre_eval(已落盘 S_new) 继续。")
     args = ap.parse_args()
 
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    out_dir = os.path.join(args.out_dir, f"run_{ts}")
+    _resume = None
+    if args.resume_run:
+        _resume = _load_resume_state(args.resume_run)
+        out_dir = args.resume_run
+        # 恢复进程可从历史 run 直接续; out_dir 不新建 run_<ts>
+        print(f"[#185 resume] 从 {out_dir} 恢复: {_resume['summary']}", flush=True)
+    else:
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        out_dir = os.path.join(args.out_dir, f"run_{ts}")
     os.makedirs(out_dir, exist_ok=True)
 
     with open(args.s0, encoding="utf-8") as f:
         s0 = f.read().strip()
 
     # 4. 三段 cache 加载
-    _val_cache_raw = {str(r["id"]): r for r in json.load(open(args.s0_cache_val, encoding="utf-8"))}
-    _test_cache_raw = {str(r["id"]): r for r in json.load(open(args.s0_cache_test, encoding="utf-8"))}
+    # S₀ cache 兼容两种落盘格式 (Issue #183, 2026-12-07):
+    #   - list-of-rows  [{id:...}, ...]  (Pro S₀ runner / 多数历史 v2 cache)
+    #   - dict  id->row   {"<id>": {...}} (GLM S₀ runner rq3_b_eval_val.py / precompute_s0 train)
+    # 下游 (L1379 list(_val_cache_raw.values()) 等) 一律按 dict 用, 故此处统一归一为 dict[str(id)->row]。
+    def _load_cache_as_dict(path):
+        raw = json.load(open(path, encoding="utf-8"))
+        rows = raw.values() if isinstance(raw, dict) else raw
+        return {str(r["id"]): r for r in rows}
+    _val_cache_raw = _load_cache_as_dict(args.s0_cache_val)
+    _test_cache_raw = _load_cache_as_dict(args.s0_cache_test)
     train_all = load_split(args.split_dir, "train")
     val_items = load_split(args.split_dir, "val")
     test_items = load_split(args.split_dir, "test")
@@ -1286,6 +1566,22 @@ def main():
                           and not _d5_is_fn_call_item(it)]
     else:
         fail_items_all = [it for it in train_all if int(s0_cache_train.get(str(it["id"]), {}).get("hard", 0)) == 0]
+    # P1-6 数据契约修复 (--net_gate): 剔除基础设施错误/哨兵。必需条件 = pass_rate>=0 ——
+    # 基建题 (TestFormatError) 的 agent_ok=True, 单靠 agent_ok 过滤剔不掉 (issues #178/#179);
+    # 必须三条件齐 (agent_ok==True & pass_rate>=0 & hard==0), 去重保留。
+    if args.net_gate:
+        _seen = set()
+        _clean = []
+        for it in fail_items_all:
+            sid = str(it["id"])
+            r = s0_cache_train.get(sid, {})
+            if (r.get("agent_ok") is True and isinstance(r.get("pass_rate"), (int, float))
+                    and r["pass_rate"] >= 0 and sid not in _seen):
+                _seen.add(sid)
+                _clean.append(it)
+        print(f"  [net_gate] 失败池契约过滤: {len(fail_items_all)} → {len(_clean)} "
+              f"(剔 infra/哨兵={len(fail_items_all) - len(_clean)})")
+        fail_items_all = _clean
     # 覆盖式轮换 vs 固定前缀截断 (lunwen #31 用户指令: 禁止退回固定 21 题截断模式)。
     # 默认 --covering=1: 每个 iter 轮换出 train_n 题, 跨 iters 覆盖全 fail 池 (每 round 洗牌,
     #   已覆盖题排后 → 优先新题; 不重复丢弃)。若本轮所需题超过池大小, 截断到池大小 (摊到全部题)。
@@ -1342,322 +1638,419 @@ def main():
           f"(hard={sum(int(r['hard']) for r in s0_cache_val.values())}/{len(s0_cache_val)})")
     best_val_delta = base_delta
     best_S = s0
+    # P1-6 net_gate: 以 S₀ 自身 net 作为基线 (S₀ vs S₀ → rescue=regression=0 → net=0), 懒算慢路径。
+    best_net = {"net": 0, "rescue": 0, "regression": 0, "n_valid": 0}
+    best_net_per_item = None
+    _net_gate_enabled = bool(getattr(args, "net_gate", 0))
 
     log = {"ts": ts, "baseline_val": {"pass": base_pass, "delta": base_delta},
            "s0_chars": len(s0), "train_fail_pool": len(fail_items_all), "train_used": len(train_items),
            "iters": [], "args": vars(args)}
 
+    # #185 断点续跑: 从已 done 轮的运行态 best_S/best_net 恢复; pre_eval 轮用已落盘 S_new。
+    if _resume:
+        if _resume["last_best_S"] is not None:
+            best_S = _resume["last_best_S"]
+        if _resume["last_best_net"] is not None:
+            best_net = _resume["last_best_net"]
+        # 已完成轮的逐题明细回填 best_net_per_item (若 best_S 来自某一 done 轮)
+        for _t in sorted(_resume["done_iters"], reverse=True):
+            _fp = os.path.join(out_dir, f"net_val_iter{_t}.jsonl")
+            if os.path.exists(_fp):
+                best_net_per_item = [json.loads(l) for l in open(_fp, encoding="utf-8") if l.strip()]
+                break
+
     for t in range(1, args.iters + 1):
         t0 = time.time()
+        # 已完成轮 → 跳过 (不重复训练/评测)
+        if _resume and t in _resume["done_iters"]:
+            print(f"\n[#185 resume] Iter {t} 已 done, 跳过", flush=True)
+            continue
         if args.covering:
             train_items = _covering_pick(t - 1)   # 覆盖式轮换: 本轮子集 (跨轮覆盖全池)
         print(f"\n{'='*50}\nIter {t}/{args.iters}  (experience_pool={len(experience_pool)} chars, "
               f"train_n={len(train_items)})\n{'='*50}")
         all_exp = []
         iter_deltas = []
-        for qi, item in enumerate(train_items):
-            qid, variants = rollout_group(item, s0_train, experience_pool,
-                                          s0_cache_train.get(str(item["id"]), {}).get("pass_rate", 0.0),
-                                          args.g, [0.7 + 0.1 * (i % 3) for i in range(args.g)],
-                                          rewriter_parallel=args.rewriter_parallel)
-            best_d = max(v["delta"] for v in variants)
-            iter_deltas.append(best_d)
-            # #48 Arm4 (suppress_exp): fn-call 题不蒸馏经验 (exp=""), 不进 experience_pool。
-            #   item 仍走 rollout_group 生成 variants + B-eval (delta 仍计入 iter_deltas);
-            #   区别 Arm2: Arm2 整题移除, Arm4 保留题但抑制经验通道。
-            if args.ablation_arm == "suppress_exp" and _d5_is_fn_call_item(item):
-                exp = ""
-            else:
-                exp = distill_experiences(str(item["question"]), variants, num_exp=args.num_exp)
-            all_exp.append(exp)
-            print(f"  [{qi+1}/{len(train_items)}] {qid} {item.get('difficulty')}: best_delta={best_d:+.3f} "
-                  f"(deltas={[round(v['delta'],2) for v in variants]})", flush=True)
-        # 跨题合并
-        experience_pool = merge_experiences(all_exp, experience_pool, max_exp=args.max_pool)
-        # 合成全局 skill
-        S_new = compose_global_skill(s0_train, experience_pool)
+        _resume_snew = (_resume or {}).get("pre_eval", {}).get(t)
+        if _resume_snew is not None:
+            # #185: 本轮 forward 已完成但评测未完成 → 直接复用已落盘 S_new, 不重训
+            print(f"  [#185 resume] Iter {t} 从 pre_eval checkpoint 复用 S_new ({len(_resume_snew)} chars), 跳过 forward", flush=True)
+            S_new = _resume_snew
+            _exp_fp = os.path.join(out_dir, f"experience_iter{t}.md")
+            if os.path.exists(_exp_fp):
+                experience_pool = open(_exp_fp, encoding="utf-8").read()
+        else:
+            for qi, item in enumerate(train_items):
+                qid, variants = rollout_group(item, s0_train, experience_pool,
+                                              s0_cache_train.get(str(item["id"]), {}).get("pass_rate", 0.0),
+                                              args.g, [0.7 + 0.1 * (i % 3) for i in range(args.g)],
+                                              rewriter_parallel=args.rewriter_parallel)
+                best_d = max(v["delta"] for v in variants)
+                iter_deltas.append(best_d)
+                # #48 Arm4 (suppress_exp): fn-call 题不蒸馏经验 (exp=""), 不进 experience_pool。
+                #   item 仍走 rollout_group 生成 variants + B-eval (delta 仍计入 iter_deltas);
+                #   区别 Arm2: Arm2 整题移除, Arm4 保留题但抑制经验通道。
+                if args.ablation_arm == "suppress_exp" and _d5_is_fn_call_item(item):
+                    exp = ""
+                else:
+                    exp = distill_experiences(str(item["question"]), variants, num_exp=args.num_exp)
+                all_exp.append(exp)
+                print(f"  [{qi+1}/{len(train_items)}] {qid} {item.get('difficulty')}: best_delta={best_d:+.3f} "
+                      f"(deltas={[round(v['delta'],2) for v in variants]})", flush=True)
+            # 跨题合并
+            experience_pool = merge_experiences(all_exp, experience_pool, max_exp=args.max_pool)
+            # 合成全局 skill
+            S_new = compose_global_skill(s0_train, experience_pool)
         print(f"  S_new: {len(S_new)} chars (S₀={len(s0_train) if args.ablation_arm=='drop_scaffold' else len(s0)}, delta={len(S_new)-len(s0_train if args.ablation_arm=='drop_scaffold' else s0):+d})")
-        # 5. 门控: val 路由评测 (new_delta 现在是纯 rescue)
-        new_pass, new_delta, _, _ = eval_on_routed(val_items, S_new, s0_cache_val, stage="tf_val")
-        accepted = new_delta >= best_val_delta
-        print(f"  iter {t}: val routed delta={new_delta:+.4f} vs best {best_val_delta:+.4f} "
-              f"(pass={new_pass:.4f}) → {'ACCEPT' if accepted else 'KEEP PREV'}")
-        if accepted:
-            best_val_delta = new_delta
-            best_S = S_new
+        # #185 断点续跑: 候选 Skill / experience 在进入可能长阻塞的 eval_net **之前**就落盘。
+        # 即使 eval_net 仍卡死被杀, S_new 与 experience 都在盘上, 不依赖评测返回。
+        with open(os.path.join(out_dir, f"skill_iter{t}.md"), "w", encoding="utf-8") as f:
+            f.write(S_new)
+        with open(os.path.join(out_dir, f"experience_iter{t}.md"), "w", encoding="utf-8") as f:
+            f.write(experience_pool)
+        # 迭代状态 checkpoint (覆盖式轮换可据它判定 t 已完成, 见 --resume)
+        _ckpt = {"t": t, "phase": "pre_eval", "s_new_chars": len(S_new),
+                 "train_covering_idx": (t - 1) if args.covering else None,
+                 "ts": datetime.now().isoformat()}
+        with open(os.path.join(out_dir, f"iter{t}_state.json"), "w", encoding="utf-8") as f:
+            json.dump(_ckpt, f, ensure_ascii=False, indent=2)
+        if _net_gate_enabled:
+            # P1-6 净收益门控: 完整 val 集 net=rescue−regression (候选对 S₀-pass 题也评测 → 回归可观测)
+            net_res = eval_net(val_items, S_new, s0_cache_val, stage="tf_val")
+            _n, _b = net_res["net"], best_net["net"]
+            # net 更高 → 接受; net 相等 → 偏好更短 Skill (减少上下文负担); net 更低 → 拒绝
+            accept_net = _n > _b or (_n == _b and len(S_new) < len(best_S))
+            _reason = ("net↑" if _n > _b else "net= len↓" if _n == _b and len(S_new) < len(best_S)
+                       else "net=" if _n == _b else "net↓")
+            print(f"  iter {t}: [net_gate] net={_n:+d} (rescue={net_res['rescue']} "
+                  f"regress={net_res['regression']}, valid={net_res['n_valid']}, "
+                  f"cand_infra={net_res['cand_infra']}, net_matched={net_res['net_matched']:+d}, "
+                  f"cand_pass={net_res['cand_pass']}/{net_res['cand_total']}) vs best {_b:+d} → "
+                  f"{'ACCEPT' if accept_net else 'KEEP PREV'} ({_reason})")
+            new_pass = net_res["cand_pass"] / max(1, net_res["cand_total"])
+            new_delta = (_n / net_res["n_valid"]) if net_res["n_valid"] else 0.0  # 报告用 (net/valid)
+            if accept_net:
+                best_net = {"net": _n, "rescue": net_res["rescue"],
+                            "regression": net_res["regression"], "n_valid": net_res["n_valid"]}
+                best_net_per_item = net_res["per_item"]
+                best_S = S_new
+            # 逐题落盘 (每轮都存, 含被拒候选 → 可离线复算任意轮净收益)
+            with open(os.path.join(out_dir, f"net_val_iter{t}.jsonl"), "w", encoding="utf-8") as f:
+                for rec in net_res["per_item"]:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            accepted = accept_net
+        else:
+            # 5. 门控: val 路由评测 (new_delta 现在是纯 rescue)
+            new_pass, new_delta, _, _ = eval_on_routed(val_items, S_new, s0_cache_val, stage="tf_val")
+            accepted = new_delta >= best_val_delta
+            print(f"  iter {t}: val routed delta={new_delta:+.4f} vs best {best_val_delta:+.4f} "
+                  f"(pass={new_pass:.4f}) → {'ACCEPT' if accepted else 'KEEP PREV'}")
+            if accepted:
+                best_val_delta = new_delta
+                best_S = S_new
         S_global = S_new
         # 快照
         with open(os.path.join(out_dir, f"skill_iter{t}.md"), "w", encoding="utf-8") as f:
             f.write(S_global)
         with open(os.path.join(out_dir, f"experience_iter{t}.md"), "w", encoding="utf-8") as f:
             f.write(experience_pool)
-        log["iters"].append({
+        _it_log = {
             "t": t, "secs": round(time.time() - t0, 1),
             "s_new_chars": len(S_new), "s0_chars": len(s0), "char_delta": len(S_new) - len(s0),
+            "s_new": S_new,                    # #185 断点续跑: 存候选全文以恢复 experience 合成状态
             "train_mean_best_delta": round(sum(iter_deltas) / max(1, len(iter_deltas)), 4),
             "val_new_delta": round(new_delta, 4), "val_best_delta": round(best_val_delta, 4),
             "val_new_pass": round(new_pass, 4),
             "accepted": accepted,
-        })
+        }
+        if _net_gate_enabled:
+            _it_log.update({"gate": "net_gate", "net": net_res["net"],
+                            "best_net": best_net["net"], "rescue": net_res["rescue"],
+                            "regression": net_res["regression"], "net_valid": net_res["n_valid"],
+                            "cand_infra": net_res["cand_infra"],
+                            "net_matched": net_res["net_matched"]})
+        log["iters"].append(_it_log)
+        # #185 iter 完成 checkpoint: 标记本轮评测+门控已完成, 记录运行态 best_S/best_net,
+        # 用于 --resume 时跳过已完成轮、从已落盘的 best_S 继续。
+        _ckpt_done = {"t": t, "phase": "done", "accepted": accepted,
+                      "s_new_chars": len(S_new), "best_S": best_S,
+                      "best_net": best_net,
+                      "ts": datetime.now().isoformat()}
+        with open(os.path.join(out_dir, f"iter{t}_state.json"), "w", encoding="utf-8") as f:
+            json.dump(_ckpt_done, f, ensure_ascii=False, indent=2)
 
     # 产出最终 best_skill
     with open(os.path.join(out_dir, "tf_global_skill.md"), "w", encoding="utf-8") as f:
         f.write(best_S)
     print(f"\n{'='*50}\nbest_skill: {len(best_S)} chars (S₀={len(s0)}, delta={len(best_S)-len(s0):+d})")
+    if _net_gate_enabled:
+        # best_S 的逐题明细 (rescue/regress/remain 证据) — 供离线复算与审计; None 表初值=S₀ (net=0)
+        _d = os.path.join(out_dir, "net_val_best.jsonl")
+        with open(_d, "w", encoding="utf-8") as f:
+            for rec in (best_net_per_item or []):
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        print(f"  [net_gate] best net={best_net['net']:+d} (rescue={best_net['rescue']}, "
+              f"regress={best_net['regression']}) → 逐题明细 {_d}")
 
     # ==================================================================
     # #48 最终 test 评测: 独立非路由 (主结论) + 路由诊断 (Oracle-assisted)
     # ==================================================================
-    # issue #73 Oracle 泄漏修正: 历史最终评测 eval_on_routed(test, best_S, s0_cache_test)
-    # 把 test S₀ 通过结果当路由 oracle → 232 = Oracle-assisted 组合系统, 非 Evolver 独立能力。
-    # #48 主结论改用 eval_independent (每题都跑候选, 不查 test S₀ hard); routed 保留为诊断,
-    # 明确标 Oracle-assisted, 不进主结论。
-    # P0-1 结论边界 (用户审查): 本轮 3 arm 是"训练输入通道消融", 非"Evolver 优于其他方法"的
-    #   因果证明 (缺 Arm0 等预算无训练信息对照)。verdict 三层: 训练机制有效 / 相对基线有效 / 实际有用增益。
-    # P0-2 (用户审查): agent_ok=False 已核实为纯 infra (见 issues #82); 跨 arm McNemar 须用共同
-    #   valid_ids 交集 (本 run 单 arm, 写 valid_ids 供跨 arm 聚合; 单臂内 valid-only)。
-    # P0-3 (用户审查): Arm2/Arm4 干预覆盖率 (删除/抑制的 fn-call 题数) 写 final_summary。
-    # P0-4 (用户审查): 预注册 δ=0.03; 配对净增益 (rescue−regress) + 精确 CI + 四象限判断。
-    print(f"\n{'='*50}\n[#48 arm={args.ablation_arm}] Final test 评测 (独立非路由, 撤 Oracle 泄漏)\n{'='*50}")
-    # Issue #123 守卫: launcher 若因全量 test S₀ cache 缺失而回退到小 cache, 这里会静默只评子集
-    # (100 题跑了 9.8 h 才发现) → 规模不符即中止, 不烧 API。
-    if len(test_items) != 2765:
-        raise SystemExit(f"[#48] ABORT: test_items={len(test_items)} ≠ 2765 (评测集会静默缩小, 见 Issue #123)")
-    _miss = {str(it["id"]) for it in test_items} - set(s0_cache_test)
-    if _miss:
-        raise SystemExit(f"[#48] ABORT: test S₀ cache 缺 {len(_miss)} 题 (见 Issue #123)")
-    ind = eval_independent(test_items, best_S, stage="tf_test_indep", infra_retries=1)
-    ind_by_id = {qid: r for qid, r in ind["cand_by_id"].items() if r["agent_ok"]}
-    ind_hard = ind["hard_count"]
-    base_hard = sum(int(r["hard"]) for r in s0_cache_test.values())   # S₀ D5 cache (0 调用)
-    ind_n_valid = ind["n_valid"]
-    ind_n_agent_fail = ind["n_agent_fail"]
-    ind_n_missing = ind["n_missing"]
-    print(f"  [独立评测] 样本闭合: N=300 valid={ind_n_valid} agent_fail(infra)={ind_n_agent_fail} "
-          f"missing={ind_n_missing} (闭合={ind_n_valid+ind_n_agent_fail+ind_n_missing})")
-    print(f"  [独立评测] candidate hard = {ind_hard}/{ind_n_valid} (分母=valid, 非300; 含 infra 排除)")
-    print(f"  [独立评测] baseline S₀ (D5 cache, 0 调用) hard = {base_hard}/300 = {base_hard/300:.4f}")
+    # --skip_test 1: 未获 Test 预算授权的 gating-only 轮 (只训练+net_gate+逐题落盘) 跳过整块
+    # (eval_independent + best/SkillOpt 对照 + routed + retention + 汇总落盘, ~5520 calls)。
+    # 默认 0 = 行为与历史逐字一致。冻结 Skill 后仍可单独跑 Test。
+    skip_test = (getattr(args, "skip_test", 0) == 1)
+    if not skip_test:
+      # issue #73 Oracle 泄漏修正: 历史最终评测 eval_on_routed(test, best_S, s0_cache_test)
+     # 把 test S₀ 通过结果当路由 oracle → 232 = Oracle-assisted 组合系统, 非 Evolver 独立能力。
+     # #48 主结论改用 eval_independent (每题都跑候选, 不查 test S₀ hard); routed 保留为诊断,
+     # 明确标 Oracle-assisted, 不进主结论。
+     # P0-1 结论边界 (用户审查): 本轮 3 arm 是"训练输入通道消融", 非"Evolver 优于其他方法"的
+     #   因果证明 (缺 Arm0 等预算无训练信息对照)。verdict 三层: 训练机制有效 / 相对基线有效 / 实际有用增益。
+     # P0-2 (用户审查): agent_ok=False 已核实为纯 infra (见 issues #82); 跨 arm McNemar 须用共同
+     #   valid_ids 交集 (本 run 单 arm, 写 valid_ids 供跨 arm 聚合; 单臂内 valid-only)。
+     # P0-3 (用户审查): Arm2/Arm4 干预覆盖率 (删除/抑制的 fn-call 题数) 写 final_summary。
+     # P0-4 (用户审查): 预注册 δ=0.03; 配对净增益 (rescue−regress) + 精确 CI + 四象限判断。
+     print(f"\n{'='*50}\n[#48 arm={args.ablation_arm}] Final test 评测 (独立非路由, 撤 Oracle 泄漏)\n{'='*50}")
+     # Issue #123 守卫: launcher 若因全量 test S₀ cache 缺失而回退到小 cache, 这里会静默只评子集
+     # (100 题跑了 9.8 h 才发现) → 规模不符即中止, 不烧 API。
+     if len(test_items) != 2765:
+         raise SystemExit(f"[#48] ABORT: test_items={len(test_items)} ≠ 2765 (评测集会静默缩小, 见 Issue #123)")
+     _miss = {str(it["id"]) for it in test_items} - set(s0_cache_test)
+     if _miss:
+         raise SystemExit(f"[#48] ABORT: test S₀ cache 缺 {len(_miss)} 题 (见 Issue #123)")
+     ind = eval_independent(test_items, best_S, stage="tf_test_indep", infra_retries=1)
+     ind_by_id = {qid: r for qid, r in ind["cand_by_id"].items() if r["agent_ok"]}
+     ind_hard = ind["hard_count"]
+     base_hard = sum(int(r["hard"]) for r in s0_cache_test.values())   # S₀ D5 cache (0 调用)
+     ind_n_valid = ind["n_valid"]
+     ind_n_agent_fail = ind["n_agent_fail"]
+     ind_n_missing = ind["n_missing"]
+     print(f"  [独立评测] 样本闭合: N=300 valid={ind_n_valid} agent_fail(infra)={ind_n_agent_fail} "
+           f"missing={ind_n_missing} (闭合={ind_n_valid+ind_n_agent_fail+ind_n_missing})")
+     print(f"  [独立评测] candidate hard = {ind_hard}/{ind_n_valid} (分母=valid, 非300; 含 infra 排除)")
+     print(f"  [独立评测] baseline S₀ (D5 cache, 0 调用) hard = {base_hard}/300 = {base_hard/300:.4f}")
 
-    # McNemar vs base S₀ (D5 cache, 0 调用) — 主结论
-    bp, bf, rescue, regress, n_common, p_base = mcnemar_paired(ind_by_id, s0_cache_test)
-    # P0-4 配对净增益 + CI
-    ng_base = paired_net_gain_ci(rescue, regress, n_common)
-    interp_base = interpret_ci(ng_base, DELTA_MIN)
-    print(f"  [独立] McNemar vs S₀: both_pass={bp} both_fail={bf} rescue(0→1)={rescue} "
-          f"regress(1→0)={regress} discordant={rescue+regress} p={p_base:.3e}")
-    print(f"  [独立] 净增益 g={ng_base['net_gain']:+d} (rate={ng_base['net_gain_rate']:+.4f}, "
-          f"CI=[{ng_base['ci_lo_rate']:+.4f},{ng_base['ci_hi_rate']:+.4f}], δ={DELTA_MIN}) → {interp_base}")
+     # McNemar vs base S₀ (D5 cache, 0 调用) — 主结论
+     bp, bf, rescue, regress, n_common, p_base = mcnemar_paired(ind_by_id, s0_cache_test)
+     # P0-4 配对净增益 + CI
+     ng_base = paired_net_gain_ci(rescue, regress, n_common)
+     interp_base = interpret_ci(ng_base, DELTA_MIN)
+     print(f"  [独立] McNemar vs S₀: both_pass={bp} both_fail={bf} rescue(0→1)={rescue} "
+           f"regress(1→0)={regress} discordant={rescue+regress} p={p_base:.3e}")
+     print(f"  [独立] 净增益 g={ng_base['net_gain']:+d} (rate={ng_base['net_gain_rate']:+.4f}, "
+           f"CI=[{ng_base['ci_lo_rate']:+.4f},{ng_base['ci_hi_rate']:+.4f}], δ={DELTA_MIN}) → {interp_base}")
 
-    # D5 Path-B 重建 SkillOpt 211 对照 (0 flash 调用, 重用其存储 response) — 与候选同口径同 300 题
-    best_summary = {}
-    if os.path.exists(args.best_results):
-        best_list = json.load(open(args.best_results, encoding="utf-8"))
-        _best_tmp = os.path.join(out_dir, "_best_raw_tmp.json")
-        _best_d5_path = os.path.join(out_dir, "s0_cache_best_d5.json")
-        json.dump(best_list, open(_best_tmp, "w", encoding="utf-8"), ensure_ascii=False)
-        best_cache_d5, best_d5_stat = rebuild_fn_call_cache(
-            _best_tmp, test_items, _best_d5_path, "tf_s0_best_fn")
-        try:
-            os.remove(_best_tmp)
-        except OSError:
-            pass
-        best_by_id = best_cache_d5   # D5 一致口径
-        best_hard_legacy = sum(int(r["hard"]) for r in best_list)        # 旧口径 211
-        best_hard = sum(int(r["hard"]) for r in best_by_id.values())    # D5 口径 218
-        bp2, bf2, rb_cand, rb_best, n2, p_best = mcnemar_paired(ind_by_id, best_by_id)
-        ng_best = paired_net_gain_ci(rb_cand, rb_best, n2)
-        interp_best = interpret_ci(ng_best, DELTA_MIN)
-        best_summary = {"best_hard": best_hard, "best_hard_legacy": best_hard_legacy,
-                        "best_n": len(best_list),
-                        "both_pass": bp2, "both_fail": bf2,
-                        "cand_better(0→1)": rb_cand, "best_better(1→0)": rb_best,
-                        "discordant": rb_cand + rb_best, "mcnemar_p_vs_best": p_best,
-                        "net_gain_vs_best": ng_best, "ci_interpret_vs_best": interp_best,
-                        "best_evaluator_version": "function_call_harness_v1"}
-        print(f"  [独立] vs SkillOpt best (legacy={best_hard_legacy} → D5={best_hard}/{len(best_list)}): "
-              f"both_pass={bp2} both_fail={bf2} "
-              f"cand_better={rb_cand} best_better={rb_best} p={p_best:.3e}")
-        print(f"  [独立] 净增益 vs best: g={ng_best['net_gain']:+d} (CI=[{ng_best['ci_lo_rate']:+.4f},"
-              f"{ng_best['ci_hi_rate']:+.4f}]) → {interp_best}")
+     # D5 Path-B 重建 SkillOpt 211 对照 (0 flash 调用, 重用其存储 response) — 与候选同口径同 300 题
+     best_summary = {}
+     if os.path.exists(args.best_results):
+         best_list = json.load(open(args.best_results, encoding="utf-8"))
+         _best_tmp = os.path.join(out_dir, "_best_raw_tmp.json")
+         _best_d5_path = os.path.join(out_dir, "s0_cache_best_d5.json")
+         json.dump(best_list, open(_best_tmp, "w", encoding="utf-8"), ensure_ascii=False)
+         best_cache_d5, best_d5_stat = rebuild_fn_call_cache(
+             _best_tmp, test_items, _best_d5_path, "tf_s0_best_fn")
+         try:
+             os.remove(_best_tmp)
+         except OSError:
+             pass
+         best_by_id = best_cache_d5   # D5 一致口径
+         best_hard_legacy = sum(int(r["hard"]) for r in best_list)        # 旧口径 211
+         best_hard = sum(int(r["hard"]) for r in best_by_id.values())    # D5 口径 218
+         bp2, bf2, rb_cand, rb_best, n2, p_best = mcnemar_paired(ind_by_id, best_by_id)
+         ng_best = paired_net_gain_ci(rb_cand, rb_best, n2)
+         interp_best = interpret_ci(ng_best, DELTA_MIN)
+         best_summary = {"best_hard": best_hard, "best_hard_legacy": best_hard_legacy,
+                         "best_n": len(best_list),
+                         "both_pass": bp2, "both_fail": bf2,
+                         "cand_better(0→1)": rb_cand, "best_better(1→0)": rb_best,
+                         "discordant": rb_cand + rb_best, "mcnemar_p_vs_best": p_best,
+                         "net_gain_vs_best": ng_best, "ci_interpret_vs_best": interp_best,
+                         "best_evaluator_version": "function_call_harness_v1"}
+         print(f"  [独立] vs SkillOpt best (legacy={best_hard_legacy} → D5={best_hard}/{len(best_list)}): "
+               f"both_pass={bp2} both_fail={bf2} "
+               f"cand_better={rb_cand} best_better={rb_best} p={p_best:.3e}")
+         print(f"  [独立] 净增益 vs best: g={ng_best['net_gain']:+d} (CI=[{ng_best['ci_lo_rate']:+.4f},"
+               f"{ng_best['ci_hi_rate']:+.4f}]) → {interp_best}")
 
-    # ── 路由诊断 (保留历史对照, 明确标 Oracle-assisted, 不进主结论) ──
-    print(f"\n  [诊断·Oracle-assisted] 路由评测 (test S₀ 通过结果当 oracle, 非 Evolver 独立能力)...")
-    test_pass, test_delta, _, test_routed = eval_on_routed(test_items, best_S, s0_cache_test, stage="tf_test")
-    routed_by_id = {str(r["id"]): r for r in test_routed}
-    routed_hard = sum(int(r["hard"]) for r in test_routed)
-    bp_r, bf_r, res_r, reg_r, nc_r, p_r = mcnemar_paired(routed_by_id, s0_cache_test)
-    print(f"  [诊断] ROUTED hard = {routed_hard}/300 (Δ vs base {base_hard} = {routed_hard-base_hard:+d}); "
-          f"McNemar rescue={res_r} regress={reg_r} p={p_r:.3e} (⚠ Oracle-assisted, 不进主结论)")
+     # ── 路由诊断 (保留历史对照, 明确标 Oracle-assisted, 不进主结论) ──
+     print(f"\n  [诊断·Oracle-assisted] 路由评测 (test S₀ 通过结果当 oracle, 非 Evolver 独立能力)...")
+     test_pass, test_delta, _, test_routed = eval_on_routed(test_items, best_S, s0_cache_test, stage="tf_test")
+     routed_by_id = {str(r["id"]): r for r in test_routed}
+     routed_hard = sum(int(r["hard"]) for r in test_routed)
+     bp_r, bf_r, res_r, reg_r, nc_r, p_r = mcnemar_paired(routed_by_id, s0_cache_test)
+     print(f"  [诊断] ROUTED hard = {routed_hard}/300 (Δ vs base {base_hard} = {routed_hard-base_hard:+d}); "
+           f"McNemar rescue={res_r} regress={reg_r} p={p_r:.3e} (⚠ Oracle-assisted, 不进主结论)")
 
-    # ── #48 干预覆盖率 (P0-3) ──
-    n_fn_in_fail_all = sum(1 for it in train_all
-                           if int(s0_cache_train.get(str(it["id"]), {}).get("hard", 0)) == 0
-                           and _d5_is_fn_call_item(it))
-    n_fn_in_train_used = sum(1 for it in train_items if _d5_is_fn_call_item(it))
-    coverage = {
-        "ablation_arm": args.ablation_arm,
-        "arm2_removed_fn_call": n_fn_in_fail_all if args.ablation_arm == "drop_interface" else None,
-        "arm4_suppressed_fn_call": n_fn_in_train_used if args.ablation_arm == "suppress_exp" else None,
-        "train_used_n": len(train_items),
-        "fn_call_in_train_used": n_fn_in_train_used,
-        "fn_call_in_fail_pool": n_fn_in_fail_all,
-        "note": ("Arm2 删除的 fn-call 题数 / Arm4 抑制的 fn-call 题数。D5 后多数 fn-call 已 hard=1 不进 fail 池, "
-                 "实际干预可能 ≤3 道 → 即使无差异也不能认定无价值 (功效不足), 见 issues #82 P0-3。"),
-    }
-    print(f"  [#48 P0-3 覆盖率] arm={args.ablation_arm} train_used={len(train_items)} "
-          f"fn-in-fail-pool={n_fn_in_fail_all} fn-in-train-used={n_fn_in_train_used} "
-          f"(arm2_removed={coverage['arm2_removed_fn_call']}, arm4_suppressed={coverage['arm4_suppressed_fn_call']})")
+     # ── #48 干预覆盖率 (P0-3) ──
+     n_fn_in_fail_all = sum(1 for it in train_all
+                            if int(s0_cache_train.get(str(it["id"]), {}).get("hard", 0)) == 0
+                            and _d5_is_fn_call_item(it))
+     n_fn_in_train_used = sum(1 for it in train_items if _d5_is_fn_call_item(it))
+     coverage = {
+         "ablation_arm": args.ablation_arm,
+         "arm2_removed_fn_call": n_fn_in_fail_all if args.ablation_arm == "drop_interface" else None,
+         "arm4_suppressed_fn_call": n_fn_in_train_used if args.ablation_arm == "suppress_exp" else None,
+         "train_used_n": len(train_items),
+         "fn_call_in_train_used": n_fn_in_train_used,
+         "fn_call_in_fail_pool": n_fn_in_fail_all,
+         "note": ("Arm2 删除的 fn-call 题数 / Arm4 抑制的 fn-call 题数。D5 后多数 fn-call 已 hard=1 不进 fail 池, "
+                  "实际干预可能 ≤3 道 → 即使无差异也不能认定无价值 (功效不足), 见 issues #82 P0-3。"),
+     }
+     print(f"  [#48 P0-3 覆盖率] arm={args.ablation_arm} train_used={len(train_items)} "
+           f"fn-in-fail-pool={n_fn_in_fail_all} fn-in-train-used={n_fn_in_train_used} "
+           f"(arm2_removed={coverage['arm2_removed_fn_call']}, arm4_suppressed={coverage['arm4_suppressed_fn_call']})")
 
-    # ── 通道 B: Retention 诊断 (纯诊断, 不改 verdict, 不回流 gate) ──
-    # 概念三分: Rescue=Acquisition(独立评测) / Retention=Preservation(通道B) / Routed=Deployment(诊断)。
-    # infra 隔离: agent_ok=False (已核实纯 infra, issues #82) 重试 1 轮后仍失败 → 排除出 McNemar。
-    n_s0pass_test = sum(1 for r in s0_cache_test.values() if int(r["hard"]) == 1)
-    print(f"\n  [通道 B] Retention 诊断: test {n_s0pass_test} 道 S₀-pass 独立重跑候选 skill...")
-    ret = eval_retention(test_items, best_S, s0_cache_test, stage="tf_retention", infra_retries=1)
-    bp_ret, bf_ret, regress_b, cand_only_b, n_common_b, p_ret = ret["mcnemar"]
-    SKILL_retention, SKILL_regress = 194 / 208, 14 / 208
-    vs_skillopt = ("优于" if ret["regress_rate"] < SKILL_regress - 1e-6
-                   else "持平" if abs(ret["regress_rate"] - SKILL_regress) <= 1e-6
-                   else "劣于")
-    mcnemar_sig = (p_ret < 0.05 and regress_b > 0) if n_common_b > 0 else False
-    discordant_b = regress_b + cand_only_b
-    risk_band = ("🟢 低风险" if ret["regress_rate"] <= SKILL_regress
-                 else "🟡 中风险" if ret["regress_rate"] < 0.12
-                 else "🔴 高风险")
-    ret_tag = f"{risk_band} | vs_SkillOpt={vs_skillopt} | McNemar显著退化={'是' if mcnemar_sig else '否'}(p={p_ret:.3e}, disc={discordant_b})"
-    print(f"  [通道 B] 闭合: N_s0pass={ret['n_s0_pass']} valid={ret['n_valid']} "
-          f"agent_fail={ret['n_agent_fail']} missing={ret['n_missing']} "
-          f"(valid+fail+missing={ret['n_valid']+ret['n_agent_fail']+ret['n_missing']}={ret['n_s0_pass']})")
-    print(f"  [通道 B] Retention: preserved={ret['n_preserved']} regress={ret['n_regress']} "
-          f"retention={ret['retention_rate']*100:.2f}% regress_rate={ret['regress_rate']*100:.2f}% "
-          f"(分母 n_valid={ret['n_valid']}; SkillOpt: {SKILL_retention*100:.2f}%/{SKILL_regress*100:.2f}%)")
-    print(f"  [通道 B] McNemar(S0 vs cand, valid-only): both_pass={bp_ret} both_fail={bf_ret} "
-          f"regress(S0pass→candfail)={regress_b} cand_rescue={cand_only_b} "
-          f"discordant={discordant_b} p={p_ret:.3e}")
-    print(f"  [通道 B] 判定: {ret_tag} (仅诊断, 不改 verdict)")
+     # ── 通道 B: Retention 诊断 (纯诊断, 不改 verdict, 不回流 gate) ──
+     # 概念三分: Rescue=Acquisition(独立评测) / Retention=Preservation(通道B) / Routed=Deployment(诊断)。
+     # infra 隔离: agent_ok=False (已核实纯 infra, issues #82) 重试 1 轮后仍失败 → 排除出 McNemar。
+     n_s0pass_test = sum(1 for r in s0_cache_test.values() if int(r["hard"]) == 1)
+     print(f"\n  [通道 B] Retention 诊断: test {n_s0pass_test} 道 S₀-pass 独立重跑候选 skill...")
+     ret = eval_retention(test_items, best_S, s0_cache_test, stage="tf_retention", infra_retries=1)
+     bp_ret, bf_ret, regress_b, cand_only_b, n_common_b, p_ret = ret["mcnemar"]
+     SKILL_retention, SKILL_regress = 194 / 208, 14 / 208
+     vs_skillopt = ("优于" if ret["regress_rate"] < SKILL_regress - 1e-6
+                    else "持平" if abs(ret["regress_rate"] - SKILL_regress) <= 1e-6
+                    else "劣于")
+     mcnemar_sig = (p_ret < 0.05 and regress_b > 0) if n_common_b > 0 else False
+     discordant_b = regress_b + cand_only_b
+     risk_band = ("🟢 低风险" if ret["regress_rate"] <= SKILL_regress
+                  else "🟡 中风险" if ret["regress_rate"] < 0.12
+                  else "🔴 高风险")
+     ret_tag = f"{risk_band} | vs_SkillOpt={vs_skillopt} | McNemar显著退化={'是' if mcnemar_sig else '否'}(p={p_ret:.3e}, disc={discordant_b})"
+     print(f"  [通道 B] 闭合: N_s0pass={ret['n_s0_pass']} valid={ret['n_valid']} "
+           f"agent_fail={ret['n_agent_fail']} missing={ret['n_missing']} "
+           f"(valid+fail+missing={ret['n_valid']+ret['n_agent_fail']+ret['n_missing']}={ret['n_s0_pass']})")
+     print(f"  [通道 B] Retention: preserved={ret['n_preserved']} regress={ret['n_regress']} "
+           f"retention={ret['retention_rate']*100:.2f}% regress_rate={ret['regress_rate']*100:.2f}% "
+           f"(分母 n_valid={ret['n_valid']}; SkillOpt: {SKILL_retention*100:.2f}%/{SKILL_regress*100:.2f}%)")
+     print(f"  [通道 B] McNemar(S0 vs cand, valid-only): both_pass={bp_ret} both_fail={bf_ret} "
+           f"regress(S0pass→candfail)={regress_b} cand_rescue={cand_only_b} "
+           f"discordant={discordant_b} p={p_ret:.3e}")
+     print(f"  [通道 B] 判定: {ret_tag} (仅诊断, 不改 verdict)")
 
-    # ── P0-1 三层结论边界 (用户审查: 限定为训练输入消融, 非算法优越性证明) ──
-    # 三层: (1) 训练机制是否产生有效增益 (independent vs S₀); (2) 相对基线是否有效 (vs SkillOpt);
-    #       (3) 是否达到实际有用增益 (CI vs δ=0.03)。
-    # ⚠️ 本轮 3 arm 是"训练输入通道消融"分析, 缺 Arm0 等预算无训练信息对照 → 不能提升为
-    #    "Evolver 训练机制优于其他方法"的因果证明 (见 issues #82 P0-1)。
-    layer1 = interp_base                                  # vs S₀
-    layer3 = interpret_ci(ng_base, DELTA_MIN)             # 实际有用增益 (vs S₀ 尺度)
-    verdict = {
-        "arm": args.ablation_arm,
-        "conclusion_scope": ("训练输入通道消融分析 (非 Evolver 优于其他方法的因果证明; "
-                             "缺 Arm0 等预算无训练信息对照, 见 issues #82 P0-1)"),
-        "layer1_training_mechanism_effective": layer1,    # 独立评测 vs S₀
-        "layer2_vs_baseline": interp_best if best_summary else None,  # vs SkillOpt
-        "layer3_practical_useful_gain": layer3,           # CI vs δ=0.03
-        "independent_hard": ind_hard,
-        "independent_n_valid": ind_n_valid,
-        "routed_hard_oracle_assisted": routed_hard,       # 诊断, 不进主结论
-        "caveat": ("p>0.05 ≠ 训练机制无效 ≠ 两组等效 (见 issues #82 P0-4); "
-                   "CI 跨 0 = 信息不足, 非无效证据。Arm2/4 干预覆盖率见 coverage 字段, "
-                   "低覆盖率时无差异 ≠ 无价值 (功效不足)。"),
-    }
-    print(f"\n  [#48 P0-1 三层结论] arm={args.ablation_arm}")
-    print(f"    layer1 (vs S₀, 训练机制有效): {layer1}")
-    print(f"    layer2 (vs SkillOpt, 相对基线): {verdict['layer2_vs_baseline']}")
-    print(f"    layer3 (CI vs δ={DELTA_MIN}, 实际有用增益): {layer3}")
-    print(f"    ⚠️ 结论边界: {verdict['conclusion_scope']}")
+     # ── P0-1 三层结论边界 (用户审查: 限定为训练输入消融, 非算法优越性证明) ──
+     # 三层: (1) 训练机制是否产生有效增益 (independent vs S₀); (2) 相对基线是否有效 (vs SkillOpt);
+     #       (3) 是否达到实际有用增益 (CI vs δ=0.03)。
+     # ⚠️ 本轮 3 arm 是"训练输入通道消融"分析, 缺 Arm0 等预算无训练信息对照 → 不能提升为
+     #    "Evolver 训练机制优于其他方法"的因果证明 (见 issues #82 P0-1)。
+     layer1 = interp_base                                  # vs S₀
+     layer3 = interpret_ci(ng_base, DELTA_MIN)             # 实际有用增益 (vs S₀ 尺度)
+     verdict = {
+         "arm": args.ablation_arm,
+         "conclusion_scope": ("训练输入通道消融分析 (非 Evolver 优于其他方法的因果证明; "
+                              "缺 Arm0 等预算无训练信息对照, 见 issues #82 P0-1)"),
+         "layer1_training_mechanism_effective": layer1,    # 独立评测 vs S₀
+         "layer2_vs_baseline": interp_best if best_summary else None,  # vs SkillOpt
+         "layer3_practical_useful_gain": layer3,           # CI vs δ=0.03
+         "independent_hard": ind_hard,
+         "independent_n_valid": ind_n_valid,
+         "routed_hard_oracle_assisted": routed_hard,       # 诊断, 不进主结论
+         "caveat": ("p>0.05 ≠ 训练机制无效 ≠ 两组等效 (见 issues #82 P0-4); "
+                    "CI 跨 0 = 信息不足, 非无效证据。Arm2/4 干预覆盖率见 coverage 字段, "
+                    "低覆盖率时无差异 ≠ 无价值 (功效不足)。"),
+     }
+     print(f"\n  [#48 P0-1 三层结论] arm={args.ablation_arm}")
+     print(f"    layer1 (vs S₀, 训练机制有效): {layer1}")
+     print(f"    layer2 (vs SkillOpt, 相对基线): {verdict['layer2_vs_baseline']}")
+     print(f"    layer3 (CI vs δ={DELTA_MIN}, 实际有用增益): {layer3}")
+     print(f"    ⚠️ 结论边界: {verdict['conclusion_scope']}")
 
-    # ── 落盘最终结果 ──
-    final_summary = {
-        "phase": "B_tf_evolver_appsplus_routing_#48_ablation",
-        "ts": ts,
-        "ablation_arm": args.ablation_arm,
-        "best_skill_chars": len(best_S), "s0_chars": len(s0), "char_delta": len(best_S) - len(s0),
-        "best_val_delta": round(best_val_delta, 4),
-        # 主结论 (独立非路由, 撤 Oracle 泄漏)
-        "independent_eval": {
-            "concept": "Evolver 独立能力 (非路由, 不查 test S₀ hard, 撤 Oracle 泄漏 issue #73)",
-            "n_total": ind["n_total"], "n_valid": ind_n_valid,
-            "n_agent_fail_infra": ind_n_agent_fail, "n_missing": ind_n_missing,
-            "closure": f"valid({ind_n_valid})+infra({ind_n_agent_fail})+missing({ind_n_missing})==300",
-            "hard": ind_hard, "hard_rate_over_valid": ind_hard / max(1, ind_n_valid),
-            "pass_rate": ind["pass_rate"],
-            "valid_ids": ind["valid_ids"],          # 供跨 arm 共同 valid 交集 (P0-2)
-            "infra_ids": ind["infra_ids"],
-            "mcnemar_vs_s0": {
-                "both_pass": bp, "both_fail": bf, "rescue_0to1": rescue, "regress_1to0": regress,
-                "discordant": rescue + regress, "n_common": n_common, "p": p_base,
-            },
-            "net_gain_vs_s0": ng_base,
-            "ci_interpret_vs_s0": interp_base,
-            "delta_min_preregistered": DELTA_MIN,
-        },
-        "test_base_hard": base_hard, "test_base_hard_rate": base_hard / 300,
-        "best_comparison": best_summary,
-        # 诊断 (Oracle-assisted, 不进主结论)
-        "routed_diagnostic_oracle_assisted": {
-            "routed_hard": routed_hard, "routed_hard_rate": routed_hard / 300,
-            "routed_soft": test_pass, "delta_vs_base_pp": (routed_hard - base_hard) / 300 * 100,
-            "rescue": res_r, "regression": reg_r, "mcnemar_p": p_r,
-            "warning": "Oracle-assisted (test S₀ 通过结果当路由 oracle, issue #73), 非候选独立能力, 不进主结论",
-        },
-        "coverage": coverage,                          # P0-3
-        "verdict": verdict,                           # P0-1 三层 + 结论边界
-        "budget": {                                   # P0-4 预算记录
-            "independent_calls": ind["budget"]["calls"],
-            "independent_infra_retried": ind["budget"]["infra_retried"],
-            "routed_calls": len([it for it in test_items if str(it["id"]) in s0_cache_test
-                                 and int(s0_cache_test[str(it["id"])]["hard"]) == 0]),
-            "retention_calls": ret["n_s0_pass"],
-            "note": "实际调用数含 429 backoff/retries; 20RPM 全账号共享, 各 arm 串行跑",
-        },
-        "retention_analysis": {
-            "concept": "Capability Preservation (Retention) — 通道 B 独立诊断, 不与独立 pass rate 混淆",
-            "n_s0_pass": ret["n_s0_pass"], "n_valid": ret["n_valid"],
-            "n_missing": ret["n_missing"], "n_agent_fail": ret["n_agent_fail"],
-            "n_preserved": ret["n_preserved"], "n_regress": ret["n_regress"],
-            "closure_check": f"valid({ret['n_valid']})+fail({ret['n_agent_fail']})+missing({ret['n_missing']})==N({ret['n_s0_pass']})",
-            "retention_rate": round(ret["retention_rate"], 4),
-            "regress_rate": round(ret["regress_rate"], 4),
-            "mcnemar_s0_vs_cand": {
-                "both_pass": bp_ret, "both_fail": bf_ret,
-                "regress_s0pass_to_candfail": regress_b,
-                "cand_rescue_s0fail_to_candpass": cand_only_b,
-                "n_common": n_common_b, "discordant": discordant_b, "p": p_ret,
-            },
-            "skillopt_reference": {"retention_rate": SKILL_retention, "regress_rate": SKILL_regress,
-                                   "n_preserved": 194, "n_regress": 14, "n_s0_pass": 208},
-            "diagnosis_3_axes": {
-                "vs_skillopt": vs_skillopt,
-                "mcnemar_significant_regress": mcnemar_sig,
-                "mcnemar_p": p_ret,
-                "risk_band": risk_band,
-            },
-            "diagnostic_tag": ret_tag,
-            "infra_ids": ret["infra_ids"],
-            "caveat": "flash temp=0 非完美确定; regress 含 ±1 噪声, 须配 McNemar p; "
-                      "agent_ok=False 已核实为纯 infra (issues #82), 已重试并排除出 McNemar",
-            "note": "纯诊断通道, 不回流 gate, 不改 verdict; 与独立 pass rate 是不同概念 (Preservation vs Acquisition)",
-        },
-        "iters": log["iters"],
-        "args": vars(args),
-    }
-    with open(os.path.join(out_dir, "tf_appsplus_routing_result.json"), "w", encoding="utf-8") as f:
-        json.dump(final_summary, f, ensure_ascii=False, indent=2)
-    with open(os.path.join(out_dir, "test_independent_results.json"), "w", encoding="utf-8") as f:
-        json.dump(ind["cand_by_id"], f, ensure_ascii=False, indent=2)
-    with open(os.path.join(out_dir, "test_routed_results.json"), "w", encoding="utf-8") as f:
-        json.dump(test_routed, f, ensure_ascii=False, indent=2)
-    with open(os.path.join(out_dir, "test_retention_results.json"), "w", encoding="utf-8") as f:
-        json.dump(ret["cand_by_id"], f, ensure_ascii=False, indent=2)
-    with open(os.path.join(out_dir, "tf_run_log.json"), "w", encoding="utf-8") as f:
-        json.dump(log, f, ensure_ascii=False, indent=2)
-    with open(os.path.join(out_dir, "experience_pool_tf.json"), "w", encoding="utf-8") as f:
-        json.dump({"pool": experience_pool, "log": log}, f, ensure_ascii=False, indent=2)
+     # ── 落盘最终结果 ──
+     final_summary = {
+         "phase": "B_tf_evolver_appsplus_routing_#48_ablation",
+         "ts": ts,
+         "ablation_arm": args.ablation_arm,
+         "best_skill_chars": len(best_S), "s0_chars": len(s0), "char_delta": len(best_S) - len(s0),
+         "best_val_delta": round(best_val_delta, 4),
+         # 主结论 (独立非路由, 撤 Oracle 泄漏)
+         "independent_eval": {
+             "concept": "Evolver 独立能力 (非路由, 不查 test S₀ hard, 撤 Oracle 泄漏 issue #73)",
+             "n_total": ind["n_total"], "n_valid": ind_n_valid,
+             "n_agent_fail_infra": ind_n_agent_fail, "n_missing": ind_n_missing,
+             "closure": f"valid({ind_n_valid})+infra({ind_n_agent_fail})+missing({ind_n_missing})==300",
+             "hard": ind_hard, "hard_rate_over_valid": ind_hard / max(1, ind_n_valid),
+             "pass_rate": ind["pass_rate"],
+             "valid_ids": ind["valid_ids"],          # 供跨 arm 共同 valid 交集 (P0-2)
+             "infra_ids": ind["infra_ids"],
+             "mcnemar_vs_s0": {
+                 "both_pass": bp, "both_fail": bf, "rescue_0to1": rescue, "regress_1to0": regress,
+                 "discordant": rescue + regress, "n_common": n_common, "p": p_base,
+             },
+             "net_gain_vs_s0": ng_base,
+             "ci_interpret_vs_s0": interp_base,
+             "delta_min_preregistered": DELTA_MIN,
+         },
+         "test_base_hard": base_hard, "test_base_hard_rate": base_hard / 300,
+         "best_comparison": best_summary,
+         # 诊断 (Oracle-assisted, 不进主结论)
+         "routed_diagnostic_oracle_assisted": {
+             "routed_hard": routed_hard, "routed_hard_rate": routed_hard / 300,
+             "routed_soft": test_pass, "delta_vs_base_pp": (routed_hard - base_hard) / 300 * 100,
+             "rescue": res_r, "regression": reg_r, "mcnemar_p": p_r,
+             "warning": "Oracle-assisted (test S₀ 通过结果当路由 oracle, issue #73), 非候选独立能力, 不进主结论",
+         },
+         "coverage": coverage,                          # P0-3
+         "verdict": verdict,                           # P0-1 三层 + 结论边界
+         "budget": {                                   # P0-4 预算记录
+             "independent_calls": ind["budget"]["calls"],
+             "independent_infra_retried": ind["budget"]["infra_retried"],
+             "routed_calls": len([it for it in test_items if str(it["id"]) in s0_cache_test
+                                  and int(s0_cache_test[str(it["id"])]["hard"]) == 0]),
+             "retention_calls": ret["n_s0_pass"],
+             "note": "实际调用数含 429 backoff/retries; 20RPM 全账号共享, 各 arm 串行跑",
+         },
+         "retention_analysis": {
+             "concept": "Capability Preservation (Retention) — 通道 B 独立诊断, 不与独立 pass rate 混淆",
+             "n_s0_pass": ret["n_s0_pass"], "n_valid": ret["n_valid"],
+             "n_missing": ret["n_missing"], "n_agent_fail": ret["n_agent_fail"],
+             "n_preserved": ret["n_preserved"], "n_regress": ret["n_regress"],
+             "closure_check": f"valid({ret['n_valid']})+fail({ret['n_agent_fail']})+missing({ret['n_missing']})==N({ret['n_s0_pass']})",
+             "retention_rate": round(ret["retention_rate"], 4),
+             "regress_rate": round(ret["regress_rate"], 4),
+             "mcnemar_s0_vs_cand": {
+                 "both_pass": bp_ret, "both_fail": bf_ret,
+                 "regress_s0pass_to_candfail": regress_b,
+                 "cand_rescue_s0fail_to_candpass": cand_only_b,
+                 "n_common": n_common_b, "discordant": discordant_b, "p": p_ret,
+             },
+             "skillopt_reference": {"retention_rate": SKILL_retention, "regress_rate": SKILL_regress,
+                                    "n_preserved": 194, "n_regress": 14, "n_s0_pass": 208},
+             "diagnosis_3_axes": {
+                 "vs_skillopt": vs_skillopt,
+                 "mcnemar_significant_regress": mcnemar_sig,
+                 "mcnemar_p": p_ret,
+                 "risk_band": risk_band,
+             },
+             "diagnostic_tag": ret_tag,
+             "infra_ids": ret["infra_ids"],
+             "caveat": "flash temp=0 非完美确定; regress 含 ±1 噪声, 须配 McNemar p; "
+                       "agent_ok=False 已核实为纯 infra (issues #82), 已重试并排除出 McNemar",
+             "note": "纯诊断通道, 不回流 gate, 不改 verdict; 与独立 pass rate 是不同概念 (Preservation vs Acquisition)",
+         },
+         "iters": log["iters"],
+         "args": vars(args),
+     }
+     with open(os.path.join(out_dir, "tf_appsplus_routing_result.json"), "w", encoding="utf-8") as f:
+         json.dump(final_summary, f, ensure_ascii=False, indent=2)
+     with open(os.path.join(out_dir, "test_independent_results.json"), "w", encoding="utf-8") as f:
+         json.dump(ind["cand_by_id"], f, ensure_ascii=False, indent=2)
+     with open(os.path.join(out_dir, "test_routed_results.json"), "w", encoding="utf-8") as f:
+         json.dump(test_routed, f, ensure_ascii=False, indent=2)
+     with open(os.path.join(out_dir, "test_retention_results.json"), "w", encoding="utf-8") as f:
+         json.dump(ret["cand_by_id"], f, ensure_ascii=False, indent=2)
+     with open(os.path.join(out_dir, "tf_run_log.json"), "w", encoding="utf-8") as f:
+         json.dump(log, f, ensure_ascii=False, indent=2)
+     with open(os.path.join(out_dir, "experience_pool_tf.json"), "w", encoding="utf-8") as f:
+         json.dump({"pool": experience_pool, "log": log}, f, ensure_ascii=False, indent=2)
 
-    print(f"\n✅ Done. arm={args.ablation_arm} best_val_delta={best_val_delta:+.4f} (baseline {base_delta:+.3f})")
-    print(f"   [主结论] 独立评测 hard = {ind_hard}/{ind_n_valid} (valid) | Δ vs S₀({base_hard}) = {ind_hard-base_hard:+d}")
-    print(f"   [诊断]   routed(Oracle) hard = {routed_hard}/300 | retention: {ret['n_preserved']}/{ret['n_valid']}="
-          f"{ret['retention_rate']*100:.2f}% (regress={ret['n_regress']}, infra_fail={ret['n_agent_fail']})")
-    print(f"   [P0-4]   净增益 g={ng_base['net_gain']:+d} CI=[{ng_base['ci_lo_rate']:+.4f},{ng_base['ci_hi_rate']:+.4f}] δ={DELTA_MIN} → {layer3}")
-    print(f"   [P0-1]   结论边界: {verdict['conclusion_scope']}")
-    print(f"   产出: {out_dir}/tf_global_skill.md (+ tf_appsplus_routing_result.json + test_independent_results.json + test_routed_results.json + test_retention_results.json)")
+     print(f"\n✅ Done. arm={args.ablation_arm} best_val_delta={best_val_delta:+.4f} (baseline {base_delta:+.3f})")
+     print(f"   [主结论] 独立评测 hard = {ind_hard}/{ind_n_valid} (valid) | Δ vs S₀({base_hard}) = {ind_hard-base_hard:+d}")
+     print(f"   [诊断]   routed(Oracle) hard = {routed_hard}/300 | retention: {ret['n_preserved']}/{ret['n_valid']}="
+           f"{ret['retention_rate']*100:.2f}% (regress={ret['n_regress']}, infra_fail={ret['n_agent_fail']})")
+     print(f"   [P0-4]   净增益 g={ng_base['net_gain']:+d} CI=[{ng_base['ci_lo_rate']:+.4f},{ng_base['ci_hi_rate']:+.4f}] δ={DELTA_MIN} → {layer3}")
+     print(f"   [P0-1]   结论边界: {verdict['conclusion_scope']}")
+     print(f"   产出: {out_dir}/tf_global_skill.md (+ tf_appsplus_routing_result.json + test_independent_results.json + test_routed_results.json + test_retention_results.json)")
 
 
 if __name__ == "__main__":

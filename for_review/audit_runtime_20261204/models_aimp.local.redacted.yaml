@@ -1,0 +1,50 @@
+# models_aimp.local.yaml — 含真实 API key 的本地版 (不提交 GitHub)
+#
+# 来源: SmartPad/evaluation/cc_switch_compare/config/models_aimp.yaml (2026-07-21)
+# ⚠️ 本文件含明文 key, 已被 .gitignore (*.local.yaml) 排除, 仅本地跑评测用。
+# 入库可见版见 models_aimp.yaml (key 脱敏为 ${AIMP_KEY_*} 占位)。
+
+providers:
+  # ---- deepseek-v4-flash (OpenAI 兼容端点) ----
+  deepseek-v4-flash:
+    api: openai-completions
+    api_key: <REDACTED>
+    base_url: "https://aimpapi.midea.com/t-aigc/llm-openai-api"
+    model: deepseek-v4-flash
+    max_output: 32000
+    max_context: 128000
+    extra_body:
+      thinking: {type: disabled}
+
+  # ---- deepseek-v4-pro (OpenAI 兼容端点) ----
+  deepseek-v4-pro:
+    api: openai-completions
+    api_key: <REDACTED>
+    base_url: "https://aimpapi.midea.com/t-aigc/llm-openai-api"
+    model: deepseek-v4-pro
+    max_output: 32000
+    max_context: 128000
+    extra_body:
+      thinking: {type: disabled}
+
+  # ---- glm-5.2 (AIMP 专有端点, 需 AIGC-USER header) ----
+  glm-5.2:
+    api: aimp
+    api_key: <REDACTED>
+    base_url: "https://aimpapi.midea.com/t-aigc/aimp-glm/v1"
+    model: glm-5.2
+    max_context: 202752
+    extra_body:
+      chat_template_kwargs: {thinking: false}
+      separate_reasoning: true
+
+  # ---- deepseek-v3.2 (AIMP 专有端点, 需 AIGC-USER header) ----
+  # 2026-11-18: 恢复 V3.2 接入 — 与 flash 不共享 RPM/endpoint, 可并行.
+  deepseek-v3.2:
+    api: aimp
+    api_key: <REDACTED>
+    base_url: "https://aimpapi.midea.com/t-aigc/aimp-deepseek/v1"
+    model: "/model/DeepSeek-V3.2"
+    max_output: 4096
+    max_context: 128000
+    aigc_user: "zhuldz"

@@ -86,3 +86,42 @@ Evolver 覆盖式轮换，禁止固定 21 截断；GLM 优先 B (16384+流式)�
 - 冻结仅在 3 iter 全完后: `best_S` 取历轮 accepted 中 best_val_delta 最大者; 末轮写 `tf_global_skill.md`。
 - 门控耗时: Iter1 题完成后 (00:00:33) → gate 行出现 (01:03) ≈ **62min** (含 val S₀-fail 题 candidate rescue + Issue #177 偶发慢题)。进程健康 (13 线程, 2 poll 等网络, 其余 futex)。
 - 下一步: Iter 2 运行中 (`experience_pool=9915 chars, train_n=70`), 继续 monitor → Iter3 → 冻结。
+
+## Evolver (Pro) Iter 2 门控结果 (2026-12-04 13:08)
+
+- Iter 2 全部 70 题完成, 合成 `S_new=3142 chars` (+1346 vs S₀)。
+- **val 路由门控 KEEP PREV**: `val routed delta=+0.0651 vs best +0.0771 (pass=0.8642)` → **KEEP PREV** (Iter2 劣于 Iter1, 不晋升)。
+  - 门控 `accepted = new_delta >= best_val_delta`: 0.0651 < 0.0771 → reject。当前 best 仍为 Iter1 的 S (3874 chars, delta +0.0771)。
+- 时序: Iter2 train 12:14 完 → gate 13:08 出 ≈ 54min (8 并发 rescue)。
+- 下一步: Iter 3 运行中; 全完后写 `tf_global_skill.md` = 历轮 best_val_delta 最大者 (当前 Iter1)。
+
+## A.2/A.3 源码级核实 (2026-12-04, 0 API, 指令 Gemini P0-2/P0-3)
+
+判定对象 = 运行时 `tf_skill_optimizer_appsplus.py` SHA `8b6023fc…cb2b` = git HEAD `ed9b2e4` (干净), PID 35094。**不改冻结算法**。详见 `docs/a2_a3_source_verdict_20261204.md` / issue #178。
+
+- **A.2 哨兵(-3.0/agent_ok=False)**: 均值/delta 侧全 `>=0` 过滤 → 不进均值。但**训练失败池构池仅 `hard==0` (L1288), infra 可进池 (结构缺口)**; keep_better 平局哨兵可残留 routed 列表 (惰性)。实盘 val394: 有效 390, 哨兵 4 (4001/4232/5445/7218), 失败率 25%≫infra 1% → **实盘几乎全真失败, 未证实污染**。
+- **A.3 门控目标**: `eval_on_routed` = **只对 S₀-fail 调候选 + S₀-pass 复用 (零退化盲区) + soft pass_rate + comparator=S₀**; 晋升 `new_delta>=best_val_delta`。mock 验证: "救多但退化多" 候选门控误判为正 → **确认 rescue-only Oracle 上界, 非独立净收益**。
+- **影响边界**: A.3 **仅影响 iteration 内 Val 选方向**; #48 最终 Test 走 `eval_independent` 全 2765 独立非路由 (带 #123 守卫) → **最终 Test 数值无 A.3**。
+- **修复 (阶段边界后, 非本轮)**: (1) 失败池加 agent_ok 过滤; (2) P1-6 独立部署净收益门控 (net=rescue−regress, 无每轮硬显著门, mock 先验), Iter3 产物保留→离线回放复评, 不重训。
+- **Evolver 不暂停**: 末轮 Iter3 进行中 ([14/70]), 产物可保留, 修复后离线回放即可。**Test 阶段仍须人工停 (test cache=空占位)**。
+
+## Evolver (Pro) Iter 3 门控结果 + 三轮冻结 (2026-12-05 01:10, PID 35094 正常退出)
+
+- Iter 3 全部 70 题完成, 合成 `S_new=2990 chars` (+1194 vs S₀)。
+- **val 路由门控 KEEP PREV**: `val routed delta=+0.0530 vs best +0.0771 (pass=0.8423)` → **KEEP PREV** (0.0530 < 0.0771, 不晋升)。
+- **三轮 gate 汇总**:
+  | iter | val routed delta | vs best | 判定 |
+  |------|------|------|------|
+  | 1 | +0.0771 | +0.0000 (pass=0.8685) | **ACCEPT** |
+  | 2 | +0.0651 | +0.0771 (pass=0.8642) | KEEP PREV |
+  | 3 | +0.0530 | +0.0771 (pass=0.8423) | KEEP PREV |
+- **最终冻结 best skill = Iter1 `f7afcb54…4254`, 3874 chars** (S₀=1796, delta +2078)。`tf_global_skill.md` 逐字节 == `skill_iter1.md` (cmp IDENTICAL)。
+- **口径声明 (用户 2026-12-06 裁决)**: 上表 routed delta 是 **rescue-only Oracle 上界 (零退化盲区 + comparator=S₀)**, **不作为真实独立部署净收益**。真实净收益以新 net_gate Evolver (rescue−regress 配对) + 冻结后正式 Test (valid-only, 共同有效子集) 为准。
+- **进程退出原因**: 末段 `[#48] ABORT: test S₀ cache 缺 2765 题 (见 Issue #123)` — run_dir `s0_cache_test_d5.json` 为 `{}` 空占位, final_test 阶段被 #123 守卫主动中止。**这是设计内防御, 非 Iter3 失败、非协议异常**。Iter3 本身完整、best skill 已落盘。
+- **产物冻结** (run_dir `run_20261203_141709` → `for_review/audit_runtime_20261204/`):
+  | 文件 | SHA256 | chars |
+  |------|--------|-------|
+  | `tf_global_skill.md` (=best=skill_iter1) | `f7afcb54886fe6c82779d6766a1fec3fbb60f901ab8e1d0aec0cceb654652254` | 3874 |
+  | `skill_iter3.md` | `d9185573ca98a925302f15f7c5ed5f812f56d1aee7e009632f7eaf446526036d` | 2990 |
+  | `experience_iter3.md` | `882f75e9774f66fe4638af6c14696122b99332013be03bf8d88dc672c6e5400c` | — |
+- 下一步: 启动新 net_gate Evolver (`--net_gate 1 --skip_test 1`), 从 S₀ 出发, 干净 170 池, **不继承旧三轮 (受哨兵假奖励污染) 经验**。
