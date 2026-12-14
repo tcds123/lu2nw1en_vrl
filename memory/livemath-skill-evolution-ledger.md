@@ -175,4 +175,4 @@ S₀ (68571cb2a6)
 ## 更新日志
 
 - 2026-12-08 12:00 CST: ΔG 异常核查完成 (28/28 全正, reference staleness 假设). Crossover 零触发根因确认 (archive CI≤0 + xo_multiparent=0). Skill 内容对比完成. Global Edit 对照实验设计完成. 机制假设记录.
-
+- 2026-12-09 14:2x CST: 中间 skill L2 四件套复评完成 (`outputs/livemath_midL2_eval_20261209_103125/SUMMARY.json`, budget_guard 已消除幂等 bug 后): G1 +3.14pp CI[−2.52,·] medium; G3 **+5.66pp** CI[+0.63,·] strong; LEAF1_TP_iter1 **+5.66pp** CI[+0.31,·] strong; **LEAF2_TP_iter2 +8.18pp CI[+3.46,·] strong (最高)**。LEAF2 是叶晋升、**从未成为全局 G**, 属回顾性发现, 不得冒充原算法输出。详见 [[livemath-mid-skill-l2-trajectory-20261209]]。

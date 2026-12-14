@@ -148,3 +148,46 @@
 
 
 后续状态 (进度快照/paired 复跑/夜间巡检 tick) 移至 [[rq3-overnight-status-20261207]] (2026-12-07 拆分)。
+
+---
+
+## 巡检 tick (2026-12-08 14:21, 0 API) — 无阶段转换, 记录一个冻结陷阱
+
+**tick 结果**: `overnight_orchestrate.sh` 幂等 tick 正常。GLM 线已 `ALL DONE` (driver 12-07 17:25 exit); Pro 线 **live PID 10556** 在 Iter3 `[12/70]` train 生成中, 无报错, 无新阶段转换 (与上次 tick 同阶段)。GLM 失败池稳定 326 (clean 785, infra 0, BAD_IDS 0)。
+
+**⚠ 冻结陷阱 (关键): 两个 Pro run dir 必须分清, 勿冻结错误产物**
+- **LIVE = `xmodel_evolver_pro_netgate_restart_20261207_174034/run_20261207_174036`** (PID 10556, 当前 Iter3 [12/70]) → **这是 #190 恢复的唯一目标**, iter3 尚未落盘。
+- **STALE = `xmodel_evolver_pro_netgate_20261206_181350`** (PID 93890, **12-07 17:20 已终止**)。其 `_logs/pro_netgate.log` 的 `[70/70] … S_new 2800 chars` 是**已被主动终止/重启的旧跑**, 目录内有 `_terminated_iter2_1719/` + `_stalled_iter2_20261207/` 墓碑。**不可据其 log 冻结任何 Skill** (skill_iter2 当时未落盘, 仅 log 存文本, 按 #185 不复用)。
+- 教训: 看 `pro_netgate.log` 写完 Iter3 不等于可冻结 —— 必须核对 log 所属 run dir 是否 = live PID 的 cwd, 且 PID 存活。
+
+**下一步**: 等 live PID 10556 Iter3 落盘 (`iter3_state.json` done + `skill_iter3.md`) 且进程退出 → 走 #190 恢复 (RECOVER salvage iter1/2/3 + FREEZE 用评 net 全量复核 → frozen_test_s0_cache.json)。Pro SkillOpt Test (PID 115612) 仍在跑 (35min), 不打扰。
+
+### tick 14:51 — 同阶段, 记录速率 (无转换/无错)
+Pro live Iter3 [12/70]→[14/70] (30min 内 +2 题 ≈ 4 题/h) → 剩余 56 train + 全 val eval, **单 Iter3 还需 ~14h+**。GLM 不变 (ALL DONE)。PIDs 10556/115612 均活。按 prompt 条件(3)仅条件触发写盘: 本 tick 无新转换/无错, 仅记速率供夜间预期。
+
+### tick 15:21 — Iter3 [14/70]→[17/70], 无转换/无错
+GLM 不变(ALL DONE); Pro live PID10556 alive; SkillOpt Test PID115612 alive(1h35m); iter3 未落盘。
+
+### tick 15:51 — Iter3 [17/70]→[21/70], 无转换/无错
+GLM ALL DONE; PIDs 10556(22h)/115612(2h) alive; iter3 未落盘。
+
+### tick 16:22 — Iter3 [21/70]→[24/70], 无转换/无错
+GLM ALL DONE; PIDs alive; iter3 未落盘。
+
+### tick 16:51 — Iter3 [24/70]→[28/70], 无转换/无错
+GLM ALL DONE; PIDs 10556(23h)/115612(3h) alive; iter3 未落盘。
+
+### tick 17:02 — 研究安排变更: GLM 研发线恢复为 P0 (用户裁决), 非空转巡检
+用户裁决: GLM 实验版本已完成, 但研究线不关闭, 恢复 GLM 算法研发为 P0, 与 Pro 实验并行推进。
+已启动 3 个 read-only 分析 agent (0 API), 覆盖任务 1-4:
+  A. SkillOpt +8.83pp 成功机制 (skill 文本 diff + history/steps 生成-选择机制 + net_val 逐题)
+  B. 326 失败池搜索覆盖/重复采样/经验多样性 (experience_iter1/2/3 9.9KB 近同 → merge 不动点核查)
+  C. 真实算法实现对比 (当前 Evolver vs 历史 Arm1 成功的旧引擎 vs SkillOpt), 含 merge 实现与 git 变更史
+Pro 状态: live PID 10556 在 Iter3 [30/70] train 生成中 (run.log mtime 16:58), PIDs 10556/115612 均活, iter3 未落盘。
+交付目标: 下一版 Evolver 设计 (研究假设+实现+验证), 非统计报告。验证阶段允许独立分支实现 + Mock。
+#190 恢复计划与两进程保持不变。
+
+### tick 17:25 — Iter3 [30/70]→[32/70], 无转换/无错; 澄清陈旧日志
+orchestrate tick @17:22:31 确认 GLM done (326 pool) / Pro alive。**更正** `_driver.log`(frozen Dec7 17:25 "ALL DONE" PID93890) 与 pro_netgate_20261206_181350 日志均属已作废首轮; live = restart_20261207_174034/run_20261207_174036, launch log 为 `outputs/rq3/xmodel_evolver_pro_netgate_restart_20261207_174034/run.log` (mtime 17:10)。
+Pro 状态: iter1+iter2 均 KEEP PREV (net=0/−221); **Iter3 进行中 [32/70] train 生成** (run.log 17:10), 未落盘 iter3_state。PIDs 10556(23h44m)/115612(3h38m) alive。
+#190 恢复**未就绪** (需 iter3 done + PID 10556 退出); 无冻结。按条件: 本 tick 无新阶段转换/无错。

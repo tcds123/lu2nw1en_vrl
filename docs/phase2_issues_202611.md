@@ -4287,3 +4287,633 @@ TypeError: string indices must be integers
 5. **Pro on 的偶发超时非确定性**: 首轮 Pro-on 曾 299s FAIL, 短超时复测 10.3s OK —— 网关存在**间歇性长尾**, 单次超时不等于 thinking-on 必然失败 (但 reasoning=0 恒定)。GLM on 两次均超时更稳定 = GLM thinking 路径确实坏。
 
 **状态**: 完成 (本轮范围)。A (Flash/Pro 服务端 thinking 实态) **已实测确认 OFF 且 on 字段无效/被忽略**; B (GLM 显式 thinking=true) **已实测确认不生效且超时 (网关挂死)**; C (32768/65536 大预算) **已实测确认服务端接受、不报错不截断** (触顶边界因题目输出短未验, 范围外)。产物: `scripts/rq3_thinking_budget_probe.py` + `outputs/rq3/probe_thinking_budget.main.jsonl` + `outputs/rq3/probe_bigbudget_thinkoff.jsonl`。**无配置修改、未动运行中进程 (PID 10556/107221 全程未扰)**。
+
+## #190 Pro Iter1/Iter2 的 69%~72% infra 根因定性 — 墙钟 600s 偏短 + 排队计入 (2026-12-08, 0 API 核实)
+
+**问题 (用户裁决 2 要求)**: 准确分子/分母是什么，发生在训练 rollout/蒸馏/Validation 哪一阶段，是 HTTP 异常率还是重试后最终无效率；wall-clock timeout 是否过短、是否把排队/限流/退避计入超时。
+
+**分子/分母 (逐项核实 `net_val_iter{1,2}.jsonl`, 390 行/份)**:
+| Iter | 分母 n | cand agent_ok | cand_infra(分子) | infra 率 | timeout/empty |
+|---|---|---|---|---|---|
+| 1 | 390 | 119 | 271 | 69.5% | 271 / 0 (+4 空题另计) |
+| 2 | 390 | 106 | 284 | 73.1% | 284 / 0 (+4 空题另计) |
+- 分母 = val 390 可评分题 (`s0_status∈{0,1}`); 分子 = 候选侧 `agent_ok=False` 且 `fail_reason='wall-clock-timeout'`。
+
+**阶段归属**: **纯 Validation 阶段的 candidate 评测** (`eval_net:tf_val`)。训练 rollout 与蒸馏健康 (experience_iter1.md 10002B / experience_iter2.md 9776B 正常生成; 每 iter 训练段约数小时); 污染只发生"拿候选 skill 在 val 上逐题评测"。
+
+**是请求异常率还是最终无效率**: **重试后最终无效率**。`run_one` 内 `retries=5`(每 socket 300s) + `eval_net` 外 `infra_retries=1`(整轮重试一次), 日志 L90-93: 第1轮 `⚠ 319 题触发墙钟超时 (_FUT_WALL=600.0s)`, 重试轮后仍 `⚠ 271 题` → 271/284 经全部重试仍无效。
+
+**墙钟是否过短 = 是 (主因, 非纯网络)**:
+- 实际配置: `_FUT_WALL = TF_EVAL_FUT_WALL_SEC = 600`(外层 per-future, L875) / `_RUN_ONE_WALL = TF_RUN_ONE_WALL_SEC = 900`(内层 run_one, L628) / `chat_target(...retries=5, timeout=300)`(单 socket) / `daemon_executor(8)`(8 worker 共享队列)。
+- **内外层倒挂**: 外层 600 < 内层 900 → 内层 900 永不生效, run_one 的 5 次重试+退避全被外层 600 截断。
+- **排队/限流/退避确被计入**: `submit_ts` 在提交瞬间打时间戳 (L886-888), 墙钟从提交算起; 8 worker 固定池, 前序慢题占槽 → 后续题排队时间计入其 600s; `_work()` 包裹 chat_target 全部 retries/backoff → 退避时间计入。
+- **证据 (同批 S₀ val cache `s0_cache_val_d5.json`, 394 题真实延迟)**: median 17.8s / p90 204.8s / **p99 1530.5s** / **>600s 13 题 (3.3%)** / >400s 24 题。其中 4 题 latency 恰 1531s、completion_tokens=0 (Pro 长尾无/极慢 token)。→ Pro 模型本体长尾,**S₀ 自己在 600s 下也会判死 13 题**, 候选 skill 若诱导更长生成 → 越线题更多, 这与 69-72% 量级吻合; 不可能真有 7 成请求失败 (否则 S₀ 基线也崩)。
+
+**最终有效样本**: Iter1 119 / Iter2 106 题 cand 有效 (仅占 390 的 30%/27%), net 只在狭窄偏"快题"子集上算 → KEEP PREV 不可信。
+
+**性质判定**: 69-72% = **评测缺失 (val candidate 侧)**, 非训练/蒸馏失败; 产物 (s0 val cache + skill_iter1/2 + experience_iter1/2) 全部在盘, 可**复用冻结候选定向恢复** (仅放宽墙钟重评 val 的 timeout 子集, 无需重跑训练)。
+
+**必须修复的正确性问题 (非算法选择)**:
+1. `_FUT_WALL(600) < _RUN_ONE_WALL(900)` 内外层倒挂 —— 要么外层 ≥ 内层 × (retries+1), 要么删内层让外层唯一。
+2. 排队时间计入 per-future 墙钟 —— submit 即计时, 慢题拖垮后序; 应对"运行中时长"而非"提交到完成时长"计时, 或加大 worker 池/按题独立计时。
+3. 长尾模型 (Pro) 需按实测 p99 设墙钟, 不能所有模型共用 600s。
+
+**状态**: 核实完成。未改运行中进程 (PID 10556 Iter3 训练段、PID 115612 Pro SkillOpt Test 全程未扰), 无新增 API。定向恢复待用户确认后执行。
+
+### #190 修复设计 (2026-12-08, 用户批准; 不改运行中进程)
+
+用户裁决: **重点解决排队计时、内外层墙钟倒挂及超时资源释放, 而非简单增大 timeout**。链: Iter3 落盘 → 新代码三类修复 → 恢复脚本复用三轮冻结候选定向重评 → 统一 val 口径冻结最佳 Skill → 正式 Test。不改算法模块、不扩大训练、不重训。
+
+诊断上把原"必须修复三项"精确化: 内外**常数**倒挂已由 #185 去死锁有效消除 (内层超时被外层按 infra 接管, 不再死锁), 真正残留三缺陷为——
+1. **排队伪装成超时**: `submit_ts` 即计时, 慢 worker 占槽 → 后序题 `_FUT_WALL` 大部分在队列里耗完 → 报 `wall-clock-timeout`。这正是 resolution 1, 把基础设施排队算成模型失败。
+2. **单题墙钟在遇到"网关 hang 串行重试"时恒超时**: run_one 把 `chat_target(retries=5, timeout=300)` 全藏在 `_call_with_wall_clock(900)` 之后, 进程级 socket 超时对"等响应头"不触发 (#185 原场景); 若某题遇 hang, 5 次重试每等 300s, 900s 也等不到第一次返回 → 单题必然超时, 现有 900 与 600 均**增大无效**, 必须让超时发生在单次 attempt 层。
+3. **超时资源不释放**: 超时后 daemon worker 仍持有连接/在重试后台跑, 只是结果被丢弃; 同题 infra_retries 立即重提交 → 并发与连接被挂钩请求吞掉。
+
+**修复方案 (精确化, 不靠放大常数)**:
+- **派生墙钟 + attempt 边界**: `_call_with_wall_clock` 改为"基于 `last_progress` 心跳的派生式墙钟", 超时 = 进入 worker 后 `now - last_progress > wall`; `chat_target` 在每次单次 attempt 返回时更新心跳 (成功/失败/退避前)。效果: (a) 排队等待无心跳推进 → 计时从真正开始执行才累计, 排队**不计入**; (b) 遇网关 hang 时, 首次 attempt 的 `timeout=300` 如实触发 → 抛错退出而非空等 900/600; 常数墙钟只兜"连 300s 超时都没触发"的极端 hang。
+- **eval_net per-future 改为派生式**: 用 future 的 `_start_ts`(进 worker 时打) 取代 `submit_ts`; per-future 墙钟用同一 last_progress 判定 (与 run_one 共享)。排队题不再被误判超时。
+- **超时资源释放**: 超时判定后取消尚未开始的排队 future (`cancel_futures=True` 已有) + 对已超时的同题 infra_retries **不立即并发重提交**, 顺序或限并, 防挂钩 worker 累积挤占。
+- **按模型 p99 设墙钟**: 不共用 600s, 由 S₀ val cache 实测 p99 派生 (Pro p99≈1530s → 墙钟须 > 之, 但靠派生式 + attempt 层保证不再误伤)。
+
+**验证**: Mock 三用例 (排队延迟不计时 / 网关 hang 单 attempt 超时退出 / 正常慢题不误杀) + 离线回放现有 `net_val_iter1/2.jsonl` 对照 (派生式下 infra 数应大幅下降)。**不动 PID 10556 (Iter3 训练段, 沿用旧代码跑完) 与 PID 115612 (Pro SkillOpt Test, 只读代码核对无冻结依赖)。**
+
+### #190 附带核验: SkillOpt Test 不存在同类计时缺陷 (2026-12-08, 代码只读核对)
+
+用户要求顺带确认 SkillOpt Test (`scripts/rq3_run_eval_test_s0.py`) 无同类代码缺陷。**核对结论: 无同类缺陷 (by design), 但存在一个待澄清的进展观察项, 不阻塞**。
+- **无 600/900 双墙钟, 无内外倒挂**: 仅 `ThreadPoolExecutor(max_workers)` (L276) 标准池, 每个 future 用 `as_completed` 无 timeout (逐个完成才处理) → 不会被 per-future 墙钟误杀。无 `_FUT_WALL/_RUN_ONE_WALL` 同类结构。
+- **无"排队计入超时"缺陷**: 因根本无 per-future 墙钟, 排队自然不影响判定; 长尾题靠 `run_one` 内 `chat_target(timeout=300, retries=5)` 的 attempt 层超时 + 外层 resubmit (k<3) 兜底。
+- **资源释放健康**: `finalize()` 暂不落盘仍待 resubmit 的题 (否则 resume 误以为完成), 重提交走标准池; 进程结束前 `ex.shutdown(wait=True)` 正常 join (SkillOpt Test 是独立 runner, 不存在 evolver 那种"进程需先返回"的约束, 可安全等待)。
+- **已观测现状佐证**: 正式 Test 至 13:53 err 全 0 (429/5xx/timeout/conn/api_exhausted/model=0), 即 5 次 socket 重试下无题被打成 wall-clock 超时, 与"此路径无墙钟误杀"一致。
+- **观察项 (非缺陷, 不擅改)**: 同日 8:07→13:53 主评累计短暂暂停, cache 2736→backfill 后 2762/2765, 3 题 (6812/5857/7158) 长期失控输出 (900s 墙钟+~55k token) 仍为长尾失控而非计时缺陷。Pro SkillOpt Test 现为 resume (16→2765)。视进程健康度继续推进, 本期不动。
+
+### #190 独立修复落地 + Mock 验证 (2026-12-08, 已实现; 不改运行中进程)
+
+**修复 (代码 `rl/train/verl1/skill_evolution/tf_skill_optimizer_appsplus.py`, SHA256 `6cd8f239…`)**, 三层:
+
+1. **派生式单题墙钟** (`_call_with_wall_clock`): 旧版 `th.join(wall_sec)` 固定墙钟把排队/限流/退避全算进去, 且网关"等响应头"hang 时 socket timeout 不触发 → 空等满墙钟。新版以**跨线程可见的共享心跳 dict `hb['last']`** 为基准: worker 线程进入即打点, `chat_target` 每次 attempt 边界经 progress hook 推进; 仅当 `now - hb['last'] > wall` 才抛 `TimeoutError`。排队/退避不推进→不计入; hang 时无心跳→按时触发。默认 `TF_RUN_ONE_WALL_SEC` 900→**2400**。
+2. **per-future 外层兜底** (`eval_net._batch`): 旧版以 `submit_ts` 为基准 → 8-worker 队列里的排队时间被算作该题超时 (长尾/高并发下大量题"尚未开始就被判 timeout", #186 319/390 的放大因素之一)。新版**不再按 submit_ts 单题计时**, 改为"整批连续 `_FUT_WALL` 秒无任何题完成"才兜底处置, 默认 600→**2700** (> 单题 2400, 消除内外倒挂); 正常由 run_one 内部派生墙钟逐个产出。`finally: shutdown(wait=False, cancel_futures=True)` 保留 → 超时释放排队 future。
+3. **progress hook 接线** (`qwen_backend.py`, SkillOpt 只读库, **加法式向后兼容改动**): 新增 `set_progress_hook/_notify_progress` (仿既有 `_BUDGET_HOOK` 先例); 不设置时 `None` 惰性、零行为变化。retry 循环在 3 处 attempt 边界 (进入限流等待前 / 成功后 / 异常后) 调 `_notify_progress`。
+   - 机制: 模块级 `_PTARGET(threading.local)` 承载"本 worker 线程当前心跳 dict", `_set_progress_target(hb)` 由 `_call_with_wall_clock` 在 worker 内设置/退出复位; `_on_progress` 读 thread-local 写 `hb['last']`。避免 thread-local 子类类属性每线程共享默认值的坑 (改用 `__init__` 显式实例属性)。
+
+**Mock 验证 (仅新代码 + mock chat_target, 不触网/不碰 PID 10556/115612)**:
+- `/tmp/mock_190_derived_wall.py`: T1 慢题总时长 > wall 但每 attempt 有心跳 → 正常返回 (2.40s, 不被杀); T2 真 hang 无心跳 → 派生墙钟 2.00s 触发 `TimeoutError` (非空等 retries×timeout); T3 走真实后端 `QB._notify_progress` 路径 5 attempt 跨 2.5s → 存活。ALL PASS。
+- `/tmp/mock_190_eval_net.py`: A 慢题 run_one ok; B hang run_one → `agent_ok=False`, fail_reason 含 `wall-clock-timeout`, 2.0s 收尾; C 6 正常 + 2 hang 混合 batch → 2.0s 返回, ok rescue=6 / cand_infra=2, hang 不拖死整批。ALL PASS。
+
+**不改运行中进程**: PID 10556 (Pro Iter3 forward [9/70] 推进中) 与 PID 115612 (Pro SkillOpt Test) 内存态不受磁盘编辑影响; env 默认值改动对它们无作用 (已用默认值启动)。
+
+### #190 恢复设计: 复用冻结候选的合法逐题结果 (2026-12-08, 已实现 + Mock 验证)
+
+**恢复目标 (用户裁决)**: Iter3 落盘后, 自动衔接三轮冻结候选 (skill_iter1/2/3.md) 的缺失评测恢复; **复用已有合法结果, 不重新训练**; 不新增算法模块、不扩训练规模、不重跑合法题。
+
+**关键事实 (iter1/iter2 实际落盘, 0 API 核实)**:
+- 两轮 checkpoint 均 `phase=done` 但 `n_valid=0`, best_net={'net':0,...} —— #186/#190 期间**几乎无题被真正评测**:
+  - `net_val_iter1.jsonl`: 394 行, agent_ok=119, `wall-clock-timeout`=271 + `no_candidate_result`=4 → 275 需重评;
+  - `net_val_iter2.jsonl`: 394 行, agent_ok=106, `wall-clock-timeout`=284 + `no_candidate_result`=4 → 288 需重评;
+  - 旧门控判定 "KEEP PREV" 是**无评测数据下的空转** (net 方程含大量 infra→regress 保守补), 非法结论。
+- 合法候选 (`cand_agent_ok=True` 且 `cand_status∈{0,1}`) 的事件 (both_fail/neither/rescue/regress) **可原样复用** —— 该题 S₀ 已知、候选已产出可解析、D5 确定性 → 结果有效的。仅 infra 题需要在新代码下重评。
+
+**实现 (引擎内, 无新模块)**:
+1. `_salvage_net(val_items, s0_cache, run_dir, t)`: 读旧 `net_val_iter{t}.jsonl`, 合法行转 run_one 形态复用, 其余进重评集合。返回 `(salvaged: {id:run_one}, retry_items:[item])`。
+2. `eval_net(..., cand_results=None)`: 新增可选入参; 传入时**只对缺失/非法题** `_batch`, 复用题直接并入 `cand_results` → rescue/regress/infra 计数与全量重评**逐题等价**, 但只花 infra 题的 API。
+3. `--resume_run` 路径: `_load_resume_state` 后, val cache 就绪时对每个 `pre_eval` 轮调 `_salvage_net` 补算 `_resume["salvage"]`; 主循环 `eval_net(..., cand_results=_cand_pre)`。
+4. **冻结候选不重训**: `pre_eval` 轮直接复用已落盘 `skill_iter{t}.md` (S_new), 跳过 forward; `done` 轮跳过; Phase 2 (选 best) 走 net_gate 链自然重算 (历史被执行过~204 题的 Round 1 会自动复用终端 skill)。
+
+**Mock 验证** `/tmp/mock_190_salvage.py` (不触网):
+- S1 `_salvage_net` 正确分区: 合法行复用 / infra 行进重评;
+- S2 `eval_net(cand_results=salvaged)` **只对重评题调 run_one** (`calls == ['i0','i1']`), 复用题结果精确并入 rescue/regress, 总 net 与全量一致。ALL PASS。三个既有 mock (derived_wall/eval_net) 复跑无回归。
+
+**待执行 (阻塞于 Iter3 安全落盘)**: 见脚本 `scripts/xmodel_190_recovery.py`。先决: `skill_iter3.md` + `iter3_state.json(phase=pre_eval)` 出现 (Iter3 forward 完成后, 评测前落盘)。届时 `--resume_run` 该 run dir + 新代码 + 合理 `TF_EVAL_FUT_WALL_SEC`, 低成本重评 275+288+N3 题。
+
+**多轮恢复决策 (2026-12-08, 保留原始轨迹 + 合法复用)**: iter1/iter2 已 `phase=done` (但数据空转), 引擎 `--resume_run` 会**跳过 done 轮**。用户要求"三轮冻结候选缺失评测恢复", 故:
+- 为 iter1/iter2 各归档其原 `iter{t}_state.json` → `iter{t}_state.done_before_190recovery.json` (保留原始轨迹, 不删), 再置为 `phase=pre_eval`, 使新代码对两轮**仅重评 infra 题** (复用合法行: iter1 复用 119/重评 275, iter2 复用 106/重评 288; iter3 需全评 N3≈394 因无旧结果)。
+- 重评后各轮 checkpoint 回写为真实 net, `iter3` 正常 forward→pre_eval→done; Phase 2 自动选 best → 冻结。最终 `final_summary` 用 `best_net` 而非早期求出但已过期的 `best_val_delta=0`。
+- 口径声明**: 本轮 = "恢复后候选重选" (基于冻结候选补全评测), **非**完整在线进化; 经验合成层 merge 不动点问题 ([[glm-3round-keepprev-rootcause-20261208]]) 不在本轮修复范围 (属 #61)。
+
+## #190 恢复实现更正: 改为**非破坏性 `--recovery_rounds`** (2026-12-08, 0 API, 替代上段"归档+改 pre_eval")
+
+> 上段设想的"归档 iter{t}_state.json → 重写为 pre_eval"会**改写历史 checkpoint**, 与用户"保留原始进化轨迹"要求相冲。落地改为**完全不碰任何 state 文件**:
+
+- **引擎新增 additive 参数 `--recovery_rounds`** (默认空=行为逐字不变)。当 `--resume_run` 指向旧 run 时, 对该列表里的 done 轮: 若其 `best_net.n_valid==0` (旧内层墙钟误杀 → 有效题量 0, 门控无意义), 则**从已落盘 `skill_iter{t}.md` 非破坏地重开**该轮做 salvage 重评 (复用 `net_val_iter{t}.jsonl` 里 `cand_agent_ok=True 且 cand_status∈{0,1}` 的合法逐题结果, 仅对 infra 题用新派生墙钟重评)。**state 文件保持原样**, 新结果覆盖写入同 run 目录的 `net_val_iter{t}.jsonl` 作为"恢复后的正式结果"。其它 done 轮 (n_valid>0 干净) 绝不重开。
+- **新增 `--finalize_best_as_test_cache 1`**: 冻结 best_S 后, 用 `eval_net` 在 val 全集**全量重评** (含 S₀-pass 题 → 可观测回归), 仅对"候选真实看空 (agent_ok=True 且 cand_status==0)"的 S₀-pass 题置 hard=0, 落盘 `frozen_test_s0_cache.json` (复核口径配对基线)。候选 infra 不计回归/不改基线, Test 阶段重跑。默认 0 = 行为不变。
+- **编排器** `scripts/xmodel_190_recovery.py`: PREFLIGHT (iter3 done + skill_iter3.md 存在 + 无并发引擎进程) → RECOVER (`--recovery_rounds 1,2,3 --skip_test 1`) → FREEZE (`--finalize_best_as_test_cache 1 --skip_test 1`) → 可选 TEST (`--with_test 1`, formal 2765)。锁 `TF_RUN_ONE_WALL_SEC=2400 < TF_EVAL_FUT_WALL_SEC=2700`。
+- **回归**: `/tmp/mock_190_{salvage,eval_net,derived_wall}.py` + `rl/train/verl1/skill_evolution/test_190_recovery.py` 全 PASS。
+
+### ⚠ 机制取证更正 (原"gateway-hang 致超时"证伪)
+
+两批 eval_net 日志: `batch 进展 71/390` → 推 319 超时; 二批 `48/319` → 推 271。runtime `_FUT_WALL=600s` (现默认已改 2700)。**每批约 15 min 整批停摆、8 worker 全部无进展**, 与"偶发慢题"不符。且后端 `_notify_progress` 在每次 backoff 前打心跳 → 单纯"网关 hang 等响应头"**不会**触发派生墙钟, 应被 watching 续命 5×300s。故 timeout 机制**尚不确定**, 不可臆断为网关 hang。**决定性证据在恢复重评 (新代码)**: 若同样 infra 大量复现 → 系统性（候选 skill 规模/网关/限流); 若显著下降 → 旧内层墙钟 bug 才是主因。恢复后用实测裁决, 不预先定性。
+
+### 残留待办
+- `**口径声明**` 行含 `**` 嵌套 Markdown 错误 (小瑕疵, 不改结论)。
+- val 4 题 (4001/4232/5445/7218) D5 cache S₀ RuntimeError 恒 infra, 两轮 salvage 均含 → 恢复后 n_valid 上限 390, 报告注明; 修需跑 S₀ 补这 4 题 (有 API 成本), 暂不做。
+- 未修: 原进程启动时 `TF_EVAL_FUT_WALL_SEC` 未注入 (默认 2700 在重启后生效), 但运行中 PID 10556 仍是旧 600s 代码 → **Iter3 仍会被 600s 墙钟误杀 (=脏轮)**, 必须进恢复重评。
+
+### #190 并发守卫修正 (2026-12-08, 0 API)
+
+PREFLIGHT 初版 pgrep 只查 `tf_skill_optimizer_appsplus`, 漏了**活着的 launcher** (`xmodel_evolver_pro_launch.py`, PID 10556): launcher 在 iter 间 wait 子进程时, 引擎子进程瞬时不在 → 守卫误报"无并发"。已修为同时 pgrep launcher 名 + 引擎名, 并排除本脚本/pgrep 自身命令行。修正后 dry-run 正确阻断 (`❌ 仍有 launcher 进程 10556`)。live 恢复须三闸同时通过: iter3_state done + skill_iter3.md 存在 + 无 live launcher/引擎。
+
+### #191 GLM Evolver 三轮 ≡S₀ 根因: 经验合成模板的泛化偏置 (2026-12-08, 0 API)
+
+**症状**: GLM-5.2 net_gate Evolver 3 iter 全 KEEP PREV, 最终 skill ≡ S₀ (net −7/−1/0), 而同模型 SkillOpt +8.83pp (test 2765)。
+
+**排查 (排除项)**:
+- 搜索覆盖率: `_covering_pick` :1726 轮转采样, 210 distinct/0 重复/64.4% 覆盖 326 池 → 排除"采样塌缩/重复"。
+- 经验多样性: experience_iter1.md = iter2.md 字节完全相同 (md5 同), iter3 差 9B 截断; 9 条(G0–G8)全自标 `// General`, 零题特异, 含 C++ `long long`(Python 目标无关)/stdin 断言(inapplicable) → 经验池 iter1 即落固定点。
+- 门控记账: 本会话逐行复核 net_val_iter{1,2,3}.jsonl, 120 regress 全部 `cand_agent_ok=true, cand_status=0` 真实格式退化, 无 in-flight 漏记账 → 排除"门控/记账 bug"。
+
+**根因**: `experience/templates.py` 的 `GROUP_ADVANTAGE_TEMPLATE` 含 "CRITICAL: Generalization Check … REJECT … specific data structures, algorithm names, or this problem's domain"; `CROSS_PROBLEM_MERGE_TEMPLATE` 含 "Reject problem-specific"。**两模板显式命令 LLM 剔除一切具体/题特异规则**, 只留跨题泛化常识 —— 恰是 S₀ 已有内容, 信息增益≈0; 而 SkillOpt 收益几乎全来自被剔除的"格式套利(Yes/No、分数 -9/4、[result]、repr、splitlines)+题特异配方"。叠加: Evolver 每轮从 S₀ 整体重写(`compose_global_skill` :863, 不累积) vs SkillOpt 对当前 skill 做 ≤4 条带锚点补丁(累积 2371→17598c)。
+
+**解决方案 (设计, 待实现)**: `docs/evolver_v2_design_20261208.md` — M1 提取去偏(删 REJECT+Anchor 必填+传 fail_reason)、M2 按 trigger 聚类保留互异失败模式(非泛化去重)、M3 增量补丁(对当前 skill)、M4 主判据不变+加 format_arbitrage_net 子观测。开关默认 OFF=现行不变, independent branch, Mock 先行, 0 API。
+
+**教训**: "泛化"若不是在保留证据锚点之后才做, 而作为合并的硬约束, 会把唯一有信号的题特异规则系统性抹掉; 经验合成的设计目标应是"保留可迁移的具体机制", 不是"产出普适陈词"。
+
+### #192 resume 分支 ts 未赋值崩溃 + Iter3 轮内恢复脚本 (2026-12-08, 0 API)
+
+**症状**: 用 `--resume_run` 恢复 Pro Iter3 时, 引擎在加载完 cache / 失败池 / baseline 后, L1872
+`log = {"ts": ts, ...}` 抛 `UnboundLocalError: local variable 'ts' referenced before assignment`。
+
+**根因**: `ts = datetime.now().strftime(...)` 只在 `else` 分支 (`out_dir = run_<ts>` 新建时) 赋值
+(L1707)。`--resume_run` 走 `if args.resume_run:` 分支, 不执行该赋值, 但 log dict 仍引用 `ts`。
+→ **任何** `--resume_run` 调用都会在此崩溃 (影响 #190 `--recovery_rounds` 恢复路径)。
+
+**修复** (引擎, 最小): resume 分支补 `ts = datetime.now().strftime(...)` (仅供日志字段)。已编译 + mock 复核。
+
+**Iter3 轮内恢复** (`scripts/xmodel_pro_resume_iter3.py`): Pro Evolver 在 Iter3 forward [33/70]
+被外部中断, 无 mid-forward checkpoint, 亦无 Iter3 eval 产物。因 Iter3 forward 确定性 (父=S₀,
+experience_pool=Iter2 落盘文本 9733c, train_items 由 seed+池唯一确定, rollout 无逐题采样), 采用
+"跳过已处理 33 题 + 真实续跑 34..69" 重建:
+- monkeypatch `rollout_group`: pidx<33 → 返回占位变体 `[{'delta':0,'pass':1,'resume_skip':True}]`
+  (经验空, 不调 API); pidx≥33 → 真 rollout。
+- monkeypatch `distill_experiences`: 全 `resume_skip` 变体 → 直接返回 "" (避免 KeyError 'skill', 无 API)。
+- `--resume_run` 指向既有 run_20261207_174036 (Iter1/2 phase done 跳过, 不覆盖); `--net_gate 1 --skip_test 1`。
+- 旧进程在无 Iter3 skill_iter3/iter3_state 情况下被杀 → 无半成品污染; Iter1/2 落盘逐字节未动 (已核 mtime)。
+
+**教训**: resume 分支与新建分支共用的后置变量 (ts 等) 须两分支都赋值; 轮内恢复须先核 forward 确定性
+再跳过已处理题, 不得把部分 Iter3 伪装成完整 (候选仍由完整 70 题 forward 产出)。
+
+### #193/#194 进程"挂起"实为 socket 读 mixup + 污染缓存 (2026-12-08)
+**症状**: 旧恢复进程 42225 (SkillOpt Test 续跑) 数十分钟无 cache 增长、CPU 0、线程全 `read(ssl._read_status)`。
+py-spy dump 显示每个 worker 的 wall-clock 守护线程都停在 `urlopen.read` (等响应体), socket timeout=300s 未生效 → 卡在响应体。
+**根因**: (a) `--stream 0 --thinking-off 0` 下服务端以流式/长思维流返回, 单次读阻塞超 300s; (b) 该时段 completion_tokens 被服务端注入至 5.5e5/题 (557177 等), 旧 run 把这类行正常完成并写 cache; 截断到第 605 行时把 **560/605 污染行冻结**进 `arm_skillopt_test_cache.json` (硬通过 0.796 明显偏高, 干净行 35/50=0.700)。
+**处置**: 杀 42225; 新增 `scripts/rq3_reroll_contam_cache.py` — 以"源日志 completion_tokens>5e4"识别污染行, 备份 `*.pre194.bak`, 删 560 行只保留 50 行有效, runner 自动重采 (非破坏、不加权)。重启用新日志 `pro_skillopt_test_resume2.log` (pid 86839)。
+**不再仅调 timeout**: 单次 hang 由 300s socket timeout 应有界; 已改采干净重跑。**后续**: 完成前任何 SkillOpt< S₀ 或 >S₀ 的早期切片结论作废 (旧 36 题/net=−7 亦来自污染时段)。
+
+### #195 回撤 + #196 真实根因: **skill 作为 system role 触发 Pro 路由长流注入**, 全部 Pro SkillOpt 行作废 (2026-12-08)
+
+#### 症状链
+新 runner (86839, --stream 1 --thinking-off 1 --max-tokens 16384) 下 completion_tokens 仍 100k~324k/题
+(用户实测 ~13:19Z 仍在), 但 latency 中位数仅 14s。py-spy/调用日志显示**每请求只有 1 条上行调用**, 无 requests×4。
+断言 `ct ≤ max_tokens` 不成立 → max_tokens 被服务端忽略。
+
+#### 受控探针 (同题, 同 runner 路径, 显式 max_tokens=16384, stream=False)
+| 请求形态 | pt | ct | 结果 |
+|---|---|---|---|
+| SkillOpt best_skill(5938B) 作 **system** + task user | 超 120s 超时 (另一次 300s → HTTP 500) | 注入长流 | — |
+| 同一 skill 全文作 **user 前缀** (msg4 实测 30.4s hard=1) | 正常 | 段流 | 可完成 |
+| tiny system + task user | 714 | 786 | 17s stop |
+| 无 system, 仅 task user | 708 | 135 | ~10s stop |
+- 服务端 usage 字节级精确: 2048 汉字/1024 emoji/10240 数字 均 = "字数" (emoji/数字各记 1) → 计数可信。
+- 完整 best_skill 直接测会 `TimeoutError('read operation timed out')` (非流式, 600s) → **非流式在某些 skill×题组合上挂起**。
+- 注入是**确定性**的, 长度按题目规模, 不是请求 max_tokens → 加大/改 timeout 无法修复 (=#195 方向被证伪)。
+
+#### 处置
+1. 杀 watchdog 88249 + runner 86839 (残留 1999 个已提交 fut, joblib 退出时 join 全部 inflight → 不能等它自然退)。
+2. `scripts/rq3_contam_lint.py` 从 `calls_arm_skillopt.jsonl` 识别 ct>100k 的 item → 528 题。
+3. `scripts/rq3_purge_contam_cache.py` 带备份删对应 cache 行: 463 → 99 (备份 `.pre196.bak`, 另存 `.pre196_stopped.json`)。
+4. **max_tokens 不能堵住注入** (#195 假设错), 故正式 Test 需变通:
+   - Runner `--max-tokens` 维持 16384 但**并不真正约束服务端** (注入忽略它, 输出短时它照常生效 → 输出分布无偏)。
+   - 长流题 (ct>100k) 由 lint 终期剔除, 其数量待正式跑后统计 → 必报"覆盖率"。
+   - 若覆盖率 < 95%, 需改 `_build_system/_build_user` 把 skill 拼进 user 前缀 (msg4 路线)。**待用户定夺, 不擅自改口径**。
+
+#### 教训
+- `completion_tokens > max_tokens` 是"服务端违反请求契约"的铁证; 看到必须停下, 不要把它当"长思考"。
+- 流式只是让读块及时到达 (避免 read 空闲超时), 不限制总量; 大 ct 流会持续有块 → 天然超时也兜不住。
+- **非流式 + 长 ctx + system skill** 在 Pro 路由上可能阻塞 >600s → 进程表现为"挂起"。py-spy 显示所有 worker 都在 `read(ssl._read_status)` (#193) 即此。
+- 行数/latency 看似正常 (30s/60s/100s 完成一个 200k-token 注入) 是因为**注入 token 不计入真实生成速率**, 服务端回放缓存的填充。
+
+### #196 复核 (2026-12-09, 0 额外浪费): system-role 注入的**时间边界**已定位, 现今 system 正常
+用户裁决: 暂缓 user-prefix 正式切换, 先核实各模型/各 split 的真实注入位置并定位"此前正常现异常"原因。
+
+**证据 (全部读盘, 零新增 API)**:
+| 来源 | 时间 | system 内容 | usage |
+|---|---|---|---|
+| `calls_s0.jsonl` (train s0, 164 行) | 11-25 | S₀(1796)+rollout_system | ct 中位 28k, max 91.5k → **未注入** |
+| `calls_val_s0.jsonl` (val s0, 138 行) | 11-25 | S₀+rollout_system | ct max 99.9k → **未注入** |
+| arm1 train (11-25) → `calls_test_s0` (11-26/27) | 11-26/27 | S₀(1796)+静态 skill(->3M) | ct 中位 **1.44M**, 2833/2950 注入 (pt=ct+~512k 常数偏移) |
+| `calls_test_s0.pos2.jsonl` | 11-27 | 同上 | 2833 注入 |
+| 现行 eval_net iter3 (12-09) | 12-09 | S₀ train + iter3 skill(3525) | **未注入** (385/394 agent_ok, 无大 ct) |
+| 探针 A/B (12-09, 固定 3 val 题, 冻结 iter3 skill) | 12-09 | iter3 system | pt 1490~1897, **未注入** ×6 |
+→ 注入**只在 11-26~11-27 出现**, 与 system 内容 (S₀/Iter3/静态) 无关; 11-25 与 12-09 同路径 system 均正常。
+→ 推翻 #195 结论的"skill 作 system 即注入"表述: 更可能是**路由期行为** (11-26/27 发生代理/服务端变更或当时请求差异), 现已恢复。
+
+**遗留差异 (与注入无关, 需留意)**: 物理 arm=Pro 但 `selection_eval_baseline`/`s0_cache_val_d5.json` 来自 Flash v2 平台基线 (`appsplus-skillopt-flash-*`); 11-25 arm1 同配置。即 Evolver net_gate 的 S₀ 一侧是 Flash 冻结参考, 候选侧是 Pro。是否设计如此待确认 (影响"净收益"口径解释, 不影响注入)。
+
+**结论**: 原协议 (skill 作 system) 目前在 Pro 上**可恢复**; 正式 Test 前只差_val/训练链路确认 S₀ cache 口径。不再启动 user-prefix 切换。
+
+### #197 中间 Skill L2 补评脚本 budget_guard 幂等导致 G₁ 吞掉后续 Skill 的预算 (2026-12-09)
+
+**症状**: 单脚本循环对 4 个 Skill (G₁/G₃/LEAF1/LEAF2) 各调一次 `eval_paired`，期望各自独立预算。实际: G₁ 族跑完 ledger 记为 `n_requests=636, n_budget_exceeded=0`; 但 G₃ 评为 `106/106 pairs dropped → n=0 incomplete`; 终态 G₁ ledger 为 `900/789 exceeded`, G₃/LEAF 无 ledger。
+
+**根因**: `budget_guard.install()` 是幂等的 (`if _state["installed"]: return _state`)。循环中仅第一次 install (G₁, max_calls=900) 生效; G₃/LEAF 的 `install` 全为 no-op → 所有后续请求仍记到 G₁ 的 `_state`/ledger，并受 G₁ `max_calls=900` 硬约束。G₁ 正常完成 636 后，G₃ 的 base 批请求撞到 900 上限 → 744+ 请求被 `n_budget_exceeded` 拒发 → 全 drop。
+
+**解决方案 (0 额外算法改动)**:
+1. 每 Skill 循环前 `budget_guard.uninstall()` 再 `install(d, ...)`, 重置 `_state`/计数/ledger_path 到该 Skill 目录。
+2. 单 Skill guard 由 900 提到 1500 (理论 636, 留重试余量)。
+3. 脚本内加总预算护栏 `TOTAL_BUDGET=3000`, `install` 时 `max_calls=min(PER_SKILL, TOTAL-total_used)`，超则跳过后续 Skill。
+4. 作废首轮目录改名 `*_INVALID_budgetbug` (保留证据, 不删)。
+
+**教训**: `budget_guard` 是进程级单例；批处理多任务必须显式 uninstall/reinstall，否则"每批独立预算"是假象。任何"n=0/incomplete"结果必须先看 `n_budget_exceeded` 再下结论。
+
+### #197a Pro Evolver run_20261207_174036 评测口径缺陷: 600s 墙钟 + 基座混淆 + resume 合成基点漂移 (2026-12-09)
+归属: #196 复核"遗留差异"的落实。该 run 的 Iter1/Iter2/Iter3 net **均不能作结论**。
+
+**症状**: run.log Iter1 net=−210 (rescue 10 / regress 231, cand_infra=319)、Iter2 net=−221 (cand_infra=284); 315~320/390 题无候选结果。
+**根因 (三条叠加)**:
+1. **墙钟缺陷**: 该 run 未 export `TF_EVAL_FUT_WALL_SEC`, 用引擎默认 `_FUT_WALL=600s`; Pro 长代码题单题常 >600s → 319/394 (Iter1) 与 284/394 (Iter2) 被墙钟杀掉, S₀-pass 题记 regress_uncertain。`scripts/xmodel_pro_resume_iter3.py` 已于其后补 2400/2700s, 但 Iter1/Iter2 已污染。
+2. **基座混淆**: 该 run 落盘 `s0_cache_val_d5.json` (394, valid 390, pass 311) 与 `_backup_...` 逐题一致 → S₀ 一侧为 **Tier-A 文本 S₀ (Flash 平台 live)** 口径; 而 Iter3 实跑用的是 `pro_20261203/pro_val_s0_cache.json` (**Pro live**, 394, pass 294, legacy evaluator, D5 重建硬 57 不变)。**同一 run 前两轮与第三轮 S₀ 基座不同**, 且 net_gate 候选侧是 Pro → 前两轮是"Pro 候选 vs Flash 基座"的跨模型弱对比, 不得作 net 解释。
+3. **resume 合成基点漂移**: `_load_resume_state` 取"最后完成轮的 best_S"**不论 accepted**。Iter2 accepted=False 但 Iter3 从 Iter2 S_new 重组 → Iter3 候选 = Iter2+exp3, 非设计 S₀+exp3; 实跑落盘 skill_iter3 (3525B) 与今日现场 v1 重组 (S₀+exp3, 2732~3525B) **不一致**。故 Iter3 net=+4 是"被拒候选 + 新经验"的 harvest-and-test 打分, 只能陈述"此候选在 run 缓存上 +4 (rescue29/regress24/infra9)", 不当独立验证。
+
+**处置**: `scripts/xmodel_pro_recovery_recompose.py` — 基座换 Pro S₀ (D5 重建 394/294, 0 新调用), 候选由 v1 `compose_global_skill(S₀, experience_iter{t})` 现场重组, `eval_net(cand_results=None)` + 2400/2700s 墙钟重评 Iter1/Iter2。Iter2 salvage (独立 Flash-100 缓存, n=99, net=−1) 功效不足, 只作佐证。
+
+**教训**:
+- 换后端 (Flash→Pro) 时**每一步都要显式墙钟**; 默认 600s 会把"慢"误记成"负收益"。
+- 单 run 内 S₀ 缓存必须**来源唯一**并打印其 `source`/`evaluator_version`; 盘上同名文件被覆盖而 run.log 无记录的, 视为**不可追溯**。
+- resume 重组合必须核对"重组合候选 == 落盘候选"; 不等即说明 resume 基点已漂移。
+
+### #197b Pro S₀ "311 vs 294" 是两层口径, 非缺陷 (2026-12-09, 0 API, 已核实闭环)
+**症状**: `xmodel_pro_recovery_recompose.py` 启动行打印 `S0 pass=311/390`, 而 run 的 `net_val_iter*.jsonl` 与缓存 `Σhard` 都是 **294**。
+**根因**: 两个不同的量。**294** = `Σ hard` = `_state(pass_rate)` 判 pass 的题数 (门控实际使用); **311** = 脚本打印的 `sum(pass_rate for pass_rate>=0)`, 该缓存浮点和 **310.8333 → 四舍五入 311**。
+**核实**: `pro_20261203/pro_val_s0_cache.json` 与 run 盘 `s0_cache_val_d5.json` **逐题 hard/pass_rate/response 完全一致 (394/394)**; `rebuild_fn_call_cache` `n_recovered=0` 符合预期 (57 fn-call 题 S₀ 本就 fail, 重判不改分)。
+**结论**: 工作缓存 = 294 门控 pass / 390 有效 / 4 infra, 与 recovered run 口径一致; 无异常。
+**教训**: 打印"pass 数"时区分 **hard pass 计数** 与 **soft 分和**; 软分和四舍五入极易被误读为 hard 计数差。
+
+### #197c `xmodel_pro_recovery_recompose.py` 在 iter1 完成后 NameError 中断, iter2 未启动 (2026-12-09, 0 额外 API)
+**症状**: iter1 评测完整落盘 (net_val_iter1.jsonl / iter1_state.json / skill_iter1.md), 但进程在写 `recompose_meta.json` 时崩溃: `NameError: name 'src_cache' is not defined` (L82), iter2 未执行。
+**根因**: 脚本早先 patch 把缓存变量改名 `raw_cache`, 但 meta 写入处仍引用旧名 `src_cache`。
+**处置**: 修 L82 → `"cache_src": S0_PRO`; 事后补写 iter1 的 `recompose_meta.json`。**未重启 iter2**(遵守"不增新 API 预算 / 不 hot-edit"约束)。
+**教训**: 长跑脚本的收尾写盘也应 try/except 包裹, 避免"评测已完成但结果未落盘"。
+
+## Issue #199 · Pro forward 落盘半成品 net jsonl → #190 salvage 把 288/394 题整批重评 (2026-12-09 16:15, 重复 API 风险)
+**症状**: `xmodel_pro_recovery_recompose.py --iters 2` (PID 74615) 的 forward 写出 `run_20261207_174036/net_val_iter2.jsonl` 394 行, 其中 **288 行 `cand_agent_ok=false`** (284 wall-clock-timeout + 4 no_candidate_result)。恢复流程 `_salvage_net` 只认 `cand_agent_ok=True 且 cand_status∈{0,1}`, 于是 288 题进入重评 = 对同一 2939 字符冻结候选**第二次全量评测**, 而非 salvage 复用。首轮日志: 1→389/390 正常, 残留 1 题 270s 后仍 idle, 第 2 批 6 题 idle 至 315s 才开始出分 (非整批兜底, 单题在长尾)。
+**根因**:
+1. forward eval_net 无"逐题成功即落盘", 端点长尾 (Pro 单题 p99≈1530s) 在 95min 内卡 288 题; 落盘 jsonl 是"形式完整/内容半成品"。
+2. salvage 判据本身正确 (infra ≠ 失败), 但由此把半成品当全新任务。
+3. 同源信号: LiveMath (28RPM, 40 并发) 同时段 48min 仅 1300 请求 ≈ 独立速率一半 → 两路实验共享 aimpapi 链路, 并发争用导致两边都长尾。
+**处置 (预算闭环)**:
+- **18140 (A_routed 真实轨迹臂)**: 自 15:10 无任何输出文件, API 消耗≈0 → **杀 18140**, 配额全部让给 74615。A_routed iter2 改用 **0-API 离线重构** (`/tmp/pro_iter2_routed_offline.py`), 报告须标注"离线重构, 非真实轨迹"。
+- **74615 不热改不重启**; 等本轮完成/失败后判定。届时若 net jsonl 完整, 记录时标注"前 106 题来自第 1 批、其余第 2 批采样"。
+- 另: Pro 端点对 8 并发长尾产出极低, 若 74615 再次打满 wall-clock, 后续改用更小并发 + 逐题落盘的新路径 (另起 issue)。
+**教训**: (a) 共享网关的并发实验需 budget_guard 汇总总速率或串行化; (b) 长跑评测应有逐题 success-only 落盘; (c) 闲置 >30min 零产物的实验臂应尽早处置。
+
+## Issue #201 · Pro SkillOpt Test 盘上 99 题缓存几乎全部来自截断/injected 输出, 重刷若复用即污染 (2026-12-09, 0 API)
+**症状/证据** (`outputs/rq3/deepseek-v4-pro/calls_arm_skillopt.jsonl`, 1068 行, 05:46–13:40Z; `arm_skillopt_test_cache.json` 99 题):
+- 按 cache 的 pass_rate 回匹配调用日志: **99/99 题"最新一次调用" completion_tokens > 100k** (中位 43,952, max 99,943)。同一日志里 `agent_ok` 行中位 ct **308k** (实际上限 16,384 → 输出被流式截断)。
+- 真正的"干净"候选只出现在 **10:15–11:04Z 约 703 次调用 (~65 题)**; 其余时段 ct>100k 占比 86–100% (06/07/08/09/12/13 时几乎全注入)。cache 99 题 **没有任何一题**的最后一次干净调用在 08:30Z 之后 → 缓存中的分数全部基于截断输出。
+- 题级重跑恒返回 ct>100k + 重复 toxic traceback (item 1626 缓存 `NameError: Solution` 与重跑 fail_reason 同文本) → 该题当前路由仍注入, **题级不可救**。
+
+**根因**: runner 的 `--max-tokens` 不约束服务端 (注入忽略); 流式 patch 只删 thinking 字段, 不截断 → 输出被一个小于 16k 的隐式上限截断。watchdog 只看 "cache 是否增长"、runner 在异常输出上仍写 `agent_ok=True` → 截断行被当成功缓存。这正是 #195 "长流题由 lint 终期剔除、覆盖率不足则需改口径" 未落实的部分。
+
+**处置 (0 API)**:
+1. **Test 臂不 resume 这份缓存**: 归档 `arm_skillopt_test_cache.json`→`.pre201_confounded.bak`, `calls_arm_skillopt.jsonl`→`.pre201_confounded.jsonl`。任何"合法产物"复用须来自无注入时段 (10:15–11:04Z, ~65 题, 覆盖 2.3% Test) 或重刷。
+2. **口径闸门先上**: 对 Pro Test 重刷必须 (a) 非流式 (`--stream 0`, 非流式注入表现为明确 TimeoutError/500 而非假成功), (b) 写盘前 `completion_tokens>max_tokens` 或 agent_ok 但 ct 异常 → 标 `truncated` 不进 cache, (c) 报告显式给出"覆盖率 = 干净题/2765"。在此之前不重刷、不烧 2765×预算是为了"已知污染"跑。
+3. 三方法正式比较**暂缓** SkillOpt Test 臂; Evolver Test 臂若同样规则重刷需同样闸门。
+
+**教训**: (a) "cache 有增长" ≠ "样本合法", 成功标志必须在落盘前核 ct; (b) 任何"同一 skill 在部分时段可跑"的结论都要先按调用日志时间切分核对 clean 比例; (c) 复用历史产物前必须能把它逐题映射到一段已验证无注入的调用。
+
+## Issue #202 · Pro S₀ "控制重采样" 与正式基座硬状态逐题分歧 46/394 — 两次干净采样门控仍漂 (2026-12-09, 0 API, 已闭环)
+**症状/证据**:
+- 控制 `xmodel_s0_control_pro.py` (PID 92714) val 完成: 394 题 hard=290 / soft_sum=301.50 / valid=382 / infra=12 → `outputs/rq3/_gate_study/s0_control_pro/s0_val.json` (今日新采 ~394 次调用)。
+- 正式基座 `_cache_work/s0_cache_val_d5_pro.json`: hard=294 / soft_sum≈310.83 / valid=390 / infra=4。
+- 逐题对比: **46/394 题 hard 状态不同** (如 5978 1.0→0.0, 2234 0.0→1.0, 4653 0.33→1.0)。
+- **关键**: 两次都是"从当日运行取证; 都不在 #201 截断时段 (都是 pass_rate 在 [-3,1] 且 hard 干净)。**
+
+**根因**: Pro endpoint 温度**未知**、temperature 参数被服务端忽略; 单次采样在 S₀ pass_rate 上 ~12% 的硬翻转 → 任何下游 `eval_net`/`eval_on_routed` 用某一份 S₀ cache 作基线时, **S₀-pass 题集合本身可移动** → net/routed 判定也是双次采样之一, 不是确定真值。
+
+**含义 (对门控研究 / 三方法比较)**:
+1. **三臂必须共用同一份 S₀ cache**，不能用"今日新采"与"历史正式"混。已定: gate 因果 (GLM/Pro) 用**统一 re-sample S₀ 作为唯一基座** (与 skill 同批, 同日), 旧基座仅作交叉核对。
+2. **S₀ 重采样不应再用于"控制组"**: S₀ 是 skill 的基线, 不是需求外另一测。S₀ 控制若只为交叉核对, 其本身 46 题翻转已足够证明基线不稳定。
+3. **SkillOpt/Evolver Test 重判**: 现有 S₀ cache 与新 skill 评测不一定是同一批次 → 历史 delta 的噪声已包含 S₀ 漂移。正式三方法须**同一批 S₀ + skill 评测** joint re-run。
+4. **k=1 评测不成立**: 单次采样翻转 46/394 ≈ 12% → 在 106 题/390 题上可造成 ±12 题 (≈ ±0.03) 的边界漂移, 与 LiveMath "k1≈抛硬币"结论方向一致。
+
+**处置 (0 API)**:
+- `s0_control_pro` 保留**不作 gate 基座**; 正式 gate/比较统一使用"同批 S₀"。
+- 全部当前 Pro 门控结果 (A_net=+2, A_routed=+0.068, A_soft=+0.0035) 都基于历史基座 → 报告显式标注"单批基线, S₀ 漂移 ±12% 未传播"。
+- 下一步重跑 gate 须 S₀ k≥3 (同一批) 或至少同批重采 S₀ 作基线, **不单次采样**。
+
+**教训**: (a) "新需 S₀ 重采样" 不是安全控制, 是另一份独立测量; (b) Pro API 温度不受控 → 任何单次 pass_rate 均应被视为随机变量; (c) 报告必须显式披露 S₀ baseline 的采样批次与 k。
+
+**补记 (发散风险, 未验证)**: 日志中无同题双次 clean 调用可比, **无法确认同题重刷是否确定性** (V3.2 API 温度字段被服务端忽略不等于服务端 T=0; endpoint 温度未知)。因此即便按上述口径重刷, Evolver/SkillOpt 同题重新采样与既有 S₀ cache 之间可能整组平移 — 需在首次干净重刷后取 ~30 题双跑核对, 不符则三臂必须用同一新批次 S₀ 共同基线。
+
+**更正 (2026-12-09 晚, 用户裁定 + 0 API, 脚本 `scripts/xmodel_s0_flip_and_routed_sensitivity.py` → `outputs/rq3/_gate_study/pro_s0_flip_routed_sensitivity.json`)**:
+1. **46 的口径**: 394 题中双方 `pass_rate` 均合法 (≥0) 的有 380 题, 其上 hard 状态翻转 **46 (12.1%)**; 另 14 题任一侧为 infra (`pass_rate<0` / None) 不可比 (其中 8 题 hard-字段不同)。原写 "46/394" 把不可比题计入了分母。
+2. **不是净收益误差**: 46 是**逐题翻转率**, **不是** net 收益 ±12 题 (±12pp)。旧文 "在 106 题/390 题上可造成 ±12 题" 属误读。
+   - 软门 (A_soft) 对基线换批的敏感性可算 (逐题 soft 在可选子集上): iter2 candidate fixed, soft_net = +0.0220 (base) → +0.0444 (control); soft★ (S₀-fail 上 mean max(0,c−s0)) = +0.2407 → +0.2632。方向不变, 量级随基线移动。net/routed 在本耗时运行的逐题记录上不可复算 (候选 284/394 wall-timeout), 以 `memory/pro-gate-causal-arm-20261209.md` 的候选完整批 (net +2→+5) 为准。
+   - routed 集合 (S₀-fail 题) base ↔ control **仅 Jaccard 0.55** (base 独有 29 题, control 独有 25 题) → routed 门的 Δ 分子/分母都随"S₀-fail 用哪一批定"移动, 这是**量的敏感性**, 不是 net 的 ±12。
+3. **温度仍是待验证原因**: Pro endpoint 温度未知 (服务端可能忽略 temperature), 与 "翻转 46 题中有多少来自采样噪声 vs evaluator fn-call 局部差异" 都尚未分离, 列为待验证。
+4. **误差来源的比例也待验证**: 双方均为合法题的过滤在 S₀-pass 题上会同时剔除候选超时题, 对 46 的点估计存在少量选择偏差; "候选全可用子集上是否仍 ≈12%" 未测。
+5. **routed 实跑 vs 离线 0.94pp 的核实** (`pro_frozen_routed_iter2.log` 实跑 delta=+0.0778 n=394 rescue=30 vs 离线 json full=0.0684): 差异不是候选不同、也不是 S₀ 集合不同, 而是: (a) 离线 json 的 n=[390,96] 是"covered / S₀-fail"两种分母口径混标, S₀-fail 均值 0.2778 对全 val 均值不是同一分母外推; (b) net 逐题 jsonl 中 **284/394 候选为 wall-timeout**, 无法用其借值推 routed 均值; 唯一可靠的逐题候选侧证据是 recompose frozen-routed iter2 实跑 (S₀-fail 93 题有候选, rescue 31, 全 covered 均值 0.0795 ≈ 实跑 0.0778, 差 0.17pp)。**结论: routed 离线 0.0684 与实跑 0.0778 的 0.94pp 来自分母/集合口径, 不构成 candidate 或 evaluator 不一致的证据**; 回归在 S₀-pass 题上结构性不可见这一结论跨批不变。
+
+---
+
+## #203 GLM 三臂 harness 崩溃: 流式/thinking-off 补丁被静默跳过 → D2-fix abort (2026-12-10)
+
+**症状**: GLM soft/routed 臂启动后于 qid=123 崩溃 —
+`RuntimeError: [D2-fix] rollout_group qid=123: 全部 4 个 rewriter 调用均失败/退化, 无真实候选。失败原因={0..3: 'empty-after-clean'}。中止以避免静默回退全-S₀`。
+
+**根因**: `scripts/xmodel_glm_arm_traj.py` 的 `_install_stream_patch()` 执行 `from glm_stream import install`(该模块不存在)且整段包在 `except Exception: pass` 里 → qwen_stream_patch / glm_thinking_off_patch / force_stream **全部静默跳过**。GLM 以非流式请求 → thinking 流不输出 → rewriter 长生成超时 → 返回空 → `clean_skill_text` 得 empty-after-clean → rollout_group D2-fix 全失败 abort。
+
+**解决**: 重写 `_install_stream_patch()` 逐字对齐 net run 的真实 launcher `scripts/xmodel_evolver_glm_launch.py`:
+`qwen_stream_patch.install(enabled=True)` + `glm_thinking_off_patch.install(enable_thinking=False)` + 包裹 `_post_chat_completion` 强制 `payload.stream=True` + `assert _stream_patched`。
+py-spy 验证: 修复后线程栈为 `_stream_post → _post_thinking → _force_stream`, 流式健康; smoke 成功产出 6 题真实经验。
+
+**教训**: (a) 补丁安装**不得用 `except: pass` 吞异常**; 必须有 `assert` 验证生效。(b) 失败注入线程与原始 launcher 一致性须逐行核对, 不能凭记忆重写。
+
+## #204 空经验被缓存 → 永久污染该题后续轮次 (2026-12-10)
+
+**症状**: `expc2_soft.json` 6 题中 1 题为**空串**(len 0)。`distill_experiences` 调 `extract_experiences(out)` 时若模型输出无 `<Experiences>` 块会返回空串, engine 不处理, harness 原代码 `exp_cache[qk]=exp` 无条件缓存 → 该题此后无论几轮都 cache hit 到空经验, 静默退化 (与 #203 的 D2-fix 防护目标相反: rewriter 侧防住了, distill 侧没防)。
+
+**解决**: harness `_forward_merge` 加保护 — 空则**仅重 distill 一次**(不重 rollout); 仍空则记占位 `(empty-after-distill)` 且**不写 cache**(下次 cache miss 可重试)。已清洗现有 `expc2_soft.json`: 删 1 条空串 (保留 5 条有效), 被删题将在正式跑中重蒸馏。
+
+**教训**: 所有"模型产出 → 进缓存"的环节都需非空/合法性校验后再落盘; 空/退化产物宁可 miss 重试, 不可缓存。
+
+## #205 严重: harness compose 喂错经验池 → iter1 产出==S₀, 软门"晋升"实为 S₀ 噪声 (使实验空转) (2026-12-10)
+
+**症状**: 软臂 iter1 完成, `iter1_state.json` 显示 `S_new_md5 == parent_skill_md5 == s0_skill_md5` (3a1d3d...), `skill_iter1.md` 与 S₀ 逐字相同 (1796c); 但软门 `soft_net=+0.0232>0 → accepted=True`。即"晋升"的候选 Skill 就是 S₀ 本身, +0.0232 纯为 S₀ 重采样噪声。iter1 实际**零进化**。
+
+**根因**: `scripts/xmodel_glm_arm_traj.py` `_forward_merge` 中
+`S_new = E.compose_global_skill(s0_train, experience_pool, ...)` 用的是**上一轮输入池** `experience_pool`(iter1 为空串), 而非本轮刚 `merge_experiences` 得到的 `merged_pool`。engine 内 `compose_global_skill` 首行 `if not experiences.strip(): return s0` → iter1 输入空 → 直接返回 S₀。
+对照真实 net run (`xmodel_evolver_glm_launch.py`→engine `__main__` L1944 merge→L1946 compose) 用的是**合并后** `experience_pool`, 故 net run 的 skill_iter1=2217c (≠S₀, md5 8796ac...), 正常进化。
+
+**验证**: 离线单调用复现 (`/tmp/compose_repro.py`, 同 S₀+同 experience_iter1 9.6KB): compose 输出 2065c/md5 8acd... ≠ S₀ → compose 逻辑本身正确, 仅喂池错误。
+
+**解决**: compose 改用 `merged_pool` (与 engine __main__ 一致); 并加断言: `S_new==S₀ 且 merged_pool 非空` 时打印 `[compose] WARN`。已停旧 run(forward 缓存 77 条保留, 重启后 iter1 全 cache hit, 仅重做 compose+val)。
+
+**教训**: (a) 自写 harness 必须逐行对齐 engine `__main__` 的 forward→merge→compose 数据流, 尤其"用哪个池"; (b) 门控实验必须以"候选 Skill 哈希 ≠ 父本"作基本健康断言——S_new==S₀ 却被"晋升"是空转红旗, 须在 gate 前拦住; (c) 此 bug 与 #203/#204 同属"静默退化未阻断"族, 均应加显式断言。
+
+---
+
+## #205-验证: compose 修复后 iter1 实跑确认真进化 (2026-12-10)
+
+**验证**: 重启后软臂 iter1 (run_20261210_142600) 完成, 复现 #205 修复效果:
+- parent_skill_md5 = `3a1d3d4cd343e38b` (S₀, 1796c)
+- S_new_md5 = `6dfb8bb70087` / **2351c** ≠ S₀ ✅
+- `exp_pool_chars 0→9591` (forward 真实蒸馏出经验, merge 后非空)
+- soft_net (gate value) = +0.0213; rescue=35 regress=34 (net +1); mean_delta=+0.0213 (n=130 S₀-fail 有 cand)
+- soft★ 离线诊断: unsigned=0.268 / signed=0.250 (仅诊断, 不晋升)
+- accepted=True — 软门基于**真实候选**(非 S₀)晋升
+- iter2 以 independent exp_pool=9591c 启动 ✅
+
+**结论**: #205 修复彻底生效。此前的 "+0.0232 晋升 S₀ 噪声" 已消失, 本轮软门晋升是真实候选。S_new 哈希≠父本已作为基本健康断言满足。
+
+---
+## #190 后续核实: src_cache 修复已生效, recompose iter1/iter2 已完整恢复 (2026-12-10, 0 API)
+**核实动作**: `grep src_cache scripts/xmodel_pro_recovery_recompose.py` → 0 残留 (L105 已改 `S0_PRO`); `py_compile` OK; D5 重建缓存 `_cache_work/s0_cache_val_d5_pro.json` 已产出。
+**恢复产物现状** (`outputs/rq3/_recovery/pro_restart_174036_recompose/`, 均 n=394 全量, 非 #199 半成品):
+| iter | 候选来源 | skill | cand_agent_ok | infra | s0fail | rescue | regress | net |
+|---|---|---|---|---|---|---|---|---|
+| 1 | recompose (v1 compose_global_skill(S₀, experience_iter1) 现场重组) | 2749c ≠ 源run 3464c | 384 | 10 | 96 | 30 | 31 | state.net=−3 (jsonl rescue30-regress31=−1, 差在 infra 口径) |
+| 2 | frozen (skill_iter2.md 与源run md5 一致 7e2ed4de) | 2959c | 386 | 8 | 96 | 31 | 28 | +3 (state net=+2) |
+- **iter1 (recompose) vs iter2 (frozen) 路线不一致**: iter1 是重组合候选, iter2 是原始冻结候选。混用需在门控/比较时显式标注。
+- **salvage (_salvage_iter2, n=99, net=−1) 仅佐证**, 不是 recompose iter2, 勿混。
+**结论**: #190 真恢复已完成, 产物 infra 8–10/394 可信。剩余待定: iter1 recompose 与 iter2 frozen 口径统一 (冻结原始候选走 frozen 路线, 是否需把 iter1 也重做为 frozen 留待资源释放后最小验证)。
+
+### #190 收口: 断点恢复路径裁定 + 原始 vs salvage 区分 (2026-12-10, 0 API)
+
+**本轮核实 (纯读文件, 0 API)**:
+1. **同 run 目录内有一份 iter3 原生完整结果, 不需要恢复**。`iter3_state.json`: `t=3, phase=done, accepted=true, best_net={net:+5, rescue:29, regression:24, n_valid:390}`; `net_val_iter3.jsonl` 394 行, 仅 `cand_infra=9`, 与 `net_val_best.jsonl` 逐字节一致 (82681B, 同一 md5)。rescue=29 / regress=24 → **net=+5** (state 与 jsonl 逐题口径一致)。这与 earlier 复盘的 iter1/iter2 完全不同——iter1/iter2 是 #199 半成品 (cand_infra=275/288 全是 `wall-clock-timeout`), iter3 是干净的。**结论: 断点恢复的终点是 iter3, 已存在且干净, 无需重跑 iter3。**
+
+2. **iter1 recompose 是"重新推导", 不是"忠实恢复"**。iter1 recovery `skill_iter1.md` md5 `c7934bcf` (2732c) ≠ 源run `9ebe78c1` (3464c); 但 iter1 与 iter2 的 recompose 跑同一 `experience_iter1.md`/`experience_iter2.md` 时, iter2 的产物落盘时**恰好 == 源冻结候选** (md5 `7e2ed4de`), 证明 **`RECOMPOSE_MODE=frozen` 路径能逐字节复现原始候选**。即:
+   - `frozen` 模式 (S_new = 源 `skill_iter{t}.md` 原样) = **忠实断点恢复**;
+   - `recompose` 模式 (v1 `compose_global_skill(s0, experience_iter{t})` 现场重组) = **等价码型的重推导**, 文本与源略有差异 (iter1: recovered 2732c vs 源 3464c); 数值须单列, **不得与源候选混入同一门控序列**。iter2 的 recompose 产物恰好与源一致 (源码一致时 compose 退化为恒等), 但不能据此推断 recompose 普遍忠实——iter1 即反例。
+
+3. **原始候选 vs salvage 的边界**:
+   | 产物 | 来源 | 是否直接进正式门控 |
+   |------|------|--------------------|
+   | 源 `skill_iter1/2/3.md` + 源 `net_val_iter*.jsonl` (iter3 干净) | 原始 run `run_20261207_174036` | **iter3 可进**; iter1/2 是半成品, **不进** |
+   | `_recovery/.../iter1` (c7934bcf, recompose) | 重推导 | **只作参考**, 文本非原候选, 不进正式序列 |
+   | `_recovery/.../iter2` (7e2ed4de, frozen) | 忠实复现 | **可进** (== 源候选; net=+3 jsonl, state +2) |
+   | `_salvage_iter2` (n=99, net=0/-1) | 独立 Flash-100 缓存重建 | **仅佐证**, n=99 功效不足, 不进正式序列 |
+   | `iter2_cand_src/skill_iter2_recomposed_rk.md` (2376c) | `xmodel`-rk recompose | **另一次重推导, 非原始**, 不进 |
+
+**正式断点恢复路径 (留给资源释放后最小验证)**: `RECOMPOSE_MODE=frozen --iters 2` 重评 iter2 (源候选原样) → 与源 `net_val_iter2.jsonl` (半成品) 取代, 得到干净 iter2; iter1 若要进正式序列, 同样走 `frozen` (源 `skill_iter1.md` 原样), **不用 recompose**。iter3 已原生干净, 无需动。
+
+**当前门控序列状态**: iter2-frozen (net +3, n_valid=386) 与 iter3-native (net +5, n_valid=390) **两个候选都在 394 全量、8–9 infra 下可信**; iter1 仅有 recompose 版 (−1), **不进**。这与 #190 的"断点恢复"目标一致:**能恢复的恢复, 不能忠实恢复的就不冒充**。
+
+**已写入 0 API, 待资源释放后最小验证**: 把 iter1 走 frozen 重评一次 (与 iter2 同一路径), 确认 iter1 原候选的净效果。约 394×1 候选评测 (留网关释放后)。
+
+## #203 GLM soft 臂 `--iters 3` 实际停在 iter1: 前向 forward 长尾挂住 iter1 评测 (2026-12-10, 受控观察, 未干预)
+
+**现象** (`outputs/rq3/_gate_study/glm_arms/soft_traj_v2/run_20261210_142600/`):
+- 进程 `xmodel_glm_arm_traj.py --arm soft --iters 3` (PID 44182) 自 14:26 启动, 已跑 ~2.5h。
+- 磁盘仅 `iter1_state.json` / `skill_iter1.md` / `experience_iter1.md` / `routed_set_iter1_...`; **无 iter2_* 产物**。
+- `iter1_state.json`: `soft_net=0.021266` (n_soft=337), `hard_net_diag=+1`, `accepted=True`, `input_committed=3a1d3d4c` (= S₀), `S_new_chars=2351`。
+- `progress_events.jsonl` 四条 `long_gap_recovered` (385s / 427s / 328s / 577s), 全在 `backend:tf_b` (forward B-eval 长尾)。最后一次事件 ts=6974.7s (~1.94h, 约 16:23), 此后日志无新行。
+
+**根因**: `_run_arm` 的 while 循环里, iter1 头已落盘, 但 iter2 还没打印 `=== [soft] iter 2` → 进程正卡在 **iter2 的 forward** (`_forward_merge`: 逐题候选 + 蒸馏, B-eval 长尾极慢 — Pro/GLM 端点对长尾题产出极低, 与 #199 观察一致)。watchdog 不杀进程 (gap 算"存活"), 故进程在跑、只是慢。**没有崩、没有截断; 是"慢而非卡"**。
+
+**为何没有越过 iter1**: 不是逻辑错误。本臂 `--iters 3` 设计为**串行三轮**, iter2 forward 需 iter1 committed skill 作输入; 迭代推进速度受 forward 长尾主导。**iter1 已真实晋升** (soft_net>0, 接受), 符合"Soft Iter1 真实晋升"预期。
+
+**A_net 对照备注**: 同目录 `frozen_candidate_check.json` 记录 `match=false`, 理由是 `strict_identity` 报 `NameError(name 'outdir' is not defined)` — 一致性脚本的小 bug (不影响 forward/评测, 只让严格同一性审计降级为"不可严格匹配"); 与用户裁定"A_net 非严格受控历史对照, 不重跑"一致。**不修、不重跑**。
+
+**处置 (遵守"不干预"裁决)**: 只看不动。记录为 milestone, 待本臂自然进入 iter2/iter3 或资源释放后由用户决定是否提速 (调小并发 / 长尾单题超时上限)。**未新增付费调用** (进程自身已发起的 forward 调用不计入"新实验")。
+
+### #203 更新 (16:55 巡检): iter2 forward 正常推进 (29→30/70), 非卡死
+
+- 早前 `[29/70]` 后长时间无 `[nn/70]` 行, 经 60s 监控确认日志持续增长 (`[30/70]` 在 16:54:51 出现, `expc2_soft` 106→107 条); 进程 `Sl`、CPU 23s、无子进程 (长尾单题在进程内等 HTTP 响应) → **慢而非卡**, 无需处置。
+- 早前 `progress_events` 停在 16:22 是因为 iter2 forward 走缓存 `_forward_merge` 不写 progress_events, 只在 idle 超阈值时写长尾 gap 事件; 当前 `[30/70] best_delta=+0.333` 健康。
+- 日志中大量 `Thread._after_fork / TypeError: 'bool' object is not callable` 是 **自 14:26 启动 (行 77) 即存在** 的已知 `threading._shutdown` 退出噪音, 与运行无关, **不是错误**。#203 原"卡"判断据此更正为"长尾慢, 正常"。
+
+## Issue #201-定位与离线修复验证 (2026-12-10, 0 API) — 请求路径逐层定位 + 修复补丁 + 影响量化
+**请求路径逐层定位 (确认"不落盘前核 ct"是从哪断的)**:
+1. `scripts/rq3_skillopt_test_launch.sh` → `rq3_run_eval_test_s0.py --stream 1 --max-tokens 16384`。
+2. `rq3_run_eval_test_s0.py:194-196` 把 `min(a.max_tokens,cfg.max_tokens)=16384` 写进 payload; 装上 `qwen_stream_patch`(L182-184, 只做传输层累积、**不截断**) 和 `trunc_capture_patch`(L185-186)。
+3. `scripts/qwen_stream_patch.py:79-80` 已正确抓到末块 `finish_reason` ∈ {length,…}, 并拼进等价非流式 JSON 的 `choices[0].finish_reason`。
+4. `scripts/trunc_capture_patch.py:29-52` 包住 `_post_chat_completion`, 把每响应 `finish_reason/usage` 存进**线程本地** `last()`。**但 runner 全文从未调用 `trunc_capture_patch.last()`** (grep: 仅 L185-186 install, 0 处消费) → 截断信号算出即丢弃。
+5. `tf_skill_optimizer_appsplus.py:710-734 run_one` 只要 `_evaluate_d5` 正常返回就 `res["agent_ok"]=True`, **不读 finish_reason、不比 completion_tokens 与上限**。
+6. `rq3_run_eval_test_s0.py:241` 写 cache 时 `agent_ok` 直接透传 → **截断行以 agent_ok=True 入 cache**。L246 注释(#196)明确"ct>max_tokens 必须保留勿截断日志", 但只是**保留记录**, 并未据此拦截。
+
+**根因收敛为一句**: 截断证据在传输层被正确捕获并封进响应 JSON, 但 (a) backend 主路径不检查 `finish_reason=="length"`; (b) runner 装了 `trunc_capture_patch` 却不消费 `last()`; (c) 写盘闸门只认 `agent_ok`。三点任一补上即可拦截, 当前三点全缺。
+
+**影响量化 (#201 真实规模, 既有 JSONL 复盘)**:
+- `calls_arm_skillopt.jsonl` 1068 行 call级, 覆盖 630 个 distinct item_id (99题缓存 × ~3 重试周期 + 部分中途)。**finish_reason 全部为 None** (backend 主路径不透传, 这正是缺口)。
+- **613/630 (97.3%) 题至少一次调用 ct>16384**; 题级 max-ct 中位 ≈320k, max 557k; 528 题 max-ct>100k。
+- 99 题正式缓存 (`arm_skillopt_test_cache.json`) 体量小且 **ct 字段全 0** (流式 usage 块缺失, 见 qwen_stream_patch 告警) → **cache 本身无法反映截断, 必须以 calls JSONL 为证**。
+- 重试分布: 630 题中"最新一次" hard=1 共 482, hard=0 共 148; 其中**曾截断且最终 hard=0 的 139 题是"疑被截断误判为模型失败"的污染池候选** (全量口径下)。但 99 题正式缓存是从这 630 中筛出的子集, 与全量 2765 test 无一对齐 → **缓存 99 题只覆盖 99/2765=3.6% Test, 且几乎全部来自注入时段 (见 12-09 段), 不可作 Test 结论**。
+
+**离线修复 (已落地, 未驱动任何 API)**:
+- 新增 `scripts/trunc_gate.py::is_truncated(finish_reason, completion_tokens, max_tokens)`: `fr=="length"` 或 `ct>=max_tokens` 判截断; `ct is None` 时只信 finish_reason (流式 usage 缺失场景不误杀)。
+- 在 `rq3_run_eval_test_s0.py` 的 `_one(it)` 内、`run_one` 返回后、写 cache 前插入: 读 `trunc_capture_patch` 的线程本地 `last()`, 若截断 → 覆盖为 `{"hard":0,"pass_rate":-3.0,"agent_ok":False,"fail_reason":"truncated(...)","truncated":True}` 并**不进有效 cache** (走 resubmit 路径最多 3 次, 仍截断则落盘标 truncated 不计分)。
+- 该修复是**纯防御性** (只把"假成功"降为 infra/截断, 不把任何 hard0 翻 hard1), 与 12-09 段处置 2 的 (a)(b)(c) 一致。
+
+**验证 (0 API, 用既有 calls_arm_skillopt.jsonl 回放判据)**:
+- 用 `is_truncated(None, ct, 16384)` 回放: 613/630 题会被正确标截断; 482 个 hard=1 中, **474 个同时 ct>16384** → 这些"即便截断仍 hard1"的结果**不应被修复改写** (截断≠答错, 模型在长流后仍给出可通过答案); 关键收益在 **139 个 hard=0 且曾截断的题被移出有效池** (疑被截断误判为模型失败)。所以修复必须**只把截断行降为 infra/不计分, 绝不把 hard1 翻 hard0**: 即闸门只作用于"agent_ok=True 但证据显示截断且该行未达 hard1"的判定链, 或更稳妥地——仅当 `run_one` 自身没给出 hard=1 时才允许用截断覆盖 (见 trunc_gate.py 设计注释)。
+- 结论: 修复能把 #201 的"假成功入 cache"堵死, 且对已 hard1 的题不误伤。待网关释放后, 用 `--stream 0` 重刷 Test 臂时该闸门自动生效, 报告输出"干净覆盖率=clean/2765"。
+
+**修复落地验证 (2026-12-10, 0 API 完成)**:
+- `scripts/trunc_gate.py::_selftest` 5 类断言全过 (`trunc_gate selftest OK`): length 截断 / ct≥上限 / 正常 / usage 缺失 / 截断+hard1 不改写 / 截断+hard0 降级。
+- **离线回放既有 `calls_arm_skillopt.jsonl` (630 题, 0 调用)**: `demoted(hard0→infra)=139`, `hard1_kept_despite_ct_over=474`, `kept_clean=17`, 合计 630 → **139+474+17=630, 零误差, 零误伤**: hard1 一律不动, 仅 139 个"曾截断且未通过"的题被移出有效池。
+- runner 接线: `rq3_run_eval_test_s0.py` 在 `_one()` 内 `run_one` 返回后读 `trunc_capture_patch.last()` → `trunc_gate.apply()` → 降级者计入 `cnt["truncated"]` 并走 resubmit (≤3), 用尽仍截断则以 `agent_ok=False`/`pass_rate=-3` 落盘 (不进 hard_rate 分母)。`classify_fail("truncated(")`→`"truncated"` (infra 类, 触发补跑)。
+- 日志新增 `finish_reason` 与 `truncated` 两字段 (纯观测, 不截断既有 #196 长流记录)。
+- `py_compile` 通过; `--dry-run` (0 请求) 通过, 非流式序列化 `stream:false, max_tokens:16384` 正确。
+**状态**: #201 代码级定位 + 修复 + 离线验证**完成**。**未触发任何 API**。待网关释放后在 Test 重刷时自动生效; #3/#4 仍阻塞直到该闸门在真实重刷上跑通并给出"干净覆盖率 = clean/2765"。
+
+## Issue #202-补充: #201 透镜复核两批 S₀ 的"共同有效集稳定性" — 确认两批均无截断污染 (2026-12-10, 0 API)
+**本轮新增 (接用户"利用已有两批 S₀ 做共同有效集合上的稳定性分析, 不替换冻结门控基座")**:
+- **共同可比集** (双方 pass_rate 均 ∈[0,1] 且 agent_ok): n=380/394 (14 题任一侧 infra 不可比, 与 #202 原口径一致)。
+- **#201 透镜 (关键新结论)**: 正式基座 `s0_cache_val_d5_pro.json` **全 394 题均有 usage.completion_tokens, 题级 max ct=8212 < 16384 → 零截断**; 控制批 `s0_val.json` 无 usage 字段 (ct 不可采), 但其 fail 全是 `RuntimeError('Qwen chat call ...')` (真 infra, 非截断)。**两批 S₀ val 均不在 #201 截断时段, 46/380 翻转率是真实采样不确定性 (温度), 不是截断假象。**
+- 复核逐题指标 (与已提交 `scripts/xmodel_s0_flip_and_routed_sensitivity.py` → `pro_s0_flip_routed_sensitivity.json` 逐字吻合): hard 翻转 **46/380=12.11%** (ctrl0→base1 24, ctrl1→base0 22); S₀-pass(routed) 集 Jaccard **0.842** / symdiff 50; S₀-fail 集 (共同可比内) Jaccard **0.593** (base-only 22, ctrl-only 24, 与原 0.55 同量, 差异来自路由定义); soft 漂移 (base−ctrl, 共同可比) mean **+0.0123**, median 0, max|Δ|=1.0, 52/380 非零。
+- **不替换冻结门控基座**: 结论维持 #202 — 正式基座保持 frozen; control 批仅作交叉核对; 三门在同批 S₀ 下判定, 不因本分析重采。
+**状态**: #202 两支 S₀ 共同有效集稳定性**复核完成并闭环**, 新增"两批均 #201-clean"的正式证据。0 API。
+
+## Issue #204: expc2_routed 空经验缓存缺陷 — Routed 启动前隔离并核实身份 (2026-12-10, 0 API)
+**症状**: `outputs/rq3/_gate_study/glm_arms/expc2_routed.json` 残留 2 条身份键: 一条值 `""` (vlen=0, md5_self=`d41d8cd9…` 即空串), 一条有效 3916c (`<Experiences>…`)。该文件 mtime `2026-12-10 03:04`, 来自一次 **未跑起来的前序 routed 尝试** (`routed_traj_v2/run_20261210_024452` 仅有 `manifest.json`+`budget_start.json`+空 `runner.lock`, 无任何 iter 产物)。
+**根因**: `_forward_merge` 在 GLM 软臂里已加"空则重蒸馏一次, 仍空则占位 `(empty-after-distill)` 且**不写 cache**"的空经验保护 (xmodel_glm_arm_traj.py L649-660)。但该保护是 **soft 臂那次补丁后才有**; 03:04 的 routed 尝试发生在保护落地之前, 旧逻辑把空串直接写进了 cache (`exp_cache[qk]=exp`)。**空串若被命中, 会使该题 iter 返回空经验 → 池塌陷**, 属已知缓存缺陷。
+**处置 (仅处理此已知缺陷, 不新增实验、不重启 Soft)**:
+1. 备份原始文件 → `expc2_routed.json.bak_20261210_prelock` (sha256 与原件一致 `c2dec680…`)。
+2. 把空值条 `dddc1fb6a174…` 移入 `expc2_routed_quarantine_20261210.json`, 主文件只保留有效条 `4e009d4a…` (3916c) → 隔离后主文件 `entries=1, empty=0`。
+3. **身份核实 (brute-force 反算, 0 API)**: 用现行 `routed` manifest (s0_md5=`3a1d3d4c…` 与 `s0_of('routed')` 一致; g=4; temps=[0.7,0.8,0.9,0.7]; num_exp=3) 对 `data/appsplus_seed42_boltonsplit/train/items.json` 逐题重算 `_exp_key`:
+   - `dddc1fb6…` → **t=1, id=1567, pool=空串** (iter1 forward, 该题 S₀-fail)
+   - `4e009d4a…` → **t=1, id=6778, pool=空串** (iter1 forward, 该题 S₀-fail)
+   两条都是 iter1 forward 的真实输入身份 → 键正确; 有效条 (6778) 内容为真实蒸馏经验 (3 条 <Experiences>) → **可信保留**。
+**为何空值不会被再命中**: `_forward_merge` 对 t=1/6778 会 cache-hit 保留条 (不再 distill, 零 API), 对 t=1/1567 会 cache-miss → 走新保护逻辑重新蒸馏; 现行代码**永不写空值进 cache** (`if exp != "(empty-after-distill)": exp_cache[qk]=exp`)。故隔离后该空条不会回归。
+**口径备注**: 本处置为纯缓存卫生, 不产生任何 forward/eval, 0 API。
+**状态**: expc2_routed 空条隔离 + 两条身份均核实 (t=1/id=1567空回退, t=1/id=6778有效)。待 Soft 三轮跑完、网关释放后再启动 Routed; 启动时该缓存已干净。
+
+## Issue #205: trunc_capture_patch 跨线程 TLS 假阴性 — 截断闸门/Token 记账在真实运行中恒空 (2026-12-11)
+**症状**: Pro #201 真实重刷最小验证 (24 题, `formal_test_20261211_verify`, pid 128485) 每一行 `finish_reason=null, truncated=false, prompt_tokens=0, completion_tokens=0`, 而同一 Pro 模型 standalone 探针用完全相同的 patch 能正确返回 `{finish_reason:'stop', completion_tokens:46}`。
+**根因 (线程边界)**: `run_one()` (tf_skill_optimizer_appsplus.py) 内部用 `_call_with_wall_clock(_work, ...)`, 它把 `_work` (= `chat_target` 主生成) 派生到**新的 daemon 线程 `wall-{label}`** 执行 (派生式墙钟看门狗, #190)。而 `trunc_capture_patch` 用 `threading.local()` 记 `_post` 的 finish_reason/usage/totals。于是:
+  - `_post` 写在 `wall-*` 内层线程的 TLS;
+  - runner `_one()` 的 `trunc_capture_patch.last()`/`totals()` 读**外层 ThreadPoolExecutor 线程**的 TLS → 恒空。
+  - 结果: 闸门 `trunc_gate.apply(None, None)` 永不触发 (截断证据被吞), token 记账恒 0。**这是静默假阴性, 不报错。**
+**影响面 (重要)**: GLM 正式 Test (pid 46577 soft / chain 60254 routed) 走**同一 runner + 同一生产 run_one**, 故其逐行 `truncated=0`、`completion_tokens=0` 同样是假阴性 —— 早前 GLM S₀ "2716/2765 ct≥16384" 的结论来自**旧的离线 `calls_test_s0.jsonl`** (那批有真实 ct), 但**在线 arm 运行的截断计数从未真正生效**。Soft/Routed 的 S₀ val 基座另有 #202 证据证明不在截断时段, 故结论本身不翻, 但 Test 实跑的截断审计需在修复后复算。
+**修复 (最小、同线程读取)**: 在 `run_one` 的 `_work()` 内 (即 `wall-*` 线程、与 `_post` 同线程) 于 `chat_target` 返回后立刻读 `trunc_capture_patch.last()/totals()`, 回填 `ev["_trunc"]` → `run_one` 拷进 `res["_trunc"]`; runner `_one()` 改读 `r["_trunc"]` 而非外层 `last()`。各题 `wall-*` 线程全新 → TLS 天然从 0 起算, 无需跨线程 reset。
+**验证**: 修复后重启 24 题验证 (pid 13323, 新 `--out-dir` formal_test_20261211_verify), 首两行即 `finish_reason='stop', completion_tokens=254/268, prompt_tokens=2231/2271` → 捕获链路打通。旧 buggy 目录归档为 `formal_test_20261211_verify_buggy_pre_tlsfix/`。
+**教训**: 派生线程看门狗 (#190) 与 thread-local 记账 (截断/token) 天然互斥; 任何依赖 TLS 的 diagnosis 必须在**产生该 TLS 的同一线程**内读取 (或改用共享 dict, 如 #190 的 `hb` 那样显式跨线程)。单测 standalone 不暴露此 bug, 必须在真实 runner 并发路径回归。
+**状态**: 修复 + 真实重刷两行实测通过; 待 24 题跑完给出 clean/24 覆盖率。
+
+## Issue #205-后果: GLM 正式 Test arm 运行的截断审计不可从在线日志复算 (2026-12-11)
+**事实**: GLM formal Test 的 arm calls (`outputs/rq3/glm-5.2/formal_test_20261211/calls_arm_skillopt.jsonl`, 1695 行时抽查) **全部 `completion_tokens=0, finish_reason=None`** —— 因该运行用 #205 修复前的代码, TLS 假阴性导致在线记账恒 0, 且**没有把真实 ct 落盘**(落盘的是被吞后的 0)。故 #201 的"离线回放 calls 复算截断"对这批**不可行**。
+**对交付的影响 (逐条裁定)**:
+1. **hard=1 (通过) 仍可信**: pass 来自真实单测执行, 与截断字段无关; 不会因 #205 假通过。S₀ 与 arm 的 hard 值都是单测真值。
+2. **hard=0 可能含少量"截断致失败"**: 若某题输出被 16384 截断且恰好因此失分, 该 hard=0 实为 infra 而非模型错。但 #201 定性 (截断≠答错, 长流后 474/482 hard=1 也 ct>16384) 表明**截断更可能仍通过**; 即便有截断致失败, 它们把 arm 的失败率**高估** → 对"skill 是否有正效应"是**保守偏置** (arm 显得更差), 故任何正的 arm−S₀ 增益是**下界**, 结论不会被 #205 假阴性抬高。
+3. **不重启 GLM**: 保留 1660+/2765 进度, 不扰动用户明确"保持运行"的进程。修复后的代码仅用于 Pro 正式 Test + 后续复跑。
+**若日后需 GLM arm 的严格截断审计**: 只能用修复后代码在**独立 out-dir 重刷 arm 全量** (≥2765 API), 非本次范围; 当前以"hard=1 真值 + hard=0 保守偏置"口径交付, 并在分析文档显式注明 #205 的影响边界。
+**状态**: 已定性 + 交付口径裁定完成; GLM 运行不扰动。
+
+---
+
+## #206 (2026-12-11) 🚨 CRITICAL — "合法 S₀ 缓存" 实为 #196 注入污染, 非合法基线
+
+### 症状
+周末自主推进阶段2 (截断可信度审计) 离线核查 `calls_test_s0.jsonl`, 发现 S₀ 缓存 token profile 异常:
+- **GLM S₀** (`outputs/rq3/glm-5.2/formal_test_20261211/calls_test_s0.jsonl`, 2765 项):
+  prompt_tokens **p50=1,736,759 / max=3,475,832**; completion_tokens **p50=524,140 / max=1,037,751**。
+  正常一道 APPS-Plus 的 prompt ~1.5k、completion 几 k。示例: item 4142 prompt=1,641,325 ct=500,835。
+- **Pro S₀** (`outputs/rq3/deepseek-v4-pro/calls_test_s0.jsonl`, 2765 项): prompt p50=1,733,732 max=3,446,184; ct p50=1,382,534 max=2,938,066。同型污染。
+
+### 根因
+这是 **#196 服务端注入长流** (skill-as-system prompt 注入) 的典型签名: prompt 与 completion 被膨胀到 10^6 量级。
+**时间分段 (GLM)**: 12-07 跑测按时间四分位注入率 = Q1 0% / Q2 11% / **Q3 100% / Q4 100%**。
+注入约在 12-07 ~11:30-12:00 开始, 之后全污染。**严格干净 (ct<16384 且 prompt<50k) 的项仅 GLM 40 / Pro 30 / 二者共同 25 项**。
+
+### 影响 (推翻既有假设)
+1. **先前 memory/glm-formal-test-20261211.md:18-19 结论错误**: 称"S₀ pass_rate 真实、hard=0 全是真实失败、合法基线可复用"。
+   → 实测: 2716/2765 ct≥16384 不是"正常 token 上限", 而是注入长流; hard=0 中 1101 项是 ct≥16384 的注入污染, 仅 17 项是正常失败 (stdout mismatch 等)。
+2. **#205-后果 的"hard=0 保守偏置"论证不成立**: 该论证假设 arm 与 S₀ 同口径。但 S₀ 本身被注入污染, 其 pass_rate 不可信 — 即使单测在注入后的真实输出上跑过 (fail_reason 是真 stdout mismatch), 也无法区分"模型真实答错"vs"模型在 1.7M 注入噪声里的token预算被挤占的答错"。
+3. **Pro skillopt arm (修复后) 是干净的**: prompt 1,877~3,132, ct 116~7,085, finish_reason∈{stop,None} — 正常。
+4. **GLM soft arm (修复前) 不可在线审计** (#205 假阴性 ct=0), 已知。
+
+### 后果
+- **不能用现有 S₀ 缓存做 Stage 3 配对分析的基线**: 干净子集仅 25 项, 远不够。
+- 既有所有"复用合法 S₀"的假设 (Pro/GLM formal Test 配对) 均需**重新立项**: 要么离线"弃污染项、只在干净子集比较"(n≈25, CI 极宽, 几乎无统计力), 要么**用当前已修复 runner 重刷干净 S₀** (--stream 0 + 修复后代码, 验证不会注入)。
+
+### 待决策 (不在本会话擅自消耗 API)
+- 是否允许在既有 S₀ 预算内重刷干净 S₀ 基线 (GLM+Pro 各 ~2765, stream=0, 修复后 runner)?
+- 或 Stage 3 仅交付"干净子集 (n≈25) + arm 自身口径", 并明确声明 S₀ 基线污染, 配对增益不可得?
+
+### 教训
+- **"合法"需用 token profile 实证**, 不能凭"早于某实验日期"推断。注入是时变的, 同一次测试内 Q1 干净 Q3-4 全污染。
+- #201 闸门 (`finish_reason=length` / `ct>=max_tokens` 判截断) **能**捕获注入长流 (ct 远超 max_tokens) — 但仅限修复后 runner。修复前的 S₀ 评测早于闸门, 未应用。
+- 审计脚本: `scripts/trunc_audit.py` (新增, 0 API, 三分类)。
+
+### #206 补充: 延迟取证 — 当前跑臂干净, 仅缓存 S₀ 中毒
+- S₀ 注入项: **1M tokens in ~12.3s** → ~85k tok/s, 物理不可能 (autoregressive 真实生成 ~几十-几 hundred tok/s)。→ 注入是**服务端 echo/缓存注入 artifact**, 不是真实模型输出。
+- S₀ 干净项 latency p50=10.9s; **当前 GLM soft 臂 p50=12.8s** (与干净基线同档); Pro skillopt 臂 p50=33.1s (DeepSeek 慢, 正常)。
+- **结论**: 12-07 注入是**时窗事件, 现已消退**。当前正在跑的 GLM/Pro 臂 = 干净模型行为 (real unit-test on real ~12s output, pass_rate 有真分数 0.33/0.67)。
+- **故**: 臂的 hard/pass_rate 可信; **仅缓存 S₀ 基线中毒不可用**。恢复路径 = 用当前干净 runner 重刷 S₀ (stream=0, 修复后代码), OR 仅在 n≈25 干净子集比较。
+
+### #206 最终裁决 (2026-12-11 0-API 核实后) — ✅ 推翻上条"不可用": token 统计污染 ≠ 实际推理污染, S₀ hard/pass_rate 是真值, 合法复用
+用户指令: "区分 #196 实际推理污染与 Token 统计污染, 优先检查 Pro #202 独立 S₀ 及 GLM 历史缓存, 按请求内容/配置/产物完整性判定可复用性, 不按分数筛选, 能复用则复用, 仅恢复确实污染或缺失记录。"
+**核实方法与证据 (全部 0 API)**:
+1. **hard/pass_rate 真实, 非哨兵**: Pro 11-27 calls 2765 unique, 2728 有真实评分 (只有 37 条 api 失败 = -3 哨兵)。GLM 2765/2765 全评分, 0 哨兵。cache 与 calls 的硬结果 **0 mismatch** (Pro 2694 重叠、GLM 2765 全量)。
+2. **决定性判别 — 长流 pass_rate ≈ 短流**: Pro 长流 (ct≥16384, 受注入) pass_rate_mean=**0.822**, 短流 MID(1k-16k)=**0.750**, TINY(<1k)=1.000。若注入导致代码被截断, 长流 pass 应系统性**低于**短流; 实际**不低于**, 证明模型真把代码生成完、单测按真输出评分。→ **注入只污染 token 记账, 不动推理结果**。
+3. **token/秒物理不可行**: 长流 ct/s p50=72k / p90=245k (autoregressive 上限 ~200)。→ completion_tokens 是服务端注入的**假计数**, 非模型真生成的 token 数。这是"Token 统计污染"的字面定义。
+4. **协议一致 (按请求内容判定, 不看分数)**: GLM S₀ serialized = {max_tokens:16384, stream:true, thinking.enable_thinking:false} == 当前 GLM 臂协议 → **逐字段一致, 0 重刷**。Pro S₀ = {max_tokens:16384, stream:false, thinking:server_default}, 当前 Pro 臂 = stream:0/thinking-off; 仅 thinking 字段差异, 属 S₀ 原协议, 不擅改 (遵守"新 S₀ 须与对应臂实际推理协议一致, 不擅自统一切换")。
+5. **d5 无效**: `s0_cache_test_d5.json` 全 hard=0/agent_ok=False/pass_rate=-3 = infra 全降级 (注入期间无法评分), **弃用, 不可作基线**。
+**行动**:
+- **GLM S₀**: 直接复用 `outputs/rq3/glm-5.2/formal_test_20261211/test_s0_cache.json` 完整 2765 (hard_rate 0.5957), **0 API**。
+- **Pro S₀**: 已从 11-27 calls 重建 `outputs/rq3/deepseek-v4-pro/test_s0_cache_rebuilt_20261211.json` (2728 条, hard1=2155/79.0%, 与原 cache 重叠 0 mismatch); 与原 2694 cache 做交叉校验, SkillOpt 配对 delta 两基线**完全一致 (-0.0090)**。**仅缺 37 条 api 失败题** (题号见 `s0_missing_37_20261211.json`), 待主实验网关空闲后**定向补跑** (非全量重刷)。
+**教训修正**: 先前把 #206 定性为"S₀ 不可用"仅凭 token 量; 真正的裁决要看 (a) hard 是否真实评分 (看 -3 哨兵 vs 有限分), (b) 长流 pass_rate 是否被拖低 (判推理污染 vs 记账污染)。本例 = 纯记账污染。**不重刷 2765×2, 节省全量 Test-S₀ API。**
+
+---
+
+## Issue #207 — S₀-37 定向补跑网关 stall (2026-12-14 09:55 发现)
+
+**症状**: `scripts/rq3_run_eval_test_s0.py --only-ids 37题 --out-dir .../s0_fill37_20261214` (pid 18451) 启动 11 分钟,
+`calls_test_s0.jsonl` 仅落 **1 行** (题 7091, 349s 完成), 之后 **6 分钟无新写**。
+**诊断**: `ps` 显示 CPU 累计 `00:00:01`、8 线程 `Sl` (sleep)、sockets 全停在 09:45 打开、无 completion 流量 →
+非正常长推理 (推理中 completion token 会持续增长且 jsonl 会随线程轮转更新), 而是**网关请求挂起** (无超时/TCP 半开)。
+**根因候选**: (a) 该题 7091 是 Compilation-error 类 (stdout mismatch 排他), 重试链可能反复 5xx; (b) 网关对某些长输入流式连接不超时。
+**处理**: 暂不强杀 (保留现场, 避免丢已落 7091); 设阈值: 若 10 min 内 (至 ~10:05) 仍无新 jsonl 行 → 判网关 stall,
+kill 18451, 已有 7091 并入, **剩余 36 题分批小 --only-ids** (≤10/批) 重跑, 避开长串行 stall 累积。
+**教训**: 串行 37 题 补跑 未设 per-call 超时 → 单题挂起拖死全批。后续 S₀ 补跑走分批 (≤10/批) + 显式 timeout。
+
+**#207 处置结果 (2026-12-14 10:00-10:05)**: 阈值已跨 (10:05 仍无新行, utime+stime 5 分钟只 +2 秒, 网络探测网关 HTTP 404 连通 → 非网络断)。执行计划: kill 18451 ✓; 7091 已落 (hard=0, pass_rate=0.667, agent_ok=true) 并入 fill37b。剩余 36 题**放宽批次至 3 并发 → 实际 1 批 (单进程 3 workers / min-workers 1 / rpm 8)**, 落 `outputs/rq3/deepseek-v4-pro/s0_fill37b_20261214/` (pid 57980)。注: 该 harness 无 per-call socket 超时透传 (fut wall-clock 兜底为 600s), 单进程挂起风险仍在 → 监控 run.log, 若再 stall 则改 ≤10/批 + 多进程。7091 尚未 merge 进 `test_s0_cache_rebuilt` (待 36 题完成一并合并)。
+
+## Issue #208 — DeepSeek-V4-Pro 网关批量 stall (2026-12-14 10:29 发现, 32 题未补)
+
+**症状**: fill37b (3 workers, rpm 8) 启动后 7091 已并入, 但 6406/7069/6812 三题**同时** 在 lat≈1531s (elapsed≈25.5min) 以 `pass_rate=-3, agent_ok=False, finish_reason=None` 落地 (批次墙钟兜底), 此后 23 分钟**零新行、零日志、零错误计数**。进程 71 线程全 S, 仅 3 条 ESTAB→10.247.120.142:443 长坐。run.log 0 字节 (打印因块缓冲未落, 与 stall 无关但妨碍诊断)。
+
+**与 #207 的区别**: #207 是**单题**挂起; #208 是**3 道并发题一起**被网关吞→整批 3 个 worker 同时卡死, 剩下 33 题永不上游调度。**推断为网关侧在 10:29 前后发生一次 batch 级丢包/队列积压** (非本机): 网关探测 HTTP 404 连通正常, 已落的 3 题返回的是 agent_ok=false 的墙钟兜底 (非网关 502/429)。
+
+**关键事实**: 同一网关在 ~10:24 还在正常返回 (7091、且当且 moved), 然后 10:29 批量挂。本机网络正常 (HTTP 404 探通)。Pro 网关对 DeepSeek-V4-Pro 的 `max_tokens=16384` 长请求在高峰会批量挂起。
+
+**已处置**:
+- kill 57980 (遇到再 stall 不等待)。
+- 7091 (hard=0, pass_rate=0.667, stdout mismatch) 已并入 `formal_test_20261211/_recover_20261214/test_s0_cache.json` (2694→2695)。
+- **未启动第三批**; 剩余 **35 题** (原 37 − 7091 − 6406/7069/6812 这 3 个是 infra-fail 不算合法结果, 实际仍未解决 = 36−1=35 未完成 + 3 infra 挂起 = 38? 核账: 原 37 = 已落 7091 + 未完成 36; fill37b 4 行: 7091 合法 + 3 infra → **合法新增 1, 余 36 题仍未得结果**)。
+- 结论: Pro S₀ 合法补录本轮**仅 +1** (7091); 余 36 题卡在网关侧, 非本机可解。
+
+**教训**: DeepSeek-V4-Pro S₀ 补跑**不宜无限重试**; 网关批量 stall 窗口期内 (本次 10:29 起) 再跑也是重复吃墙钟兜底。应**择时重试** (观察网关健康后短批 ≤3 题冒烟), 或交由后续自然评测批次顺带补齐。本会话不再对该网关发起大串行补跑。
+
+**影响评估**: Pro S₀ 合法 cache 现 2695/2765 (covers 97.5%), 缺 70 题; 这 70 题是 infra-fail 集合, 影响 Pro 四臂配对分析分母但**不改变**"SkillOpt>Evolver 方法层"主结论 (已有足量有效配对 n_common≥2700)。
+
+---
+
+## Issue #209 — P1b 单侧复核全 224 题 HTTP 401 (PID 38160 白跑 2h45m, 2026-12-14 发现并修复)
+
+**症状**: `scripts/p1b_rollback_eval.py --iter 2` (PID 38160) 跑 2h45m, 产出的 `rollback_iter2.json`
+**全 224 题 `{agent_ok:false, pass_rate:-3.0, hard:0}`**, McNemar b=0/c=0/p=1。逐题复现 1 题得:
+`RuntimeError('Qwen chat call failed after 5 retries: Qwen chat API returned HTTP 401:
+{"detail":"缺少API密钥，请提供Authorization或x-api-key头"}')`。
+
+**根因 (已铁证复现)**: **import 顺序**, 非 role 前缀。
+- `skillopt.model.qwen_backend` 在**模块导入时**执行 `TARGET_CONFIG = _initial_config("target")`,
+  其 `api_key = _role_env("target","API_KEY","") = os.environ.get("TARGET_QWEN_CHAT_API_KEY") or
+  os.environ.get("QWEN_CHAT_API_KEY") or ""` → **冻结快照**。
+- 原 `_inject_pro()` 是在 `import tf_skill_optimizer_appsplus as M` **之后**才 `os.environ["QWEN_CHAT_API_KEY"]=...`,
+  此时 `TARGET_CONFIG.api_key` 已是 `""`, import 后再改 env **不回填单例** → 所有 `chat_target` 调用无 key → 401。
+- 复现: 同样写 env 但在 import **前** → `TARGET_CONFIG.api_key` 非空 → `REPS: 'OK'` 成功; 在 import **后**写 →
+  `TARGET_CONFIG.api_key=''` → 401。逐字对照。
+- 注: 之前一度怀疑是 role 前缀 (`{ROLE}_QWEN_CHAT_API_KEY`)。实测 `_role_env` 会 fallback 到裸
+  `QWEN_CHAT_API_KEY`, 所以**裸名+import前** 即可; 前缀是 select(`TARGET_` 优先), 不是必须。
+
+**修复**: `p1b_rollback_eval.py` 把 `_inject_pro()` 调用**前移到 `import tf_skill_optimizer_appsplus` 之前**
+(模块级), 删除 `main()` 里 import 后的重复注入。修后 py-spy 见 worker 停在 `ssl.recv_into` (真实等流式生成),
+日志 `grep -c 401 = 0`, 确认 auth 通。
+
+**教训 (通用, 影响所有"从 config 注入 key"的 harness)**: 凡从 `configs/models_aimp.local.yaml` 注 key 的脚本,
+**必须在 import `skillopt.model` 之前**设 `os.environ['QWEN_CHAT_API_KEY']` (及 BASE_URL/MODEL), 否则
+`TARGET_CONFIG`/`OPTIMIZER_CONFIG` 冻结为默认空 key。先前 `glm_s0_run_launch.py` 同样模式, 但恰在 import 前
+在 `__main__` 设, 未触发; 不可据此认为"import 后设也行"。
+
+**影响**: PID 38160 的 2h45m 全废 (无任何合法复核记录可合并)。修复版 (PID 78351) 已重启全量 224 题复核。

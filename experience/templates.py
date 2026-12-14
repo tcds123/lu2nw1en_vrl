@@ -171,6 +171,121 @@ Your merged, generalized, deepened skills:"""
 
 
 # ============================================================
+# v2: 证据锚定版 — 反转"泛化偏置" (Issue #191, docs/evolver_v2_design_20261208.md)
+#   现行 GROUP_ADVANTAGE / CROSS_PROBLEM_MERGE 显式"REJECT specific/domain",
+#   把唯一有信号的题特异/接口特异规则系统性抹掉, 导致经验池 iter1 即落固定点。
+#   v2 要求每条经验必须锚定到真实失败信号, 合并按"触发条件聚类"保留互异失败模式。
+#   开关默认 OFF → 旧模板逐字节不变 (零回归)。
+# ============================================================
+GROUP_ADVANTAGE_TEMPLATE_V2 = """You are an expert in prompt engineering for code generation.
+
+For the SAME coding problem, {num_rollouts} different system prompts were generated and tested.
+Below are the results, ranked from BEST to WORST by unit-test pass rate.
+Each rollout includes its **failure signal** (the actual unit-test failure / stdout mismatch / runtime error the candidate produced, if any).
+
+## Problem
+{problem}
+
+## Observed Failure Signals (anchor your skills to THESE)
+{fail_reason_evidence}
+
+## Rollouts (sorted by quality)
+{rollout_summaries}
+
+## Learning Objective
+{learning_objective}
+
+## Task: Extract EVIDENCE-ANCHORED Skills
+
+Analyze WHY the high-scoring prompts beat the low-scoring ones. Crucially: many real gains come from
+interface-specific or failure-specific rules (e.g. exact output formatting, how the harness invokes the
+function, a specific algorithmic trap triggered by the input constraints). **Do NOT discard a rule merely
+because it is specific** — a specific rule that is anchored to an observed failure is the most valuable kind.
+
+For EACH skill you extract, use this STRUCTURED format:
+
+```
+[G#]. <Title (5-10 words summarizing the tactic)>
+
+**Anchor**: <cite the concrete evidence from THIS problem: the fail_reason fragment / the stdout mismatch
+   (got → want) / the runtime error / the interface signature. If you cannot cite one, DROP the skill.>
+**When to apply**: <What task characteristics or signals trigger this skill? Name them concretely.>
+**What to do**: <The specific technique — concrete and actionable, 2-4 sentences. Quote exact prompt text.>
+**Example**: <A concrete before→after of what the system prompt should say.>
+**Why it works**: <What specific failure mode from the Anchor does this prevent?>
+**Scope**: <"works in this language/interface" or "broad" — be honest; a rule requiring C++-only or
+   stdin-only behavior must say so, so it is not applied where it does not hold.>
+```
+
+## Evidence Check (replaces the old generalization filter)
+For EACH skill:
+- It MUST have a non-empty **Anchor** citing a real failure/format signal. No anchor → drop it.
+- Prefer specific, checkable rules over vague advice. "Use `print(repr(result))` when expected output is `[2]`"
+  is BETTER than "format output carefully".
+- If the same rule is mechanically inapplicable in the target language/interface (e.g. integer-overflow advice
+  for a Python target, `input()` advice when the harness calls a function), mark **Scope** accordingly.
+- Avoid restating generic platitudes that the initial system prompt already contains (e.g. "work through
+  samples by hand", "check edge cases") — these carry zero marginal signal. Skip them.
+
+Extract exactly {num_experiences} structured skills. Wrap ALL in <Experiences>...</Experiences> tags.
+
+Your analysis and structured skills:"""
+
+
+CROSS_PROBLEM_MERGE_TEMPLATE_V2 = """You are managing a pool of prompt engineering best practices for code generation.
+
+Below are candidate skills, each extracted from rollouts of specific problems and each carrying an **Anchor**
+(the real failure/format signal that motivated it). Several skills may share the same Trigger but address
+DIFFERENT failure modes — those must ALL be preserved, because they are different pieces of signal.
+
+## Candidate Skills (from {num_problems} problems)
+{candidate_experiences}
+
+## Current Experience Pool
+{current_pool}
+
+## Task: Merge by Trigger, Preserve Distinct Failure Modes
+
+1. **Cluster by Trigger**, not by broad topic. Two skills with the same `When to apply` trigger are candidates to merge;
+   skills with different triggers are NOT.
+2. **Merge only within the same trigger** — collapse only when two skills address the SAME failure mode with the same fix.
+   Do NOT merge away distinct failure modes just because the wording is similar.
+3. **Preserve concreteness**: when merging, keep the most specific, checkable Example and the tightest Anchor. Never replace a
+   concrete rule with a vague generic one.
+4. **Applicability filter**: if a skill's mechanism does not hold in the target interface (e.g. C++ overflow advice on a
+   Python target, `input()` advice when the harness calls a function by name), either drop it or tag it `// Scope: ...`.
+5. **Drop only true duplicates** (same trigger AND same failure mode AND same fix). Also drop skills that merely restate
+   generic platitudes the initial system prompt already contains.
+6. Output at most {max_experiences} skills, ordered by (breadth of trigger × observed impact).
+
+For each skill you KEEP, use:
+```
+[G#]. <Title (5-10 words)>
+
+**Anchor**: <concrete failure/format signal>
+**When to apply**: <specific trigger>
+**What to do**: <concrete, actionable; quote exact prompt text>
+**Example**: <concrete before→after>
+**Why it works**: <failure mode prevented>
+// Scope: <language/interface scope or "broad">
+```
+
+Output format:
+<Experiences>
+[G0]. <Title>
+**Anchor**: ...
+**When to apply**: ...
+**What to do**: ...
+**Example**: ...
+**Why it works**: ...
+// Scope: ...
+...
+</Experiences>
+
+Your merged, distinct-failure-preserving skills:"""
+
+
+# ============================================================
 # Step 4: 批量经验更新 — ADD / UPDATE / DELETE / KEEP (保留兼容)
 # ============================================================
 EXPERIENCE_UPDATE_TEMPLATE = """You are managing a pool of prompt engineering best practices.

@@ -177,7 +177,19 @@ from json2parquet_skillopt import (  # noqa: E402
 )
 
 # 复用经验蒸馏模板 (Group Advantage + Cross-problem merge, 通用无 LCB-specific)
-from experience.templates import GROUP_ADVANTAGE_TEMPLATE, CROSS_PROBLEM_MERGE_TEMPLATE  # noqa: E402
+from experience.templates import (  # noqa: E402
+    GROUP_ADVANTAGE_TEMPLATE, CROSS_PROBLEM_MERGE_TEMPLATE,
+    GROUP_ADVANTAGE_TEMPLATE_V2, CROSS_PROBLEM_MERGE_TEMPLATE_V2,
+)
+
+# Stage-4 A_resguard 门控纯函数 (scripts/resguard_gate.py, 0 API, 与离线研究同源避免两套实现漂移)
+def _load_resguard():
+    _sp = os.environ.get("RESGUARD_SCRIPTS_DIR") or os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "scripts"))
+    if _sp not in sys.path:
+        sys.path.insert(0, _sp)
+    import resguard_gate as _rg  # noqa: PLC0415
+    return _rg.compute_resguard_stats, _rg.resguard_decision
 
 # 2. 路径常量: APPS_Plus
 S0_DEFAULT = "/data/zhuldz/skillopt/skillopt/envs/appsplus/skills/initial.md"
@@ -523,24 +535,60 @@ def _evaluate_d5(prediction_text: str, test_code: str, question: str) -> dict:
 # ===================================================================
 # B 模型生成 + 单测 (3. cap=16384; env=appsplus)
 # ===================================================================
+def _salvage_net(val_items, s0_cache, run_dir, t):
+    """#190 恢复: 从已落盘 net_val_iter{t}.jsonl 中**复用合法逐题结果**, 仅返回需要重评的题。
+    合法候选 (cand_agent_ok=True 且 cand_status∈{0,1}) 直接复用; 其余 (cand_agent_ok=False →
+    infra/wall-clock-timeout) 需重评。返回 (salvaged: {id: run_one 形态}, retry_items: [item])。
+    仅重评缺失题; 合法结果不重跑 (不扩大 API、不反复跑)。
+    """
+    fp = os.path.join(run_dir, f"net_val_iter{t}.jsonl")
+    salvaged, need = {}, []
+    if not os.path.exists(fp):
+        return salvaged, list(val_items)
+    recs = {}
+    for line in open(fp, encoding="utf-8"):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            r = json.loads(line)
+        except Exception:
+            continue
+        recs[str(r.get("id"))] = r
+    for it in val_items:
+        sid = str(it["id"])
+        r = recs.get(sid)
+        cs = r.get("cand_status") if r else None
+        if r and r.get("cand_agent_ok") is True and cs in (0, 1):
+            salvaged[sid] = {"id": sid, "difficulty": it.get("difficulty", "?"),
+                             "hard": int(cs), "soft": float(cs), "pass_rate": float(cs),
+                             "agent_ok": True, "fail_reason": (r.get("fail_reason") or "")[:200]}
+        else:
+            need.append(it)
+    return salvaged, need
+
+
 def _load_resume_state(run_dir):
     """扫描 run_* 目录的 iter{N}_state.json, 汇总可恢复状态。
     返回:
       done_iters: phase==done 的轮号集合 (可跳过)
       pre_eval:   {t: S_new} 已完成 forward 但评测未完成/丢失的轮 (pre_eval checkpoint 存在,
                   skill_iter{t}.md 已落盘) —— 可直接用已落盘 S_new 重跑 eval_net, 不重训。
+      salvage:    占位 {} (val_items 就绪后由调用方用 _salvage_net 补算, 见 #190)。
       last_best: 已完成轮中最后一个 done checkpoint 的 best_S / best_net (运行态恢复)。
       last_done_t: 最大的 done 轮号 (从 next 继续)。
     """
     import glob as _glob
     done_iters, pre_eval = set(), {}
     last_best_S, last_best_net, last_done_t = None, None, 0
+    states = {}   # {t: raw state dict} 供 --recovery_rounds 读 best_net.n_valid 判脏轮
     for fp in sorted(_glob.glob(os.path.join(run_dir, "iter*_state.json"))):
         try:
             st = json.load(open(fp, encoding="utf-8"))
         except Exception:
             continue
         t = int(st.get("t", 0))
+        states[t] = st
         if st.get("phase") == "done":
             done_iters.add(t)
             if t > last_done_t:
@@ -553,29 +601,78 @@ def _load_resume_state(run_dir):
                 pre_eval[t] = open(sk, encoding="utf-8").read()
     summary = (f"done_iters={sorted(done_iters)} pre_eval_iters={sorted(pre_eval)} "
                f"last_done_t={last_done_t} best_S={'yes' if last_best_S else 'no'}")
-    return {"done_iters": done_iters, "pre_eval": pre_eval,
+    return {"done_iters": done_iters, "pre_eval": pre_eval, "salvage": {},
             "last_best_S": last_best_S, "last_best_net": last_best_net,
-            "last_done_t": last_done_t, "summary": summary}
+            "last_done_t": last_done_t, "states": states, "summary": summary}
+
+
+# ---- #190 progress 心跳 (派生式墙钟基准) ----
+# 每个 _call_with_wall_clock 调用维护一个局部 dict (hb['last']), worker 线程把它的 progress hook
+# 指向那个 dict, 主线程读同一个 dict。thread-local 的"目标": 每个 worker 线程各自知道往哪个 dict 打点,
+# 跨线程不串台。chat_target 在每次 attempt 边界回调 → 推进 hb['last']。
+class _ProgressTarget(threading.local):
+    box = None      # worker 线程当前的 hb dict; 主线程 / 未设置时为 None
+
+
+_PTARGET = _ProgressTarget()
+
+
+def _set_progress_target(box):
+    _PTARGET.box = box
+
+
+def _on_progress(_stage=None):
+    box = _PTARGET.box
+    if box is not None:
+        box["last"] = time.time()
+
+
+# 安装到后端 (一次): chat_target 在每次 attempt 返回/进入限流等待时回调 _on_progress, 使
+# "排队/退避"不被当成 hang; 真正的"等响应头" hang 期间无心跳→派生墙钟照常触发 (#190)。
+try:
+    _qb.set_progress_hook(_on_progress)
+except Exception:  # noqa: BLE001 — 老后端无该 hook 时降级为纯常数墙钟 (仅兼容, 不应发生)
+    pass
 
 
 def _call_with_wall_clock(fn, wall_sec, label):
-    """在守护线程里跑 fn(); 主线程最多等 wall_sec 秒。
+    """在守护线程里跑 fn(); 主线程做**派生式**墙钟看门狗 (#190)。
+
+    语义演进:
+      - 旧版: th.join(wall_sec) —— 固定墙钟, 把"排队/限流/退避等"也算进去, 且网关 hang 时
+        socket timeout 不触发→空等满墙钟 (#190 根因之一)。
+      - 新版: 以 thread-local `last_progress` 心跳为基准, 仅当"距上次进展"超过 wall_sec 才判超时。
+        chat_target 在每次 attempt 返回/进入限流等待时打心跳 (qwen_backend progress hook),
+        因此: (a) 在 worker 线程排队等待不推进心跳→不计入; (b) 网关 hang 时单次 attempt 的
+        socket timeout (300s) 会先如实触发, 不再空等; 固定 wall_sec 仅兜"连 socket timeout 都没
+        触发"的极端 hang。thread-local 天然按题隔离, 并发安全。
     超时: 抛 TimeoutError (worker 线程无法强杀, 留作 daemon 后台, 进程退出时回收)。
-    用于兜住 http.client 在 '等响应头' 阶段无限阻塞 —— 这种 hang 不触发 socket 读超时, 只能靠墙钟。
     fn 的返回值经 holder 传回。异常在 holder 里原样重抛。"""
+    # 跨线程可见的共享心跳 dict: worker 在 attempt 边界写 (progress hook), 主线程读同一个 dict。
+    # 这样才是真正的"派生式" — 排队/退避不推进心跳不计入, 任一 attempt 边界推进即续期;
+    # 网关在"等响应头"阶段 hang 时不再有心跳 → 派生墙钟触发 (#190)。
+    # (thread-local _ProgressTS 无法让主线程读到 worker 的值, 故此处用局部 dict 承载。)
     holder = {}
+    hb = {"last": time.time()}
 
     def _runner():
+        _set_progress_target(hb)          # 本 worker 线程的 progress hook 写到 hb['last']
+        hb["last"] = time.time()          # 进入 worker 即打一次, 计时从"真正开始执行"起算
         try:
             holder["val"] = fn()
-        except BaseException as e:   # noqa: BLE001 — 原样传递, 由调用方 except 接
+        except BaseException as e:        # noqa: BLE001 — 原样传递, 由调用方 except 接
             holder["err"] = e
+        finally:
+            _set_progress_target(None)    # 退出即复位
 
     th = threading.Thread(target=_runner, name=f"wall-{label}", daemon=True)
     th.start()
-    th.join(wall_sec)
-    if th.is_alive():
-        raise TimeoutError(f"{label}: wall-clock {wall_sec}s exceeded")
+    while True:
+        th.join(min(5.0, max(0.5, wall_sec)))
+        if not th.is_alive():
+            break
+        if time.time() - hb["last"] > wall_sec:
+            raise TimeoutError(f"{label}: no progress for {wall_sec}s (derived wall-clock)")
     if "err" in holder:
         raise holder["err"]
     return holder.get("val")
@@ -623,21 +720,42 @@ def run_one(item: dict, skill_content: str, stage: str = "tf_b") -> dict:
     qid = str(item["id"])
     res = {"id": qid, "difficulty": item.get("difficulty", "?"),
            "hard": 0, "soft": 0.0, "pass_rate": -3.0, "agent_ok": False, "fail_reason": ""}
-    # 单题墙钟: 覆盖 build+chat(含重试退避+socket)+eval 全链路。run_one 正常约 60-120s;
-    # 给到远大于之的上限, 仅用于兜底 http.client 等头阶段的"无限 hang" (#185)。
-    _RUN_ONE_WALL = float(os.environ.get("TF_RUN_ONE_WALL_SEC", "900"))
+    # 单题墙钟 (#190): 派生式 — 仅当"距上次进度心跳"超过该值才判超时, 排队/限流/退避不计入。
+    # 因此可给宽松值兜住 Pro 长尾 (p99≈1530s) 而不误杀; 真正的"等响应头"hang 由 300s socket
+    # timeout 触发心跳停止→派生墙钟兜底。默认 2400s > 外层 _FUT_WALL, 避免内外层倒挂。
+    _RUN_ONE_WALL = float(os.environ.get("TF_RUN_ONE_WALL_SEC", "2400"))
     try:
         def _work():
             system = _build_system(skill_content)
             user = _build_user(item)
             response, _ = chat_target(system=system, user=user, max_completion_tokens=16384,
                                       retries=5, stage=stage, timeout=300)
+            # #201 截断证据: trunc_capture_patch 用 threading.local 记账, 而 chat_target 实际在此
+            # worker 线程 (_call_with_wall_clock 的 wall-* 线程) 里执行 —— 必须在**同一线程**读取,
+            # 否则外层 _one 线程读 last() 恒为空 (finish_reason=None/ct=0 → 闸门假阴性)。
+            try:
+                import trunc_capture_patch as _tcp  # noqa: PLC0415 — scripts/ 已在 sys.path
+                _tr = _tcp.last()
+                _tot = _tcp.totals()
+                _trunc_meta = {"finish_reason": _tr.get("finish_reason"),
+                               "trunc_usage": _tr.get("usage"),
+                               "totals": _tot}
+            except Exception:  # noqa: BLE001 — 诊断层缺失不影响主流程
+                _trunc_meta = {}
             # D5 (codex P0): fn-call 题 (stdin 是 stringified list) 走 function-call harness,
             # 其余 stdin 题走原 SkillOpt appsplus_evaluate。唯一拦截点, 270 stdin 题路径不变。
-            return _evaluate_d5(response, item["test_code"], str(item.get("question", "")))
+            ev = _evaluate_d5(response, item["test_code"], str(item.get("question", "")))
+            ev["_trunc"] = _trunc_meta
+            return ev
         ev = _call_with_wall_clock(_work, _RUN_ONE_WALL, f"run_one:{qid}")
         res.update({"hard": ev["hard"], "soft": ev["soft"], "pass_rate": ev["pass_rate"],
                     "agent_ok": True, "fail_reason": ev.get("fail_reason", "")[:200]})
+        res["_trunc"] = ev.get("_trunc", {})
+        # Stage-4 P1b (additive, 默认 OFF=字节不变): TF_CAPTURE_CAND_CODE=1 时把候选提取代码随 run_one
+        # 结果返回, 落 eval_net per_item → 后续可在**整 val** 取决是否重评候选 (0 API) 补齐回归观测。
+        # 仅诊断/复核用; 不进任何门控判据。默认关闭 (历史 log 格式与体积不变)。
+        if os.environ.get("TF_CAPTURE_CAND_CODE") == "1":
+            res["_code"] = (ev.get("code") or "")[:12000]
     except TimeoutError as e:
         res["fail_reason"] = f"wall-clock-timeout: {e}"
     except Exception as e:
@@ -669,7 +787,43 @@ def rollout_group(item, s0, experiences, s0_pass, g, variant_temps, rewriter_par
     #   - llm 已通过 _TEMP_MUTEX 串行 (临界区临时改 TARGET_CONFIG.temperature), 无需 ThreadPool 并发;
     #   - 失败显式记 reason 并回退 s0 (单候选失败可接受, 与 S₀ 对比仍有效);
     #   - 但 g 个全失败 → abort (历史 bug 正是全静默回退全 S₀, 让 rewriter 形同未运行)。
-    hints = [f"Produce variation #{i+1}: take a slightly different angle on the failure modes." for i in range(g)]
+    # P2 (Stage-4): 候选多样性 — 每候选**显式指派不同的失败机制桶**, 迫使其攻击互补的失败面而非
+    # 都修同一批"易救"题 (旧 hint "take a slightly different angle" 导致冗余, 单候选独特贡献仅 18-21%)。
+    # 机制桶覆盖: 输入解析/边界 → 算法与复杂度 → 数值/溢出 → 输出格式 → 反循环/鲁棒性。
+    # 当 g > len(桶) 时循环复用 (桶本身足够互补, 多次覆盖无害); g <= len(桶) 时前 g 个天然互异。
+    # 同一 G、同一预算 (仍 g 次调用), 仅改写每槽 hint 文本, 不改生成逻辑。
+    _MECH_BUCKETS = (
+        "INPUT & EDGE parsing: malformed/empty/whitespace input, boundary values (0, 1, min/max), "
+        "empty or single-element containers, constraints at their extremes",
+        "ALGORITHM & COMPLEXITY: choose the correct algorithmic approach, avoid TLE; verify complexity "
+        "against the stated constraints and pick a tighter data structure if needed",
+        "NUMERIC & TYPE correctness: integer overflow, float precision/rounding, division/by-zero, "
+        "sign handling, large-value arithmetic, correct return types",
+        "OUTPUT-FORMAT discipline: exact output format, separators, trailing content, case, return "
+        "format (list vs scalar), match the contract exactly",
+        "ANTI-LOOP & ROBUSTNESS: mandatory hand-trace on the given I/O before coding, termination "
+        "guarantees, defensive checks for degenerate inputs, avoid infinite loops/recursion depth",
+    )
+    _nb = len(_MECH_BUCKETS)
+    _short = ("input/edge cases", "algorithm & complexity", "numeric/overflow",
+              "output format", "anti-loop robustness")
+    _g_used = min(g, _nb)  # 本次实际覆盖的桶数 (g>nb 时循环, 互补性按前 nb 个算)
+    # P2 A/B 开关: TF_MECH_HINT=0 → 回退旧通用 hint ("take a slightly different angle"), 默认=机制桶。
+    # 仅改写 hint 文本, g/预算/生成逻辑完全不变 → 单一变量对比机制桶 vs 通用 hint。
+    if os.environ.get("TF_MECH_HINT", "1") == "0":
+        hints = [f"Produce variation #{i+1}: take a slightly different angle on the failure modes."
+                 for i in range(g)]
+    else:
+        hints = []
+        for i in range(g):
+            _mine = i % _nb
+            _others = ", ".join(_short[j] for j in range(_g_used) if j % _nb != _mine)
+            hints.append(
+                f"Produce variation #{i+1}. Make this variation PRIMARILY target this failure-mechanism bucket: "
+                f"{_MECH_BUCKETS[_mine]}. The other variations in this batch cover: {_others}; "
+                f"do NOT duplicate their mechanisms. Keep S_0's working parts and add focused PROCEDURAL "
+                f"guidance for THIS bucket."
+            )
     skills = [None] * g
     skill_real = [False] * g          # rewriter 是否产出真实非-S₀ 内容 (clean 后非空且 ≠ s0)
     fail_reasons = [None] * g         # 失败原因 (None=成功)
@@ -730,13 +884,59 @@ def rollout_group(item, s0, experiences, s0_pass, g, variant_temps, rewriter_par
         variants.append({"skill": skills[i], "pass": pr, "delta": pr - s0_pass,
                          "hard": results[i]["hard"], "agent_ok": results[i]["agent_ok"],
                          "temp": variant_temps[i], "real": skill_real[i],
+                         "test_fail_reason": results[i].get("fail_reason", ""),
                          "rewriter_fail_reason": fail_reasons[i]})
     return qid, variants
 
 
-def distill_experiences(problem, variants, num_exp=3):
-    """组内好坏对比蒸馏经验 (GROUP_ADVANTAGE_TEMPLATE)."""
+def distill_experiences(problem, variants, num_exp=3, v2=False):
+    """组内好坏对比蒸馏经验 (GROUP_ADVANTAGE_TEMPLATE).
+
+    v2=True (OFF-default, additive): 用 M1 去偏模板 GROUP_ADVANTAGE_TEMPLATE_V2 —
+    删 "REJECT specific/domain" 泛化偏置, 加 **Anchor** 必填字段 (引用 fail_reason/stdout/
+    runtime/signature), 并把每题真实 fail_reason 串入 prompt 作为证据锚点。v2=False → 现行不变。
+    """
     ranked = sorted(variants, key=lambda v: v["delta"], reverse=True)
+    # fail_reason 证据: 取各 variant 首个真实 rewriter_fail_reason (S₀-fail 题的失败信号)。
+    # #195 (2026-12-08): rewriter_fail_reason 对真实变体恒 None (仅 rewriter 侧问题填), 故 v2 下
+    # 改以测试侧 fail_reason (run_one 返回, 含 stdout mismatch/got/want/运行错) 作证据锚点; v1 不变。
+    def _signal(v):
+        fr = v.get("rewriter_fail_reason")
+        if v2:
+            tf = v.get("test_fail_reason")
+            if tf and isinstance(tf, str) and tf.strip():
+                return tf.strip()
+        return fr if (fr and isinstance(fr, str) and fr.strip()) else None
+
+    fail_signals = []
+    for v in ranked:
+        fr = _signal(v)
+        if fr:
+            fail_signals.append(fr[:300])
+    fail_reason_evidence = "; ".join(dict.fromkeys(fail_signals)) or "(无 fail_reason 信号)"
+    if v2:
+        summaries = []
+        for idx, v in enumerate(ranked):
+            fr = _signal(v) or "(none)"
+            summaries.append(
+                f"### Rollout {idx+1} (delta={v['delta']:+.3f}, pass={v['pass']:.3f})\n"
+                f"fail_reason={fr.strip()[:200]}\n"
+                f"<system_prompt>\n{v['skill'][:1500]}\n</system_prompt>"
+            )
+        prompt = GROUP_ADVANTAGE_TEMPLATE_V2.format(
+            num_rollouts=len(ranked),
+            problem=problem[:2000],
+            fail_reason_evidence=fail_reason_evidence[:800],
+            rollout_summaries="\n\n".join(summaries),
+            learning_objective="Identify prompt-writing techniques that increased unit-test pass-rate (delta vs S_0 baseline).",
+            num_experiences=num_exp,
+        )
+        try:
+            out = llm("You are an expert in prompt engineering for code generation.",
+                      prompt, max_tokens=1500, temperature=0.3, stage="tf_distill")
+            return extract_experiences(out)
+        except Exception as e:
+            return f"(distill failed: {e!r})"
     summaries = []
     for idx, v in enumerate(ranked):
         summaries.append(
@@ -758,9 +958,15 @@ def distill_experiences(problem, variants, num_exp=3):
         return f"(distill failed: {e!r})"
 
 
-def merge_experiences(all_exp, current_pool, max_exp=12):
-    """跨题合并去重 (CROSS_PROBLEM_MERGE_TEMPLATE)."""
-    prompt = CROSS_PROBLEM_MERGE_TEMPLATE.format(
+def merge_experiences(all_exp, current_pool, max_exp=12, v2=False):
+    """跨题合并去重 (CROSS_PROBLEM_MERGE_TEMPLATE).
+
+    v2=True (OFF-default, additive): 用 M2 去偏模板 CROSS_PROBLEM_MERGE_TEMPLATE_V2 —
+    按 trigger 聚类、同 trigger+同失败模式才合并、保留互异失败模式的具体配方, 不做
+    "Reject problem-specific" 泛化压缩 (该偏置导致经验池 iter1 即坍缩为 9 条通用陈词)。v2=False → 现行不变。
+    """
+    tmpl = CROSS_PROBLEM_MERGE_TEMPLATE_V2 if v2 else CROSS_PROBLEM_MERGE_TEMPLATE
+    prompt = tmpl.format(
         num_problems=len(all_exp),
         candidate_experiences="\n\n---\n\n".join(all_exp),
         current_pool=current_pool,
@@ -774,10 +980,31 @@ def merge_experiences(all_exp, current_pool, max_exp=12):
         return current_pool
 
 
-def compose_global_skill(s0, experiences):
-    """用经验池合成新一轮全局 skill (S_0 + 经验合并)."""
+def compose_global_skill(s0, experiences, v2=False, current_skill=None):
+    """用经验池合成新一轮全局 skill (S_0 + 经验合并).
+
+    v2=True (OFF-default, additive, M3 增量补丁): 对 **当前 skill** (current_skill, 缺省回退 s0)
+    做 ≤N 条带锚点增量补丁, 而非每轮从 S₀ 全量重写。对照 SkillOpt 的累积式 (2371→17598c, 6 accept),
+    解决 Evolver "每轮重置 = 不累积" 的弱点。v2=False → 现行 S₀ 全量重写不变。
+    """
     if not experiences.strip():
         return s0
+    if v2:
+        base = current_skill if (current_skill and current_skill.strip()) else s0
+        user = (
+            f"Apply MINIMAL, EVIDENCE-ANCHORED patches to the CURRENT skill using the distilled experience.\n"
+            f"Make only additive/targeted edits that preserve everything already working. Each patch must trace "
+            f"to a real failure signal (stdout mismatch / runtime error / signature). Do NOT rewrite wholesale.\n"
+            f"Output ONLY the patched system prompt text, no meta commentary.\n\n"
+            f"## CURRENT SKILL (patch this, accumulate)\n{base}\n\n"
+            f"## DISTILLED EXPERIENCE (evidence-anchored)\n{experiences}\n\n"
+            f"## YOUR OUTPUT\n"
+        )
+        try:
+            out = llm(REWRITER_SYSTEM, user, max_tokens=4096, temperature=0.3, stage="tf_compose")
+            return clean_skill_text(out, base)
+        except Exception:
+            return base
     user = (
         f"Rewrite the INITIAL system prompt into a stronger GLOBAL skill by incorporating the distilled experience.\n"
         f"Keep it concise and concrete. Output ONLY the improved system prompt text, no meta commentary.\n\n"
@@ -847,7 +1074,7 @@ def _state(pass_rate):
     return None
 
 
-def eval_net(items, skill_content, s0_cache, stage="tf_net", infra_retries=1):
+def eval_net(items, skill_content, s0_cache, stage="tf_net", infra_retries=1, cand_results=None):
     """在"完整 val 集"上同时评 rescue 与 regression (独立部署净收益)。
     与 eval_on_routed 的关键区别:
       - 对 val 全集里 S₀ 有效题 (state∈{0,1}) **全部**调候选 (不只 S₀-fail) → regression 可观测;
@@ -866,35 +1093,30 @@ def eval_net(items, skill_content, s0_cache, stage="tf_net", infra_retries=1):
     items = [it for it in items if str(it["id"]) in s0_cache]
     scoreable = [it for it in items if _state(s0_cache[str(it["id"])].get("pass_rate")) is not None]
 
-    # 每个 future 的"看门狗"墙钟上限。stage 的具体超时 (run_one→chat_target timeout=300) 只覆盖
-    # 单次 socket 读; 一旦远端/中间层在等响应头阶段卡住 (http.client._read_status), socket 超时不会
-    # 触发 (每个 recv 都 reset), as_completed 无 timeout 即永久阻塞 (#185 实证: 8 worker 全部 hang)。
-    # 这里给每个 future 一个远大于正常单题耗时 (~60-120s) 的墙钟上限; 超时的题按 infra 处置,
-    # 绝不拖死整批。worker 线程本身无法强杀, 但 as_completed 带 timeout + executor 不阻塞退出,
-    # 主流程必定返回 (遗留 daemon worker 由进程退出回收)。
-    _FUT_WALL = float(os.environ.get("TF_EVAL_FUT_WALL_SEC", "600"))
+    # per-future 派生式墙钟 (#190)。旧版以 submit_ts 为基准 → "在 8-worker 队列里排队"也被算作
+    # 该题的超时时间, 长尾/高并发下大量题因"尚未开始就被判超时"误入 infra。
+    # 新版: 每题 run_one 内部由 _call_with_wall_clock 做"派生式"看门狗 (基于每题自己的进度心跳,
+    # 排队不计入)。这里是**外层兜底**: 仅当 run_one 的派生墙钟自身失效 (理论上不应发生) 时才触发,
+    # 故上限取 > _RUN_ONE_WALL, 避免内外层倒挂; 用宽松默认值 + 按 batch 维度观察"最老进展"。
+    _FUT_WALL = float(os.environ.get("TF_EVAL_FUT_WALL_SEC", "2700"))
 
     def _batch(batch):
         out = {}
         if not batch:
             return out
-        _t_start = time.time()
-        submit_ts = {}
         n_timeout = 0
         ex = _daemon_executor(8)
         futs = {}
         for it in batch:
             _f = ex.submit(run_one, it, skill_content, stage)
-            submit_ts[_f] = time.time()
             futs[_f] = it
         try:
             pending = set(futs)
+            _batch_last = time.time()   # 本批最近一次"有题完成"的时刻 (整体活性粗指标)
             while pending:
-                _now = time.time()
-                # 等到"下一个 per-future 到期"或全部完成。以 submit_ts 为基准算单题墙钟, 而非 socket 读。
-                _next_exp = min(submit_ts[f] + _FUT_WALL for f in pending)
-                _wait = max(0.1, _next_exp - _now)
-                done, still = wait(pending, timeout=_wait)
+                # 短周期轮询, 让 run_one 的内部派生墙钟有机会先于外层处置。外层只看"整批多久无任何
+                # 完成"作为最后防线, 不再按 submit_ts 单题计时。
+                done, still = wait(pending, timeout=15.0)
                 for fut in done:
                     it = futs[fut]
                     try:
@@ -904,27 +1126,38 @@ def eval_net(items, skill_content, s0_cache, stage="tf_net", infra_retries=1):
                         out[str(it["id"])] = {"id": str(it["id"]), "agent_ok": False,
                                               "pass_rate": -3.0, "fail_reason": "future-exception"}
                 pending = set(still)
-                _now = time.time()
-                # 任何超过单题 _FUT_WALL 仍未完成的 future → infra 超时, 不阻塞整批
-                for fut in list(pending):
-                    if _now - submit_ts[fut] >= _FUT_WALL:
+                if done:
+                    _batch_last = time.time()
+                # 外层兜底: 整批连续 _FUT_WALL 秒无任何题完成 → 视为卡死, 残留 pending 按 infra 计。
+                # 正常情况下 run_one 的派生墙钟会远早于此逐个产出结果, 此分支仅兜进程级异常。
+                if pending and (time.time() - _batch_last) >= _FUT_WALL:
+                    for fut in list(pending):
                         it = futs[fut]
                         out[str(it["id"])] = {"id": str(it["id"]), "agent_ok": False,
                                               "pass_rate": -3.0, "fail_reason": "wall-clock-timeout"}
-                        pending.discard(fut)
                         n_timeout += 1
+                    pending.clear()
                 if pending:
                     print(f"  [eval_net:{stage}] batch 进展 {len(out)}/{len(batch)} "
-                          f"(pending={len(pending)}, timeout_so_far={n_timeout})", flush=True)
+                          f"(pending={len(pending)}, idle={time.time()-_batch_last:.0f}s)", flush=True)
         finally:
-            # 不阻塞主流程等 hang 的 worker; 取消尚未开始的排队 future。
+            # 不阻塞主流程等 hang 的 worker; 取消尚未开始的排队 future (#190 资源释放)。
             ex.shutdown(wait=False, cancel_futures=True)
         if n_timeout:
-            print(f"  [eval_net:{stage}] ⚠ {n_timeout} 题触发墙钟超时 (_FUT_WALL={_FUT_WALL}s) → 按 infra 计",
+            print(f"  [eval_net:{stage}] ⚠ {n_timeout} 题触发外层兜底墙钟 (batch-idle≥{_FUT_WALL}s) → 按 infra 计",
                   flush=True)
         return out
 
-    cand_results = _batch(scoreable)
+    # #190 恢复: 若传入已落盘的合法逐题结果, 只对缺失/非法题重评 (复用合法结果, 不重复跑)。
+    cand_results = dict(cand_results or {})
+    _missing = [it for it in scoreable
+                if not (cand_results.get(str(it["id"]), {}).get("agent_ok") is True)]
+    if cand_results:
+        print(f"  [eval_net:{stage}] salvage: 复用 {len(scoreable) - len(_missing)} 题合法结果, "
+              f"重评 {len(_missing)} 题", flush=True)
+        cand_results.update(_batch(_missing))
+    else:
+        cand_results.update(_batch(scoreable))
     # 候选 agent 侧崩溃 (agent_ok=False) 重试 — 临时网络/超时不应缩配对集
     for _ in range(infra_retries):
         retry = [it for it in scoreable
@@ -970,14 +1203,34 @@ def eval_net(items, skill_content, s0_cache, stage="tf_net", infra_retries=1):
                 event = "both_fail"
             else:                                  # S₀-pass 且候选仍 pass → 保持 (neither)
                 event = "neither"
-        per_item.append({
+        _pi = {
             "id": sid, "difficulty": it.get("difficulty", "?"),
             "s0_status": s0_st, "cand_status": cand_st, "cand_agent_ok": agent_ok,
             "s0_pass_rate": s0r.get("pass_rate"),
             "cand_pass_rate": cr.get("pass_rate") if cr is not None else None,
             "event": event,
             "fail_reason": (cr.get("fail_reason", "") if cr is not None else "no_candidate_result"),
-        })
+        }
+        # P1b: 仅 TF_CAPTURE_CAND_CODE=1 时附带候选代码 (默认无该键 → 旧产物字节不变)。
+        if os.environ.get("TF_CAPTURE_CAND_CODE") == "1" and cr is not None and cr.get("_code"):
+            _pi["cand_code"] = cr["_code"]
+        per_item.append(_pi)
+    # M4 子观测 (additive, 不改 net 判据): 把 regress/rescue 按失败形态切成
+    #   format-arbitrage (stdout 形态不匹配 — 多为"正确算法+错误输出格式") vs algo (其它)。
+    #   仅用于诊断"经验是在做格式套利还是在修算法"。net/accept 仍只用上方的 net。
+    fa_regress = al_regress = fa_rescue = al_rescue = 0
+    for pi in per_item:
+        fr = (pi.get("fail_reason") or "").lower()
+        is_format = ("stdout mismatch" in fr) or ("stdout parse" in fr) or ("format" in fr)
+        ev = pi["event"]
+        if ev in ("regress", "regress_uncertain"):
+            if is_format:
+                fa_regress += 1
+            else:
+                al_regress += 1
+        elif ev == "rescue":
+            # rescue 候选成功了; 无法从其 fail_reason 判形态 → 归 algo(保守, 不夸大格式套利)
+            al_rescue += 1
     return {
         "net": rescue - regression, "rescue": rescue, "regression": regression,
         "n_valid": n_valid, "cand_pass": cand_pass, "cand_total": n_valid,
@@ -985,6 +1238,10 @@ def eval_net(items, skill_content, s0_cache, stage="tf_net", infra_retries=1):
         "n_matched": n_valid - cand_infra,
         "net_matched": m_rescue - m_regress,   # 仅有效配对; net(保守)≤net_matched 当且有 cand_infra
         "net_strict": rescue - regression,
+        # M4 子观测
+        "format_arbitrage_net": al_rescue - fa_regress,   # 非格式侧净 (algo)
+        "algo_net": al_rescue - al_regress,
+        "fa_regress": fa_regress, "al_regress": al_regress,
         "per_item": per_item,
     }
 
@@ -1475,9 +1732,29 @@ def main():
     #                 (3) net 相等时偏好更短 Skill (减少上下文负担); 逐题结果落盘读/评估可复算。
     ap.add_argument("--net_gate", type=int, default=0,
                     help="P1-6 净收益门控 (1=开: 池过滤 infra + rescue−regression 网; 0=旧 rescue-only)")
+    ap.add_argument("--resguard_tau", type=float, default=None,
+                    help="Stage-4 A_resguard 回归容忍上限 (additive, 默认 None=OFF/行为不变)。设值 (如 0.13) 即启用: "
+                         "TF_GATE_MODE=resguard 或 <tau> 时, 全 val eval_net per_item 上按 "
+                         "rescue_frac=rescued/n_s0fail (主序) + regress_frac=regressed/n_s0pass<=tau (硬约束) 裁决; "
+                         "回归是一票否决上限而非与救回对消。见 scripts/resguard_gate.py。")
+    ap.add_argument("--evolver_v2", type=int, default=0,
+                    help="v2 证据锚定进化 (additive, 默认 0=现行不变; 见 docs/evolver_v2_design_20261208.md): "
+                         "1=M1 蒸馏去偏(GROUP_ADVANTAGE_TEMPLATE_V2+传 fail_reason) + M2 按 trigger 聚合并保留互异失败模式 "
+                         "(CROSS_PROBLEM_MERGE_TEMPLATE_V2) + M3 对当前 skill 增量补丁(非 S₀ 全量重写)。"
+                         "M4 format_arbitrage_net/algo_net 子观测恒在 eval_net 返回中 (不改门控判据)。")
     ap.add_argument("--skip_test", type=int, default=0,
                     help="1=跳过末轮 Test 评测块 (eval_independent/routed/retention, 省 ~5520 calls), "
                          "只做训练+gating+逐题落盘; 0=原行为不变。用于未获 Test 预算授权的 gating 轮。")
+    ap.add_argument("--recovery_rounds", default="",
+                    help="#190 恢复专用 (additive, 默认空=行为不变): 逗号分隔的 done 轮号 (如 1,2)。"
+                         "这些轮若其有效题量 n_valid=0 (旧代码 infra 污染导致的无效门控), 从已落盘 "
+                         "skill_iter{t}.md 重新 pre_eval (salvage 复用合法逐题结果, 仅重评 infra 题), 不重训; "
+                         "其它 done 轮照常跳过。")
+    ap.add_argument("--finalize_best_as_test_cache", type=int, default=0,
+                    help="#190 恢复后冻结专用 (additive, 默认 0=行为不变): 1=用冻结的 best_S 对 val 全集跑 eval_net "
+                         "(全量重评, 含 S0-pass 题 → 可观测回归), 把 S0-pass 且 best_S 真实看空的题 hard 置 0, "
+                         "落盘 frozen_test_s0_cache.json (复核口径: 冻结 Skill 下 S0 vs Skill 的配对基线, 不改已评测 cache)。")
+
     ap.add_argument("--resume_run", default=None,
                     help="#185 断点续跑: 指向已有的 run_* 目录, 从其 iter{N}_state.json + log 恢复, "
                          "跳过 phase=done 的轮, 从下一轮或未完成轮的 pre_eval(已落盘 S_new) 继续。")
@@ -1485,10 +1762,36 @@ def main():
 
     _resume = None
     if args.resume_run:
+        # val_items/s0_cache 尚未加载 → 先只取 done/pre_eval; salvage 在 val 加载后补算 (#190)
         _resume = _load_resume_state(args.resume_run)
         out_dir = args.resume_run
         # 恢复进程可从历史 run 直接续; out_dir 不新建 run_<ts>
         print(f"[#185 resume] 从 {out_dir} 恢复: {_resume['summary']}", flush=True)
+        # #192 (2026-12-08): resume 分支不 elapsed 出 ts (只在 else 新建 run_<ts> 时赋值) →
+        # 后面 log={"ts": ts} UnboundLocalError, resume 直接崩。此处补 ts (仅用于日志字段)。
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        # #190 恢复专用: --recovery_rounds 指定"dirty done 轮"(上轮因内层墙钟误杀致 n_valid=0),
+        # 从已落盘 skill_iter{t}.md 重新 pre_eval (salvage 复用合法逐题结果, 仅重评 infra 题), 不重训。
+        # 只取 truly-dirty 轮 (best_net.n_valid==0 或根本未载入 best_net), 干净 done 轮绝不重开 (避免
+        # 用陈旧 best_net 把已正确接受的轮覆盖回去)。
+        _want = [int(x) for x in str(getattr(args, "recovery_rounds", "") or "").split(",") if x.strip().isdigit()]
+        _reopen = set()
+        for _t in _want:
+            if _t not in _resume["done_iters"]:
+                continue
+            _st = _resume.get("states", {}).get(_t, {})
+            _nv = (_st.get("best_net") or {}).get("n_valid", 0)
+            _snew = _resume.get("pre_eval", {}).get(_t)
+            if _snew and _nv == 0:
+                _reopen.add(_t)
+                print(f"  [#190 恢复] Iter {_t}: 复用已落盘 S_new ({len(_snew)} chars), 重新 pre_eval "
+                      f"(原 best_net.n_valid=0 → 脏轮)", flush=True)
+            else:
+                print(f"  [#190 恢复] Iter {_t}: 跳过重开 (n_valid={_nv} 干净, 或 S_new 缺失)", flush=True)
+        _resume["done_iters"] = {t for t in _resume["done_iters"] if t not in _reopen}
+        if _resume["done_iters"]:
+            print(f"  [#190] done 轮 {sorted(_resume['done_iters'])} 将跳过; 其余 pre_eval(含重开轮)做 salvage 重评 "
+                  f"(done 轮逐题落盘保留原样, 新代码只修 infra 题)", flush=True)
     else:
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         out_dir = os.path.join(args.out_dir, f"run_{ts}")
@@ -1547,6 +1850,14 @@ def main():
     json.dump(_test_list, open(_test_tmp, "w", encoding="utf-8"), ensure_ascii=False)
     s0_cache_val, val_d5_stat = rebuild_fn_call_cache(_val_tmp, val_items, _val_d5_path, "tf_s0_val_fn")
     s0_cache_test, test_d5_stat = rebuild_fn_call_cache(_test_tmp, test_items, _test_d5_path, "tf_s0_test_fn")
+    # #190 恢复: 此时 val_items + s0_cache_val 就绪 → 为 pre_eval 轮补算 salvage (只复用合法逐题结果)
+    if _resume and _resume.get("pre_eval"):
+        _resume["salvage"] = {t: _salvage_net(val_items, s0_cache_val, out_dir, t)
+                              for t in sorted(_resume["pre_eval"])}
+        if _resume["salvage"]:
+            print(f"  [#190 恢复] salvage 计划: " + ", ".join(
+                f"Iter{t}:复用{len(sv[0])}+重评{len(sv[1])}"
+                for t, sv in sorted(_resume["salvage"].items())), flush=True)
     # 清理临时 raw 文件 (D5 cache 已含全量条目, raw 不再需要)
     for _p in (_val_tmp, _test_tmp):
         try: os.remove(_p)
@@ -1638,10 +1949,24 @@ def main():
           f"(hard={sum(int(r['hard']) for r in s0_cache_val.values())}/{len(s0_cache_val)})")
     best_val_delta = base_delta
     best_S = s0
+    # M3 (--evolver_v2) 累积补丁基点: 每次 accept 后更新为已承诺 skill; 被拒轮不回退。
+    # v2=OFF 时此变量不参与合成 (compose 仍从 S₀ 全量重写), 仅为开销 0 的字符串引用。
+    _committed_S = s0
     # P1-6 net_gate: 以 S₀ 自身 net 作为基线 (S₀ vs S₀ → rescue=regression=0 → net=0), 懒算慢路径。
     best_net = {"net": 0, "rescue": 0, "regression": 0, "n_valid": 0}
     best_net_per_item = None
     _net_gate_enabled = bool(getattr(args, "net_gate", 0))
+    _evv2 = bool(getattr(args, "evolver_v2", 0))
+    # Stage-4 A_resguard: --resguard_tau 设值即启用 (additive)。tau=None → 整个 resguard 分支不可达 → 零行为变化。
+    # TF_GATE_MODE=resguard 但 --resguard_tau 未设: 报错 (避免"以为开了实为 net"的静默误配)。
+    _resguard_tau = getattr(args, "resguard_tau", None)
+    if _resguard_tau is None and os.environ.get("TF_GATE_MODE") == "resguard" and _net_gate_enabled:
+        raise SystemExit("[resguard] TF_GATE_MODE=resguard 但未给 --resguard_tau (回归容忍上限)。"
+                         "请显式设 tau (如 --resguard_tau 0.13) 或改用 TF_GATE_MODE=net。")
+    _resguard_active = _net_gate_enabled and _resguard_tau is not None
+    _resguard_stats = _resguard_decide = None
+    if _resguard_active:
+        _resguard_stats, _resguard_decide = _load_resguard()
 
     log = {"ts": ts, "baseline_val": {"pass": base_pass, "delta": base_delta},
            "s0_chars": len(s0), "train_fail_pool": len(fail_items_all), "train_used": len(train_items),
@@ -1651,6 +1976,7 @@ def main():
     if _resume:
         if _resume["last_best_S"] is not None:
             best_S = _resume["last_best_S"]
+            _committed_S = best_S
         if _resume["last_best_net"] is not None:
             best_net = _resume["last_best_net"]
         # 已完成轮的逐题明细回填 best_net_per_item (若 best_S 来自某一 done 轮)
@@ -1694,14 +2020,15 @@ def main():
                 if args.ablation_arm == "suppress_exp" and _d5_is_fn_call_item(item):
                     exp = ""
                 else:
-                    exp = distill_experiences(str(item["question"]), variants, num_exp=args.num_exp)
+                    exp = distill_experiences(str(item["question"]), variants, num_exp=args.num_exp,
+                                              v2=_evv2)
                 all_exp.append(exp)
                 print(f"  [{qi+1}/{len(train_items)}] {qid} {item.get('difficulty')}: best_delta={best_d:+.3f} "
                       f"(deltas={[round(v['delta'],2) for v in variants]})", flush=True)
             # 跨题合并
-            experience_pool = merge_experiences(all_exp, experience_pool, max_exp=args.max_pool)
-            # 合成全局 skill
-            S_new = compose_global_skill(s0_train, experience_pool)
+            experience_pool = merge_experiences(all_exp, experience_pool, max_exp=args.max_pool, v2=_evv2)
+            # 合成全局 skill (v2: 对已承诺 skill 增量补丁; OFF: 从 S₀ 全量重写)
+            S_new = compose_global_skill(s0_train, experience_pool, v2=_evv2, current_skill=_committed_S)
         print(f"  S_new: {len(S_new)} chars (S₀={len(s0_train) if args.ablation_arm=='drop_scaffold' else len(s0)}, delta={len(S_new)-len(s0_train if args.ablation_arm=='drop_scaffold' else s0):+d})")
         # #185 断点续跑: 候选 Skill / experience 在进入可能长阻塞的 eval_net **之前**就落盘。
         # 即使 eval_net 仍卡死被杀, S_new 与 experience 都在盘上, 不依赖评测返回。
@@ -1715,9 +2042,91 @@ def main():
                  "ts": datetime.now().isoformat()}
         with open(os.path.join(out_dir, f"iter{t}_state.json"), "w", encoding="utf-8") as f:
             json.dump(_ckpt, f, ensure_ascii=False, indent=2)
-        if _net_gate_enabled:
+        _gate_mode = os.environ.get("TF_GATE_MODE", "net")
+        if _net_gate_enabled and _gate_mode == "soft":
+            # 裁决 12-09 第3条 A_soft 臂: 同候选跑一次全量 eval (回归可观测, 与 net 共用调用),
+            # 判据改为 soft 净 (mean cand soft − mean S0 soft over valid), accept ⇔ soft_net > best_soft
+            # (tie 偏好更短)。hard net 仍记录作诊断。M1–M4 子观测不变 (不进门控)。
+            net_res = eval_net(val_items, S_new, s0_cache_val, stage="tf_val", cand_results=None)
+            pi_items = net_res["per_item"]
+            _sv = [(r["cand_pass_rate"] - r["s0_pass_rate"]) for r in pi_items
+                   if r.get("s0_status") in (0, 1)
+                   and isinstance(r.get("cand_pass_rate"), (int, float)) and r["cand_pass_rate"] >= 0
+                   and isinstance(r.get("s0_pass_rate"), (int, float))]
+            soft_net = sum(_sv) / max(1, len(_sv))
+            _bs = best_net.get("soft_net", float("-inf"))
+            accept_net = soft_net > _bs or (soft_net == _bs and len(S_new) < len(best_S))
+            _reason = ("soft↑" if soft_net > _bs
+                       else "soft= len↓" if soft_net == _bs and len(S_new) < len(best_S)
+                       else "soft=" if soft_net == _bs else "soft↓")
+            print(f"  iter {t}: [soft_gate] soft_net={soft_net:+.4f} vs best {_bs:+.4f} "
+                  f"(hard net={net_res['net']:+d} rescue={net_res['rescue']} regress={net_res['regression']}) → "
+                  f"{'ACCEPT' if accept_net else 'KEEP PREV'} ({_reason})", flush=True)
+            new_pass = net_res["cand_pass"] / max(1, net_res["cand_total"])
+            new_delta = soft_net
+            if accept_net:
+                best_net = dict(best_net); best_net["soft_net"] = soft_net
+                best_S = S_new
+                _committed_S = S_new
+            with open(os.path.join(out_dir, f"net_val_iter{t}.jsonl"), "w", encoding="utf-8") as f:
+                for rec in pi_items:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        elif _net_gate_enabled and _gate_mode == "resguard":
+            # Stage-4 P1a: A_resguard 门控 (0 API 复用 eval_net 的整 val 评测 + per_item)。
+            # 设计 (见 scripts/resguard_gate.py 与 memory/resguard-gate-and-regression-finding-20261214):
+            #   rescue_frac  = rescued / n_s0fail     # S0-fail 子集救回比例 (主信号, 救回驱动)
+            #   regress_frac = regressed / n_s0pass   # S0-pass 子集真实回归比例 (硬约束上限)
+            #   accept ⇔ rescue_frac > best_rescue_frac 且 regress_frac <= tau; tie 需更短 skill。
+            # 区别: 不用净和对消 (非 net), 不是回归盲 (整 val 评估, 回归真实可观测; 非 routed)。
+            _salv = (_resume or {}).get("salvage", {}).get(t)
+            _cand_pre = None
+            if _salv is not None:
+                _reuse, _retry = _salv
+                _cand_pre = dict(_reuse)
+                print(f"  [#190 恢复] Iter {t}: 复用 {len(_reuse)} 题合法结果, 重评 {len(_retry)} 题",
+                      flush=True)
+            net_res = eval_net(val_items, S_new, s0_cache_val, stage="tf_val", cand_results=_cand_pre)
+            _tau = _resguard_tau
+            _rgs = _resguard_stats(net_res["per_item"])
+            _rf, _gf = _rgs["rescue_frac"], _rgs["regress_frac"]
+            _brf = best_net.get("rescue_frac", 0.0)
+            accept_net, _, _reason = _resguard_decide(
+                net_res["per_item"], _brf, tau=_tau,
+                s_new_len=len(S_new), best_len=(len(best_S) if best_S else None))
+            # 父本比较: 持久化被评候选与当前 best 的 rescue/regress 与裁决 (含 tau), 供同父本逐轮对照
+            _parent_cmp = (f"parent(best) rescue_frac={_brf:.4f}"
+                           + (f" regress_frac={best_net.get('regress_frac'):.4f}"
+                              if best_net.get("regress_frac") is not None else ""))
+            print(f"  iter {t}: [resguard tau={_tau}] cand rescue_frac={_rf:.4f} "
+                  f"({_rgs['rescued']}/{_rgs['n_s0fail']}) regress_frac={_gf:.4f} "
+                  f"({_rgs['regressed']}/{_rgs['n_s0pass']}) | {_parent_cmp} → "
+                  f"{'ACCEPT' if accept_net else 'KEEP PREV'} ({_reason})", flush=True)
+            new_pass = net_res["cand_pass"] / max(1, net_res["cand_total"])
+            new_delta = (_rgs["rescued"] - _rgs["regressed"]) / max(1, _rgs["n_valid"])
+            if accept_net:
+                best_net = {"net": net_res["net"], "rescue": net_res["rescue"],
+                            "regression": net_res["regression"], "n_valid": net_res["n_valid"],
+                            # A_resguard 主序/约束的父本态 (resume 时随 best_net 一并持久化)
+                            "rescue_frac": _rf, "regress_frac": _gf, "tau": _tau}
+                best_net_per_item = net_res["per_item"]
+                best_S = S_new
+                _committed_S = S_new
+            with open(os.path.join(out_dir, f"net_val_iter{t}.jsonl"), "w", encoding="utf-8") as f:
+                for rec in net_res["per_item"]:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            accepted = accept_net
+        elif _net_gate_enabled:
             # P1-6 净收益门控: 完整 val 集 net=rescue−regression (候选对 S₀-pass 题也评测 → 回归可观测)
-            net_res = eval_net(val_items, S_new, s0_cache_val, stage="tf_val")
+            # #190 恢复: 若该 pre_eval 轮上次因墙钟/排队把若干题记成 cand_agent_ok=False, 复用已落传
+            # 的合法逐题结果, 仅重评 infra 题 (用新派生墙钟代码)。不重训, 不重复跑合法题。
+            _salv = (_resume or {}).get("salvage", {}).get(t)
+            _cand_pre = None
+            if _salv is not None:
+                _reuse, _retry = _salv
+                _cand_pre = dict(_reuse)   # 复用: {id: run_one 形态}; 重评题由 eval_net 内部只跑缺失
+                print(f"  [#190 恢复] Iter {t}: 复用 {len(_reuse)} 题合法结果, 重评 {len(_retry)} 题",
+                      flush=True)
+            net_res = eval_net(val_items, S_new, s0_cache_val, stage="tf_val", cand_results=_cand_pre)
             _n, _b = net_res["net"], best_net["net"]
             # net 更高 → 接受; net 相等 → 偏好更短 Skill (减少上下文负担); net 更低 → 拒绝
             accept_net = _n > _b or (_n == _b and len(S_new) < len(best_S))
@@ -1735,6 +2144,7 @@ def main():
                             "regression": net_res["regression"], "n_valid": net_res["n_valid"]}
                 best_net_per_item = net_res["per_item"]
                 best_S = S_new
+                _committed_S = S_new      # M3 v2: accept → 累积基点上移
             # 逐题落盘 (每轮都存, 含被拒候选 → 可离线复算任意轮净收益)
             with open(os.path.join(out_dir, f"net_val_iter{t}.jsonl"), "w", encoding="utf-8") as f:
                 for rec in net_res["per_item"]:
@@ -1749,6 +2159,7 @@ def main():
             if accepted:
                 best_val_delta = new_delta
                 best_S = S_new
+                _committed_S = S_new      # M3 v2: accept → 累积基点上移
         S_global = S_new
         # 快照
         with open(os.path.join(out_dir, f"skill_iter{t}.md"), "w", encoding="utf-8") as f:
@@ -1764,7 +2175,31 @@ def main():
             "val_new_pass": round(new_pass, 4),
             "accepted": accepted,
         }
-        if _net_gate_enabled:
+        # #185 续跑两闸共用: 均已落盘 net_val_iter{t}.jsonl。在 iter_done_checkpoint 中回填本轮逐题
+        # net_res 的聚合标量, 使 --resume 后可由已完成的 gate 轮做**同缓存冻结 skill 的公开 A/B**
+        # (0 API, 见 scripts/p1b_paired_ab.py)。原有 best_net/best_S 字段不变, 仅追加。
+        if _net_gate_enabled and _gate_mode in ("net", "resguard"):
+            _ckpt_extra_pi = {"n_per_item": len(net_res["per_item"]),
+                              "n_cand_infra": net_res.get("cand_infra"),
+                              "n_capture": sum(1 for _r in net_res["per_item"] if _r.get("cand_code"))}
+        else:
+            _ckpt_extra_pi = None
+        if _net_gate_enabled and _gate_mode == "soft":
+            _it_log.update({"gate": "soft_gate", "soft_net": round(soft_net, 6),
+                            "best_soft_net": best_net.get("soft_net"),
+                            "hard_net_diag": net_res["net"]})
+        elif _net_gate_enabled and _gate_mode == "resguard":
+            _it_log.update({"gate": "resguard", "tau": _tau,
+                            "rescue_frac": round(_rf, 6), "regress_frac": round(_gf, 6),
+                            "rescued": _rgs["rescued"], "n_s0fail": _rgs["n_s0fail"],
+                            "regressed": _rgs["regressed"], "n_s0pass": _rgs["n_s0pass"],
+                            "resguard_reason": _reason,
+                            "parent_rescue_frac": best_net.get("rescue_frac"),
+                            "parent_regress_frac": best_net.get("regress_frac"),
+                            # 诊断 (不进门控): hard net / 一致救回对照
+                            "hard_net_diag": net_res["net"], "rescue_diag": net_res["rescue"],
+                            "regression_diag": net_res["regression"], "net_valid": net_res["n_valid"]})
+        elif _net_gate_enabled:
             _it_log.update({"gate": "net_gate", "net": net_res["net"],
                             "best_net": best_net["net"], "rescue": net_res["rescue"],
                             "regression": net_res["regression"], "net_valid": net_res["n_valid"],
@@ -1777,6 +2212,8 @@ def main():
                       "s_new_chars": len(S_new), "best_S": best_S,
                       "best_net": best_net,
                       "ts": datetime.now().isoformat()}
+        if _ckpt_extra_pi is not None:
+            _ckpt_done["per_item_agg"] = _ckpt_extra_pi   # 逐题落盘见 net_val_iter{t}.jsonl (0 API A/B 溯源)
         with open(os.path.join(out_dir, f"iter{t}_state.json"), "w", encoding="utf-8") as f:
             json.dump(_ckpt_done, f, ensure_ascii=False, indent=2)
 
@@ -1792,6 +2229,41 @@ def main():
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(f"  [net_gate] best net={best_net['net']:+d} (rescue={best_net['rescue']}, "
               f"regress={best_net['regression']}) → 逐题明细 {_d}")
+
+    # ==================================================================
+    # #190 冻结专用: 以冻结 best_S 在 val 上重建"复核口径" test S₀ cache (可选, 默认关)
+    # ==================================================================
+    # 目的: 正式 Test 需要在与冻结 Skill 同一运行下配对 S₀。原 pro_s0 来自独立运行, 两次 S₀ 采样
+    # 不一致 (A/A 噪声), 会让配对数虚高/虚低。此处用**本次运行路径**对 val 跑一次 eval_on_routed
+    # (S₀-pass 题直接用 cache, 仅 S₀-fail 题调 best_S), 把"被 best_S 回归"(S₀ 过→best_S 挂)的题
+    # hard 置 0 → 落盘独立 test S₀ cache; 冻结 Skill 在 Test 上相对其的配对即为同运行口径的净变化。
+    # 只调 ~S₀-fail(val) 题 + 不改已评测 cache; Test 题结果在 Test 阶段才产生 (与阈值 H8 对齐)。
+    if int(getattr(args, "finalize_best_as_test_cache", 0)) == 1 and _net_gate_enabled:
+        print(f"\n{'='*50}\n[#190 冻结] 用冻结 best_S 在 val 上重建复核口径 test S₀ cache\n{'='*50}")
+        # 用 eval_net 在 val 上对 best_S **全量重评** (含 S₀-pass 题) → 才能观测到回归。
+        # eval_on_routed 对 S₀-pass 题直接复用 cache (回归结构性 0), 无法用作冻结基线, 故此处用 eval_net。
+        _nv = eval_net(val_items, best_S, s0_cache_val, stage="tf_freeze_val", infra_retries=2)
+        _fr = _nv["per_item"]
+        # 严格判据: 仅当候选 **真实看空** (agent_ok=True 且 cand_state==0) 才把该 S₀-pass 题判为回归;
+        # 候选 infra (agent_ok=False, 含两次重试后仍超时) 既不算回归也不改基线 (与 pro_val 原口径一致),
+        # 避免把"没测到"误当"做坏了"。这些题在 Test 阶段会重新跑 frozen skill (同一 freeze cache 下) 得到真实结果。
+        _regress = [r for r in _fr if str(r["id"]) in s0_cache_val
+                    and _state(s0_cache_val[str(r["id"])].get("pass_rate")) == 1
+                    and r.get("cand_agent_ok") is True
+                    and _state(r.get("cand_status")) == 0]
+        _frozen = {str(r["id"]): dict(r) for r in s0_cache_val.values()}
+        for r in _regress:
+            _frozen[str(r["id"])] = dict(_frozen[str(r["id"])], hard=0, pass_rate=0.0,
+                                         soft=0.0, frozen_regressed_by_best=True,
+                                         evaluator_version="frozen_skill_s0_v1")
+        _ov = os.path.join(out_dir, "frozen_test_s0_cache.json")
+        json.dump(_frozen, open(_ov, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+        _s0_pass_n = sum(1 for r in s0_cache_val.values() if _state(r.get("pass_rate")) == 1)
+        _cand_infra_n = sum(1 for r in _fr if r.get("cand_agent_ok") is not True
+                            and _state(s0_cache_val.get(str(r["id"]), {}).get("pass_rate")) is not None)
+        print(f"  S₀ on val: pass={_s0_pass_n}/{len(s0_cache_val)}; best_S regress={len(_regress)} "
+              f"(S₀-pass→best_S-fail 真实看空) → frozen S₀ pass={_s0_pass_n - len(_regress)}; "
+              f"cand_infra={_cand_infra_n} (未计入/不改基线, Test 阶段重跑); 落盘 {_ov}", flush=True)
 
     # ==================================================================
     # #48 最终 test 评测: 独立非路由 (主结论) + 路由诊断 (Oracle-assisted)

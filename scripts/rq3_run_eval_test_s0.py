@@ -64,6 +64,10 @@ def _load_evolver():
 
 def classify_fail(s: str) -> str:
     s = (s or "").lower()
+    if "truncated(" in s:
+        # #201: 截断降级 → 当 infra 处理 (走 resubmit 补跑; 用尽 3 次仍截断则落盘 infra,
+        # 因 agent_ok=False 被排除在 hard_rate 之外, 不污染有效池)。
+        return "truncated"
     if "429" in s or "rate limit" in s or "too many requests" in s:
         return "429"
     if "http 5" in s or "internalservererror" in s or "api_error" in s:
@@ -184,6 +188,7 @@ def main() -> int:
         qwen_stream_patch.install(qwen_backend, enabled=True)
     import trunc_capture_patch  # noqa: E402
     trunc_capture_patch.install(qwen_backend)
+    import trunc_gate  # noqa: E402  #201 截断闸门
     _thinking_runtime = "server_default"
     if a.thinking_off:
         import glm_thinking_off_patch  # noqa: E402
@@ -217,7 +222,8 @@ def main() -> int:
         print("[rq3test] dry-run: 0 请求")
         return 0
 
-    cnt = {"429": 0, "5xx": 0, "timeout": 0, "conn": 0, "api_exhausted": 0, "model": 0}
+    cnt = {"429": 0, "5xx": 0, "timeout": 0, "conn": 0, "api_exhausted": 0, "model": 0,
+           "truncated": 0}
     lock = threading.Lock()
     orig_post = qwen_backend._post_chat_completion
 
@@ -234,15 +240,35 @@ def main() -> int:
 
     def _one(it):
         t0 = time.time()
+        trunc_capture_patch.reset()          # #201: 逐题清空线程本地记账, 使 last() 只属本次
         r = ev.run_one(it, skill, stage)
-        usage = qwen_backend.get_token_summary().get(stage, {})
+        # #201 截断闸门: 传输层已抓到 finish_reason; 这里消费它, 把"未通过但本次被截断"的
+        # 疑似假失败降级为 infra (绝不翻 hard1→hard0, 截断≠答错)。见 scripts/trunc_gate.py。
+        # 注意: run_one 内部在 wall-* worker 线程读 last()/totals() 并回填 r["_trunc"] —— 因
+        # trunc_capture_patch 是 threading.local, 外层 _one 线程直接读 last() 恒为空 (假阴性)。
+        _trunc_meta = r.get("_trunc") or {}
+        _tr = {"finish_reason": _trunc_meta.get("finish_reason")}
+        _tr_usage = _trunc_meta.get("trunc_usage") or {}
+        r, _demoted = trunc_gate.apply(
+            r, _tr.get("finish_reason"),
+            _tr_usage.get("completion_tokens"), a.max_tokens)
+        if _demoted:
+            with lock:
+                cnt["truncated"] = cnt.get("truncated", 0) + 1
+        _tot = _trunc_meta.get("totals") or {}  # item 级 token (含所有 attempt), worker 线程回填
+        usage = {"prompt_tokens": _tot.get("prompt_tokens"),
+                 "completion_tokens": _tot.get("completion_tokens")}
         row = {"ts": datetime.now(timezone.utc).isoformat(), "stage": stage,
                "item_id": str(it["id"]), "arm": a.arm, "model": serialized["model"],
                "hard": int(r["hard"]), "pass_rate": r["pass_rate"], "agent_ok": r.get("agent_ok"),
                "fail_reason": str(r.get("fail_reason", ""))[:200],
+               "finish_reason": _tr.get("finish_reason"),
+               "truncated": bool(r.get("truncated", False)),
                "latency_s": round(time.time() - t0, 2),
                "prompt_tokens": usage.get("prompt_tokens"),
-               "completion_tokens": usage.get("completion_tokens")}
+               "completion_tokens": usage.get("completion_tokens"),
+               # #196: 服务端注入长流 (Pro 路由, skill-as-system) 可令 ct>max_tokens → 必须显式保留, 勿截断日志。
+               }
         with io_lock:
             with open(log_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")

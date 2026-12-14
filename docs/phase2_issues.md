@@ -5796,3 +5796,22 @@ python eval_L2_L3_test.py <RUN_DIR>
 - 不能为节省预算/实现便利自行降低研究要求, 不能把工程困难转化为新算法约束.
 - helper 测试不代替真实主循环测试. 验收需调用真实 _run_facet_tree.
 - 见 `docs/b7_b11_design_freeze_20261201.md` 完整设计, `memory/e-corrected-phase-20261201.md` 阶段跟踪.
+
+## Flash V4.1 Thinking 失败进化：调用混计与诊断证据缺失（2026-12-14，离线复核 12-11 运行）
+
+- **症状**：S₀ 与候选均零作答；旧报告把 `launch.log` 的 87 条 `empty content + finish=length` 都当成 32K 作答采样，并把 5 次算子尝试写成 5 次候选评估。
+- **根因**：作答和优化共用 Flash 与全局 Thinking 流式补丁；作答上限 32768，facet 编辑和 expand 上限 2048；流式摘要不记 stage/qid/实际出站上限。87 条中有 82 条长推理（77,784–130,740 字符）和 5 条短推理（7,841–9,752 字符，位置与优化调用吻合）。`evolver_log.json` 证实算子尝试计数 5、实际入评 3；Hypotheses 分支未产出可评编辑，第二个 expand 未过单段护栏。配对评估未配置逐采样持久化；保留的汇总不能复原模型是否曾在 reasoning 中采用候选策略。
+- **另一个已定位缺陷**：`scripts/runF_flash_thinking_probe.py:82` 在并发 worker 内修改进程级 `TF_RUN_ONE_MAX_TOKENS`；混合预算批次可能串档，输出的 `budget` 是名义值而非已验证的出站值。固定单预算的代表性 probe 不受这个竞态影响。
+- **处理**：更正实验解释，不重跑；若后续获准验证，将预算显式传入 `run_one` 或按预算分进程，并将请求阶段、题目、skill hash、实际 max_tokens、usage、finish_reason、答案与失败类型逐请求记录。Meta-options 是关键词分类标签（且可由默认回退产生），不是长推理的因果证据。
+- **教训**：完成率、已作答准确率、端到端正确率分别报告；两组都不作答时，零增益不能用来判断策略等效，也不能由题型标签推断模型未执行策略。先验证少量任务能形成非零反馈，再扩大搜索。详见 `docs/weekend_report_stage1_flash_20261211.md` 的离线复核。
+
+### 2026-12-14 根因调查：客户端核查与真实对照阻塞
+- 再次确认旧优化 `llm()` 也用 `chat_target`；单独配置 `OPTIMIZER_*` 对旧调用不生效，所有请求都被全局 Thinking 补丁覆盖。隔离诊断 runner 已改用显式逐请求协议，无全局补丁；尚不改生产演化路径，等 ON/OFF 实证。
+- SSE replay 夹具确认旧聚合器遗漏 `delta.reasoning` 别名、多行 SSE `data:` 帧；仅说明存在解析盲区，不认定旧 Flash 截断由此造成。正式评分不读 reasoning。另核实旧所谓 non-thinking probe 删除整个 `chat_template_kwargs`（未显式发送 `thinking:false`），因此不能把那条仍返回 reasoning 的截断作为关闭 Thinking 后也失败的证据。
+- 实跑阻塞更新：用户已允许 GLM 保持运行、Flash 单请求低并发。本轮 10 条冻结请求离线断言通过，但自动权限模式拒绝向目标网关发送内部题面及 S₀；0/10 已发送，未排队。需在可审查网络调用权限的模式直接审批，非共享路由必然不能并发。官方外部源码仅文本核查，未执行。
+- **实测更新**：用户直接执行后 10/10 HTTP 200、0 重试。Solver 八次 32K 截断，D 推理式内容进入 `content` 但无最终标签；所有 SSE 的终止/usage/内容字段本地聚合一致。Optimizer OFF 的 `content` 含草稿和字面 `</think>`，现有 facet 结构护栏放行，不能将该输出记为可用干净候选；ON 干净完成。根因仍待部署方提供模板/stop 与服务器内部边界。处理：未改正式评分、未引入推理回填、未再跑。详见对照报告。
+
+### 2026-12-14 推理模式与 Agent 兼容性：证据边界
+- 官方 Anthropic 文档站在离线核查环境经代理返回 403；以官方公开 SDK 类型补充核对协议，不以 SDK 推断具体模型支持。DeepSeek、Z.ai 的官方模板/接口文档与集团部署不能互相替代。
+- Flash 个案可通过归档 B 的 SSE completion ID、UTC 时刻和模型 alias 向部署方关联；没有 HTTP trace-ID、服务端最终渲染或 parser 前生成边界，无法仅靠客户端证据继续定位。Agent 工具回合需独立取证。核查及验收计划：`docs/reasoning_mode_agent_compatibility_audit_20261214.md`。
+- Claude Code 活动本地 bridge 静态核查：固定上游 `reasoning.effort=medium`，不转发 Anthropic 的 thinking/effort；不传递推理块，且可能把上游失败/不完整输出包装成正常回合结束。已证代码行为，无逐请求服务端真值；暂不热更新。建议先做合成多轮 trace 和结束状态回放测试，再决定代理修复。另有已安装路由，不能用其配置替代当前活跃 endpoint 证据。
