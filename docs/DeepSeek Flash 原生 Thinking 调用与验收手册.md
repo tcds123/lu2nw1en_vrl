@@ -40,7 +40,7 @@
 | stream 默认值             | 本版不作推断；显式设置      | false                                                        | true                                         | 本版不作推断；显式设置                                 |
 | 预算/上下文               | 默认输出32768；实际上限另核 | 默认 `max_tokens=None`，输入与输出受上下文限制；数值未给     | 文档称202752 Token，范围描述有笔误           | 上下文200K，默认最长输出32K                            |
 | 文档要求 AIGC-USER        | 是                          | 未列为必需头                                                 | 是                                           | 是                                                     |
-| 当前验收                  | **PASS（四组原件复核）** | **PARTIAL**：生产路由流式 ON 已确认；文档路由授权待核 | 第 10 节列本轮实测 | **BLOCKED**：专属路由授权待核 |
+| 当前验收                  | **PASS（四组原件复核）** | **PARTIAL**：生产路由流式 ON 已确认；文档路由授权待核 | **PASS（四组 HTTP 实测）** | **BLOCKED**：专属路由授权待核 |
 
 所有 URL 都是公司 API，路径以 `/v1/chat/completions` 结尾（具体地址见各节）。模型身份至少记录 URL、请求模型标签及原始响应标签；若服务端无实际版本信息，不宣称已独立鉴定权重。Flash 与 Pro 的请求 `model` 相同，必须按专属路由区分。
 
@@ -803,13 +803,24 @@ outputs/thinking_protocol_<run_id>/
 | ----- | ------------------------- | ---------------- | ------------------------- | ---------------- | ------------------ | ------------------------- |
 | Flash | PASS，65 reasoning tokens | PASS，null/0     | PASS，13个非空推理增量/48 | PASS，null/0     | 文档 OFF；未单独测 | 四组已汇报通过；0新增请求 |
 | V3.2  | 文档路由未测 | 文档路由未测 | 生产路由 ON 已验证；非文档路由 | 文档路由未测 | 文档未声明 | **PARTIAL**（生产路由）；**BLOCKED**（文档路由授权未核实） |
-| GLM   | HTTP 200，`message.reasoning_content` 非空 | HTTP 200，字段为 `null` | 本轮待完成 | 本轮待完成 | 文档 ON；未单独测 | **PARTIAL**：非流式开关已确认 |
+| GLM   | PASS，`message.reasoning_content` 非空 | PASS，字段为 `null` | PASS，302 个非空 `delta.reasoning_content` | PASS，字段缺失 | 文档 ON；未单独测 | **PASS**：四组 HTTP 200，原生推理证据闭合；计数未返回 |
 | Pro   | 未执行 | 未执行 | 未执行 | 未执行 | 文档 OFF；未单独测 | **BLOCKED**：已配置 Key 对应共享网关，专属路由授权未核实 |
 
 ### 10.3 本轮实际复核（2026-12-15）
 
 - **Flash：**A/B 的 JSON 和 C/D 的 SSE 原件均在，metadata 的 HTTP 200、`stop` 和 reasoning tokens 65/0/48/0 与旧报告一致。复用 4 条，0 新增。
 - **V3.2：**复用 1 条已录制的真实 SkillOpt Solver 流式请求（同为抽球题，但有初始 Skill，不能与本轮无 Skill 对照混算）。`outputs/diagnostics/skillopt-model-identity-20261215/{request.json,response.sse,metadata.json,reasoning.txt}` 可核：`aimp-deepseek/v1`，请求和回显均为 `/model/DeepSeek-V3.2`，`reasoning_effort=high`，`stream=true`，HTTP 200，非空 `delta.reasoning_content`，usage 报 133，`stop`、`[DONE]`，任务成功。手册的 `d-edp-deepseek-c/v1` 是不同路由，模型示例也不同；没有找到对应授权配置，0 新增。未确认该文档路由、正式 OFF 或完整两种传输对照。
+
+- **GLM 直接 HTTP：PASS。** `aimp-glm/v1/chat/completions`，请求及回显同为 `glm-5.2`，固定抽球题、无 Skill，`temperature=top_p=1.0`、`max_tokens=8192`。复用 0 条、新增 4 次、无重试，全部 HTTP 200。原件：`outputs/thinking_protocol_20261215/glm/{A,B,C,D}/`（脱敏请求、原生 JSON/SSE、独立轨迹与最终答案、元数据）。
+
+| GLM 组 | 实际出站 `enable_thinking` / `stream` | 原始推理字段 | usage | 结束与任务 |
+| --- | --- | --- | --- | --- |
+| A | `true / false` | `message.reasoning_content` 非空 | 有；无 `reasoning_tokens` | `stop`，15/28 |
+| B | `false / false` | `message.reasoning_content` 为 `null` | 有；无 `reasoning_tokens` | `stop`，15/28 |
+| C | `true / true` | `delta.reasoning_content`：302 非空、1 空字符串、86 缺失 | 独立 SSE 块；无 `reasoning_tokens` | `stop`、`[DONE]`，15/28 |
+| D | `false / true` | 582 个所选 choice 均缺失该字段 | 独立 SSE 块；无 `reasoning_tokens` | `stop`、`[DONE]`，15/28 |
+
+四组末尾均为 `matched_stop=154827`、`stop_reason=null`；未见 `reasoning` / `reasoning_text` 别名。OFF 正文有推导，不是原生轨迹。服务端这四次未提供独立 Token 计数，与文档示例填 0 不同，不用 0 代填。仅验显式开关，未测默认模式。
 
 - **GLM 正式路径离线核对：**历史 `outputs/xmodel/glm-5.2_s0_20261214_093249/launch.log` 确认装了 stream、thinking-off 和 force-stream 补丁；`scripts/xmodel_evolver_glm_launch.py:82` 先装流式再装 `enable_thinking=False` 的外层注入。证明配置意图和代码顺序，不把它冒充正式请求的原始抓包。
 - **Pro：**现有项目配置的 `deepseek-v4-pro` 使用 `llm-openai-api` 共享网关、请求模型 `deepseek-v4-pro`；不是手册的 `aimp-deepseek-v4-pro/v1` + `deepseek_v4`。没有找到专属路由的授权配置，0 新增，不跨路由使用 Key。嵌套 `thinking=true/false` 仍为 DOC，不是实测。

@@ -5842,3 +5842,8 @@ python eval_L2_L3_test.py <RUN_DIR>
 - **症状**：旧冒烟 manifest 显示 V3.2，而已返回调用的请求侧 `model` 为 `Qwen/Qwen3.5-4B`；不能把该字段当作服务端模型回显。另有相对 S₀ 路径导致空 Skill，Optimizer 的 `medium` env 与记录的 `high` 不一致。
 - **根因**：launcher 只传 backend，trainer 把 YAML 初始模型 sentinel 换成 qwen_chat 默认，再由 deployment setter 覆盖 env；外部 Thinking helper 读小写角色前缀。历史 P0d 归档已显式设两角色 V3.2，不受此覆盖影响。
 - **处理**：SkillOpt 分支显式传双角色 model/route 与绝对 S₀ 路径，设置 backend 实际读取的角色前缀。真实配置解析器 0 API 复现并确认修复。旧冒烟不作同模对照；不重启或改写现有作业。取证见 `docs/skillopt_smoke_model_identity_20261215.md`。
+
+## 2026-12-15：统一 Thinking 验收的 V3.2 / Pro 文档路由缺对应授权配置
+
+- **症状**：现有 V3.2 原件归属 `aimp-deepseek/v1`，而手册 V3.2 文档指定 `d-edp-deepseek-c/v1`；Pro 项目配置使用 `llm-openai-api`，而手册指定 `aimp-deepseek-v4-pro/v1`。没有在现有项目配置中找到两条文档路由的已授权绑定。
+- **处理／教训**：两条文档路由没有发送请求。复用 V3.2 生产路由的流式 ON 原件，但不外推到文档路由或 OFF；Pro 嵌套 `thinking` 保留 DOC。待补相应授权绑定后再补同部署单题对照，不跨路由移用 Key，不重启正式实验。见统一手册第 10 节。
