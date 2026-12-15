@@ -1,5 +1,19 @@
 # 第三阶段闭环: 科研模型 Thinking 可用性结论 (2026-12-14)
 
+> **2026-12-14 用户纠正后修订（关键）**: 原文"根因=模型推理长度"与"GLM NB 可用=Thinking 可用"两处被撤销。见下方"实测修订"。
+
+## 实测修订 (用户纠正后, 3 道真实 LiveMath 题)
+**GLM-5.2 Thinking ON (`enable_thinking:true`, 已自证生效)**:
+- 16K: 3/3 length 截断, content 空, 0分 (reasoning 57-69K chars)
+- 32K: 3/3 length 截断, content 空, 0分 (reasoning 110-140K chars)
+- 同 3 题 **Non-thinking**: 3/3 stop, 202602:41 秒答对 (6s/7tok/`<answer>C</answer>`)
+
+→ **Thinking ON 扩预算到 32K 仍发散截断；同题 NB 能答。→ 题目可解、Thinking 真开了，但 Thinking 模式不在预算内收敛出答案（与 Flash 同型）。终止机制 vs 模型行为的最终分离需部署方核验（stop/EOS/结束标记）。**
+
+**Pro**: LiveMath 从未跑过（此前 APPS-Plus 专属）。本轮首次复现 (Non-thinking): select71 em=0.2254 (val53 0.2642 / train18 0.1111), 0 截断。GLM NB select71 mean_pass=0.1878。→ Pro 在 LiveMath 可正常作答，不弱于 GLM。见 `docs/pro_livemath_s0_reproduction_20261214.md`。
+
+## (原结论存疑, 仅存档) 旧文如下
+
 ## 用户核心问题
 "我们到底为什么不能正常使用 Thinking 模式开展科研实验?"
 

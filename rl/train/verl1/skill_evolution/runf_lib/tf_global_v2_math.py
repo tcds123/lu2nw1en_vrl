@@ -44,7 +44,7 @@ os.environ.setdefault("QWEN_CHAT_AIGC_USER", "zhuldz")
 # F7 修复 (2026-10-21): 原 4096 是 cap 上限, chat_target 内部 token_limit=min(max_completion_tokens, config.max_tokens),
 # 故即使 per-call 传 16384 也会被这里 4096 静默钳回. 提至 16384 与 eval_aime24_multiseed.MAX_COMPLETION_TOKENS 对齐,
 # 消除截断混淆因子 (见 memory/f7-truncation-confounder-20261021.md).
-os.environ.setdefault("QWEN_CHAT_MAX_TOKENS", "16384")
+os.environ.setdefault("QWEN_CHAT_MAX_TOKENS", "32768")
 os.environ.setdefault("QWEN_CHAT_TEMPERATURE", "0.0")
 os.environ.setdefault("QWEN_CHAT_MAX_RPM", "28")
 os.environ.setdefault("QWEN_CHAT_BURST", "2")
@@ -102,7 +102,7 @@ OUT_DIR = "/data/zhuldz/lunwen/rl/train/verl1/outputs/tf_skill_math_v2"
 META_TEXT = "one of the remaining options is correct, but a stronger result can be proven"
 
 
-def llm(system: str, user: str, *, max_tokens=4096, stage="tf_v2") -> str:
+def llm(system: str, user: str, *, max_tokens=32768, stage="tf_v2") -> str:
     """优化端生成 (rewriter/distill/merge/compose). 采样温度由调用方在阶段入口 set_temp(GEN_TEMP) 设定,
     chat_target 不接受 temperature 参数, 故 llm 也不再传 (历史 temperature 形参已移除)."""
     resp, _ = chat_target(
@@ -197,8 +197,8 @@ def run_one(item: dict, skill_content: str, stage: str = "tf_v2_b", k: int = 1,
     s_idx = 0
     for _ in range(max(1, k)):
         try:
-            # Run F Thinking 实验: max_tokens 可经 env 配置 (默认 4096 零回归)。
-            _mt = int(os.environ.get("TF_RUN_ONE_MAX_TOKENS", "4096"))
+            # 2026-12-14: Solver 解题默认 32768 (原 4096), 彻底排除长推理/长作答截断。
+            _mt = int(os.environ.get("TF_RUN_ONE_MAX_TOKENS", "32768"))
             _cap_reasoning = os.environ.get("TF_CAPTURE_REASONING", "0") == "1"
             _tmo = float(os.environ.get("TF_RUN_ONE_TIMEOUT", "300"))
             if _cap_reasoning:
@@ -211,8 +211,16 @@ def run_one(item: dict, skill_content: str, stage: str = "tf_v2_b", k: int = 1,
                 _meta = dict(getattr(_msg, "metadata", {}) or {})
                 _choice0 = _meta.get("choice0") or {}
                 _rmsg = _choice0.get("message") or {}
-                reasoning = _rmsg.get("reasoning_content") or _rmsg.get("reasoning") or ""
+                # 2026-12-14: 双字段 — DeepSeek-V3.2/GLM 用 reasoning_content; deepseek_v4(Flash) 用 reasoning。
+                reasoning = (_rmsg.get("reasoning_content") or _rmsg.get("reasoning")
+                             or _rmsg.get("reasoning_text") or "")
                 finish_reason = _meta.get("finish_reason")
+                res["n_reason_chars"] = res.get("n_reason_chars", 0) + len(str(reasoning))
+                # usage 里的 reasoning_tokens 与 chat_template_kwargs 已证被 Flash 部署忽略 → 只记录实际观测。
+                _reason_tok = (_usg or {}).get("reasoning_tokens") or None
+                if _reason_tok is not None:
+                    res["n_reason_tokens"] = res.get("n_reason_tokens", 0) + int(_reason_tok)
+                res["n_completion_tokens"] = res.get("n_completion_tokens", 0) + int((_usg or {}).get("completion_tokens") or 0)
                 if finish_reason == "length":
                     res["truncated"] = True
             else:
@@ -402,7 +410,7 @@ def rollout_group(item, s0, experiences, s0_pass, g):
         futs = {
             ex.submit(llm, REWRITER_SYSTEM,
                       make_rewriter_user(s0, question, choices_repr, theorem, experiences, hints[i]),
-                      dict(max_tokens=4096, stage="tf_v2_rewriter")): i
+                      dict(max_tokens=32768, stage="tf_v2_rewriter")): i
             for i in range(g)
         }
         skills = [None] * g
@@ -463,7 +471,7 @@ def distill_failure_modes(item, variants, num_exp=3):
     )
     try:
         out = llm("You are an expert in mathematical reasoning diagnosis for theorem-level MCQs.",
-                  prompt, max_tokens=2000, stage="tf_v2_distill")
+                  prompt, max_tokens=32768, stage="tf_v2_distill")
         return extract_experiences(out)
     except Exception as e:
         return f"(distill failed: {e!r})"
@@ -482,7 +490,7 @@ def merge_failure_modes(all_exp, current_pool, max_exp=20):
     )
     try:
         out = llm("You are managing a pool of generalizable mathematical failure modes.",
-                  prompt, max_tokens=2500, stage="tf_v2_merge")
+                  prompt, max_tokens=32768, stage="tf_v2_merge")
         return extract_experiences(out)
     except Exception as e:
         print(f"  ⚠️ merge failed: {e!r}, keep current pool")
@@ -495,7 +503,7 @@ def compose_global_skill_append(s0, experiences):
         return s0
     user = COMPOSE_APPEND_TEMPLATE.format(s0=s0, experiences=experiences)
     try:
-        out = llm(REWRITER_SYSTEM, user, max_tokens=4096, stage="tf_v2_compose")
+        out = llm(REWRITER_SYSTEM, user, max_tokens=32768, stage="tf_v2_compose")
         skill = clean_skill_text(out, s0)
         # 退化保护: 合成结果若比 S₀ 短或不含 S₀ 关键内容, 直接返回 S₀
         if len(skill) < len(s0) * 0.9:

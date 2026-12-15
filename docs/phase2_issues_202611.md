@@ -4917,3 +4917,15 @@ kill 18451, 已有 7091 并入, **剩余 36 题分批小 --only-ids** (≤10/批
 在 `__main__` 设, 未触发; 不可据此认为"import 后设也行"。
 
 **影响**: PID 38160 的 2h45m 全废 (无任何合法复核记录可合并)。修复版 (PID 78351) 已重启全量 224 题复核。
+
+## Issue #210 — P2 Arm A 后台 nohup 进程静默消失 @ [14/70], 全部 Pro 额度丢失 (2026-12-14 18:40 发现)
+**症状**: P2 Arm A (`p2_mechbucket_arm_20261214_170302`, TF_MECH_HINT=1) 17:03 启动, 正常推进到
+`[14/70]` (log mtime 18:40:30), 之后进程消失 (ps 无 xmodel_evolver/tf_skill_optimizer 任何进程)。log **无 traceback、无 401、无 OOM**, 在 `[14/70]` 行后戛然而止。未到 `Iter 1/1` 收尾, 无 val net 输出。
+**取证**:
+- 机器未重启 (`uptime` 548 days); dmesg 最近 OOM 是 12-13 旧记录, 与本 run 无关。
+- run 目录 `run_20261214_170304/` 只有 `s0_cache_val_d5.json`/`s0_cache_test_d5.json` (17:03 落盘), **无任何中间 checkpoint** (无 skill_iter/per_item/net_val) — evolver run 结束才落盘 → 中途死=全部丢失。
+- 进程 PID 在巡检间从 380 漂移到 10323, 随后也消失 → 该环境后台进程生命周期不稳定。
+**根因 (推断)**: 后台 `nohup python ... &` 进程被父会话/环境清理 (SIGHUP/SIGTERM), 不是程序内异常。nohup 未能完全保全 (可能父 shell 是会话引导进程被杀, 连带子进程)。
+**影响**: ~70min (5→14/70 共 10 题 train 演进) 的付费 Pro 调用全部作废, 无 checkpoint 不可恢复。
+**修复/规避**: 用 `setsid` 脱离会话 + `disown`, 并重定向 stdout/stderr; 或改用可托管的长跑机制 (cron 驱动/断点重跑)。重启 Arm A 用 setsid。
+**教训**: 付费长跑 run 必须 (a) 脱离控制终端 (`setsid`), (b) 尽量让 evolver 每 N 题落 checkpoint (当前实现不落, 是结构性缺陷)。本次先规避 (a)。

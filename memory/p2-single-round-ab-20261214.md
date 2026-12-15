@@ -40,9 +40,25 @@
 - 机制桶臂预期: 若多样性有效 → 单轮 net ≥ 旧 hint 臂 (救回↑ 且 回归不显著增)。
 - 净收益 = net差; 若机制桶臂 net 更高且回归率不恶化 → 多样性在候选层有效; 否则记为无效/无显著。
 
+## 结果
+### Arm A (TF_MECH_HINT=1, 机制桶) — ✅ 完成 2026-12-15 06:18
+run `run_20261214_184933` (setsid 重启版, PID 13225, 首跑 [14/70] 死亡见 #210 后重做)。
+- log net_gate 保守口径 (infra 计入): net=+13 rescue=34 regress=21 (valid=390, cand_infra=2)。
+- **统一 resguard 口径 (infra 排除, 与 P1b 一致)**: **net=+15, rescue=34, regress=19,
+  rescue_frac=0.354, regress_frac=0.065** (n_s0pass=292 n_s0fail=96 rescued=34 regressed=19, mean_soft_delta=0.0387)。
+- best_skill 2860 chars (S₀=1796, +1064)。iter1 ACCEPT (net↑ vs S₀ +0)。
+- 产物: `net_val_best.jsonl` (394 行) / `skill_iter1.md` / `iter1_state.json` / `experience_iter1.md`。
+
+### Arm B (TF_MECH_HINT=0, 旧 generic hint) — 运行中 2026-12-15 08:59 启动
+run `p2_mechbucket_arm_20261215_085901`, PID 65519 (setsid), log `armB_generic_20261215_085901.log`。
+
 ## 状态
-- **Arm A (TF_MECH_HINT=1) 运行中** — PID 380, out_dir `outputs/rq3/p2_mechbucket_arm_20261214_170302`,
-  log `outputs/rq3/p2_ab_logs/armA_mech_20261214_170302.log`。1703:02 启动,已进入 `Iter 1/1`。
-  py-spy 确认在 `rollout_group→_gen_one→chat_target` 真实打 Pro (TLS ESTABLISHED),401=0。
-  - 坑: launcher passthrough 不要带 `--` 分隔符,直接跟 `--net_gate 1 ...`(首跑带 `--` 被当字面 arg,argparse exit 2,0 API)。
-- Arm B (TF_MECH_HINT=0: 旧 generic hint): 待 Arm A 结束后**串行**启动 (不抢 Pro 配额)。
+- **首跑静默死亡 (Issue #210)**: Arm A 首发 (PID 380, `p2_mechbucket_arm_20261214_170302`) 推进到 `[14/70]`
+  (log mtime 18:40) 后被父会话清理静默杀掉, log 无 traceback/401/OOM; iter 内不落 checkpoint → **不可 resume**,
+  ~10 题 Pro 额度作废。详见 `docs/phase2_issues_202611.md` #210。
+- **重启 (setsid 加固)** — 进程 SID=sid (自管 session, 脱离父会话):
+  out_dir `outputs/rq3/p2_mechbucket_arm_20261214_184931`, log `.../armA_mech_20261214_184931.log`。
+  已进入 `Iter 1/1` (从 iter1 头重跑, 前 14 题重做)。401=0。
+- 坑: launcher passthrough 不要带 `--` 分隔符,直接跟 `--net_gate 1 ...`(首跑带 `--` 被当字面 arg,argparse exit 2,0 API)。
+- 坑: 付费长跑必须 `setsid nohup ... </dev/null &` + disown, 单纯 nohup 扛不住父会话清理。
+- Arm B (TF_MECH_HINT=0: 旧 generic hint): 待 Arm A 结束后**串行** setsid 启动 (不抢 Pro 配额)。

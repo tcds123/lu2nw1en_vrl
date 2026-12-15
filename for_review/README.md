@@ -1,344 +1,242 @@
-# for_review — Skill Self-Evolution 实验交付包（版本 2026-12-02）
+# for_review — Skill 自进化框架实验交付包（版本 2026-12-15）
 
-## 👉 Codex / Gemini 请看这一段：这次审什么
-
-前两次 codex 审查（9/17、9/24）审了算法设计层面；11-25 版审了 CI 门控过严问题。
-这次交付两件**新事实**，需要外部判断这两件事各自该怎么解释，以及它们合在一起对论文结论意味着什么。
-
-### 🚨 审点 1（核心）：DeepSeek-V4-Pro 进化效果低于 S₀ 基线 — 为什么？
-
-**事实**：
-| 指标 | 值 |
-|------|-----|
-| 模型 | DeepSeek-V4-Pro (thinking mode) |
-| 数据集 | APPS-Plus (capped seed42), test 2765 题 |
-| S₀ (baseline system prompt, 1796 chars) hard_rate | **0.7982** (2141/2689, 76 missing) |
-| Arm1 (3 轮进化, 3494 chars) hard_rate | **0.7911** (2131/2707, 58 missing) |
-| 有效配对 (common) | 2676 题 |
-| Arm1 净增益 | **−19 题 (−0.71 pp)** |
-| 救回 (S₀ fail → Arm1 pass) | 166 |
-| 回归 (S₀ pass → Arm1 fail) | **185** |
-| McNemar 双侧 p | **0.337** (不显著) |
-| CI (net gain rate) | **[−2.11 pp, +0.70 pp]** |
-| 缺失敏感性边界 | 最坏 −3.91 pp / 最好 +2.53 pp (基本 CI 都跨 0) |
-| **arm1_test rq3c paid_report + bfs** | `outputs/rq3_pro_arm1_analysis/rq3c_paired_report.json` |
-| **arm1_test rq3c paid_report + bfs** | `outputs/rq3_pro_arm1_analysis/rq3c_missing_sensitivity.json` |
-
-**进化轨迹 (val gate)**：
-| Iter | Val Δ (L1 门) | Val Pass | 接受? |
-|------|---------------|----------|--------|
-| 1 | +0.930 | 0.7883 | ✅ (ACCEPTED) |
-| 2 | +0.861 | 0.7617 | ❌ |
-| 3 | +0.879 | 0.7800 | ❌ |
-| Baseline val | — | 0.6083 | — |
-
-> val S₀ = 0.6083 vs test S₀ = 0.7982 → val 和 test 非同分布 (约 19pp gap)。
-> val 上 iter1 +18pp 被接受，但 test 上倒赔 −0.71pp → 经典 val 过拟合信号。
-> 详细轨迹: `outputs/rq3_pro_arm1_analysis/tf_run_log.json`
-
-**我们自己的失效分析 (0 API, exploratory)**：
-见 `memory/pro-failure-analysis-p0-20261128.md`，核心发现：
-1. 回归题 185 道中 93.5% 是普通逻辑错 (wrong answer / nonzero rc)，**无** "过约束" 型签名 (EmptyCode=0, NoTests=0)
-2. 救回按 S₀ 失败类型高度分层：S₀ `NameError: Solution 未定义` 题救回率仅 **0.101** vs S₀ 逻辑错题救回率 **0.345–0.571**
-3. 回归题面长度 1.18× 保持集的题长 → 最难的一批题
-4. 训练池仅 21 题 (Pro S₀ 真实失败 17 + 4 infra 混入) → 条款级归因不可行
-
-**对照数据（为什么说 Flash 正面、Pro 负面）**：
-
-| 模型 | 方法 | hard_rate | Δ vs S₀ | p | 数据集 |
-|------|------|-----------|----------|---|--------|
-| Flash | SkillOpt (LLM 文本优化) | 0.7033 (best) vs 0.6933 (S₀) | **+1.0 pp** (n=300) | 0.72 (不显著) | appsplus capped |
-| Flash | Evolver Arm1 (facet_tree) | — | **+2.68 pp** (2765 题) | **8e-4** | appsplus full |
-| **Pro** | **Evolver Arm1 (facet_tree)** | 0.7911 vs 0.7982 | **−0.71 pp** (2676 题) | **0.34** | appsplus full |
-
-→ Flash SkillOpt (LLM 驱动) 基本是噪声 (+1pp)，但 Evolver (facet_tree) 拿到了显著正收益 (+2.68pp)。
-→ 同一 Evolver 在 Pro 上拿到 −0.71pp — 是模型更强导致天花板效应，还是 Pro 的 val/test gap 破坏了 gate 选择？
-数据：`outputs/appsplus_skillopt_flash/`, `outputs/appsplus_evolver_flash/`, `outputs/appsplus_static_s0_2765/`
-
-**研究线状态**：`memory/pro-research-line-20261130.md` 将 Pro 结果"定案"为当前 Evolver 版本的实验结果（如实保留），但 Pro 上的算法研究**未结束**。D3 接口自包含问题是当前突破口。
-
-**我们需要你判断的**：
-- 这个 −0.71pp 是该被理解为 "skill 自进化在强模型上无正向效果 (方法局限性)"，还是 "方向对但实现有已知瓶颈，修完后可再测"？
-- val (100 题, pass=0.608) vs test (2765 题, pass=0.798) 的 19pp gap 是否构成系统性偏误？它还意味着 gate 的 val 信号对更强模型是否完全不可信？
-- 训练仅 21 题 — 这是否是该方法的致命 bottleneck（即好的 skill 需要大量失败案例才能蒸馏），还是 evolver 设计维度 (pool/重采样) 可以弥补？
+> 本包反映 **2026-12-08 之后** 的项目最新现状。旧版（2026-12-02）已归档至 `archive/20261202/`。
+> 审阅入口：本 README → `results/`（正式实验数据）→ `process_evidence/`（根因分析与问题）→ `code/`（最新源码）→ `paper_results/`（论文精选）。
 
 ---
 
-### 🚨 审点 2：LiveMath 新数据 — smoke 失败后 full run 仍未突破
+## 0. 一句话现状
 
-**LiveMath 实验线时间线**：
-
-| 阶段 | 日期 | 结果 |
-|------|------|------|
-| **旧饱和结论** (AIME 移植到 LiveMath, train=18) | 2026-09 | AUC 统计不显著, 转 AIME-only 方向 |
-| **Smoke R2** (6 新机制移植, n=18, V3.2, 2 轮) | 2026-11-25 | 6 候选全部 CI 跨零, 0 晋升 → `outputs/livemath_smoke_r2/` |
-| **Run B** (全 6 轮, n=20, V3.2, 799 道) | 2026-11-27 | iter2 仅 OC 晋升 (其他 slot 全饿死), expand 零触发 |
-| **Run C** (跨轴继承 ON, V3.2, 6 轮) | 2026-12-01 | 6 轮全 0 晋升, overlay/expand admitted=0, 仅 facet_edit fight 但无突破 |
-
-**Run C 数据**：
-| 指标 | 值 |
-|------|-----|
-| S₀ baseline pass | 0.2113 (21.1%, LiveMath MCQ 是 选项多选, pass 瓶颈低) |
-| 6 轮总候选 | facet_edit 18 / overlay 6 / expand 6 / crossover 0 |
-| admitted (过 facet_group_admit) | facet_edit 17 / overlay 0 / expand 0 |
-| **promoted** | **0** (全部 6 轮无晋升) |
-| best_skill | S₀ 不变 |
-| 预算 | 60000 calls / 36h wall; 未耗尽 (正常完成) |
-| 数据 | `outputs/fullrun_livemath/livemath_runc_evolver_log.json` + `livemath_runc_archive_final.json` |
-
-**已知根本障碍**：
-- **meta-option 捷径**：LiveMath MCQ 中 "a stronger result can be proven" 选项 100% 正确，任意 skill 候选失败几乎全部归因 `Meta-options:8`。不删此捷径，信号被淹。
-- **S₀ 基线低 (21.1%)**：理论上改进空间大，但失败签名 98% 是 meta-option trap，非逻辑推理 → skill 语义改动无效。
-- **overlay/expand 饿死**：上游门控在 meta-option 环境下判为 0 有效 donor / 0 可扩展子集，admitted=0 → 算子退化。
-- **设计偏移审计**：见 `memory/design-drift-audit-final-20261127.md` — 6 个原始设计机制中 4 个未完全兑现 (叶隔离/has-meta-router/emergence/expand 阈值)，Run E 是恢复参考实现。
-
-**我们需要你判断的**：
-- LiveMath 这个 benchmark 对 skill 自进化方法是否**根本不适合**？(meta-option 捷径 + 不行题 → 信号washout)
-- 如果 LiveMath 不适合做评测，那 "AIME 上有效 → 跨 benchmark 移植失败" 对论文方法泛化性的叙事意味着什么？
-- 是否应放弃 LiveMath 线，还是换后端 (如移除 meta-option 或换 GLM-5.2)?
+12 月第二周主线从「单链 patch 进化器」转向 **facet 树 + 持久化进化树（Evolution Tree）**：发现**叶级技能（LEAF2, test106 +8.18pp）远优于全局终点 G₄（+0.94pp）**，据此推出 Run F 持久化树与终局统一择优。正式对照中 Evolver 多条线在 LiveMath test106 上显著优于 S₀（Run B +6.60, Run E +6.92, G₃/LEAF1/LEAF2 显著），但**与 SkillOpt（+7.23pp）没有可证明的优势**。跨模型（APPS-Plus 代码题）上，**Pro: Evolver ≈ S₀ > SkillOpt**（Evolver 显著胜 SkillOpt +2.79pp），**GLM: SkillOpt > Routed > S₀**（修正后 routed 并非最强）。Thinking 可用性经多轮排查定位为**字段写法 + 非流式**问题（非模型行为），V3.2 Thinking 三臂正式实验启动中。
 
 ---
 
-### 🔗 审点 1 + 审点 2 的交叉
+## 1. 核心结论总表（按口径严格区分）
 
-**两件事合在一起形成一个 uncomfortable pattern**：
-- LiveMath: skill 自进化在 MCQ 选择题上不 work (0 晋升, 6 轮)
-- APPS-Plus Pro: skill 自进化在最强模型上不 work (−0.71pp, 不显著)
-- 唯一站住的正面结果：APPS-Plus Flash (+2.68pp, p=8e-4) 和 AIME (+0.100, CI>0)
+> ⚠️ **三套题集绝不混用**：test106（LiveMath 独立测试，k=3）≠ select71（LiveMath 选择集，含 18 训练题）≠ APPS-Plus test2765（代码题）。每行已标口径。
 
-→ 是方法只 work 在**相对弱的模型 + 高基线 pass rate 的任务**上？
-→ 是 LiveMath meta-option 和 Pro val/test gap 各自独立的 bug，不代表方法局限性？
-→ 还是两个失败揭示同一件事：当前 evolover 的候选生成空间不够大，既不能改到正确的规则，也挡不住噪声？
+### 1.1 LiveMath × DeepSeek-V3.2（test106, k=3, paired vs S₀）
 
-**我们当前自评**：Pro 是 "还没 work 但不是方法死刑"（有已知瓶颈、改进路线清晰）；LiveMath 更严重——可能是 benchmark 不适合该方法，应被排除。
+| 方法/Run | 通过率 | Δ vs S₀ | 95% CI 下界 | 性质 | verdict |
+|---|---|---|---|---|---|
+| S₀ (68571cb2a6) | 0.3680 | — | — | 基线 | — |
+| Run A | 0.4057 | +3.77 | −1.57 | 正式 | 不显著 |
+| **Run B** | 0.4025 | **+6.60** | **+1.26** | 正式 | **显著** |
+| Run D | 0.3774 | +2.52 | −2.20 | 正式 | 不显著 |
+| **Run E 原版** | 0.4151 | **+6.92** | **+0.94** | 正式 | **显著**（预算超限 1752 次） |
+| **SkillOpt P0-D** | 0.4214 | **+7.23** | **+0.63** | 正式 | **显著** |
+| G₁ (987b) | 0.3805 | +3.14 | −2.52 | 正式(升) | 不显著 |
+| **G₃ (d60b)** | 0.3994 | **+5.66** | **+0.63** | 正式 | **显著** |
+| G₄ (cbab, 终点) | 0.3522 | +0.94 | −4.40 | 正式(终点) | 不显著 |
+| **LEAF1 (89c7)** | 0.4025 | **+5.66** | **+0.31** | 叶晋升 | **显著**（回顾测） |
+| **LEAF2 (0c05)** | 0.3962 | **+8.18** | **+3.46** | 叶晋升 | **显著**（⚠️ 回顾择优） |
+| Run F (Best=LEAF2) | 0.3192 | — | — | select71 | 探索（12/12 KEEP） |
 
----
+**当前是否有充分证据证明 Evolver 优于 SkillOpt？没有。**
+- 点估计：Original Run E +6.92 < SkillOpt +7.23（Evolver 略低）。
+- 共享基线配对（`livemath_common_paired_20261209`）显示 k=3 下 LEAF2/G₁/G₃/G₄ **两两 CI 全跨 0**，"LEAF2 最好"在公平比较下**无法区分**。
+- 证据边界：只能说「Evolver 显著优于 S₀」+「叶级技能持续优于全局终点」；**不能说 Evolver > SkillOpt**。
 
-### 🚨 审点 3（交叉）：设计 vs 实现 — 算法规格中哪些机制代码真正实现了？
+### 1.2 APPS-Plus 跨模型（test≈2765, 代码题, thinking-off, paired）
 
-上面两个审点的实验数据依赖一个隐含前提：**代码忠实地实现了算法设计**。但如果设计规格中的核心机制在代码中不存在、不完整、或被绕过，那么两个审点的实验结果可能不是在测"方法好不好"，而是在测"方法有没有被真正实现"。
+> ⚠️ **2026-12-15 关键更正**：此前"GLM Routed > SkillOpt 显著"已**撤销**——根因是下游把 Soft 臂误标为 SkillOpt。真实排序见下。
 
-以下是设计规格中定义的核心机制 vs 代码实现现状的逐项对照。
+**GLM-5.2**（n≈2752, McNemar exact + bootstrap 5000, seed42）：
 
-#### ✅ 已实现
+| 配对 | Δ(pp) | 95% CI | p | verdict |
+|---|---|---|---|---|
+| **SkillOpt(真) vs S₀** | **+8.83** | [+7.12, +10.54] | 6.6e-24 | **strong** |
+| SkillOpt(真) vs Soft | +9.08 | [+7.34, +10.86] | 1.6e-22 | strong |
+| Routed vs S₀ | +4.67 | [+3.04, +6.37] | 4.6e-08 | strong |
+| **Routed vs SkillOpt(真)** | **−4.22** | [−5.93, −2.51] | 1.7e-06 | **strong（routed 更低）** |
+| Soft vs S₀ | −0.25 | [−1.88, +1.37] | 0.80 | n.s. |
 
-| 规格章节 | 机制 | 代码位置 | 备注 |
-|----------|------|---------|------|
-| §2 状态 | S₀, L (leaf), G (best_skill), Archive | `_run_facet_tree` L2858+, `_ArchiveNode` L398/L2526 | 三种身份均已定义，Archive 作为 `archive` 列表维护 |
-| §3.1 继承 | `--global_inherit` 跨轴规则继承 | `_run_facet_tree` L3029-3047 | P = leaf 本轴 slot + G 的非目标轴 slot；有继承激活 flag |
-| §3.2 两路竞争 | C vs L + C vs G 双路评估 | `_run_facet_tree` L3084-3210 | B7/B8/B9 修复后：paired parent 区分继承 on/off，全局对锁定 G 直接比较 |
-| §3.2 单赢家 | 批内唯一全局提交 | L3195-3210 | `_global_qualified` 收集 → `max(key=val_delta)` → 单次提交 |
-| §3.3 | Facet edit / Crossover / Overlay / Expand | 各算子块在 `_run_facet_tree` 内 | 五个算子均存在入口和评估逻辑 |
-| §4 评估 | `eval_paired` (逐题配对) + `eval_on` (对 S₀ cache) | `tf_global_v2_math.py` L454, L522 | A1/A2 修复已应用；ci_upper 已补全 |
-| §5 Archive | `admission_filter` 三关准入 + `pool_filter` | L377, L465 | quality/spike/diverse 三关均已实现 |
-| §5 Donor | `select_donors_directed`, `select_section_donors` | L2316, L2469 | 定向 donor 按覆盖率匹配排序，非纯 CI |
-| §6 日志 | `gate_trace` + `budget_guard` | L56-61, L3872-3875, L4192-4197 | per_item_delta 落盘，预算硬停 |
-| §6 iter4 checkpoint | 第 4 轮自动归档 | L3879-3889 | evolver_log + best_skill + archive + budget + gate_trace |
+→ GLM 排序：**SkillOpt(.686) > Routed(.645) > S₀(.596) ≈ Soft(.593)**
 
-#### 🟡 部分实现 / flag-gated
+**DeepSeek-V4-Pro**（n≈2689）：
 
-| 规格章节 | 机制 | 状态 |
-|----------|------|------|
-| §3.3 + §5 | Strengthen | **flag-gated** (`--strengthen`, 默认 OFF)。代码存在 (`_run_strengthen` L2718) 但从未在实际 Run A-E 中启用 |
-| §3.3 | Expand 对 Meta 的处理 | `find_uncovered_type_for_expand` (L749) **显式跳过 Meta**。规格说 "选中 Meta 时，实际提示允许处理 Meta"，但代码不生成 Meta-targeted expand |
-| §5 | `subset_admit` / `facet_group_admit` / `rescue_on_reject` | 函数存在但默认 OFF (`--no-subset_admit`)，实际 Run A-E 从未启用 rescue |
-| §5 | `_veto_regression` | 函数存在，A6 修复补了 ci_upper，但 rescue 路径未启用时 Veto 无触发机会 |
-| §2 状态 | L 与 G 独立的竞争证据 | 叶证据和全局证据各自计算，但**共享同一候选样本时未显式标记依赖关系**（规格 §4.2 方案 B） |
-| §6 恢复 | checkpoint/resume | `--resume` flag 存在，但仅恢复 best_skill + baseline。**不恢复叶状态、Archive 内容、facet 注册状态、随机状态**（规格 §6 "完整 checkpoint"） |
+| 配对 | Δ(pp) | 95% CI | p | verdict |
+|---|---|---|---|---|
+| **Evolver vs SkillOpt** | **+2.79** | [+1.38, +4.20] | 1.5e-04 | **strong** |
+| Evolver vs S₀ | +0.79 | [−0.52, +2.13] | 0.28 | n.s.（仅持平 S₀） |
+| SkillOpt vs S₀ | **−1.82** | [−3.27, −0.37] | 0.0146 | **显著↓** |
 
-#### ❌ 未实现 / 不存在
+→ Pro 排序：**Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。Evolver 在 Pro 上显著胜 SkillOpt，但仅与 S₀ 持平。
 
-| 规格章节 | 机制 | 严重程度 |
-|----------|------|---------|
-| §3.3 | **Prune** (模块删除) | 🔴 **仅在 E 版 (`skill_evolver_math_e.py`) 实现，非 E 版 (`skill_evolver_math.py`) 完全不存在**。Pro 实验使用的是非 E 版 |
-| §3.3 | **动态 facet 注册** (Run E 可提出新轴) | 🔴 **不存在**。EFL 只有分类功能（语义路由失败到已知 facet），不注册新轴 |
-| §3.3 | 轴停用 / 模块合并 | 🔴 **不存在**。规格 §3.2 说 "长期无 delta 贡献的 facet 分支 → 自动合并/淘汰"，但代码无此机制 |
-| §4.2 | 方案 A 完整双比较参考实现 | 🟠 不存在。当前两路评估使用不同 API 调用（`eval_on` vs `eval_paired`），不是同一协议下的独立样本比较 |
-| §4.3 | 批内共同有效题集排序 | 🟠 **不存在**。两路证据有效题集可能不同，排序直接取各自 delta 大小比较——与规格 "同口径排序" 要求不符 |
-| §6 | L2/L3 分层评测 | 🟠 `_run_l2_l3_eval` 未在代码中定义为独立函数。LiveMath 有 `skillopt_L2_L3_test_results.json`（手动跑的 SkillOpt），但 evolver 自身没有标准 L2/L3 输出 |
-| §7 | 验收测试套件 | 🟠 **不存在**。规格 §7 定义了 20+ 个验收用例（连续晋升、单赢家、三种身份、路径独立、缓存、配对异常、Archive 组合、动态结构、中止恢复），代码中**无一实现为自动化测试** |
-| §8 整体 | 算子调用顺序冻结 | 🟡 未冻结。算子顺序硬编码在 `_run_facet_tree` 内，但没有 manifest 记录"本 run 启了哪些算子 + 顺序" |
-| §2 | 身份血缘完整可追溯 | 🟡 部分可追溯。gate_trace 记录了 parent_hash / cand_hash / incumbent_locked_hash，但 slot 级来源（哪个 slot 来自哪个节点）仅在代码日志中，无结构化产物 |
+**跨模型信号**：门控口径决定净正与否——routed（hard S₀-fail 救回）有效，soft（全有效对 mean delta）无效；Pro 上 SkillOpt 甚至显著低于 S₀。详见 `results/crossmodel_appsplus/`。
 
-#### 对审点 1 和 2 的影响
+### 1.3 GLM-5.2 LiveMath 跨模型（select71, 进行中）
 
-| 如果这个 gap 是真的 | 审点 1 (Pro −0.71pp) 的含义变成 | 审点 2 (LiveMath 0 晋升) 的含义变成 |
-|---|---|---|
-| Prune 缺失 | Pro 实验没有能力删除冗余/有害模块 → 可能是 skill 膨胀导致退化，而非"进化无效" | LiveMath 的 overlay 0 admission 可能部分是因为 Archive 里没有 prune 过的干净 donor |
-| 无 L2/L3 标准流程 | 报告的 Pro ∆ 是"手工 pairing 后分析"，不是 evolver 内置输出 → 口径不可复制 | LiveMath 的 "0 晋升" 只有 L1 信号，缺标准化 L2 确认 |
-| 无验收测试 | 无法证明两路竞争在极端场景下正确 → 可能存在我们不知道的 bug 导致假晋升/假拒绝 | 同 |
-| 恢复不完整 | resume 后状态可能不精确等价于不停机的连续 run → 无法排除 resume 引入的偏差 |
+| 阶段 | skill | Δ vs L(锁定G) | CI | 状态 |
+|---|---|---|---|---|
+| S₀ (12-14 正式) | 68571cb2a6 | 0.1878 (40/213) | — | 基线 |
+| iter1 OC | 6008d2b722 | +0.216 | +0.136 | EVALUATED |
+| iter1 OC | eb8a8776ee | +0.178 | +0.080 | EVALUATED |
+| iter1 OC | 89569bb09d | +0.108 | +0.033 | EVALUATED |
+| iter1 OC | 5c64e0f101 | +0.028 | −0.033 | EVALUATED |
+| iter2 | — | — | — | **运行中**（见 §6） |
 
-**我们需要你判断的**：
-- 上述 gap 中哪些是 **"论文结论的致命伤"**（不修就不能 claim 任何东西），哪些是 **"实现工程问题但研究价值不依赖它"**？
-- Prune 缺失 + 无验收测试 — 这两个合在一起是否意味着 "当前代码状态不是一个可以 claim 结论的版本"？
-- 规格 §4.2 方案 A（完整双比较参考实现）— 我们是否需要做一个 A/B 对照来证明当前 eval 的近似是否足够可信？
-- 如果论文 deadline 不允许完全重写代码，哪些 gap 是 minimal viable fix（修了就能让审稿人接受）？
+→ **LiveMath 上尚无独立于 V3.2 的跨模型正向进化结果**（GLM 进化 run 仍在跑）。
 
 ---
 
-## 从哪里开始读 (reviewer 版)
+## 2. 三个核心科研发现
 
-### 建立全貌 (15 min)
-1. **本 README**（你在这）
-2. **`docs/math_line_background_20261126.md`** — 数学线完整时间线 (AIME × LiveMath 两年)
+**F1. 全局晋升损害泛化，叶级技能更优**（证据强，研究价值高）。
+G₃ +5.66 → G₄ +0.94（唯一一次 OC 编辑让 non-meta 从 +2.22 跌到 −5.56）。LEAF2 +8.18（CI +3.46）从未成为全局 G。但共享基线配对下 LEAF2/G₁/G₃ 无法区分，作为"叶优于全局"的统计结论需 decoupled eval 支撑（当前 `select_exclude_train`/`probe_split` 在树模式下被忽略，属已知缺陷）。
 
-### 审点 1：Pro 低于基线 (30 min)
-3. **`outputs/rq3_pro_arm1_analysis/rq3c_paired_report.json`** — 主配对报告 (2676 题, 数字/CI/p)
-4. **`outputs/rq3_pro_arm1_analysis/rq3c_missing_sensitivity.json`** — 缺失敏感性 (边界情景)
-5. **`outputs/rq3_pro_arm1_analysis/tf_run_log.json`** — 进化轨迹 (val Δ 与接受/拒绝)
-6. **`outputs/rq3_pro_arm1_analysis/train_s0_cache.json`** — Pro S₀ 训练池 (21 失败题来源)
-7. **`outputs/appsplus_skillopt_flash/summary.json`** + **`outputs/appsplus_evolver_flash/tf_run_log.json`** — Flash 对照 (SkillOpt +1pp vs Evolver +2.68pp)
-8. **`memory/pro-failure-analysis-p0-20261128.md`** — 失效分析 (185 回归 / 166 救回的签名归因)
-9. **`memory/pro-research-line-20261130.md`** — 研究决策 (定案口径 vs 继续研发)
+**F2. 形式更简单的 Original 式全链 patch 与复杂 facet 树打平或更好**（中等证据）。
+多算子的 v2/v3 全 0 晋升；Original Run E +6.92。expand/overlay/crossover 在本周期**一次都没被采纳**（crossover 因 donor 需 val_ci>0 在 n=71 下天然封死）。支撑"做减法"叙事，但尚无 Arm-Orig-lite 的受控对照。
 
-### 审点 2：LiveMath 新数据 (20 min)
-10. **`outputs/fullrun_livemath/run_a/`** — Full Run (基线, 无继承, L2_L3 结果)
-11. **`outputs/fullrun_livemath/run_b/`** — Run B (6 轮完整, 含 capability_matrix)
-12. **`outputs/fullrun_livemath/run_c/evolver_log.json`** — Run C (cross-ax inherit, 6 轮 0 晋升)
-13. **`outputs/fullrun_livemath/run_d/`** — Run D (inherit + rescue, 6 轮)
-14. **`outputs/fullrun_livemath/run_e/`** — Run E (E-修正, L2_L3 eval)
-15. **`outputs/fullrun_livemath/skillopt/`** — SkillOpt baseline (LLM 文本优化对照)
-16. **`memory/design-drift-audit-final-20261127.md`** — 设计偏移: 4 个未兑现机制
-17. **`memory/runB-three-bottlenecks-real-api-20261128.md`** — Run B 三个瓶颈
-18. **`memory/bottleneck3-strategy-capacity-20261127.md`** — 容量策略瓶颈
-
-### 审点 3：代码 vs 设计 (40 min)
-19. **本 README 审点 3 表格** — 逐项 gap 对照（上面已读完）
-20. **`code/skill_evolver_math.py`** — 主 evolver：搜 `_run_facet_tree` (L2858)、`candidate_validity_gate` (F0)、B7/B8/B9 (L3084-3210)、算子块 (expand L3674, overlay L3396, crossover L3163)
-21. **`code/tf_global_v2_math.py`** — 评估后端：搜 `eval_paired` (L522)、`eval_on` (L454)、A1/A2 修复位置
-22. **`code/skill_evolver_aime_v2.py`** — AIME 对照 evolver (5472 行, 独立实现)
-23. **`rl/train/verl1/skill_evolution/skill_evolver_math_e.py`** (不在 for_review/code/) — E 版 evolver，含 Merge/Prune (L3794)，与 `code/` 中非 E 版对比看 gap
-24. **`docs/e_corrected_defect_map_20261201.md`** — E-修正已知缺陷清单
-25. **`docs/design-drift-audit-final-20261127.md`** — 设计偏移审计终稿
-
-### 已知问题 (不需要重复审)
-26. **`docs/phase2_issues_202611.md`** — 全部已知 issue (#22–#152)
-27. **`docs/phase2_issues.md`** — 完整版
+**F3. "Thinking 不可用"是字段写法 + 非流式的伪影**（强证据，最新）。
+GLM `enable_thinking` 被忽略；Flash 旧写法 `chat_template_kwargs.thinking` 被忽略；正确开关是 OpenAI 风格 `thinking.type`（enabled/disabled）+ 强制流式。修好后 Flash Thinking 真实流出、可结束、可评分。V3.2 用 `reasoning_effort=high` 亦能在真实题作答。
 
 ---
 
-## 包结构
+## 3. 算法版本演进（12-08 后）
+
+| 版本 | 核心设计 | 实验结果 | 状态 |
+|---|---|---|---|
+| Original Evolver | 单链 K patch vs 当前 G，慢更新 consolidate | Run E +6.92(test106) | LiveMath 搜索弃用；仍是 APPS-Plus 线 |
+| Run E v2 (Full Redesign) | facet 树 + 全算子 + paired_rescore | LEAF2 +8.18(叶), G₄ +0.94 | 代码为 `runf_lib` 基底 |
+| **Run F** | 搜索冻结 + **持久化 Evolution Tree** + Unified Select | 12/12 KEEP, Best=LEAF2 (select71 0.3192) | **当前工程实现** |
+| v2-full 跨模型 | 重开全部算子 + 逐模型 S₀ | GLM iter1 多候选 +Δ, iter2 运行中 | 在跑 |
+| Thinking 适配 (12-15) | 记录 reasoning + 32768 + probe 子集 | V3.2 S₀ 臂运行中 | **未冻结** |
+
+**相对 SkillOpt 的实质区别**：SkillOpt = 整段 skill 直接重写 + 贪心净提升接受；Evolver = 分轴多候选 + bootstrap CI 竞争 + 持久化树 + 独立 Unified Select。**设计复杂化源于：每一处失败都加一个 flag，而非解决"选择"或"分辨率"。**
+
+---
+
+## 4. 从哪里开始读（reviewer 路线）
+
+### 建立全貌（20 min）
+1. **本 README**（§1 结论总表 + §2 发现）
+2. `docs/weekly_report_20261215.md` — 两周科研进展周报（最权威现状总表）
+3. `paper_results/README_weekend_20261214.md` — 周末证据总表（严格口径区分）
+
+### 审点 A：LiveMath 主实验（30 min）
+4. `results/livemath_v32/` — Run A–E + 中间 skill 补评 + SkillOpt 结果 JSON
+5. `results/runF_evolution_tree/` — Run F 持久化树 + 12 候选 + 终局择优
+6. `skills/` — S₀/G₁/G₃/G₄/LEAF1/LEAF2 全文 + 进化树 blobs
+7. `process_evidence/issues/livemath_original_vs_redesign_20261209.md` — Original vs Full Redesign 算法对比（核心研究假设）
+
+### 审点 B：跨模型 APPS-Plus（25 min）
+8. `results/crossmodel_appsplus/` — GLM/Pro 配对报告 + 缓存
+9. `process_evidence/issues/cross-model-summary-correction-20261214.md` — 跨模型结果更正（"routed>SkillOpt" 撤销的根因）
+10. `process_evidence/issues/pro-gate-causal-arm-20261209.md` — Pro 门控因果三臂（net/routed/soft 分歧机制）
+
+### 审点 C：Thinking 可用性 + 三臂（25 min）
+11. `process_evidence/rootcause/flash_thinking_verified_20261214.md` — Flash Thinking 字段 bug 定位（决定性发现）
+12. `process_evidence/rootcause/phase3_thinking_usable_conclusion_20261214.md` — 第三阶段结论（含用户纠正后的严谨表述）
+13. `process_evidence/rootcause/glm_thinking_field_bug_20261214.md` — GLM `enable_thinking` 被忽略
+14. `results/thinking_3arm/` — V3.2/GLM/Flash Thinking 可用性证据 + 三臂基础设施
+15. `running_experiments/` — 当前运行中实验登记（V3.2 S₀ 臂 / GLM NB / Pro）
+
+### 审点 D：代码 vs 设计（40 min）
+16. `code/runf_lib/skill_evolver_math_f.py` — Run F 主 evolver（facet_tree + 持久化树接线）
+17. `code/runf_lib/tf_global_v2_math.py` — 评测后端（eval_paired / eval_on + 双字段 reasoning 捕获）
+18. `code/evolution_tree.py` — 持久化树核心模块（不可变节点 + 事件流 + Fork/Resume/Rollback）
+19. `code/run_f.py` — Run F 入口（Fresh/Fork/Resume/Unified Select）
+20. `code/test_runF_acceptance.py` — V1–V7 验收测试
+21. `code/rescue_regression_guard.py` — 回归保护机制（新）
+22. `configs/` — 跨模型配置（已脱敏）
+
+---
+
+## 5. 包结构
 
 ```
 for_review/
-├── README.md                                         ← 本文件 (review 入口)
-├── review_requests/20261125_codex/                   ← 旧 4 审点请求 (A-D)
-├── incoming/20261126_codex_mathline/                 ← 上次 codex 回复
+├── README.md                          ← 本文件（审阅入口）
+├── archive/20261202/                  ← 旧版（12-02，不必逐份审）
 │
-├── code/                                             ← 最新源码 (2026-12-02, 含所有已知修复)
-│   ├── tf_global_v2_math.py                          ← LiveMath 评测后端
-│   ├── skill_evolver_math.py                         ← LiveMath evolver (含 F0+B7/B8/B9+inherit)
-│   ├── tf_global_v2_aime.py                          ← AIME 后端 (对照)
-│   ├── skill_evolver_aime_v2.py                      ← AIME evolver (移植源)
-│   ├── budget_guard.py                               ← 预算护栏 (冻结方案 C)
-│   ├── gate_trace.py                                 ← per_item_delta 落盘 (冻结方案 B)
-│   ├── facet_library.py                              ← facet 定义库
-│   ├── _env.sh / _launch_smoke_v32.sh / _ping_v32.py ← 部署脚本
+├── code/                              ← 最新源码（2026-12-15，含所有已知修复，已脱敏 key）
+│   ├── runf_lib/                      ← Run F 进化器基底（冻结于 commit cabf910 派生）
+│   │   ├── skill_evolver_math_f.py    ← Run F 主 evolver（含持久化树接线）
+│   │   ├── skill_evolver_math.py      ← Run E v2 evolver（非 E 版基底）
+│   │   ├── tf_global_v2_math.py       ← 评测后端（eval_paired/eval_on + 双字段 reasoning）
+│   │   ├── budget_guard.py            ← 预算护栏（HTTP 计数 + 墙钟硬停）
+│   │   ├── evolution_tree.py          ← 持久化树（不可变节点 + 事件流）
+│   │   ├── facet_library.py           ← facet 定义库
+│   │   └── gate_trace.py              ← per_item_delta 落盘
+│   ├── run_f.py                       ← Run F 入口（Fresh/Fork/Resume/Unified Select）
+│   ├── evolution_tree.py              ← 顶层副本
+│   ├── rescue_regression_guard.py     ← 回归保护机制
+│   └── test_runF_acceptance.py        ← V1–V7 验收
 │
-├── outputs/                                          ← 实验产物
-│   ├── rq3_pro_arm1_analysis/                        ← 🆕 审点 1 核心数据
-│   │   ├── rq3c_paired_report.json                   ← Pro vs S0 主配对 (2676 题)
-│   │   ├── rq3c_missing_sensitivity.json             ← 缺失敏感性 (89 边缘题)
-│   │   ├── tf_run_log.json                           ← 进化轨迹 (iter1-3 val 分数)
-│   │   ├── arm1_test_combined.json + _meta.json      ← Arm1 test 完整结果
-│   │   ├── arm1_test_summary.json                    ← Arm1 test 摘要
-│   │   ├── train_s0_summary.json / test_s0_summary.json ← S₀ 基线
-│   │   ├── train_s0_cache.json / val_s0_cache.json   ← Pro S₀ 逐题 cache (训练池来源)
-│   │   ├── d2p_offline_report.json + d2p_redo_*.json ← D2' 离线分析
-│   │   └── arm1_training_script.py                   ← Pro Arm1 训练脚本
-│   ├── fullrun_livemath/                             ← 🆕 审点 2 全部 Run A-E
-│   │   ├── run_a/ — Full Run (基线, 无继承, 6 轮)
-│   │   ├── run_b/ — Run B (6 轮, L2_L3, capability_matrix)
-│   │   ├── run_c/ — Run C (cross-ax inherit ON, 6 轮 0 晋升)
-│   │   ├── run_d/ — Run D (inherit + rescue, 6 轮)
-│   │   ├── run_e/ — Run E (E-修正, 1 轮 L2_L3)
-│   │   └── skillopt/ — SkillOpt baseline (LLM 驱动文本优化, L2_L3)
-│   ├── appsplus_skillopt_flash/                      ← 🆕 Flash SkillOpt baseline
-│   │   ├── summary.json / history.json / config.json ← 优化轨迹
-│   │   └── s0_baseline_summary.json + test_eval_summary.json
-│   ├── appsplus_evolver_flash/                       ← 🆕 Flash Evolver Arm1
-│   │   └── tf_run_log.json                           ← 3 轮进化 (val Δ 0.047→0.060)
-│   ├── appsplus_static_s0_2765/                      ← 🆕 2765 题 S₀ + SkillOpt 静态
-│   │   └── run_summary.json + protocol.json
-│   ├── flash_baseline/                               ← Flash 完整性审计
-│   │   ├── flash_audit.json                          ← 逐题审计
-│   │   ├── sensitivity.json / sensitivity_v2.json    ← 敏感性分析
-│   │   └── p0_flash_audit.py                         ← 审计脚本
-│   ├── p0_val395_s0/                                 ← Val395 S₀ 重判
-│   │   ├── val395_s0_summary.json                    ← 394 道 valid pass rate
-│   │   ├── protocol.json / bootstrap_ci.json         ← 评估协议
-│   │   └── eval_v2_summary.json                      ← v2 评估器验证
-│   ├── p0_contract/                                  ← APPS-Plus 契约审计
-│   │   ├── new710_summary.json                       ← 710 新 train 审计
-│   │   ├── val_bad_ids.json / val_bad_ids_v2.json     ← 坏题清单
-│   │   └── contract_*.json                           ← 契约重判结果
-│   └── configs/                                      ← 实验配置
-│       ├── appsplus_default.yaml                     ← APPS-Plus SkillOpt config
-│       └── livemath_default.yaml                     ← LiveMath SkillOpt config
+├── results/                           ← 正式实验结果数据
+│   ├── livemath_v32/                  ← LiveMath × V3.2 主实验
+│   ├── crossmodel_appsplus/           ← APPS-Plus 跨模型（GLM/Pro 配对）
+│   ├── runF_evolution_tree/           ← Run F 持久化树产物
+│   └── thinking_3arm/                 ← Thinking 三臂证据
 │
-├── memory/                                           ← 实验记录与决策
-│   ├── pro-failure-analysis-p0-20261128.md           ← 🆕 Pro 失效归因 (最重要)
-│   ├── pro-research-line-20261130.md                 ← 🆕 研究决策文件
-│   ├── d1p-attribution-20261130.md                   ← 🆕 D1' 交叉核对
-│   ├── rq3-pro-paired-eval-20261127.md               ← 🆕 配对评测结论
-│   ├── runB-iter1-analysis-20261128.md               ← 🆕 Run B iter1 分析
-│   ├── runB-three-bottlenecks-real-api-20261128.md   ← 🆕 Run B 瓶颈
-│   ├── bottleneck3-strategy-capacity-20261127.md     ← 🆕 容量策略
-│   ├── design-drift-audit-final-20261127.md          ← 🆕 设计偏移审计
-│   ├── mathline-weekend-execution-20261128.md        ← 🆕 周末执行记录
-│   ├── appsplus-flash-skillopt-result-20261111.md    ← 🆕 Flash baseline 历史
-│   ├── p0-baseline-reliability-20261201.md           ← 🆕 P0 基线可靠性
-│   ├── e-corrected-phase-20261201.md                 ← 🆕 E-修正阶段
-│   └── (历史文件)                                     ← Smoke 阶段 (不变)
+├── process_evidence/                  ← 过程证据与问题记录
+│   ├── rootcause/                     ← 根因分析（Flash/GLM Thinking 字段 bug 等）
+│   └── issues/                        ← 问题清单与算法对比
 │
-├── docs/                                             ← 设计文档与已知问题
-│   ├── math_line_background_20261126.md              ← 数学线全貌
-│   ├── phase2_issues_202611.md                       ← 已知 issue 清单 (经常更新)
-│   ├── phase2_issues.md                              ← 完整版
-│   ├── e_corrected_defect_map_20261201.md            ← E-修正缺陷
-│   ├── d4_gate_evidence_preregistration.md           ← D4 门控预注册
-│   ├── candidate_validity_audit_summary_20261201.md  ← F0 审计
-│   ├── cross-ax-inherit-design-20261127.md           ← 跨轴继承
-│   └── ...                                           ← 其他设计文档
-│
-└── archive/                                          ← 历史版本 (不必逐份审)
-    ├── 2026-11-25_livemath_newmech_pre/               ← 旧 11-13 版主体
-    └── ...
+├── skills/                            ← Skill 全文 + 血缘
+├── paper_results/                     ← 论文精选结果包（含 skill 全文 + 结果 JSON）
+├── configs/                           ← 跨模型配置（已脱敏）
+├── running_experiments/               ← 当前运行中实验登记
+└── docs/                              ← 周报 + 关键设计文档
 ```
 
 ---
 
-## 源码更新日志 (2026-12-02 vs 2026-11-25)
+## 6. 当前运行中实验（2026-12-15，快照时刻）
 
-### Bug 修复
+> 这些实验**正在运行**，结果尚未冻结。详见 `running_experiments/`。**勿中断**（进程见登记表 PID）。
 
-| 编号 | 文件 | 缺陷 | 涉及审点 |
-|------|------|------|---------|
-| A1 | `tf_global_v2_*.py` | `mean_pass` 分子分母不同口径 → 可超 1.0 (200% bug) | 审点 1 |
-| A2 | `tf_global_v2_*.py` | LiveMath int qid → str-keyed cache miss → delta 虚高 | 审点 2 |
-| A6 | `skill_evolver_math.py` | `ci_upper` 缺失 → `_veto_regression` 上界失效 | 审点 2 |
-| B7/B9 | `skill_evolver_math.py` | 全局晋升旧逻辑跨参考 + 锁门槛 → 多次晋升不致胜 | 审点 2 |
-| B8 | `skill_evolver_math.py` | paired 模式叶替换异参考 → 条件错误 | 审点 2 |
+| 任务 | 状态 | 当前结果 |
+|---|---|---|
+| V3.2 S₀ 臂（select71 全量, k=1, 32K, reasoning_effort=high） | 🟡 运行中（每请求 ~100-250s） | 进行中 |
+| V3.2 Evolver smoke2（train_n=2, probe=55） | 🟡 运行中 | 修复 stage/skill_hash 记录后重跑 |
+| GLM-5.2 NB 正式 v2-full（PID 108514） | 🟡 运行中（25.7h+） | iter1 4 候选 +Δ，iter2 facet 轴运行中 |
+| Pro evolver（PID 65519） | 🟡 运行中 | train-n=70, iters=1 |
 
-### 新增模块与机制
+**事故教训**（`process_evidence/issues/long-running-runs.md`）：2026-12-14 GLM NB 正式 run 曾因宿主机中断静默死亡（gate_trace 仅 4 行），无人发现。此后所有长任务必须登记并定期核验。**用户 12-15 决定不再重跑 GLM NB 正式 run**（Thinking 线已转移至 V3.2）。
 
-| 项 | 描述 | 涉及审点 |
-|----|------|---------|
-| `budget_guard.py` | HTTP attempt 计数 + 墙钟监控, 达上限安全停止 | 审点 2 |
-| `gate_trace.py` | 全算子 per_item_delta 落盘, 双指标 + 血缘 | 审点 1, 2 |
-| `candidate_validity_gate()` (F0) | no-op / 历史重复 / overlay 空 donor 前置过滤 | 审点 2 |
-| 跨轴规则继承 (`--global_inherit`) | 解叶隔离累积障碍, paired parent = best_skill | 审点 2 |
+---
+
+## 7. 已知问题与口径铁律
+
+### 口径铁律（引用数字前必读）
+1. **test106 ≠ select71 ≠ APPS-Plus test2765** — 三套题集绝不混用。
+2. **LEAF2 +8.18(test106 历史) ≠ LEAF2 0.3192(select71 RunF)** — 同一 Skill 不同测集，引用须标测集。
+3. **LEAF2 的 +8.18pp 是 test106 历史补评，非 Run F 重新测试**；Run F 只用 select71 择优。
+4. **DeepSeek-V3.2 ≠ GLM-5.2 ≠ Flash V4.1** — 模型不同。
+5. **"routed > SkillOpt" 已撤销**（Soft 误标为 SkillOpt）；GLM 真排序 SkillOpt > Routed > S₀。
+6. **SkillOpt P0-D skill hash**：ledger 记 `94031ea359d`（JSON cand_md5），文件 md5 `785ad8170f2a`（7333 字节）——论文引用前须统一 hash 方法。
+
+### 已知缺陷（代码层）
+- `--select_exclude_train` / `--probe_split` 在 `--facet_tree` 下**被忽略**（选评集始终等于训练重叠集）→ F1 统计结论需 decoupled eval。
+- B7–B11 晋升语义修复：helper 已回归，**主循环未验**（open / 冻结）。
+- Prune（模块删除）仅在 E 版实现，非 E 版（Run F 基底）不存在。
+- 无自动化验收测试套件（V1–V7 仅 Run F 工程层 PASS，算法层无）。
+
+详见 `process_evidence/issues/`。
+
+---
+
+## 8. 相对旧版（12-02）的主要变化
+
+| 维度 | 12-02 版 | 12-15 版（本包） |
+|---|---|---|
+| Evolver 代码 | `skill_evolver_math.py`（非 E 版） | **`runf_lib/`**（Run F：持久化树 + Unified Select） |
+| LiveMath 结果 | Run A–E + SkillOpt | + Run F 持久化树 + 中间 skill 补评 + 共享基线配对更正 |
+| 跨模型 | Pro −0.71pp（旧口径） | **Pro: Evolver ≈ S₀ > SkillOpt（+2.79 显著）**；GLM 真排序更正 |
+| Thinking | "Flash Thinking 全截断 = 模型推理太长" | **撤销**：字段写法 bug + 非流式；修好后可用 |
+| 过程证据 | 散落 memory/docs | 集中 `process_evidence/`（根因 + 问题 + 更正记录） |
+| 旧内容 | — | 归档至 `archive/20261202/` |
 
 ---
 
 ## 交付要求
 
-- 回复放 `incoming/20261202_review/REVIEW.md` 或对应格式。
-- 每条意见标**证据等级** (事实/推断/假说) + **审点归属** (1/2/交叉) + **最小验证实验**。
-- 如果认为某个结论应改变论文方向，请明确说 "**改变论文结论**" 并给出等价/替代叙事。
-- 已知问题已在 `docs/phase2_issues_202611.md` 中的不用重复。
+- 回复放 `incoming/<YYYYMMDD>_<来源>/`。
+- 每条意见标**证据等级**（事实/推断/假说）+ **审点归属**（A/B/C/D）+ **最小验证实验**。
+- 已知问题（`process_evidence/issues/`）中的不用重复。
+- 涉及"改变论文结论"请明确说明并给出等价/替代叙事。
 
 ---
-> 历史版本归档在 `archive/`。对方回包放 `incoming/<YYYYMMDD>_<来源>/`。
-> 本版替换 2026-11-25 版 (旧主体快照在 `archive/2026-11-25_livemath_newmech_pre/`)。
+> 历史版本归档在 `archive/20261202/`。本版替换 2026-12-02 版。

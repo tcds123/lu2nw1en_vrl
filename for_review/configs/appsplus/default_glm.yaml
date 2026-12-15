@@ -1,0 +1,34 @@
+# GLM (glm-5.2) SkillOpt config — cross-model comparison (2026-12-06).
+# 基于 baselines/skillopt/configs/appsplus/default.yaml 派生, 与 default_pro.yaml 对称。
+# 公平口径: Train785 (boltonsplit, 排除 BAD_IDS) 全程优化, Val99 选择, 不碰 Test.
+# 20 步优化流程 (num_epochs=1 × ceil(785/40)=20) + 每步 checkpoint (skill_v{step:04d}.md).
+# 解码口径: 与 GLM S₀ 新基线 (thinking-off + 16384 + 流式) 严格一致 ——
+#   thinking-off 由 launcher 注入 (xmodel_skillopt_launch.py L2c), 非 config 字段。
+_base_: /data/zhuldz/lunwen/baselines/skillopt/configs/appsplus/default.yaml
+
+train:
+  num_epochs: 1          # 1 epoch × ceil(785/40)=20 steps = 20 步流程
+  batch_size: 40
+  accumulation: 1
+  train_size: 0          # → boltonsplit train = 785
+
+model:
+  backend: qwen_chat
+  optimizer: glm-5.2
+  target: glm-5.2
+  optimizer_backend: qwen_chat
+  target_backend: qwen_chat
+  qwen_chat_temperature: 0.0           # 与 GLM S₀ runner 一致 (temp 0)
+  qwen_chat_max_tokens: 16384          # 与 GLM S₀ 一致 (16384)
+  # thinking: launcher 强制 chat_template_kwargs.enable_thinking=False (与 S₀ 同口径)。
+  qwen_chat_timeout_seconds: 600
+
+evaluation:
+  use_gate: true
+  sel_env_num: 99        # 预注册 Val99 选择规则 (boltonsplit val 前 99)
+  test_env_num: 0
+  eval_test: false       # 冻结 Test, 不在此阶段触碰
+
+env:
+  split_mode: split_dir
+  split_dir: /data/zhuldz/lunwen/data/appsplus_seed42_boltonsplit   # train785/val394/test2765

@@ -1,5 +1,14 @@
 # lunwen 项目记忆索引
 
+- [公司四模型 Thinking 手册核验](memory/thinking-protocol-four-models-20261215.md) — 原件复用、GLM 同路由控制、V3.2/Pro 文档路由授权边界。
+- [SkillOpt 冒烟模型身份取证](memory/skillopt-smoke-model-identity-20261215.md) — Trainer 默认回退覆盖 V3.2；P0d 归档明确固定 V3.2，两者不混计。
+- [Flash 专属路由原生 Thinking 最小验收](memory/flash-native-protocol-20261215.md) — 文档路由单题 2×2，保留真实 JSON/SSE，不改正在运行的正式任务。
+
+- [Flash Solver / CCR 单题对照](memory/flash-ccr-pilot-20261215.md) — 用户单独授权的两题诊断，和正式实验隔离。
+
+- [📊 LiveMath 两周周报 (12-01→12-15)](docs/weekly_report_20261215.md) — 原始产物核实版: Run A/B/D/E + SkillOpt 数值全确认 (B/E/G₃/LEAF1/LEAF2 显著); ⚠️LEAF2 非全局最优(不及 B/E/SkillOpt), 共享基线配对下 LEAF2/G₁/G₃ 不可区分; GLM 12-14 正式 run **仍在运行**(PID 108514, 25.7h, iter2); APPS routed>SkillOpt **已撤回**(routed −4.22 vs SkillOpt); Flash 修后 S₀ 23.66%。长任务登记见 [memory/long-running-runs.md](memory/long-running-runs.md)。
+- [LiveMath Thinking 离线证据快照 2026-12-15](memory/livemath-thinking-evidence-snapshot-20261215.md) — Flash 修后 select71×5 基线已完成；V3.2 6 题 Thinking 门禁与 Evolver/SkillOpt smoke 的实际证据和边界。
+
 > **时间日志已按月归档**（原 117 行日志条目从本索引移出，按月拆分至 `memory/log/`，倒序）：
 > - [2026-09 时间日志](memory/log/2026-09.md) — AIME v2 全量 ON/OFF GA、复审 §13.10 闭环、删段进化捷径诊断、facet-tree 累积进化缺陷
 > - [2026-08 时间日志](memory/log/2026-08.md) — Phase C 结构自进化 REFUTED、算子G section-expansion、h2h 8-seed 公平对比 evolver 显著落后 skillopt、has_meta 路由信号
@@ -13,7 +22,7 @@
 本会话/本 agent **不负责 Livemath 相关工作**。下方 LiveMathBench 条目为历史参考，**不得**主动推进、审计或启动 Livemath 实验。
 
 - [Reasoning Mode & Agent Compatibility Audit (2026-12-14)](memory/reasoning-mode-agent-audit-20261214.md) — 科研 OpenAI 与 Agent Messages 分开取证，Flash 已排除本地吞答案，部署内部与 Agent 多轮待验；包含最小平台核查单与论文 2×2 设计。
-- [✅第三阶段闭环: 科研 Thinking 可用性结论 (2026-12-14)](memory/phase3-thinking-usable-20261214.md) — 科研模型 (Flash/GLM/Pro) **仅支持 Chat Completions**, Responses 只服务 gpt-6.2-sol (issue #201), 不能替代科研链路。**Flash Solver 根因 = 模型对定理题推理长度需求 >> 预算** (Solver vs Optimizer 双对照: 同部署同参数唯一变量是任务, issues #202), 非接口/框架/skill。GLM Non-thinking 已证能答完 (S₀ 72题含 1.0×5/0.667×7), 是可用科研 Solver。交付 `docs/phase3_thinking_usable_conclusion_20261214.md`。
+- [✅第三阶段 Thinking 验证 (2026-12-14, 用户纠正后修订)](memory/phase3-thinking-usable-20261214.md) — 科研模型仅支持 Chat Completions (issue #201)。**Flash/GLM Thinking 实测 16K/32K 全截断发散**(同 3 题 NB 秒答, 故题目可解、Thinking 真开), 尚无科研模型被验证 Thinking ON 能完成真实任务; 终止机制 vs 模型行为待部署方核验 (issue #202 撤销"根因=推理长度"定性, #203 thinking 字段三套写法不一致)。**Pro LiveMath 首次复现** (Non-thinking): select71 em 0.2254 (val53 0.2642), 0 截断, ≥GLM NB 0.1878 → Pro 可用。见 `docs/glm_thinking_on_validation_20261214.md` · `docs/pro_livemath_s0_reproduction_20261214.md`。
 
 ## 🧭 LiveMathBench 再评估 (2026-11-24, AIME 放弃后)
 - [🧭LiveMathBench 能否提升再评估 — 旧判决已修正为"待验" 2026-11-24](memory/livemath-reassessment-20261124.md) - ⚠️原写"不可提升/两条路径皆死"**过强已修正**。错因: 用2026-09旧evolver饱和判决新evolver(逻辑漏洞)+把"无法超skillopt"当"无价值"(但+16.1pp over S₀本就显著可发表)。代码核实: math后端已含learn_positive/meta_contrast/subset_admit, 但**未含**paired_rescore/held_out_gate/EFL/rescue/facet_group_admit(AIME新机制)。捷径三证仍成立(数据集属性), 但"捷径吃光全部增益"在新测量下**未验**。用户指示移植新机制+V3.2重测→见 [[livemath-newmech-port-plan-20261124]]。
@@ -496,4 +505,4 @@
 - [🎯 P2 候选多样性 (失败机制桶指派) (2026-12-14, 0 API)](memory/p2-candidate-diversity-20261214.md) — rollout_group hint 从泛化改 5 机制桶显式互补指派 (INPUT/ALGO/NUMERIC/FORMAT/ANTI-LOOP), 同 G 同预算仅改文本+sibling 点名降冗余。单测 5/5。基线: valc2 独特贡献 13-26%, sum-unique/union=39%, Jaccard 0.28 → P2b 对照锚。
 - [✅ P1b A_resguard 证据闭环: 三门仍选 iter3 → 无独立收益证据, P1 诊断结束 (2026-12-14, 0 API 合并)](memory/p1b-resguard-evidence-20261214.md) — iter2 224 崩溃题单侧复核 (agent_ok=222, preserved=205/真回归=17/infra=2) → 原 net 的 −221 实为 infra 误计; 离线合并后逐轮 net(infra排除) iter1=+2 / iter2=−14 / iter3=+5。**net(排除/计入)/routed/A_resguard τ∈{0.13,0.15,0.17} 共 6 变体全部选 iter3**, 缺失敏感性两界仍全=3, τ 非 binding。裁决: A_resguard 本 run 无独立收益证据 (与 net 同选), 结束 P1, 不再扫阈值。产物 rollback_iter2_fixed.json + merge_verdict_iter2.json + 派生 net_val_iter2_merged.jsonl (原始未改)。
 - [🚀 P2 单轮机制桶 A/B 启动记录 (2026-12-14, 付费 Pro)](memory/p2-single-round-ab-20261214.md) — 单变 TF_MECH_HINT (1=机制桶 vs 0=旧通用 hint), 其余全固定: train_n=70 iters=1 g=4 net_gate=1 covering=1 skip_test=1 seed=42, 同 S₀ cache (train777/val394)。预算≈基线单轮 (~g×70 rewriter + val394 net route)。对比新候选有效救回/真实回归/净收益; 区分冻结离线重选(P1b) vs 在线轨迹(本 A/B)。仅 Train/Val。
-- [📊 跨模型结果更正 + GLM Routed vs SkillOpt 直比 (2026-12-14)](memory/cross-model-summary-correction-20261214.md) — 统一 common-valid 配对分母。**GLM**: Routed 1775 vs SkillOpt 1639 = +4.93pp (McNemar p=2e-8, CI[+3.26,+6.56]), 补齐 Routed>SkillOpt 显著; rescue 360/1122 regress 224/1639。**Pro** (n=2672): Evolver 2151 vs SkillOpt 2080 = +71, McNemar p=2.9e-4 显著 (方向更正: Evolver 胜, 回归率 7.3% 远低 GLM)。
+- [📊 跨模型结果更正 + GLM Routed vs SkillOpt 直比 (2026-12-14, 🔴12-15 二次更正)](memory/cross-model-summary-correction-20261214.md) — **⚠️旧表 "SkillOpt=1639" 实为 Soft 臂误标** (formal_test_20261211 summary 的 skill_path 指向 soft_traj_v2)。0-API 同集合重算: GLM **真 SkillOpt 1886/2736=.6893 vs S₀ +8.83pp CI[+7.12,+10.54] p=6.6e-24**; 真排序 SkillOpt(.686)>Routed(.645)>S₀(.596)≈Soft(.593); **Routed vs 真SkillOpt = −4.22pp 显著(p=1.7e-6), 旧 "Routed>SkillOpt" 撤销**。Pro: Evolver vs SkillOpt +2.79pp p=1.5e-4; Evolver vs S₀ +0.79 n.s.; SkillOpt vs S₀ −1.82 显著↓。

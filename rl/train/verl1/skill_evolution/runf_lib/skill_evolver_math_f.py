@@ -41,7 +41,7 @@ os.environ.setdefault("QWEN_CHAT_API_KEY", "")  # 由环境变量提供 key
 os.environ.setdefault("QWEN_CHAT_BASE_URL", "https://aimpapi.midea.com/t-aigc/aimp-deepseek/v1")
 os.environ.setdefault("QWEN_CHAT_MODEL", "/model/DeepSeek-V3.2")
 os.environ.setdefault("QWEN_CHAT_AIGC_USER", "zhuldz")
-os.environ.setdefault("QWEN_CHAT_MAX_TOKENS", "4096")
+os.environ.setdefault("QWEN_CHAT_MAX_TOKENS", "32768")
 os.environ.setdefault("QWEN_CHAT_TEMPERATURE", "0.0")
 os.environ.setdefault("QWEN_CHAT_MAX_RPM", "28")
 os.environ.setdefault("QWEN_CHAT_BURST", "2")
@@ -178,7 +178,7 @@ FAILURE_FOCI = [
 _STRENGTHEN_ON = False
 
 
-def llm(system: str, user: str, *, max_tokens=4096, stage="evolver") -> str:
+def llm(system: str, user: str, *, max_tokens=32768, stage="evolver") -> str:
     """优化端生成 (patch/consolidate). 采样温度由调用方在阶段入口 set_temp(GEN_TEMP) 设定;
     chat_target 不接受 temperature 参数 (历史 temperature 形参已删, 同 v2 bug 修复)."""
     resp, _ = chat_target(
@@ -1311,7 +1311,7 @@ def generate_candidates(current_skill, failures, focus, rejected, K, explore=Fal
             hint = angle_hints[i % len(angle_hints)]
             user = f"Editor angle #{i+1}: {hint}\n\n" + base_user
             futs[ex.submit(llm, PATCHER_SYSTEM, user,
-                           max_tokens=4096, stage="evolver_patch")] = i
+                           max_tokens=32768, stage="evolver_patch")] = i
         for fut in as_completed(futs):
             i = futs[fut]
             try:
@@ -1422,7 +1422,7 @@ def generate_structure_candidates(current_skill, *, failures, focus, coverage_bu
             angle = STRUCTURE_ANGLES[(iter_idx + i) % len(STRUCTURE_ANGLES)]
             user = f"Reorganization stance #{i+1}: {angle}\n\nFocus area (the dominant failure mode this round): {focus}\n\n{base_user}"
             futs[ex.submit(llm, STRUCTURE_REORG_SYSTEM, user,
-                           max_tokens=4096, stage="evolver_struct")] = i
+                           max_tokens=32768, stage="evolver_struct")] = i
         for fut in as_completed(futs):
             i = futs[fut]
             try:
@@ -1458,7 +1458,7 @@ def consolidate(skill):
     set_temp(GEN_TEMP)
     try:
         out = llm(PATCHER_SYSTEM, CONSOLIDATE_TEMPLATE.format(skill=skill),
-                  max_tokens=4096, stage="evolver_consolidate")
+                  max_tokens=32768, stage="evolver_consolidate")
         c = clean_skill(out, skill)
         if len(c) < len(skill) * 0.7:  # 防过度删减
             return skill
@@ -2349,7 +2349,7 @@ def recombine_facets(parent_a_slots, parent_b_slots, a_key, b_key, freeze,
         try:
             cohered = llm(PATCHER_SYSTEM, CROSSOVER_COHERE_PROMPT.format(
                 a_key=a_key, b_key=b_key, skill=assembled, section_headers=section_headers),
-                max_tokens=4096, stage=llm_stage)
+                max_tokens=32768, stage=llm_stage)
         except Exception:  # noqa: BLE001
             if _attempt < retries:  # 还有重试机会 → 扰动温度再试
                 set_temp(GEN_TEMP + 0.15 * (_attempt + 1))
@@ -2532,7 +2532,7 @@ def recombine_facets_multi(base_slots, donors, freeze,
             cohered = llm(PATCHER_SYSTEM, CROSSOVER_COHERE_PROMPT.format(
                 a_key=a_key_desc, b_key=b_key_desc, skill=assembled,
                 section_headers=section_headers),
-                max_tokens=4096, stage=llm_stage)
+                max_tokens=32768, stage=llm_stage)
         except Exception:  # noqa: BLE001
             if _attempt < retries:
                 set_temp(GEN_TEMP + 0.15 * (_attempt + 1))
@@ -2796,7 +2796,7 @@ def gen_facet_candidates(leaf, ax, failures, n, system, prompt_tmpl, gen_temp, d
         for i in range(n):
             set_temp(temps[i])
             ep = prompt_tmpl.format(facet=ax, slot_body=leaf.slots.get(ax, ""), diagnostics=diag)
-            raw = llm(system, ep, max_tokens=2048, stage=f"evolver_facet_p{i}")
+            raw = llm(system, ep, max_tokens=32768, stage=f"evolver_facet_p{i}")
             cs = clean_skill(raw, leaf.skill)
             cslots, cok = facet_edit_guard(leaf.slots, ax, cs)
             if cok and cslots is not None:
@@ -2810,7 +2810,7 @@ def gen_facet_candidates(leaf, ax, failures, n, system, prompt_tmpl, gen_temp, d
         ang = _FACET_EDIT_ANGLES[i % len(_FACET_EDIT_ANGLES)]
         diag_i = (f"{ang}\n\n{diag}") if ang else diag
         ep = prompt_tmpl.format(facet=ax, slot_body=leaf.slots.get(ax, ""), diagnostics=diag_i)
-        raw = llm(system, ep, max_tokens=2048, stage=f"evolver_facet_p{i}")
+        raw = llm(system, ep, max_tokens=32768, stage=f"evolver_facet_p{i}")
         cs = clean_skill(raw, leaf.skill)
         cslots, cok = facet_edit_guard(leaf.slots, ax, cs)
         if cok and cslots is not None:
@@ -2849,7 +2849,7 @@ def _run_strengthen(args, t, counts, reps, best_node, freeze, title,
     try:
         str_raw = llm(STRENGTHEN_SYSTEM, SECTION_STRENGTHEN_PROMPT.format(
             facet=sec_key, slot_body=slot_body, diagnostics=sec_diag),
-            max_tokens=2048, stage="evolver_strengthen")
+            max_tokens=32768, stage="evolver_strengthen")
     except Exception as e:  # noqa: BLE001
         expand_event = {"admitted": False, "reason": "strengthen-llm-error",
                         "section": sec_key, "err": repr(e)}
@@ -3239,7 +3239,7 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                     diag = make_diagnostics(failures) if failures else "(no diagnostic failures)"
                     edit_prompt = FACET_EDIT_PROMPT.format(
                         facet=ax, slot_body=sampled_parent.slots.get(ax, ""), diagnostics=diag)
-                    raw = llm(FACET_EDIT_SYSTEM, edit_prompt, max_tokens=2048, stage="evolver_facet")
+                    raw = llm(FACET_EDIT_SYSTEM, edit_prompt, max_tokens=32768, stage="evolver_facet")
                     child_text = clean_skill(raw, sampled_parent.skill)
                     cslots, cok = facet_edit_guard(sampled_parent.slots, ax, child_text)
                     if cok and cslots is not None:
@@ -3969,7 +3969,7 @@ def _run_facet_tree(args, init_skill, s0_cache, probe_items, diag_items, base_pa
                             new_sec = llm(EXPAND_SYSTEM, SECTION_EXPAND_PROMPT.format(
                                 existing_sections=existing_names, diagnostics=exp_diag,
                                 target_type=target),
-                                max_tokens=2048, stage="evolver_expand")
+                                max_tokens=32768, stage="evolver_expand")
                         except Exception as e:  # noqa: BLE001
                             expand_event = {"admitted": False, "reason": "llm-error", "target_type": target}
                             print(f"  ⚠️ expand iter{t} cand{cand_i} 失败: {e!r}", flush=True)

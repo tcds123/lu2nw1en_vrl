@@ -55,7 +55,7 @@ def main() -> int:
     ap.add_argument("--rpm", type=int, default=20)
     ap.add_argument("--burst", type=int, default=2)
     ap.add_argument("--workers", type=int, default=8)
-    ap.add_argument("--max-tokens", type=int, default=16384)
+    ap.add_argument("--max-tokens", type=int, default=32768)
     ap.add_argument("--only-ids", default="")
     # 全量 val 覆盖 (2026-12-04): net_gate 门控需要全部有效 val 题 (不只是 flash 100 子集)。
     ap.add_argument("--val-full", action="store_true",

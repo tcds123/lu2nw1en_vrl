@@ -1,0 +1,169 @@
+{
+  "flip_202": {
+    "recompose(base)": {
+      "n_common": 394,
+      "n_both_valid": 380,
+      "hard_flip_on_valid": 46,
+      "flip_rate_pct": 12.11,
+      "hard_field_flip_on_all": 50,
+      "exact_soft_agree": 328,
+      "exact_soft_agree_pct": 86.3,
+      "examples": [
+        [
+          "5963",
+          1.0,
+          0.0
+        ],
+        [
+          "3004",
+          0.3333333333333333,
+          1.0
+        ],
+        [
+          "7155",
+          1.0,
+          0.0
+        ],
+        [
+          "2608",
+          1.0,
+          0.0
+        ],
+        [
+          "2871",
+          0.0,
+          1.0
+        ],
+        [
+          "4190",
+          1.0,
+          0.3333333333333333
+        ]
+      ],
+      "caveat": "候选侧按创建顺序多取到 wall-timeout: 'both_valid' 的单侧过滤会同时剔除 S₀-pass 题中候选超时的题 (它们在 net 门控里按 regress 保守计)。因此 46/380 是'硬状态翻转率'的点估计, 在 net 项数上有选择偏差, 不得换算为净收益误差 (46/394≈±12pp)。跨'候选全可用'子集是否仍 ~12% 待测, 与温度未知共同列为待验证原因。"
+    },
+    "formal": {
+      "n_common": 394,
+      "n_both_valid": 380,
+      "hard_flip_on_valid": 46,
+      "flip_rate_pct": 12.11,
+      "hard_field_flip_on_all": 50,
+      "exact_soft_agree": 328,
+      "exact_soft_agree_pct": 86.3,
+      "examples": [
+        [
+          "5963",
+          1.0,
+          0.0
+        ],
+        [
+          "3004",
+          0.3333333333333333,
+          1.0
+        ],
+        [
+          "7155",
+          1.0,
+          0.0
+        ],
+        [
+          "2608",
+          1.0,
+          0.0
+        ],
+        [
+          "2871",
+          0.0,
+          1.0
+        ],
+        [
+          "4190",
+          1.0,
+          0.3333333333333333
+        ]
+      ],
+      "caveat": "候选侧按创建顺序多取到 wall-timeout: 'both_valid' 的单侧过滤会同时剔除 S₀-pass 题中候选超时的题 (它们在 net 门控里按 regress 保守计)。因此 46/380 是'硬状态翻转率'的点估计, 在 net 项数上有选择偏差, 不得换算为净收益误差 (46/394≈±12pp)。跨'候选全可用'子集是否仍 ~12% 待测, 与温度未知共同列为待验证原因。"
+    },
+    "note": "46/394 口径: 394 中双方均合法 380 题上 hard 翻转 46 (12.1%); 另 14 题任一侧 infra 不可比, 其中 8 题 hard-字段不同。即 46 是'逐题硬状态翻转率', 不是净收益误差 ±12%。"
+  },
+  "sensitivity_iter2": {
+    "base_recompose": {
+      "net": -221,
+      "rescue": 10,
+      "regress": 231,
+      "n_net": 390,
+      "routed_delta": null,
+      "n_routed": 0,
+      "routed_rescue": 0,
+      "soft_net": 0.022,
+      "n_soft": 106,
+      "softstar": 0.2407,
+      "n_softstar": 36
+    },
+    "formal": {
+      "net": -221,
+      "rescue": 10,
+      "regress": 231,
+      "n_net": 390,
+      "routed_delta": null,
+      "n_routed": 0,
+      "routed_rescue": 0,
+      "soft_net": 0.022,
+      "n_soft": 106,
+      "softstar": 0.2407,
+      "n_softstar": 36
+    },
+    "control": {
+      "net": -218,
+      "rescue": 11,
+      "regress": 229,
+      "n_net": 382,
+      "routed_delta": null,
+      "n_routed": 0,
+      "routed_rescue": 0,
+      "soft_net": 0.0444,
+      "n_soft": 105,
+      "softstar": 0.2632,
+      "n_softstar": 38
+    },
+    "routed_set_identity": {
+      "n": {
+        "base_recompose": 96,
+        "formal": 96,
+        "control": 92
+      },
+      "jaccard_base_control": 0.5537,
+      "jaccard_formal_control": 0.5537,
+      "base_minus_control": 29,
+      "control_minus_base": 25
+    }
+  },
+  "routed_offline_vs_actual": {
+    "offline_file": {
+      "n": [
+        390,
+        96
+      ],
+      "routed_delta_full": 0.0684,
+      "routed_delta_s0fail": 0.2778
+    },
+    "actual_log": {
+      "routed_delta_mean": 0.0778,
+      "n": 394,
+      "rescue": 30,
+      "s0fail": 96
+    },
+    "recompose_iter2_item_level": {
+      "n_covered": 390,
+      "n_s0fail": 96,
+      "n_s0pass": 294,
+      "n_s0fail_with_cand": 93,
+      "n_s0pass_with_cand": 293,
+      "rescue": 31,
+      "delta_mean_over_covered": 0.0795,
+      "delta_mean_over_s0fail": 0.3333
+    },
+    "interpretation": "离线 json full≈0.0684 / s0fail≈0.2778 与实跑 0.0778 的差异不是候选不同、也不是 S₀ 集合不同 (同一 base 批时集合一致), 而是**分母与 S₀-fail 集合的批次选择**: 实测 routed delta = mean(pass_cand − pass_baseline) over cache-covered 题, S₀-pass 题基线即自身 → 逐项贡献 0; routed 集合来自哪一版 S₀-fail 决定分子 (rescue 数) 与分母。base 与 control 两批 S₀ 的 routed 集合仅 Jaccard≈0.55 (base 独有 29, control 独有 25) → routed 门的 delta 对'用哪一份 S₀ 定 S₀-fail 集合'敏感, 这是相对量级而非方向问题。另: net 逐题 jsonl 的候选 284/394 为 wall-timeout, 不能借其推断 routed 均值 (见 recompose 实跑).",
+    "identifiability_on_unchanged_items": "纯 routed 实跑只在 S₀-fail 题上真正生成候选; S₀-pass 题不跑候选 (回归结构性不可见)。离线若要用 net 全量逐题借候选值来复现 routed, 需假设两套 evaluator 逐题等价; 当前 net 逐题候选大量 timeout → 借值不可行, 只能以 recompose 的 frozen-routed 实跑为证。"
+  }
+}

@@ -42,57 +42,80 @@ def install_stream_patch():
         )
         content_parts = []
         finish_reason = None
-        usage = {}
+        usage = None
+        done = False
         reasoning_parts = []
+        response_id = None
+        response_model = None
+        usage_id = None
+        event_data = []
+
+        def record_event(data):
+            nonlocal usage, usage_id, finish_reason, response_id, response_model, done
+            if data == "[DONE]":
+                done = True
+                return
+            try:
+                chunk = json.loads(data)
+            except ValueError as e:
+                raise RuntimeError("Qwen chat stream returned malformed SSE JSON") from e
+            if not isinstance(chunk, dict) or "error" in chunk:
+                raise RuntimeError("Qwen chat stream returned an error event")
+            if isinstance(chunk.get("usage"), dict):
+                usage = chunk["usage"]
+                usage_id = chunk.get("id")
+            for ch in chunk.get("choices") or []:
+                if ch.get("index", 0) != 0:
+                    continue
+                response_id = chunk.get("id") or response_id
+                response_model = chunk.get("model") or response_model
+                delta = ch.get("delta") or {}
+                piece = delta.get("content")
+                if isinstance(piece, str):
+                    content_parts.append(piece)
+                rpiece = delta.get("reasoning_content") or delta.get("reasoning")
+                if isinstance(rpiece, str):
+                    reasoning_parts.append(rpiece)
+                if ch.get("finish_reason") is not None:
+                    finish_reason = ch["finish_reason"]
+
+        def consume_line(line):
+            if not line:
+                if event_data:
+                    record_event("\n".join(event_data))
+                    event_data.clear()
+            elif line == "data" or line.startswith("data:"):
+                event_data.append(line.partition(":")[2].removeprefix(" "))
         t = timeout or config.timeout_seconds
         try:
             with urllib.request.urlopen(req, timeout=t) as resp:
                 for raw_line in resp:
-                    line = raw_line.decode("utf-8", errors="replace").strip()
-                    if not line or not line.startswith("data:"):
-                        # 空行 (SSE 分隔) 或非 data 行 → 跳过
-                        continue
-                    data = line[len("data:"):].strip()
-                    if data == "[DONE]":
+                    consume_line(raw_line.decode("utf-8").rstrip("\r\n"))
+                    if done:
                         break
-                    try:
-                        chunk = json.loads(data)
-                    except json.JSONDecodeError:
-                        continue
-                    if chunk.get("usage"):
-                        usage = chunk["usage"]
-                    for ch in chunk.get("choices") or []:
-                        delta = ch.get("delta") or {}
-                        piece = delta.get("content")
-                        if isinstance(piece, str):
-                            content_parts.append(piece)
-                        # 部分网关把 thinking 放 reasoning_content / reasoning
-                        rpiece = delta.get("reasoning_content") or delta.get("reasoning")
-                        if isinstance(rpiece, str):
-                            reasoning_parts.append(rpiece)
-                        if ch.get("finish_reason"):
-                            finish_reason = ch["finish_reason"]
+            if not done and (event_data or finish_reason is None):
+                raise RuntimeError("Qwen chat stream ended before a complete terminal event")
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="replace")
             raise RuntimeError(f"Qwen chat API returned HTTP {e.code}: {err_body}") from e
         except urllib.error.URLError as e:
             raise RuntimeError(f"Qwen chat API request failed: {e}") from e
 
-        content = "".join(content_parts)
-        # reasoning 不注入 content (避免污染代码抽取); 但如 content 为空且仅有 reasoning
-        # (长思考未完就断开), 把 reasoning 尾部作为 content 兜底, 供上层判非空/重试。
-        if not content.strip() and reasoning_parts:
-            content = "".join(reasoning_parts)
-
-        # 组装与 _chat_messages_impl 期望一致的非流式响应 dict
+        # Keep reasoning separate even when no answer arrives; never invent a finish reason.
+        reasoning = "".join(reasoning_parts)
         return {
+            "id": response_id,
+            "model": response_model,
             "choices": [{
-                "message": {"role": "assistant", "content": content},
-                "finish_reason": finish_reason or ("stop" if content else "length"),
+                "message": {"role": "assistant", "content": "".join(content_parts),
+                            "reasoning_content": reasoning or None},
+                "finish_reason": finish_reason,
             }],
-            "usage": usage or {},
+            "usage": usage,
             "_streamed": True,
-            "_reasoning_chars": sum(len(x) for x in reasoning_parts),
+            "_stream_done": done,
+            "_usage_id": usage_id,
+            "_reasoning_chars": len(reasoning),
         }
 
     qb._post_chat_completion = _post_chat_completion_stream

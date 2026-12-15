@@ -5815,3 +5815,30 @@ python eval_L2_L3_test.py <RUN_DIR>
 - 官方 Anthropic 文档站在离线核查环境经代理返回 403；以官方公开 SDK 类型补充核对协议，不以 SDK 推断具体模型支持。DeepSeek、Z.ai 的官方模板/接口文档与集团部署不能互相替代。
 - Flash 个案可通过归档 B 的 SSE completion ID、UTC 时刻和模型 alias 向部署方关联；没有 HTTP trace-ID、服务端最终渲染或 parser 前生成边界，无法仅靠客户端证据继续定位。Agent 工具回合需独立取证。核查及验收计划：`docs/reasoning_mode_agent_compatibility_audit_20261214.md`。
 - Claude Code 活动本地 bridge 静态核查：固定上游 `reasoning.effort=medium`，不转发 Anthropic 的 thinking/effort；不传递推理块，且可能把上游失败/不完整输出包装成正常回合结束。已证代码行为，无逐请求服务端真值；暂不热更新。建议先做合成多轮 trace 和结束状态回放测试，再决定代理修复。另有已安装路由，不能用其配置替代当前活跃 endpoint 证据。
+
+## 2026-12-15：LiveMath Thinking 三臂冒烟身份与 split 实录不一致
+
+- **症状**：`outputs/overnight_thinking_20261215/skillopt_smoke2/manifest.json` 名义模型 V3.2；实际启动日志和已落盘请求的 `model` 为 `Qwen/Qwen3.5-4B`，起始 Skill 为空。`s0.log` 因按 val 查找 train ID 报 `ids not in val`，该次批量启动没有进完整评测。先前 `skillopt_smoke.log` 另有配置路径 FileNotFoundError。
+- **根因/边界**：S₀ launcher 只建 val ID 映射；SkillOpt 当次有效配置没有锁定到三臂预期模型、起始 Skill 和 split，网关最终服务权重不能仅从请求别名推断。manifest 声明不能代替实际请求。
+- **处理**：不改配置或干预运行；周报排除该 smoke 作为 V3.2 公平对照，保留作为编辑链路证据。后续冻结正式配置时，先核对实际请求/响应模型身份、角色配置、起始 Skill hash、完整 ID 覆盖和洗牌身份，再判三臂可比。11:17 新 `evolver_smoke2` 的 manifest 写 32K，但已落盘 length 响应全部止于 4096 completion token；实际出站上限未在该记录器保存，暂不能判是调用参数覆盖还是服务端限制，不作为 32K 对照。
+
+## 2026-12-15：隔离 Flash / CCR pilot 启动失败（无模型结果）
+
+- **症状**：`outputs/diagnostics/flash-ccr-20261215/ccr-control-01/stderr.log` 记录 `spawn claude ENOENT`，没有模型事件，不能记为答错或截断。
+- **核查**：当前 `/usr/local/bin/claude --version` 成功；没有证据断定先前失败是 PATH 还是安装切换。共享 CCR 监听在 `127.0.0.1:3456`，现有配置关闭请求日志，无法直接用它证实出站字段。
+- **处理／教训**：使用明确的 Claude 二进制，保留第一轮失败现场；以网关请求和响应记录区分启动失败、HTTP 失败与模型结束状态，不改共享配置。
+- **实跑更新**：Solver 两题进入原传输封装后抛 `RuntimeError`；控制题在底层捕获到 HTTP 403，难题的底层状态未捕获。CCR 控制题改用显式二进制，CLI 返回 HTTP 401 `Invalid API key`，`stop_sequence` 来自 `<synthetic>` 错误，不是模型停止；难题未走 CCR。0/4 有效样本，不记为 0 分或截断。
+- **下一步**：先恢复 Solver 网关授权与本地 CCR 鉴权，独立 CCR 草稿涉及复制 Flash 凭证，自动权限模式拒绝，未执行；现有配置的出站字段仍未被实证。详见 `outputs/diagnostics/flash-ccr-20261215/README.md`。
+
+## 2026-12-15：SkillOpt 流式补丁把仅推理响应误作正文
+
+- **症状**：`scripts/xmodel_skillopt_patch_stream.py` 的旧补丁在 `delta.content` 为空时以推理填入最终正文，不返回推理全文，也会在无服务端 finish 时本地补上 `stop`/`length`。这会使仅有推理的截断或断流响应进入答案/编辑抽取；尚未逐条识别此前受影响产物。
+- **根因**：流式补丁为兼容非流式返回结构，把「返回了推理」等同于「返回了可用正文」，并未区分 SSE 事件和行。
+- **处理**：保留独立推理与正文、服务端原 finish、独立 usage 与 `[DONE]` 状态；没有完整终止事件的连接断开不伪装成模型结束。5 项离线回归和 2 条真实 SSE 离线重放通过。没有重启或改写在跑任务；不将旧补丁路径下无法分辨的结果用于本轮验收。
+- **另一个待验收边界**：APPS-Plus rewriter 有 4096 调用点且走 `chat_target`，高层 Optimizer 配置不能证明实际角色或 cap。先按角色采最终 HTTP 证据，再调整新实验，不改已运行协议。详见 `docs/flash_native_thinking_acceptance_20261215.md`。
+
+## 2026-12-15：SkillOpt 冒烟未显式传双角色模型，trainer 覆盖为上游默认
+
+- **症状**：旧冒烟 manifest 显示 V3.2，而已返回调用的请求侧 `model` 为 `Qwen/Qwen3.5-4B`；不能把该字段当作服务端模型回显。另有相对 S₀ 路径导致空 Skill，Optimizer 的 `medium` env 与记录的 `high` 不一致。
+- **根因**：launcher 只传 backend，trainer 把 YAML 初始模型 sentinel 换成 qwen_chat 默认，再由 deployment setter 覆盖 env；外部 Thinking helper 读小写角色前缀。历史 P0d 归档已显式设两角色 V3.2，不受此覆盖影响。
+- **处理**：SkillOpt 分支显式传双角色 model/route 与绝对 S₀ 路径，设置 backend 实际读取的角色前缀。真实配置解析器 0 API 复现并确认修复。旧冒烟不作同模对照；不重启或改写现有作业。取证见 `docs/skillopt_smoke_model_identity_20261215.md`。
