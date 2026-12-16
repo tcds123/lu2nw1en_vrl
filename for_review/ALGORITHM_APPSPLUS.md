@@ -126,7 +126,7 @@ accept ⇔ rescue_frac > best_rescue_frac  AND  regress_frac <= tau
 - `scripts/resguard_gate.py` `resguard_decision`（L78）：0-API 复用 eval_net 的 per_item，从已有逐题结果算 rescue_frac/regress_frac。**[R]** 在 `TF_GATE_MODE=resguard` 路径启用。
 - `rescue_regression_guard.py` `eval_rescue_with_regression_guard`（L37）：**省成本版**——救回全量跑 S₀-fail 池，回归用 S₀-pass **抽样**（frac 0.3, min 20, max 200）估 rate_hat + Wilson 上界外推。`net_point = rescue − regression_hat`，`net_lower_guard = rescue − regression_upper`（护栏：`<= eps` 则 regress_risk=True）。**[D][I]** 纯函数设计（传入 mock 可 0-API 验证）。**[R]** 抽样版在真实 run 中**未作为主门控启用**——真实 run 用 eval_net 全量 + resguard_gate 决策。
 
-**[V 未定]** A_resguard 在当前候选集合中**无独立收益证据**（见 OPEN_QUESTIONS）。其价值在于理论上比 routed 公平（回归可观测）比 net 省钱（抽样），但需 tau 调优 + 实验验证。
+**[V 未定]** A_resguard 在当前候选集合中**无独立收益证据**（见 EXPERIMENTS.md §3.3 与 RESEARCH_STATUS.md RQ5）。其价值在于理论上比 routed 公平（回归可观测）比 net 省钱（抽样），但需 tau 调优 + 实验验证。
 
 ### 四门对照表
 

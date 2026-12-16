@@ -15,4 +15,4 @@
 - Run E v3 预算账本与归档：`results/livemath_v32/runE_v3_warm/run_data/`（`budget_ledger.json` n_requests 40250 / wall 91295.8s；`archive_iter1/iter2.json`；`gate_trace.jsonl`）
 - 算法说明：`ALGORITHM_MATH.md`
 
-**结论**：Run E 的可运行代码、结果产物和算法描述在本包内可核；唯"版本来源清单"这一元数据文件缺失，属不可恢复历史证据（已列入 REVIEW_HANDOFF §10）。
+**结论**：Run E 的可运行代码、结果产物和算法描述在本包内可核；唯"版本来源清单"这一元数据文件缺失，属不可恢复历史证据（已列入 RESEARCH_STATUS.md §证据限制与交付风险）。

@@ -147,16 +147,16 @@
 **证据**：
 | 实验 | Calls | Δ vs S₀ | 成本效益 |
 |---|---|---|---|
-| SkillOpt P0-D | 1,725 | +7.23pp | 最高效 |
-| Run F | 10,662 | 0（12/12 KEEP） | 纯开销 |
-| Run E 原版 | 44,917 | +6.92pp | 6.5 calls/pp |
-| Run E v3 (Redesign) | 40,250 | +0.94pp | 269 calls/pp |
+| SkillOpt P0-D | 1,481（下限；旧估 1,725） | +7.23pp | ≈205 calls/pp，最高效 |
+| Run F | 10,662 | 0（12/12 KEEP） | 纯开销（0 晋升） |
+| Run E 原版 | 44,917 | +6.92pp | ≈6,491 calls/pp |
+| Run E v3 (Redesign 温启动) | 40,250 | +0.94pp（G4 skill 的 test106 增益，非 v3 新增） | v3 自 G4 温启动 0 晋升，无新增收益 |
 | GLM SkillOpt | (训练) | +8.83pp | 高效 |
 | GLM Routed | (训练) | +4.67pp | 中（< 真SkillOpt，注①） |
 
-> **成本口径注（2026-12-16 复核）**：SkillOpt "1,725" 是旧估计，**可从产物核对的下限为 1,481** = 训练 845（`/data/zhuldz/skillopt/.../summary.json` `token_summary._total.calls`）+ L2 eval 636（`skillopt_L2_L3_test_results.json` `budget_final`）；ledger "~1,089 training" 与 845 不符。表格 calls 均为训练/搜索 `n_requests`（含超限重试），非净模型调用；calls/pp 为跨 run 粗估。
+> **成本口径注（2026-12-16 复核）**：SkillOpt "1,725" 是旧估计，**可从产物核对的下限为 1,481** = 训练 845（`/data/zhuldz/skillopt/.../summary.json` `token_summary._total.calls`）+ L2 eval 636（`skillopt_L2_L3_test_results.json` `budget_final`）；ledger "~1,089 training" 与 845 不符。表格 calls 均为训练/搜索 `n_requests`（含超限重试），非净模型调用；calls/pp 为跨 run 粗估（训练/搜索成本与 SkillOpt 训练+评估成本范围不同，不可逐调用对齐）。v3 的 +0.94pp 是 G4 产出的 skill 在 test106 上的增益（636 L2 eval calls），**不是 v3 温启动搜索的新增收益**——v3 从 G4 温启动后 0 晋升。
 
-**可成立结论**：Redesign（v3，40,250 calls，+0.94pp）的成本效益比 Original（44,917 calls，+6.92pp）差 **≈39倍**；SkillOpt（≈1,481–1,725 calls，+7.23pp）是最高效的。Evolver 的多候选×多轴在候选少时单候选成本高（856 calls/候选 vs Original 单链），大量开销花在 0 采纳的 expand/overlay/diag 上。
+**可成立结论**：SkillOpt（≈205 calls/pp，下限口径）是已完成 run 中单位增益成本最低的；Original 单链（≈6,491 calls/pp）高约一个数量级；Redesign v3 虽有温启动但 0 晋升、无新增收益，其 40,250 calls 是纯开销。Evolver 多候选×多轴在候选少时单候选成本高（856 calls/候选 vs Original 单链），大量开销花在 0 采纳的 expand/overlay/diag 上。
 
 **下一步**：预算分配应从"多轴并行多候选"转向"单链少候选 + 慢更新"。
 
@@ -199,6 +199,30 @@
 - [合理假设] GLM 上 SkillOpt 的巨大收益可能因 GLM 对 system prompt 格式敏感，整段重写恰好命中有效格式。
 
 **下一步**：分析各模型上救回/回归的题类分布，定位"为什么 GLM 受益而 Pro 受害"。
+
+---
+
+## 证据限制与交付风险（阅读结论前必读）
+
+### 阻塞"端到端可复现"（非本包可解）
+- **B1 生成端不可复现**：所有分数依赖真实推理模型 API + 权重，包内无 → 审阅者只能核"统计正确 + 源码可读 + 算法可读"，**不能核"重新跑得出同样结论"**。目标应定位为"内部自洽 + 证据等级标注正确"，而非"完整可复现"。
+- **B2 部分原始 response 不在包**：Flash Arm1/S₀ 的 chunks 仅存 `response_chars`（`flash_audit.json`），历史 response 不可还原；V3.2 S₀ 65 题 `s0_results.jsonl` 已入包（逐字节一致）但完整 `requests.jsonl`、AIME 原始仍在包外；Run F `7ee64290ce` 部分门控字段为 null。→ 只能复核统计表，不能逐题重判。
+
+### 影响结论但不阻塞
+- **N1 口径不纯**：Run F `select_exclude_train` 未启用（选评集含 18 训练题）；LEAF2 +8.18 是回顾择优；共享基线后 CI 跨 0 → "哪个 skill 最好"不可主张。
+- **N2 Routed +4.67 的归因**：可能是"不计算回归"的虚假收益（P3），故 GLM 排序须理解为"Routed 在**宽松口径**下 +4.67，但 < 真 SkillOpt"。
+- **N3 v3/Redesign 负结果**：40,250 calls、0 晋升、无新增收益（+0.94pp 为 G4 skill 的 test106 增益，非 v3 新增）——详见 RQ6。
+- **N4 并发 Stage 5 产物**：Stage 5 APPS-Plus 离线准备（用户 12-16 独立进行）文档级稳定产物已作**只读快照**归档至 `progress/stage5_appsplus_20261216/`（字节未改、不进 MANIFEST experiments），在途脚本与新 memory 未纳入。其自身结论为 **"离线 GO / 付费 NO-GO"**——详见下方 Stage 5 状态。
+
+### 不可恢复历史（保留标注，不补造）
+- SkillOpt ledger 旧哈希 `94031ea359d` 不可逐字节再现 → 以 `best_skill.md` md5 `785ad8170f2a` 为准。
+- 12-02 版 Pro −0.71pp 旧口径、AIME24 原始数据、GLM NB 中断产物——保留标注。
+- 工作树异常：GLM `arm_skillopt_test_cache.json`（RD，内容与 `soft_test_cache.json` 逐字节相同，丢弃安全）；Pro `skillopt_test_cache_recovered.json`（D，与 HEAD 相同，无影响）。均保留原状待用户确认，未自行 restore/commit。
+
+## Stage 5 真实完成状态（2026-12-16）
+
+- **范围**：APPS-Plus 在 Stage 5 的扩容/功效/预注册准备（`progress/stage5_appsplus_20261216/`）。
+- **结论：离线准备 GO、付费正式运行 NO-GO（尚未启动）**。即在包内已完成合约、功效与预注册文档/夹具，但**未调用付费 API、无可报告的新正式结果**；不作为本包任何结论的依据。快照为冻结时点只读副本，详见该目录 `README_SNAPSHOT.md`。
 
 ---
 
