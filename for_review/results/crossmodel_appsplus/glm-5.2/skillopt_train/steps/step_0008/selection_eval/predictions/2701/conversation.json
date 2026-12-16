@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s = data[0].strip()\n    t = data[1].strip()\n    n = len(s)\n    \n    # Build the required mapping: s[i] -> t[i]\n    # If a key is swapped with another, then for all positions, s[i] maps to t[i]\n    # consistently. We need to find pairs (a, b) such that swapping them fixes everything.\n    \n    # First, check consistency: each letter in s must map to exactly one letter in t\n    mapping = {}\n    for i in range(n):\n        if s[i] in mapping:\n            if mapping[s[i]] != t[i]:\n                print(-1)\n                return\n        else:\n            mapping[s[i]] = t[i]\n    \n    # Now find cycles in the mapping\n    # A self-loop (a -> a) means no swap needed\n    # A 2-cycle (a -> b, b -> a) means swap a and b\n    # Any longer cycle is impossible to fix with pairwise swaps\n    visited = set()\n    pairs = []\n    \n    for key in mapping:\n        if key in visited:\n            continue\n        # Trace the cycle\n        cycle = []\n        current = key\n        while current not in visited:\n            visited.add(current)\n            cycle.append(current)\n            if current not in mapping:\n                break\n            current = mapping[current]\n        \n        # Check if it's a valid cycle (closed loop)\n        if current != key:\n            # Not a closed cycle starting and ending at key, or broken chain\n            print(-1)\n            return\n        \n        # If cycle length is 1, it's a self-loop, no swap needed\n        # If cycle length is 2, it's a swap pair\n        # If cycle length > 2, impossible with pairwise swaps\n        if len(cycle) == 2:\n            pairs.append((cycle[0], cycle[1]))\n        elif len(cycle) > 2:\n            print(-1)\n            return\n    \n    # Output the result\n    print(len(pairs))\n    for a, b in pairs:\n        print(f\"{a} {b}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

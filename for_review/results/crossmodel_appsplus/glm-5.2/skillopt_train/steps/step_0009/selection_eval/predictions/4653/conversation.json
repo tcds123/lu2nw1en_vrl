@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    pts = [(int(data[i]), int(data[i+1])) for i in range(0, 6, 2)]\n    xs = [p[0] for p in pts]\n    ys = [p[1] for p in pts]\n    x0, x1, x2 = xs\n    y0, y1, y2 = ys\n\n    # Check if all three points are collinear along a horizontal or vertical line.\n    if (x0 == x1 == x2) or (y0 == y1 == y2):\n        # If the middle point (by the varying coordinate) is between the other two,\n        # a single segment covers all three. Otherwise we need 2 segments.\n        if x0 == x1 == x2:\n            vals = sorted(ys)\n            if vals[1] in (y0, y1, y2) and vals[0] <= vals[1] <= vals[2]:\n                # middle point is between extremes\n                print(1)\n            else:\n                print(2)\n        else:\n            vals = sorted(xs)\n            if vals[1] in (x0, x1, x2) and vals[0] <= vals[1] <= vals[2]:\n                print(1)\n            else:\n                print(2)\n        return\n\n    # Not all collinear. Check if one point's x is between the other two x's\n    # AND that same point's y is between the other two y's. If so, answer is 2.\n    for i in range(3):\n        j, k = (i + 1) % 3, (i + 2) % 3\n        xi, yi = pts[i]\n        xj, yj = pts[j]\n        xk, yk = pts[k]\n        if min(xj, xk) <= xi <= max(xj, xk) and min(yj, yk) <= yi <= max(yj, yk):\n            print(2)\n            return\n\n    # Otherwise answer is 3.\n    print(3)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

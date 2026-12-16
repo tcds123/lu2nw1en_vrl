@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    \n    # Find positions of G and T\n    pos_g = s.index('G')\n    pos_t = s.index('T')\n    \n    # Ensure we always move from left to right for simplicity\n    if pos_g > pos_t:\n        pos_g, pos_t = pos_t, pos_g\n    \n    # Check if distance is a multiple of k\n    if (pos_t - pos_g) % k != 0:\n        print(\"NO\")\n        return\n    \n    # Check every k-th cell between them for obstacles\n    for i in range(pos_g + k, pos_t, k):\n        if s[i] == '#':\n            print(\"NO\")\n            return\n    \n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    s = data[1 + n].strip()\n\n    # Prefix sums of a[i] for bits 0..i-1\n    pref = [0] * (n + 1)\n    for i in range(n):\n        pref[i + 1] = pref[i] + a[i]\n\n    ans = 0\n    suffix = 0  # sum of a[i] for bits > i where s[i] = 1\n\n    # Iterate from most significant bit (n-1) down to 0\n    for i in range(n - 1, -1, -1):\n        if s[i] == '1':\n            # Option 1: set bit i to 0, then all lower bits can be 1\n            cand = pref[i] + suffix\n            if cand > ans:\n                ans = cand\n            # Option 2: set bit i to 1, continue to lower bits\n            suffix += a[i]\n\n    # Also consider x = m itself (all bits equal to s)\n    if suffix > ans:\n        ans = suffix\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

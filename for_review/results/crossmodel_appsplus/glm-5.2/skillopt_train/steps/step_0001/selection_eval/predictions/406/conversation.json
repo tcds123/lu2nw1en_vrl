@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    pts = []\n    for i in range(n):\n        x = int(data[1 + 2 * i])\n        y = int(data[2 + 2 * i])\n        pts.append((x, y))\n    \n    MOD = 998244353\n    \n    if n == 0:\n        print(0)\n        return\n    \n    pts.sort()\n    pow2 = [1] * (n + 1)\n    for i in range(1, n + 1):\n        pow2[i] = (pow2[i - 1] * 2) % MOD\n    \n    ans = 0\n    for i in range(n):\n        ans = (ans + pow2[n - 1]) % MOD\n    \n    if n >= 2:\n        stack = []\n        for i in range(n):\n            y = pts[i][1]\n            while stack and stack[-1][0] > y:\n                stack.pop()\n            stack.append((y, i))\n        \n        for k in range(1, len(stack)):\n            y1, i1 = stack[k - 1]\n            y2, i2 = stack[k]\n            cnt = i2 - i1 - 1\n            if cnt > 0:\n                ans = (ans - (pow2[cnt] - 1) * pow2[n - 2]) % MOD\n    \n    print(ans % MOD)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2304\n--- want ---\n7222"
+  }
+]

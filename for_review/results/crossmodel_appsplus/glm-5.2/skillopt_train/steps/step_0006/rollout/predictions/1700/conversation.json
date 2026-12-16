@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    K = int(data[0])\n\n    # dist[r] = minimum digit sum of a positive integer congruent to r mod K\n    dist = [float('inf')] * K\n    dist[0] = 0  # virtual start representing the empty prefix\n\n    dq = deque()\n    # Start by appending each non-zero digit d (1..9).\n    # Cost is d, remainder is d % K.\n    for d in range(1, 10):\n        r = d % K\n        if d < dist[r]:\n            dist[r] = d\n            dq.append(r)\n\n    # 0-1 BFS: appending a digit costs its value (edge weight = digit).\n    # We process nodes in order of increasing cost using a deque,\n    # but since edge weights range from 0 to 9, we use a standard BFS\n    # where each node's final distance is finalized when dequeued.\n    # To handle weighted edges correctly with 0-1 BFS generalization,\n    # we use the \"dial's algorithm\" style: process by distance layers.\n    # However, since all initial edges have weight >= 1 and we only\n    # append digits 0-9, a simpler correct approach is Dijkstra-like.\n    \n    # Re-initialize with Dijkstra using a priority queue for correctness\n    import heapq\n    dist = [float('inf')] * K\n    dist[0] = 0\n    heap = [(0, 0)]\n    \n    while heap:\n        cost, r = heapq.heappop(heap)\n        if cost > dist[r]:\n            continue\n        # Try appending each digit 0..9\n        for d in range(10):\n            nr = (r * 10 + d) % K\n            nc = cost + d\n            if nc < dist[nr]:\n                dist[nr] = nc\n                heapq.heappush(heap, (nc, nr))\n    \n    # The answer is the minimum digit sum for a positive multiple of K,\n    # which is dist[0] (remainder 0), but we must ensure it's positive.\n    # Since we start from 0 and append at least one digit to reach 0 mod K\n    # with cost > 0, dist[0] gives the answer.\n    print(dist[0])\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n5"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n, m = data[0], data[1]\n    a = data[2:2+n]\n    b = data[2+n:2+2*n]\n    \n    a.sort()\n    b.sort()\n    \n    # We try each possible target for the smallest element of a\n    best_x = m  # something large\n    \n    # Precompute b_set list or just use two pointers\n    # For the smallest element a0, we need to choose bj such that x = (bj - a0) mod m\n    # Because a is sorted, we just check all n possibilities for b_j that could be paired with a[0]\n    for b_idx in range(n):\n        x_candidate = (b[b_idx] - a[0]) % m\n        \n        # Now check if after shift a can match b\n        # We can compute shifted a mod m, sort and compare\n        shifted = [(a[i] + x_candidate) % m for i in range(n)]\n        shifted.sort()\n        \n        ok = True\n        for i in range(n):\n            if shifted[i] != b[i]:\n                ok = False\n                break\n        if ok:\n            if x_candidate < best_x:\n                best_x = x_candidate\n    \n    # Since problem guarantees a solution exists, best_x will be set\n    print(best_x)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

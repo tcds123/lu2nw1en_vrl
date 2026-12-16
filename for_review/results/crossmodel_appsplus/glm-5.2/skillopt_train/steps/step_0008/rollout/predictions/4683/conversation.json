@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    k = int(data[2])\n    MOD = 1000000009\n\n    w = n - m  # number of wrong answers (walls)\n\n    if w == 0:\n        # No wrong answers: all m correct answers are in one block.\n        # Score = m + 2^k + 2^(2k) + ... + 2^(q*k) where q = (m-1)//k.\n        q = (m - 1) // k\n        # sum_{i=0}^{q} 2^(i*k) = (2^((q+1)*k) - 1) / (2^k - 1)\n        num = (pow(2, (q + 1) * k, MOD * (2 * k - 1)) - 1) // (2 * k - 1)\n        ans = (m + num) % MOD\n        print(ans)\n        return\n\n    # With w wrong answers, we can form at most w+1 blocks of correct answers.\n    max_blocks = w + 1\n    # Each block can hold at most k-1 correct answers without triggering a doubling.\n    safe_capacity = max_blocks * (k - 1)\n\n    if m <= safe_capacity:\n        # All correct answers can be placed safely without any doubling.\n        print(m % MOD)\n        return\n\n    # Otherwise, we must have some doublings. The minimum number of doublings\n    # is achieved by making one block as long as possible (consuming 1 wall)\n        # and distributing the remaining correct answers into blocks of size k-1.\n    # Number of doublings: q = (m - (w-1)*(k-1)) // k\n    q = (m - (w - 1) * (k - 1)) // k\n\n    # Score = m + 2^k + 2^(2k) + ... + 2^(q*k)\n    #       = m + (2^((q+1)*k) - 1) / (2^k - 1)\n    denom = 2 * k - 1\n    num = (pow(2, (q + 1) * k, MOD * denom) - 1) // denom\n    ans = (m + num) % MOD\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n959513113\n--- want ---\n446175557"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\nMOD = 1_000_000_007\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    K = int(next(it))\n\n    if N == 1:\n        print(K % MOD)\n        return\n\n    adj = [[] for _ in range(N + 1)]\n    for _ in range(N - 1):\n        a = int(next(it))\n        b = int(next(it))\n        adj[a].append(b)\n        adj[b].append(a)\n\n    parent = [0] * (N + 1)\n    order = []\n    visited = [False] * (N + 1)\n    root = 1\n    visited[root] = True\n    parent[root] = 0\n    dq = deque([root])\n    while dq:\n        u = dq.popleft()\n        order.append(u)\n        for v in adj[u]:\n            if not visited[v]:\n                visited[v] = True\n                parent[v] = u\n                dq.append(v)\n\n    ans = 1\n    for u in order:\n        deg = len(adj[u])\n        if u == root:\n            if K < deg:\n                print(0)\n                return\n            for i in range(deg):\n                ans = ans * (K - i) % MOD\n        else:\n            p = parent[u]\n            deg_p = len(adj[p])\n            forbidden = deg_p\n            available = K - forbidden\n            if available < deg:\n                print(0)\n                return\n            for i in range(deg):\n                ans = ans * (available - i) % MOD\n\n    print(ans % MOD)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n48"
+  }
+]

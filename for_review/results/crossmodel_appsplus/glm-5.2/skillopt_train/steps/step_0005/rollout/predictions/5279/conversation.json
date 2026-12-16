@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    K = int(data[1])\n    R = int(data[2])\n    S = int(data[3])\n    P = int(data[4])\n    T = data[5]\n    \n    score = {'r': P, 's': R, 'p': S}\n    \n    total = 0\n    last = {}\n    \n    for i in range(N):\n        c = T[i]\n        if i not in last:\n            total += score[c]\n            last[i] = c\n        else:\n            if last[i] == c:\n                last[i] = None\n            else:\n                total += score[c]\n                last[i] = c\n    \n    print(total)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n35\n--- want ---\n27"
+  }
+]

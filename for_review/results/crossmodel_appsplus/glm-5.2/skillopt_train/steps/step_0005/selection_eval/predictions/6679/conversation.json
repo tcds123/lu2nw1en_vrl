@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        a = list(map(int, data[idx:idx+n])); idx += n\n        \n        # dp[i][j] = expected sum Alice gets from subarray a[i..j] when it's Alice's turn\n        dp = [[0.0]*n for _ in range(n)]\n        # dp2[i][j] = expected sum Alice gets from subarray a[i..j] when it's Bob's turn\n        dp2 = [[0.0]*n for _ in range(n)]\n        \n        for length in range(1, n+1):\n            for i in range(0, n-length+1):\n                j = i + length - 1\n                if length == 1:\n                    dp[i][j] = float(a[i])\n                    dp2[i][j] = 0.0\n                else:\n                    # Alice's turn: she picks left or right with prob 1/2, then it's Bob's turn\n                    dp[i][j] = 0.5 * (a[i] + dp2[i+1][j]) + 0.5 * (a[j] + dp2[i][j-1])\n                    # Bob's turn: he picks left or right with prob 1/2, then it's Alice's turn\n                    dp2[i][j] = 0.5 * dp[i+1][j] + 0.5 * dp[i][j-1]\n        \n        out.append(\"{:.15f}\".format(dp[0][n-1]))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1.500000000000000\n4.000000000000000\n--- want ---\n1.5\n4.0"
+  }
+]

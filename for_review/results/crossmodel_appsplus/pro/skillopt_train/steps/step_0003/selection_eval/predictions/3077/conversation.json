@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    # Since a_i is guaranteed non-decreasing, we can process sequentially\n    max_reachable = 0\n    possible = False\n    \n    for _ in range(n):\n        a = int(next(it))\n        b = int(next(it))\n        \n        # If we cannot reach this teleport's start, we can't use it\n        if a > max_reachable:\n            break\n        \n        # Can we extend our reach?\n        if b > max_reachable:\n            max_reachable = b\n        \n        # If we've reached the friend's house, we're done\n        if max_reachable >= m:\n            possible = True\n            break\n    \n    print(\"YES\" if possible else \"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

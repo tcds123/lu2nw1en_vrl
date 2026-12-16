@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    K = int(next(it))\n    lengths = [int(next(it)) for _ in range(K)]\n    \n    # Remove duplicates to avoid double counting\n    unique_lengths = list(set(lengths))\n    K = len(unique_lengths)\n    \n    # Inclusion-Exclusion Principle\n    undamaged = N\n    for mask in range(1, 1 << K):\n        lcm = 1\n        bits = 0\n        valid = True\n        for i in range(K):\n            if mask & (1 << i):\n                bits += 1\n                a = unique_lengths[i]\n                # Compute lcm(a, lcm)\n                # We need gcd to compute lcm safely\n                # Euclidean algorithm\n                x, y = lcm, a\n                while y:\n                    x, y = y, x % y\n                gcd = x\n                lcm = lcm // gcd * a\n                if lcm > N:\n                    valid = False\n                    break\n        if not valid:\n            continue\n        count = N // lcm\n        if bits % 2 == 1:\n            undamaged -= count\n        else:\n            undamaged += count\n    \n    print(undamaged)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

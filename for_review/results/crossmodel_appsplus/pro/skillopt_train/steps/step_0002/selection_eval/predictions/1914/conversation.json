@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef find_min_fibonacci_numbers(k: int) -> int:\n    # Generate Fibonacci numbers up to k\n    fibs = [1, 1]\n    while fibs[-1] + fibs[-2] <= k:\n        fibs.append(fibs[-1] + fibs[-2])\n    \n    count = 0\n    # Greedy: subtract the largest possible Fibonacci number each time\n    idx = len(fibs) - 1\n    while k > 0:\n        # Move idx down to the largest Fibonacci number <= k\n        while fibs[idx] > k:\n            idx -= 1\n        k -= fibs[idx]\n        count += 1\n    return count\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # The input is just the integer k (according to the problem format of LeetCode-style)\n    k = int(data[0])\n    result = find_min_fibonacci_numbers(k)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

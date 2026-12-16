@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        max_h = -1\n        for _ in range(n):\n            h = int(data[idx]); idx += 1\n            if h > max_h:\n                max_h = h\n        out.append(str(max_h))\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

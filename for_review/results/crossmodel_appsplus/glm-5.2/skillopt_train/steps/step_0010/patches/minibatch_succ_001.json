@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Sliding window with two pointers for substring/segment optimization under a change budget",
+    "Case-based simplification by partitioning on small parameter values (k=1, k=2, k>=3)",
+    "Sort-and-pair-from-ends for matching items to a constant sum",
+    "Event-driven simulation tracking queue size and processing time with delta-based state updates"
+  ],
+  "patch": {
+    "reasoning": "The batch shows several reusable algorithmic patterns not yet in the skill: (1) sliding window with two pointers for maximizing a contiguous segment under a change budget (traj 2), (2) case-based simplification by partitioning on small parameter values (traj 3), (3) sort-and-pair-from-ends for constant-sum matching (traj 4), and (4) event-driven simulation with delta-based state updates (traj 6). These are broadly applicable and appeared in successful solutions.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Binary Search on Answer with Greedy Feasibility",
+        "content": "### Sliding Window with Two Pointers\nWhen optimizing a contiguous segment under a resource budget (e.g., \"change at most k characters to maximize a run of equal values\"), use a two-pointer sliding window. Expand the right pointer, track the cost (e.g., count of non-target characters), and shrink from the left when the budget is exceeded. Track the maximum window size seen:\n```python\ndef max_segment(target, s, n, k):\n    left = 0\n    changes = 0\n    best = 0\n    for right in range(n):\n        if s[right] != target:\n            changes += 1\n        while changes > k:\n            if s[left] != target:\n                changes -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best\n```\nThis is O(n) per target. Try all relevant targets (e.g., 'a' and 'b') and take the max."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Sliding Window with Two Pointers",
+        "content": "### Case-Based Simplification by Parameter Partitioning\nWhen a problem's optimal strategy changes qualitatively with a small parameter (e.g., k=1, k=2, k≥3), check each case explicitly and apply the simplest correct logic for each. For example, when splitting an array into k segments to maximize the max-of-minimums: k=1 → min of entire array; k=2 → max of first and last element (isolate the larger endpoint); k≥3 → max of entire array (isolate the single best element). Always verify each case against the provided examples."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Case-Based Simplification by Parameter Partitioning",
+        "content": "### Sort-and-Pair-from-Ends for Constant-Sum Matching\nWhen 2n items must be paired so each pair sums to the same total, sort the items and pair the i-th smallest with the i-th largest. This guarantees all pairs have the same sum (smallest + largest = second-smallest + second-largest, etc.):\n```python\na.sort()\nfor i in range(n):\n    print(f\"{a[i]} {a[2*n - 1 - i]}\")\n```\nThis works when the problem guarantees a valid pairing exists."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Sort-and-Pair-from-Ends for Constant-Sum Matching",
+        "content": "### Event-Driven Simulation with Delta State Updates\nWhen simulating a queue or processor over time with discrete events (e.g., tasks arriving at times t_i with c_i messages, processing 1 per second), avoid simulating every second. Instead, jump between events using delta-based state updates: between the current time and the next event time, process `min(delta, queue_size)` items, update the queue and last-sent time, then apply the new event. After all events, drain the remaining queue:\n```python\nqueue = 0\ncurrent_time = 0\nfor t, c in tasks:\n    if current_time < t and queue > 0:\n        delta = t - current_time\n        sent = min(delta, queue)\n        queue -= sent\n        last_sent = current_time + sent\n        current_time = t\n    elif current_time < t:\n        current_time = t\n    queue += c\n    max_queue = max(max_queue, queue)\nif queue > 0:\n    last_sent = current_time + queue\n```\nThis is O(n) instead of O(max_time)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

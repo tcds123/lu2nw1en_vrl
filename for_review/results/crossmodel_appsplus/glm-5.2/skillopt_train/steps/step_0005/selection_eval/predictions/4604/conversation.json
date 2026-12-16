@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    A = [int(x) for x in data[1:n+1]]\n    \n    if n <= 2:\n        print(n)\n        return\n    \n    # dp[i][d] = length of longest arithmetic subsequence ending at i with difference d\n    # Use offset of 500 since A[i] in [0, 500], so d in [-500, 500]\n    dp = [{} for _ in range(n)]\n    best = 2\n    \n    for i in range(1, n):\n        for j in range(i):\n            d = A[i] - A[j]\n            prev_len = dp[j].get(d, 1)\n            curr_len = prev_len + 1\n            if d in dp[i]:\n                if curr_len > dp[i][d]:\n                    dp[i][d] = curr_len\n            else:\n                dp[i][d] = curr_len\n            if curr_len > best:\n                best = curr_len\n    \n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

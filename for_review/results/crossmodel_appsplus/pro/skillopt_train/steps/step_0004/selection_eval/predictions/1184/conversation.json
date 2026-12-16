@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    x1 = int(next(it))\n    y1 = int(next(it))\n    x2 = int(next(it))\n    y2 = int(next(it))\n    \n    flowers = []\n    for _ in range(n):\n        x = int(next(it))\n        y = int(next(it))\n        d1_sq = (x - x1) * (x - x1) + (y - y1) * (y - y1)\n        d2_sq = (x - x2) * (x - x2) + (y - y2) * (y - y2)\n        flowers.append((d1_sq, d2_sq))\n    \n    # Sort flowers by squared distance to first fountain descending\n    flowers.sort(key=lambda p: p[0], reverse=True)\n    \n    # Option 1: cover all by fountain 2\n    ans = max(d2 for _, d2 in flowers) if flowers else 0\n    \n    # Option 2: set r1^2 to cover some prefix, rest covered by r2^2\n    max_d2 = 0\n    for d1_sq, d2_sq in flowers:\n        # d1_sq is the next candidate for r1^2 (covers this flower and all with larger d1_sq)\n        # the remaining flowers not covered by r1 have d1_sq < current d1_sq, and we already know the max d2 among them\n        candidate = d1_sq + max_d2\n        if candidate < ans:\n            ans = candidate\n        # update max_d2: next iteration will consider flowers with smaller d1_sq,\n        # so this flower will be uncovered by r1 and must be covered by r2\n        if d2_sq > max_d2:\n            max_d2 = d2_sq\n    \n    # Also consider covering nothing with r1 (r1 = 0) -> max_d2 after all flowers\n    # That case is handled above when max_d2 has the max of all d2_sq and d1_sq = 0, but we didn't add it.\n    # Because after the loop, max_d2 holds the maximum d2 among all flowers, and r1=0 gives candidate = 0 + max_d2.\n    # We can simply take min with max_d2.\n    if max_d2 < ans:\n        ans = max_d2\n        \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

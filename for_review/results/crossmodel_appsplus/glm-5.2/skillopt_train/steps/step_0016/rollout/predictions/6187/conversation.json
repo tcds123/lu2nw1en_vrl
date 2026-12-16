@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    if not data:\n        return\n    t = int(data[0].strip())\n    idx = 1\n    out = []\n    for _ in range(t):\n        while idx < len(data) and data[idx].strip() == '':\n            idx += 1\n        name1 = data[idx].strip().upper().replace(' ', '')\n        idx += 1\n        while idx < len(data) and data[idx].strip() == '':\n            idx += 1\n        name2 = data[idx].strip().upper().replace(' ', '')\n        idx += 1\n\n        from collections import Counter\n        c1 = Counter(name1)\n        c2 = Counter(name2)\n        common = 0\n        for ch in c1:\n            if ch in c2:\n                common += min(c1[ch], c2[ch])\n        n = (len(name1) - common) + (len(name2) - common)\n\n        if n == 0:\n            out.append(\"FRIENDS\")\n            continue\n\n        flames = list(\"FLAMES\")\n        start = 0\n        while len(flames) > 1:\n            cut = (start + n - 1) % len(flames)\n            flames.pop(cut)\n            start = cut % len(flames)\n\n        result = flames[0]\n        mapping = {\n            'F': \"FRIENDS\",\n            'L': \"LOVE\",\n            'A': \"ADORE\",\n            'M': \"MARRIAGE\",\n            'E': \"ENEMIES\",\n            'S': \"SISTER\"\n        }\n        out.append(mapping[result])\n\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

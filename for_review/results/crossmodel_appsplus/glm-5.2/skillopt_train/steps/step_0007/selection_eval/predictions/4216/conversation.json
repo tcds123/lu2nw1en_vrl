@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(x) for x in data[2:2 + n]]\n    \n    mask = (1 << k) - 1\n    total = n * (n + 1) // 2\n    \n    # Prefix XORs. p[0] = 0, p[i] = a[0]^...^a[i-1].\n    p = [0] * (n + 1)\n    for i in range(n):\n        p[i + 1] = p[i] ^ a[i]\n    \n    # For each prefix, we choose to keep it as p[i] or flip to p[i]^mask.\n    # We want to minimize the number of pairs (i<j) with equal chosen values.\n    # Greedy: for each value v, keep the parity of \"kept\" occurrences odd.\n    # This minimizes same-value pairs.\n    \n    cnt = {}\n    ans = 0\n    for i in range(n + 1):\n        v = p[i]\n        c = cnt.get(v, 0)\n        # If c is even, we keep this prefix as v (increment count of v).\n        # If c is odd, we flip this prefix to v^mask (increment count of v^mask).\n        if c % 2 == 0:\n            ans += c\n            cnt[v] = c + 1\n        else:\n            fv = v ^ mask\n            fc = cnt.get(fv, 0)\n            ans += fc\n            cnt[fv] = fc + 1\n    \n    print(total - ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "output_format_inference_error",
+      "count": 3,
+      "description": "LeetCode-style problems expect bracketed repr output (e.g., [1], [False]) but agent prints raw value or wrong casing (trajectories 4, 6, 7)"
+    },
+    {
+      "failure_type": "output_format_error",
+      "count": 1,
+      "description": "Integer output printed when expected output requires float format with .0 suffix (trajectory 5)"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 3,
+      "description": "Core algorithm logic incorrect: wrong greedy, wrong formula, or incomplete reasoning (trajectories 1, 2, 8)"
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 1,
+      "description": "Program crashes due to incorrect input parsing for LeetCode-style grid input (trajectory 3)"
+    }
+  ],
+  "patch": {
+    "reasoning": "The most prevalent patterns are: (1) LeetCode-style output format errors — printing raw values instead of bracketed repr (trajectories 4, 6, 7), and (2) float vs integer output format (trajectory 5). The existing skill mentions bracketed output but the agent still frequently ignores it. I'll strengthen the LeetCode output rule with a mandatory check and add a float-format rule. I'll also add a LeetCode grid parsing rule since trajectory 3 crashed on that.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.",
+        "content": "- **Single-value LeetCode output (CRITICAL — most common error)**: When a problem has a `class Solution` scaffold, the expected output is almost ALWAYS the Python `repr()` of the return value, wrapped in brackets. Before writing output, CHECK the expected output in the examples: if it shows `[9]`, `[0]`, `[1]`, `[False]`, `[True]`, you MUST output `print(f'[{result}]')` for integers/booleans, NOT `print(result)`. For a string return: `print('[' + repr(result) + ']')`. This is the #1 most common output format error — when in doubt with a LeetCode scaffold, ALWAYS wrap in brackets.\n- **LeetCode boolean output**: If the expected output is `[True]` or `[False]` (Python capitalized, bracketed), output `print(f'[{result}]')`. If the expected output is lowercase `true`/`false` without brackets, output `print('true' if result else 'false')`."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+        "content": "- **Float vs Integer Output**: When the expected output shows values with `.0` suffix (e.g., `1.0 1.0` or `2.0 3.0 4.0`), you MUST output floats, not integers. Use `print(' '.join(f'{x:.1f}' for x in result))` or `print(f'{result:.1f}')` to match. Conversely, if the expected output is plain integers (e.g., `1 1`), do NOT add `.0`. Always match the example format exactly — check whether the expected output has decimal points."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+        "content": "- **LeetCode-style grid/matrix inputs**: When a LeetCode problem takes a 2D grid (e.g., `graph: List[List[int]]`), the stdin typically contains the grid rows as space-separated integers, one row per line, WITHOUT prepended dimensions. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line as a row: `grid = [list(map(int, line.split())) for line in lines if line.strip()]`. Do NOT assume `n` and `m` are given on the first line unless the problem explicitly states so. For a grid + list input (e.g., `graph` + `initial`), the grid rows come first, then the list on the last line."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

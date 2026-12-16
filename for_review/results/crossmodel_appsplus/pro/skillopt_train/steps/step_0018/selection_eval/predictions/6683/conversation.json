@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    MOD = 998244353\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    if n == 1:\n        print(a[0] % MOD)\n        return\n    \n    # Precompute powers of 2\n    pow2 = [1] * (n + 1)\n    for i in range(1, n + 1):\n        pow2[i] = (pow2[i-1] * 2) % MOD\n    \n    ans = 0\n    # Contribution of a1: sum over all positions of a1 * (contrib from each segment start)\n    # For each rest site pattern, a_i contributes based on its distance from the last rest.\n    # We can think in terms of intervals. Each kilometer j has difficulty a_{k} where k is distance from last rest.\n    # Equivalent to: for each i (1-indexed), a_i appears in all patterns where a segment length >= i.\n    # A segment of length L contributes to a_i for each i <= L.\n    # Expected value = sum_{i=1..n} a_i * (expected number of kilometers with difficulty a_i)\n    # Expected number of kilometers with difficulty a_i = sum_{j=1..n} P(distance from last rest to current km >= i)\n    # P(distance >= i) = (probability that no rest in the preceding i-1 km) \n    # For km j, if j < i then P=0. For j >= i: P = (1/2)^{i-1} (since among i-1 previous points, none is rest)\n    # But careful: for j exactly i, preceding i-1 points exist, we need no rest in those -> 2^{-(i-1)}.\n    # Then total expected count = sum_{j=i..n} 2^{-(i-1)} = (n - i + 1) * 2^{-(i-1)}\n    # Then p = sum_{i=1..n} a_i * (n - i + 1) * 2^{-(i-1)}\n    # Multiply p * 2^{n-1}: sum_{i=1..n} a_i * (n - i + 1) * 2^{n-i}\n    \n    for i, val in enumerate(a):\n        i1 = i + 1  # 1-indexed\n        coeff = (n - i1 + 1) % MOD\n        ans = (ans + val * coeff % MOD * pow2[n - i1]) % MOD\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n87\n--- want ---\n60"
+  }
+]

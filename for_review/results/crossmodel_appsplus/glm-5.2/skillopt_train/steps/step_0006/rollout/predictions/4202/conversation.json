@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n1 = int(data[idx]); n2 = int(data[idx+1]); n3 = int(data[idx+2])\n        idx += 3\n        \n        # Sort the three bounds\n        a, b, c = sorted([n1, n2, n3])\n        \n        # Total triples without distinctness constraint: n1*n2*n3\n        total = (n1 % MOD) * (n2 % MOD) % MOD * (n3 % MOD) % MOD\n        \n        # Subtract triples where at least two are equal using inclusion-exclusion.\n        # Let A_ij = set of triples with Xi = Xj.\n        # |A_12| = min(n1,n2)*n3, |A_13| = min(n1,n3)*n2, |A_23| = n1*min(n2,n3)\n        # |A_12 ∩ A_13| = |A_12 ∩ A_23| = |A_13 ∩ A_23| = min(n1,n2,n3)\n        # |A_12 ∩ A_13 ∩ A_23| = min(n1,n2,n3)\n        # By inclusion-exclusion:\n        # |A_12 ∪ A_13 ∪ A_23| = |A_12|+|A_13|+|A_23| - 2*min(n1,n2,n3)\n        # Valid triples = total - |union|\n        \n        m12 = min(n1, n2) % MOD\n        m13 = min(n1, n3) % MOD\n        m23 = min(n2, n3) % MOD\n        m123 = min(n1, n2, n3) % MOD\n        \n        n1m = n1 % MOD\n        n2m = n2 % MOD\n        n3m = n3 % MOD\n        \n        a12 = m12 * n3m % MOD\n        a13 = m13 * n2m % MOD\n        a23 = n1m * m23 % MOD\n        \n        union = (a12 + a13 + a23 - 2 * m123) % MOD\n        ans = (total - union) % MOD\n        out.append(str(ans))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

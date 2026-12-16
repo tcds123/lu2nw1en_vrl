@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    idx = 1\n    seen = set()\n    for _ in range(n):\n        a = int(data[idx]); b = int(data[idx+1]); c = int(data[idx+2])\n        idx += 3\n        # Sort to make the set canonical; the problem says subjects are given in no particular order\n        # But we also need the constraint: maths > science > english in the original set.\n        # Since the reported numbers are in no particular order, we must identify the unique set\n        # regardless of order. The uniqueness is defined by the multiset of three numbers.\n        # We store the sorted tuple as a canonical representation.\n        seen.add(tuple(sorted((a, b, c))))\n    print(len(seen))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+  }
+]

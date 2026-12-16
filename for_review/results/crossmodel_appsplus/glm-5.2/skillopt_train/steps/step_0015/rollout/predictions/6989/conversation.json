@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        mg = int(data[idx]); my = int(data[idx+1]); mr = int(data[idx+2])\n        og = int(data[idx+3]); oy = int(data[idx+4]); or_ = int(data[idx+5])\n        pg = int(data[idx+6]); py = int(data[idx+7]); pr = int(data[idx+8])\n        idx += 9\n        \n        best = 0\n        # By type: maple, oak, poplar\n        for s in (mg + my + mr, og + oy + or_, pg + py + pr):\n            if s > 0 and s % 2 == 1:\n                if s > best:\n                    best = s\n        # By color: green, yellow, red\n        for s in (mg + og + pg, my + oy + py, mr + or_ + pr):\n            if s > 0 and s % 2 == 1:\n                if s > best:\n                    best = s\n        out.append(str(best))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

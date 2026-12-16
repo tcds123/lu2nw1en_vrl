@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    nums = [int(x) for x in data]\n    n = len(nums)\n    if n < 2:\n        print(0)\n        return\n    lo = min(nums)\n    hi = max(nums)\n    if lo == hi:\n        print(0)\n        return\n    bucket_size = max(1, (hi - lo) // (n - 1))\n    bucket_count = (hi - lo) // bucket_size + 1\n    buckets_min = [float('inf')] * bucket_count\n    buckets_max = [float('-inf')] * bucket_count\n    for num in nums:\n        idx = (num - lo) // bucket_size\n        if num < buckets_min[idx]:\n            buckets_min[idx] = num\n        if num > buckets_max[idx]:\n            buckets_max[idx] = num\n    max_gap = 0\n    prev_max = buckets_max[0]\n    for i in range(1, bucket_count):\n        if buckets_min[i] != float('inf'):\n            gap = buckets_min[i] - prev_max\n            if gap > max_gap:\n                max_gap = gap\n            prev_max = buckets_max[i]\n    print(max_gap)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    pts = [(int(data[i]), int(data[i+1])) for i in range(0, 6, 2)]\n    xs = [p[0] for p in pts]\n    ys = [p[1] for p in pts]\n    minx, maxx = min(xs), max(xs)\n    miny, maxy = min(ys), max(ys)\n\n    # Check if any point is strictly inside the bounding rectangle\n    for x, y in pts:\n        if minx < x < maxx and miny < y < maxy:\n            print(3)\n            return\n\n    # Check if any point is on the boundary but not a corner\n    for x, y in pts:\n        on_left = (x == minx) and (miny < y < maxy)\n        on_right = (x == maxx) and (miny < y < maxy)\n        on_bottom = (y == miny) and (minx < x < maxx)\n        on_top = (y == maxy) and (minx < x < maxx)\n        if on_left or on_right or on_bottom or on_top:\n            print(3)\n            return\n\n    # Otherwise, answer is 1 if all collinear, else 2\n    x0, y0 = pts[0]\n    x1, y1 = pts[1]\n    x2, y2 = pts[2]\n    if (x1 - x0) * (y2 - y0) == (x2 - x0) * (y1 - y0):\n        print(1)\n    else:\n        print(2)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

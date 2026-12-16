@@ -1,0 +1,40 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 5,
+      "description": "Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 2, 4, 6, 8)."
+    },
+    {
+      "failure_type": "input_format_mismatch",
+      "count": 2,
+      "description": "Input parsing assumes a format (e.g., grid dimensions) not present in the actual test input (trajectories 3, 5)."
+    },
+    {
+      "failure_type": "output_format_error",
+      "count": 1,
+      "description": "Output missing trailing newline, causing mismatch on strict checkers (trajectory 7)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The most prevalent failure is algorithm logic error, which is difficult to patch with generic skill text. However, a recurring systemic issue is input format mismatch: when problems provide LeetCode-style scaffolds, the actual stdin format often differs from the assumed format (e.g., grid dimensions are not prepended). Adding a warning to verify the actual input format addresses this. Additionally, adding a reminder to output a trailing newline fixes a subtle output format error. Finally, adding a general reminder to validate algorithm logic against provided examples before submission addresses the logic errors holistically.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Input Format Verification\n- **Do not assume input format from problem scaffolds.** LeetCode-style scaffolds (e.g., `class Solution`, function signatures) often do not reflect the actual stdin format. If the problem does not explicitly state the input format, carefully infer it from the examples.\n- **Grid/Matrix inputs**: Unless the problem explicitly states dimensions are given, grids are often provided as raw rows. Do not prepend dimension parsing unless specified in the input description.\n- **String inputs**: If strings can contain spaces, use `sys.stdin.readline()` instead of `split()` to preserve them.\n"
+      },
+      {
+        "op": "replace",
+        "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+        "content": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.\n- **Trailing Newline**: Always output a trailing newline. Prefer `print()` or append `\"\\n\"` to the final output string. Using `sys.stdout.write()` without a final newline may cause mismatches on strict checkers."
+      },
+      {
+        "op": "replace",
+        "target": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.",
+        "content": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.\n- **Validate Logic Against Examples**: Before finalizing, manually trace your algorithm against all provided examples. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

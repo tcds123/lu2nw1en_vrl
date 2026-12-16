@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    l = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    a.sort()\n    max_gap = 0.0\n    for i in range(1, n):\n        gap = a[i] - a[i-1]\n        if gap > max_gap:\n            max_gap = gap\n    d_between = max_gap / 2.0\n    d_start = float(a[0])\n    d_end = float(l - a[-1])\n    d = max(d_between, d_start, d_end)\n    ans = f\"{d:.10f}\".rstrip('0').rstrip('.')\n    # At least one decimal digit: add trailing zero if needed\n    if '.' not in ans:\n        ans += \".0\"\n    # Ensure it always prints with exactly 10 decimal places as sample\n    # Sample output has exactly 10 decimal places, so we use fixed format.\n    print(f\"{d:.10f}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2.5000000000\n--- want ---\n2.5"
+  }
+]

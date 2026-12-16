@@ -30,17 +30,17 @@
 
 | 项目                      | Flash                       | V3.2                                                         | GLM-5.2                                      | Pro                                                    |
 | ------------------------- | --------------------------- | ------------------------------------------------------------ | -------------------------------------------- | ------------------------------------------------------ |
-| 公司路由（`/t-aigc/` 后） | `aimp-deepseek-v4-flash`    | `d-edp-deepseek-c`                                           | `aimp-glm`                                   | `aimp-deepseek-v4-pro`                                 |
-| 文档模型名                | `deepseek_v4`               | `/model/DeepSeek`（示例）                                    | `glm-5.2`                                    | `deepseek_v4`                                          |
+| 公司路由（`/t-aigc/` 后） | `aimp-deepseek-v4-flash`    | `d-edp-deepseek-c`                                           | `aimp-glm`                                   | 共享 `llm-openai-api`（实测）/ 专属 `aimp-deepseek-v4-pro`（DOC，未测） |
+| 文档模型名                | `deepseek_v4`               | `/model/DeepSeek`（示例）                                    | `glm-5.2`                                    | `deepseek_v4`（两路由同）                          |
 | 文档默认 Thinking         | OFF                         | 未声明                                                       | ON                                           | OFF                                                    |
-| ON                        | `reasoning_effort="high"`   | 文档未声明；历史 `reasoning_effort="high"` 有推理证据，须核对路由 | `chat_template_kwargs.enable_thinking=true`  | `chat_template_kwargs.thinking=true`                   |
-| OFF                       | `reasoning_effort="none"`   | 文档未声明；历史 `thinking.type=disabled` 是待核实候选       | `chat_template_kwargs.enable_thinking=false` | `chat_template_kwargs.thinking=false`                  |
-| 独立推理字段              | `reasoning_content` 已实测  | 文档未列；历史报告有 `reasoning_content`                     | `reasoning_content`（文档）                  | 正文说明称 `reasoning`，响应示例为 `reasoning_content` |
-| 独立推理 Token            | 实测 ON 正值、OFF 为0       | 文档未列                                                     | 文档 ON 示例为0，与独立推理不一致            | 文档示例未提供                                         |
-| stream 默认值             | 本版不作推断；显式设置      | false                                                        | true                                         | 本版不作推断；显式设置                                 |
-| 预算/上下文               | 默认输出32768；实际上限另核 | 默认 `max_tokens=None`，输入与输出受上下文限制；数值未给     | 文档称202752 Token，范围描述有笔误           | 上下文200K，默认最长输出32K                            |
-| 文档要求 AIGC-USER        | 是                          | 未列为必需头                                                 | 是                                           | 是                                                     |
-| 当前验收                  | **PASS（四组原件复核）** | **PARTIAL**：生产路由流式 ON 已确认；文档路由授权待核 | **PASS（四组 HTTP 实测）** | **BLOCKED**：专属路由授权待核 |
+| ON                        | `reasoning_effort="high"`   | 文档未声明；历史 `reasoning_effort="high"` 有推理证据，须核对路由 | `chat_template_kwargs.enable_thinking=true`  | 共享实测：顶层 `thinking={"type":"enabled"}`+流式；专属 DOC：`chat_template_kwargs.thinking=true`                   |
+| OFF                       | `reasoning_effort="none"`   | 文档未声明；历史 `thinking.type=disabled` 是待核实候选       | `chat_template_kwargs.enable_thinking=false` | 共享候选：`thinking={"type":"disabled"}`（未测）；专属 DOC：`chat_template_kwargs.thinking=false`                  |
+| 独立推理字段              | `reasoning_content` 已实测  | 文档未列；历史报告有 `reasoning_content`                     | `reasoning_content`（文档）                  | 共享实测：`delta.reasoning_content` 非空；专属正文称 `reasoning`，响应示例为 `reasoning_content` |
+| 独立推理 Token            | 实测 ON 正值、OFF 为0       | 文档未列                                                     | 文档 ON 示例为0，与独立推理不一致            | 共享实测未单独返回 `reasoning_tokens`（不补0）；专属文档示例未提供                                         |
+| stream 默认值             | 本版不作推断；显式设置      | false                                                        | true                                         | 共享实测：**流式必需**（非流式不出推理）；专属本版不作推断、显式设置                                 |
+| 预算/上下文               | 默认输出32768；实际上限另核 | 默认 `max_tokens=None`，输入与输出受上下文限制；数值未给     | 文档称202752 Token，范围描述有笔误           | 上下文200K，默认最长输出32K；共享实测用 32768                            |
+| 文档要求 AIGC-USER        | 是                          | 未列为必需头                                                 | 是                                           | 是（共享实测用 `liuchen21`）                                                     |
+| 当前验收                  | **PASS（四组原件复核）** | **PASS（生产路由 ON / DEFAULT 四组）**；显式 OFF 未验证，文档路由授权待核 | **PASS（四组 HTTP 实测）** | **PASS（共享网关流式 ON，2/2 复现）**；显式 OFF/DEFAULT 对照未做，专属路由授权待核 |
 
 所有 URL 都是公司 API，路径以 `/v1/chat/completions` 结尾（具体地址见各节）。模型身份至少记录 URL、请求模型标签及原始响应标签；若服务端无实际版本信息，不宣称已独立鉴定权重。Flash 与 Pro 的请求 `model` 相同，必须按专属路由区分。
 
@@ -281,6 +281,8 @@ outputs/flash_probe_C/
 - `--target-effort none` 曾在实际出站时仍被包装层转换为 `reasoning_effort="high"`。该对照无效，不能用作 OFF 证据。
 - 不能借用 Flash 的 `reasoning_effort="none"`、GLM 的嵌套 `enable_thinking` 或 Pro 的嵌套 `thinking` 并直接宣称适用。
 
+**生产路由实测（2026-12-15）：** `aimp-deepseek/v1` + `/model/DeepSeek-V3.2` 已通过 `reasoning_effort=high` 对照省略字段的 JSON/SSE 2×2；详见第 10 节。这个结论只适用于已测生产路由，省略组为 DEFAULT，不是显式 OFF 验收。
+
 ### 3.3 文档基准请求（不带 Thinking 参数）
 
 ```json
@@ -416,9 +418,15 @@ OFF：
 
 离线核查当前名义上的 GLM OFF 正式运行是否真正发送了 `chat_template_kwargs.enable_thinking=false`，有没有被默认 ON、顶层字段、其他模型适配器覆盖。检查现有原始响应的独立推理字段和实际模型路由；没有证据则标记未知，不因正确率或总 Token 倒推。保护当前进程和既定协议。
 
-## 5. DeepSeek-V4-Pro：默认 OFF，使用嵌套 thinking
+## 5. DeepSeek-V4-Pro：默认 OFF，开关随路由不同
 
-### 5.1 公司文档接口
+> **路由分两种，开关不同（2026-12-16 实测厘清）：**
+> - **共享网关 `llm-openai-api` + `deepseek-v4-pro`（已实测通过）**：开关 = 顶层 `thinking: {"type": "enabled"}`（对象）+ 流式；`chat_template_kwargs.thinking`、`reasoning_effort` 均被静默忽略，布尔 `thinking=true` → HTTP 422。详见 §10.3「V4-Pro 共享网关原生 Thinking 通过」。
+> - **专属路由 `aimp-deepseek-v4-pro/v1` + `deepseek_v4`（DOC，未实测）**：文档写法为嵌套 `chat_template_kwargs.thinking`（见 §5.2），授权未核实、0 次请求，真实开关待实测。
+>
+> 本节 §5.1–§5.4 原文为专属路由的公司文档与 DOC 候选；共享网关的实测结论以 §10.3 为准。两路由不可混用开关字段。
+
+### 5.1 公司文档接口（专属路由，DOC）
 
 - 直接 HTTP URL：`https://aimpapi.midea.com/t-aigc/aimp-deepseek-v4-pro/v1/chat/completions`
 - OpenAI SDK base_url：`https://aimpapi.midea.com/t-aigc/aimp-deepseek-v4-pro/v1/`
@@ -427,7 +435,9 @@ OFF：
 - 默认非思考模式。服务暂支持200K上下文，`max_tokens` 默认32K。不得把200K直接当成输出预算，也不要未经实测承诺64K。
 - 文档列出的504响应超时为5分钟。流式是否绕开服务端总超时未验证。
 
-### 5.2 Thinking 参数（DOC，待实测）
+### 5.2 Thinking 参数（专属路由 DOC，待实测；共享网关已实测，见 §10.3）
+
+> **实测更正（2026-12-16，共享网关）：** 下方文档写法 `chat_template_kwargs.thinking`（布尔，嵌套）在共享网关 `llm-openai-api` + `deepseek-v4-pro` 上**被静默忽略**，独立推理字段为空。同一 `deepseek_v4` 部署的真正开关是**顶层 `thinking: {"type": "enabled"}`（对象，非嵌套、非布尔）+ 流式**，两次实测通过、可复现（详见 §10.3「V4-Pro 共享网关原生 Thinking 通过」）。布尔 `thinking=true` 顶层写法返回 HTTP 422（网关要求对象）。下方文档写法仅作为专属路由 `aimp-deepseek-v4-pro/v1` 的 DOC 候选保留，**不**适用共享网关；专属路由的真实开关仍待实测。
 
 ON：
 
@@ -802,14 +812,23 @@ outputs/thinking_protocol_<run_id>/
 | 模型  | ON 非流式                 | OFF 非流式       | ON 流式                   | OFF 流式         | 默认模式           | 当前结论                  |
 | ----- | ------------------------- | ---------------- | ------------------------- | ---------------- | ------------------ | ------------------------- |
 | Flash | PASS，65 reasoning tokens | PASS，null/0     | PASS，13个非空推理增量/48 | PASS，null/0     | 文档 OFF；未单独测 | 四组已汇报通过；0新增请求 |
-| V3.2  | 文档路由未测 | 文档路由未测 | 生产路由 ON 已验证；非文档路由 | 文档路由未测 | 文档未声明 | **PARTIAL**（生产路由）；**BLOCKED**（文档路由授权未核实） |
+| V3.2  | 生产路由 PASS，非空 / 121 | DEFAULT 参照：`null` / 0；非显式 OFF | 生产路由 PASS，31 个非空增量 / 102 | DEFAULT 参照：82 个 `null` / 0；非显式 OFF | 生产路由本题省略字段不返回原生推理；文档路由未测 | **PASS**（生产路由 ON / DEFAULT 2×2）；显式 OFF 未验证，文档路由授权待核 |
 | GLM   | PASS，`message.reasoning_content` 非空 | PASS，字段为 `null` | PASS，302 个非空 `delta.reasoning_content` | PASS，字段缺失 | 文档 ON；未单独测 | **PASS**：四组 HTTP 200，原生推理证据闭合；计数未返回 |
-| Pro   | 未执行 | 未执行 | 未执行 | 未执行 | 文档 OFF；未单独测 | **BLOCKED**：已配置 Key 对应共享网关，专属路由授权未核实 |
+| Pro   | 共享网关非流式 ON 未出推理（候选 G，reasoning=null）| 未执行 | **共享网关 PASS**，`thinking:{type:enabled}`+流式，84 个非空 `delta.reasoning_content`，复现 | 未执行 | 文档 OFF；未单独测 | **PASS（共享网关流式 ON，复现通过）**；开关=`thinking:{type:enabled}`（顶层对象），非 `chat_template_kwargs.thinking`，详见 §10.3「V4-Pro 共享网关原生 Thinking 通过」|
 
 ### 10.3 本轮实际复核（2026-12-15）
 
 - **Flash：**A/B 的 JSON 和 C/D 的 SSE 原件均在，metadata 的 HTTP 200、`stop` 和 reasoning tokens 65/0/48/0 与旧报告一致。复用 4 条，0 新增。
-- **V3.2：**复用 1 条已录制的真实 SkillOpt Solver 流式请求（同为抽球题，但有初始 Skill，不能与本轮无 Skill 对照混算）。`outputs/diagnostics/skillopt-model-identity-20261215/{request.json,response.sse,metadata.json,reasoning.txt}` 可核：`aimp-deepseek/v1`，请求和回显均为 `/model/DeepSeek-V3.2`，`reasoning_effort=high`，`stream=true`，HTTP 200，非空 `delta.reasoning_content`，usage 报 133，`stop`、`[DONE]`，任务成功。手册的 `d-edp-deepseek-c/v1` 是不同路由，模型示例也不同；没有找到对应授权配置，0 新增。未确认该文档路由、正式 OFF 或完整两种传输对照。
+- **V3.2 生产路由：ON / DEFAULT 对照通过。** 追加 4 条直连 HTTP，路由 `aimp-deepseek/v1/chat/completions`，请求和回显均为 `/model/DeepSeek-V3.2`。固定抽球题，无 Skill，`temperature=0.7`、`top_p=1.0`、`max_tokens=8192`，流式两组同时使用 `stream_options.include_usage=true`。原件：`outputs/thinking_protocol_20261215/v32_production/{A,B,C,D}/`。
+
+| V3.2 组 | 实际出站参数 | 原始 `reasoning_content` | `usage.reasoning_tokens` | 结束与任务 |
+| --- | --- | --- | ---: | --- |
+| A | `high`，非流式 | `message` 非空 | 121 | HTTP 200、`stop`、15/28 |
+| B | 省略（DEFAULT），非流式 | `message` 为 `null` | 0 | HTTP 200、`stop`、15/28 |
+| C | `high`，流式 | `delta` 有 31 个非空增量、27 个 `null` | 102 | HTTP 200、`stop`、`[DONE]`、15/28 |
+| D | 省略（DEFAULT），流式 | `delta` 82 个 `null` | 0 | HTTP 200、`stop`、`[DONE]`、15/28 |
+
+两条 SSE 都有独立 usage。历史 SkillOpt 的有 Skill 诊断仍作为独立生产证据（`outputs/diagnostics/skillopt-model-identity-20261215/`），不并入无 Skill 对照。没有实测显式 OFF 参数，也没有用生产路由的凭据测试不同的 `d-edp-deepseek-c/v1` 文档路由。累计新增：GLM 4 次 + V3.2 4 次，无重试。
 
 - **GLM 直接 HTTP：PASS。** `aimp-glm/v1/chat/completions`，请求及回显同为 `glm-5.2`，固定抽球题、无 Skill，`temperature=top_p=1.0`、`max_tokens=8192`。复用 0 条、新增 4 次、无重试，全部 HTTP 200。原件：`outputs/thinking_protocol_20261215/glm/{A,B,C,D}/`（脱敏请求、原生 JSON/SSE、独立轨迹与最终答案、元数据）。
 
@@ -824,6 +843,179 @@ outputs/thinking_protocol_<run_id>/
 
 - **GLM 正式路径离线核对：**历史 `outputs/xmodel/glm-5.2_s0_20261214_093249/launch.log` 确认装了 stream、thinking-off 和 force-stream 补丁；`scripts/xmodel_evolver_glm_launch.py:82` 先装流式再装 `enable_thinking=False` 的外层注入。证明配置意图和代码顺序，不把它冒充正式请求的原始抓包。
 - **Pro：**现有项目配置的 `deepseek-v4-pro` 使用 `llm-openai-api` 共享网关、请求模型 `deepseek-v4-pro`；不是手册的 `aimp-deepseek-v4-pro/v1` + `deepseek_v4`。没有找到专属路由的授权配置，0 新增，不跨路由使用 Key。嵌套 `thinking=true/false` 仍为 DOC，不是实测。
+
+#### V4-Pro 共享网关单次实测（与专属路由分开）
+
+2026-12-15，按用户授权仅发一次非流式 POST 到 `https://aimpapi.midea.com/t-aigc/llm-openai-api/chat/completions`；使用现有共享网关 Key 与指定 `AIGC-USER`，两者均脱敏。请求 `model=deepseek-v4-pro`、`stream=false`、`max_tokens=8192`、`chat_template_kwargs={"thinking":true}`（SDK `extra_body` 的字段直接进入最终 JSON，不嵌套 `extra_body`），无 Skill，抽球题。
+
+- HTTP 200、`finish_reason=stop`，响应 `model=deepseek_v4`，响应 ID `chatcmpl-38366130356462362d386531642d3461`。
+- 原始 `message.reasoning_content=null`，`message.reasoning` 缺失，`message.thinking=null`，`message.content` 非空；usage 未含 `reasoning_tokens`。
+- **共享网关本次未验证通过原生 Thinking。** 出站请求含参数，直连 HTTP 原件本身无独立轨迹，排除本次本地 SDK/解析器过滤；无法从响应判断网关是否转发此参数，或上游是否返回而网关未暴露。不据此认定模型不支持。没有重复调用或修改正式配置。
+- 原件：`outputs/thinking_protocol_20261215/pro_shared_on_once/`（`request.json`、`response.json`、`metadata.json`、`answer.txt`、空的 `reasoning.txt`）；专属路由仍是 0 次尝试。
+
+##### 复测：AIGC-USER=liuchen21（2026-12-15，单次，与上面同账号口径分开）
+
+用户指定复核账号 `liuchen21`，复用现有共享网关 Key，沿同一 URL `https://aimpapi.midea.com/t-aigc/llm-openai-api/chat/completions`、`model=deepseek-v4-pro`、`stream=false`、`max_tokens=8192`、`chat_template_kwargs={"thinking":true}`、无 Skill、抽球题。仅一次、无重试、不改正式配置。脚本 `scripts/diag_pro_shared_native_thinking.py`（复用 `diag_flash_native_thinking.run_case`，证据布局与本手册一致）。
+
+- HTTP 200、`finish_reason=stop`，响应 `model=deepseek_v4`，响应 ID `chatcmpl-63366531633839642d626534312d3461`，耗时 10.171 s。
+- 原始 `message.reasoning_content=null`、`message.thinking=null`、`message.reasoning` 缺失；`message.content` 非空（含完整正文推导，答 15/28）。`reasoning.txt` 为空、无 `reasoning`/`reasoning_text` 别名文件。usage：prompt 35 / completion 304 / total 339，无 `reasoning_tokens`。
+- **复测结论与首次一致：共享网关本次未验证通过原生 Thinking。** 判据要点：
+  1. 出站 `request.json` 确实携带 `chat_template_kwargs.thinking=true`，且服务器返回 HTTP 200、无 error 对象、`stop`、答案正确 → 参数未被网关以「未知字段」拒绝。
+  2. 响应 `message` 显式保留 `reasoning_content` 与 `thinking` 键且值为 `null` → 非普通 OpenAI 聚合层把非标字段整体剥离；字段槽位在，只是未被上游填充。
+  3. 但无法从外部观测判断共享网关 `llm-openai-api` 是否把 vLLM 嵌套 `chat_template_kwargs` 转发给上游，或上游返回了而网关未暴露。手册中 `chat_template_kwargs.thinking` 路径的文档依据来自**专属** `aimp-deepseek-v4-pro/v1` 路由（§5），不适用于共享网关。
+  4. 正文中的完整推导不是原生 Thinking 证据（§7）。
+- 故 **不判定模型不支持**；判定为「共享网关 + `chat_template_kwargs.thinking=true` 此组合下未观察到服务端独立推理字段」，可能成因为网关未透传嵌套参数、上游未在该路由暴露独立字段，或二者兼有。未重复调用、未改正式配置、未向专属路由发送。
+- 原件：`outputs/thinking_protocol_20261215/pro_shared_on_liuchen21/`（`request.json`、`response.json`、`metadata.json`、`answer.txt`、空 `reasoning.txt`）。两轮共享网关证据口径分别保留，不互相覆盖。
+
+#### V4-Pro 共享网关原生 Thinking 通过（2026-12-16，复现通过）
+
+扩大目标后重探：用现有已授权的共享网关 `llm-openai-api` + `deepseek-v4-pro` + Pro Key，找到一种可靠开启原生 Thinking 的调用方式。不预设专属路由、固定参数或四组验收。共发出 **7 次共享网关请求**（5 次探索 A–E + 2 次成功配置 F 原测/复测），均在授权范围内，无重试、无无目的网格搜索、未碰专属路由、未改任何正在运行的实验。涉及两个脚本：`scripts/diag_pro_thinking_explore.py`（候选 A–E）、`scripts/diag_pro_thinking_type_enabled.py`（候选 F/G/H/I，复测用 `--only F`）；两者均复用 `scripts/diag_flash_native_thinking.py` 的 `run_case`，证据布局（`request.json`/`response.*`/`reasoning.txt`/`answer.txt`/`metadata.json`）与本手册一致。AIGC-USER 均为 `liuchen21`（脱敏保存），Pro Key 取自 `configs/models_aimp_flash_newgw.local.yaml` → `providers.deepseek-v4-pro`。
+
+**探索阶段候选结果（`diag_pro_thinking_explore.py`，抽球题，max_tokens=8192，温度 1.0/top_p 1.0）**：
+
+| 候选 | 真实出站参数 | stream | HTTP | model | finish / done | reasoning_content | reasoning | content | usage(ct/tot) | 结论 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | 顶层 `reasoning_effort=high` | false | 200 | `deepseek_v4` | stop / — | null | missing | nonempty | 329/364 | 被忽略，无原生推理 |
+| B | 顶层 `reasoning_effort=high` | true | 200 | `deepseek_v4` | stop / true | missing(112) | missing(112) | nonempty(110) | 332/367 | 流式亦无推理增量 |
+| C | `reasoning_effort=high` + 嵌套 `thinking=true` | false | 200 | `deepseek_v4` | stop / — | null | missing | nonempty | 345/380 | 嵌套被忽略 |
+| D | 顶层布尔 `thinking=true` | false | **422** | — | — | — | — | — | — | **网关拒收：thinking 须为对象** |
+| E | 嵌套 `chat_template_kwargs.thinking=true` | true | 200 | `deepseek_v4` | stop / true | missing(131) | missing(131) | nonempty(129) | 383/418 | 嵌套+流式仍无推理 |
+
+候选 D 的真实出站 body（触发 422）与原始错误正文（已脱敏）：
+
+```json
+// request.json body (candidate D)
+{"model":"deepseek-v4-pro","messages":[{"role":"user","content":"<抽球题>"}],
+ "temperature":1.0,"top_p":1.0,"max_tokens":8192,"stream":false,"thinking":true}
+
+// response.error.txt (candidate D, HTTP 422, 原样保留)
+{"error":{"message":"Input should be a valid dictionary or object to extract fields from",
+  "type":"invalid_request_error","code":"validation_error"}}
+```
+
+**关键诊断（HTTP 422）**：顶层布尔 `thinking=true` 返回 HTTP 422 `Input should be a valid dictionary or object to extract fields from` → 网关把 `thinking` 当**对象**而非布尔，证明该字段被网关识别（而非整体丢弃）。其余 4 候选（`reasoning_effort=high` 非流式/流式、`+chat_template_kwargs.thinking=true`、嵌套 `chat_template_kwargs.thinking=true` 流式）均 HTTP 200 但无独立推理字段。
+
+**与 Flash 代码库证据对齐**：`scripts/flash_thinking_patch.py` 与 `docs/flash_thinking_verified_20261214.md` 已证实同一 `deepseek_v4` 部署的真正开关是**顶层 `thinking: {"type": "enabled"}`（对象）+ 流式**；`reasoning_effort`、`chat_template_kwargs.thinking`、`chat_template_kwargs.enable_thinking` 均被静默忽略，且非流式在该部署不出结果。Pro 共享网关回显同为 `deepseek_v4`，故此写法为最强候选。
+
+**成功配置（候选 F）**——与 Flash 同一开关、同一部署，流式必需：
+
+```json
+{
+  "model": "deepseek-v4-pro",
+  "messages": [{"role":"user","content":"一个袋子里有5个红球和3个蓝球，不放回抽取3个球，恰好抽到2个红球的概率是多少？"}],
+  "stream": true,
+  "stream_options": {"include_usage": true},
+  "thinking": {"type": "enabled"},
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_tokens": 32768
+}
+```
+
+请求头：`Authorization: Bearer <Pro Key>`、`AIGC-USER: liuchen21`、`Content-Type: application/json`（三者脱敏保存）。`thinking` 在 JSON 顶层为对象，**不**嵌套进 `chat_template_kwargs`，**不**用 `reasoning_effort`，**必须** `stream=true`。`max_tokens` 用 32768 而非 8192：`deepseek_v4` 思考在该部署可消耗 9k–15k token，8192 会截断推理本身。
+
+**两次实测均通过（F 原测 + F 复测，同配置）**：
+
+| 次序 | HTTP | model | finish | done | 非空 `delta.reasoning_content` 块数 | data 块总数 | content 块数 | usage | reasoning.txt | 答案 | 耗时 |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | ---: |
+| F 原测 | 200 | `deepseek_v4` | `stop` | true | 78 / 163 | 163 | 84 | ct 468 / total 503 | 660 字符，超几何分布推导 | 15/28 | 16.5 s |
+| F 复测 | 200 | `deepseek_v4` | `stop` | true | 84 / 172 | 172 | 86 | ct 502 / total 537 | 605 字符，同结构推导 | 15/28 | 17.6 s |
+
+**原始 SSE 证据（非解析产物，F 复测逐字块）**：响应流中 `delta.reasoning_content` 与 `delta.content` 是**服务端分发的两个独立字段通道**，逐块交替出现，全程未见 `reasoning`/`reasoning_text` 别名。两轮均收 `[DONE]` 与独立 usage 块（usage 块带 `system_fingerprint: vllm-0.23.0-tp2-dp16-ep-d577a052`，印证上游为 vLLM 0.23.0）。三段逐字块（脱敏后原样）：
+
+```
+// 首个 reasoning_content 块（独立推理通道）
+data: {"id":"chatcmpl-64306564663233302d316366392d3432","object":"chat.completion.chunk","created":1797387183,"model":"deepseek_v4","choices":[{"index":0,"delta":{"reasoning_content":"我们"},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+// 首个 content-only 块（最终答案通道）
+data: {"id":"chatcmpl-64306564663233302d316366392d3432","object":"chat.completion.chunk","created":1797387183,"model":"deepseek_v4","choices":[{"index":0,"delta":{"content":"要"},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+// 末尾 usage 块（choices=[]，独立计数）
+data: {"id":"chatcmpl-64306564663233302d316366392d3432","object":"chat.completion.chunk","created":1797387183,"model":"deepseek_v4","choices":[],"usage":{"prompt_tokens":35,"total_tokens":537,"completion_tokens":502,"prompt_tokens_details":{"cached_tokens":0}},"system_fingerprint":"vllm-0.23.0-tp2-dp16-ep-d577a052"}
+```
+
+`reasoning_content` 为空/缺失与正文是否含推导无关——对照候选（前两轮 `chat_template_kwargs.thinking=true`、本轮 `reasoning_effort=high`）正文都含完整推导但独立字段为空，反证正文推导不是原生轨迹。
+
+**可复现命令**（在同一实验环境、已激活 `lunwen` 虚拟环境后执行；Key 从 `.local.yaml` 读取，账号经 `--aigc-user` 传入，均脱敏保存，不写入命令行历史）：
+
+```bash
+source lunwen/bin/activate
+# 探索阶段（候选 A–E，遇非空推理即停；本轮 A–E 全无推理故跑满 5 个）
+python -I scripts/diag_pro_thinking_explore.py outputs/thinking_protocol_20261216/pro_explore --aigc-user liuchen21
+# 成功配置（候选 F–I，F 首个即命中非空推理，自动停）
+python -I scripts/diag_pro_thinking_type_enabled.py outputs/thinking_protocol_20261216/pro_type_enabled --aigc-user liuchen21 --timeout 600
+# 复测确认（只跑 F，同配置）
+python -I scripts/diag_pro_thinking_type_enabled.py outputs/thinking_protocol_20261216/pro_type_enabled_recheck --aigc-user liuchen21 --only F --timeout 600
+```
+
+`--timeout 600` 为客户端读取超时（`deepseek_v4` 思考可 120–330s，简短题仅 17s）。脚本 `run_case` 默认保存 `request.json`（脱敏出站）、`response.json`/`response.sse`（原始响应，凭据已替换 `[redacted]`）、`reasoning.txt`、`answer.txt`、`metadata.json`；D 的 422 错误正文另存 `response.error.txt`（已脱敏）。
+
+**结论**：DeepSeek-V4-Pro **共享网关原生 Thinking 验证通过**，开关 = 顶层 `thinking: {"type": "enabled"}` + 流式，可稳定复现（2/2 成功）。未验证显式 OFF（`{type:disabled}`）与 DEFAULT（无字段）对照（用户在对照组 H/I 发出前叫停，停止条件已满足）；未碰专属路由 `aimp-deepseek-v4-pro/v1`。`max_tokens=32768` 对简短抽球题非必需（推理仅数百 token），但对 LiveMath 等难题按 Flash 经验必需（9k–15k token）。正式研究接入须先冻结预算并保留此流式聚合路径；不改任何正在运行的实验。
+
+- 原件（成功配置）：
+  - 原测：`outputs/thinking_protocol_20261216/pro_type_enabled/F/`（`request.json` 脱敏出站、`response.sse` 原始 SSE 44718 字节、`reasoning.txt` 660 字符、`answer.txt`、`metadata.json`、`intent.txt`）
+  - 复测：`outputs/thinking_protocol_20261216/pro_type_enabled_recheck/F/`（同结构，`response.sse` 42822 字节，`reasoning.txt` 605 字符）
+- 失败对照原件：`outputs/thinking_protocol_20261216/pro_explore/{A,B,C,D,E}/`（A/B/C/E HTTP 200 无推理；D HTTP 422 + `response.error.txt` 证明 `thinking` 需对象）。
+- 涉及脚本：`scripts/diag_pro_thinking_explore.py`（候选 A–E）、`scripts/diag_pro_thinking_type_enabled.py`（候选 F/G/H/I，遇非空推理即停；复测用 `--only F`）、`scripts/diag_flash_native_thinking.py`（共享 `run_case`/`NoRedirect`/SSE 解析）。
+
+##### §10.3.1 Pro 反馈（按统一模板）
+
+```text
+模型/实际部署：DeepSeek-V4-Pro @ 共享网关 llm-openai-api
+实际 URL / 请求 model / 返回 model：
+  https://aimpapi.midea.com/t-aigc/llm-openai-api/chat/completions
+  / deepseek-v4-pro / deepseek_v4 (usage 块 system_fingerprint=vllm-0.23.0-tp2-dp16)
+证据日期、代码版本和原件目录：2026-12-16；scripts/diag_pro_thinking_{explore,type_enabled}.py；
+  outputs/thinking_protocol_20261216/pro_type_enabled/F + pro_type_enabled_recheck/F + pro_explore/{A..E}
+复用请求数 / 新增 HTTP 尝试数（含失败）：0 / 7（探索 5 + 成功 2；无重试）
+经核实的 ON 参数：stream=true + 顶层 thinking={"type":"enabled"}（对象）+ stream_options.include_usage=true；max_tokens=32768
+经核实的 OFF 参数（若仅 DEFAULT，明确写 DEFAULT）：未执行（用户在对照组 H/I 发出前叫停）；候选 OFF=thinking={"type":"disabled"} 待测
+非流式原生推理字段：未获得（候选 A/C 非流式 reasoning_content=null/missing；与 Flash 同部署"非流式不出结果"一致）
+流式原生推理字段：PASS — delta.reasoning_content 非空（F 原测 78/163 块、复测 84/172 块）；reasoning/reasoning_text 全程 missing
+usage 与 reasoning_tokens 可靠性：usage 块独立(choices=[])存在，completion_tokens 含推理+正文；未单独返回 reasoning_tokens（不补 0）
+模式验收：PASS（共享网关流式 ON，2/2 复现）
+原生推理保存是否完整：是（reasoning.txt 660/605 字符，与 content 分通道聚合，未用正文回填）
+任务与传输完成情况：HTTP 200、finish=stop、[DONE]、答 15/28、16.5/17.6s
+历史正式运行的配置核查结论及证据缺口：configs 的 Pro 条目用 thinking={type:disabled}(关)，与实测开关同字段同对象结构；专属路由 aimp-deepseek-v4-pro/v1 未发请求(授权未核)
+已确认的客户端问题 / 必要下一步：
+  - 确认：reasoning_effort / chat_template_kwargs.* 在此共享网关被静默忽略；thinking 须为对象(布尔→422)；非流式不出推理。
+  - 下一步(可选)：补 thinking={type:disabled} 与无字段 DEFAULT 对照，闭合 ON/OFF；正式接入前在 LiveMath 难题上冻结 max_tokens 与流式聚合路径。
+```
+
+Pro 实测四组记录（A–E 探索 + F 原测/复测；G/H/I 定义但 G 未单跑、H/I 未发出）：
+
+| Group | 真实出站参数与 stream | HTTP | 原始推理字段状态 | usage / reasoning_tokens | 结束 / DONE | 最终答案 | 证据路径 / 验收 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A | reasoning_effort=high / false | 200 | null | 329/364 / 无 | stop / — | 15/28 | pro_explore/A / 被忽略 |
+| B | reasoning_effort=high / true | 200 | missing(112) | 332/367 / 无 | stop / DONE | 15/28 | pro_explore/B / 被忽略 |
+| C | reasoning_effort=high + 嵌套thinking=true / false | 200 | null | 345/380 / 无 | stop / — | 15/28 | pro_explore/C / 被忽略 |
+| D | 顶层布尔 thinking=true / false | 422 | — | — | — / — | — | pro_explore/D / 字段须对象 |
+| E | 嵌套 chat_template_kwargs.thinking=true / true | 200 | missing(131) | 383/418 / 无 | stop / DONE | 15/28 | pro_explore/E / 被忽略 |
+| F 原测 | 顶层 thinking={type:enabled} / true | 200 | 非空 78/163 块 | 468/503 / 无 | stop / DONE | 15/28 | pro_type_enabled/F / **PASS** |
+| F 复测 | 同 F / true | 200 | 非空 84/172 块 | 502/537 / 无 | stop / DONE | 15/28 | pro_type_enabled_recheck/F / **PASS 复现** |
+| G | thinking={type:enabled} / false | 未单跑 | — | — | — | — | (定义未执行；非流式按 A/C 经验预期无推理) |
+| H | thinking={type:disabled} / true | 未发出 | — | — | — | — | (对照组，用户叫停) |
+| I | 无 thinking 字段 / true | 未发出 | — | — | — | — | (DEFAULT 对照，用户叫停) |
+
+#### V4-Pro 专项：授权核对与解锁步骤
+
+**BLOCKED（授权未核实，非功能失败）。A/B/C/D 均未执行，0 次 Pro HTTP 尝试。** `configs/models_aimp{,_flash_newgw}{,.local}.yaml` 的 Pro 条目均绑定 `llm-openai-api` + `deepseek-v4-pro`，没有配置 `AIGC-USER`，也没有应用 ID、算法服务 ID 或专属路由授权记录。现有 Pro launcher 同样不发 `AIGC-USER`。这不能证明现有 Key 已授权，也没有 401/403 可据以宣称已被拒绝。
+
+更新：用户已补充 MIP 账号并将通过本地安全配置传入。当前执行环境的项目配置中未找到专属 provider 条目，也未取得可核对的 Key 授权记录；两者都不是拒绝授权的证据。只需提供本地私有配置路径和其中的授权引用，无需再次提供账号明文。
+
+请通过公司批准的渠道确认：
+
+1. 获授权的应用名称/ID、V4-Pro 算法服务名称/ID，以及工单或授权记录编号；明确允许 `POST https://aimpapi.midea.com/t-aigc/aimp-deepseek-v4-pro/v1/chat/completions`、模型 `deepseek_v4`，含流式和非流式。
+2. 配套 `AIGC-USER`（MIP 账号）及可用 Key 的授权绑定。若现有凭据标识已获专属权限，请明确确认；否则开通并通过批准的凭据渠道下发，不在手册、聊天或 Git 中提供 Key。
+3. 如有来源网络、环境或配额限制，确认当前实验环境可调用且至少有四次额度。
+
+确认后，将配套凭据置于私有 YAML 的 `providers.deepseek-v4-pro-dedicated` 条目，包含 `base_url`（§5.1 专属 `/v1` 地址）、`model: deepseek_v4`、`aigc_user`、`api_key`、`authorization_ref`（管理员授权引用）。运行：
+
+```bash
+python scripts/diag_pro_native_thinking.py --config /受限路径/pro-authorized.yaml outputs/thinking_protocol_<run_id>/pro
+```
+
+脚本只接受该专属条目，不回退共享配置、不重定向、不重试；按 A/B/C/D 顺序固定抽球题、采样参数和 8192 输出预算，仅切换 `chat_template_kwargs.thinking` 和 `stream`。A 组成功后才继续 B/C/D；任何 HTTP 错误、传输中断、解析失败或响应未正常结束即停。HTTP 错误正文脱敏后保存在 `response.error.txt`。`authorization_ref` 是人工核对记录，不是脚本验证公司授权。脚本保存脱敏请求、可用原始响应、独立推理、答案和元数据；逐组核对 `reasoning_content`、`content`、usage、可选 `reasoning_tokens`、`finish_reason` 和 SSE `[DONE]` 后再回填 PASS，不把文档示例、普通正文或仅有“思考”标记算作轨迹。
 
 ### 10.3.1 单模型反馈模板
 
@@ -859,7 +1051,14 @@ usage 与 reasoning_tokens 可靠性：
 
 ### 10.4 最终交付
 
-在本文件中更新第1节、各模型验收状态和第10节总表。最终汇报经过验证的每个模型开关、响应字段与客户端解析差异，累计 API 尝试数量、未解决问题、证据路径及生产路径需要的最小适配。仅新增必要的证据文件和日志，不拆成四份指令手册。
+本轮已完成 **8 次新增直接 HTTP 请求（GLM 4 次、V3.2 4 次），全部 HTTP 200，无重试**；另复核 Flash 的 4 条已有原件。未修改或重启正式实验。逐请求参数、字段、结束状态及原件路径见 §10.3。
+
+- **Flash 专属路由：**用 `reasoning_effort="high"` 开启、`"none"` 关闭；JSON/SSE 均已验收。
+- **GLM-5.2：**用 `chat_template_kwargs.enable_thinking=true/false` 开关；JSON/SSE 均已验收。OFF 的 JSON 字段为 `null`、SSE 中字段缺失；本轮缺少 `reasoning_tokens`，不补 0。
+- **V3.2 生产路由：**用 `reasoning_effort="high"` 开启；省略字段的 DEFAULT 对照未返回原生推理。两种传输均已实测；这不是显式 OFF 参数或另一条文档路由的验收。
+- **V4-Pro 共享网关：**用顶层 `thinking: {"type": "enabled"}` + 流式开启原生 Thinking，两次实测均通过（`delta.reasoning_content` 非空、`stop`、答 15/28），可复现；开关与 Flash 同一 `deepseek_v4` 部署一致，`reasoning_effort`/`chat_template_kwargs.*` 被静默忽略。专属路由仍未发请求；显式 OFF/DEFAULT 对照未做（停止条件已满足）。
+
+接入生产时按路由选择各自的参数；JSON 的 `message.reasoning_content` 和 SSE 的 `delta.reasoning_content` 均与最终 `content` 分开保存，usage 独立解析。接口通过不等于 Solver、Optimizer 或三臂正式实验已通过。
 
 ## 11. 资料来源、未验证事项与版本变更
 
@@ -873,6 +1072,8 @@ usage 与 reasoning_tokens 可靠性：
 
 v2.0 将三份待验收接口资料与统一执行指令合并进原手册；保留 Flash 四请求的实测数据，修正跨模型不可直接共享的计数、结束状态和模型标签判据。V3.2 的候选开关来自历史观察，并非所提供文档定义。诊断顺序、8192预算、采样值、12次初始新增请求上限以及参考代码是本版提出的节约成本方案，不是公司文档的硬性要求。
 
-本版作者未直接访问公司服务器，未独立打开服务器上的原始验收文件，未发送任何新增模型 API 请求。Flash 验收数字来自用户提供的实测汇报；GLM、Pro 和 V3.2 新验证结果尚待回填。实际后端权重、服务侧参数映射、长推理超时与各正式生产路径仍按证据分别判定。红区及旧网关不自动适用本验收结论。
+v2.1 在实验服务器复核 Flash 原始文件，并回填 GLM-5.2 与 V3.2 生产路由的直接 HTTP 实测。未验证 V3.2 文档路由、V3.2 显式 OFF、Pro 专属路由、实际后端权重、长推理超时或各正式生产路径。红区及旧网关不自动适用本验收结论。
+
+v2.2（2026-12-16）扩大 Pro 目标后找到可靠开关：共享网关 `llm-openai-api` + `deepseek-v4-pro` 用顶层 `thinking: {"type": "enabled"}` + 流式开启原生 Thinking，两次实测 `delta.reasoning_content` 非空、`stop`、答 15/28，可复现（§10.3）。与 Flash 代码库证据（`scripts/flash_thinking_patch.py`、`docs/flash_thinking_verified_20261214.md`）一致：同一 `deepseek_v4` 部署，`reasoning_effort`/`chat_template_kwargs.*` 被静默忽略，流式必需。HTTP 422 证明 `thinking` 须为对象而非布尔。未碰专属路由、未做显式 OFF/DEFAULT 对照（停止条件已满足）。
 
 **结束原则：四个模型统一组织、逐个验收、逐个反馈、同一文档更新；已验证的不重复验证，文档未声明的不猜作事实。**

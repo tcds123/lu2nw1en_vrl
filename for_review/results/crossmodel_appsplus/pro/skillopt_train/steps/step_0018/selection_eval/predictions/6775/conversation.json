@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef num_islands(grid):\n    if not grid or not grid[0]:\n        return 0\n    n, m = len(grid), len(grid[0])\n    visited = [[False] * m for _ in range(n)]\n    count = 0\n    dirs = [(0, 1), (0, -1), (1, 0), (-1, 0)]\n    for i in range(n):\n        for j in range(m):\n            if grid[i][j] == '1' and not visited[i][j]:\n                count += 1\n                q = deque()\n                q.append((i, j))\n                visited[i][j] = True\n                while q:\n                    x, y = q.popleft()\n                    for dx, dy in dirs:\n                        nx, ny = x + dx, y + dy\n                        if 0 <= nx < n and 0 <= ny < m and not visited[nx][ny] and grid[nx][ny] == '1':\n                            visited[nx][ny] = True\n                            q.append((nx, ny))\n    return count\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        print(0)\n        return\n    grid = []\n    for token in data:\n        grid.append(list(token))\n    print(num_islands(grid))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

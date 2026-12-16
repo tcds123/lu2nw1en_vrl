@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Binary search on the number of pillows Frodo gets. For a candidate `x`, the minimum pillows needed forms a \"mountain\" shape peaking at position `k` with value `x`, decreasing by 1 each step away until reaching 1. Compute the sum on both sides using arithmetic series formulas.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    k = int(data[2])\n    \n    def min_pillows(x):\n        # left side: positions 1..k-1, peak x at k, decreasing by 1\n        left_len = k - 1\n        if x - 1 >= left_len:\n            # all >= 1, arithmetic series from (x-1) down to (x-left_len)\n            left_sum = left_len * (2 * (x - 1) - (left_len - 1)) // 2\n        else:\n            # reaches 1, then stays 1\n            # values: (x-1), (x-2), ..., 1, 1, ..., 1\n            dec_count = x - 1  # number of values > 1\n            ones_count = left_len - dec_count\n            left_sum = dec_count * (dec_count + 1) // 2 + ones_count\n        \n        # right side: positions k+1..n, peak x at k, decreasing by 1\n        right_len = n - k\n        if x - 1 >= right_len:\n            right_sum = right_len * (2 * (x - 1) - (right_len - 1)) // 2\n        else:\n            dec_count = x - 1\n            ones_count = right_len - dec_count\n            right_sum = dec_count * (dec_count + 1) // 2 + ones_count\n        \n        return left_sum + x + right_sum\n    \n    lo, hi = 1, m\n    ans = 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if min_pillows(mid) <= m:\n            ans = mid\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

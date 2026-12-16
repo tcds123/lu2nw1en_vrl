@@ -1,0 +1,48 @@
+{
+  "step": 17,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 14,
+  "failure_patterns": [
+    {
+      "pattern": "input_format_inference_error: LeetCode-style multi-argument inputs parsed incorrectly: agent assumes length prefix or wrong token layout (trajectories 5, 6, 8)",
+      "count": 11,
+      "task_ids": [
+        "1542",
+        "4552",
+        "477",
+        "53",
+        "5599",
+        "624",
+        "6419",
+        "6736",
+        "7093",
+        "7261",
+        "871"
+      ]
+    },
+    {
+      "pattern": "algorithm_logic_error: Core algorithm logic incorrect: DP transition bug, simulation validation missing, or wrong greedy assumption (trajectories 1, 3, 7)",
+      "count": 3,
+      "task_ids": [
+        "1759",
+        "5829",
+        "6038"
+      ]
+    }
+  ],
+  "score_before": 0.5353535353535354,
+  "score_after": 0.494949494949495,
+  "rejected_edits": [
+    {
+      "op": "insert_after",
+      "content": "- **LeetCode-style multi-array inputs**: When a LeetCode problem takes multiple array arguments (e.g., `startTime: List[int], endTime: List[int], profit: List[int]`), the stdin typically contains each array on a separate line as space-separated integers, with NO length prefix. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line: `arr1 = list(map(int, lines[0].split()))`, `arr2 = list(map(int, lines[1].split()))`, etc. Do NOT assume `data[0]` is the array length — it is the first element. A common crash is reading all tokens with `.split()` and then guessing how to split them into arrays, which misparses multi-line inputs.",
+      "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines."
+    },
+    {
+      "op": "insert_after",
+      "content": "- **Integer vs Float Output**: When the expected output is a plain integer (e.g., `72090`, not `72090.0000`), print it as an integer: `print(int(ans))` or `print(ans)`. Only apply float formatting (`{:.4f}`) when the problem explicitly requires decimal output or the answer can be non-integer. If the problem says \"output to within X decimal digits\" but the answer is mathematically an integer, printing the integer is usually accepted — but match the example format exactly.\n- **Float Precision Matching**: When the problem specifies a precision tolerance (e.g., `10^{-9}`) and the examples show a specific number of decimal places (e.g., `0.125`, `1.000000000000`), match the example format exactly. If the example shows 12 decimal places, use `f\"{result:.12f}\"`. If the example shows fewer places (e.g., `0.125`), use `print(result)` or match the exact format. Do NOT print more decimal places than the expected output shows when the checker does exact string comparison.",
+      "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision."
+    }
+  ]
+}

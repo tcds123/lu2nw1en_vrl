@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    it = iter(data)\n    n = next(it)\n    x1 = next(it)\n    y1 = next(it)\n    x2 = next(it)\n    y2 = next(it)\n\n    dist1 = []\n    dist2 = []\n    for _ in range(n):\n        xi = next(it)\n        yi = next(it)\n        d1 = (xi - x1) ** 2 + (yi - y1) ** 2\n        d2 = (xi - x2) ** 2 + (yi - y2) ** 2\n        dist1.append(d1)\n        dist2.append(d2)\n\n    # Idea: We can sort flowers by distance to first fountain.\n    # For a fixed r1^2, we must cover all flowers with d1 > r1^2 by the second fountain,\n    # so r2^2 must be at least max_{d1 > r1^2} d2.\n    # We consider all possible r1^2 equal to some d1, plus the case r1^2 = 0.\n    # We also need to consider the case where r2^2 = 0 and all covered by first.\n\n    # Combine and sort by d1\n    pairs = sorted(zip(dist1, dist2), key=lambda x: x[0])\n\n    # Suffix max of dist2\n    n_pairs = len(pairs)\n    suff_max = [0] * (n_pairs + 1)\n    for i in range(n_pairs - 1, -1, -1):\n        suff_max[i] = max(suff_max[i + 1], pairs[i][1])\n\n    ans = float('inf')\n    # r1 = 0\n    ans = min(ans, suff_max[0])\n\n    # r1 = dist1 of first i+1 flowers (0-indexed i)\n    for i in range(n_pairs):\n        r1_sq = pairs[i][0]\n        # Flowers 0..i are covered by first fountain (they have d1 <= r1_sq)\n        # Remaining flowers i+1..n-1 need to be covered by second\n        r2_sq = suff_max[i + 1]\n        ans = min(ans, r1_sq + r2_sq)\n\n    # Also consider r2 = 0 (i.e., all covered by first)\n    # In that case r1_sq = max(d1), which is pairs[-1][0], r2_sq = 0\n    ans = min(ans, pairs[-1][0])\n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

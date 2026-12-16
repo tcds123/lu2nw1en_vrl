@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The maximum arithmetic mean of any subsegment equals the maximum element value (achieved by any single-element subsegment containing that max). Among all subsegments with this maximum mean, we need the longest one. A subsegment has mean equal to the max value `M` if and only if every element in it equals `M` (since all elements are ≤ M, the mean equals M only when all are exactly M). So the answer is the length of the longest consecutive run of the maximum element.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    mx = max(a)\n    best = 0\n    cur = 0\n    for x in a:\n        if x == mx:\n            cur += 1\n            if cur > best:\n                best = cur\n        else:\n            cur = 0\n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

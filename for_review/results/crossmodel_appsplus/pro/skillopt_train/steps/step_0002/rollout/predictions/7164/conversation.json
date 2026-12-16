@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        A = [int(next(it)) for _ in range(N)]\n        \n        # Check contiguous condition\n        last_pos = {}\n        cont_ok = True\n        for i, val in enumerate(A):\n            if val in last_pos:\n                # Must be adjacent to the previous occurrence block or it's a new block\n                # The block of val must be contiguous. \n                # If the last occurrence is not i-1, then there is a gap meaning it appears non-contiguously.\n                if last_pos[val] != i - 1:\n                    cont_ok = False\n                    break\n            last_pos[val] = i\n            \n        if not cont_ok:\n            out_lines.append(\"NO\")\n            continue\n        \n        # Check unique frequencies\n        freq = {}\n        for val in A:\n            freq[val] = freq.get(val, 0) + 1\n            \n        # Check if all frequencies are distinct\n        freq_values = list(freq.values())\n        if len(freq_values) != len(set(freq_values)):\n            out_lines.append(\"NO\")\n        else:\n            out_lines.append(\"YES\")\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

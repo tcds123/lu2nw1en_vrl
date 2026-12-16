@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    x, y = map(int, data[:2])\n    \n    if x == y:\n        print('=')\n        return\n    \n    # Compare x^y vs y^x\n    # x > 0, y > 0\n    # Take log: y * log(x) < x * log(y) ?\n    # Using log works safely, but careful with floating point precision.\n    # For integer comparison, we can also compare x^(y) and y^(x) via\n    # comparing y/x with log(y)/log(x), but using log is fine here.\n    # However, to avoid precision issues for large numbers, we can\n    # use math.log. It's accurate enough for this range.\n    \n    left = y * math.log(x)\n    right = x * math.log(y)\n    \n    if left < right:\n        print('<')\n    elif left > right:\n        print('>')\n    else:\n        print('=')\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

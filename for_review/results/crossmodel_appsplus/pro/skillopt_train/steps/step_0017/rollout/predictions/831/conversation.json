@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    # read array, count +1 and -1\n    ones = 0\n    for _ in range(n):\n        if next(it) == '1':\n            ones += 1\n    # number of -1 is (n - ones)\n    # For a query [l, r], sum = 0 is possible iff\n    # length len = r-l+1 is even and\n    # we have at least len/2 ones and at least len/2 minus ones\n    out_lines = []\n    for _ in range(m):\n        l = int(next(it))\n        r = int(next(it))\n        length = r - l + 1\n        if length % 2 == 1:\n            out_lines.append('0')\n        else:\n            half = length // 2\n            if ones >= half and (n - ones) >= half:\n                out_lines.append('1')\n            else:\n                out_lines.append('0')\n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

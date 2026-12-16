@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        b = [int(next(it)) for _ in range(n)]\n        \n        # Check if sequence B is valid: must be non-decreasing and each B_i must be superset of B_{i-1}\n        # Also B_0 = 0 conceptually, so B_1 must be >= 0 (always true)\n        possible = True\n        prev = 0\n        for val in b:\n            if val < prev or (val | prev) != val:\n                possible = False\n                break\n            prev = val\n        \n        if not possible:\n            out_lines.append(\"0\")\n            continue\n        \n        # Count possible A sequences\n        # For each position i, the bits that are set in B_i but not in B_{i-1} must become 1 at this exact position.\n        # The bits that are already 1 in B_{i-1} can be either 0 or 1 in A_i (they stay 1 because OR).\n        # However, we also have to ensure that bits that become 1 now are indeed set in A_i, and we can choose any subset\n        # of already set bits to also set in A_i. More precisely:\n        # A_i must have at least the bits in (B_i \\ B_{i-1}) set. It can optionally have any bits from B_{i-1} set.\n        # So number of choices for A_i = 2^{popcount(B_{i-1})}\n        # special case i=1: B_0 = 0, so choices = 2^{0} = 1? Let's check: A_1 = B_1, indeed only one choice because\n        # A_1 must produce B_1 from nothing. So formula works.\n        \n        ans = 1\n        prev = 0\n        for val in b:\n            cnt = prev.bit_count()  # number of bits already set in previous B\n            ans = (ans * pow(2, cnt, MOD)) % MOD\n            prev = val\n        \n        out_lines.append(str(ans))\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

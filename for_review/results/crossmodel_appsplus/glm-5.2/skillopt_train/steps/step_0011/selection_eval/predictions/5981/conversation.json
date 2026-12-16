@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "After placing each rook, the number of unattacked cells equals `(n - occupied_rows) * (n - occupied_cols)`, since a cell is safe only if its row and column both have no rook.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    rows = set()\n    cols = set()\n    out = []\n    idx = 2\n    for _ in range(m):\n        x = int(data[idx]); y = int(data[idx+1]); idx += 2\n        rows.add(x)\n        cols.add(y)\n        ans = (n - len(rows)) * (n - len(cols))\n        out.append(str(ans))\n    sys.stdout.write(' '.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

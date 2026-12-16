@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    res = [0] * n\n    for i in range(n):\n        d = i + 1\n        if d % 2 == 1:\n            res[i] = a[n - d]\n        else:\n            res[i] = a[d - 1]\n    sys.stdout.write(' '.join(map(str, res)) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2 1 6 2 2 6 1 2\n--- want ---\n2 1 6 2 5 4 9 6"
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "incomplete_code_submission",
+      "count": 3,
+      "description": "Agent runs out of output budget mid-code, producing truncated Python that crashes with SyntaxError (trajectories 6, 7, 8)."
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 4,
+      "description": "Core algorithm logic is fundamentally incorrect: wrong greedy, wrong formula, or incomplete reasoning (trajectories 1, 2, 4, 5)."
+    },
+    {
+      "failure_type": "output_format_error",
+      "count": 1,
+      "description": "Output format mismatch: printing floats like '1.0' when integers like '1' or '0' are expected (trajectory 4)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The most critical and novel failure pattern is incomplete code submission: 3 of 8 trajectories crash because the agent's reasoning is so long that the code block gets truncated mid-line. This is a systemic issue not yet addressed in the skill. The second pattern is algorithm logic errors where the agent commits to a complex approach without verifying it against examples first. The third is output format: printing floats when integers are expected. These three edits address the common failures without duplicating existing content.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+        "content": "- **Keep Code Concise — Avoid Truncation**: Your output is limited in length. If your reasoning is too long, the code block will be truncated mid-line, causing a SyntaxError and zero score. Keep reasoning brief (under ~200 words). Prefer simple, direct implementations over long derivations with inline comments. If a problem requires complex math, state the key formula in 1-2 lines and implement it directly — do not derive it step-by-step in the response. A short correct solution always beats a long incomplete one."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Keep Code Concise — Avoid Truncation**: Your output is limited in length. If your reasoning is too long, the code block will be truncated mid-line, causing a SyntaxError and zero score. Keep reasoning brief (under ~200 words). Prefer simple, direct implementations over long derivations with inline comments. If a problem requires complex math, state the key formula in 1-2 lines and implement it directly — do not derive it step-by-step in the response. A short correct solution always beats a long incomplete one.",
+        "content": "- **Integer vs Float Output**: When the problem asks for a number and all inputs are integers, check whether the expected output is an integer (e.g., `0`, `1`) rather than a float (e.g., `0.0`, `1.0`). If the answer is mathematically an integer, print it as an integer: `print(int(result))` or `print(result)` if result is already an int. Only use float formatting when the problem explicitly requires decimal output or the answer can be non-integer."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.",
+        "content": "- **Verify Greedy Choice Against All Examples**: Before committing to a greedy or heuristic approach (e.g., alternating placement, picking local optimum), manually trace it on ALL provided examples. If the greedy choice is ambiguous at any step (e.g., two options seem equally good), the greedy is likely wrong — switch to a more robust method (DP, brute-force for small n, or exhaustive search). Common greedy failures: (1) Alternating-index placement that ignores wrap-around adjacency. (2) Choosing the larger/smaller dimension without checking feasibility against the previous choice. (3) Assuming a simple sort-and-place strategy works for circular arrangements."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

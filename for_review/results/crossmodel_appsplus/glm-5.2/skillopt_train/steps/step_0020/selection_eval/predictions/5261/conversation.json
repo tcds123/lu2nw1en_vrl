@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k, n1, n2, n3, t1, t2, t3 = map(int, data)\n\n    # Min-heaps tracking when each machine becomes free\n    wash = [0] * n1\n    dry = [0] * n2\n    fold = [0] * n3\n    heapq.heapify(wash)\n    heapq.heapify(dry)\n    heapq.heapify(fold)\n\n    last_ready = 0\n    for _ in range(k):\n        # Earliest this piece can start washing\n        ws = heapq.heappop(wash)\n        w_end = ws + t1\n\n        # Earliest dryer available; must be >= w_end\n        ds = heapq.heappop(dry)\n        if ds < w_end:\n            ds = w_end\n        d_end = ds + t2\n\n        # Earliest folder available; must be >= d_end\n        fs = heapq.heappop(fold)\n        if fs < d_end:\n            fs = d_end\n        f_end = fs + t3\n\n        heapq.heappush(wash, ws + t1)\n        heapq.heappush(dry, ds + t2)\n        heapq.heappush(fold, fs + t3)\n\n        if f_end > last_ready:\n            last_ready = f_end\n\n    print(last_ready)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

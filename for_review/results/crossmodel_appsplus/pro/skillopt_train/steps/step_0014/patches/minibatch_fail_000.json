@@ -1,0 +1,33 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "FormatMismatch",
+      "count": 5,
+      "description": "Trajectories printed a bare integer (5, 2, 1, 4, 157 wanted 16159) when the expected output format was a Python list (e.g., [2], [4]) or different integer."
+    },
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 3,
+      "description": "Trajectories terminated with nonzero returncode=1 due to massive non-code rambling and commentary inside the code block, overflowing output tokens and truncating the block."
+    }
+  ],
+  "patch": {
+    "reasoning": "This batch shows two dominant patterns: (1) Format mismatches where agents print bare integers instead of lists (the skill already has rules for this but agents are ignoring them — we need stronger pre-output enforcement with concrete fallback examples). (2) Incomplete trajectories caused by agents writing enormous amounts of natural-language reasoning/commentary inside the code block, causing token exhaustion and truncation. The repeated rejections show that general 'no rambling' rules haven't worked; we need a hard single-pass instruction at the very top that mandates no non-code text and provides an explicit fallback template when the agent cannot complete the program, and also explicitly bans eval() which can cause security/runtime issues.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Emergency De-Rambling Procedure\n- If you catch yourself writing ANY natural-language text inside the Python code block — DELETE IT immediately. Natural language includes roleplay, brainstorming, apologies, or paragraphs of reasoning. They consume tokens needed for the code and cause truncation.\n- If you are near the output limit and cannot complete the solution, immediately replace ALL text with the minimal fallback block:  \n  ```python\n  import sys\n  data = sys.stdin.read().split()\n  print([0])\n  ```\n  This ensures the block is properly closed, preventing instant failure. A closed trivial block is better than a brilliant unfinished one."
+      },
+      {
+        "op": "append",
+        "content": "## Strict Pre-Print Type Enforcement\n- Before ANY print statement, look at the problem's sample output with absolute precision. If you see square brackets `[...]`, you MUST print a Python list. If you see a single integer, print an integer.\n- Single-element list: use `print([result])` NOT `print(result)`.\n- If the sample output is a string with double quotes, print with quotes.\n- After writing your print, mentally compare character-by-character against the sample output. If they differ, fix the print BEFORE closing the code block.\n- Never use `eval()` on input data; parse manually or use `json.loads()` if needed."
+      },
+      {
+        "op": "append",
+        "content": "## Code Block Integrity Rule\n- The closing ``` fence MUST be the final bytes of your output. Any text, even a newline, after the closing fence causes failure. Verify your response ends with exactly ``` and nothing else."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

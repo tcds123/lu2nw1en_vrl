@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    a = int(data[0])\n    b = int(data[1])\n    \n    # We will work backwards from b to a\n    seq = [b]\n    current = b\n    possible = True\n    \n    while current > a:\n        if current % 2 == 0:\n            current //= 2\n            seq.append(current)\n        elif current % 10 == 1:\n            current //= 10\n            seq.append(current)\n        else:\n            possible = False\n            break\n    \n    if current != a:\n        possible = False\n        \n    if not possible:\n        print(\"NO\")\n    else:\n        # seq currently has elements from b down to a\n        seq.reverse()\n        print(\"YES\")\n        print(len(seq))\n        print(' '.join(map(str, seq)))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

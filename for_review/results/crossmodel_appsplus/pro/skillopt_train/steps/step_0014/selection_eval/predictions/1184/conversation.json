@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    x1 = int(next(it))\n    y1 = int(next(it))\n    x2 = int(next(it))\n    y2 = int(next(it))\n\n    flowers = [(int(next(it)), int(next(it))) for _ in range(n)]\n\n    dist1_sq = []\n    dist2_sq = []\n    for x, y in flowers:\n        d1 = (x - x1) ** 2 + (y - y1) ** 2\n        d2 = (x - x2) ** 2 + (y - y2) ** 2\n        dist1_sq.append(d1)\n        dist2_sq.append(d2)\n\n    # Sort pairs by distance to first fountain\n    pairs = sorted(zip(dist1_sq, dist2_sq), key=lambda p: p[0])\n\n    # Suffix max of dist2_sq\n    n_flow = len(pairs)\n    suffix_max2 = [0] * (n_flow + 1)\n    for i in range(n_flow - 1, -1, -1):\n        suffix_max2[i] = max(suffix_max2[i + 1], pairs[i][1])\n\n    ans = float('inf')\n    # Option: cover all with first fountain only\n    ans = min(ans, pairs[-1][0])  # max dist1_sq\n    # Option: cover all with second fountain only\n    ans = min(ans, suffix_max2[0])  # max dist2_sq\n\n    # Consider threshold on first fountain\n    for i in range(n_flow):\n        r1_sq = pairs[i][0]\n        r2_sq = suffix_max2[i + 1]\n        ans = min(ans, r1_sq + r2_sq)\n\n    print(ans)\n\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

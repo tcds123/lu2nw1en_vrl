@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        d = int(data[idx]); idx += 1\n        x = [int(data[idx + i]) for i in range(n)]\n        idx += n\n        # Greedy: latest day to take bus i is floor(latest_day_for_next / X_i) * X_i\n        latest = d\n        for i in range(n - 1, -1, -1):\n            latest = (latest // x[i]) * x[i]\n        out.append(str(latest))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

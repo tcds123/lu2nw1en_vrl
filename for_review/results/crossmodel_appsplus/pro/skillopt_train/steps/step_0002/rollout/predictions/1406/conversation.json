@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef sieve(limit):\n    is_prime = [True] * (limit + 1)\n    is_prime[0] = is_prime[1] = False\n    for i in range(2, int(limit**0.5) + 1):\n        if is_prime[i]:\n            for j in range(i * i, limit + 1, i):\n                is_prime[j] = False\n    return is_prime\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    ns = list(map(int, data[1:1+t]))\n    max_n = max(ns) if ns else 0\n    if max_n < 2:\n        results = [0] * t\n        for r in results:\n            print(r)\n        return\n    \n    is_prime = sieve(max_n)\n    prefix_sum = [0] * (max_n + 1)\n    total = 0\n    for i in range(2, max_n + 1):\n        if is_prime[i]:\n            total += i\n        prefix_sum[i] = total % 10\n    \n    out_lines = [str(prefix_sum[n]) for n in ns]\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

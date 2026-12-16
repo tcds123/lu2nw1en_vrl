@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def PredictTheWinner(self, nums: List[int]) -> bool:\n        n = len(nums)\n        # dp[i][j] will store the maximum net score player 1 can achieve over player 2\n        # when playing on subarray nums[i..j]\n        dp = [[0] * n for _ in range(n)]\n        \n        for i in range(n):\n            dp[i][i] = nums[i]\n        \n        for length in range(2, n + 1):\n            for i in range(n - length + 1):\n                j = i + length - 1\n                # Player 1 chooses nums[i], then player 2 will play optimally on nums[i+1..j]\n                # giving net score nums[i] - dp[i+1][j]\n                # Or player 1 chooses nums[j], then player 2 plays optimally on nums[i..j-1]\n                # giving net score nums[j] - dp[i][j-1]\n                dp[i][j] = max(nums[i] - dp[i+1][j], nums[j] - dp[i][j-1])\n        \n        return dp[0][n-1] >= 0\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    # Input format: Expecting a Python-style list like [1,5,2]\n    # Remove brackets and parse\n    data = data.strip()\n    if data.startswith('[') and data.endswith(']'):\n        data = data[1:-1]\n    if not data:\n        nums = []\n    else:\n        nums = [int(x.strip()) for x in data.split(',')]\n    \n    sol = Solution()\n    result = sol.PredictTheWinner(nums)\n    print(str(result))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

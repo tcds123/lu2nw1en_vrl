@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0]); m = int(data[1]); k = int(data[2])\n    a = [int(x) % k for x in data[3:3+n]]\n    \n    best = 1\n    for r in range(k):\n        # cost[i] = operations to make a[i] have remainder r\n        cost = [0]*n\n        for i in range(n):\n            d = r - a[i]\n            if d < 0:\n                d += k\n            cost[i] = d\n        \n        # Sliding window: find max length subarray with sum of cost <= m\n        left = 0\n        cur = 0\n        for right in range(n):\n            cur += cost[right]\n            while cur > m:\n                cur -= cost[left]\n                left += 1\n            length = right - left + 1\n            if length > best:\n                best = length\n    \n    sys.stdout.write(str(best) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n5"
+  }
+]

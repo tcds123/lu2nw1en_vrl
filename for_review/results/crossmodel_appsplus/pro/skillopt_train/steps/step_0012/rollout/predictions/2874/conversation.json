@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    w = int(next(it))\n    l = int(next(it))\n    \n    # stones[i] for i = 1 .. w-1\n    stones = [0] * (w + 1)  # index 1..w-1 are used, index 0 and w are banks (no limit)\n    for i in range(1, w):\n        stones[i] = int(next(it))\n    \n    # We simulate the flow. prefix[i] = sum of stones in [i, i+l-1] represents\n    # how many frogs can arrive at position i+l. We keep running minimum.\n    # More precisely: we maintain a sliding window sum S of stones in [pos, pos+l-1]\n    # for pos from 1 to w-l, the maximum number of frogs that can finish the segment\n    # is limited by the minimum such S seen.\n    # But careful: frogs start at bank 0, they can use stones up to l.\n    # Standard solution: keep prefix sum of stones in sliding window of size l.\n    \n    # Let's implement sliding window minimum of stones in windows of length l.\n    # Actually we need to consider windows that correspond to \"how many frogs can be\n    # supported to go from start to end through these l consecutive positions\".\n    # The answer is min over i from 1 to w-l of sum_{j=i}^{i+l-1} stones[j].\n    # Because each frog must land on some stone in that segment to cross.\n    \n    # Compute prefix sums for fast window sum\n    pref = [0] * (w + 1)\n    for i in range(1, w):\n        pref[i] = pref[i-1] + stones[i]\n    \n    ans = float('inf')\n    for i in range(1, w - l + 1):\n        # window from i to i+l-1 inclusive\n        cur = pref[i+l-1] - pref[i-1]\n        if cur < ans:\n            ans = cur\n    \n    # Also consider starting segment: bank to position l, i.e., window 1..l\n    # This is covered by i=1 case above? For i=1, window is 1..l, correct.\n    # Also ending segment: window w-l..w-1, covered by i=w-l case.\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    q = int(next(it))\n    out_lines = []\n    for _ in range(q):\n        n = int(next(it))\n        m = int(next(it))\n        # Read grid rows\n        grid = []\n        for _ in range(n):\n            row = next(it)\n            grid.append(row)\n        # Precompute: black count per row, per column\n        row_black = [0] * n\n        col_black = [0] * m\n        for i in range(n):\n            cnt = 0\n            row = grid[i]\n            for ch in row:\n                if ch == '*':\n                    cnt += 1\n            row_black[i] = cnt\n        for j in range(m):\n            cnt = 0\n            for i in range(n):\n                if grid[i][j] == '*':\n                    cnt += 1\n            col_black[j] = cnt\n        # Now find minimum extra paints\n        # For a cross at (x, y), we need row x and col y to be all black.\n        # Paints needed = (m - row_black[x]) + (n - col_black[y])\n        # But if the cell (x,y) itself is currently white, it's counted twice:\n        # subtract 1 in that case.\n        ans = n + m  # worst case > max possible\n        for i in range(n):\n            need_row = m - row_black[i]\n            for j in range(m):\n                need_col = n - col_black[j]\n                cur = need_row + need_col\n                if grid[i][j] == '.':\n                    cur -= 1\n                if cur < ans:\n                    ans = cur\n        out_lines.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

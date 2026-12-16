@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    t = data[1]\n    n = len(s)\n    swap_map = {}\n    possible = True\n    for i in range(n):\n        a = s[i]\n        b = t[i]\n        if a == b:\n            continue\n        if a in swap_map:\n            if swap_map[a] != b:\n                possible = False\n                break\n        else:\n            swap_map[a] = b\n        if b in swap_map:\n            if swap_map[b] != a:\n                possible = False\n                break\n        else:\n            swap_map[b] = a\n\n    if not possible:\n        print(\"-1\")\n        return\n\n    used = set()\n    pairs = []\n    for ch in swap_map:\n        if ch in used:\n            continue\n        other = swap_map[ch]\n        if other == ch:\n            continue\n        if swap_map.get(other, other) != ch:\n            print(\"-1\")\n            return\n        used.add(ch)\n        used.add(other)\n        pairs.append((ch, other))\n\n    print(len(pairs))\n    for a, b in pairs:\n        print(f\"{a} {b}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\na b\n--- want ---\n-1"
+  }
+]

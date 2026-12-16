@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def PredictTheWinner(self, nums: List[int]) -> bool:\n        n = len(nums)\n        dp = [[0] * n for _ in range(n)]\n        \n        for i in range(n - 1, -1, -1):\n            dp[i][i] = nums[i]\n            for j in range(i + 1, n):\n                dp[i][j] = max(nums[i] - dp[i+1][j], nums[j] - dp[i][j-1])\n        \n        return dp[0][n-1] >= 0\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # First token is the array: it's a string like \"[1,5,2]\" or numbers separated\n    # We need to parse the input format. The problem says \"Input: [1, 5, 2]\"\n    # Usually in these conversion problems, the input is just a list representation.\n    # Let's read all numbers from stdin.\n    nums = []\n    for token in data:\n        # Remove brackets, commas\n        token = token.strip('[],')\n        if token:\n            nums.append(int(token))\n    \n    sol = Solution()\n    result = sol.PredictTheWinner(nums)\n    # Output must be True or False exactly as shown in examples\n    print(str(result))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nFalse\n--- want ---\n[False]"
+  }
+]

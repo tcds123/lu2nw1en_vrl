@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n, k = data[0], data[1]\n    a = data[2:2+n]\n    \n    if k == 1:\n        print(min(a))\n    elif k == 2:\n        # For k=2, the answer is max of the first element and the last element\n        # except we need to consider all splits: answer is max(min(a[0..i]), min(a[i+1..n-1]))\n        # Precompute prefix minima and suffix minima\n        prefix_min = [0] * n\n        suffix_min = [0] * n\n        prefix_min[0] = a[0]\n        for i in range(1, n):\n            prefix_min[i] = min(prefix_min[i-1], a[i])\n        suffix_min[n-1] = a[n-1]\n        for i in range(n-2, -1, -1):\n            suffix_min[i] = min(suffix_min[i+1], a[i])\n        ans = max(prefix_min[0], suffix_min[0])  # handle when split at 0 or n (though non-empty requirement means split at some i from 0 to n-2)\n        # Actually split points: i from 0 to n-2 (first segment ends at i)\n        for i in range(0, n-1):\n            ans = max(ans, max(prefix_min[i], suffix_min[i+1]))\n        print(ans)\n    else:\n        # k >= 3\n        # We can always isolate the maximum element by putting it alone in a segment,\n        # because we have enough segments to split around it.\n        # Actually, we need to verify: with k>=3, we can place any single element as a segment\n        # and the rest can be partitioned arbitrarily. The answer is simply the maximum element.\n        print(max(a))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    # Count occurrences of each character\n    cnt = [0] * 26\n    for ch in s:\n        cnt[ord(ch) - 97] += 1\n    \n    # Build the reversed string by taking characters from the end of s\n    # in order. For each character in reversed order, we assign positions\n    # based on how many of that character we've placed so far.\n    pos = [0] * 26  # pos[c] = how many of char c we've placed in reversed string\n    rev_pos = [0] * n  # rev_pos[i] = original index in s of i-th char of reversed string\n    \n    for i in range(n - 1, -1, -1):\n        c = ord(s[i]) - 97\n        rev_pos[n - 1 - i] = cnt[c] - 1 - pos[c]\n        pos[c] += 1\n    \n    # Count inversions in rev_pos using Fenwick tree\n    fenw = [0] * (n + 1)\n    \n    def update(i, v):\n        i += 1\n        while i <= n:\n            fenw[i] += v\n            i += i & (-i)\n    \n    def query(i):\n        s_ = 0\n        i += 1\n        while i > 0:\n            s_ += fenw[i]\n            i -= i & (-i)\n        return s_\n    \n    inv = 0\n    for i in range(n - 1, -1, -1):\n        inv += query(rev_pos[i] - 1)\n        update(rev_pos[i], 1)\n    \n    print(inv)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3133\n--- want ---\n1995"
+  }
+]

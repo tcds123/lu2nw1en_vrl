@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Parse the list of numbers from input\n    nums = list(map(int, data))\n    \n    # If the input is empty or contains 0, we ignore 0 (since it's positive natural numbers)\n    nums = [x for x in nums if x > 0]\n    \n    if not nums:\n        print(0)\n        return\n    \n    # If any number is 1, all numbers can be represented\n    if 1 in nums:\n        print(0)\n        return\n    \n    # If gcd of all numbers > 1, there are infinitely many numbers that cannot be represented\n    g = nums[0]\n    for x in nums[1:]:\n        g = math.gcd(g, x)\n    if g > 1:\n        print(-1)\n        return\n    \n    # For two numbers a,b with gcd=1, the largest non-representable is a*b - a - b\n    # For more numbers, we use DP up to some bound.\n    # The Frobenius number for >2 numbers isn't simple, but with values <= 1000 and up to 10 numbers,\n    # we can compute reachable sums up to a reasonable bound.\n    # Since max value is 1000, the max possible non-representable is at most max(nums)^2 or similar.\n    # A safe bound: max(nums) * max(nums) (or use a known bound like 1000*1000)\n    max_val = max(nums)\n    limit = max_val * max_val + 1\n    \n    # DP boolean array\n    dp = [False] * (limit)\n    dp[0] = True\n    \n    # Classic coin change DP\n    for i in range(limit):\n        if dp[i]:\n            for n in nums:\n                if i + n < limit:\n                    dp[i + n] = True\n    \n    # Find largest non-representable number\n    largest = -1\n    for i in range(limit - 1, -1, -1):\n        if not dp[i]:\n            largest = i\n            break\n    \n    # If we found one near the limit, it might mean infinite (but gcd=1 ensures finite)\n    if largest == -1:\n        print(0)\n    else:\n        print(largest)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef getWinner(arr: List[int], k: int) -> int:\n    n = len(arr)\n    # If k >= n-1, the maximum element will eventually reach the front and win forever.\n    if k >= n - 1:\n        return max(arr)\n    \n    current_winner = arr[0]\n    consecutive_wins = 0\n    \n    for i in range(1, n):\n        if current_winner > arr[i]:\n            consecutive_wins += 1\n        else:\n            current_winner = arr[i]\n            consecutive_wins = 1\n        \n        if consecutive_wins == k:\n            return current_winner\n    \n    # If we finish the loop without reaching k wins, the maximum element\n    # (which is now at the front) will win all subsequent rounds.\n    return current_winner\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # First token: number of elements in arr, but actually we can just read all ints\n    # The input format for the program is expected to be the array elements followed by k.\n    # We'll adapt: parse tokens as integers, the last one is k, the rest are arr.\n    nums = list(map(int, data))\n    k = nums[-1]\n    arr = nums[:-1]\n    result = getWinner(arr, k)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def PredictTheWinner(self, nums: List[int]) -> bool:\n        n = len(nums)\n        # dp[i][j] = maximum score the current player can collect from nums[i..j]\n        dp = [[0] * n for _ in range(n)]\n        \n        for i in range(n):\n            dp[i][i] = nums[i]\n        \n        for length in range(2, n + 1):\n            for i in range(n - length + 1):\n                j = i + length - 1\n                # Current player picks either left or right, and then gets the remaining\n                # sum minus what the opponent will get from the remaining subarray.\n                # Actually, dp[i][j] is the maximum score the current player can get\n                # from nums[i..j] assuming both play optimally.\n                pick_left = nums[i] + min(dp[i+2][j] if i+2 <= j else 0, dp[i+1][j-1] if i+1 <= j-1 else 0)\n                pick_right = nums[j] + min(dp[i+1][j-1] if i+1 <= j-1 else 0, dp[i][j-2] if i <= j-2 else 0)\n                dp[i][j] = max(pick_left, pick_right)\n        \n        total = sum(nums)\n        player1_score = dp[0][n-1]\n        player2_score = total - player1_score\n        return player1_score >= player2_score\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # The input might be in various formats, typically a list representation like [1,5,2]\n    # We'll parse the entire input as one big string and extract the numbers.\n    # This works for standard LeetCode-style input where the list is given.\n    raw = sys.stdin.read().strip()\n    # Remove brackets and split by commas\n    if not raw:\n        return\n    if raw[0] == '[':\n        raw = raw[1:]\n    if raw[-1] == ']':\n        raw = raw[:-1]\n    nums = [int(x.strip()) for x in raw.split(',') if x.strip() != '']\n    \n    sol = Solution()\n    result = sol.PredictTheWinner(nums)\n    # Output the result as a proper Python boolean string (True/False)\n    sys.stdout.write(str(result))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n\n--- want ---\n[False]"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a = int(data[0])\n    b = int(data[1])\n    MOD = 10**9 + 7\n    \n    # Precompute sum of 1..b-1\n    m = b - 1\n    if m <= 0:\n        # If b=1, mod(x,b) is always 0, no nice integers\n        print(0)\n        return\n    \n    # sum_{i=1}^{b-1} i = b*(b-1)/2\n    sum_mod = b * m // 2  # exact integer\n    \n    # We need: sum_{k=1}^{a} sum_{r=1}^{b-1} (k * b * r + r)\n    # = sum_{k=1}^{a} [ k * b * sum_mod + sum_mod ]\n    # = sum_mod * sum_{k=1}^{a} (k * b + 1)\n    # = sum_mod * [ b * a*(a+1)/2 + a ]\n    \n    # compute a*(a+1)//2 % MOD carefully\n    # Use integer arithmetic, then mod at the end\n    \n    sum_k = a * (a + 1) // 2  # this is up to ~5e13, fits in Python int\n    \n    # total = sum_mod * (b * sum_k + a)\n    term = b * sum_k + a  # this can be up to ~1e7*5e13 = 5e20, fine in Python\n    \n    total = sum_mod * term\n    \n    ans = total % MOD\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

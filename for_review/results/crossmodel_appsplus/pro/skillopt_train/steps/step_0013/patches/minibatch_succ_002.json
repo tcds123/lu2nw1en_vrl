@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Union-Find (DSU) for connectivity queries over multiple test cases",
+    "Two-pointer merge of separated parity/even-odd sequences to produce lexicographically minimal result",
+    "Running remainder tracking to compute page turns per day without simulation per name",
+    "2D prefix sums for mismatch counts against two alternating patterns, then binary search on square size",
+    "Formulaic contribution of edges to connected components over all intervals using vertex index ordering",
+    "Sparse table (binary lifting) for segment reduction with sum and candy count carrying over powers of two",
+    "Precomputation over all subset masks for brands with small domain (≤6) to answer Kth-largest queries in O(1)",
+    "Inclusion-Exclusion over ≤20 items using LCM to count multiples ≤ N"
+  ],
+  "patch": {
+    "reasoning": "The batch contains three powerful patterns not yet in the skill: (1) precomputing answers for all possible small-domain subsets to answer queries instantly, (2) using inclusion-exclusion over a small set (≤20) with LCM to count multiples up to a large N, and (3) tracking a running remainder to compute per-element page turns without per-unit simulation. These address common competitive programming scenarios (limited categories or small K, and cumulative allocation).",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Small-Subset Precomputation for Queries\n- When a problem involves a small set of categories (e.g., ≤6 brands) and many queries ask for the K-th element in a union of chosen categories, precompute the sorted merged list for every possible subset mask (2^categories ≤ 64). Each element contributes to all masks containing its category, keeping total stored elements at most N * 2^(c-1), which is small.\n- Queries then just index into the precomputed list for the corresponding mask in O(1)."
+      },
+      {
+        "op": "append",
+        "content": "## Inclusion-Exclusion over a Small Set\n- For counting numbers ≤ N that are NOT multiples of any of K given lengths (K ≤ 20), use inclusion-exclusion over all non-empty subsets:\n  - For each subset, compute LCM of its lengths; if LCM > N skip.\n  - Add or subtract N // LCM depending on subset parity.\n- This avoids simulating each caterpillar and handles N up to 10^9."
+      },
+      {
+        "op": "append",
+        "content": "## Running Remainder for Cumulative Allocation\n- For problems where you repeatedly fill a container of capacity M with amounts a_i and need to know how many times the container fills (pages turned, blocks completed, etc.), maintain a running remainder `rem`.\n  - For each a_i, compute `total = a_i + rem`, then `fills = total // M`, `rem = total % M`.\n  - This computes per-step completions in O(1) without iterating over individual units."
+      }
+    ]
+  },
+  "source_type": "success"
+}

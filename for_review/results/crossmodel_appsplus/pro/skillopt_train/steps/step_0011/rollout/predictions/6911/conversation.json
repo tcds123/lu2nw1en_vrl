@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def maximumGap(self, nums: List[int]) -> int:\n        if len(nums) < 2:\n            return 0\n        \n        # Find min and max\n        min_val = min(nums)\n        max_val = max(nums)\n        \n        if min_val == max_val:\n            return 0\n        \n        n = len(nums)\n        # Bucket size\n        bucket_size = max(1, (max_val - min_val) // (n - 1))\n        # Number of buckets\n        bucket_count = (max_val - min_val) // bucket_size + 1\n        \n        # Initialize buckets\n        buckets_min = [float('inf')] * bucket_count\n        buckets_max = [float('-inf')] * bucket_count\n        bucket_used = [False] * bucket_count\n        \n        # Put numbers into buckets\n        for num in nums:\n            idx = (num - min_val) // bucket_size\n            buckets_min[idx] = min(buckets_min[idx], num)\n            buckets_max[idx] = max(buckets_max[idx], num)\n            bucket_used[idx] = True\n        \n        # Find max gap\n        max_gap = 0\n        prev_max = min_val\n        \n        for i in range(bucket_count):\n            if not bucket_used[i]:\n                continue\n            max_gap = max(max_gap, buckets_min[i] - prev_max)\n            prev_max = buckets_max[i]\n        \n        return max_gap\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    \n    # Input format: first line/token could be the array directly\n    # We'll parse all tokens as integers (handles space-separated and newline-separated)\n    nums = []\n    for token in data:\n        # Handle brackets and commas\n        token = token.strip('[],')\n        if token:\n            nums.append(int(token))\n    \n    sol = Solution()\n    result = sol.maximumGap(nums)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n[3]"
+  }
+]

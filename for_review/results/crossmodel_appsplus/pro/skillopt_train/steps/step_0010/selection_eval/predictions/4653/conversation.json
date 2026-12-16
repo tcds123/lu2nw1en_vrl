@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    x1, y1 = int(data[0]), int(data[1])\n    x2, y2 = int(data[2]), int(data[3])\n    x3, y3 = int(data[4]), int(data[5])\n    \n    pts = [(x1, y1), (x2, y2), (x3, y3)]\n    \n    # Check if all three points share the same x or same y -> 1 segment\n    if x1 == x2 == x3 or y1 == y2 == y3:\n        print(1)\n        return\n    \n    # Check if two points share same x or y, and the third point lies\n    # on the rectangle formed such that a 2-segment path is possible.\n    # For 2 segments: we need one point to be the 'corner' that connects\n    # horizontal and vertical lines. That means one point shares x with\n    # one of the others and y with the other, and the corner is exactly\n    # at that intersection.\n    \n    # Sort to make checks easier, but we need to keep original points.\n    # Check all permutations of roles: corner (c), other1 (a), other2 (b)\n    for i in range(3):\n        cx, cy = pts[i]\n        ax, ay = pts[(i+1)%3]\n        bx, by = pts[(i+2)%3]\n        \n        # Case 1: a shares x with c, b shares y with c\n        if ax == cx and by == cy:\n            # The corner cx, cy works.\n            print(2)\n            return\n        # Case 2: a shares y with c, b shares x with c\n        if ay == cy and bx == cx:\n            print(2)\n            return\n    \n    # Otherwise need 3 segments\n    print(3)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

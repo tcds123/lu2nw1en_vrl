@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # first token: array in format like [2,1,3,...]\n    # second token: k=...\n    arr_str = data[0]\n    k_str = data[1]\n    \n    # parse array\n    arr_str = arr_str.strip('[]')\n    if not arr_str:\n        arr = []\n    else:\n        arr = list(map(int, arr_str.split(',')))\n    \n    # parse k\n    if '=' in k_str:\n        k = int(k_str.split('=')[1])\n    else:\n        k = int(k_str)\n    \n    n = len(arr)\n    if k >= n:\n        print(max(arr))\n        return\n    \n    cur = arr[0]\n    cnt = 0\n    for i in range(1, n):\n        if cur > arr[i]:\n            cnt += 1\n        else:\n            cur = arr[i]\n            cnt = 1\n        if cnt == k:\n            print(cur)\n            return\n    print(cur)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        a = [int(next(it)) for _ in range(n)]\n        \n        # dp[l][r] = expected value Alice gets from subarray a[l..r] \n        # We want dp[0][n-1]\n        # Base: length 1, Alice eats it -> dp[i][i] = a[i]\n        # Turn depends on length. Alice plays when (total - remaining) is even (0-indexed turns)\n        # Initially n candies, Alice turn (0). When we have length len = r-l+1,\n        # number of eaten = n - len. If eaten is even -> Alice's turn, else Bob's.\n        # If Alice's turn: she picks left or right with prob 1/2, gets that candy plus what she will get from the rest.\n        # If Bob's turn: Bob picks, Alice gets the expected value from the remaining (no added sweetness).\n        # dp[l][r] = 0.5 * (a[l] + dp[l+1][r]) + 0.5 * (a[r] + dp[l][r-1]) if Alice's turn\n        # dp[l][r] = 0.5 * dp[l+1][r] + 0.5 * dp[l][r-1] if Bob's turn\n        \n        dp = [[0.0]*n for _ in range(n)]\n        for i in range(n):\n            dp[i][i] = float(a[i])\n        \n        # Fill for lengths from 2 to n\n        for length in range(2, n+1):\n            for l in range(0, n - length + 1):\n                r = l + length - 1\n                eaten = n - length\n                if eaten % 2 == 0:\n                    # Alice's turn\n                    dp[l][r] = 0.5 * (a[l] + dp[l+1][r]) + 0.5 * (a[r] + dp[l][r-1])\n                else:\n                    # Bob's turn\n                    dp[l][r] = 0.5 * dp[l+1][r] + 0.5 * dp[l][r-1]\n        \n        val = dp[0][n-1]\n        # Format without trailing zeros but keep at least one decimal maybe\n        # \"1.500000000000000\" in sample, but problem says 1e-6 tolerance, we can just use .15f\n        out_lines.append(f'{val:.15f}')\n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3.000000000000000\n4.000000000000000\n--- want ---\n1.5\n4.0"
+  }
+]

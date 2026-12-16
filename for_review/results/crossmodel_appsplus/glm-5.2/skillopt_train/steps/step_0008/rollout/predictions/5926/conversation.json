@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    \n    g = a[0]\n    for x in a[1:]:\n        g = gcd(g, x)\n    \n    if g in a:\n        print(g)\n    else:\n        print(-1)\n\ndef gcd(x, y):\n    while y:\n        x, y = y, x % y\n    return x\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

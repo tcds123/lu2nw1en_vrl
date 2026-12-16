@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\nMOD = 1_000_000_007\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    \n    if n == 1:\n        print(k % MOD)\n        return\n    \n    adj = [[] for _ in range(n + 1)]\n    for _ in range(n - 1):\n        a = int(next(it))\n        b = int(next(it))\n        adj[a].append(b)\n        adj[b].append(a)\n    \n    parent = [0] * (n + 1)\n    order = []\n    visited = [False] * (n + 1)\n    root = 1\n    visited[root] = True\n    queue = deque([root])\n    while queue:\n        u = queue.popleft()\n        order.append(u)\n        for v in adj[u]:\n            if not visited[v]:\n                visited[v] = True\n                parent[v] = u\n                queue.append(v)\n    \n    ans = k % MOD\n    for u in order:\n        p = parent[u]\n        if p == 0:\n            forbidden = 1\n        else:\n            forbidden = 1 + len(adj[p])\n        available = k - forbidden\n        if available < 0:\n            available = 0\n        ans = (ans * available) % MOD\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n48"
+  }
+]

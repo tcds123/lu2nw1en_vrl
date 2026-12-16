@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    M = int(data[1])\n    MOD = 10**9 + 7\n\n    # Factorize M into prime powers\n    factors = {}\n    temp = M\n    d = 2\n    while d * d <= temp:\n        if temp % d == 0:\n            cnt = 0\n            while temp % d == 0:\n                temp //= d\n                cnt += 1\n            factors[d] = cnt\n        d += 1\n    if temp > 1:\n        factors[temp] = 1\n\n    # For each prime with exponent e, number of ways to distribute e identical\n    # items into N distinct bins (allowing zero) is C(e + N - 1, N - 1).\n    # Multiply over all primes.\n    ans = 1\n    for e in factors.values():\n        # Compute C(e + N - 1, N - 1) mod MOD\n        # Since N <= 1e5 and e <= ~30 (since M <= 1e9), e + N - 1 <= ~1e5+30\n        # We compute C(n, k) with n = e + N - 1, k = min(N - 1, e)\n        n = e + N - 1\n        k = min(N - 1, e)\n        # C(n, k) = n*(n-1)*...*(n-k+1) / k!\n        num = 1\n        den = 1\n        for i in range(1, k + 1):\n            num = num * (n - i + 1) % MOD\n            den = den * i % MOD\n        comb = num * pow(den, MOD - 2, MOD) % MOD\n        ans = ans * comb % MOD\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

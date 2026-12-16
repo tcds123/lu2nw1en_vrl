@@ -1,0 +1,43 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 5,
+      "description": "Trajectories died with nonzero returncode=1 (truncation, syntax errors, or incomplete code block)."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 1,
+      "description": "Printed bare integer 7 instead of list [1] as required by output format."
+    },
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 2,
+      "description": "Wrong answer on algorithmic problems (factorization modulo, tables/formulas arrangement)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch shows 5 trajectories with nonzero return=1 (truncation/incomplete output) and 1 format error (bare integer vs list). The skill already contains strong 'output only code block' language from previous epochs, but agents are still failing to close the code fence and produce non-code tokens. We need to further reinforce that the code must be complete and self-contained. Additionally, the format error (printing 7 instead of [1]) indicates the 'Output Format Fidelity' rule is not being consistently applied. We will add a stronger pre-print output-type check and emphasise that if the problem's sample output looks like a list, a list must be printed. Since the budget allows 4 edits and the previous epoch already rejected many output-format edits, we must focus on practical, mechanical checks that can prevent these errors without duplicating existing content.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Final Code Block Sanity Checklist\n- Before sending your response, verify the code block has a proper opening fence ````python` and a closing fence ```` ` on its own line at the end.\n- Check that there is NO text (not even a newline) after the closing fence.\n- Run your program in your head and confirm it reaches a `print(...)` or `sys.stdout.write(...)` statement that delivers the final answer. If the program can exit without printing, fix it.\n- If you cannot finish the code block, delete all preceding commentary immediately to free tokens for the closing fence and final statements."
+      },
+      {
+        "op": "append",
+        "content": "\n## Output Type Verification\n- Before finalising your solution, inspect the sample output given in the problem. Determine the exact Python type required: integer, float, string with quotes, list, etc.\n- If the expected output is a list (e.g., `[0]`, `[ [1, 2], [3, 4] ]`), you MUST print a Python list using `print(your_list)` or `print(result)`. Do NOT print a bare integer or string, even if the list contains a single element.\n- Trace your code on the sample input and compare your printed output character-by-character with the sample output. Correct any mismatch before finalising."
+      },
+      {
+        "op": "replace",
+        "target": "### Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code.\n- When printing numbers, especially floating-point, avoid unnecessary trailing zeros (e.g., print the result as 166.0, not 166.0000000000). Match the sample output format exactly.",
+        "content": "### Output — ABSOLUTE REQUIREMENT\n- Your ENTIRE response must be EXACTLY one ````python ... ```` code block. No text before ````python`, no text after ```` `.\n- The block must contain ONLY valid, complete Python code. No markdown, no natural-language commentary, no partial thoughts. The closing ```` ` must be the final characters of your response.\n- If you are running out of output tokens, DELETE ALL non-code text IMMEDIATELY to ensure the code block is complete and correctly closed.\n- When printing numbers, especially floating-point, avoid unnecessary trailing zeros (e.g., print as 166.0, not 166.0000000000). Match the sample output format exactly."
+      },
+      {
+        "op": "append",
+        "content": "\n## Self-Correction Protocol for Truncation\n- If your code block is getting long, stop generating commentary and immediately write the remaining code lines.\n- The last three lines of your response must be: a valid Python statement (e.g., `print(ans)` or `sys.stdout.write(out)`), a newline, and the closing ```` ` fence.\n- Never write `# TODO` or `...` (ellipsis) in the code; always provide complete, runnable code."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

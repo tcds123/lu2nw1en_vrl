@@ -1,0 +1,20 @@
+{
+  "batch_size": 1,
+  "failure_summary": [
+    {
+      "failure_type": "runtime_error",
+      "count": 1,
+      "description": "Program crashes with nonzero returncode=1, likely due to unhandled edge cases (e.g., n=k or small n) causing index errors or logic failures in the DP."
+    }
+  ],
+  "patch": {
+    "reasoning": "The trajectory shows a program that fails with a runtime error (returncode=1). The code attempts a complex DP but likely crashes on edge cases or has an index out of bounds issue. The most common systematic issue is that solutions are not being tested against edge cases before submission. Adding a checklist item to mentally trace edge cases and wrap critical logic in defensive checks will help prevent these crashes.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Defensive Coding for Runtime Safety\n- **Test edge cases mentally before submitting**: Trace through n=1, n=2, n=k, and empty inputs to ensure no index-out-of-bounds or division-by-zero errors occur.\n- **Guard array accesses**: When indexing into arrays (especially with computed indices from binary search or arithmetic), ensure the index is within bounds. For example, after a binary search that may return -1 or n, check bounds before accessing `a[p]` or `dp[p+1]`.\n- **Handle n=k explicitly**: When the problem asks for subsequences of length k and n equals k, there is exactly one subsequence (the whole array). Ensure the DP or combinatorial logic handles this without crashing.\n- **Wrap the solve call defensively**: If the solution has any risk of unhandled exceptions, consider wrapping the call: `solve()` at the bottom should be direct, but ensure `solve()` itself has early returns for degenerate cases."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

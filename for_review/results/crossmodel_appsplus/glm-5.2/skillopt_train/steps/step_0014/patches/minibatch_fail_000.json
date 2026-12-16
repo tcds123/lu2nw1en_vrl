@@ -1,0 +1,36 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 5,
+      "description": "Core algorithm logic incorrect: wrong greedy assignment, wrong DP state, incorrect simulation, or incomplete implementation producing wrong results (trajectories 1, 2, 5, 7, 8)"
+    },
+    {
+      "failure_type": "output_format_inference_error",
+      "count": 1,
+      "description": "LeetCode-style problem expects bracketed repr output [2] but agent prints raw value 2 (trajectory 4)"
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 2,
+      "description": "Program crashes due to runtime error, likely from incorrect parsing or logic (trajectories 3, 6)"
+    }
+  ],
+  "patch": {
+    "reasoning": "The most prevalent pattern is algorithm_logic_error (5/8), where agents commit to a greedy or formula-based approach without verifying it against all examples, or fail to switch to a more robust method when the approach is wrong. The skill already has extensive verification guidance, but agents still submit unverified logic. A second persistent pattern is LeetCode output format (1/8), where bracketed repr is needed but raw value is printed. The existing skill covers this, but it remains a common failure. I'll add a concise, high-impact reminder about implementing a brute-force baseline first to catch logic errors early, and reinforce the LeetCode output format rule with a clearer default heuristic.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+        "content": "- **Implement a Brute-Force Baseline First**: When the problem has small constraints or a straightforward brute-force solution (even if too slow for full marks), implement and test it FIRST before attempting an optimized approach. This verifies your understanding of the problem and provides a reference to check your optimized solution against. A working brute-force solution that passes small cases is better than an unfinished optimized solution that crashes or produces wrong answers.\n- **Time-Box Your Reasoning**: If you have spent significant reasoning exploring multiple approaches without converging on a solution, STOP and implement the simplest correct approach you can think of, even if it is O(n^2) or brute-force. A correct but slow solution that passes small test cases is strictly better than an incomplete or crashing solution."
+      },
+      {
+        "op": "replace",
+        "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.",
+        "content": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.\n- **General LeetCode output rule**: If the problem has a `class Solution` scaffold, the expected output is almost always the Python `repr()` of the return value, wrapped in brackets. When in doubt, use `print(repr(result))` or match the exact bracketed format shown in the examples. For a single string return value, output `print('[' + repr(result) + ']')`."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

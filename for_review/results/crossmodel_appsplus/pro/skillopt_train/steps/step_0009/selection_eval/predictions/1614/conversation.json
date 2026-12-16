@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # Each position can be either 7 or 8 -> 2 choices.\n    # Numbers of length k: 2^k\n    # Maximum number of unique lucky numbers not longer than n digits:\n    # Sum_{k=1..n} 2^k = 2 * (2^n - 1) / (2 - 1) = 2^{n+1} - 2\n    result = (1 << (n + 1)) - 2\n    print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

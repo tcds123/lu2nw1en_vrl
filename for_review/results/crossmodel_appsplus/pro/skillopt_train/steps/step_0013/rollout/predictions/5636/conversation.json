@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nMOD = 10**9 + 7\n\ndef kadane(arr: List[int]) -> int:\n    max_ending_here = 0\n    max_so_far = 0\n    for x in arr:\n        max_ending_here = max(0, max_ending_here + x)\n        max_so_far = max(max_so_far, max_ending_here)\n    return max_so_far\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    arr_str = next(it)\n    k_str = next(it)\n    \n    # Parse arr\n    # arr_str is something like \"[1,-2,1]\"\n    arr_str = arr_str.strip('[]')\n    if arr_str:\n        arr = list(map(int, arr_str.split(',')))\n    else:\n        arr = []\n    k = int(k_str)\n    \n    n = len(arr)\n    if n == 0:\n        print(0)\n        return\n    \n    total = sum(arr)\n    \n    if k == 1:\n        ans = kadane(arr) % MOD\n        print(ans)\n        return\n    \n    # Maximum subarray sum in two concatenated arrays\n    arr2 = arr + arr\n    max_two = kadane(arr2) % MOD\n    \n    if total <= 0:\n        # Using more than 2 copies doesn't help\n        print(max_two)\n        return\n    \n    # total > 0\n    # Maximum sum can be obtained by taking the whole array (k-2) times in the middle\n    # plus the best prefix from first copy and best suffix from last copy\n    # But we can also just use Kadane on two copies and add (k-2)*total\n    # Actually, the maximum subarray sum in k copies with total > 0 is:\n    # max(kadane(arr), max_prefix_sum + max_suffix_sum + (k-2)*total)\n    # However, kadane on two copies already captures max_prefix_sum + max_suffix_sum\n    # So answer = max_two + (k-2)*total\n    \n    ans = (max_two + (k - 2) * total) % MOD\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

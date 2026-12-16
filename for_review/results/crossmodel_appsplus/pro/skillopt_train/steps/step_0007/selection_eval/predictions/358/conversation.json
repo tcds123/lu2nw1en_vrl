@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef f(x):\n    # f(0)=0; f(2x)=f(x); f(2x+1)=f(x)+1\n    # This simply counts the number of 1 bits (popcount)\n    return x.bit_count()\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = map(int, data[1:1+n])\n    from collections import Counter\n    cnt = Counter()\n    ans = 0\n    for val in a:\n        k = val.bit_count()\n        ans += cnt.get(k, 0)\n        cnt[k] = cnt.get(k, 0) + 1\n    print(ans)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

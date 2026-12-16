@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    \n    # If the string contains 'c' or 'k', it is not a unique string => output 0\n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n    \n    n = len(s)\n    # dp[i] = number of ways for prefix of length i\n    dp = [0] * (n + 1)\n    dp[0] = 1\n    \n    for i in range(1, n + 1):\n        # single character case: the current position is a decoded character\n        # any character except 'c' and 'k' is fine, since s contains no 'c' or 'k'\n        # For the single-char interpretation to be valid, the current char in s must be the decoded form of a single letter.\n        # The mapping: 'c' -> \"ff\", 'k' -> \"gg\". Other letters map to themselves.\n        # So a single letter in the original can produce: any char except 'f','g','c','k' directly as itself.\n        # 'f' and 'g' can come from either single letters or from 'c'/'k'. They are allowed as single if they represent 'f' or 'g' originally.\n        # Wait: The rule: 'c' -> \"ff\", 'k' -> \"gg\". Any letter besides 'c' and 'k' does not get converted.\n        # So original letters: 'a','b','d','e','f','g','h','i','j','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'\n        # All map to themselves.\n        # Thus a single character in s can be interpreted as a single original letter, no restrictions.\n        # Because any character 'a'..'z' except 'c' and 'k' can appear as a single original letter.\n        # (If s contains 'c' or 'k', we already returned 0.)\n        dp[i] = dp[i-1]  # one way to interpret s[i-1] as a single letter\n        \n        # Two-character case: check if we can interpret s[i-2:i] as coming from 'c' or 'k'\n        if i >= 2:\n            two = s[i-2:i]\n            if two == \"ff\" or two == \"gg\":\n                dp[i] = (dp[i] + dp[i-2]) % MOD\n    \n    print(dp[n] % MOD)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

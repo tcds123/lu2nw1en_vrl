@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    probs = []\n    total_product = 1.0\n    for _ in range(n):\n        l = int(next(it))\n        r = int(next(it))\n        cnt = r - l + 1\n        # count numbers in [l, r] divisible by p\n        first = ((l + p - 1) // p) * p\n        if first <= r:\n            good_cnt = (r - first) // p + 1\n        else:\n            good_cnt = 0\n        prob = good_cnt / cnt\n        probs.append(prob)\n    # expected total money = sum over each adjacent pair of \n    # 2000 * P(pair product divisible by p)\n    # For each pair (i, i+1 mod n), product divisible by p iff at least one divisible by p.\n    # P(both good) = prob_i * prob_{i+1}\n    # P(one good) = prob_i*(1-prob_j) + prob_j*(1-prob_i)\n    # So P(at least one good) = prob_i + prob_j - prob_i*prob_j\n    # So contribution = 2000 * (prob_i + prob_j - prob_i*prob_j)\n    # Expected total = sum_{i=0}^{n-1} 2000*(probs[i] + probs[(i+1)%n] - probs[i]*probs[(i+1)%n])\n    exp_total = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        exp_total += 2000.0 * (probs[i] + probs[j] - probs[i] * probs[j])\n    # Output formatting: match sample output 4500.0, 0.0 etc.\n    # Use print with enough precision but no trailing zeros\n    # We'll format to 10 decimal places and strip trailing zeros\n    ans = f'{exp_total:.10f}'.rstrip('0').rstrip('.')\n    if not ans or ans == '-':\n        ans = '0'\n    # Ensure at least one decimal digit if integer? Sample has 4500.0 and 0.0\n    # So we need .0 if integer.\n    if '.' not in ans:\n        ans += '.0'\n    print(ans)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4666.6666666667\n--- want ---\n4666.666666666666"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(x) for x in data[2:2 + k]]\n\n    # Seat types per row:\n    # 4 single seats: 3, 4, 5, 6\n    # 2 pair seats: {1,2} and {7,8}\n    singles = 4 * n\n    pairs = 2 * n\n\n    # Greedy: use singles first for each group, then pairs.\n    for x in a:\n        use_s = min(x, singles)\n        singles -= use_s\n        rem = x - use_s\n        pairs -= rem  # rem is even, each pair seat holds 2\n\n    if pairs >= 0:\n        print(\"YES\")\n        return\n\n    # pairs < 0: we need -pairs extra pair-seats beyond the 2n available.\n    # Each single seat can be split into 2 half-seats.\n    # A pair-seat used by one group contributes 1 half-seat.\n    # We need total half-seats >= -pairs.\n    need = -pairs\n    half = singles * 2 + (-pairs)  # singles remaining + pair-seats used by one group\n    if half >= need:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nYES\n--- want ---\nNO"
+  }
+]

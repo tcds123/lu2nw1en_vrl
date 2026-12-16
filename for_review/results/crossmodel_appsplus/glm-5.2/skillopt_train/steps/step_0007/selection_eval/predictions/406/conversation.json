@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    pts = []\n    idx = 1\n    for _ in range(n):\n        x = int(data[idx]); y = int(data[idx+1])\n        pts.append((x, y))\n        idx += 2\n    \n    MOD = 998244353\n    \n    pts.sort(key=lambda p: p[0])\n    ys = [p[1] for p in pts]\n    \n    pow2 = [1] * (n + 1)\n    for i in range(1, n + 1):\n        pow2[i] = (pow2[i-1] * 2) % MOD\n    \n    total = 0\n    for i in range(n):\n        total = (total + pow2[n-1]) % MOD\n    \n    inv2 = (MOD + 1) // 2\n    inv2_pows = [1] * (n + 1)\n    for i in range(1, n + 1):\n        inv2_pows[i] = (inv2_pows[i-1] * inv2) % MOD\n    \n    class Fenwick:\n        def __init__(self, size):\n            self.n = size\n            self.tree = [0] * (size + 1)\n        def add(self, i, v):\n            n = self.n\n            while i <= n:\n                self.tree[i] = (self.tree[i] + v) % MOD\n                i += i & (-i)\n        def query(self, i):\n            s = 0\n            while i > 0:\n                s = (s + self.tree[i]) % MOD\n                i -= i & (-i)\n            return s\n        def range_query(self, l, r):\n            if l > r:\n                return 0\n            return (self.query(r) - self.query(l-1)) % MOD\n    \n    sorted_ys = sorted(ys)\n    rank = {v: i+1 for i, v in enumerate(sorted_ys)}\n    ranks = [rank[y] for y in ys]\n    \n    fenwick = Fenwick(n)\n    for i in range(n):\n        r = ranks[i]\n        L = fenwick.range_query(1, r-1)\n        R = fenwick.range_query(r+1, n)\n        cnt = (L * pow2[i] + R * pow2[n-1-i]) % MOD\n        cnt = cnt * inv2_pows[n-1] % MOD\n        total = (total + cnt) % MOD\n        fenwick.add(r, pow2[i])\n    \n    print(total % MOD)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n366548205\n--- want ---\n7222"
+  }
+]

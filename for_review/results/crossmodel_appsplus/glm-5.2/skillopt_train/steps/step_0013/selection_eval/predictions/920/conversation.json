@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s = data[0].strip() if len(data) > 0 else \"\"\n    t = data[1].strip() if len(data) > 1 else \"\"\n    i = 0\n    n = len(s)\n    if n == 0:\n        print(\"true\")\n        return\n    for ch in t:\n        if ch == s[i]:\n            i += 1\n            if i == n:\n                break\n    print(\"true\" if i == n else \"false\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nfalse\n--- want ---\n[True]"
+  }
+]

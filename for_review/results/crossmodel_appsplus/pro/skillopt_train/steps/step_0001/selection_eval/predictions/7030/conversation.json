@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n_str = data[0].strip()\n    n = int(n_str)\n\n    # Brute force check from n+1 upwards.\n    # Since the largest possible repetition-free number is 987654321,\n    # and numbers have at most 9 digits, the search space is small enough.\n    limit = 987654321\n    if n >= limit:\n        print(0)\n        return\n\n    # candidate = n + 1\n    cand = n + 1\n    while cand <= limit:\n        s = str(cand)\n        # Check '0' absence\n        if '0' in s:\n            # Skip ahead: if digit '0' appears at position i, the smallest next\n            # number without 0 in that position is obtained by adding 10^{len-i-1}.\n            # More direct: jump over the entire block containing '0'.\n            # Simple version: just increment cand.\n            cand += 1\n            continue\n\n        # Check duplicate digits\n        if len(set(s)) == len(s):\n            print(cand)\n            return\n        cand += 1\n\n    print(0)\n\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

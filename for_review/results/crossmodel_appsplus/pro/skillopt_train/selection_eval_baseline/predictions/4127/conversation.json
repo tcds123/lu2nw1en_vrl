@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    # For each remainder r in 0..k-1 we consider what happens if we try to make\n    # a segment where all numbers have remainder r.\n    # Changing a_i by +/-1 changes its remainder. The cost to move remainder\n    # from current to target r is the minimal |x| such that (a_i + x) % k == r.\n    # That minimal distance is min((r - a_i) mod k, (a_i - r) mod k) but simpler:\n    # diff = (target - a_i) % k\n    # cost = min(diff, k - diff)\n    # We can use sliding window to find longest subarray with total cost <= m.\n\n    best = 0\n    for target in range(k):\n        costs = []\n        for val in a:\n            diff = (target - val) % k\n            cost = diff if diff <= k - diff else k - diff\n            costs.append(cost)\n\n        left = 0\n        current_sum = 0\n        for right in range(n):\n            current_sum += costs[right]\n            while current_sum > m and left <= right:\n                current_sum -= costs[left]\n                left += 1\n            # window length = right - left + 1\n            length = right - left + 1\n            if length > best:\n                best = length\n\n    print(best)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

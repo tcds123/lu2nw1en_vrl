@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    s = int(next(it))\n    \n    locations = []\n    for _ in range(n):\n        x = int(next(it))\n        y = int(next(it))\n        k = int(next(it))\n        locations.append((x, y, k))\n    \n    # Calculate squared distances and sort\n    locs = []\n    for x, y, k in locations:\n        dist_sq = x * x + y * y\n        locs.append((dist_sq, k))\n    \n    # Sort by distance (squared) so we can process increasing radius\n    locs.sort(key=lambda t: t[0])\n    \n    total_pop = s\n    needed = 1_000_000\n    \n    min_dist_sq = -1\n    \n    for dist_sq, k in locs:\n        total_pop += k\n        if total_pop >= needed:\n            min_dist_sq = dist_sq\n            break\n    \n    if min_dist_sq == -1:\n        print(\"-1\")\n    else:\n        r = math.sqrt(min_dist_sq)\n        # Print with sufficient precision\n        print(f\"{r:.7f}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n26.1725047\n--- want ---\n26.1725046566048"
+  }
+]

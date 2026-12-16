@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        x = int(next(it))\n        y = int(next(it))\n        a = int(next(it))\n        b = int(next(it))\n        \n        # We want to find t >= 0 such that x + t*a == y - t*b\n        # => t*(a + b) == y - x\n        # => t = (y - x) / (a + b)\n        # t must be integer >= 0\n        \n        diff = y - x\n        total_speed = a + b\n        \n        if diff % total_speed == 0:\n            t_val = diff // total_speed\n            out_lines.append(str(t_val))\n        else:\n            out_lines.append(\"-1\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

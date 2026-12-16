@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Binary search on capacity. Feasibility check: greedily fill each day up to capacity, count days needed.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    weights = [int(data[i]) for i in range(1, 1 + n)]\n    D = int(data[1 + n])\n\n    lo = max(weights)\n    hi = sum(weights)\n    ans = hi\n\n    def feasible(cap):\n        days = 1\n        cur = 0\n        for w in weights:\n            if cur + w > cap:\n                days += 1\n                cur = w\n            else:\n                cur += w\n        return days <= D\n\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if feasible(mid):\n            ans = mid\n            hi = mid - 1\n        else:\n            lo = mid + 1\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

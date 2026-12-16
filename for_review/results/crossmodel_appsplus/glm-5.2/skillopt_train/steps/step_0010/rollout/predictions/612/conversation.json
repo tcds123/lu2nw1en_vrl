@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a = int(data[0])\n    b = int(data[1])\n    n = int(data[2])\n    MOD = 1000000007\n\n    # Precompute factorials and inverse factorials modulo MOD\n    fact = [1] * (n + 1)\n    for i in range(1, n + 1):\n        fact[i] = fact[i - 1] * i % MOD\n    inv_fact = [1] * (n + 1)\n    inv_fact[n] = pow(fact[n], MOD - 2, MOD)\n    for i in range(n, 0, -1):\n        inv_fact[i - 1] = inv_fact[i] * i % MOD\n\n    def comb(n, k):\n        if k < 0 or k > n:\n            return 0\n        return fact[n] * inv_fact[k] % MOD * inv_fact[n - k] % MOD\n\n    def is_good(x):\n        while x > 0:\n            d = x % 10\n            if d != a and d != b:\n                return False\n            x //= 10\n        return True\n\n    ans = 0\n    for cnt_a in range(n + 1):\n        cnt_b = n - cnt_a\n        s = cnt_a * a + cnt_b * b\n        if is_good(s):\n            ans = (ans + comb(n, cnt_a)) % MOD\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

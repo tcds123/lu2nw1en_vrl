@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    s = int(next(it))\n    \n    # We need to find the maximum time needed among all passengers.\n    # The elevator starts at floor s at time 0.\n    # For a passenger at floor f arriving at time t:\n    # The elevator reaches floor f in (s - f) seconds.\n    # If it arrives before the passenger arrives (i.e., s - f < t - current_time? no, time is absolute),\n    # it must wait until time t.\n    # The time the passenger is picked up is max(s - f, t).\n    # Then it takes f seconds to go from floor f to floor 0.\n    # So total time for this passenger to be brought to floor 0 is max(s - f, t) + f.\n    # But since the elevator can carry all passengers and moves only down, the total time\n    # is simply the maximum over all passengers of (max(s - f, t) + f).\n    # Let's verify: The elevator can adjust its speed but it's constrained by arrivals.\n    # The total time is max_i ( max(s - f_i, t_i) + f_i ).\n    # Alternatively, we can think of the elevator's trajectory: it must visit all floors where passengers are,\n    # but since it only moves down, the total time to serve a passenger i is determined solely by\n    # the time it can pick them up and then go to 0. The elevator can serve multiple passengers simultaneously,\n    # so the total time is the maximum of individual service completion times.\n    ans = 0\n    for _ in range(n):\n        f = int(next(it))\n        t = int(next(it))\n        # time when passenger is picked up\n        pickup_time = max(s - f, t)\n        # time when passenger reaches floor 0\n        finish_time = pickup_time + f\n        if finish_time > ans:\n            ans = finish_time\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

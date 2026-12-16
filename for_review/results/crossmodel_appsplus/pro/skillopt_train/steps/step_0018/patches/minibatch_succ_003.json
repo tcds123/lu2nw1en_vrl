@@ -1,0 +1,31 @@
+{
+  "batch_size": 4,
+  "success_patterns": [
+    "Greedy selection by ascending pair requirement: for maximising number of items where each item consumes a per-unit resource (pairs) from a limited global pool, sort items by resource consumption and greedily accumulate until the pool is exhausted.",
+    "LIS categorisation via dp_L + dp_R: to classify each position as belonging to no, some, or all longest increasing subsequences, compute dp_L (LIS ending at i) and dp_R (LIS ending at i in reversed-negated array), then use length equality dp_L[i] + dp_R[i] - 1 == L and frequency counts per length to determine uniqueness.",
+    "Concave-optimisation over feasible interval: when maximising a product x*(c - x) subject to 1 <= x <= a and 1 <= c-x <= a, derive the feasible interval [max(1, c-a), min(a, c-1)] and test the integer candidates closest to c/2 (floor and ceil) along with interval endpoints.",
+    "Global character rearrangement for palindromes: when characters can be freely swapped among fixed-length strings, the maximum number of strings that can be made palindromic is determined by sorting lengths by required pairs (len//2) and greedily consuming pairs from the available pool floor(ones/2) + floor(zeros/2); odd-length centres are not a bottleneck because leftover characters can always supply a centre."
+  ],
+  "patch": {
+    "reasoning": "Across these four successful trajectories, we observe several generalizable algorithmic patterns: (1) greedy resource allocation where items are sorted by cost per item and consumed until a global pool is exhausted; (2) two-directional DP (forward and reverse) to classify elements as belonging to no/some/all optimal structures, combined with frequency counting; (3) concave optimisation on a feasible integer interval by testing a small set of candidates; (4) global rearrangement with a pool of identical resources, where the bottleneck is pairs and centres are not a limiting factor. None of these are currently covered in the skill document. The first pattern (greedy per-item resource consumption) is the most broadly applicable across competitive programming tasks involving limited resource pools. The LIS classification pattern is very specific but powerful for 'belongs to all optimal subsequences' type problems. The concave-max pattern is less broadly applicable but still useful. The global rearrangement insight (pairs bottleneck) is also generic. Since the budget L=4, we include all four patterns.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Greedy Selection by Ascending Resource Cost\n- For maximising the number of items (e.g., strings, tasks) that can be satisfied from a limited global resource pool where each item of length L requires a per-item cost (e.g., `L//2` pairs), sort items by cost and greedily accumulate until the pool is exhausted. The pool size is typically `total_available = sum(floor(resource_i / 2))` or similar.\n- This works when any leftover resources can be discarded or placed in non-constrained items, and when the cost is monotonic with item size."
+      },
+      {
+        "op": "append",
+        "content": "\n## LIS Classification (No / Some / All Optimal Subsequences)\n- For labelling each element as belonging to no, at least one but not all, or every Longest Increasing Subsequence (LIS):\n  1. Compute `dp_L[i]` = length of LIS ending at `i` (using patience sorting / binary search).\n  2. Compute `dp_R[i]` = length of LIS starting at `i` (LIS on reversed array with negated values to convert decreasing to increasing).\n  3. Let `L = max(dp_L)`. An element `i` can be part of an LIS iff `dp_L[i] + dp_R[i] - 1 == L`.\n  4. For each length `len` from 1 to `L`, count how many elements with `dp_L[i] == len` are part of at least one LIS (`cnt_len[len]`).\n  5. If `dp_L[i] + dp_R[i] - 1 < L`: output '1' (not in any LIS).\n     Else if `cnt_len[dp_L[i]] == 1`: output '3' (in every LIS).\n     Else: output '2' (in some but not all LIS).\n- This runs in O(n log n) and avoids enumerating all LIS explicitly."
+      },
+      {
+        "op": "append",
+        "content": "\n## Maximising a Concave Function on an Integer Interval\n- When you need to maximise a function like `f(x) = x * (c - x)` subject to `1 <= x <= a` and `1 <= c-x <= a`:\n  1. Derive the feasible interval: `lower = max(1, c - a)`, `upper = min(a, c - 1)`.\n  2. If `lower > upper`, no valid solution exists.\n  3. Else, evaluate `f` at the endpoints (`lower`, `upper`) and at the integer candidates closest to the vertex `c/2` (`floor(c/2)`, `ceil(c/2)`) that lie within the interval. Take the maximum.\n- This avoids iterating over the entire interval and works for any concave parabola open downward."
+      },
+      {
+        "op": "append",
+        "content": "\n## Global Character Rearrangement for Palindromes with Fixed Lengths\n- When characters (0s and 1s) can be freely swapped among strings of fixed lengths, and the goal is to maximise the count of strings that become palindromic:\n  - The only bottleneck is the total number of *pairs* of identical characters: a palindrome of length `L` requires `floor(L/2)` pairs (each pair = two 0s or two 1s).\n  - Total available pairs = `floor(total_zeros / 2) + floor(total_ones / 2)`.\n  - Sort lengths by `L // 2` ascending, and greedily pick strings while the cumulative pairs needed does not exceed the available pairs.\n  - Odd-length centres (requiring a single character) are NOT a bottleneck because leftover characters (of either type) can always supply a centre, and any unused characters can be dumped into non-palindromic strings.\n- This reduces the problem to a simple greedy knapsack on pair counts."
+      }
+    ]
+  },
+  "source_type": "success"
+}

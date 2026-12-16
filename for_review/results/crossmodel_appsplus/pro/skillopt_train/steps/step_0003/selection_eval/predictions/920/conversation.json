@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nclass Solution:\n    def isSubsequence(self, s: str, t: str) -> bool:\n        i = 0\n        j = 0\n        while i < len(s) and j < len(t):\n            if s[i] == t[j]:\n                i += 1\n            j += 1\n        return i == len(s)\n\nif __name__ == \"__main__\":\n    # Read all tokens from stdin\n    data = sys.stdin.read().split()\n    if not data:\n        print(\"false\")\n        sys.exit(0)\n    \n    # First token is s, second is t (based on typical test format)\n    # But the problem might have multiple test cases or just one pair\n    # We'll handle flexible input: process pairs of strings\n    \n    it = iter(data)\n    outputs = []\n    \n    try:\n        while True:\n            s = next(it)\n            t = next(it)\n            sol = Solution()\n            result = sol.isSubsequence(s, t)\n            # Output as lowercase true/false per the examples\n            outputs.append(str(result).lower())\n    except StopIteration:\n        pass\n    \n    # Print results, one per line\n    sys.stdout.write(\"\\n\".join(outputs))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nfalse\n--- want ---\n[True]"
+  }
+]

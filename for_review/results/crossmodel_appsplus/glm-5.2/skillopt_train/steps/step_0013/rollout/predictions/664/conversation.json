@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The problem asks for C(N, K) where N, K can be up to 2^64 - 1, but the answer is guaranteed to be less than 2^64. Since the answer fits in 64 bits, it must be small (at most 2^64 - 1). The number of multiplications needed is bounded by the number of bits in the answer, which is at most 64. So we can compute C(N, K) = N*(N-1)*...*(N-K+1) / K! using a loop that keeps the running product as an integer and divides by i at each step. Since the final answer is an integer < 2^64, the intermediate products stay manageable (Python handles big integers, and the product before each division is at most answer * i, which is bounded). We use the symmetry C(N, K) = C(N, N-K) to minimize iterations when K is small relative to N, but when N is huge and K is huge, the answer would exceed 2^64, which is ruled out by the guarantee. So the loop count is bounded by ~64 in practice.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); k = int(data[idx+1]); idx += 2\n        if k > n:\n            out.append(\"0\")\n            continue\n        if k == 0 or k == n:\n            out.append(\"1\")\n            continue\n        # use symmetry to minimize loop\n        if k > n - k:\n            k = n - k\n        result = 1\n        for i in range(1, k + 1):\n            result = result * (n - k + i) // i\n        out.append(str(result))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n1\n252\n--- want ---\n2.0\n1.0\n252.0"
+  }
+]

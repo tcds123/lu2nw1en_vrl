@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    ones = 0\n    twos = 0\n    for i in range(1, n + 1):\n        if data[i] == '1':\n            ones += 1\n        else:\n            twos += 1\n    # Each team of 3 can be formed as (2+1) or (1+1+1).\n    # Pairs of 2 must be used together, so each used 2 needs a 1.\n    # Greedy: use as many (2,1) pairs as possible, then (1,1,1) triples.\n    pairs = min(ones, twos)\n    remaining_ones = ones - pairs\n    triples_from_ones = remaining_ones // 3\n    ans = pairs + triples_from_ones\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

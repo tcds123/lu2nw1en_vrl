@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k = int(data[0])\n    fib = [1, 1]\n    while fib[-1] < k:\n        fib.append(fib[-1] + fib[-2])\n    cnt = 0\n    for num in reversed(fib):\n        if k >= num:\n            k -= num\n            cnt += 1\n        if k == 0:\n            break\n    print(cnt)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

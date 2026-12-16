@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    M = int(next(it))\n    \n    # Build adjacency list\n    adj = [[] for _ in range(N + 1)]\n    for _ in range(M):\n        u = int(next(it))\n        v = int(next(it))\n        adj[u].append(v)\n        adj[v].append(u)\n    \n    S = int(next(it))\n    T = int(next(it))\n    \n    # BFS for shortest path (minimum jumps)\n    if S == T:\n        # Hero is already on the same building as captive\n        # The problem says \"minimum number of jumps\" - if already there, that's 0 jumps.\n        # However, sample and problem description imply movement, but logically 0 is minimum.\n        # Checking sample: no such case. Let's output 0 if S==T.\n        print(0)\n        return\n    \n    dist = [-1] * (N + 1)\n    dist[S] = 0\n    q = deque([S])\n    \n    while q:\n        u = q.popleft()\n        for v in adj[u]:\n            if dist[v] == -1:\n                dist[v] = dist[u] + 1\n                if v == T:\n                    print(dist[v])\n                    return\n                q.append(v)\n    \n    # If T not reached\n    print(0)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

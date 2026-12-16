@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    preferences = []\n    for _ in range(n):\n        row = []\n        for _ in range(n - 1):\n            row.append(int(data[idx])); idx += 1\n        preferences.append(row)\n    pairs = []\n    for _ in range(n // 2):\n        x = int(data[idx]); idx += 1\n        y = int(data[idx]); idx += 1\n        pairs.append([x, y])\n\n    rank = [[0] * n for _ in range(n)]\n    for i in range(n):\n        for j in range(n - 1):\n            rank[i][preferences[i][j]] = j\n\n    partner = [0] * n\n    for x, y in pairs:\n        partner[x] = y\n        partner[y] = x\n\n    unhappy = 0\n    for x in range(n):\n        y = partner[x]\n        for u in preferences[x]:\n            if u == y:\n                break\n            v = partner[u]\n            if rank[u][x] < rank[u][v]:\n                unhappy += 1\n                break\n\n    print(unhappy)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    # We expect exactly 4 lines, but be robust: take first 4 non-empty lines if needed.\n    lines = []\n    for line in data:\n        if line.strip() == \"\":\n            continue\n        lines.append(line)\n        if len(lines) == 4:\n            break\n    if len(lines) < 4:\n        return\n\n    lengths = []\n    for line in lines:\n        # prefix is \"X.\" where X is A/B/C/D\n        # description starts after the dot\n        dot = line.find('.')\n        desc = line[dot+1:] if dot != -1 else line\n        lengths.append(len(desc))\n\n    great = []\n    for i in range(4):\n        li = lengths[i]\n        shorter_all = True\n        longer_all = True\n        for j in range(4):\n            if j == i:\n                continue\n            lj = lengths[j]\n            # at least twice shorter than all others: li * 2 <= lj\n            if not (li * 2 <= lj):\n                shorter_all = False\n            # at least twice longer than all others: li >= 2 * lj\n            if not (li >= 2 * lj):\n                longer_all = False\n        if shorter_all or longer_all:\n            great.append(i)\n\n    if len(great) == 1:\n        choice = great[0]\n    else:\n        choice = 2  # C\n\n    sys.stdout.write(\"ABCD\"[choice])\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

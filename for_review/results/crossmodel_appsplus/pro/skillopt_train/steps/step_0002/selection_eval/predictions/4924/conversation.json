@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    cnt = Counter(s)\n    \n    # Find characters with odd frequency\n    odds = []\n    for c in range(26):\n        ch = chr(ord('a') + c)\n        if cnt[ch] % 2 == 1:\n            odds.append(ch)\n    \n    # We can change one odd-count character to another to make pairs\n    # To minimize changes and get lexicographically smallest result,\n    # we pair the largest odd-count character with the smallest odd-count character\n    # by changing the larger one to the smaller one.\n    # This requires changes = len(odds) // 2\n    odds.sort()\n    changes = len(odds) // 2\n    for i in range(changes):\n        large = odds[-1 - i]\n        small = odds[i]\n        cnt[large] -= 1\n        cnt[small] += 1\n    \n    # Now build the palindrome\n    left = []\n    middle = ''\n    for c in range(26):\n        ch = chr(ord('a') + c)\n        freq = cnt[ch]\n        if freq == 0:\n            continue\n        if freq % 2 == 1:\n            middle = ch\n            freq -= 1\n        left.append(ch * (freq // 2))\n    \n    left = ''.join(left)\n    result = left + middle + left[::-1]\n    print(result)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

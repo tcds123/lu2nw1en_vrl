@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a1 = int(data[0])\n    a2 = int(data[1])\n    a3 = int(data[2])\n    a4 = int(data[3])\n    s = data[4] if len(data) > 4 else \"\"\n    calories = 0\n    for ch in s:\n        if ch == '1':\n            calories += a1\n        elif ch == '2':\n            calories += a2\n        elif ch == '3':\n            calories += a3\n        elif ch == '4':\n            calories += a4\n    print(calories)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

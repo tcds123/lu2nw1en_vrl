@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def find132pattern(self, nums: List[int]) -> bool:\n        n = len(nums)\n        if n < 3:\n            return False\n        \n        # min_left[i] = minimum value in nums[0..i]\n        min_left = [0] * n\n        min_left[0] = nums[0]\n        for i in range(1, n):\n            min_left[i] = min(min_left[i-1], nums[i])\n        \n        # We will use a stack to maintain potential '2' candidates (nums[j])\n        # that are greater than the min_left before them.\n        stack = []\n        # Traverse from right to left to check for pattern: min_left[i] < nums[k] < nums[j]\n        # Here i < j < k corresponds to: we consider nums[j] as the middle element (the '3' in pattern),\n        # and we look for a '2' (nums[k]) that is smaller than nums[j] but larger than min_left before j.\n        for i in range(n - 1, -1, -1):\n            if nums[i] > min_left[i]:\n                # nums[i] could be the '3' in 132 pattern\n                # Try to find a '2' that is greater than min_left[i] and less than nums[i]\n                # The stack contains potential '2' values from the right side\n                while stack and stack[-1] <= min_left[i]:\n                    stack.pop()\n                if stack and stack[-1] < nums[i]:\n                    return True\n                # Push this value as potential '2' for future '3's\n                stack.append(nums[i])\n        return False\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    # Parse input: it could be like \"[1,2,3,4]\" or just \"1,2,3,4\"\n    s = data.strip()\n    if s.startswith('['):\n        s = s[1:]\n    if s.endswith(']'):\n        s = s[:-1]\n    if not s:\n        nums = []\n    else:\n        nums = [int(x.strip()) for x in s.split(',') if x.strip() != '']\n    \n    sol = Solution()\n    result = sol.find132pattern(nums)\n    # Output should be exactly \"True\" or \"False\" as per examples\n    print(str(result))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

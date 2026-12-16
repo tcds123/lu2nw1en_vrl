@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    r = int(data[0])\n    # H(x,y) = x^2 + 2xy + x + 1 = x(x + 2y + 1) + 1 = r\n    # x(x + 2y + 1) = r - 1\n    # let u = x, v = x + 2y + 1\n    # u * v = r - 1\n    # x = u, then v = x + 2y + 1 => 2y = v - x - 1 => y = (v - x - 1) // 2\n    # Conditions: x > 0, y > 0, and v - x - 1 must be even and positive.\n    if r == 1:\n        # r-1 = 0, no positive x can multiply to 0.\n        print(\"NO\")\n        return\n    target = r - 1\n    best_x = None\n    best_y = None\n    # iterate over divisors of target\n    limit = int(math.isqrt(target))\n    for u in range(1, limit + 1):\n        if target % u == 0:\n            v = target // u\n            # u is x, v is x+2y+1\n            # also try the symmetric divisor pair: u could be larger\n            for (x, v_val) in [(u, v), (v, u)]:\n                if x <= 0:\n                    continue\n                # v_val = x + 2y + 1\n                # 2y = v_val - x - 1\n                diff = v_val - x - 1\n                if diff > 0 and diff % 2 == 0:\n                    y = diff // 2\n                    if y > 0:\n                        if best_x is None or x < best_x:\n                            best_x = x\n                            best_y = y\n    if best_x is None:\n        print(\"NO\")\n    else:\n        print(f\"{best_x} {best_y}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

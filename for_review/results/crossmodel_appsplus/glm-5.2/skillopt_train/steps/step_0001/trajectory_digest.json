@@ -1,0 +1,45 @@
+{
+  "step": 1,
+  "action": "accept_new_best",
+  "n_total": 40,
+  "n_fail": 19,
+  "failure_patterns": [
+    {
+      "pattern": "algorithm_logic_error: Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 4, 5, 6, 7, 8).",
+      "count": 15,
+      "task_ids": [
+        "1401",
+        "2019",
+        "2128",
+        "2831",
+        "2852",
+        "3194",
+        "3698",
+        "3769",
+        "3997",
+        "4054",
+        "494",
+        "4949",
+        "5220",
+        "5697",
+        "7280"
+      ]
+    },
+    {
+      "pattern": "input_parsing_error: Input parsing fails when input format differs from expected, e.g., grid rows split incorrectly (trajectory 2).",
+      "count": 3,
+      "task_ids": [
+        "4135",
+        "5830",
+        "7193"
+      ]
+    },
+    {
+      "pattern": "runtime_error: Program crashes due to runtime error, e.g., using main guard when instruction says not to (trajectory 3).",
+      "count": 1,
+      "task_ids": [
+        "686"
+      ]
+    }
+  ]
+}

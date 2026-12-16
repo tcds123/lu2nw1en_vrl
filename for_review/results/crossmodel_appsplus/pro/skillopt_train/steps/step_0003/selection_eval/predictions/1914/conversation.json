@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef find_min_fibonacci_numbers(k: int) -> int:\n    \"\"\"Return the minimum number of Fibonacci numbers that sum to k.\"\"\"\n    # Generate all Fibonacci numbers up to k\n    fibs = [1, 1]\n    while fibs[-1] < k:\n        fibs.append(fibs[-1] + fibs[-2])\n    if fibs[-1] > k:\n        fibs.pop()\n    \n    count = 0\n    # Greedy approach: always subtract the largest possible Fibonacci number\n    idx = len(fibs) - 1\n    while k > 0:\n        if fibs[idx] <= k:\n            k -= fibs[idx]\n            count += 1\n        else:\n            idx -= 1\n    return count\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    for token in data:\n        k = int(token)\n        result = find_min_fibonacci_numbers(k)\n        print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

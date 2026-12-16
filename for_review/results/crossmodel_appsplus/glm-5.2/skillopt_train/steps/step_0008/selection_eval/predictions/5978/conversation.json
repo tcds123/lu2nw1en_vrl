@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    arr = list(map(int, data[2:2 + n]))\n    \n    if k >= n - 1:\n        print(max(arr))\n        return\n    \n    current = arr[0]\n    streak = 0\n    for i in range(1, n):\n        if arr[i] > current:\n            current = arr[i]\n            streak = 1\n        else:\n            streak += 1\n        if streak == k:\n            print(current)\n            return\n    \n    print(current)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

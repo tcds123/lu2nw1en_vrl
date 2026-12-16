@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out_lines = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        costs = []\n        for _ in range(n):\n            cost = int(data[idx]); idx += 1\n            costs.append(cost)\n        w = int(data[idx]); idx += 1\n        y = int(data[idx]); idx += 1\n        \n        # If we need to use more flavours than weight, impossible \n        # because each flavour must contribute at least 1 gram.\n        if y > w or y > n:\n            out_lines.append(\"Not Possible\")\n            continue\n        \n        if y == 0:\n            out_lines.append(\"Not Possible\" if w != 0 else \"0\")\n            continue\n        \n        costs.sort()\n        # We need to use exactly y flavours. To minimize cost we pick the y cheapest flavours.\n        # We must assign at least 1 gram to each of these y flavours.\n        # Remaining weight = w - y to distribute among them.\n        # Minimum cost: assign all remaining weight to the cheapest among the chosen y flavours.\n        base_cost = sum(costs[:y])  # 1 gram of each chosen flavour\n        remaining = w - y\n        cheapest = costs[0]\n        total = base_cost + remaining * cheapest\n        out_lines.append(str(total))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

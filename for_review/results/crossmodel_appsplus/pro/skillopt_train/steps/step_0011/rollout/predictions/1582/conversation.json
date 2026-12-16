@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    a, b, c = map(int, data[:3])\n    \n    # Enumerate all possible placements of '+' and '*'\n    # Expression forms:\n    # 1. a + b + c\n    # 2. a + b * c\n    # 3. a * b + c\n    # 4. a * b * c\n    # 5. (a + b) * c   => already covered by a + b * c? No, (a+b)*c is different: (a+b)*c\n    # 6. a * (b + c)   => a * (b + c)\n    # We don't need more parentheses because numbers are only three.\n    vals = [\n        a + b + c,\n        a + b * c,\n        a * b + c,\n        a * b * c,\n        (a + b) * c,\n        a * (b + c)\n    ]\n    print(max(vals))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

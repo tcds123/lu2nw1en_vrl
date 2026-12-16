@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    C = int(next(it))\n    \n    # We will use a difference array over time indices.\n    # Time range: s_i and t_i up to 10^5. We need up to maybe t_i + something.\n    MAX_TIME = 100000\n    # We'll need up to MAX_TIME + 2 to handle t_i inclusive properly.\n    diff_size = MAX_TIME + 5\n    diff = [0] * diff_size\n    \n    for _ in range(N):\n        s = int(next(it))\n        t = int(next(it))\n        c = int(next(it))\n        # The recorder cannot record other channels from S-0.5 to T.\n        # This means the interval [S-0.5, T) on the time axis.\n        # In integer time indices, we can shift by multiplying by 2 to handle 0.5 steps.\n        # Let's map real time x to integer index = 2*x.\n        # Then S maps to 2*S, S-0.5 maps to 2*S - 1.\n        # T maps to 2*T.\n        # Interval: [2*S - 1, 2*T) = from 2*S - 1 inclusive to 2*T - 1 inclusive.\n        # We'll increment counters on that interval.\n        left = 2 * s - 1\n        right = 2 * t - 1\n        # Ensure bounds\n        if left < 0:\n            left = 0\n        diff[left] += 1\n        if right + 1 < len(diff):\n            diff[right + 1] -= 1\n    \n    # Compute prefix sums to get overlapping count at each half-integer time.\n    current = 0\n    max_overlap = 0\n    for val in diff:\n        current += val\n        if current > max_overlap:\n            max_overlap = current\n    \n    # The max overlap is the minimum number of recorders needed.\n    print(max_overlap)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

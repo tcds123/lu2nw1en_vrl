@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The total length of a rainbow array is `2*(a1+a2+a3+a4+a5+a6)+a7`. So `N - a7` must be even and non-negative, with `a7 >= 1`. Let `S = (N - a7)/2`. We need `a1,...,a6 >= 1`, so `S >= 6`. The number of solutions is `C(S-1, 5)`. Sum over valid `a7` (same parity as N, `1 <= a7 <= N-12`).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n\n    if N < 13:\n        print(0)\n        return\n\n    # Precompute factorials up to N\n    fact = [1] * (N + 1)\n    for i in range(1, N + 1):\n        fact[i] = fact[i-1] * i % MOD\n    inv_fact = [1] * (N + 1)\n    inv_fact[N] = pow(fact[N], MOD - 2, MOD)\n    for i in range(N, 0, -1):\n        inv_fact[i-1] = inv_fact[i] * i % MOD\n\n    def C(n, k):\n        if k < 0 or k > n:\n            return 0\n        return fact[n] * inv_fact[k] % MOD * inv_fact[n-k] % MOD\n\n    ans = 0\n    # a7 ranges over values with same parity as N, 1 <= a7 <= N-12\n    # S = (N - a7)/2 >= 6  =>  a7 <= N - 12\n    # a7 >= 1\n    # a7 parity == N parity\n    start = 1 if (N % 2 == 1) else 2\n    for a7 in range(start, N - 12 + 1, 2):\n        S = (N - a7) // 2\n        if S >= 6:\n            ans = (ans + C(S - 1, 5)) % MOD\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n1.0"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(x) for x in data[2:2+n]]\n    if n == 1:\n        # For single day, we need a[0] >= k to pair with day 0 (virtual k)\n        # Wait, the problem says: on the day before the first day and on the day after the n-th day Polycarp will go for a walk with Cormen exactly k times.\n        # So for n=1, we need a[0] + k >= k? That's always true. Also a[0] >= 0.\n        # But careful: the condition is \"at least k walks for any two consecutive days\".\n        # So day 0 (virtual) and day 1: sum >= k => k + b_1 >= k => b_1 >= 0, always true.\n        # Day 1 and day 2 (virtual): b_1 + k >= k => b_1 >= 0, always true.\n        # So additional walks = 0, b_1 = a_1.\n        print(0)\n        print(a[0])\n        return\n\n    b = a[:]  # copy\n    additional = 0\n    # We can process greedily from left to right, ensuring each adjacent pair sums to at least k,\n    # while minimizing increases. Since we only need to ensure b[i] + b[i+1] >= k,\n    # we can check pairs sequentially.\n    for i in range(1, n):\n        # b[i-1] and b[i] must sum to at least k\n        if b[i-1] + b[i] < k:\n            diff = k - (b[i-1] + b[i])\n            b[i] += diff\n            additional += diff\n    # Also need to check the virtual days? The problem says:\n    # \"You can assume that on the day before the first day and on the day after the n-th day Polycarp will go for a walk with Cormen exactly k times.\"\n    # That means b[0] + k >= k => b[0] >= 0 (already true). And b[n-1] + k >= k => b[n-1] >= 0 (true).\n    # So no extra constraints.\n    print(additional)\n    print(' '.join(map(str, b)))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

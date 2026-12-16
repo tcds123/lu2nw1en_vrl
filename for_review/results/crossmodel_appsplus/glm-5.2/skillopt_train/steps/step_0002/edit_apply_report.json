@@ -1,0 +1,30 @@
+[
+  {
+    "op": "replace",
+    "target": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.",
+    "content_preview": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.\n- **No Main Guard**: NEVER use `if __name__ == '__main__':` guard. The program must run top-t",
+    "status": "applied_replace",
+    "index": 1
+  },
+  {
+    "op": "replace",
+    "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print",
+    "content_preview": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print",
+    "status": "applied_replace",
+    "index": 2
+  },
+  {
+    "op": "insert_after",
+    "target": "- For multi-test-case problems, use an index pointer to walk through `data` sequentially.",
+    "content_preview": "- **Line-based parsing**: when input lines contain spaces or structured prefixes (e.g., `A.description`, grid rows), use `sys.stdin.read().splitlines()` to preserve line structure, then parse each lin",
+    "status": "applied_insert_after",
+    "index": 3
+  },
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Input Format Verification\n- **Do not assume input format from problem scaffolds.** LeetCode-style scaffolds (e.g., `class Solution`, function signatures) often do not reflect the actual stdin forma",
+    "status": "applied_append",
+    "index": 4
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef PredictTheWinner(nums: List[int]) -> bool:\n    n = len(nums)\n    # dp[i][j] = maximum net score (player1's score - player2's score) \n    # for subarray nums[i..j] assuming player1 starts.\n    dp = [[0] * n for _ in range(n)]\n    \n    for i in range(n):\n        dp[i][i] = nums[i]\n        \n    for length in range(2, n + 1):\n        for i in range(n - length + 1):\n            j = i + length - 1\n            pick_left = nums[i] - dp[i+1][j]\n            pick_right = nums[j] - dp[i][j-1]\n            dp[i][j] = max(pick_left, pick_right)\n            \n    return dp[0][n-1] >= 0\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    \n    # Parse input: expecting format like \"[1,5,2]\" or \"1,5,2\" or \"[1, 5, 233, 7]\"\n    # Remove brackets and whitespace, then split by commas\n    data = data.replace('[', '').replace(']', '')\n    nums = []\n    for token in data.split(','):\n        token = token.strip()\n        if token:\n            nums.append(int(token))\n    \n    result = PredictTheWinner(nums)\n    # Output must match Example format: \"False\" or \"True\"\n    print(str(result))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nFalse\n--- want ---\n[False]"
+  }
+]

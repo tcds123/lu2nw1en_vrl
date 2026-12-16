@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s1 = data[0]\n    s2 = data[1]\n    \n    # Compute target position from s1\n    target = 0\n    for ch in s1:\n        if ch == '+':\n            target += 1\n        else:\n            target -= 1\n            \n    # Compute base position from known commands in s2 and count '?'s\n    base = 0\n    q = 0\n    for ch in s2:\n        if ch == '+':\n            base += 1\n        elif ch == '-':\n            base -= 1\n        else:\n            q += 1\n            \n    # Number of '+' among '?' needed to reach target\n    # base + plus - (q - plus) = target  =>  base + 2*plus - q = target\n    # => 2*plus = target - base + q\n    # => plus = (target - base + q) / 2\n    if (target - base + q) % 2 != 0:\n        print(\"0.000000000000\")\n        return\n        \n    plus = (target - base + q) // 2\n    if plus < 0 or plus > q:\n        print(\"0.000000000000\")\n        return\n        \n    # Probability = C(q, plus) / 2^q\n    prob = math.comb(q, plus) / (2 ** q)\n    # Format with 12 decimal places as in sample, strip unnecessary zeros if needed\n    # Sample outputs show exactly 12 decimal places, so we can just format\n    print(f\"{prob:.12f}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0.125000000000\n--- want ---\n0.125"
+  }
+]

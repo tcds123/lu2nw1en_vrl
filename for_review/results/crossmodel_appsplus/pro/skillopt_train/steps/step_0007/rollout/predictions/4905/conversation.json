@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    stack = []\n    moves = 0\n    for ch in s:\n        if stack and stack[-1] == ch:\n            stack.pop()\n            moves += 1\n        else:\n            stack.append(ch)\n    # First player makes the first move, second player makes the second, ...\n    # After an optimal play, each valid pair removal corresponds to one move.\n    # The total number of moves is determined by the number of matched pairs.\n    # Since each move chooses two consecutive equal letters and deletes them,\n    # the maximum number of moves is equivalent to the number of pairs removed\n    # when greedily removing adjacent equal characters (which works like a stack).\n    # This greedy gives the maximum number of moves possible, and optimal play\n    # must aim to maximize moves. But actually, it's impartial game: every move\n    # removes a pair; the total number of moves is fixed? Let's check:\n    # In \"abba\", stack removes 'b','b' -> 1 move, then 'a','a' -> 2 moves total.\n    # But \"abba\": choose \"bb\" -> \"aa\" -> remove \"aa\" -> 2 moves.\n    # However sample says output \"No\" for \"abba\" => second wins => total moves even (2 moves).\n    # So winner depends on parity of maximum possible moves? Seems so.\n    # So if moves % 2 == 1 -> first wins (Yes), else No.\n    print(\"Yes\" if moves % 2 == 1 else \"No\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

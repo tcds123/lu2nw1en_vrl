@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    \n    # Factorize b into primes\n    factors = {}\n    temp = b\n    d = 2\n    while d * d <= temp:\n        if temp % d == 0:\n            cnt = 0\n            while temp % d == 0:\n                temp //= d\n                cnt += 1\n            factors[d] = cnt\n        d += 1 if d == 2 else 2  # after 2, only odd numbers\n    if temp > 1:\n        factors[temp] = 1\n    \n    # For each prime p and its exponent e in b, compute the exponent of p in n!\n    # Then integer division by e gives the number of full b-factors contributed by this prime.\n    # The answer is the minimum over all prime factors.\n    ans = None\n    for p, e in factors.items():\n        # Legendre's formula: exponent of p in n! \n        power = 0\n        pp = p\n        while pp <= n:\n            power += n // pp\n            pp *= p\n        ans = power // e if ans is None else min(ans, power // e)\n    \n    if ans is None:\n        ans = 0\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    # We want to reverse s -> target = s[::-1]\n    # Problem reduces to: minimum adjacent swaps to transform s -> s[::-1]\n    # Same as counting inversions when mapping each char in s to a target position in reversed s.\n    # We assign to each letter a list of positions where it appears, in order.\n    # Then we process target from left to right, popping the first available occurrence of each char.\n    # The resulting sequence of indices gives the permutation we need to sort.\n    # Inversions = minimum adjacent swaps to sort that permutation.\n    \n    pos = [[] for _ in range(26)]\n    for i, ch in enumerate(s):\n        pos[ord(ch) - 97].append(i)\n    \n    # Build permutation array\n    perm = [0] * n\n    target = s[::-1]\n    for j, ch in enumerate(target):\n        idx = ord(ch) - 97\n        # take the earliest unused occurrence\n        original_idx = pos[idx].pop(0)\n        perm[j] = original_idx\n    \n    # Now count inversions in perm using Fenwick tree (BIT)\n    bit = [0] * (n + 1)\n    \n    def add(i, delta):\n        i += 1  # 1-indexed BIT\n        while i <= n:\n            bit[i] += delta\n            i += i & -i\n    \n    def query(i):\n        # sum [0..i]\n        i += 1\n        s = 0\n        while i > 0:\n            s += bit[i]\n            i -= i & -i\n        return s\n    \n    inversions = 0\n    for j, val in enumerate(perm):\n        # count how many already seen elements are > val\n        # total seen = j\n        seen_le = query(val)\n        inversions += j - seen_le\n        add(val, 1)\n    \n    print(inversions)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

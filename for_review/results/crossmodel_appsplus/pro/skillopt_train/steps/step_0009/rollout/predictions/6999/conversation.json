@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    q = int(data[0])\n    out_lines = []\n    for i in range(1, q + 1):\n        a = int(data[i])\n        # Check if a is of the form 2^k - 1\n        # If a+1 is a power of two, then all bits from 0..k-1 are set.\n        if (a & (a + 1)) == 0:\n            # Find the largest proper divisor of a\n            # Because all bits are set, any b < a will have a & b = b, and a ^ b = a - b.\n            # We need max_{0<b<a} gcd(a - b, b) = max_{0<b<a} gcd(a, b)\n            # This is maximized when b is the largest divisor of a.\n            # That divisor is a // p where p is the smallest prime factor of a.\n            # We can compute largest divisor by finding the smallest prime factor.\n            largest_div = 1\n            # Start from 2 up to sqrt(a) to find smallest factor p\n            p = 2\n            while p * p <= a:\n                if a % p == 0:\n                    largest_div = a // p\n                    break\n                p += 1\n            if largest_div == 1:\n                # a is prime, so gcd(a,b)=1 for all b<a, so max is 1\n                largest_div = 1\n            out_lines.append(str(largest_div))\n        else:\n            # General case: a is not all ones.\n            # The maximum is 2^{k+1} - 1 where k is the position of the highest set bit.\n            # Since a is not all ones, there exists some b such that a^b and a&b together cover all bits,\n            # and we can achieve gcd = 2^{msb+1} - 1.\n            # So result = (1 << (a.bit_length())) - 1\n            res = (1 << a.bit_length()) - 1\n            out_lines.append(str(res))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    w = list(map(int, data[1:1 + n]))\n    s = data[1 + n]\n    \n    rows = sorted(range(n), key=lambda i: w[i])\n    \n    empty = []  # min-heap of row indices (1-based) with both seats empty\n    for i in rows:\n        heapq.heappush(empty, i + 1)\n    \n    one = []  # max-heap of row indices (1-based) with exactly one seat occupied\n    \n    out = []\n    for ch in s:\n        if ch == '0':\n            r = heapq.heappop(empty)\n            out.append(str(r))\n            heapq.heappush(one, -r)\n        else:\n            r = -heapq.heappop(one)\n            out.append(str(r))\n    \n    sys.stdout.write(' '.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1 1 2 2\n--- want ---\n2 2 1 1"
+  }
+]

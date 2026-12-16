@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\nimport bisect\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    startTime = [int(next(it)) for _ in range(n)]\n    endTime = [int(next(it)) for _ in range(n)]\n    profit = [int(next(it)) for _ in range(n)]\n    \n    # Sort jobs by end time\n    jobs = sorted(zip(endTime, startTime, profit))\n    n = len(jobs)\n    # dp[i] = max profit up to i-th job (1-indexed in dp array)\n    dp = [0] * (n + 1)\n    ends = [job[0] for job in jobs]  # sorted end times\n    \n    for i in range(n):\n        end, start, p = jobs[i]\n        # Find latest job that finishes <= start\n        idx = bisect.bisect_right(ends, start) - 1\n        # dp[i+1] = max(dp[i], p + dp[idx+1])\n        include = p + (dp[idx + 1] if idx >= 0 else 0)\n        exclude = dp[i]\n        dp[i + 1] = include if include > exclude else exclude\n    \n    print(dp[n])\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

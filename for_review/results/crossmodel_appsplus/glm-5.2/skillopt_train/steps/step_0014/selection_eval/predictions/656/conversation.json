@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    k = int(data[2])\n    a = list(map(int, data[3:3 + n]))\n\n    # Pair each value with its original index and sort by value descending.\n    pairs = sorted(range(n), key=lambda i: a[i], reverse=True)\n\n    # The optimal sum is the sum of the m*k largest elements.\n    top_indices = sorted(pairs[:m * k])\n    total = sum(a[i] for i in top_indices)\n\n    # Partition points: after every m-th selected element.\n    parts = [str(top_indices[m * (j + 1) - 1] + 1) for j in range(k - 1)]\n\n    out = [str(total), \" \".join(parts)]\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n12\n1 5\n--- want ---\n12\n4 5"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef f(x: int) -> int:\n    return x.bit_count()\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = map(int, data[1:1 + n])\n    cnt = {}\n    for x in a:\n        v = f(x)\n        cnt[v] = cnt.get(v, 0) + 1\n    ans = 0\n    for c in cnt.values():\n        ans += c * (c - 1) // 2\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

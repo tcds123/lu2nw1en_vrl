@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "This is a worst-case (pigeonhole) problem. To guarantee at least K balloons of one color, Chef must consider the worst draw: he takes as many as possible without reaching K in any color, then takes one more.\n\nFor each color, the maximum he can take without reaching K is `min(count, K-1)`. Sum these across all three colors, then add 1.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        r = int(data[idx]); g = int(data[idx+1]); b = int(data[idx+2])\n        idx += 3\n        k = int(data[idx]); idx += 1\n        ans = min(r, k-1) + min(g, k-1) + min(b, k-1) + 1\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

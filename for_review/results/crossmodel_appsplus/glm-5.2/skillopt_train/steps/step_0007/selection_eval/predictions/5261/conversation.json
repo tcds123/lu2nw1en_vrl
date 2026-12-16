@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k, n1, n2, n3, t1, t2, t3 = map(int, data[:7])\n\n    # Min-heaps tracking when each machine becomes free.\n    wash = [0] * n1\n    dry = [0] * n2\n    fold = [0] * n3\n    heapq.heapify(wash)\n    heapq.heapify(dry)\n    heapq.heapify(fold)\n\n    last_ready = 0\n    for _ in range(k):\n        # Earliest a washing machine is free.\n        w_start = heapq.heappop(wash)\n        w_end = w_start + t1\n\n        # Earliest a drying machine is free, but not before this piece is washed.\n        d_start = max(w_end, heapq.heappop(dry))\n        d_end = d_start + t2\n\n        # Earliest a folding machine is free, but not before this piece is dried.\n        f_start = max(d_end, heapq.heappop(fold))\n        f_end = f_start + t3\n\n        heapq.heappush(wash, w_start)\n        heapq.heappush(dry, d_start)\n        heapq.heappush(fold, f_start)\n\n        last_ready = max(last_ready, f_end)\n\n    print(last_ready)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n17\n--- want ---\n32"
+  }
+]

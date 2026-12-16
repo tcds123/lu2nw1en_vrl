@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); x = int(data[idx+1]); idx += 2\n        odd = 0\n        for i in range(n):\n            if int(data[idx]) & 1:\n                odd += 1\n            idx += 1\n        even = n - odd\n        rem = n - x\n        # Walter wins iff remaining sum is odd, i.e. odd count of odd piles remains.\n        # Walter (first) wants odd remaining; Jesse wants even remaining.\n        # Remaining odd count range: [max(0, rem-even), min(rem, odd)]\n        lo = max(0, rem - even)\n        hi = min(rem, odd)\n        if lo > hi:\n            # impossible per constraints, but guard anyway\n            out.append(\"Jesse\")\n            continue\n        if x % 2 == 1:\n            # Walter moves last -> can force parity to odd if any odd achievable\n            if hi >= 1:\n                out.append(\"Walter\")\n            else:\n                out.append(\"Jesse\")\n        else:\n            # Jesse moves last -> can force parity to even if any even achievable\n            if lo <= 0:\n                out.append(\"Jesse\")\n            else:\n                out.append(\"Walter\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nWalter\nWalter\n--- want ---\nJesse\nWalter"
+  }
+]

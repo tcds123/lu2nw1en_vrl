@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    xs = []\n    ys = []\n    for _ in range(n):\n        x = int(next(it))\n        y = int(next(it))\n        xs.append(x)\n        ys.append(y)\n    \n    max_x = max(xs)\n    max_y = max(ys)\n    \n    # The triangle is an isosceles right triangle with legs on the axes.\n    # The hypotenuse is the line x + y = S for some S.\n    # To cover all points, we need S >= max(x_i + y_i)\n    S = max(x_i + y_i for x_i, y_i in zip(xs, ys))\n    \n    # The legs are of length S.\n    # So the sides are both S, the shorter side is S.\n    # Wait, the problem says \"shorter side of the triangle\".\n    # Equilateral? No, isosceles with two sides on coordinate axes.\n    # The triangle has vertices: (0,0), (a,0), (0,a) where a > 0.\n    # The sides are: legs a and a, hypotenuse a*sqrt(2).\n    # The shorter sides are the legs, both length a.\n    # So output a.\n    # But check: S = a? Yes, because max(x+y) = a.\n    # So ans = max(x_i + y_i)\n    ans = max(x_i + y_i for x_i, y_i in zip(xs, ys))\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

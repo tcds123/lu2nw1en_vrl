@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Analyze the problem: this is the classic Frobenius/coin problem. If all numbers share a common divisor > 1, infinitely many numbers are unreachable → -1. If 1 is present, everything is reachable → 0. Otherwise, use the standard DP (shortest-path / BFS-like) approach to find the largest unreachable value.\n\n```python\nimport sys\n\ndef survivor(zombies):\n    nums = [x for x in zombies if x > 0]\n    if not nums:\n        return -1\n    from math import gcd\n    from functools import reduce\n    g = reduce(gcd, nums)\n    if g != 1:\n        return -1\n    if 1 in nums:\n        return 0\n    m = min(nums)\n    INF = float('inf')\n    dist = [INF] * m\n    dist[0] = 0\n    visited = [False] * m\n    for _ in range(m):\n        u = -1\n        best = INF\n        for i in range(m):\n            if not visited[i] and dist[i] < best:\n                best = dist[i]\n                u = i\n        if u == -1:\n            break\n        visited[u] = True\n        for x in nums:\n            v = (u + x) % m\n            nd = dist[u] + x\n            if nd < dist[v]:\n                dist[v] = nd\n    max_dist = max(dist)\n    return max_dist - m\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    nums = [int(x) for x in data]\n    print(survivor(nums))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

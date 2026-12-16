@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    k_values = [int(x) for x in data[1:1+t]]\n    \n    for K in k_values:\n        # For each K, we need to output K lines\n        for i in range(K):\n            line = []\n            for j in range(K):\n                # The value at position j in row i is abs(j - i)\n                line.append(str(abs(j - i)))\n            print(''.join(line))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

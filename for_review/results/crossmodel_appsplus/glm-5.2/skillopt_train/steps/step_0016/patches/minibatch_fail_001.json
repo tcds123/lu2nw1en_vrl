@@ -1,0 +1,31 @@
+{
+  "batch_size": 4,
+  "failure_summary": [
+    {
+      "failure_type": "input_format_inference_error",
+      "count": 2,
+      "description": "LeetCode-style problems with List[List[int]] input parsed incorrectly — agent assumes length prefixes per row that don't exist in stdin"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 1,
+      "description": "DP state tracking incomplete — missing required auxiliary state for constraint propagation across positions"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 1,
+      "description": "Brute-force search misses valid pair — iterates in wrong order or exits too early without exhausting all candidates"
+    }
+  ],
+  "patch": {
+    "reasoning": "Two of four failures (trajectories 3 and 4) share the same root cause: LeetCode problems with `List[List[int]]` arguments are parsed with assumed per-row length prefixes that don't exist in the actual stdin. The skill already covers string and array+scalar formats but not nested list-of-lists. Adding this pattern addresses both crashes. The other two failures are algorithm-specific logic errors (DP state design and brute-force search order) that are hard to patch with general skill edits without overfitting, so I focus the edit budget on the input format pattern which is clearly generalizable.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+        "content": "- **LeetCode-style List[List[int]] inputs**: When a LeetCode problem takes a nested list (e.g., `hats: List[List[int]]`), the stdin typically contains the inner lists as space-separated integers, one list per line, WITHOUT per-row length prefixes. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each non-empty line as one inner list: `result = [list(map(int, line.split())) for line in lines if line.strip()]`. Do NOT assume each row is preceded by its element count — this causes the parser to consume actual data values as lengths, leading to index errors and crashes. If the problem also has a separate scalar argument (e.g., `k: int`), it is typically on the first or last line; check the examples to determine which."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

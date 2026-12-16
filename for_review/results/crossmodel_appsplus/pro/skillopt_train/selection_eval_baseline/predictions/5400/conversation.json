@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nt = int(input())\nfor _ in range(t):\n    n = int(input())\n    max_h = 0\n    for _ in range(n):\n        h = int(input())\n        if h > max_h:\n            max_h = h\n    print(max_h)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

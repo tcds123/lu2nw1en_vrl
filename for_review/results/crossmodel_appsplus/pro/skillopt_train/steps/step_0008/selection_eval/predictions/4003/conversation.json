@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef PredictTheWinner(nums: List[int]) -> bool:\n    n = len(nums)\n    # dp[i][j] = max net score player can achieve on nums[i..j] (their score - opponent's score)\n    # If n is small, we can use O(n^2) DP. Constraints? Not given exactly, but typical LeetCode constraints n <= 20 or so.\n    # Since we don't know max n, we'll use O(n^2) DP which works for n up to a few thousand.\n    dp = [[0] * n for _ in range(n)]\n    for i in range(n - 1, -1, -1):\n        dp[i][i] = nums[i]\n        for j in range(i + 1, n):\n            dp[i][j] = max(nums[i] - dp[i+1][j], nums[j] - dp[i][j-1])\n    return dp[0][n-1] >= 0\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().strip().split()\n    # First token might be number of test cases? The problem description doesn't specify input format exactly.\n    # Usually in competitive programming, they provide multiple test cases? The problem statement doesn't say.\n    # We'll assume input is a single array: either space-separated or bracketed.\n    # Let's parse robustly: combine all tokens, remove commas/brackets, parse ints.\n    if not data:\n        print(False)\n        sys.exit(0)\n    # Check if the first token looks like \"[1,5,2]\" (includes brackets)\n    raw = sys.stdin.read().strip()\n    # Remove brackets, commas, then split\n    cleaned = raw.replace('[', ' ').replace(']', ' ').replace(',', ' ')\n    nums = [int(x) for x in cleaned.split() if x.strip()]\n    result = PredictTheWinner(nums)\n    # Output should be True or False with capital first letter\n    print(result)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

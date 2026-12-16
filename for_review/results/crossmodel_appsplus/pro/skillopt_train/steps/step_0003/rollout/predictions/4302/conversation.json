@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    # find first index where a[i] != i+1\n    l = -1\n    for i in range(n):\n        if a[i] != i + 1:\n            l = i\n            break\n    if l == -1:\n        # already sorted, but we need exactly one segment reversal with l < r\n        # However, the problem states: \"If it is impossible to obtain the given permutation \n        # from the original one in exactly one action, print 0 0\"\n        # Reversing a segment of length 1 is not allowed (l < r). So it's impossible.\n        print(\"0 0\")\n        return\n    \n    # find last index where a[i] != i+1\n    r = -1\n    for i in range(n-1, -1, -1):\n        if a[i] != i + 1:\n            r = i\n            break\n    \n    # reverse segment [l, r] and check\n    # Create a copy to not modify original\n    b = a[:l] + a[l:r+1][::-1] + a[r+1:]\n    for i in range(n):\n        if b[i] != i + 1:\n            print(\"0 0\")\n            return\n    \n    # output 1-based indices\n    print(f\"{l+1} {r+1}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

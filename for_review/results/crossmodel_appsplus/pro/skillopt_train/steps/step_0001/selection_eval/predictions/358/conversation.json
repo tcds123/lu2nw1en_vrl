@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef f(x):\n    \"\"\"Returns the number of ones in binary representation of x.\n       This is equivalent to f(x) from the problem statement.\"\"\"\n    return bin(x).count('1')\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    # Count frequencies of f(x) for each number\n    freq = {}\n    for x in a:\n        bits = bin(x).count('1')\n        freq[bits] = freq.get(bits, 0) + 1\n    \n    # Calculate number of pairs\n    total_pairs = 0\n    for count in freq.values():\n        if count > 1:\n            total_pairs += count * (count - 1) // 2\n    \n    print(total_pairs)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

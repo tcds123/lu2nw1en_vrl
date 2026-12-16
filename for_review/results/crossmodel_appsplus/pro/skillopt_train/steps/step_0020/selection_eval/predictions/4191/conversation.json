@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom math import gcd\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    probs = []\n    for _ in range(n):\n        l = int(next(it))\n        r = int(next(it))\n        # Count of numbers divisible by p in [l, r]\n        cnt = r // p - (l - 1) // p\n        total = r - l + 1\n        prob = cnt / total\n        probs.append(prob)\n    \n    # Expected value per adjacent pair\n    # For each adjacent pair (i, j), we get 2000 if both are divisible by p,\n    # because each gets 1000 from that edge, total edge contribution 2000.\n    # But wait: each shark gets 1000 for each adjacent edge where product divisible by p.\n    # Product divisible by p iff at least one of the two numbers is divisible by p (since p is prime).\n    # So edge (i, i+1) yields 1000 to i and 1000 to i+1 iff (s_i % p == 0) or (s_{i+1} % p == 0).\n    # So total expected money = sum over edges of 2000 * P(edge active)\n    # P(edge active) = 1 - P(neither divisible) = 1 - (1-prob_i)*(1-prob_{i+1})\n    # Total expected = 2000 * sum_{i=0}^{n-1} (1 - (1 - prob_i)*(1 - prob_{i+1}))\n    # where indices mod n.\n    \n    total_exp = 0.0\n    for i in range(n):\n        p1 = probs[i]\n        p2 = probs[(i + 1) % n]\n        edge_prob = 1.0 - (1.0 - p1) * (1.0 - p2)\n        total_exp += 2000.0 * edge_prob\n    \n    # Format output\n    # Print with necessary precision, strip trailing zeros, but keep at least one decimal place if needed.\n    # Use rstrip to clean\n    s = f\"{total_exp:.10f}\".rstrip('0').rstrip('.')\n    print(s)\n\nif __name__ == \"__main__\":\n    solve()\n\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30000\n--- want ---\n30000.0"
+  }
+]

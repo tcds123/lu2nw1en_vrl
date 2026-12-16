@@ -1,0 +1,61 @@
+{
+  "step": 2,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 17,
+  "failure_patterns": [
+    {
+      "pattern": "algorithm_logic_error: Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 2, 3, 4, 5, 7).",
+      "count": 10,
+      "task_ids": [
+        "1199",
+        "1758",
+        "3113",
+        "3218",
+        "3836",
+        "4083",
+        "427",
+        "4393",
+        "4947",
+        "6707"
+      ]
+    },
+    {
+      "pattern": "runtime_error: Program crashes due to runtime error, e.g., using main guard when instruction says not to (trajectories 6, 8).",
+      "count": 7,
+      "task_ids": [
+        "1813",
+        "2935",
+        "3035",
+        "3798",
+        "3887",
+        "7159",
+        "991"
+      ]
+    }
+  ],
+  "score_before": 0.43434343434343436,
+  "score_after": 0.3939393939393939,
+  "rejected_edits": [
+    {
+      "op": "replace",
+      "content": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.\n- **No Main Guard**: NEVER use `if __name__ == '__main__':` guard. The program must run top-to-bottom. Using it causes runtime errors in the evaluation environment.\n- **Algorithm Verification**: Before finalizing, manually trace your core algorithm logic against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).",
+      "target": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly."
+    },
+    {
+      "op": "replace",
+      "content": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.\n- **Trailing Newline**: Always output a trailing newline. Prefer `print()` or append `\"\\n\"` to the final output string. Using `sys.stdout.write()` without a final newline may cause mismatches on strict checkers.",
+      "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision."
+    },
+    {
+      "op": "insert_after",
+      "content": "- **Line-based parsing**: when input lines contain spaces or structured prefixes (e.g., `A.description`, grid rows), use `sys.stdin.read().splitlines()` to preserve line structure, then parse each line individually. Token-based `.split()` merges across lines and loses structure.",
+      "target": "- For multi-test-case problems, use an index pointer to walk through `data` sequentially."
+    },
+    {
+      "op": "append",
+      "content": "\n## Input Format Verification\n- **Do not assume input format from problem scaffolds.** LeetCode-style scaffolds (e.g., `class Solution`, function signatures) often do not reflect the actual stdin format. If the problem does not explicitly state the input format, carefully infer it from the examples.\n- **Grid/Matrix inputs**: Unless the problem explicitly states dimensions are given, grids are often provided as raw rows. Do not prepend dimension parsing unless specified in the input description.\n- **String inputs**: If strings can contain spaces, use `sys.stdin.readline()` instead of `split()` to preserve them.\n\n## Defensive Coding for Runtime Safety\n- **Test edge cases mentally before submitting**: Trace through n=1, n=2, n=k, and empty inputs to ensure no index-out-of-bounds or division-by-zero errors occur.\n- **Guard array accesses**: When indexing into arrays (especially with computed indices from binary search or arithmetic), ensure the index is within bounds. For example, after a binary search that may return -1 or n, check bounds before accessing `a[p]` or `dp[p+1]`.\n- **Handle n=k explicitly**: When the problem asks for subsequences of length k and n equals k, there is exactly one subsequence (the whole array). Ensure the DP or combinatorial logic handles this without crashing.",
+      "target": ""
+    }
+  ]
+}

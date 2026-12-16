@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef countNumbersWithUniqueDigits(n: int) -> int:\n    if n == 0:\n        return 1\n    total = 10  # for n=1: 0..9\n    unique_digits = 9\n    available_numbers = 9\n    for i in range(2, n + 1):\n        unique_digits *= available_numbers\n        total += unique_digits\n        available_numbers -= 1\n        if available_numbers == 0:\n            break\n    return total\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    result = countNumbersWithUniqueDigits(n)\n    sys.stdout.write(str(result))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

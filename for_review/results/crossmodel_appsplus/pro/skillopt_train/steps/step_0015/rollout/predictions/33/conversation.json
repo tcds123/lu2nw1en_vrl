@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0].strip()\n    \n    cur = ord('a')\n    total = 0\n    \n    for ch in s:\n        nxt = ord(ch)\n        # clockwise distance\n        cw = abs(cur - nxt)\n        # counter‑clockwise distance\n        ccw = 26 - cw\n        total += min(cw, ccw)\n        cur = nxt\n        \n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

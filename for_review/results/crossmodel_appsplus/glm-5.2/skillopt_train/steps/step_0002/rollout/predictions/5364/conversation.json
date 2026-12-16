@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    m = int(data[idx]); idx += 1\n\n    adj = [[] for _ in range(n + 1)]\n    for _ in range(m):\n        a = int(data[idx]); idx += 1\n        b = int(data[idx]); idx += 1\n        adj[a].append(b)\n        adj[b].append(a)\n\n    s = int(data[idx]); idx += 1\n    t = int(data[idx]); idx += 1\n\n    if s == t:\n        sys.stdout.write(\"0\")\n        return\n\n    dist = [-1] * (n + 1)\n    dist[s] = 0\n    q = deque([s])\n    while q:\n        u = q.popleft()\n        for v in adj[u]:\n            if dist[v] == -1:\n                dist[v] = dist[u] + 1\n                if v == t:\n                    sys.stdout.write(str(dist[v]))\n                    return\n                q.append(v)\n\n    sys.stdout.write(\"0\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

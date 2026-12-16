@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a = float(data[0])\n    b = float(data[1])\n    c = data[2]\n    if c == '+':\n        res = a + b\n    elif c == '-':\n        res = a - b\n    elif c == '*':\n        res = a * b\n    elif c == '/':\n        res = a / b\n    else:\n        return\n    # Format without unnecessary trailing zeros, but keep at least one decimal if it's float-like\n    if isinstance(res, float):\n        # Check if effectively integer\n        if res == int(res):\n            print(int(res))\n        else:\n            # Remove trailing zeros after decimal\n            s = f'{res:.10f}'.rstrip('0').rstrip('.')\n            print(s)\n    else:\n        print(res)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.5\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n4.0"
+  }
+]

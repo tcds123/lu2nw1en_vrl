@@ -1,0 +1,17 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "All trajectories used `sys.stdin.read().split()` for input, consistent with skill.",
+    "All trajectories output exactly a single ```python ... ``` code block with no surrounding commentary.",
+    "Trajectories 1, 2, 3, 4, 5, 6, 7, 8 all defined a `solve()` function with a guard, showing a consistent program structure pattern.",
+    "Trajectories 5 and 7 used linear scans with state tracking (inside/outside or cheap detection) via single-pass loops.",
+    "Trajectory 7 used a 'harmless cards' subtraction trick to compute the minimum possible send-offs (distribute k-1 cards first) — a useful min/max optimization pattern.",
+    "Trajectory 3 used complement counting: total minus invalid (triples with equally-spaced indices).",
+    "Trajectory 8 computed elevator time by summing constituent parts: travel, door open/close waits."
+  ],
+  "patch": {
+    "reasoning": "The current skill is already quite comprehensive and covers the core patterns observed: input reading, output formatting, program structure, single-pass state tracking, DP, efficiency techniques, and guard clauses. The successful trajectories thoroughly apply these existing patterns without introducing novel, broadly generalizable techniques not already described. The budget of up to 4 edits should be used sparingly, and only for truly missing, cross-trajectory patterns. After careful review, the only notable recurring pattern not explicitly called out is the use of a `solve()` function with a main guard, which all agents consistently used. The skill already implies self-contained programs, but making this explicit could reinforce structure and prevent truncation. However, given that the previous edit history shows attempts to add similar structural bullets were rejected for not improving scores, I will not risk a redundant edit. Thus, the most responsible action is to produce an empty edits list, as the skill sufficiently encodes all batch-wide success patterns.",
+    "edits": []
+  },
+  "source_type": "success"
+}

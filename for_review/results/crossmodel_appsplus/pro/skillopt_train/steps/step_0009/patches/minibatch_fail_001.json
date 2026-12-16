@@ -1,0 +1,30 @@
+{
+  "batch_size": 4,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 3,
+      "description": "Trajectories terminated with nonzero returncode=1 due to truncated, corrupt, or syntactically incomplete output (trajectory 1 truncated mid-code, trajectory 2 has formatting issue, trajectory 3 filled with massive non-code rambling)."
+    },
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 1,
+      "description": "Trajectory 4 has correct output format but wrong answer on water-bottle tilting geometry (80.91 vs 89.75), indicating incorrect formula or missing case handling."
+    }
+  ],
+  "patch": {
+    "reasoning": "Three of four trajectories are truncated/corrupt: the agent ran out of output tokens or produced non-code text instead of a clean code block. The skill already has extensive warnings about truncation, but the agents still produce lengthy reasoning or incomplete code. The algorithmic error in trajectory 4 is a single geometry-specific bug and not a systematic pattern across the batch, so it should not be patched at the skill level. The highest-impact common failure is the failure to output a complete, clean code block. The existing skill has many overlapping warnings that may be ignored. A concise, prominent, must-follow rule that demands the agent drop all commentary immediately when the code is approaching length limits is needed. Additionally, trajectory 3 shows the agent outputting insane rambling, suggesting it loses track of the required format under pressure. A short, firm statement that any non-code output is INSTANT FAILURE may help. Since the budget allows up to 4 edits but only one clear systematic pattern exists, I will propose 2 targeted edits: one to replace the existing verbose output absolute requirement with a much shorter, punchier version that emphasises immediate truncation of non-code, and one to add a concrete 'stop-writing' trigger for when the agent detects itself outputting non-code.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- For floating-point results, strip superfluous trailing zeros: use `print(f'{result:.10f}'.rstrip('0').rstrip('.'))` or `print(str(result).rstrip('0').rstrip('.'))` to avoid printing `2100.0000000000` when `2100.0` is expected.\n- For integer results, ensure you output exactly the expected Python type. If the sample output shows a list (e.g., `[9]`, `[0]`), you MUST print a list, not a bare integer. Use `print([result])` if a single-element list is needed. Verify against the sample output character-by-character.",
+        "content": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY ONE ```python ... ``` code block. First char = ```, last chars = ``` (no trailing whitespace).\n- INSIDE the block, ONLY valid Python code. NO markdown, NO commentary, NO rambling. If you output ANY non-code character, DELETE IT IMMEDIATELY. Non-code output = INSTANT FAILURE.\n- TRUNCATION = INSTANT FAILURE. If you are near the token limit, DELETE EVERYTHING except the code and the closing fence. The closing ``` MUST be the final bytes.\n- Before writing ANY output, check sample output type. List → `print(your_list)`. Float → `print(f'{val:.10f}'.rstrip('0').rstrip('.'))`. String with quotes → `print(f'\"{result}\"')`."
+      },
+      {
+        "op": "append",
+        "content": "\n## Emergency Anti-Ramble Protocol\n- The MOMENT you catch yourself typing natural language, roleplay, apologies, or anything that is NOT Python code inside the block, STOP. DELETE all non-code tokens immediately. Then write the remaining code and the closing ``` fence.\n- If your code block is incomplete, sacrifice ALL commentary to finish the block. An incomplete block fails 100%; missing commentary costs 0%."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

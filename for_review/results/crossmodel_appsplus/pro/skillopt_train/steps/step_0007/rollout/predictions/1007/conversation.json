@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    recipe = data[0]\n    nb = int(data[1])\n    ns = int(data[2])\n    nc = int(data[3])\n    pb = int(data[4])\n    ps = int(data[5])\n    pc = int(data[6])\n    r = int(data[7])\n    \n    # Count required ingredients per hamburger\n    need_b = recipe.count('B')\n    need_s = recipe.count('S')\n    need_c = recipe.count('C')\n    \n    # Binary search for maximum number of hamburgers\n    low = 0\n    # Upper bound: we can have at most what we have plus what we can buy with all money\n    # If we spend all money on the most expensive needed ingredient, we can safely bound high\n    high = 10**13  # Since r <= 10^12 and nb,ns,nc <= 100, high = 10^13 is safe\n    \n    while low < high:\n        mid = (low + high + 1) // 2\n        \n        # Calculate cost for making 'mid' hamburgers\n        cost_b = max(0, need_b * mid - nb) * pb\n        cost_s = max(0, need_s * mid - ns) * ps\n        cost_c = max(0, need_c * mid - nc) * pc\n        total_cost = cost_b + cost_s + cost_c\n        \n        if total_cost <= r:\n            low = mid\n        else:\n            high = mid - 1\n    \n    print(low)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

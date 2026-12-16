@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    y, b, r = map(int, data[:3])\n    # We need yellow = k, blue = k+1, red = k+2 with k >= 1\n    # Constraints: k <= y, k+1 <= b, k+2 <= r\n    # Maximize 3k+3, so maximize k\n    k = min(y, b - 1, r - 2)\n    print(3 * k + 3)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

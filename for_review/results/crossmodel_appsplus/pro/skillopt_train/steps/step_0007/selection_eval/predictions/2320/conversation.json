@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2].strip()\n\n    # find positions of G and T\n    pos_g = s.find('G')\n    pos_t = s.find('T')\n\n    # ensure G is the smaller index to simplify direction\n    if pos_g > pos_t:\n        start = pos_t\n        target = pos_g\n    else:\n        start = pos_g\n        target = pos_t\n\n    # must be reachable via multiples of k\n    if (target - start) % k != 0:\n        print(\"NO\")\n        return\n\n    # check all intermediate landing positions for obstacles\n    step = k\n    for pos in range(start, target + 1, step):\n        if s[pos] == '#':\n            print(\"NO\")\n            return\n\n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # dp[a], dp[e], dp[i], dp[o], dp[u]\n    dp = [1, 1, 1, 1, 1]  # for n = 1\n    \n    for _ in range(2, n + 1):\n        new_dp = [0] * 5\n        new_dp[0] = (dp[1] + dp[2] + dp[4]) % MOD  # a <- e, i, u\n        new_dp[1] = (dp[0] + dp[2]) % MOD  # e <- a, i\n        new_dp[2] = (dp[1] + dp[3]) % MOD  # i <- e, o\n        new_dp[3] = dp[2] % MOD  # o <- i\n        new_dp[4] = (dp[2] + dp[3]) % MOD  # u <- i, o\n        dp = new_dp\n    \n    ans = sum(dp) % MOD\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

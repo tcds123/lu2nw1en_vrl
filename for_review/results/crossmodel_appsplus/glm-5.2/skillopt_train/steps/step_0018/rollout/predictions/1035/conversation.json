@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    text1 = data[0].strip()\n    text2 = data[1].strip() if len(data) > 1 else \"\"\n    \n    n, m = len(text1), len(text2)\n    if n == 0 or m == 0:\n        print(0)\n        return\n    \n    prev = [0] * (m + 1)\n    for i in range(1, n + 1):\n        curr = [0] * (m + 1)\n        c1 = text1[i - 1]\n        for j in range(1, m + 1):\n            if c1 == text2[j - 1]:\n                curr[j] = prev[j - 1] + 1\n            else:\n                curr[j] = max(prev[j], curr[j - 1])\n        prev = curr\n    \n    print(prev[m])\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n[3]"
+  }
+]

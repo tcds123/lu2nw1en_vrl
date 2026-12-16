@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = list(map(int, sys.stdin.read().split()))\n    n = data[0]\n    a = data[1:]\n    \n    # Compute the xor of all a_i\n    total_xor = 0\n    for v in a:\n        total_xor ^= v\n    \n    # Each cat's scarf number = total_xor xor a_i\n    res = [str(total_xor ^ v) for v in a]\n    print(' '.join(res))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

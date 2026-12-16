@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2] if len(data) > 2 else \"\"\n    \n    # dp[i][j] = set of possible max-consecutive-N values after processing first i chars,\n    # where j = current trailing run of consecutive N's.\n    # Use dict: key = trailing run, value = set of possible max values.\n    \n    # Initialize before any character: trailing run 0, max 0.\n    cur = {0: {0}}\n    \n    for i in range(n):\n        c = s[i]\n        nxt = {}\n        for trail, maxset in cur.items():\n            if c == 'Y':\n                new_trail = 0\n                for mx in maxset:\n                    nxt.setdefault(new_trail, set()).add(mx)\n            elif c == 'N':\n                new_trail = trail + 1\n                for mx in maxset:\n                    nxt.setdefault(new_trail, set()).add(max(mx, new_trail))\n            else:  # '?'\n                # Option 1: watch (Y)\n                new_trail1 = 0\n                for mx in maxset:\n                    nxt.setdefault(new_trail1, set()).add(mx)\n                # Option 2: not watch (N)\n                new_trail2 = trail + 1\n                for mx in maxset:\n                    nxt.setdefault(new_trail2, set()).add(max(mx, new_trail2))\n        cur = nxt\n    \n    possible = set()\n    for trail, maxset in cur.items():\n        possible |= maxset\n    \n    print(\"YES\" if k in possible else \"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

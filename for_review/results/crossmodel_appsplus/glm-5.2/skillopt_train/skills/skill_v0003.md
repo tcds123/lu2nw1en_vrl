@@ -1,0 +1,114 @@
+
+
+## Implementation Patterns
+
+### Input Parsing
+- **Bulk-read all input at once** with `data = sys.stdin.read().split()` (or `sys.stdin.buffer.read().split()` for large inputs), then parse tokens by index or iterator. This is faster and simpler than repeated `input()` calls and handles arbitrary whitespace and line breaks robustly.
+```python
+import sys
+data = sys.stdin.read().split()
+idx = 0
+n = int(data[idx]); idx += 1
+# or use an iterator:
+it = iter(data)
+n = int(next(it))
+```
+- **Guard against empty input** immediately after splitting: `if not data: return`.
+- For multi-test-case problems, use an index pointer to walk through `data` sequentially.
+
+- **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `["c3", "d4"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.
+
+### Output
+- **Collect output lines in a list** and write once at the end via `sys.stdout.write("\n".join(out))` rather than printing incrementally. This reduces I/O overhead, especially for large output.
+
+### Code Structure
+- **Wrap solution logic in a `solve()` function** and call it at the bottom of the file. No `if __name__ == '__main__'` guard is needed—the program runs top-to-bottom. This keeps code clean and allows early `return` for edge cases.
+
+## Algorithmic Shortcuts
+
+### Parity Tracking
+When a problem only asks whether a count is odd or even, track parity with XOR (`^ 1`) instead of the full count. For example, reversing a segment of length `L` flips inversion parity by `(L*(L-1)//2) % 2`.
+
+### Deferred State Updates for Grouped Transitions
+
+### Look for Mathematical or Structural Simplifications
+Before implementing a complex simulation, check whether the problem reduces to a simple formula or single-pass observation. Many problems that appear to require DP, graph search, or step-by-step simulation have an O(1) or O(n) closed-form insight:
+- **Pairing/counting**: If items can be combined freely, the answer is often `⌈n/2⌉` or `(n+1)//2`.
+- **Connectivity**: If movement within a group is free, the cost may depend only on whether start and end are in the same group (e.g., check only the two endpoints' labels).
+- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.
+When you find such a simplification, verify it against ALL provided examples before committing to it.
+
+### Handle Boundary Values Before General Logic
+When a sequence has natural boundaries (e.g., index 0, n=1 with no predecessor, or a value at its minimum/maximum), check these boundary cases explicitly at the top of your logic before applying the general rule. This prevents both crashes (e.g., indexing `a[-2]` when `n==1`) and ambiguous outputs.
+
+### Union-Find with Group Statistics
+When items are linked by constraints (e.g., "must be same color") and you need per-group optimization:
+1. Use union-find with path compression to merge linked items into components.
+2. After all unions, group items by their root.
+3. For each group with more than one member, compute the optimal assignment (e.g., keep the most frequent existing value, change the rest) and sum the costs.
+```python
+parent = list(range(n + 1))
+def find(x):
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]
+        x = parent[x]
+    return x
+# union, then group by find(i), then compute per-group stats
+```
+
+### Huge Number Modular Arithmetic
+When an input number K can have up to 10^5+ digits (too large for standard integer parsing), process it as a string:
+- **K mod N**: iterate digit-by-digit: `k_mod = (k_mod * 10 + int(ch)) % N`
+- **K parity**: check the last digit: `k_parity = int(k_str[-1]) & 1`
+- Derive quotient parity from dividend parity and remainder parity: `q_parity = k_parity ^ (r & 1)`
+
+### Greedy Matching by Complementary Signatures
+When pairing items such that their combination satisfies a constraint (e.g., two bracket sequences concatenate to a valid sequence):
+1. Reduce each item to a numeric signature (e.g., unmatched open count or unmatched close count).
+2. Discard items that can never participate in a valid pair (both open and close unmatched).
+3. Count items by signature using a dictionary.
+4. Match items with signature `k` against items with complementary signature `k` (or `-k`), taking `min(count_k, count_complement)`.
+5. Self-complementary items (signature 0) pair among themselves: `count_0 // 2`.
+
+### Phase-Tracking State Machine
+When validating a sequence that must pass through ordered phases (e.g., strictly increasing → constant → strictly decreasing), use sequential `while` loops that advance a shared index. Each loop handles one phase; if the index reaches the end after all phases, the sequence is valid:
+```python
+i = 0
+while i + 1 < n and a[i] < a[i+1]: i += 1
+while i + 1 < n and a[i] == a[i+1]: i += 1
+while i + 1 < n and a[i] > a[i+1]: i += 1
+valid = (i == n - 1)
+```
+
+### Combinatorial Counting via Category Products
+When counting pairs/substrings where validity depends only on the endpoints' categories (e.g., start ≠ end), the answer is the product of category counts rather than an O(n²) enumeration:
+```python
+ans = count_0 * count_1  # pairs where endpoints differ
+```
+
+### Space-Optimized 1D DP (Knapsack Style)
+When a DP transition uses `dp[i][j] = dp[i-1][j] + dp[i-1][j-1] * w`, use a 1D array and iterate `j` **descending** to avoid overwriting values from the previous iteration:
+```python
+dp = [0] * (m + 1)
+dp[0] = 1
+for item in items:
+    for j in range(m, 0, -1):
+        dp[j] = (dp[j] + dp[j-1] * weight) % MOD
+```
+When processing items grouped by a key (e.g., edges sorted by weight) where updates within a group must not affect each other, collect updates in a temporary list and apply them only after the entire group is processed:
+```python
+updates = []
+for k in range(i, j):  # same-weight group
+    updates.append((v, dp[u] + 1))
+for v, val in updates:
+    if val > dp[v]:
+        dp[v] = val
+```
+
+## Common Pitfalls Checklist
+- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.
+- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`.
+- **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+- **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
+- **Algorithm Verification**: Before finalizing, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).

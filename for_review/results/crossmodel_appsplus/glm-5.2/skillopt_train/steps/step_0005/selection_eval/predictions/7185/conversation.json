@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n\n    # Total number of moves is floor(n / k).\n    # Sasha moves first, so he wins iff the total number of moves is odd.\n    total_moves = n // k\n    if total_moves % 2 == 1:\n        sys.stdout.write(\"YES\\n\")\n    else:\n        sys.stdout.write(\"NO\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

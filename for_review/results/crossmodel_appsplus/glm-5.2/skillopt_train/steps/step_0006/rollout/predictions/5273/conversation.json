@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    A = list(map(int, data))\n    n = len(A)\n    if n < 2:\n        print(0)\n        return\n\n    # Build a strictly decreasing stack of candidate left endpoints (indices).\n    # A later index is only useful as a left endpoint if its value is strictly\n    # smaller than all previous candidate values.\n    stack = [0]\n    for i in range(1, n):\n        if A[i] < A[stack[-1]]:\n            stack.append(i)\n\n    # Scan from right to left, trying to form the widest ramp with stack entries.\n    best = 0\n    for j in range(n - 1, -1, -1):\n        while stack and A[stack[-1]] <= A[j]:\n            i = stack.pop()\n            width = j - i\n            if width > best:\n                best = width\n        if not stack:\n            break\n\n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

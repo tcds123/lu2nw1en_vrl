@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        A = [int(next(it)) for _ in range(N)]\n        # Simulate the process\n        # We maintain a list representing the current order of people in the line.\n        # People are numbered 1..N as they arrive.\n        # When a new person i (1-indexed) arrives, they must be placed immediately\n        # to the right of person A[i] (or at the leftmost end if A[i]==0).\n        # Cost of insertion: min(number of people to the left of the insertion point,\n        #                      number of people to the right of the insertion point)\n        # Then we physically insert them.\n        order = []\n        total_cost = 0\n        for i in range(1, N + 1):\n            target = A[i - 1]\n            if target == 0:\n                # insert at the beginning\n                left_count = 0\n                right_count = len(order)\n                total_cost += min(left_count, right_count)\n                order.insert(0, i)\n            else:\n                # find the index of target in order, then insert after it\n                # target is guaranteed to be present because A[i] < i means target arrived earlier\n                idx = order.index(target)\n                # insertion point is idx + 1\n                left_count = idx + 1  # people at indices 0..idx are left of insertion point? wait\n                # Actually, the insertion point is between idx and idx+1.\n                # People to the left of that gap: indices 0..idx, count = idx+1\n                # People to the right of that gap: indices idx+1..len(order)-1, count = len(order) - (idx+1)\n                right_count = len(order) - (idx + 1)\n                cost = min(left_count, right_count)\n                total_cost += cost\n                order.insert(idx + 1, i)\n        out_lines.append(str(total_cost))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

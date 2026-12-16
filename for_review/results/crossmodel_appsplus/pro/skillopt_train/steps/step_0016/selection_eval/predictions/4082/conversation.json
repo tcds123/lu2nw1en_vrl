@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    # For each char, store positions from left and right\n    pos = [[] for _ in range(26)]\n    for i, ch in enumerate(s):\n        idx = ord(ch) - 97\n        pos[idx].append(i)\n    \n    # Target order: for each char, we want to map it to the reverse position\n    # Essentially, we need to count inversions when mapping each char to its reversed position\n    # Build array a where a[i] is the target index in the reversed string\n    a = [0] * n\n    # ptr for each char's positions from the end\n    ptr = [0] * 26\n    for i in range(n):\n        ch = s[n - 1 - i]\n        idx = ord(ch) - 97\n        a[i] = pos[idx][ptr[idx]]\n        ptr[idx] += 1\n    \n    # Count inversions in array a\n    # Fenwick tree\n    BIT = [0] * (n + 2)\n    def add(idx, val):\n        while idx <= n:\n            BIT[idx] += val\n            idx += idx & -idx\n    def query(idx):\n        res = 0\n        while idx > 0:\n            res += BIT[idx]\n            idx -= idx & -idx\n        return res\n    \n    ans = 0\n    # Values in a are 0-indexed, we add 1 for BIT\n    for i in range(n - 1, -1, -1):\n        val = a[i] + 1\n        ans += query(val - 1)\n        add(val, 1)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

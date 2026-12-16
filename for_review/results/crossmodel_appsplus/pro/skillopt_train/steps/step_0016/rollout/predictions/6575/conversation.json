@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    names = []\n    for _ in range(n):\n        f = next(it)\n        s = next(it)\n        names.append((f, s))\n    p = [int(next(it)) - 1 for _ in range(n)]\n    \n    # The order is determined by p. We need to assign to each person indexed by p[i]\n    # either first name or last name such that the sequence is strictly increasing.\n    prev = None\n    for idx in p:\n        f, s = names[idx]\n        # We have two candidates: f and s.\n        # To keep the sequence lexicographically increasing, we must pick the smallest\n        # candidate that is > prev (if prev is not None). \n        # If both are > prev, pick the smaller one to leave room for later names.\n        # If neither is > prev, impossible.\n        cand1 = min(f, s)\n        cand2 = max(f, s)\n        # Prefer the smaller valid candidate.\n        if prev is None:\n            chosen = cand1\n        else:\n            if cand1 > prev:\n                chosen = cand1\n            elif cand2 > prev:\n                chosen = cand2\n            else:\n                print(\"NO\")\n                return\n        prev = chosen\n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

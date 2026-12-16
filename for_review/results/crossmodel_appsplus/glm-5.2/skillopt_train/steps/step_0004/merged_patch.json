@@ -1,0 +1,61 @@
+{
+  "reasoning": "Failure patches take priority. All 3 failure edits are preserved as-is: (1) Output Format/Boolean Output replacement adds Python repr formatting guidance, (2) Input Parsing insertion adds stdout format inference and grid parsing for LeetCode-style problems, (3) Algorithm Verification replacement strengthens to mandatory with pre-submission checklist. Success patches are preserved where they cover distinct patterns not addressed by failures: brute-force enumeration, two-pointer turn-based games, small-to-large iteration, line-based parsing, and ceiling division. No conflicts detected between failure and success edits. All success edits target different sections/bullets than failure edits.",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.\n- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`.",
+      "content": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.\n- **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `[\"ana\"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.\n- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `[\"c3\", \"d4\"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.",
+      "content": "- **Infer stdout format from examples, not scaffolds**: LeetCode-style problems may expect non-standard stdout formats. If the examples show `Output: true`, match that exactly (e.g., `print('true' if result else 'false')`). If the examples show `Output: [True]`, output the Python list representation (e.g., `print([result])`). Do not assume standard competitive-programming output formats for scaffolded problems.\n- **Grid input parsing for LeetCode-style problems**: When a scaffold shows `grid: List[List[str]]`, the stdin input may be a JSON-like 2D array (e.g., `[[\"a\",\"b\"],[\"c\",\"d\"]]`) or space-separated rows. Use `json.loads(sys.stdin.read())` to parse the entire input as a JSON array if the input starts with `[`. Do not assume `m` and `n` are given as the first two integers unless explicitly shown in the input format.",
+      "support_count": 1,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Algorithm Verification**: Before finalizing, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).",
+      "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).\n- **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.\n- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Combinatorial Counting via Category Products",
+      "content": "### Brute-Force Enumeration for Small or Bounded State Spaces\nWhen the problem has a small parameter (e.g., n ≤ 7) or a provably small upper bound on the search space (e.g., the answer is guaranteed ≤ 475 distinct states due to modular arithmetic), prefer direct brute-force enumeration over complex greedy, DP, or closed-form derivation. Two common forms:\n\n**Base-N encoding** for assignments (feasible when `base ** n` is small, e.g., 6^7 ≈ 280K):\n```python\nfor mask in range(base ** n):\n    vals = [0] * n\n    t = mask\n    for i in range(n):\n        vals[i] = t % base\n        t //= base\n    # evaluate this assignment\n```\n\n**Bounded-range search** when problem structure limits the candidate range:\n```python\nfor hacks in range(476):       # bounded by problem structure\n    for unhacks in range(476):\n        s = x + 100*hacks - 50*unhacks\n        if s >= y and check(s):\n            print(hacks); return\n```\n\nAlways check constraints to confirm the search space is tractable before committing to brute force.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Combinatorial Counting via Category Products",
+      "content": "### Greedy Two-Pointer for Turn-Based Games\nWhen two players alternate turns picking from sorted lists (either taking their own best item or removing the opponent's best), sort both lists descending and use two pointers with a turn counter:\n```python\na.sort(reverse=True); b.sort(reverse=True)\ni = j = 0; turn = 0  # 0 = player A, 1 = player B\nwhile i < n or j < n:\n    if turn == 0:\n        if i < n and (j >= n or a[i] >= b[j]):\n            score_a += a[i]; i += 1  # take own best\n        else:\n            j += 1  # remove opponent's best\n    else:\n        # symmetric for player B\n    turn ^= 1\n```\nThe key insight: on each turn, compare the top of your own list vs the opponent's list—take whichever is larger (or remove opponent's if theirs is larger).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Combinatorial Counting via Category Products",
+      "content": "### Small-to-Large Iteration\nWhen searching for pairs across a partition (e.g., elements left vs. right of a pivot), iterate over the **smaller** side and look up complements in the larger side. This keeps total work proportional to the smaller partition, yielding O(n log n) amortized across all steps rather than O(n²):\n```python\nleft = [x for x in pool if x < pivot]\nright = [x for x in pool if x > pivot]\nif len(left) < len(right):\n    for l in left:\n        comp = target - val[l]\n        if pos[comp] > pivot and pos[comp] in pool_set:\n            ans += 1\nelse:\n    for r in right:\n        comp = target - val[r]\n        if pos[comp] < pivot and pos[comp] in pool_set:\n            ans += 1\n```",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "- If the input is a list of strings (e.g., `[\"c3\", \"d4\"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.",
+      "content": "- **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.",
+      "content": "- **Ceiling division for min-count**: When computing the minimum number of items of max value `x` needed to cover a sum `s`, use ceiling division: `(abs(s) + x - 1) // x`. Handle `s == 0` as a special case returning 0 before applying the formula.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

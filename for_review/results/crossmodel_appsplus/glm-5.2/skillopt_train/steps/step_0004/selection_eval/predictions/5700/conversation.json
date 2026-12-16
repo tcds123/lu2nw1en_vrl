@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n\n    # A rainbow array has the form:\n    # a1*1 + a2*2 + a3*3 + a4*4 + a5*5 + a6*6 + a7*7 + a6*6 + a5*5 + a4*4 + a3*3 + a2*2 + a1*1\n    # Total length = 2*(a1+a2+a3+a4+a5+a6) + a7 = N\n    # Let S = a1+a2+a3+a4+a5+a6. Then 2*S + a7 = N, with a_i >= 1.\n    # So S >= 6 and a7 = N - 2*S >= 1, meaning S <= (N-1)//2.\n    # For each valid S, the number of solutions to a1+...+a6 = S with each >= 1 is C(S-1, 5).\n    # Sum over S from 6 to (N-1)//2 of C(S-1, 5) = C((N-1)//2, 6) by the hockey stick identity.\n\n    max_k = (N - 1) // 2\n    if max_k < 6:\n        print(0)\n        return\n\n    # Compute C(max_k, 6) mod MOD\n    k = max_k\n    # C(k, 6) = k*(k-1)*(k-2)*(k-3)*(k-4)*(k-5) / 720\n    # Since k <= 5*10^5, the numerator fits in a Python int easily.\n    num = 1\n    for i in range(6):\n        num = num * (k - i) % MOD\n    # 720 and MOD are coprime (MOD is prime, 720 < MOD), so we can use Fermat's little theorem\n    inv720 = pow(720, MOD - 2, MOD)\n    ans = num * inv720 % MOD\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n1.0"
+  }
+]

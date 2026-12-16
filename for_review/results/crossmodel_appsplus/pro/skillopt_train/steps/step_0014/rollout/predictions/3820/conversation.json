@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        a = [int(next(it)) for _ in range(n)]\n        # Base sum on even positions (0-indexed)\n        base = sum(a[i] for i in range(0, n, 2))\n        # When we reverse a subarray [l, r], the elements that move from odd to even\n        # or even to odd. The change in even sum is (sum of odd in [l,r]) - (sum of even in [l,r]).\n        # This can be computed by considering pairs (a[i], a[i+1]) starting at even or odd index.\n        # There are two patterns:\n        # Pattern 1: start at even l (so l and r have same parity? Actually l even, r odd means we swap adjacent pairs starting at even).\n        # The change = (a[odd] - a[even]) + (a[odd+2] - a[even+2]) + ... \n        # That is max subarray sum of differences d[i] = a[i+1] - a[i] for even i.\n        # Pattern 2: start at odd l (l odd, r even). Then d[i] = a[i] - a[i+1] for even i.\n        best = 0\n        # Pattern 1: reverse starting at even index (0,2,4,...), so we take odd - even.\n        # For each even i from 0 to n-2:\n        cur = 0\n        for i in range(0, n - 1, 2):\n            diff = a[i+1] - a[i]\n            cur += diff\n            if cur < 0:\n                cur = 0\n            if cur > best:\n                best = cur\n        # Pattern 2: reverse starting at odd index (1,3,5,...), so we take even - odd.\n        cur = 0\n        for i in range(1, n - 1, 2):\n            diff = a[i] - a[i+1]\n            cur += diff\n            if cur < 0:\n                cur = 0\n            if cur > best:\n                best = cur\n        out_lines.append(str(base + best))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

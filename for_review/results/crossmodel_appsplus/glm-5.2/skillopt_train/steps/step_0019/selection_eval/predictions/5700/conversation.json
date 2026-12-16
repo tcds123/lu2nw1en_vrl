@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "A rainbow array has length `2*(a1+a2+a3+a4+a5+a6)+a7 = N`. So `N - a7` must be even and positive, with `a7 >= 1`. The number of solutions is the number of ways to write `(N - a7)/2` as a sum of 6 positive integers, which is `C((N-a7)/2 - 1, 5)`. Summing over valid `a7` gives `C((N-1)/2 - 1, 5)` when `N` is odd, else 0.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n    \n    if N % 2 == 0:\n        print(0)\n        return\n    \n    half = (N - 1) // 2  # this equals (N - a7)/2 with a7=1, the minimum\n    # We need (N - a7)/2 >= 6, i.e., half >= 6\n    if half < 6:\n        print(0)\n        return\n    \n    # Number of ways = C(half - 1, 5)\n    n = half - 1\n    k = 5\n    result = 1\n    for i in range(k):\n        result = result * (n - i) % MOD\n        result = result * pow(i + 1, MOD - 2, MOD) % MOD\n    print(result)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n1.0"
+  }
+]

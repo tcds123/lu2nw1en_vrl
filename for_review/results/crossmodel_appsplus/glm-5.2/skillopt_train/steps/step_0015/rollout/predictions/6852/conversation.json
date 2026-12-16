@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = int(data[1])\n    b = int(data[2])\n\n    total = a * b\n    dem = (n + 1) // 2\n    rep = n // 2\n\n    # Maximum independent set on a grid graph = ceil(total/2)\n    max_one_party = (total + 1) // 2\n\n    if dem > max_one_party or rep > max_one_party:\n        print(-1)\n        return\n\n    grid = [[0] * b for _ in range(a)]\n    d = 1\n    r = 2\n\n    for i in range(a):\n        for j in range(b):\n            if (i + j) % 2 == 0:\n                if d <= n:\n                    grid[i][j] = d\n                    d += 2\n            else:\n                if r <= n:\n                    grid[i][j] = r\n                    r += 2\n\n    out = []\n    for i in range(a):\n        out.append(' '.join(map(str, grid[i])))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

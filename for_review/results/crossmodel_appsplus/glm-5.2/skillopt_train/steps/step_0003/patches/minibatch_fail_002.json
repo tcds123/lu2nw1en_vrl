@@ -1,0 +1,21 @@
+{
+  "batch_size": 1,
+  "failure_summary": [
+    {
+      "failure_type": "runtime_error",
+      "count": 1,
+      "description": "Program crashes with nonzero return code, likely due to output format mismatch (boolean vs string) or missing trailing newline causing checker failure."
+    }
+  ],
+  "patch": {
+    "reasoning": "The trajectory shows a program that outputs 'true'/'false' strings for a boolean problem, but the evaluation returned a nonzero returncode=1. The most likely systematic issue is that boolean outputs need to match the expected format exactly (which may be 'True'/'False' with capital letters in Python style, or 'true'/'false' lowercase). Additionally, the output lacks a trailing newline. Since only 1 trajectory is available and the failure is a runtime error with partial failure, the safest high-impact edit is to add guidance about boolean output format and ensure trailing newlines are always emitted.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+        "content": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.\n- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`.\n- **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `\"\\n\"` to the final output. When using `print()`, the newline is automatic."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

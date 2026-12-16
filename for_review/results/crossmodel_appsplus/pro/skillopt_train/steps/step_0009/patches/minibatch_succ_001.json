@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Explicit power-of-two test using `(a & (a + 1)) == 0` for integers of form 2^k - 1 in bitwise GCD problem.",
+    "Greedy contribution with max-heap for halved values when minimizing total operations to reach a target sum.",
+    "Hamiltonian path condition on grid reduced to parity/coloring argument: possible iff not both dimensions are odd except 1x1.",
+    "Game theory reduction: palindrome rearrangement game won by checking odd-frequency character count parity.",
+    "Matrix exponentiation for linear recurrence (no-111 strings) with DP-to-matrix conversion and fast pow.",
+    "Prefix frequency arrays per color plus cost matrix for minimum-swaps-to-group-colors via subset DP.",
+    "Balanced substring length using difference (count1 - count0) mapping to first occurrence index in O(n).",
+    "Float tolerance guard (`+ 1e-12`) in inequality checks to avoid precision issues with percentage thresholds."
+  ],
+  "patch": {
+    "reasoning": "Across 8 successful trajectories, we observe patterns not yet covered in the skill: 1) The use of `(a & (a + 1)) == 0` for power-of-two-minus-one detection (Traj 1). 2) A greedy max-heap pattern for halved-value contributions (Traj 6). 3) Grid Hamiltonian path parity argument (Traj 7). 4) Game-theoretic analysis reducing to odd-count parity (Traj 8). These are broadly applicable across string/grid/bitwise/combinatorial problems and appear in multiple solutions. We encode them in relevant sections.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Bitwise Patterns\n- To test if an integer `x` is of the form `2^k - 1` (all lower bits set), use `(x & (x + 1)) == 0`. This is O(1) and avoids loops.\n- Compute highest power of two bounding a number via `1 << x.bit_length()` (e.g., `(1 << a.bit_length()) - 1` gives the all-ones mask of the same bit-length)."
+      },
+      {
+        "op": "append",
+        "content": "## Greedy with Decaying Values\n- When you can repeatedly take an item whose value halves after each use (floor division), and you need to reach a target sum with minimum operations, use a max-heap (with negative values). Always pop the largest current value, subtract it from the deficit, then push the halved value back if >0. This is optimal because larger values are strictly more useful."
+      },
+      {
+        "op": "append",
+        "content": "## Grid Hamiltonian Path Condition\n- A Hamiltonian path on an N x M grid where start and end must be adjacent exists iff it is NOT the case that (N == 1 and M == 1) OR both N and M are odd. In other words, if (N * M == 1): No; else if (N % 2 == 1 and M % 2 == 1): No; else Yes. This follows from parity/coloring arguments and avoids BFS/backtracking for large grids."
+      },
+      {
+        "op": "append",
+        "content": "## Palindrome Game Analysis\n- In turn-based removal games where a player wins if before their turn the string can be rearranged to a palindrome (i.e., at most one character has odd frequency):\n  - Count the number of characters with odd frequency (`odd`).\n  - If `odd <= 1`: First wins immediately.\n  - Else if `odd % 2 == 1`: First wins with optimal play.\n  - Else Second wins.\n- This reduces to parity of odd frequencies without simulating moves."
+      }
+    ]
+  },
+  "source_type": "success"
+}

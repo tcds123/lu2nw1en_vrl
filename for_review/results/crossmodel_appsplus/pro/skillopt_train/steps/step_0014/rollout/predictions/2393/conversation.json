@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    n_str = data\n    index = 0\n    length = len(n_str)\n    # All lucky numbers with 1..length-1 digits come before any length-digit lucky number.\n    # For k digits, there are 2^k lucky numbers.\n    # Sum of 2^k for k=1 to length-1 is 2^(length) - 2.\n    index = (1 << length) - 2  # 2^1 + 2^2 + ... + 2^(length-1)\n    \n    # Now count the position among length-digit lucky numbers.\n    # Use binary-like mapping: treat 4 as 0, 7 as 1.\n    for i, ch in enumerate(n_str):\n        index <<= 1\n        if ch == '7':\n            index += 1\n        # After processing each digit, we count the luckies up to that prefix.\n    # The loop above effectively computes: for each digit, shift left and add 1 if digit is 7.\n    # At the end, index is 0-based among length-digit numbers? Let's test.\n    # For \"4\": length=1, index starts 2^1-2=0. Loop: ch='4', index=0<<1=0, stays 0. Final index 0, but answer is 1.\n    # So we need +1 at the end.\n    print(index + 1)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n16159\n--- want ---\n157"
+  }
+]

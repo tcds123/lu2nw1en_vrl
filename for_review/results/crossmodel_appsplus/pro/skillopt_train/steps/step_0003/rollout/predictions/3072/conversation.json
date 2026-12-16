@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    A = int(data[0])\n    B = int(data[1])\n    \n    # We need number of pairs (x, y) with 1 <= x <= A, 1 <= y <= B\n    # such that x^2 + y = k^2 for some integer k.\n    # That means y = k^2 - x^2 = (k - x)(k + x)\n    # Since y >= 1, we need k > x.\n    # Let d = k - x, so d >= 1.\n    # Then k = x + d, so y = (x + d)^2 - x^2 = d*(2x + d)\n    # For each x in [1, A], we iterate over d >= 1 such that y <= B.\n    # y = d*(2x + d) <= B.\n    # Given d, maximum x such that d*(2x + d) <= B is x <= (B/d - d) / 2.\n    \n    ans = 0\n    # Since x >= 1, d*(2*1 + d) = d*(d+2) <= B => d^2 + 2d - B <= 0 => d <= sqrt(B+1) - 1 approximately.\n    # So d is at most about sqrt(B).\n    max_d = int(math.isqrt(B + 1)) + 2  # safe bound\n    for d in range(1, max_d + 1):\n        # Solve for x: d*(2x + d) <= B => 2x + d <= B/d => x <= (B//d - d) // 2\n        max_x = (B // d - d) // 2\n        if max_x <= 0:\n            continue\n        # Also x <= A\n        max_x = min(max_x, A)\n        if max_x >= 1:\n            ans += max_x\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

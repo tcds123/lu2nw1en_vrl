@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        k = int(next(it))\n        # Minimum sum of k distinct positive integers is k*(k+1)//2\n        min_sum = k * (k + 1) // 2\n        if n < min_sum:\n            out_lines.append(\"-1\")\n            continue\n        # If we factor out g, we need n/g >= k*(k+1)//2,\n        # equivalently g <= n / (k*(k+1)//2)\n        max_g = n // min_sum\n        best = -1\n        # We want the largest divisor d of n such that d <= max_g\n        # Check up to sqrt(n)\n        i = 1\n        while i * i <= n:\n            if n % i == 0:\n                d1 = i\n                d2 = n // i\n                if d1 <= max_g and d1 > best:\n                    best = d1\n                if d2 <= max_g and d2 > best:\n                    best = d2\n            i += 1\n        out_lines.append(str(best))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

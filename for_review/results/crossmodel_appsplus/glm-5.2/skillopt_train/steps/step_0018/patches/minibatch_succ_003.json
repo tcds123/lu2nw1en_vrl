@@ -1,0 +1,18 @@
+{
+  "batch_size": 1,
+  "success_patterns": [
+    "Binary search on answer where feasibility check counts per-item resource cost (e.g., cuts needed) and compares total against budget K",
+    "Ceiling division for per-item resource count: ceil(a/x) - 1 gives cuts needed to split item of size a into pieces ≤ x"
+  ],
+  "patch": {
+    "reasoning": "The successful trajectory demonstrates a clean pattern: binary search on the answer value, with a feasibility check that computes per-item resource cost using ceiling division and sums across all items. This is a broadly applicable pattern for 'minimize the maximum with a total budget' problems. The existing Binary Search section describes the general framework but lacks the specific ceiling-division feasibility pattern that appears frequently in competitive programming.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "The feasibility check is often a single-pass greedy simulation (e.g., scan days, accumulate preparation credits, spend them on exam days). This converts an O(n²) search into O(n log n).",
+        "content": "\n**Ceiling-division feasibility for budgeted splitting**: When the problem asks \"minimize the maximum piece size given K total cuts/splits,\" the feasibility check for candidate max size `x` is: each item of size `a` needs `ceil(a/x) - 1` cuts, and the total must be ≤ K. Use `(a + x - 1) // x - 1` for ceiling division:\n```python\nfor mid in range(lo, hi+1):  # binary search\n    cuts = sum((a + mid - 1) // mid - 1 for a in A)\n    if cuts <= K:\n        ans = mid; hi = mid - 1\n    else:\n        lo = mid + 1\n```\nThis pattern generalizes to any \"minimize maximum with per-item cost and total budget\" problem."
+      }
+    ]
+  },
+  "source_type": "success"
+}

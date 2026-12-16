@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    pos = []\n    idx = 1\n    for _ in range(t):\n        a = int(data[idx])\n        b = int(data[idx+1])\n        pos.append((a, b))\n        idx += 2\n    \n    # store positions in a set for O(1) lookup\n    positions = {a for a, b in pos}\n    \n    for a, b in pos:\n        target = a + b\n        if target in positions:\n            # check if the target zebra spits back at a\n            # we need to find the spit of the zebra at target\n            # since no two zebras share position, we can use a dict\n            pass\n    \n    # Better: dict mapping position -> spit distance\n    spit = dict(pos)\n    \n    for a, b in pos:\n        target = a + b\n        if target in spit:\n            b2 = spit[target]\n            if target + b2 == a:\n                print(\"YES\")\n                return\n    print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

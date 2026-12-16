@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    n = int(data)\n\n    def is_rep_free(x):\n        s = str(x)\n        if '0' in s:\n            return False\n        return len(s) == len(set(s))\n\n    if n >= 987654321:\n        print(0)\n        return\n\n    x = n + 1\n    while x <= 987654321:\n        if is_rep_free(x):\n            print(x)\n            return\n        x += 1\n\n    print(0)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

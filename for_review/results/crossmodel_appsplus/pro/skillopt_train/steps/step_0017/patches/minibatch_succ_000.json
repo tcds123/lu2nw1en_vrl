@@ -1,0 +1,26 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Greedy scheduling by grouping items per resource/compartment and sorting intervals by end time to maximize count",
+    "Sorting segments by (left ascending, right descending) and tracking maximum right endpoint to find nested segments in O(n log n)",
+    "Precomputing prefix sums for O(1) range queries to compute real means",
+    "Simulating a decaying mean update formula `mean = (mean + a_t/T) / c` inline while iterating over time steps",
+    "Using `sys.stdin.buffer.read().split()` for faster I/O on large inputs",
+    "Using `sys.stdout.write('\\n'.join(out_lines))` for buffered, single-shot output",
+    "For problems on rotating states (clockwise/counter-clockwise), store the cycle as a list and use modulo arithmetic to compute the result after n steps"
+  ],
+  "patch": {
+    "reasoning": "The trajectories reveal several reusable patterns: (1) greedy interval scheduling grouped by compartment/resource, (2) sorting segments by (l, -r) to find nesting, (3) prefix sum precomputation for range queries, (4) inline decaying mean simulation, (5) buffer-based I/O for speed, and (6) cycle-modulo for rotation problems. These are not yet covered in the skill and appear across multiple trajectories. The patterns about interval scheduling and segment nesting are particularly common.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Greedy Interval Scheduling per Resource\n- When customers/items each require a specific resource (compartment, machine, etc.) and intervals belonging to the same resource are independent, group intervals by resource. For each group, sort by end time and greedily select non-overlapping intervals to maximize count.\n- This works for any number of resources K (even 10^9), as long as only intervals sharing the same resource can conflict."
+      },
+      {
+        "op": "append",
+        "content": "\n## Nested Segment Detection\n- To find whether one segment [l_i, r_i] is contained in another [l_j, r_j] (l_i >= l_j and r_i <= r_j), sort all segments by (l ascending, r descending). Then scan while tracking the maximum r seen so far. If the current segment's r <= max_r, it is nested inside the segment that produced max_r.\n- This O(n log n) approach handles up to 3·10^5 segments."
+      }
+    ]
+  },
+  "source_type": "success"
+}

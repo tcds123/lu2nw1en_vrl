@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    \n    # For each shark, compute:\n    # total numbers: len = r - l + 1\n    # numbers divisible by p: count_p\n    # Probability that s_i is divisible by p: prob_i = count_p / len\n    # Probability that s_i is NOT divisible by p: 1 - prob_i\n    prob = [0.0] * n\n    for i in range(n):\n        l = int(next(it))\n        r = int(next(it))\n        total = r - l + 1\n        # count of multiples of p in [l, r]\n        cnt_p = r // p - (l - 1) // p\n        prob[i] = cnt_p / total\n    \n    # Expected money each shark gets per adjacent pair:\n    # For each adjacent pair (i, j), sharks i and j each get $1000 if product divisible by p.\n    # That happens if at least one of s_i or s_j is divisible by p.\n    # Probability(product divisible by p) = 1 - (1 - prob_i)*(1 - prob_j)\n    # So expected contribution from pair (i, j) to shark i is 1000 * P(product divisible)\n    # Same for shark j. So total expected from pair (i, j) to both is 2000 * P(divisible).\n    # We sum over all n adjacent pairs (i, i+1 mod n).\n    total_expected = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        p_i = prob[i]\n        p_j = prob[j]\n        # probability at least one divisible\n        p_pair = 1.0 - (1.0 - p_i) * (1.0 - p_j)\n        total_expected += 2000.0 * p_pair\n    \n    # Print with formatting: no trailing zeros\n    # Use .10f, then strip trailing zeros, keep at least one decimal digit?\n    # The sample shows 4500.0 and 0.0, so strip zeros but keep one if integer.\n    res = f'{total_expected:.10f}'.rstrip('0').rstrip('.')\n    if '.' not in res:\n        res += '.0'\n    print(res)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4666.6666666667\n--- want ---\n4666.666666666666"
+  }
+]

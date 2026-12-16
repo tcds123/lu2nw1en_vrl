@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a1 = int(data[0]); b1 = int(data[1])\n    a2 = int(data[2]); b2 = int(data[3])\n    a3 = int(data[4]); b3 = int(data[5])\n\n    W = max(a1, b1)\n    H = min(a1, b1)\n\n    p1 = [(a2, b2), (b2, a2)]\n    p2 = [(a3, b3), (b3, a3)]\n\n    ok = False\n    for w1, h1 in p1:\n        for w2, h2 in p2:\n            # Case 1: side by side horizontally\n            if w1 + w2 <= W and max(h1, h2) <= H:\n                ok = True\n            # Case 2: stacked vertically\n            if h1 + h2 <= H and max(w1, w2) <= W:\n                ok = True\n            # Case 3: p1 in corner, p2 in remaining L-shape\n            if w1 <= W and h1 <= H:\n                rw = W - w1\n                rh = H - h1\n                if (w2 <= rw and h2 <= H) or (w2 <= W and h2 <= rh):\n                    ok = True\n            if w2 <= W and h2 <= H:\n                rw = W - w2\n                rh = H - h2\n                if (w1 <= rw and h1 <= H) or (w1 <= W and h1 <= rh):\n                    ok = True\n\n    sys.stdout.write(\"YES\" if ok else \"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

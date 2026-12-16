@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef popcount(x: int) -> int:\n    \"\"\"Return the number of 1 bits in binary representation of x.\"\"\"\n    # f(x) = number of set bits (popcount)\n    return x.bit_count()\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    cnt = Counter()\n    ans = 0\n    for val in a:\n        f_val = popcount(val)\n        ans += cnt[f_val]\n        cnt[f_val] += 1\n        \n    sys.stdout.write(str(ans))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

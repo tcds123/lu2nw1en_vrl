@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    print(0)\n    exit()\n\nn = int(data[0])\nk = int(data[1])\na = data[2:2 + n]\n\nlucky_digits = {'4', '7'}\n\nans = 0\nfor num_str in a:\n    cnt = sum(1 for ch in num_str if ch in lucky_digits)\n    if cnt <= k:\n        ans += 1\n\nprint(ans)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

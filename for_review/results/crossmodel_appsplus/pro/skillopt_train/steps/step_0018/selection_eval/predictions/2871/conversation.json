@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndata = sys.stdin.read().split()\nit = iter(data)\nt = int(next(it))\nout_lines = []\n\nfor _ in range(t):\n    n = int(next(it))\n    voters = []\n    for i in range(n):\n        m = int(next(it))\n        p = int(next(it))\n        voters.append((m, p))\n    voters.sort(key=lambda x: (x[0], -x[1]))\n    \n    bought = 0\n    pq = []  # max-heap via negative values\n    cost = 0\n    idx = n - 1\n    \n    while idx >= 0:\n        current_m = voters[idx][0]\n        # collect all voters with required_m == current_m\n        while idx >= 0 and voters[idx][0] == current_m:\n            heapq.heappush(pq, -voters[idx][1])\n            idx -= 1\n        \n        needed = current_m - (idx + 1) - bought\n        while needed > 0 and pq:\n            cost += -heapq.heappop(pq)\n            bought += 1\n            needed -= 1\n    \n    out_lines.append(str(cost))\n\nsys.stdout.write(\"\\n\".join(out_lines))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n10\n0\n15\n--- want ---\n8\n0\n7"
+  }
+]

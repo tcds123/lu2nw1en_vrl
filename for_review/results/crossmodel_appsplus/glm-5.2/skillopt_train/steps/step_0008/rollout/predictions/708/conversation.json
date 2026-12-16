@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    h = [0] * (n + 1)\n    for i in range(1, n + 1):\n        h[i] = int(data[i])\n    \n    energy = 0\n    ans = 0\n    for i in range(1, n + 1):\n        energy += h[i - 1] - h[i]\n        if energy < 0:\n            ans += -energy\n            energy = 0\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

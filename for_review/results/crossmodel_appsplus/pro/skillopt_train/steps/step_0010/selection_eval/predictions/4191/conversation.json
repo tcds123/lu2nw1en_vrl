@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    cnt = [0] * n\n    for i in range(n):\n        l = int(next(it))\n        r = int(next(it))\n        total_choices = r - l + 1\n        # count of numbers in [l, r] that are divisible by p\n        # smallest multiple >= l\n        first = (l + p - 1) // p * p\n        last = r // p * p\n        if first <= last:\n            div = (last - first) // p + 1\n        else:\n            div = 0\n        cnt[i] = (div, total_choices)\n    # expected total dollars = 1000 * sum over edges E[ indicator(edge is happy) ] * 2? \n    # Actually, happiness per edge: each of the two sharks gets 1000 dollars. So total dollars from an edge is 2000 if product divisible. \n    # The total dollars = sum over edges 2000 * I_{edge}. By linearity, expected total = 2000 * sum over edges P(edge is happy).\n    # Edge between i and (i+1)%n is happy iff at least one of the two sharks has a number divisible by p.\n    # Because p is prime, a product is divisible by p iff at least one factor is.\n    # So P(edge is happy) = 1 - P(neither has divisible) = 1 - (1 - p_i) * (1 - p_{i+1})\n    # where p_i = count_divisible / total_choices.\n    exp = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        d1, t1 = cnt[i]\n        d2, t2 = cnt[j]\n        prob1 = d1 / t1\n        prob2 = d2 / t2\n        happy_prob = 1.0 - (1.0 - prob1) * (1.0 - prob2)\n        exp += 2000.0 * happy_prob\n    # expected total as requested\n    ans = exp\n    # format to avoid trailing zeros\n    s = f\"{ans:.10f}\".rstrip('0').rstrip('.')\n    sys.stdout.write(s)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30000\n--- want ---\n30000.0"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef f_value(x):\n    # f(x) = number of 1 bits in binary representation of x\n    cnt = 0\n    while x:\n        cnt += 1\n        x &= x - 1  # remove lowest set bit\n    return cnt\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    freq = {}\n    for i in range(1, n + 1):\n        a = int(data[i])\n        v = a.bit_count()  # Python 3.8+ built-in, same as f_value\n        freq[v] = freq.get(v, 0) + 1\n    \n    total = 0\n    for cnt in freq.values():\n        total += cnt * (cnt - 1) // 2\n    \n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

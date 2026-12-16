@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef b91decode(strng):\n    table = ('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'\n             '!#$%&()*+,./:;<=>?@[]^_`{|}~\"')\n    idx = {c: i for i, c in enumerate(table)}\n    \n    result = bytearray()\n    v = -1\n    b = 0\n    n = 0\n    \n    for c in strng:\n        if c == \"'\":\n            continue\n        d = idx[c]\n        if v < 0:\n            v = d\n        else:\n            v += d * 91\n            b |= v << n\n            if v & 8191 > 88:\n                n += 13\n            else:\n                n += 14\n            while n >= 8:\n                result.append(b & 255)\n                b >>= 8\n                n -= 8\n            v = -1\n    \n    if v >= 0:\n        result.append((b | v << n) & 255)\n    \n    return result.decode('latin-1')\n\ndef b91encode(strng):\n    table = ('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'\n             '!#$%&()*+,./:;<=>?@[]^_`{|}~\"')\n    data = strng.encode('latin-1')\n    result = []\n    ebq = 0\n    en = 0\n    ev = 0\n    \n    for byte in data:\n        ebq |= byte << en\n        en += 8\n        if en > 13:\n            ev = ebq & 8191\n            if ev > 88:\n                ebq >>= 13\n                en -= 13\n            else:\n                ev = ebq & 16383\n                ebq >>= 14\n                en -= 14\n            result.append(table[ev % 91])\n            result.append(table[ev // 91])\n    \n    if en > 0:\n        result.append(table[ebq % 91])\n        if en > 7 or ebq > 90:\n            result.append(table[ebq // 91])\n    \n    return ''.join(result)\n\ndef main():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    for line in data:\n        if not line:\n            continue\n        print(b91decode(line))\n\nif __name__ == '__main__':\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nO R\u0019\u001bÛ\u001bÈÕ\n\u001bY\u0004@\n--- want ---\n['\"Hello World!\"']"
+  }
+]

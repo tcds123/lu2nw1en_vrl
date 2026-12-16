@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem: we have B boys and G girls. An exchange happens between a boy and girl if at least one hasn't received a rose from anyone else, and each pair can exchange only once.\n\nLet me think about this. Each exchange involves one boy and one girl. The constraint \"at least one hasn't received a rose from anyone else\" means at least one participant is \"fresh\" (hasn't exchanged yet).\n\nLet me trace with B=2, G=3, expected output=8.\n\nIf we think of it as: a person who has already exchanged can still exchange with someone fresh. So the total exchanges = B*G (all possible pairs) + extra exchanges where both have already exchanged but... no, that doesn't fit.\n\nLet me reconsider. Total roses = 2 * (number of exchanges) since each exchange = 2 roses.\n\nWith B=2, G=3, answer=8, so exchanges=4.\n\nB*G = 6, not 4. Let me think differently.\n\nActually, maybe the answer is 2*(B+G-1)? For B=2,G=3: 2*(2+3-1)=8. Yes!\n\nThe reasoning: to maximize, we form a chain. Start with one person, each new person exchanges with someone already \"used\". The first exchange uses 2 fresh people. Each subsequent exchange uses 1 fresh person. With B+G people, we get (B+G-1) exchanges, each giving 2 roses = 2*(B+G-1).\n\nBut wait, exchanges must be boy-girl pairs. So we need B≥1 and G≥1, and the chain alternates. The maximum exchanges in a bipartite setting where each step needs at least one fresh participant = B+G-1 (a spanning tree of the complete bipartite graph). Each exchange = 2 roses, so total = 2*(B+G-1).\n\nFor B=2, G=3: 2*(5-1) = 8. ✓\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        b = int(data[idx]); g = int(data[idx+1]); idx += 2\n        out.append(str(2 * (b + g - 1)))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

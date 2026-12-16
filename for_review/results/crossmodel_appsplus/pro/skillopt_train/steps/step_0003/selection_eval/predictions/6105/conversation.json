@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    # Compute total xor of all a_i\n    total_xor = 0\n    for x in a:\n        total_xor ^= x\n    \n    # For even N, each scarf integer appears in exactly N-1 (odd) xors,\n    # so total_xor equals the xor of all scarf integers.\n    # Let s_i be the scarf integer of cat i.\n    # a_i = xor of all s_j for j != i.\n    # Then total_xor ^ a_i = s_i because:\n    # total_xor = s_1 ^ s_2 ^ ... ^ s_n\n    # total_xor ^ a_i = (xor of all s_j) ^ (xor of all s_j except s_i) = s_i\n    \n    res = [total_xor ^ a[i] for i in range(n)]\n    print(' '.join(map(str, res)))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

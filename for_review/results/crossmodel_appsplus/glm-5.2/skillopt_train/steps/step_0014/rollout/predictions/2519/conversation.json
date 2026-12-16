@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    queries = [int(data[i + 1]) for i in range(t)]\n    max_n = max(queries) if queries else 0\n    \n    MOD = 10**9 + 7\n    \n    # We need primes at prime indices (1-based).\n    # The k-th element of S is the p_k-th prime, where p_k is the k-th prime.\n    # We need up to max_n such elements.\n    # The max_n-th prime is at most ~7920, so we need primes up to index ~7920.\n    # The 7920-th prime is < 100000, so sieve up to 100000 is safe.\n    \n    LIMIT = 100000\n    sieve = [True] * (LIMIT + 1)\n    sieve[0] = sieve[1] = False\n    for i in range(2, int(LIMIT**0.5) + 1):\n        if sieve[i]:\n            for j in range(i * i, LIMIT + 1, i):\n                sieve[j] = False\n    \n    primes = [i for i in range(LIMIT + 1) if sieve[i]]\n    \n    # S[k] = primes[primes[k-1] - 1] for 1-based k\n    S = []\n    for k in range(1, max_n + 1):\n        idx = primes[k - 1]  # p_k, 1-based prime index\n        S.append(primes[idx - 1])  # p_k-th prime\n    \n    # Prefix sums\n    pref = [0] * (max_n + 1)\n    for i in range(1, max_n + 1):\n        pref[i] = (pref[i - 1] + S[i - 1]) % MOD\n    \n    out = []\n    for n in queries:\n        out.append(str(pref[n]))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

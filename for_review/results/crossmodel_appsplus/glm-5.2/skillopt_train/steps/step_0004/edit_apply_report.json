@@ -1,0 +1,30 @@
+[
+  {
+    "op": "insert_after",
+    "target": "### Combinatorial Counting via Category Products",
+    "content_preview": "### Brute-Force Enumeration for Small or Bounded State Spaces\nWhen the problem has a small parameter (e.g., n ≤ 7) or a provably small upper bound on the search space (e.g., the answer is guaranteed ≤",
+    "status": "applied_insert_after",
+    "index": 1
+  },
+  {
+    "op": "insert_after",
+    "target": "- If the input is a list of strings (e.g., `[\"c3\", \"d4\"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.",
+    "content_preview": "- **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\\n')` to preserve line",
+    "status": "applied_insert_after_fallback_append",
+    "index": 2
+  },
+  {
+    "op": "replace",
+    "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print",
+    "content_preview": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print",
+    "status": "applied_replace",
+    "index": 3
+  },
+  {
+    "op": "replace",
+    "target": "- **Algorithm Verification**: Before finalizing, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathem",
+    "content_preview": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-bre",
+    "status": "applied_replace",
+    "index": 4
+  }
+]

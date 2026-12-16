@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    kind = data[2]\n    if kind == \"week\":\n        # 2016 is a leap year with 366 days = 52 weeks + 2 days\n        # Jan 1, 2016 is Friday (day 5)\n        # Days 1..7 occur 53 times if they are Friday(5) or Saturday(6)\n        if x == 5 or x == 6:\n            print(53)\n        else:\n            print(52)\n    else:  # \"month\"\n        # Count months with at least x days in 2016\n        days_in_month = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n        ans = sum(1 for d in days_in_month if d >= x)\n        print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

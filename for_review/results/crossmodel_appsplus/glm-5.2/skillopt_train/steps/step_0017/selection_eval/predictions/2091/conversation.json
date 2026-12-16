@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Two conditions must hold: the total sum must be even (each operation decreases total by 2), and no single element can exceed the sum of all others (since each operation on that element requires a different element to pair with).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    total = sum(a)\n    mx = max(a)\n    if total % 2 == 0 and mx <= total - mx:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

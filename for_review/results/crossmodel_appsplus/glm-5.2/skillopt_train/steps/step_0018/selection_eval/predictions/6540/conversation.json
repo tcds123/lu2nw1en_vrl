@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem: with B boys and G girls, each exchange involves one boy and one girl. The constraint \"at least one hasn't received a rose\" means we can't have both already paired. This is a bipartite matching where each person can exchange with at most one other person (since a rose is exchanged only once per person).\n\nThe maximum number of exchanges is min(B, G), and each exchange uses 2 roses (one from each side), giving 2 * min(B, G) roses total.\n\nVerifying with sample: B=2, G=3 → min=2 → 2*2=4. But expected output is 8.\n\nLet me reconsider: \"exchanging means both give rose to each other\" - so each exchange = 2 roses. But output is 8 for (2,3). That's 2*B*G/min... Let me check: 2*2*3=12, no. 2*(B+G-1)=2*4=8. Yes!\n\nThe formula is 2*(B+G-1): we can form a chain where B-1 boys pair with girls, and G-1 girls pair with boys, but sharing... Actually 2*(B+G-1) = 2*B + 2*G - 2. For (2,3): 4+6-2=8. ✓\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        b = int(data[idx]); g = int(data[idx+1]); idx += 2\n        out.append(str(2 * (b + g - 1)))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    nums = list(map(int, data))\n    n = len(nums)\n    if n < 3:\n        print(\"False\")\n        return\n    min_left = [0] * n\n    min_left[0] = nums[0]\n    for i in range(1, n):\n        min_left[i] = min(min_left[i - 1], nums[i])\n    stack = []\n    found = False\n    for j in range(n - 1, -1, -1):\n        if nums[j] > min_left[j]:\n            while stack and stack[-1] <= min_left[j]:\n                stack.pop()\n            if stack and stack[-1] < nums[j]:\n                found = True\n                break\n            stack.append(nums[j])\n    print(\"true\" if found else \"false\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

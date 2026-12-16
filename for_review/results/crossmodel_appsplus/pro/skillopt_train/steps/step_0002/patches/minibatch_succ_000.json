@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "For problems where multiple queries refer to prefixes of a sorted canonical ordering, process queries offline grouped by prefix size and use a Fenwick tree (Binary Indexed Tree) with order-statistic queries to maintain the set of 'chosen' elements dynamically.",
+    "When a problem can be reduced to checking whether a target variable satisfies a simple equation with a bounded unknown, enumerate the bounded variable (e.g., digit sum 1..162) and solve the quadratic/direct equation for the target, verifying the candidate.",
+    "When input contains lines with fixed prefixes (e.g., 'A.', 'B.') but the content may contain separator characters, read the raw lines and split on the first occurrence of the delimiter rather than using generic tokenization.",
+    "For problems where a sequential process must satisfy a monotonic invariant (e.g., mex availability), maintain the invariant with a while loop updating the tracked state, and fail as soon as a violation is detected."
+  ],
+  "patch": {
+    "reasoning": "The successful trajectories exhibit several patterns not yet covered by the skill: (1) offline-query processing with Fenwick trees for order-statistic queries over dynamic sets (Trajectory 1), (2) reducing to an equation with a bounded parameter and solving/enumerating candidates (Trajectory 2), (3) handling fixed-prefix input lines by finding the first delimiter instead of tokenizing (Trajectory 7), (4) maintaining a monotonic invariant like mex incrementally and failing early on violation (Trajectory 8). These generalize well across different problem types and complement existing efficiency/DP patterns.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Enumerating Bounded Variables\n- When the solution involves an unknown with a known small range (e.g., digit sum up to 9*number_of_digits), iterate over all possible values and solve the remaining constraints directly.\n- Verify each candidate satisfies all original conditions (e.g., digit sum matches, equation holds)."
+      },
+      {
+        "op": "append",
+        "content": "## Offline Queries with Fenwick Tree\n- For queries asking for the k-th element in a growing set ordered by some criteria, sort the elements by their natural addition order (e.g., best values first).\n- Group queries by prefix size, sweep k from 1..n, insert the next element into a Fenwick tree, and answer queries using order-statistic selection (binary lifting on BIT).\n- This runs in O((n+m)log n) and avoids rebuilding the subsequence for each query."
+      },
+      {
+        "op": "append",
+        "content": "## Input with Fixed-Prefix Lines\n- When each line starts with a known prefix (e.g., 'A.', 'B.') followed by variable content, use `sys.stdin.read().splitlines()` and find the first '.' to separate the prefix from the payload, rather than tokenizing by whitespace.\n- This preserves the content that may contain underscores or other non-alphanumeric characters."
+      },
+      {
+        "op": "append",
+        "content": "## Sequential Invariants with Early Exit\n- If a process must maintain a monotonic invariant (like the mex of a growing set), track the invariant with a while loop that advances it as new elements arrive.\n- Fail and output the step number as soon as a newly required element violates the current invariant (e.g., mex requirement larger than current)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

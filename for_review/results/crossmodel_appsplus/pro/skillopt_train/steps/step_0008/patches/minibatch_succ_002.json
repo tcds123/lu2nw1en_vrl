@@ -1,0 +1,27 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Early return after precomputation guard: checking necessary conditions (e.g., parity, empty adjacency, total_sum % 3 != 0) before the main algorithm and printing/returning immediately.",
+    "Greedy step-by-step feasibility check: when constructing a sequence (e.g., lexicographically minimal path), at each step try options in priority order and verify that the remaining budget can still reach the goal using distance + (remaining - distance) % 2 == 0.",
+    "Accumulator pattern for split-point counting: maintain a running counter of prefix matches (e.g., prefix sum == target) and, when a complementary suffix condition is met (e.g., prefix sum == 2*target), add the accumulated count to the answer. This avoids nested loops.",
+    "Combinatorial feasibility via parity/waste moves: in grid/cycle problems where you can always insert a back-and-forth pair to consume 2 extra steps, the existence condition reduces to `dist <= remaining and (remaining - dist) % 2 == 0`."
+  ],
+  "patch": {
+    "reasoning": "These four patterns are reinforced across multiple successful trajectories and are currently not explicitly covered in the skill. They reduce runtime, prevent unnecessary computation, and encode concise feasibility checks. Two are new guards/checks, one is a greedy construction pattern, and one is an accumulator pattern.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Early Feasibility Guards\n- Before launching into the main algorithm, check trivial necessary conditions and immediately output the answer if they fail. Examples:\n  - If a total sum must be divisible by `k` for equal partition, reject when `total % k != 0`.\n  - If every valid cycle on a bipartite graph must have even length, reject odd `k` at the start.\n  - If the start cell has no empty neighbours, output \"IMPOSSIBLE\" immediately.\n- This avoids deep logic on inputs that inherently cannot yield a solution."
+      },
+      {
+        "op": "append",
+        "content": "\n## Greedy Construction with Remaining-Steps Check\n- When constructing a sequence (e.g., lexicographically smallest path of exact length), iterate step by step. At each position, try the allowed moves in priority order and pick the first one for which the remaining steps can still reach the target.\n- The typical reachability check is: `dist <= remaining and (remaining - dist) % 2 == 0`, where `dist` is the shortest distance from the candidate cell to the target. This exploits the ability to waste 2 steps at a time (back-and-forth) on any graph with at least one edge.\n- Precompute shortest distances from the target (or to the target) via BFS, then use the check greedily."
+      },
+      {
+        "op": "append",
+        "content": "\n## Split-Point Accumulator\n- For counting ways to split an array into three contiguous parts with equal sum = `target`, track prefix sums while iterating:\n  - Maintain `cnt` = number of positions where prefix sum equals `target`.\n  - When prefix sum equals `2*target` and we are not at the very last element, add `cnt` to the answer.\n- This runs in O(n) and naturally enforces the order `i <= j` without nested loops."
+      }
+    ]
+  },
+  "source_type": "success"
+}

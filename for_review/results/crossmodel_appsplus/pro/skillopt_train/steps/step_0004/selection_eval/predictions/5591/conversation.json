@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        M = int(next(it))\n        costs = [0] * N\n        for i in range(N):\n            costs[i] = int(next(it))\n        # Each set: (price, bitmask)\n        sets = []\n        for _ in range(M):\n            P = int(next(it))\n            Q = int(next(it))\n            mask = 0\n            for __ in range(Q):\n                meal = int(next(it)) - 1  # 0-indexed\n                mask |= 1 << meal\n            sets.append((P, mask))\n        # DP over subsets\n        # dp[mask] = minimum cost to cover mask\n        # Initialize with buying meals separately:\n        INF = 10 ** 18\n        dp = [INF] * (1 << N)\n        dp[0] = 0\n        # Base: buying individual meals\n        for i in range(1, 1 << N):\n            # sum costs of meals in the set\n            s = 0\n            j = i\n            idx = 0\n            while j:\n                if j & 1:\n                    s += costs[idx]\n                j >>= 1\n                idx += 1\n            dp[i] = s\n        # Use each set to try to improve dp\n        for P, mask in sets:\n            for state in range(1 << N):\n                new_state = state | mask\n                if dp[state] + P < dp[new_state]:\n                    dp[new_state] = dp[state] + P\n        # The answer is dp[(1<<N)-1]\n        out_lines.append(str(dp[(1 << N) - 1]))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

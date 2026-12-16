@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    \n    # Number of full moves possible: floor(n / k)\n    full_moves = n // k\n    # Sasha wins if he makes strictly more moves than Lena.\n    # Sasha moves on turns 1, 3, 5, ... Lena on turns 2, 4, 6, ...\n    # Sasha wins iff total full moves is odd.\n    if full_moves % 2 == 1:\n        sys.stdout.write(\"YES\\n\")\n    else:\n        sys.stdout.write(\"NO\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

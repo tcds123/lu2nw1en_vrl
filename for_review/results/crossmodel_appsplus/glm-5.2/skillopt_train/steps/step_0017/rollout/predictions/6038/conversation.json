@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    nums = []\n    for _ in range(n):\n        nums.append(int(data[idx])); idx += 1\n    k = int(data[idx]); idx += 1\n    t = int(data[idx]); idx += 1\n\n    if k <= 0 or t < 0:\n        print(\"false\")\n        return\n\n    # Bucket approach: bucket size = t+1, check same bucket and adjacent buckets\n    buckets = {}\n    width = t + 1  # if t is huge this could overflow in other languages, but Python handles big ints\n\n    result = False\n    for i, val in enumerate(nums):\n        if i > k:\n            # remove element that's now out of the k-distance window\n            old = nums[i - k - 1]\n            b = old // width\n            if b in buckets and buckets[b] == old:\n                del buckets[b]\n\n        b = val // width\n        if b in buckets:\n            result = True\n            break\n        if (b - 1) in buckets and abs(val - buckets[b - 1]) <= t:\n            result = True\n            break\n        if (b + 1) in buckets and abs(val - buckets[b + 1]) <= t:\n            result = True\n            break\n        buckets[b] = val\n\n    print(\"true\" if result else \"false\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

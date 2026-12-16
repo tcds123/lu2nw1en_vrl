@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k = int(data[0])\n    # Each digit 8 contributes 2 loops. We need exactly k loops.\n    # If k is even, use k/2 eights. If k is odd, use one 4 (1 loop) and (k-1)/2 eights.\n    if k % 2 == 0:\n        n = k // 2\n    else:\n        n = 1 + (k - 1) // 2\n    # Check if the number of digits exceeds 18 (max for 10^18)\n    if n > 18:\n        print(-1)\n    else:\n        if k % 2 == 0:\n            print('8' * (k // 2))\n        else:\n            print('4' + '8' * ((k - 1) // 2))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

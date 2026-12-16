@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "input_format_inference_error",
+      "count": 4,
+      "description": "Agent guesses stdin format from LeetCode-style scaffolds instead of inferring from examples, causing crashes (trajectories 1, 4, 6, 8)."
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 4,
+      "description": "Core algorithm is fundamentally wrong: misinterprets problem definition or takes invalid algebraic shortcut (trajectories 2, 3, 5, 7)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The most prevalent systematic failure is input format inference: when presented with LeetCode-style scaffolds (class Solution, function signatures), the agent guesses the stdin format (e.g., assuming dimensions are prepended to grids, or using eval() for lists) instead of inferring it from the provided examples. This causes crashes on 4/8 trajectories. The second pattern is algorithm logic errors where the agent takes a flawed shortcut or misinterprets the problem definition without verifying against examples. The edits add a rule to always infer stdin format from examples and a checklist item to verify algorithm logic against all examples before submitting.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- For multi-test-case problems, use an index pointer to walk through `data` sequentially.",
+        "content": "- **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `[\"c3\", \"d4\"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`."
+      },
+      {
+        "op": "replace",
+        "target": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.",
+        "content": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.\n- **Algorithm Verification**: Before finalizing, manually trace your core algorithm logic against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state)."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

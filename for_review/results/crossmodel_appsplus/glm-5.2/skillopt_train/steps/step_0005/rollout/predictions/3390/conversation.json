@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        costs = []\n        for _ in range(n):\n            costs.append(int(data[idx])); idx += 1\n        w = int(data[idx]); idx += 1\n        y = int(data[idx]); idx += 1\n        \n        if y > n or y > w:\n            out.append(\"Not Possible\")\n            continue\n        \n        costs.sort()\n        min_cost = sum(costs[:y-1]) + (w - (y - 1)) * costs[y-1]\n        out.append(str(min_cost))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n53\nNot Possible\n--- want ---\n18\nNot Possible"
+  }
+]

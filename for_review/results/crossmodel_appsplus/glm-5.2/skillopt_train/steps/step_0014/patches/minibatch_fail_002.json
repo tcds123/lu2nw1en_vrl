@@ -1,0 +1,41 @@
+{
+  "batch_size": 4,
+  "failure_summary": [
+    {
+      "failure_type": "output_format_error",
+      "count": 1,
+      "description": "Float output with 10 decimal places (2.5000000000) rejected when expected output is 2.5 (exact string match, not tolerance-based)."
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 1,
+      "description": "Lucky number index: binary encoding formula off by factor of 2, producing 8094 instead of 157."
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 1,
+      "description": "LeetCode-style LIS problem: output format mismatch (raw integer vs bracketed repr) causing nonzero returncode."
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 1,
+      "description": "Complex simulation problem: agent produced no code (truncated/incomplete), causing crash."
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch shows two systematic patterns: (1) Float output with forced decimal places fails when the checker expects exact string match (not tolerance-based) — the skill says 'do not print 166.000000 unless specified' but agents still use f'{x:.10f}' when examples show that format, not realizing the checker may do exact comparison. (2) LeetCode-style problems with integer return values still fail because agents print raw values instead of bracketed repr. The existing skill content covers these but isn't emphatic enough about the exact-match checker behavior and the default bracket rule.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+        "content": "- **Output Format**: Ensure the output format matches the expected format exactly. The checker may compare stdout as an **exact string**, not with floating-point tolerance, even when the problem says answers within 10^{-9} are accepted. If the expected output shows `2.5`, printing `2.5000000000` will FAIL. Match the number of decimal places shown in the examples. If examples show 10 decimal places, use `f'{x:.10f}'`. If examples show no decimal places or fewer, match that. When in doubt and the problem specifies a tolerance, printing with 10 decimal places is usually safe ONLY if the examples also show 10 decimal places."
+      },
+      {
+        "op": "replace",
+        "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.",
+        "content": "- **Single-value LeetCode output (CRITICAL)**: When a problem has a `class Solution` scaffold, the expected output is almost ALWAYS the Python `repr()` of the return value, wrapped in brackets. For a single integer: `print(f'[{result}]')`. For a single string: `print('[' + repr(result) + ']')`. For a boolean: `print('[' + str(result) + ']')` (Python capitalized `True`/`False`). Do NOT print the raw value. This is the #1 most common output format error — when in doubt with a LeetCode scaffold, ALWAYS wrap in brackets."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

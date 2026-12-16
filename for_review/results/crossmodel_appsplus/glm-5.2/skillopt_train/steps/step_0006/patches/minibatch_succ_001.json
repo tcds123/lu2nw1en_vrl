@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Running balance/greedy single-pass: process elements left-to-right maintaining a running accumulator (balance, min-so-far) to answer pairing/cost questions in O(n) without nested loops",
+    "Divisor-pair enumeration up to sqrt: count factor pairs by iterating i up to sqrt(x), checking x%i==0, and handling i==j vs i!=j",
+    "Bidirectional bound propagation for grid fill: compute upper bounds from bottom-right and lower bounds from top-left, then assign each cell its maximum feasible value",
+    "Final verification pass after assignment: after filling/assigning values, do a separate pass to verify all constraints hold before outputting the answer"
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and represent generalizable techniques not yet covered in the skill. The running-balance pattern (trajs 5, 8) is a broadly applicable greedy technique. Divisor enumeration (traj 7) is a common number-theory shortcut. Bidirectional bound propagation (traj 4) generalizes to any grid/matrix fill problem with constraints from multiple directions. The final verification pass (traj 4) is a defensive technique that catches bugs before output.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Space-Optimized 1D DP (Knapsack Style)",
+        "content": "### Running Balance / Greedy Single-Pass\nWhen processing elements left-to-right where each element either contributes to or consumes from a shared pool, maintain a running accumulator instead of nested loops. This applies to cost minimization (free vs paid operations), max-difference, and resource allocation:\n```python\n# Max difference: track running min, compute diff at each step\nmin_so_far = a[0]\nfor i in range(1, n):\n    diff = a[i] - min_so_far\n    if diff > max_diff: max_diff = diff\n    if a[i] < min_so_far: min_so_far = a[i]\n\n# Cost minimization: track running balance of free credits\nbal = 0; ans = 0\nfor x in a:\n    if x > 0: bal += x\n    elif x < 0:\n        use = min(bal, -x)\n        bal -= use\n        ans += (-x) - use  # remainder costs coins\n```\nThis turns O(n²) pairing into O(n). Verify the greedy choice (use free credits first) is optimal before committing."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Running Balance / Greedy Single-Pass",
+        "content": "### Divisor-Pair Enumeration up to sqrt\nWhen counting factor pairs of x (e.g., cells i×j = x in a table), iterate i from 1 to √x. For each i where x % i == 0, let j = x // i. If both i and j are within bounds, count the pair. Handle i == j (count once) vs i != j (count twice):\n```python\ncount = 0\ni = 1\nwhile i * i <= x:\n    if x % i == 0:\n        j = x // i\n        if i <= n and j <= n:\n            count += 1 if i == j else 2\n    i += 1\n```\nThis is O(√x) instead of O(n) or O(x)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Divisor-Pair Enumeration up to sqrt",
+        "content": "### Bidirectional Bound Propagation for Grid Fill\nWhen filling a grid where each cell is constrained by neighbors on multiple sides (e.g., strictly increasing rows and columns), compute bounds from both directions:\n1. **Upper bounds**: propagate from the bottom-right boundary inward. `hi[i][j] = min(hi[i+1][j]-1, hi[i][j+1]-1)`.\n2. **Lower bounds**: propagate from the top-left boundary inward. `lo[i][j] = max(lo[i-1][j]+1, lo[i][j-1]+1)`.\n3. For each fillable cell, assign the maximum feasible value (`hi[i][j]`). For fixed cells, verify `lo ≤ val ≤ hi`.\n4. If any cell has `lo > hi`, the problem is impossible.\nThis avoids iterative relaxation and runs in O(n·m)."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+        "content": "- **Final Verification Pass**: After filling, assigning, or modifying values in a grid/array, do a separate pass to verify all constraints hold (e.g., strictly increasing rows/columns, no overlaps, all values in range) before outputting the answer. This catches bugs in the assignment logic that might otherwise produce silently wrong results."
+      }
+    ]
+  },
+  "source_type": "success"
+}

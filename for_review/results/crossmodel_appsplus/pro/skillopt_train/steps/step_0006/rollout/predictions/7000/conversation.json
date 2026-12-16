@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        total_negative_sum = 0\n        min_prefix = 0\n        prefix = 0\n        for _ in range(n):\n            a = int(next(it))\n            prefix += a\n            if prefix < min_prefix:\n                min_prefix = prefix\n            if a < 0:\n                total_negative_sum += -a  # sum of absolute values of negative numbers\n        # The answer is total_negative_sum - min_prefix.\n        # Wait, min_prefix is negative (or zero), so subtracting min_prefix adds its absolute value.\n        # Let's be explicit: we need total_negative_sum + abs(min_prefix)\n        ans = total_negative_sum - min_prefix  # since min_prefix <= 0, this works.\n        out_lines.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n9\n1\n10\n3\n36\n6000000000\n0\n--- want ---\n3\n0\n4\n1\n8\n3000000000\n0"
+  }
+]

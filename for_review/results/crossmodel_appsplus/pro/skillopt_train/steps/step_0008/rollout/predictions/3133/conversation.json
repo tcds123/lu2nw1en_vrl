@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        heights = [int(next(it)) for _ in range(n)]\n        # Count frequencies\n        freq = Counter(heights)\n        # The number of pairs we can form is bounded by the number of ones we have\n        # Rahul can either kill one at a time or kill two people of *different* heights together.\n        # Operation 1: kill 1 person (cost 1 kill)\n        # Operation 2: kill 2 people of different heights (cost 1 kill)\n        # We want to minimize total kills.\n        # This is equivalent to: maximize the number of pairs (a, b) with a != b,\n        # because each such pair saves one kill compared to killing both individually.\n        # The maximum number of such pairs is min( total_people // 2, total_people - max_freq )\n        # Because each pair uses two people and we cannot pair two people of the same height.\n        total = n\n        max_freq = max(freq.values()) if freq else 0\n        max_pairs = min(total // 2, total - max_freq)\n        # Total kills = total people - max_pairs (since each pair replaces 2 individual kills with 1 kill)\n        ans = total - max_pairs\n        out_lines.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

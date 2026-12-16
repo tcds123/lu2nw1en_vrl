@@ -1,0 +1,54 @@
+{
+  "reasoning": "The failure-driven merged patch group contains a single consolidated edit that replaces the entire 'Output — ABSOLUTE REQUIREMENT' section with an expanded version (support_count=13, merge_level=1). The success-driven group contains 7 append edits totaling 7 distinct patterns (support_counts 3-8 each, merge_level=1). There are no conflicts between the failure edit (a replace of a specific section) and any of the success appends. All success edits are new sections with patterns not covered by that failure edit (or by previously existing skill content). Failure patches take priority per guideline 1; the failure replace is preserved intact. All 7 success appends are preserved since they cover distinct, useful patterns not addressed by the failure edit. No deduplication needed. No edits target protected content (no SLOW_UPDATE markers present). Support_count and source_type carried forward from input groups.",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- For floating-point results, strip superfluous trailing zeros: use `print(f'{result:.10f}'.rstrip('0').rstrip('.'))` or `print(str(result).rstrip('0').rstrip('.'))` to avoid printing `2100.0000000000` when `2100.0` is expected.\n- For integer results, ensure you output exactly the expected Python type. If the sample output shows a list (e.g., `[9]`, `[0]`), you MUST print a list, not a bare integer. Use `print([result])` if a single-element list is needed. Verify against the sample output character-by-character.",
+      "content": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- **Float output**: NEVER use a fixed‑decimal‑place format (e.g., `f\"{val:.4f}\"`, `f\"{val:.12f}\"`) because it appends trailing zeros that fail exact‑match judges. Instead ALWAYS use `print(f'{val:.10f}'.rstrip('0').rstrip('.'))` or `print(str(val).rstrip('0').rstrip('.'))`. Examples: `0.125` not `0.125000000000`; `72090` not `72090.0000`.\n- **List output required by sample**: If the problem’s sample output shows any list (e.g., `[9]`, `[0]`, `[True]`, `[1,2]`, `[[1]]`), you MUST print a Python list. Never print a bare value. For a boolean result that must be returned as a list, use `print([True])` or `print([False])` — never `print(true)` or `print(false)`.\n- **Exact character match**: After writing your `print` statement, mentally compare your output to the sample character‑for‑character (brackets, commas, quotes, casing). Fix any difference BEFORE closing the block.",
+      "support_count": 13,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Online Maximum of Transformed Keys\n- For problems where every item must satisfy a global envelope (e.g., all rectangles fit into a wallet, all intervals fit into a range), maintain running maxima of transformed quantities (e.g., `max(min(x,y))`, `max(max(x,y))`). Answer envelope queries in O(1) by comparing envelope dimensions against these maxima instead of storing all items.\n- This pattern avoids O(n) per query when the condition depends only on extreme values of the collection.",
+      "support_count": 3,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Greedy Interval Scheduling per Resource\n- When customers/items each require a specific resource (compartment, machine, etc.) and intervals belonging to the same resource are independent, group intervals by resource. For each group, sort by end time and greedily select non-overlapping intervals to maximize count.\n- This works for any number of resources K (even 10^9), as long as only intervals sharing the same resource can conflict.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Nested Segment Detection\n- To find whether one segment [l_i, r_i] is contained in another [l_j, r_j] (l_i >= l_j and r_i <= r_j), sort all segments by (l ascending, r descending). Then scan while tracking the maximum r seen so far. If the current segment's r <= max_r, it is nested inside the segment that produced max_r.\n- This O(n log n) approach handles up to 3·10^5 segments.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Rightward Movement Feasibility via Prefix Counts\n- For binary strings where a '1' can only swap rightwards with a '0', the transformation S → P is possible exactly when:\n  1. S and P have equal number of '1's.\n  2. In every prefix, the count of '1's in S is ≥ count of '1's in P.\n- This prefix-balance condition captures the impossibility of moving a '1' left to fill a deficit.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Balanced Multiset via Divisor Iteration\n- When you need a multiset of letters where exactly m distinct letters appear, each exactly n/m times (with n divisible by m), and you can change characters arbitrarily, the minimum number of changes = n - sum_{i in top m frequencies} min(freq[i], n/m).\n- Sort the 26 letter frequencies descending, take the highest m (including zeros if needed), sum the capped values, subtract from n. Iterate m over divisors of n (1..26) to find the global minimum.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Server/Job Simulation with Queue and Free-Time\n- Maintain `free_time` (moment server becomes free) and a queue of pending jobs.\n- For each new job (t, d): while `free_time <= t` and queue not empty, pop a job and update `free_time = free_time + dur`, recording its finish time.\n- Then if `free_time <= t` and queue empty, start new job immediately: `free_time = t + d`.\n- Else if queue size < b, push (index, d); otherwise reject.\n- After processing all arrivals, drain the remaining queue by repeatedly popping and updating `free_time`.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Divisibility/Elimination via Sieve over Existence Array\n- When we need to eliminate elements that have another element dividing them, create a boolean `exists` array up to max value.\n- For each distinct value v (with frequency count), iterate over multiples m = v, 2v, 3v… inside the array bounds:\n  - If m == v: mark as invalid only if freq[v] > 1.\n  - If m > v and exists[m]: mark m as invalid.\n- This O(max_val log max_val) sieve replaces per‑element divisor checking and handles up to 1e6 range efficiently.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

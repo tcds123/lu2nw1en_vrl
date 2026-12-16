@@ -1,0 +1,17 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Greedy selection of items based on sorted diff (a_i - b_i) with dual condition (minimum count + all negatives) to minimize total cost.",
+    "Stack-based in-place removal of consecutive triple pattern (e.g., 'abc') by checking last three elements and popping on match.",
+    "Precomputation of largest prime factor via sieve up to max element, then single-pass frequency count with tie-breaking (highest prime for max frequency).",
+    "Optimal group-size split for convex cost function: distribute extra items as evenly as possible among groups, iterate over number of groups to find min cost.",
+    "Pattern-based combinatorial counting in binary numbers (exactly one zero) using generation by length and zero position, then range count via prefix difference.",
+    "Modular-equation counting over infinite prefix concatenation: handle delta=0 (infinite or single empty prefix) and delta≠0 (count integer k>=0 solutions for each remainder).",
+    "Topological propagation of max-path-length states on DAG with at most two outgoing edges per node: close nodes when state reaches 2 to eliminate paths of length >=2."
+  ],
+  "patch": {
+    "reasoning": "All 8 trajectories are successful and pass their tests. The patterns observed are specific algorithmic techniques already well-covered by the existing skill sections (greedy sorting, stack matching, sieve precomputation, prefix-sum counting, DAG state propagation, etc.). No new generalizable behavior pattern appears across multiple trajectories that is not already encoded. The skill document already includes sections on incremental computation, DP state management, efficiency patterns, problem simplification, edge-case guards, and output formatting — all of which these trajectories exemplify. Therefore, no edits are warranted.",
+    "edits": []
+  },
+  "source_type": "success"
+}

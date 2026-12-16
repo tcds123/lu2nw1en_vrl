@@ -1,0 +1,25 @@
+{
+  "batch_size": 7,
+  "success_patterns": [
+    "Offline query processing: sort queries by a parameter, incrementally build state, and answer queries in sorted order to avoid recomputation.",
+    "Mathematical reformulation: reformulate counting/summation problems using number-theoretic identities (Euler's totient, inclusion-exclusion, modular arithmetic) to derive closed-form or O(1) formulas instead of brute-force iteration.",
+    "Greedy lexicographic optimization: for 'remove/insert k elements to get lexicographically smallest/largest result' problems, scan for the first position where a local decision improves the result (e.g., first s[i] > s[i+1] for removal).",
+    "Line-based input parsing: use sys.stdin.read().splitlines() when input lines contain spaces or structured prefixes that token-based .split() would break apart."
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and represent reusable competitive programming strategies not yet covered in the skill. Offline query processing (Trajectory 5) is a broadly applicable technique for problems with many queries. Mathematical reformulation (Trajectories 6, 7) converts naive O(n) or worse approaches into O(1) or O(√n) formulas. Greedy lexicographic optimization (Trajectory 1) is a common pattern for string/sequence manipulation problems. Line-based parsing (Trajectory 4) complements the existing token-based parsing guidance for inputs where line structure matters.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Deferred State Updates for Grouped Transitions",
+        "content": "\n### Offline Query Processing\nWhen a problem has multiple queries that each depend on a parameter (e.g., \"for k=X, find the answer\"), sort queries by that parameter and process them incrementally. Build the answer state as the parameter grows, answering all queries at each level. This avoids recomputing from scratch for each query.\n```python\nqueries.sort(key=lambda q: q[0])  # sort by k\nqi = 0\nfor k_val in range(1, n + 1):\n    # incrementally add the k_val-th element to the state\n    update_state(k_val)\n    while qi < m and queries[qi][0] == k_val:\n        ans[queries[qi][2]] = query_state(queries[qi][1])\n        qi += 1\n```\n\n### Mathematical Reformulation\nBefore iterating over a range, check if a closed-form or number-theoretic formula exists. Common patterns:\n- **Counting numbers coprime to a set**: use Euler's totient φ(LCM) for periodic counts, then handle the remainder block.\n- **Summation over two independent variables**: factor the double sum into a product of single sums: `Σ_k Σ_r f(k)·g(r) = (Σ_k f(k)) · (Σ_r g(r))`.\n- **Modular arithmetic**: use modular inverses for division under a modulus (e.g., `inv2 = (MOD + 1) // 2` for division by 2 when MOD is odd).\n\n### Greedy Lexicographic Optimization\nFor problems asking to remove/insert elements to get the lexicographically smallest or largest result, scan for the first position where a local decision improves the outcome:\n- **Remove at most one character for smallest string**: find the first `i` where `s[i] > s[i+1]`; removing `s[i]` is optimal. If no such `i` exists, the string is non-decreasing, so remove the last character.\n- This generalizes: the first \"descent\" (or \"ascent\" for largest) is the optimal removal point."
+      },
+      {
+        "op": "insert_after",
+        "target": "- For multi-test-case problems, use an index pointer to walk through `data` sequentially.",
+        "content": "- **Line-based parsing**: when input lines contain spaces or structured prefixes (e.g., `A.description`, grid rows), use `sys.stdin.read().splitlines()` to preserve line structure, then parse each line individually. Token-based `.split()` merges across lines and loses structure."
+      }
+    ]
+  },
+  "source_type": "success"
+}

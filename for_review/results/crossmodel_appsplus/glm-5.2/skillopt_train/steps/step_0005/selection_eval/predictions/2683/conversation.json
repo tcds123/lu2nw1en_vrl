@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom math import gcd\nfrom functools import reduce\n\ndef survivor(zombies):\n    nums = [x for x in zombies if x > 0]\n    if not nums:\n        return -1\n    g = reduce(gcd, nums)\n    if g != 1:\n        return -1\n    m = min(nums)\n    INF = float('inf')\n    dp = [INF] * m\n    dp[0] = 0\n    for x in nums:\n        for r in range(m):\n            if dp[r] != INF:\n                nr = (r + x) % m\n                if dp[r] + x < dp[nr]:\n                    dp[nr] = dp[r] + x\n    max_reachable = max(dp)\n    return max_reachable - m\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    zombies = [int(x) for x in data]\n    print(survivor(zombies))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

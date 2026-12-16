@@ -1,0 +1,23 @@
+{
+  "batch_size": 3,
+  "success_patterns": [
+    "Greedy simulation with early termination: simulate step-by-step, checking feasibility at each step and returning -1/error immediately if a constraint is violated, rather than computing the full result and validating afterward.",
+    "Total-sum-then-correct approach: compute the total of all items, then if the total violates a parity/divisibility constraint, subtract the smallest item that causes the violation (e.g., smallest odd number to make an odd sum even)."
+  ],
+  "patch": {
+    "reasoning": "All three successful trajectories share a common meta-pattern: they use a single-pass greedy simulation that checks feasibility at each step and terminates early on failure, rather than computing a full result and validating post-hoc. This is a broadly applicable pattern for problems involving resource constraints (fuel, capacity, etc.) where infeasibility can be detected mid-simulation. The skill mentions greedy feasibility checks in the context of binary search, but not as a standalone simulation pattern with early termination. The second pattern (total-then-correct) is a specific instance of the existing 'Look for Mathematical Simplifications' but worth making explicit as it appears in trajectory 1 and is a common competitive programming idiom.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Binary Search on Answer with Greedy Feasibility",
+        "content": "### Greedy Simulation with Early Termination\nWhen a problem involves sequential decisions with a resource constraint (fuel, capacity, time), simulate step-by-step greedily: at each step, make the locally optimal choice (e.g., refuel only when you can't reach the next refuel point). Check feasibility at each step and **terminate immediately** with the failure answer (e.g., `-1`) if any step violates the constraint. This is simpler and less error-prone than computing a full result and validating afterward:\n```python\nfuel = b\nrefuels = 0\nfor i in range(k):\n    # travel to checkpoint\n    if fuel < dist_to_checkpoint:\n        print(-1); return\n    fuel -= dist_to_checkpoint\n    # refuel only if needed to reach next refuel opportunity\n    if fuel < dist_to_next_refuel:\n        fuel = b\n        refuels += 1\n    # travel to endpoint\n    if fuel < dist_to_endpoint:\n        print(-1); return\n    fuel -= dist_to_endpoint\nprint(refuels)\n```\nKey: the 'next refuel opportunity' distance includes the endpoint of the current leg plus the distance to the station on the next leg, since the station is revisited after reaching the endpoint."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.",
+        "content": "- **Total-then-correct**: When maximizing a sum subject to a divisibility/parity constraint, compute the total of all items first. If the total already satisfies the constraint, that's the answer. If not, subtract the smallest item whose removal fixes the violation (e.g., if the sum is odd and you need even, subtract the smallest odd number). This works because removing any single violating item fixes the parity, and removing the smallest one maximizes the remaining sum."
+      }
+    ]
+  },
+  "source_type": "success"
+}

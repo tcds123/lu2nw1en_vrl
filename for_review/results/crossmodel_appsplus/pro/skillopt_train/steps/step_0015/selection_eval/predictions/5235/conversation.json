@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        m = int(next(it))\n        a = [[int(next(it)) for _ in range(m)] for _ in range(n)]\n\n        # cells with same step index (distance from start) must be equal\n        # dist from (1,1) to (n,m) is (n-1)+(m-1) = n+m-2\n        max_dist = n + m - 2\n        # group by step d -> list of values\n        groups = [[] for _ in range(max_dist + 1)]\n        for i in range(n):\n            for j in range(m):\n                d = i + j\n                groups[d].append(a[i][j])\n\n        # for each step d, we must make everything equal to either 0 or 1\n        # but symmetric pairs: d and max_dist - d must match\n        ans = 0\n        for d in range((max_dist + 1) // 2):\n            d2 = max_dist - d\n            combined = groups[d] + groups[d2]\n            zeros = combined.count(0)\n            ones = len(combined) - zeros\n            ans += min(zeros, ones)\n        # if max_dist is even, the middle group must be all equal (just choose majority)\n        if max_dist % 2 == 0:\n            mid = max_dist // 2\n            g = groups[mid]\n            zeros = g.count(0)\n            ones = len(g) - zeros\n            ans += min(zeros, ones)\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n3\n5\n5\n--- want ---\n0\n3\n4\n4"
+  }
+]

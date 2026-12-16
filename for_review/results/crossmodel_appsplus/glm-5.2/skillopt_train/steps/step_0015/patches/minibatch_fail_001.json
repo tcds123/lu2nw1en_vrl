@@ -1,0 +1,36 @@
+{
+  "batch_size": 5,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 2,
+      "description": "Oversimplified condition without verifying against all examples (jigsaw: 2x2 should be YES but agent says NO)"
+    },
+    {
+      "failure_type": "incomplete_code_submission",
+      "count": 1,
+      "description": "Agent runs out of output budget mid-reasoning, producing no code at all (elevator problem)"
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 2,
+      "description": "Program crashes with nonzero return code, likely from incorrect input parsing or edge case handling (LeetCode string, countOnes)"
+    }
+  ],
+  "patch": {
+    "reasoning": "The most impactful common patterns are: (1) the agent spends too long reasoning and runs out of output budget before writing any code (trajectory 3), and (2) the agent derives an oversimplified condition without verifying it against ALL examples (trajectory 2: 2x2 jigsaw is YES but agent outputs NO). The existing skill already mentions algorithm verification, but it needs to be more forceful about time-boxing reasoning and writing code early. For the runtime errors, the LeetCode string input case (trajectory 4) is already covered by existing skill content, so I focus on the two systematic issues.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+        "content": "- **Time-Box Your Reasoning — Write Code Early**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing NO code and scoring zero. Keep reasoning concise (under ~150 words). If the problem is complex, state the key insight in 1-2 sentences and immediately write a working solution — even if it is brute-force or O(n^2). A correct but slow solution that passes small cases is strictly better than an incomplete solution that never gets written. Do NOT derive step-by-step proofs in your response."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Time-Box Your Reasoning — Write Code Early**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing NO code and scoring zero. Keep reasoning concise (under ~150 words). If the problem is complex, state the key insight in 1-2 sentences and immediately write a working solution — even if it is brute-force or O(n^2). A correct but slow solution that passes small cases is strictly better than an incomplete solution that never gets written. Do NOT derive step-by-step proofs in your response.",
+        "content": "- **Verify Simplified Conditions Against ALL Examples**: When you derive a simple condition (e.g., \"YES if n==1 or m==1, else NO\"), you MUST check it against every example before writing code. If ANY example contradicts your condition, your simplification is WRONG. Do not assume a condition is complete just because it matches the first example. Common failure: a condition that works for 1D cases but misses valid 2D cases (e.g., 2x2 grids can be valid even when neither dimension is 1). If your simplified condition fails on any example, re-examine the problem structure for additional valid configurations."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

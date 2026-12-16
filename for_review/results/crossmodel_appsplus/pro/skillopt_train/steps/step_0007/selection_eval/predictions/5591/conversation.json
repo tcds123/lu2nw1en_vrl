@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        M = int(next(it))\n        individual = [0] * N\n        for i in range(N):\n            individual[i] = int(next(it))\n        sets = []\n        for _ in range(M):\n            P = int(next(it))\n            Q = int(next(it))\n            mask = 0\n            for __ in range(Q):\n                a = int(next(it)) - 1\n                mask |= (1 << a)\n            sets.append((P, mask))\n        \n        # dp[mask] = minimum cost to cover exactly the meals in mask\n        INF = 10**18\n        full = 1 << N\n        dp = [INF] * full\n        dp[0] = 0\n        \n        # include individual meals as sets of size 1\n        for i in range(N):\n            p = individual[i]\n            m = 1 << i\n            sets.append((p, m))\n        \n        # SOS DP like approach: iterate all masks\n        for mask in range(full):\n            if dp[mask] == INF:\n                continue\n            for p, m in sets:\n                new_mask = mask | m\n                if dp[mask] + p < dp[new_mask]:\n                    dp[new_mask] = dp[mask] + p\n        \n        # answer is dp[full-1]\n        out_lines.append(str(dp[full - 1]))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

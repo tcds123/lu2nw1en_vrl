@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    length = int(data[2])\n    a = [int(x) for x in data[3:3 + n]]\n    MOD = 998244353\n\n    if length == 1:\n        print(0)\n        return\n\n    dp = [0] * (k + 1)\n    total = 0\n    cnt = [0] * (k + 1)\n    distinct = 0\n\n    for i in range(n):\n        v = a[i]\n        if v != -1:\n            new_dp = [0] * (k + 1)\n            new_dp[v] = total % MOD\n            if cnt[v] > 0:\n                new_dp[v] = (new_dp[v] - dp[v]) % MOD\n            dp = new_dp\n            total = dp[v]\n        else:\n            new_dp = [0] * (k + 1)\n            new_total = 0\n            for j in range(1, k + 1):\n                val = total % MOD\n                if cnt[j] > 0:\n                    val = (val - dp[j]) % MOD\n                new_dp[j] = val\n                new_total = (new_total + val) % MOD\n            dp = new_dp\n            total = new_total\n\n        if v != -1:\n            if cnt[v] == 0:\n                distinct += 1\n            cnt[v] += 1\n            for j in range(1, k + 1):\n                if j != v and cnt[j] > 0:\n                    cnt[j] = 0\n            distinct = 1 if cnt[v] > 0 else 0\n        else:\n            for j in range(1, k + 1):\n                cnt[j] += 1\n                if cnt[j] == 1:\n                    distinct += 1\n            if i >= length:\n                pv = a[i - length]\n                if pv != -1:\n                    cnt[pv] -= 1\n                    if cnt[pv] == 0:\n                        distinct -= 1\n                else:\n                    for j in range(1, k + 1):\n                        cnt[j] -= 1\n                        if cnt[j] == 0:\n                            distinct -= 1\n\n        if distinct == 1:\n            total = 0\n            dp = [0] * (k + 1)\n\n    print(total % MOD)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n645711643"
+  }
+]

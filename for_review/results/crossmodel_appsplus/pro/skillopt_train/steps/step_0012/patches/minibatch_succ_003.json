@@ -1,0 +1,18 @@
+{
+  "batch_size": 3,
+  "success_patterns": [
+    "Sorted sweep with difference array for range damage: sort items by coordinate, compute rightmost reachable index per position via two-pointer, then sweep left to right applying a difference array to accumulate bulk damage across ranges in O(n) – avoids nested loops and maintains O(n log n) or O(n) total.",
+    "Interval overlap check for feasibility: transform per-item and total sum constraints into independent intervals ([min_grain, max_grain] → [n*min, n*max] vs [min_pack, max_pack]), then check for non-empty intersection to decide Yes/No in O(1) per test case.",
+    "Multi-test accumulator output buffering: accumulate all answers (integers or strings) into a list and join with newlines at the end for a single bulk write via sys.stdout.write, avoiding per-answer print overhead and preventing interleaved output."
+  ],
+  "patch": {
+    "reasoning": "Three successful trajectories all share patterns that are either already covered (IO, prefix sum, difference arrays, accumulator output, interval guard checks) or are novel but appear in only one trajectory (the sorted sweep + diff array for range damage and the interval overlap transform). The batch-wide patterns are already encoded: prefix sum range queries, difference array sweeps, buffered output, guard clauses for degenerate intervals. The sorted two-pointer sweep is a useful addition worth encoding as a generalised pattern for 'range application in sorted order' which extends the existing difference array note.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Sorted Sweep with Two-Pointer Range\n- When you need to apply an effect (damage, coverage, updates) to all items within a distance D of a sorted coordinate, precompute `right[i]` = farthest index that can be reached from i, using a two-pointer that advances as coordinates stay within range. Then sweep left-to-right maintaining a running accumulator (e.g., via difference array) to apply the effect in O(1) per element.\n- This replaces per-element binary search or nested loops and keeps the overall complexity O(n log n) (due to initial sort) or O(n).\n"
+      }
+    ]
+  },
+  "source_type": "success"
+}

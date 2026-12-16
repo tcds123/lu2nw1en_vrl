@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    # Count distinct pokemon types in the whole house\n    # Using set to get unique types\n    total_types = len(set(s))\n    \n    if total_types == 0:\n        print(0)\n        return\n    \n    # Sliding window approach O(n)\n    from collections import defaultdict\n    freq = defaultdict(int)\n    distinct = 0\n    left = 0\n    best = n + 1  # large initial value\n    \n    for right, ch in enumerate(s):\n        if freq[ch] == 0:\n            distinct += 1\n        freq[ch] += 1\n        \n        # shrink window from left as long as we still have all types\n        while distinct == total_types:\n            # update best\n            window_len = right - left + 1\n            if window_len < best:\n                best = window_len\n            # remove left character\n            left_char = s[left]\n            freq[left_char] -= 1\n            if freq[left_char] == 0:\n                distinct -= 1\n            left += 1\n    \n    print(best)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

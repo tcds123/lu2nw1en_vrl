@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    T = int(data[idx]); idx += 1\n    out_lines = []\n    for _ in range(T):\n        N = int(data[idx]); idx += 1\n        M = int(data[idx]); idx += 1\n        C = [0] * (N + 1)\n        for i in range(1, N + 1):\n            C[i] = int(data[idx]); idx += 1\n        sets = []\n        for _ in range(M):\n            P = int(data[idx]); idx += 1\n            Q = int(data[idx]); idx += 1\n            mask = 0\n            for _ in range(Q):\n                a = int(data[idx]); idx += 1\n                mask |= (1 << (a - 1))\n            sets.append((P, mask))\n        INF = float('inf')\n        dp = [INF] * (1 << N)\n        dp[0] = 0\n        for i in range(1, N + 1):\n            bit = 1 << (i - 1)\n            for mask in range(1 << N):\n                if dp[mask] != INF:\n                    nm = mask | bit\n                    nv = dp[mask] + C[i]\n                    if nv < dp[nm]:\n                        dp[nm] = nv\n        for P, mask in sets:\n            for m in range(1 << N):\n                if dp[m] != INF:\n                    nm = m | mask\n                    nv = dp[m] + P\n                    if nv < dp[nm]:\n                        dp[nm] = nv\n        out_lines.append(str(dp[(1 << N) - 1]))\n    sys.stdout.write(\"\\n\".join(out_lines) + \"\\n\")\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "step": 7,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 21,
+  "failure_patterns": [
+    {
+      "pattern": "output_format_inference_error: LeetCode-style problems expect bracketed repr output (e.g., [1]) but agent prints raw value (e.g., 1)",
+      "count": 2,
+      "task_ids": [
+        "1342",
+        "6570"
+      ]
+    },
+    {
+      "pattern": "input_parsing_error: LeetCode-style problems with single string/array argument parsed incorrectly (assumed dimensions or wrong format)",
+      "count": 14,
+      "task_ids": [
+        "2475",
+        "262",
+        "2631",
+        "3327",
+        "4131",
+        "4973",
+        "5058",
+        "5475",
+        "5492",
+        "5833",
+        "6643",
+        "6973",
+        "7004",
+        "7140"
+      ]
+    },
+    {
+      "pattern": "algorithm_logic_error: Core algorithm logic incorrect: wrong formula, wrong state tracking, or incorrect greedy assumption",
+      "count": 5,
+      "task_ids": [
+        "3552",
+        "4180",
+        "4182",
+        "6289",
+        "937"
+      ]
+    }
+  ],
+  "score_before": 0.46464646464646464,
+  "score_after": 0.40404040404040403,
+  "rejected_edits": [
+    {
+      "op": "replace",
+      "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by hand, computing the expected output step-by-step. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Switch to a brute-force simulation or a different algorithmic approach. Common errors include: off-by-one in loop bounds, incorrect inequality direction (strict vs non-strict), missing edge cases (n=1, empty input), algebraic simplifications that lose information, and overlooking constraints. When a problem involves simulation with stacking effects or time-based events, simulate the first few steps explicitly rather than relying on a closed-form formula. If a greedy approach fails on any example, immediately switch to a more robust method (e.g., DP, simulation with correct state, or brute-force enumeration if the search space is small enough).",
+      "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state)."
+    },
+    {
+      "op": "insert_after",
+      "content": "- **Complexity Budget Check**: Before committing to an approach, multiply the input size by your algorithm's complexity factor. For Python, ~10^7 operations per second is a safe budget. If n=10^5 and your approach is O(n^2), that's 10^10 operations — it WILL timeout. If you cannot find an O(n log n) or O(n) approach, look for structural simplifications (e.g., prefix/suffix arrays, difference arrays, sliding windows) that reduce the complexity.",
+      "target": "- **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible."
+    },
+    {
+      "op": "insert_after",
+      "content": "\n### In-Place DP State Update Safety\nWhen updating a DP array in-place (e.g., `dp[i] = f(dp[i-1], dp[i+1])`), you MUST snapshot the previous state before modifying it. Reading from array positions that have already been overwritten in the current iteration is a common source of silent logic errors. Use a temporary copy or tuple unpacking to hold the previous iteration's values:\n```python\n# WRONG: dp[0] is overwritten, then dp[1] reads the NEW dp[0]\ndp[0] = dp[1] + dp[2]\ndp[1] = dp[0] + dp[2]  # reads new dp[0], not old\n\n# CORRECT: snapshot all values first\na, e, i, o, u = dp  # tuple unpacking captures old values\ndp[0] = (e + i + u) % MOD\ndp[1] = (a + i) % MOD  # reads old 'a', not new dp[0]\n```",
+      "target": "When processing items grouped by a key (e.g., edges sorted by weight) where updates within a group must not affect each other, collect updates in a temporary list and apply them only after the entire group is processed:"
+    }
+  ]
+}

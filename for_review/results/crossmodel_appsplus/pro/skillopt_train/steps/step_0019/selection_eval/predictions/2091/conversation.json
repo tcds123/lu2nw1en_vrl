@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    total_sum = 0\n    max_val = 0\n    for _ in range(n):\n        a = int(next(it))\n        total_sum += a\n        if a > max_val:\n            max_val = a\n    \n    # Conditions:\n    # 1. Total sum must be even (since each operation reduces sum by 2)\n    # 2. The maximum element must not exceed the sum of all other elements\n    #    (max_val <= total_sum - max_val), equivalently 2 * max_val <= total_sum\n    if total_sum % 2 == 0 and 2 * max_val <= total_sum:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

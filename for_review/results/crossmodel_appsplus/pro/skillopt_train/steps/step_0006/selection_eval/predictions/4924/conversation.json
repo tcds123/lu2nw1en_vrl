@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve() -> None:\n    s = sys.stdin.read().strip()\n    if not s:\n        return\n    n = len(s)\n    cnt = Counter(s)\n    \n    # Determine which characters appear an odd number of times.\n    odd_chars = [c for c, v in cnt.items() if v % 2 == 1]\n    # Sort them so we can pair the largest with the smallest.\n    odd_chars.sort()\n    # For minimal changes we convert the larger odd characters into the smaller odd ones\n    # in pairs. Example: if we have 'a' (odd) and 'z' (odd), we change one 'z' to 'a'.\n    l = 0\n    r = len(odd_chars) - 1\n    while l < r:\n        # change one occurrence of odd_chars[r] into odd_chars[l]\n        cnt[odd_chars[r]] -= 1\n        cnt[odd_chars[l]] += 1\n        l += 1\n        r -= 1\n    \n    # If there's any character left with odd count, it will be the middle character.\n    mid = ''\n    for c in sorted(cnt):\n        if cnt[c] % 2 == 1:\n            mid = c\n            cnt[c] -= 1  # remove the one we'll put in the middle\n            break\n    \n    # Build the first half in lexicographical order.\n    left_parts = []\n    for c in sorted(cnt):\n        if cnt[c] > 0:\n            left_parts.append(c * (cnt[c] // 2))\n    left = ''.join(left_parts)\n    # The palindrome is left + mid + reverse(left)\n    ans = left + mid + left[::-1]\n    sys.stdout.write(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

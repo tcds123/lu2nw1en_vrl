@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out_lines = []\n    for _ in range(t):\n        n = int(data[idx])\n        d = int(data[idx + 1])\n        idx += 2\n        x = []\n        for _ in range(n):\n            x.append(int(data[idx]))\n            idx += 1\n        \n        cur = d\n        for i in range(n - 1, -1, -1):\n            xi = x[i]\n            cur = (cur // xi) * xi\n        \n        out_lines.append(str(cur))\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

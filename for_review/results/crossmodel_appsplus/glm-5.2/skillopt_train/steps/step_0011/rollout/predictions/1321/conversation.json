@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        a = int(data[idx]); K = int(data[idx+1]); idx += 2\n        x1 = int(data[idx]); x2 = int(data[idx+1]); x3 = int(data[idx+2]); idx += 3\n        lo = min(x1, x2, x3) - K\n        hi = max(x1, x2, x3) + K\n        overlap = hi - lo\n        if overlap <= 0:\n            out.append(\"0.0\")\n        else:\n            side = min(a, overlap)\n            area = side * side\n            if area == int(area):\n                out.append(f\"{area:.1f}\")\n            else:\n                out.append(f\"{area:.6f}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1.0\n1.0\n1.0\n--- want ---\n0\n1\n0"
+  }
+]

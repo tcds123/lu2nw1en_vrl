@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    \n    # Find positions of G and T\n    g_pos = s.index('G')\n    t_pos = s.index('T')\n    \n    # Ensure we try to go from left to right \n    # (grasshopper can jump both ways, so we can just go in one direction)\n    start = min(g_pos, t_pos)\n    end = max(g_pos, t_pos)\n    \n    # Check if the distance is a multiple of k\n    if (end - start) % k != 0:\n        print(\"NO\")\n        return\n    \n    # Check all intermediate landing positions for obstacles\n    pos = start\n    while pos < end:\n        pos += k\n        if s[pos] == '#':\n            print(\"NO\")\n            return\n    \n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

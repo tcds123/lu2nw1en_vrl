@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The spinner has 4 positions in clockwise order: `^`, `>`, `v`, `<`. After n seconds, it rotates n steps. Clockwise means +n mod 4, counter-clockwise means -n mod 4. If both directions yield the same ending position (when n is even), the direction is undefined; otherwise it's determined uniquely.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    start = data[0]\n    end = data[1]\n    n = int(data[2])\n    \n    order = ['^', '>', 'v', '<']\n    idx = {c: i for i, c in enumerate(order)}\n    \n    s = idx[start]\n    e = idx[end]\n    \n    cw_steps = (e - s) % 4\n    ccw_steps = (s - e) % 4\n    \n    cw_match = (cw_steps == n % 4)\n    ccw_match = (ccw_steps == n % 4)\n    \n    if cw_match and ccw_match:\n        print(\"undefined\")\n    elif cw_match:\n        print(\"cw\")\n    else:\n        print(\"ccw\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

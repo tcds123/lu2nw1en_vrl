@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(x) for x in data[2:2 + n]]\n\n    # Count total stresses in the original sequence\n    total = 0\n    for i in range(1, n):\n        if a[i] != a[i - 1]:\n            total += 1\n\n    # delta[x] = how many stresses are removed if we exclude genre x\n    delta = [0] * (k + 1)\n\n    for i in range(1, n - 1):\n        if a[i - 1] != a[i] and a[i] != a[i + 1] and a[i - 1] == a[i + 1]:\n            delta[a[i]] += 1\n\n    best_genre = 1\n    best_stress = total - delta[1]\n    for x in range(2, k + 1):\n        stress = total - delta[x]\n        if stress < best_stress:\n            best_stress = stress\n            best_genre = x\n\n    print(best_genre)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n--- want ---\n1"
+  }
+]

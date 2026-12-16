@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if len(data) < 2:\n        return\n    s = data[0]\n    t = data[1]\n    n = len(s)\n    \n    # For each letter, collect the set of letters it maps to in t\n    mapping = {}\n    for i in range(n):\n        a = s[i]\n        b = t[i]\n        if a not in mapping:\n            mapping[a] = set()\n        mapping[a].add(b)\n        if b not in mapping:\n            mapping[b] = set()\n        mapping[b].add(a)\n    \n    # If any letter maps to more than one letter, impossible\n    for a, vals in mapping.items():\n        if len(vals) > 1:\n            print(-1)\n            return\n    \n    # Build the permutation: each letter maps to exactly one letter\n    perm = {}\n    for a, vals in mapping.items():\n        perm[a] = next(iter(vals))\n    \n    # Find cycles of length 2 (swaps)\n    visited = set()\n    swaps = []\n    for a in perm:\n        if a in visited:\n            continue\n        b = perm[a]\n        if b == a:\n            visited.add(a)\n            continue\n        # Check if it's a 2-cycle\n        if perm.get(b) == a:\n            visited.add(a)\n            visited.add(b)\n            swaps.append((a, b))\n        else:\n            # Not a 2-cycle, impossible\n            print(-1)\n            return\n    \n    print(len(swaps))\n    for a, b in swaps:\n        print(a, b)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

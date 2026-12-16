@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    probs = []\n    for _ in range(n):\n        l = int(next(it))\n        r = int(next(it))\n        total = r - l + 1\n        # count of numbers in [l, r] divisible by p\n        cnt = r // p - (l - 1) // p\n        prob = cnt / total\n        probs.append(prob)\n    \n    # Expected total money = 1000 * sum over i of (2 - prob that neither neighbor contributes)\n    # For each shark i, its neighbors are i-1 and i+1 (mod n).\n    # A shark gets 1000 from neighbor j if s_i * s_j divisible by p.\n    # s_i * s_j divisible by p <=> at least one of s_i, s_j divisible by p.\n    # So prob of getting money from neighbor j = 1 - prob(neither divisible) \n    #   = 1 - (1-prob_i)*(1-prob_j)\n    # Expected money for shark i = 1000 * ( (1 - (1-prob_i)(1-prob_i-1)) + (1 - (1-prob_i)(1-prob_i+1)) )\n    # But note a shark gets money from both neighbors independently (each neighbor gives 1000 if condition holds).\n    # The problem says: \"If for any pair of neighbouring sharks i and j the product is divisible by p,\n    # then Wet Shark becomes happy and gives 1000 dollars to each of these sharks.\"\n    # So for each edge (i, j), if condition holds, 1000 to i AND 1000 to j.\n    # Total expected money = sum over edges of 2000 * P(edge active)\n    # Edge active if at least one endpoint divisible by p.\n    # P(edge active) = 1 - (1-prob_i)*(1-prob_j)\n    ans = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        prob_edge = 1.0 - (1.0 - probs[i]) * (1.0 - probs[j])\n        ans += 2000.0 * prob_edge\n    \n    # Print with enough precision, removing trailing zeros\n    print(f'{ans:.10f}'.rstrip('0').rstrip('.'))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30000\n--- want ---\n30000.0"
+  }
+]

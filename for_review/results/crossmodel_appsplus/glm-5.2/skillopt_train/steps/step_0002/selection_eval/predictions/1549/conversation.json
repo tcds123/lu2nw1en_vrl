@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    p = int(data[0])\n    n = int(data[1])\n    seen = [False] * p\n    for i in range(n):\n        x = int(data[2 + i])\n        b = x % p\n        if seen[b]:\n            print(i + 1)\n            return\n        seen[b] = True\n    print(-1)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

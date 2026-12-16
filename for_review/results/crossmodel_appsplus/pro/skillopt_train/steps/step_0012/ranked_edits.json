@@ -1,0 +1,32 @@
+{
+  "reasoning": "The failure-driven group (patch 1) has higher priority per merge guidelines. Its edits address critical truncation failures (Token Budget Emergency Protocol, strengthened Output section) and type-mismatch failures (Final Output Gate), plus algorithmic pattern failures (Sign-Sequence, Large-Input Early Exit). These are all preserved. The success-driven group (patch 2) adds 9 pattern insights. None of them conflict with or duplicate the failure-driven edits. The success-driven 'Necessary and Sufficient Conditions' edit partially overlaps with the existing 'Problem Simplification' section in the current skill, but it provides more concrete examples and a different framing, so I keep it as an append. All other success-driven edits are unique additions not covered by the current skill or the failure-driven edits. Support counts are taken directly from the pre-merged groups. No edits target protected section markers (none present). [optimizer-ranked: selected 3/14 edits]",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n## Token Budget Emergency Protocol\n- Your response is capped at a hidden token limit. Every non-code character you output BEFORE the closing ``` is a token that could have been used to complete the code block. Since the output MUST start with ```python, you have NO space for preambles, greetings, or analysis outside the block.\n- Internal brainstorming: DO NOT write natural language inside the code block. Use at most 80 characters of `#` comments per line.\n- If the code block is incomplete when you are approximately 80% through your budget, IMMEDIATELY delete all remaining non-code text and comments, and output a minimal fallback program that closes the block, e.g.:\n```python\nimport sys\ndata = sys.stdin.read().split()\nprint([0])\n```\n- A truncated block fails instantly; a minimal but closed block may pass if the fallback happens to be correct, but at least avoids truncation penalty.",
+      "support_count": 5,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.",
+      "content": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- NO preamble, NO postscript, NO roleplay, NO analysis, NO \"Here is the solution:\" — not even a newline before ```python. If you accidentally type ANY non-code character, DELETE IT IMMEDIATELY.",
+      "support_count": 5,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Precomputation for Range Queries on Sequences\n- For queries asking whether a subarray satisfies a shape property (e.g., \"is it a ladder?\"), precompute for each index the furthest position to the right that maintains monotonicity (non-decreasing, non-increasing). Queries then become O(1) lookups: the segment is valid if non_inc[non_dec[l]] >= r.\n- Similarly, for \"furthest reach\" under max jump constraints, prefix/sliding-window sums can answer capacity queries without simulating individual frogs.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit [1] addresses a critical, systematic survivability issue under token limits: it directly prevents truncation failures that would cause instant failure for any problem, regardless of algorithmic correctness. Edit [0] strengthens the absolute output format requirement with stricter prohibitions, blocking common preamble failure patterns across all tasks. Edit [7] is a broadly applicable pattern for range queries that replaces heavy simulations with O(1) lookups, assisting many problem types. Other edits, while valuable, target more specific problem patterns (e.g., [4] for large-input splitters, [8] for small factor sets) and thus have lower systematic impact.",
+    "selected_indices": [
+      1,
+      0,
+      7
+    ]
+  }
+}

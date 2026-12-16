@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    events = []\n    idx = 1\n    for _ in range(n):\n        b = int(data[idx]); d = int(data[idx+1])\n        idx += 2\n        events.append((b, 1))   # birth: alive starts\n        events.append((d, -1))  # death: alive ends (died at beginning of d)\n    events.sort()\n    \n    best_year = 0\n    best_count = -1\n    current = 0\n    i = 0\n    m = len(events)\n    while i < m:\n        year = events[i][0]\n        # process all events at this year\n        while i < m and events[i][0] == year:\n            current += events[i][1]\n            i += 1\n        if current > best_count:\n            best_count = current\n            best_year = year\n    \n    sys.stdout.write(f\"{best_year} {best_count}\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

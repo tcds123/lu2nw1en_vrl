@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    unique_sets = set()\n    idx = 1\n    for _ in range(n):\n        a = int(data[idx]); b = int(data[idx+1]); c = int(data[idx+2])\n        idx += 3\n        # Sort the three numbers so that the order doesn't matter\n        # According to the problem, the numbers given are in no particular order\n        # and the unique set is defined by the multiset of three numbers.\n        # Also, the problem states: max questions = maths, then science, least = English.\n        # But the input is in no particular order, so we just sort to normalize.\n        triple = tuple(sorted((a, b, c)))\n        unique_sets.add(triple)\n    print(len(unique_sets))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+  }
+]

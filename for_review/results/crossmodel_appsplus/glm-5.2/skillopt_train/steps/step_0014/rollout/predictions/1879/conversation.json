@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve_runes(runes):\n    # Find the operator\n    op_idx = -1\n    op = None\n    for i in range(1, len(runes)):\n        c = runes[i]\n        if c == '+' or c == '*':\n            op_idx = i\n            op = c\n            break\n        if c == '-' and i > 0 and runes[i-1] not in '+-*=':\n            op_idx = i\n            op = c\n            break\n    \n    eq_idx = runes.index('=')\n    left = runes[:op_idx]\n    right = runes[op_idx+1:eq_idx]\n    result = runes[eq_idx+1:]\n    \n    # Digits already present\n    present = set()\n    for c in runes:\n        if c.isdigit():\n            present.add(int(c))\n    \n    def parse(s, d):\n        if not s:\n            return None\n        neg = False\n        if s[0] == '-':\n            neg = True\n            s = s[1:]\n        if not s:\n            return None\n        # Leading zero check\n        if len(s) > 1 and s[0] == '0':\n            return None\n        if len(s) > 1 and s[0] == '?' and d == 0:\n            return None\n        val = 0\n        for c in s:\n            digit = d if c == '?' else int(c)\n            val = val * 10 + digit\n        return -val if neg else val\n    \n    for d in range(10):\n        if d in present:\n            continue\n        a = parse(left, d)\n        b = parse(right, d)\n        c = parse(result, d)\n        if a is None or b is None or c is None:\n            continue\n        if op == '+' and a + b == c:\n            return d\n        if op == '-' and a - b == c:\n            return d\n        if op == '*' and a * b == c:\n            return d\n    return -1\n\ndef main():\n    data = sys.stdin.read()\n    if not data:\n        return\n    runes = data.strip()\n    print(solve_runes(runes))\n\nmain()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

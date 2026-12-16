@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10 ** 9 + 7\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n    \n    # prev[i] = index where same char appeared before i, or -1\n    prev = [-1] * n\n    # next[i] = index where same char appears after i, or n\n    nxt = [n] * n\n    \n    last = {}\n    for i, ch in enumerate(s):\n        prev[i] = last.get(ch, -1)\n        last[ch] = i\n    \n    last = {}\n    for i in range(n-1, -1, -1):\n        ch = s[i]\n        nxt[i] = last.get(ch, n)\n        last[ch] = i\n    \n    ans = 0\n    for i in range(n):\n        left = i - prev[i]\n        right = nxt[i] - i\n        ans = (ans + left * right) % MOD\n        \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n139\n--- want ---\n[10]"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "batch_size": 4,
+  "success_patterns": [
+    "generating-all-valid-numbers-in-bounded-range-via-two-nested-loops-exponentiation",
+    "direct-palindrome-check-after-removing-trailing-zeros",
+    "mathematical-reduction-of-unknown-constants-via-sample-validation",
+    "frequency-based-redundancy-check-for-set-covering-problems"
+  ],
+  "patch": {
+    "reasoning": "All four trajectories succeeded. T1 and T2 show input parsing patterns and simple bounded generation/string manipulation already covered by existing skill sections. T3 shows a pattern of inferring missing constants (discussed briefly in 'Problem Simplification' but only for objectives; not for recovering implicit formulas). T4 shows a frequency-based redundancy check for covering problems that is distinct from the existing set-cover patterns (which focus on greedy or union-find). These latter two are worth encoding as specific techniques.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Inferring Hidden Constants\n- When problem statements reference missing pictures or ambiguous constants (e.g., \"R is defined in the picture\"), use the sample input/output to deduce their values: compute candidate expressions (e.g., `ceil(pi * sum)` or `ceil(sqrt(2) * sum)`) and verify which produces the relative ordering or exact result shown in the sample. Lock in the inferred formula before writing the general solution."
+      },
+      {
+        "op": "append",
+        "content": "## Redundant Island / Set-Cover Simplification\n- For problems asking whether a collection of subsets covers a universe and whether any subset is **redundant** (i.e., the universe can be covered without it), first check if the union of all subsets is the full universe (else output \"sad\"). Then compute global frequencies of each element across all subsets. Any subset whose elements all have frequency ≥ 2 is redundant → output \"some\"; otherwise output \"all\". This avoids NP-hard set cover and runs in O(total elements)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        x = int(data[idx]); k = int(data[idx+1]); idx += 2\n        \n        # Sum of k-th powers of all factors of x\n        total1 = 0\n        i = 1\n        while i * i <= x:\n            if x % i == 0:\n                total1 += pow(i, k)\n                if i != x // i:\n                    total1 += pow(x // i, k)\n            i += 1\n        \n        # Sum of x times of every factor of k\n        total2 = 0\n        i = 1\n        while i * i <= k:\n            if k % i == 0:\n                total2 += i * x\n                if i != k // i:\n                    total2 += (k // i) * x\n            i += 1\n        \n        out.append(f\"{total1} {total2}\")\n    \n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n266305 96\n--- want ---\n266304 88"
+  }
+]

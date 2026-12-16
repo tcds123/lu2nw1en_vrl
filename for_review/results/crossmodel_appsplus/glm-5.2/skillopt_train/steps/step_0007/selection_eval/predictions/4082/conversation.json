@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    # Target is the reversed string\n    target = s[::-1]\n    \n    # For each character, list of positions (0-indexed) in the original string\n    pos = {c: [] for c in 'abcdefghijklmnopqrstuvwxyz'}\n    for i, ch in enumerate(s):\n        pos[ch].append(i)\n    \n    # We need to map target[j] to the j-th occurrence of that character in original\n    # Build the permutation array: perm[j] = original index of the character that should go to position j\n    perm = [0] * n\n    for j in range(n):\n        ch = target[j]\n        perm[j] = pos[ch].pop(0)  # take the first available occurrence\n    \n    # Count inversions in perm using Fenwick tree\n    # Inversion count = minimum adjacent swaps to sort perm (which transforms s into target)\n    fenwick = [0] * (n + 1)\n    \n    def update(i, delta):\n        i += 1  # 1-indexed\n        while i <= n:\n            fenwick[i] += delta\n            i += i & (-i)\n    \n    def query(i):\n        # sum from 0 to i inclusive\n        i += 1\n        s_sum = 0\n        while i > 0:\n            s_sum += fenwick[i]\n            i -= i & (-i)\n        return s_sum\n    \n    inversions = 0\n    for j in range(n - 1, -1, -1):\n        val = perm[j]\n        inversions += query(val - 1) if val > 0 else 0\n        update(val, 1)\n    \n    print(inversions)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

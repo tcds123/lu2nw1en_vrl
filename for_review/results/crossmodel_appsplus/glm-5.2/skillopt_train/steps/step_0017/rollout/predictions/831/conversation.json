@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight is that we can rearrange the array freely for each query. For a subarray of length `len = r - l + 1`, we need to select `len` elements from the full array (with `pos` ones and `neg` minus-ones) such that their sum is 0. This requires `len` to be even, and we need at least `len/2` ones and at least `len/2` minus-ones available.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    m = int(data[idx]); idx += 1\n    pos = 0\n    for i in range(n):\n        if int(data[idx]) == 1:\n            pos += 1\n        idx += 1\n    neg = n - pos\n    out = []\n    for i in range(m):\n        l = int(data[idx]); idx += 1\n        r = int(data[idx]); idx += 1\n        length = r - l + 1\n        if length % 2 == 0 and pos >= length // 2 and neg >= length // 2:\n            out.append('1')\n        else:\n            out.append('0')\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

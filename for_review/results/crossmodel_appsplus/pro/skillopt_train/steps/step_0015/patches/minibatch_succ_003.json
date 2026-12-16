@@ -1,0 +1,31 @@
+{
+  "batch_size": 5,
+  "success_patterns": [
+    "Digit DP for bitwise/XOR lexicographic counting (X < Y after XOR with Z) using recursive memoization over bit position, tight, and cmp_state.",
+    "Precomputation of popcount/Prefix Tables for multiple queries: precompute popcnt up to max constraint (e.g., 10^6) to answer each test case in O(1).",
+    "Simulation then redistribution pattern: simulate all disjoint pair moves to collect raw sequence, then split/redistribute operations across exactly k seconds.",
+    "Contiguous-segment maximization: iterate through string, compute max length of equal-character blocks, use integer division by k to count non-overlapping substrings and take max across characters."
+  ],
+  "patch": {
+    "reasoning": "Multiple trajectories successfully used (1) digit DP with memoization for bitwise constraints, (2) precomputed lookup arrays to serve massive queries, (3) a simulate-then-split pattern for sequential constraints, and (4) segment-length arithmetic to maximize substring counts. These patterns are not currently covered in the skill and could generalize to other problems.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Digit DP for Lexicographic Bitwise Comparisons\n- For counting Z in [0, N] satisfying (X xor Z) < (Y xor Z) (or similar bitwise inequalities), use memoized recursion over bit positions from most significant to least.\n- State: (pos, tight, cmp_state) where cmp_state = 0 (undecided), 1 (already less), 2 (already greater — prune). At each step, try b=0,1 for current bit of Z, compute xbit = (X>>pos)&1 ^ b, ybit = (Y>>pos)&1 ^ b, update cmp_state, and recurse.\n- Works for any bitwise comparisons (AND, OR) by adjusting the comparison logic inside the loop."
+      },
+      {
+        "op": "append",
+        "content": "## Precomputed Lookup for Many Test Cases\n- When T is large (10^5–10^6) and query values are bounded (e.g., N ≤ 10^6), precompute answer arrays (like popcount, factorial mod, sieve results) up to the maximum possible value once, then answer each test case with a single array lookup.\n- Use `sys.stdin.buffer.read().split()` for speed, then store precomputed results in a list of size `MAX_VAL+1`."
+      },
+      {
+        "op": "append",
+        "content": "## Simulate-Then-Split for k-Second Constraints\n- For problems where you must: (a) simulate a process until completion to find all operations, (b) output exactly k seconds of operations, first simulate the raw process gathering total operations and grouping them by natural seconds. Check feasibility: total_ops ≥ k ≥ min_seconds.\n- If feasible, split raw seconds by taking a second with >1 operation and moving one operation to a new second inserted right after it, repeating until exactly k seconds are formed.\n- This pattern generalizes to any process where parallel disjoint operations can be unevenly distributed across arbitrary numbers of steps."
+      },
+      {
+        "op": "append",
+        "content": "## Contiguous-Block Arithmetic for Substring Counting\n- To count maximum non-overlapping substrings of length k consisting of the same character: scan the string to find maximal contiguous blocks of identical characters. For each block of length L, the number of length-k substrings is L // k. Sum these per character, then take the max across all characters.\n- This runs in O(n) and applies to any problem of partitioning runs into fixed-size identical pieces."
+      }
+    ]
+  },
+  "source_type": "success"
+}

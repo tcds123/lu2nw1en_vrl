@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    A = int(data[1])\n    B = int(data[2])\n    C = int(data[3])\n    T = int(data[4])\n    t = [int(data[5 + i]) for i in range(n)]\n\n    ans = 0\n    for ti in t:\n        delay = T - ti\n        if delay > 0:\n            gain = C - B\n            if gain > 0:\n                ans += A + gain * delay\n            else:\n                ans += A\n        else:\n            ans += A\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

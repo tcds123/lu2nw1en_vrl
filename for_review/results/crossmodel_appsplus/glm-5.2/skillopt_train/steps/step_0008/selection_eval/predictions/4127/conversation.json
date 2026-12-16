@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0]); m = int(data[1]); k = int(data[2])\n    a = [int(x) % k for x in data[3:3+n]]\n    \n    best = 1\n    for r in range(k):\n        # cost[i] = operations to make a[i] have remainder r\n        cost = [0] * n\n        for i in range(n):\n            diff = a[i] - r\n            if diff < 0:\n                diff += k\n            cost[i] = diff\n        \n        # For each starting index s, find max length L such that\n        # sum of min(cost[i], k - cost[i]) for i in [s, s+L-1] <= m\n        # Use two-pointer with prefix sums.\n        prefix = [0] * (n + 1)\n        for i in range(n):\n            prefix[i+1] = prefix[i] + min(cost[i], k - cost[i])\n        \n        lo = 1\n        hi = n\n        # Binary search the maximum length achievable\n        # Check if there exists a window of length L with cost <= m\n        # We can also do two-pointer but binary search is O(n log n) per remainder\n        # which is fine: 7 * 2e5 * log(2e5) ~ 2.6e7\n        \n        while lo <= hi:\n            mid = (lo + hi) // 2\n            found = False\n            # window [s, s+mid-1], cost = prefix[s+mid] - prefix[s]\n            for s in range(0, n - mid + 1):\n                if prefix[s + mid] - prefix[s] <= m:\n                    found = True\n                    break\n            if found:\n                best = max(best, mid)\n                lo = mid + 1\n            else:\n                hi = mid - 1\n    \n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

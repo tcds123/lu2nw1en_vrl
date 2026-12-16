@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    \n    odd = sum(1 for x in a if x % 2 == 1)\n    even = n - odd\n    \n    # Greedy: pair odds with odds first, then use evens to extend\n    pairs = odd // 2\n    used_odds = pairs * 2\n    used_evens = even\n    \n    total = used_odds + used_evens\n    if total % 2 == 0:\n        # Need at least one odd in the final bouquet; drop one even if possible\n        if used_evens > 0:\n            total -= 1\n        else:\n            # No evens available; must drop a pair of odds\n            total -= 2\n    \n    print(max(0, total // 2))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n--- want ---\n0"
+  }
+]

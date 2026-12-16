@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The internal angles of a polygon with $N$ sides sum to $(N-2) \\times 180^\\circ$. The angles are in an arithmetic progression with the first angle $A$ and a common difference $d$. The $K$-th angle is given by $A + (K-1)d$.\n\nThe sum of the angles is:\n$$\\frac{N}{2} [2A + (N-1)d] = 180(N-2)$$\n\nSolving for $d$:\n$$d = \\frac{360(N-2) - 2AN}{N(N-1)}$$\n\nThe $K$-th angle is:\n$$A + (K-1)d = A + (K-1) \\frac{360(N-2) - 2AN}{N(N-1)}$$\n$$= \\frac{A N (N-1) + (K-1)(360(N-2) - 2AN)}{N(N-1)}$$\n\nLet the numerator be $X$ and the denominator be $Y = N(N-1)$. We can simplify the fraction $X/Y$ by dividing both by their greatest common divisor (GCD).\n\n```python\nimport sys\nimport math\n\ndef Mzwvj():\n    input_data = sys.stdin.read().split()\n    if not input_data:\n        return\n    t = int(input_data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        N = int(input_data[idx])\n        A = int(input_data[idx+1])\n        K = int(input_data[idx+2])\n        idx += 3\n        \n        Y = N * (N - 1)\n        X = A * N * (N - 1) + (K - 1) * (360 * (N - 2) - 2 * A * N)\n        \n        g = math.gcd(X, Y)\n        if g != 0:\n            X //= g\n            Y //= g\n            \n        out.append(f\"{X} {Y}\")\n        \n    sys.stdout.write(\"\\n\".join(out))\n\nMzwvj()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

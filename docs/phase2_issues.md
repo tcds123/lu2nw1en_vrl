@@ -5847,3 +5847,39 @@ python eval_L2_L3_test.py <RUN_DIR>
 
 - **症状**：现有 V3.2 原件归属 `aimp-deepseek/v1`，而手册 V3.2 文档指定 `d-edp-deepseek-c/v1`；Pro 项目配置使用 `llm-openai-api`，而手册指定 `aimp-deepseek-v4-pro/v1`。没有在现有项目配置中找到两条文档路由的已授权绑定。
 - **处理／教训**：两条文档路由没有发送请求。复用 V3.2 生产路由的流式 ON 原件，但不外推到文档路由或 OFF；Pro 嵌套 `thinking` 保留 DOC。待补相应授权绑定后再补同部署单题对照，不跨路由移用 Key，不重启正式实验。见统一手册第 10 节。
+
+## 2026-12-16：Stage 5 离线单测的 `scripts` 同名包遮蔽
+
+- **症状／根因**：`python -m unittest -v scripts.test_stage5_knowledge_mock` 找不到测试；解释器优先解析了本机 dist-packages 中的 `scripts` 实体包，而项目目录没有 `scripts/__init__.py`。
+- **处理／教训**：同目录模块直接导入，以 `python -m unittest discover -s scripts -p 'test_stage5_knowledge_mock.py' -v` 运行；不改变其他脚本的导入路径或环境。纯离线，0 API。
+
+## 2026-12-16：Stage 5 历史经验链断点、Val-Audit 不可独立复用
+
+- **症状**：GLM 三轮可连回 210 个训练 qid、840 个四舍五入分数槽及 27 个合并池出现条目；现存原 run 缺逐槽原始 response、逐题蒸馏结果及 merge 决策，无法重建有效新知识的逐项保留率。394 个 Val ID 参与过 Gate，337 个历史可计分样本全是 stdin；57 个 fn-call 为历史 infra。
+- **根因／处理**：旧运行只记录分数及轮级快照；也没有预留从未用过的独立 Audit。Stage 5 不将无日志当丢弃、不以已用 Val 随机切分冒充独立样本。隔离 Mock 证实双臂父本接线、局部补丁和审计边界；需合法 Audit、生产落盘与同身份配置才可付费。见 `docs/stage5_appsplus_historical_audit_20261216.md` 与对应预注册。未改正式实验与旧结论。
+
+## 2026-12-16：Stage 5 生产预检发现 `--skip_test 1` 仍读取 split 的 Test，且不能恢复额度
+
+- **症状／根因**：现有 Stage 4 GLM launcher 的 placeholder 只代替 Test S₀ cache 参数；engine 在 `tf_skill_optimizer_appsplus.py:1816` 仍无条件读 Test，在 `:1852` 重建其 cache，直到 `:2274` 才跳过末尾评估。`pre_eval/done` 文件也没有事务绑定预算和已完成的逐题训练调用。
+- **处理／教训**：本轮仅静态核查，未运行入口、未打开正式 Test；旧路径未改。新增 Stage 5 无 Test 白名单入口前，不以 `--skip_test` 当读取隔离。付费前需真实入口断网/数据守卫演练、commit/账本故障注入与 Audit 资格签核。见 `docs/stage5_appsplus_prelaunch_acceptance_20261216.md`。
+
+## 2026-12-16：for_review 复盘发现的 4 个交付包问题
+
+- **症状**：
+  1. `README.md` L406 写 `23 PASS + 1 skip`，但实跑 `verify/offline_check.py` 为 `29 PASS / 0 FAIL / 1 SKIP`。
+  2. Flash SkillOpt vs S₀ 曾用 cap-300（val 头 100 S₀）与 test2765 混比，得出"SkillOpt > S₀"的错向结论。
+  3. GLM 历史 `formal_test_20261211` 的 `arm_skillopt_test_cache.json` 实为 Soft 臂（summary `soft_traj_v2`），导致"Routed > SkillOpt"误判。
+  4. 工作树出现 `RD`（改名后删）GLM cache 与 2 处 `D` Pro recovered cache，疑似误删原始证据。
+- **根因**：①脚本早期版本计数未同步；②跨口径比 pass rate（val100 基线 ≠ test 基线）；③Soft/真 SkillOpt 同名文件混淆；④对已被撤销的 Soft 原件改名后删除。
+- **解决/结论**：
+  1. 改为 29 PASS / 0 FAIL / 1 SKIP（实跑确认）。
+  2. 全量 2765 有效配对：SkillOpt 显著低于 S₀（−1.70pp, p=3.3e-8）；cap-300 标为不可比子集。
+  3. 四臂拆分（真正 SkillOpt +8.83 > Routed +4.67 > S₀ ≈ Soft），旧结论撤回。
+  4. `git show HEAD:<path> | md5sum` 核实：RD 文件 md5 `b6f6df4f…` 与 `soft_test_cache.json` 逐字节相同（内容安全，可弃）；Pro 2×D 与 HEAD/`_recover_20261214` 逐字节等价（无影响）。**未擅自 restore/commit，待用户确认。**
+- **教训**：跨口径比 pass rate 是误判根因；任何"改名后删"的 git 异常先 `git show HEAD:<path> | md5sum` 对比现存字节；verify 脚本计数须以实跑为准、不抄旧表。
+
+## 2026-12-16：Stage 5 范围修订 — 撤销“必须新建独立 Audit”的启动门槛
+
+- **背景**：本地 0 个已认证独立 Audit 题，原预注册要求新题集（1825~4285 题）才可付费，实测课题转向解决 Evolver 现有 APPS-Plus 任务的知识积累与提升。
+- **处理**：`docs/stage5_appsplus_scope_revision_20261216.md` 暂缓 Audit 建设；历史 Val 337 题仅作受限机制比较并标注历史使用（低功效，+3pp 下约 18.6%）；Test 仍严格隔离；交互实验暂停；付费 NO-GO 维持至接线/契约/预算/协议验收。
+- **教训**：范围决定与预注册冲突时，写统称修订文件并明示取代条款，不静默修改原预注册。

@@ -1,0 +1,26 @@
+{
+  "batch_size": 6,
+  "success_patterns": [
+    "Use ceil division with integer arithmetic ((n + d - 1) // d) for problems involving counts of larger units (tickets, coins, schedule intervals).",
+    "When processing sequence scheduling problems where each step requires a next available day/slot, maintain a 'last_used' variable and advance to the next valid slot using modular arithmetic or ceil rounding over the step's period.",
+    "For combinatorial counts with large n and small k, compute nCk manually with a running product for numerator and denominator, using modular inverse (Fermat's little theorem) rather than precomputing factorials, to handle n up to 1e9."
+  ],
+  "patch": {
+    "reasoning": "Three clear patterns emerged across multiple trajectories: (1) Ceil division via (x + d - 1) // d is used in Trajectories 1, 5, 6 for ticket/coin counting and schedule stepping. (2) The 'track last_used and advance using arithmetic' pattern in Trajectory 5 avoids explicit loop simulation for scheduling. (3) Trajectory 3 computes nCr for large n and small k without needing factorial precomputation, a common competitive-programming scenario. None of these are yet covered in the skill.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Integer Ceil Division\n- To compute ceil(a / b) for positive integers, use `(a + b - 1) // b`. This avoids floating-point precision issues and works for arbitrary integer sizes.\n- Common cases: covering n rides with tickets of size m, counting coins of max denomination, finding the next occurrence in a periodic schedule."
+      },
+      {
+        "op": "append",
+        "content": "## Sequential Scheduling with Periods\n- When each step must occur on a day strictly after the previous step, and the i-th step has a start s_i and period d_i (available at s_i, s_i+d_i, ...), maintain `last = 0`. For each step:\n  - if `last < s_i`, set `last = s_i`;\n  - else set `last = s_i + ((last + 1 - s_i + d_i - 1) // d_i) * d_i`.\n- This avoids simulation and handles large step counts efficiently."
+      },
+      {
+        "op": "append",
+        "content": "## Combinatorics with Large n, Small k\n- When n is large (≤ 1e9) but k is small (≤ 2e5), compute C(n, k) modulo MOD using:\n  - numerator = product of (n - i) for i in 0..k-1,\n  - denominator = k!,\n  - result = numerator * pow(denominator, MOD-2, MOD) % MOD.\n- This avoids impossible factorial precomputation and uses Fermat's little theorem for modular inverse."
+      }
+    ]
+  },
+  "source_type": "success"
+}

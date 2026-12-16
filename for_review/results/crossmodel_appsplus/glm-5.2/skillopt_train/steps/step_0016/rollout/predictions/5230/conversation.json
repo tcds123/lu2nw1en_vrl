@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The sequence can be sorted by unit shifts only if it's a cyclic rotation of a sorted sequence. Find the single \"break\" point where a[i] > a[i+1]; if there's more than one break, it's impossible. If there's exactly one break at position i, the answer is n-1-i. If there are zero breaks, the answer is 0.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    breaks = 0\n    pos = -1\n    for i in range(n - 1):\n        if a[i] > a[i + 1]:\n            breaks += 1\n            pos = i\n    \n    if breaks == 0:\n        print(0)\n    elif breaks == 1:\n        if a[-1] <= a[0]:\n            print(n - 1 - pos)\n        else:\n            print(-1)\n    else:\n        print(-1)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

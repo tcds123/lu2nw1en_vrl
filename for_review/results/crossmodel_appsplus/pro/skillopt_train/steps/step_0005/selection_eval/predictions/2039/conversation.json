@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef count_exterminable(a):\n    n = len(a)\n    # next_occurrence[i] = next index > i with same value as a[i], or n if none\n    next_occ = [n] * n\n    last = {}\n    for i in range(n - 1, -1, -1):\n        v = a[i]\n        if v in last:\n            next_occ[i] = last[v]\n        else:\n            next_occ[i] = n\n        last[v] = i\n    \n    # dp[i] = number of exterminable subarrays starting at i\n    dp = [0] * (n + 1)\n    dp[n] = 0\n    total = 0\n    for i in range(n - 1, -1, -1):\n        j = next_occ[i]\n        if j == n:\n            dp[i] = 0\n        else:\n            # subarray from i to j must be exterminable (i matches j)\n            # the remaining part is from j+1 onwards\n            dp[i] = 1 + dp[j + 1]\n        total += dp[i]\n    return total\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    q = int(next(it))\n    out_lines = []\n    for _ in range(q):\n        n = int(next(it))\n        a = [int(next(it)) for _ in range(n)]\n        out_lines.append(str(count_exterminable(a)))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n3\n8\n--- want ---\n4\n1\n8"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, we need to find the minimum cost to cover all N meals using individual purchases and meal sets. With N ≤ 18, we can use bitmask DP.\n\n**Approach:**\n- Each meal set covers a subset of meals, represented as a bitmask\n- For each meal set, we can buy it multiple times (but buying twice never helps since it covers the same meals)\n- Use DP over bitmasks: `dp[mask]` = minimum cost to cover exactly the meals in `mask`\n- For each mask, try adding any meal set or individual meal\n\n**Key insight:** We can precompute for each meal set its bitmask. Then `dp[mask | set_mask] = min(dp[mask | set_mask], dp[mask] + set_cost)`. Individual meals are just sets of size 1.\n\nThe answer is `dp[(1<<N) - 1]`.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    T = int(data[idx]); idx += 1\n    out = []\n    for _ in range(T):\n        N, M = int(data[idx]), int(data[idx+1]); idx += 2\n        C = [int(data[idx+i]) for i in range(N)]; idx += N\n        full = (1 << N) - 1\n        INF = float('inf')\n        dp = [INF] * (1 << N)\n        dp[0] = 0\n        # Individual meals as sets\n        sets = []\n        for i in range(N):\n            sets.append((1 << i, C[i]))\n        # Meal sets\n        for j in range(M):\n            P = int(data[idx]); Q = int(data[idx+1]); idx += 2\n            mask = 0\n            for k in range(Q):\n                a = int(data[idx]); idx += 1\n                mask |= (1 << (a - 1))\n            sets.append((mask, P))\n        # DP\n        for mask in range(1 << N):\n            if dp[mask] == INF:\n                continue\n            for smask, cost in sets:\n                nm = mask | smask\n                nc = dp[mask] + cost\n                if nc < dp[nm]:\n                    dp[nm] = nc\n        out.append(str(dp[full]))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

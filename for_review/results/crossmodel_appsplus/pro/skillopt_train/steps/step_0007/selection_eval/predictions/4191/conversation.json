@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    \n    # For each shark, we need:\n    # cnt_total = r - l + 1\n    # cnt_divisible = number of integers in [l, r] divisible by p\n    # Instead of storing all, we compute probabilities:\n    # prob_not_div = (cnt_total - cnt_divisible) / cnt_total\n    \n    # We compute probability that s_i is NOT divisible by p:\n    prob_not = [0.0] * n\n    for i in range(n):\n        l = int(next(it))\n        r = int(next(it))\n        total = r - l + 1\n        # count of multiples of p in [l, r]:\n        # first multiple >= l: l + (p - l % p) % p\n        # or simpler: floor(r/p) - floor((l-1)/p)\n        cnt_div = (r // p) - ((l - 1) // p)\n        not_div = total - cnt_div\n        prob_not[i] = not_div / total\n    \n    # Let A_i = event that s_i is NOT divisible by p\n    # The pair (i, i+1 mod n) does NOT get money if both are NOT divisible: A_i and A_{i+1}\n    # Probability of NOT getting money for pair i,i+1: prob_not[i] * prob_not[i+1]\n    # So probability of getting money for pair i,i+1: 1 - prob_not[i] * prob_not[i+1]\n    # Each such successful pair gives 1000 to each of the two sharks (total 2000 per pair)\n    # Expected total money = sum over all pairs (2000 * P(pair gets money))\n    # Each pair contributes 2000 * (1 - prob_not[i] * prob_not[(i+1)%n])\n    \n    expected = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        p_pair_success = 1.0 - prob_not[i] * prob_not[j]\n        expected += 2000.0 * p_pair_success\n    \n    # Output with proper formatting\n    print(f\"{expected:.12f}\".rstrip('0').rstrip('.') if '.' in f\"{expected:.12f}\".rstrip('0') else f\"{expected:.12f}\".rstrip('0'))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30000\n--- want ---\n30000.0"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    if n == 1:\n        # A single brain with no connectors: is it valid?\n        # Property 1: Any two pairs of brains? With only one brain, vacuously true.\n        # Property 2: No redundant brain connectors. Since m=0, nothing to remove.\n        # So it should be valid.\n        if m == 0:\n            print(\"yes\")\n        else:\n            print(\"no\")\n        return\n    \n    # For a graph to be a valid nervous system:\n    # 1. Connected\n    # 2. No redundant edges: removing any edge disconnects the graph -> it's a tree.\n    # So the graph must be a tree: connected and m == n - 1.\n    # But we must also check connectivity explicitly because m == n - 1 alone does not guarantee connectivity (could have cycles + isolated).\n    if m != n - 1:\n        print(\"no\")\n        return\n    \n    # Build adjacency list\n    adj = [[] for _ in range(n + 1)]\n    for _ in range(m):\n        u = int(next(it))\n        v = int(next(it))\n        adj[u].append(v)\n        adj[v].append(u)\n    \n    # Check connectivity via DFS / BFS\n    visited = [False] * (n + 1)\n    stack = [1]\n    visited[1] = True\n    count = 0\n    while stack:\n        u = stack.pop()\n        count += 1\n        for v in adj[u]:\n            if not visited[v]:\n                visited[v] = True\n                stack.append(v)\n    \n    if count == n:\n        print(\"yes\")\n    else:\n        print(\"no\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

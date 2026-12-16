@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    \n    # Number of moves possible is n // k\n    moves = n // k\n    \n    # Sasha moves first, so moves for Sasha is ceil(moves/2), for Lena is floor(moves/2)\n    # Sasha wins if his moves > Lena's moves\n    # This is equivalent to moves % 2 == 1\n    if moves % 2 == 1:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

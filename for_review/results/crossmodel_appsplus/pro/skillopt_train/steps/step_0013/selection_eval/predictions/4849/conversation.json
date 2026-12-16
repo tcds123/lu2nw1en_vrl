@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\nfrom typing import List\n\ndef minRefuelStops(target: int, startFuel: int, stations: List[List[int]]) -> int:\n    fuel = startFuel\n    prev = 0\n    stops = 0\n    # Max-heap of available fuel volumes at passed stations\n    heap = []\n    \n    # We need to reach the target, so we treat it as a final \"station\"\n    # that we must pass.\n    for pos, gas in stations + [(target, 0)]:\n        # Distance to travel from previous station (or start) to current\n        fuel -= (pos - prev)\n        # While we don't have enough fuel to reach current position,\n        # we must have refueled at some earlier station. Take the station\n        # with the maximum gas.\n        while heap and fuel < 0:\n            fuel += -heapq.heappop(heap)\n            stops += 1\n        if fuel < 0:\n            return -1\n        # Push current station's gas as a candidate for future refueling.\n        heapq.heappush(heap, -gas)\n        prev = pos\n    return stops\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    # First token: target\n    target = int(next(it))\n    # Second token: startFuel\n    startFuel = int(next(it))\n    # Third token: number of stations n\n    n = int(next(it))\n    stations = []\n    for _ in range(n):\n        pos = int(next(it))\n        gas = int(next(it))\n        stations.append([pos, gas])\n    sol = Solution()\n    ans = sol.minRefuelStops(target, startFuel, stations)\n    print(ans)\n\nclass Solution:\n    def minRefuelStops(self, target: int, startFuel: int, stations: List[List[int]]) -> int:\n        return minRefuelStops(target, startFuel, stations)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

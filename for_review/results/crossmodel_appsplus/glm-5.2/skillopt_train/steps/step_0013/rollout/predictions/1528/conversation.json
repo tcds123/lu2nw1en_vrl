@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Analyze the problem: two rectangles come from cutting a square with one vertical or horizontal cut. So they must share a side length, and the other two sides must sum to that shared side (forming the square side).\n\nFor each test case, try all 4 orientations of the two rectangles. For each orientation, check if one side matches and the other two sides sum to it.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        a1 = int(data[idx]); b1 = int(data[idx+1]); idx += 2\n        a2 = int(data[idx]); b2 = int(data[idx+1]); idx += 2\n        found = False\n        for w1, h1 in ((a1, b1), (b1, a1)):\n            for w2, h2 in ((a2, b2), (b2, a2)):\n                if w1 == w2 and h1 + h2 == w1:\n                    found = True\n        out.append(\"Yes\" if found else \"No\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

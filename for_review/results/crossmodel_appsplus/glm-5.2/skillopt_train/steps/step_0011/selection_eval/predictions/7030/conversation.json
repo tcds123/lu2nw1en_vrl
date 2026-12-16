@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    # brute force from n+1 upward; max repetition-free number is 987654321\n    x = n + 1\n    while x <= 987654321:\n        s = str(x)\n        if '0' not in s and len(set(s)) == len(s):\n            print(x)\n            return\n        x += 1\n    print(0)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

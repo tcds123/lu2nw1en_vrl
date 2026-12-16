@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k = int(data[0])\n    n1 = int(data[1])\n    n2 = int(data[2])\n    n3 = int(data[3])\n    t1 = int(data[4])\n    t2 = int(data[5])\n    t3 = int(data[6])\n    \n    # finish times for each machine: wash, dry, fold\n    # we maintain the times when machines become free\n    # process pieces greedily: start as soon as a machine is free\n    wash_free = [0] * n1\n    dry_free = [0] * n2\n    fold_free = [0] * n3\n    \n    last_finish = 0\n    for _ in range(k):\n        # find earliest available wash machine\n        start_wash = min(wash_free)\n        # finish wash\n        finish_wash = start_wash + t1\n        # machine becomes free at finish_wash\n        # update that wash machine's free time\n        idx = wash_free.index(start_wash)\n        wash_free[idx] = finish_wash\n        \n        # dry: cannot start before finish_wash\n        start_dry = max(min(dry_free), finish_wash)\n        finish_dry = start_dry + t2\n        idx = dry_free.index(min(dry_free))\n        dry_free[idx] = finish_dry\n        \n        # fold: cannot start before finish_dry\n        start_fold = max(min(fold_free), finish_dry)\n        finish_fold = start_fold + t3\n        idx = fold_free.index(min(fold_free))\n        fold_free[idx] = finish_fold\n        \n        last_finish = finish_fold\n        \n    print(last_finish)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    a.sort()\n    # Greedy: match each box to the smallest available larger box.\n    # The number of visible boxes equals the number of chains formed.\n    j = 0\n    visible = 0\n    for i in range(n):\n        if j <= i:\n            j = i + 1\n        while j < n and a[j] <= a[i]:\n            j += 1\n        if j < n:\n            # box i is put into box j\n            j += 1\n        else:\n            # box i cannot be put into any remaining box, it's visible\n            visible += 1\n    print(visible)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

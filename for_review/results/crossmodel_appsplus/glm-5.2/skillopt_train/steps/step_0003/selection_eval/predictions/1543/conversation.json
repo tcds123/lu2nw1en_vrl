@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The problem asks for the K-th angle of a polygon where the internal angles are in an arithmetic progression. The first angle is $A$ and the common difference is $d$.\nThe sum of the internal angles of a polygon with $N$ sides is $180(N - 2)$.\nThe sum of an arithmetic progression is given by:\n$$ \\frac{N}{2} \\left( 2A + (N - 1)d \\right) = 180(N - 2) $$\nSolving for $d$:\n$$ 2A + (N - 1)d = \\frac{360(N - 2)}{N} $$\n$$ (N - 1)d = \\frac{360(N - 2) - 2AN}{N} $$\n$$ d = \\frac{360(N - 2) - 2AN}{N(N - 1)} $$\nThe K-th angle is given by $A + (K - 1)d$. Substituting $d$:\n$$ \\text{Angle}_K = A + (K - 1) \\frac{360(N - 2) - 2AN}{N(N - 1)} $$\n$$ \\text{Angle}_K = \\frac{A N (N - 1) + (K - 1) (360(N - 2) - 2AN)}{N(N - 1)} $$\nLet the numerator be $X$ and the denominator be $Y = N(N - 1)$. We can simplify $X$ and $Y$ by dividing them by their greatest common divisor ($\\gcd$). Since the problem guarantees the answer is valid, the resulting fraction will accurately represent the K-th angle in its simplest form.\n\n```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx])\n        a = int(data[idx+1])\n        k = int(data[idx+2])\n        idx += 3\n        \n        y = n * (n - 1)\n        x = a * n * (n - 1) + (k - 1) * (360 * (n - 2) - 2 * a * n)\n        \n        g = math.gcd(x, y)\n        out.append(f\"{x // g} {y // g}\")\n        \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

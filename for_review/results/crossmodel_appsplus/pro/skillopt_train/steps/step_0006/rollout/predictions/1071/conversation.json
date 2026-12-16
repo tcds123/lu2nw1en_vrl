@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    x = int(data[1])\n    \n    count = 0\n    # x = i * j, for i in 1..n, j must be integer and 1 <= j <= n\n    # So for each i, check if x % i == 0 and x // i <= n\n    for i in range(1, n + 1):\n        if x % i == 0 and x // i <= n:\n            count += 1\n            \n    print(count)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

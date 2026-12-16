@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef who_is_winner(pieces_position_list):\n    # Board: 6 rows (0 bottom -> 5 top), 7 columns (0 A -> 6 G)\n    rows = 6\n    cols = 7\n    board = [[0] * cols for _ in range(rows)]  # 0 empty, 1 Red, 2 Yellow\n    heights = [0] * cols  # number of pieces already in each column\n    \n    for move in pieces_position_list:\n        col_letter, color = move.split('_')\n        col = ord(col_letter) - ord('A')\n        player = 1 if color == \"Red\" else 2\n        \n        row = heights[col]\n        board[row][col] = player\n        heights[col] += 1\n        \n        # Check for win from this position (row, col)\n        # Directions: horizontal, vertical, diagonal up-right, diagonal up-left\n        directions = [(0, 1), (1, 0), (1, 1), (1, -1)]\n        for dr, dc in directions:\n            count = 1\n            # Positive direction\n            r, c = row + dr, col + dc\n            while 0 <= r < rows and 0 <= c < cols and board[r][c] == player:\n                count += 1\n                r += dr\n                c += dc\n            # Negative direction\n            r, c = row - dr, col - dc\n            while 0 <= r < rows and 0 <= c < cols and board[r][c] == player:\n                count += 1\n                r -= dr\n                c -= dc\n            if count >= 4:\n                return color\n                \n    return \"Draw\"\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    # The input is expected to be a Python-style list of strings.\n    # We can safely evaluate it since it's a standard format from the problem statement.\n    import ast\n    try:\n        pieces_position_list = ast.literal_eval(data)\n    except:\n        # Fallback: treat as newline separated strings\n        pieces_position_list = [line.strip() for line in data.splitlines() if line.strip()]\n    result = who_is_winner(pieces_position_list)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

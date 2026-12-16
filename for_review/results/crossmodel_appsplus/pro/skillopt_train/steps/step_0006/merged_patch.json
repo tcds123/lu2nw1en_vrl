@@ -1,0 +1,87 @@
+{
+  "reasoning": "Failure-driven patches (Group 1) take absolute priority. The Group 1 merge replaces the Output section with a stronger version, and adds Pre-Submission Output Validation and Anti-Truncation Last Resort. These address critical output format failures. Success-driven patches (Group 2) provide reinforcement patterns. When merging, I preserve all Group 1 edits as-is. For Group 2, I include all 10 success edits because they cover patterns not addressed by failure patches (output efficiency, early exit, parity assignments, two-pass bound tightening, inclusion-exclusion counting, square DP, single-element removal, min segment cover, large decimal strings, counting multiples). None of these conflict with the failure patches. The failure patches already cover output format, so the success 'Output Efficiency' edit complements rather than conflicts. All edits are append operations except the Output section replace which is preserved from Group 1. No edits target protected sections.",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "### Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code.\n- When printing numbers, especially floating-point, avoid unnecessary trailing zeros (e.g., print the result as 166.0, not 166.0000000000). Match the sample output format exactly.",
+      "content": "### Output — ABSOLUTE REQUIREMENT\n- Your entire response must be EXACTLY ONE ```python ... ``` code block and NOTHING ELSE. No text before ```python, no text after ```.\n- The block must contain ONLY valid Python code — no markdown, no natural-language commentary, no partial thoughts. Even Python comments (`# ...`) must be minimal: only brief formulas or invariant reminders (e.g., `# precompute prefix max`). Long prose comments like \"now we iterate over all k...\" are forbidden because they consume output tokens that should be used for code.\n- If you are running out of output tokens, DELETE all non-code text IMMEDIATELY to ensure the code block is complete. A truncated code block fails instantly; missing commentary costs nothing.\n- The closing ``` MUST be the final bytes of your response. Verify the code is syntactically complete and the final line is ``` alone.\n- Before printing ANY output, inspect the problem's sample output to determine the expected Python type. If the expected value is a list (e.g., `[4]`, `[0, 1]`), print a Python list using `print(your_list)`, NEVER a bare integer. If it is a string with quotes, print with quotes. Match the sample output character-for-character.\n- When printing floating-point numbers, avoid unnecessary trailing zeros (e.g., print as 166.0, not 166.0000000000).",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Pre-Submission Output Validation\n- Trace your code's printed output for the given examples. Confirm it matches the expected output exactly — character-by-character, including brackets, commas, quotes, and spacing. If it does not, fix the print statement BEFORE finalising.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Anti-Truncation Last Resort\n- If you cannot fit both reasoning and code, sacrifice ALL reasoning, commentary, and non-code text. The ONLY thing that matters is the complete, correctly-closed ```python ... ``` block.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "## Output Efficiency\n- Instead of calling `print()` in a loop, accumulate results in a list (`out_lines = []`) and write them all at once with `sys.stdout.write('\\n'.join(out_lines))`. This reduces overhead and avoids interleaved flushing.",
+      "support_count": 22,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Early Exit for Already-Sorted or Trivial Cases\n- Before running a complex algorithm, check if the input already satisfies the target condition (e.g., permutation sorted, matrix already equal). If so, output `0` or `\"Yes\"` immediately and `continue` to the next test case. This prevents unnecessary computation and avoids corner-case bugs in the main logic.",
+      "support_count": 22,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Parity-Based Assignments\n- When adjacent cells/positions must have different labels (e.g., colors, characters) and constraints are only local adjacency, color by parity of (row+col) or index. This automatically satisfies all adjacency constraints without search or backtracking.",
+      "support_count": 16,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "- For grid problems requiring filling zeros with maximum possible values under monotonic constraints, perform two passes: one from top-left to compute lower bounds (`max(left+1, top+1)`), and one from bottom-right to compute upper bounds (`min(right-1, bottom-1)`). If lower ≤ upper for every cell, assign the upper bound to maximize the sum.",
+      "target": "## Efficiency Patterns",
+      "support_count": 16,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "- For counting ordered tuples with distinctness constraints over large ranges (up to 10^18), use inclusion–exclusion with `min` and modular arithmetic: `total = ∏ (N_i % MOD)`, subtract all-equal (`min(N1,N2,N3) % MOD`) and cases with exactly two equal (e.g., `min(N1,N2)*N3 - min(N1,N2,N3)` % MOD), which avoids iteration.",
+      "target": "## Modular Arithmetic",
+      "support_count": 16,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "- To answer many queries about existence of a K×K submatrix with all identical characters, precompute `dp[i][j]` = side length of largest homogeneous square ending at (i,j) using `dp[i][j] = min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]) + 1` if neighbors match. Track the global max for each character; each query reduces to comparing K against this max.",
+      "target": "## Efficiency Patterns",
+      "support_count": 16,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Identifying the Single Removed Element\n- When each step removes exactly one element from a multiset, and you are given the multiset before and after removal, the removed element is simply `sum_before - sum_after`. XOR (`xor_before ^ xor_after`) works as well, especially when values fit in integers and there are no duplicates. Sum differences handle duplicates correctly because only one instance is removed.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Minimum Segment Cover on Bounded Grid\n- If you must cover all given points on an M × M grid (M ≤ 100) with either all-horizontal or all-vertical segments, the answer is `min(number of distinct y coordinates with points, number of distinct x coordinates with points)`. Reason: a single segment of the chosen orientation can cover all points sharing the same coordinate, so you only need one segment per occupied row (or per occupied column). Precompute `unique_x` and `unique_y` and take their minimum sizes.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Large Decimal Strings (Avoid Floating-Point)\n- For inputs that are decimal strings up to 10^6 digits, do NOT parse them with `float`. Instead, work with the string directly: locate the decimal point, strip leading/trailing zeros appropriately, and compute the exponent b using the position of the first significant digit relative to the decimal point. Build the mantissa a as a normalized string (1 digit before decimal, optional fractional part with trailing zeros removed) and output in \"aEb\" format (omitting \"E0\"). This avoids precision loss and handles cases like leading decimal points (\".100\") and trailing dots (\"100.\").",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Counting Multiples in a Bounded Table\n- To count how many cells (i,j) with 1 ≤ i, j ≤ n satisfy i * j = x, iterate i from 1 to min(n, sqrt(x)) (or up to n if n is small). For each i, check if x % i == 0 and let j = x // i; increment count for (i,j) if j ≤ n, and also for (j,i) if i != j and j ≤ n. This runs in O(n) or O(sqrt(x)) and avoids nested loops.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

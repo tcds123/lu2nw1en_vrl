@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    \n    # Check every cell if it can end up with all three colours A, B, C\n    for i in range(n):\n        amber = False\n        buff = False\n        canary = False\n        \n        # Check the cell itself and its immediate neighbours (if they exist)\n        for j in range(max(0, i-2), min(n, i+3)):\n            if s[j] == 'A':\n                amber = True\n            elif s[j] == 'B':\n                buff = True\n            elif s[j] == 'C':\n                canary = True\n        \n        if amber and buff and canary:\n            print(\"Yes\")\n            return\n    \n    print(\"No\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nYes\n--- want ---\nNo"
+  }
+]

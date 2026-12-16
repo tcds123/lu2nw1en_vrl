@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    arr = list(map(int, data[1:1+n]))\n    \n    # The number we look for must divide all elements.\n    # This means it must divide the GCD of all elements.\n    # And the number itself must be present in the array.\n    # If the GCD of the entire array is present in the array, we can output it.\n    # Otherwise, there is no such number.\n    \n    import math\n    g = arr[0]\n    for x in arr[1:]:\n        g = math.gcd(g, x)\n        if g == 1:\n            # can't get smaller than 1; early break\n            pass\n    \n    # Check if g is in arr\n    # Since arr can be large, use a set for O(1) lookup.\n    s = set(arr)\n    if g in s:\n        print(g)\n    else:\n        # If g is not present, no other number can divide g and be in arr,\n        # because any divisor of g that is in arr would also divide all numbers.\n        # Actually, any number d that divides all numbers must divide g.\n        # So if such d exists, it must be a divisor of g.\n        # The only possible candidates are divisors of g that are present in arr.\n        # We can just iterate over divisors of g and check if any are in arr.\n        # But note: if g=1 and 1 not in arr, then no number divides all, output -1.\n        # So let's find any divisor of g present in arr.\n        found = False\n        # Iterate up to sqrt(g) to find divisors\n        for d in range(1, int(g**0.5) + 1):\n            if g % d == 0:\n                if d in s:\n                    print(d)\n                    found = True\n                    break\n                other = g // d\n                if other != d and other in s:\n                    print(other)\n                    found = True\n                    break\n        if not found:\n            print(-1)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

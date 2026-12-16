@@ -1,0 +1,42 @@
+{
+  "reasoning": "Failure-driven edits take priority. The 'Algorithm Verification (Mandatory)' replacement (support_count=8) is preserved as it strengthens the existing rule with a mandatory 'switch to brute-force or different approach' fallback. The LeetCode-style multi-value input parsing note (support_count=8) is inserted after the existing 'Infer stdin format' bullet to address runtime errors from incorrect input format inference. All 6 success-driven edits cover distinct algorithmic patterns (Union-Find segment aggregation, GCD reduction, Counter-based multiset difference, String suffix classification, Inclusion-Exclusion, Parameter enumeration, Running-Max DP, Interval DP for brackets, Running balance, Divisor-pair enumeration, Bidirectional grid fill, Final verification pass) not addressed by failure edits, so they are all preserved. No edits target the protected section (which does not exist in this skill). [optimizer-ranked: selected 4/8 edits]",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).",
+      "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by hand, computing the expected output step-by-step. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Switch to a brute-force simulation or a different algorithmic approach. Common errors include: off-by-one in loop bounds, incorrect inequality direction (strict vs non-strict), missing edge cases (n=1, empty input), algebraic simplifications that lose information, and overlooking constraints. When a problem involves simulation with stacking effects or time-based events, simulate the first few steps explicitly rather than relying on a closed-form formula. If a greedy approach fails on any example, immediately switch to a more robust method (e.g., DP, simulation with correct state, or brute-force enumeration if the search space is small enough).",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Greedy Matching by Complementary Signatures",
+      "content": "### GCD Reduction for Common Divisor Problems\nWhen asked to find a number that divides all elements of an array, compute the GCD of all elements. If GCD > 1, the answer is the smallest prime factor of the GCD (found by trial division up to √GCD). If GCD == 1, no common divisor > 1 exists.\n```python\nimport math\ng = 0\nfor x in arr:\n    g = math.gcd(g, x)\nif g > 1:\n    ans = g\n    d = 2\n    while d * d <= g:\n        if g % d == 0:\n            ans = d\n            break\n        d += 1\nelse:\n    ans = -1\n```\n\n### Counter-Based Multiset Difference\nWhen comparing two lists where elements may have duplicates (e.g., finding which element was removed), use `collections.Counter` instead of sets. Iterate over the larger Counter's items and find the key whose count differs:\n```python\nfrom collections import Counter\nca, cb = Counter(a), Counter(b)\nfor k, v in ca.items():\n    if v != cb.get(k, 0):\n        removed = k\n        break\n```\nThis correctly handles cases where the same value appears multiple times and only one instance is removed.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+      "content": "- **Final Verification Pass**: After filling, assigning, or modifying values in a grid/array, do a separate pass to verify all constraints hold (e.g., strictly increasing rows/columns, no overlaps, all values in range) before outputting the answer. This catches bugs in the assignment logic that might otherwise produce silently wrong results.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `[\"c3\", \"d4\"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.",
+      "content": "- **LeetCode-style multi-value inputs**: When a LeetCode problem provides a single array argument (e.g., `A: List[int]`), the stdin may contain the array elements as space-separated integers on one or more lines. Read ALL tokens with `data = sys.stdin.read().split()` and parse them all as the array: `A = list(map(int, data))`. Do NOT assume only the first token is the input. Conversely, if the problem takes a single scalar (e.g., `N: int`), read only the first token.",
+      "support_count": 8,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit 0 addresses the most widespread failure pattern: incorrect algorithm logic that isn't caught before submission. It enhances the existing mandatory verification rule with concrete failure modes (off-by-one, wrong inequality direction, missing edge cases) and explicit guidance to switch approaches when verification fails. This is systematic, general, and actionable. Edit 3 adds two broadly useful algorithmic patterns (GCD reduction and Counter-based multiset comparison) that fill gaps in the current skill—neither pattern exists currently, and both apply across many problem types. Edit 7 adds a general post-assignment verification pass that catches a common class of bugs (constraint violations after filling/assigning values), complementing the pre-submission checklist without duplicating it. Edit 1 addresses a recurring input-parsing failure pattern (misreading LeetCode-style single-array inputs) with concrete, actionable guidance. Edits 2, 4, 5, and 6 are ranked lower because they are more specialized: edit 2 is tied to a specific segment-aggregation technique (support=2), edit 4 is tied to suffix-based language detection, and edits 5 and 6, while useful, bundle multiple niche patterns with lower generality.",
+    "selected_indices": [
+      0,
+      3,
+      7,
+      1
+    ]
+  }
+}

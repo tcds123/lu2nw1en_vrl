@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    results = set()\n    # Case 1: no knockout stages, x = n+1 teams (must be odd)\n    if (n + 1) % 2 == 1:\n        results.add(n + 1)\n    # Case 2: k >= 1 knockout stages, x = 2^k * (2m+1) teams\n    # n = 2^k * (2m+1) - 1, so 2^k divides (n+1)\n    nn = n + 1\n    p = 1\n    while p <= nn:\n        if nn % p == 0:\n            d = nn // p\n            if d % 2 == 1:\n                results.add(p * d)\n        p *= 2\n    if not results:\n        sys.stdout.write(\"-1\")\n    else:\n        sys.stdout.write(\"\\n\".join(str(x) for x in sorted(results)))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n5149487579894807\n--- want ---\n-1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x1, y1, x2, y2 = map(int, data[:4])\n    \n    dx = x2 - x1\n    dy = y2 - y1\n    \n    # Case 1: points are on a vertical line\n    if dx == 0 and dy != 0:\n        side = abs(dy)\n        x3 = x1 + side\n        y3 = y1\n        x4 = x2 + side\n        y4 = y2\n        # Check bounds\n        if max(abs(x3), abs(y3), abs(x4), abs(y4)) <= 1000:\n            print(f\"{x3} {y3} {x4} {y4}\")\n        else:\n            # Try the other side\n            x3 = x1 - side\n            y3 = y1\n            x4 = x2 - side\n            y4 = y2\n            if max(abs(x3), abs(y3), abs(x4), abs(y4)) <= 1000:\n                print(f\"{x3} {y3} {x4} {y4}\")\n            else:\n                print(-1)\n    # Case 2: points are on a horizontal line\n    elif dy == 0 and dx != 0:\n        side = abs(dx)\n        x3 = x1\n        y3 = y1 + side\n        x4 = x2\n        y4 = y2 + side\n        if max(abs(x3), abs(y3), abs(x4), abs(y4)) <= 1000:\n            print(f\"{x3} {y3} {x4} {y4}\")\n        else:\n            x3 = x1\n            y3 = y1 - side\n            x4 = x2\n            y4 = y2 - side\n            if max(abs(x3), abs(y3), abs(x4), abs(y4)) <= 1000:\n                print(f\"{x3} {y3} {x4} {y4}\")\n            else:\n                print(-1)\n    # Case 3: points are diagonal of the square\n    elif abs(dx) == abs(dy) and dx != 0 and dy != 0:\n        x3 = x1\n        y3 = y2\n        x4 = x2\n        y4 = y1\n        if max(abs(x3), abs(y3), abs(x4), abs(y4)) <= 1000:\n            print(f\"{x3} {y3} {x4} {y4}\")\n        else:\n            print(-1)\n    else:\n        print(-1)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

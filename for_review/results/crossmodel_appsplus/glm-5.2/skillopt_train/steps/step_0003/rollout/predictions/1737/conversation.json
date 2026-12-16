@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    c = int(next(it))\n    p = [int(next(it)) for _ in range(n)]\n    t = [int(next(it)) for _ in range(n)]\n\n    limak = 0\n    time_l = 0\n    for i in range(n):\n        time_l += t[i]\n        limak += max(0, p[i] - c * time_l)\n\n    radewoosh = 0\n    time_r = 0\n    for i in range(n - 1, -1, -1):\n        time_r += t[i]\n        radewoosh += max(0, p[i] - c * time_r)\n\n    if limak > radewoosh:\n        print(\"Limak\")\n    elif radewoosh > limak:\n        print(\"Radewoosh\")\n    else:\n        print(\"Tie\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

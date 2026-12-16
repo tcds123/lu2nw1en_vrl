@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The number of trailing zeros of $n!$ in base $b$ equals the largest $k$ such that $b^k$ divides $n!$.\n\nFactorize $b$ into prime powers: $b = \\prod p_i^{e_i}$. For each prime $p_i$, compute $v_i$ = the exponent of $p_i$ in $n!$ using Legendre's formula: $v_i = \\sum_{j=1}^{\\infty} \\lfloor n / p_i^j \\rfloor$.\n\nThe answer is $\\min_i \\lfloor v_i / e_i \\rfloor$.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    \n    # Factorize b\n    factors = {}\n    temp = b\n    d = 2\n    while d * d <= temp:\n        while temp % d == 0:\n            factors[d] = factors.get(d, 0) + 1\n            temp //= d\n        d += 1\n    if temp > 1:\n        factors[temp] = factors.get(temp, 0) + 1\n    \n    ans = None\n    for p, e in factors.items():\n        # Legendre's formula: exponent of p in n!\n        cnt = 0\n        power = p\n        while power <= n:\n            cnt += n // power\n            if power > n // p:\n                break\n            power *= p\n        val = cnt // e\n        if ans is None or val < ans:\n            ans = val\n    \n    print(ans if ans is not None else 0)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

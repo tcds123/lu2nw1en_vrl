@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    s = list(next(it))\n    mapping = {chr(ord('a') + i): chr(ord('a') + i) for i in range(26)}\n    for _ in range(m):\n        x = next(it)\n        y = next(it)\n        for c in 'abcdefghijklmnopqrstuvwxyz':\n            if mapping[c] == x:\n                mapping[c] = y\n            elif mapping[c] == y:\n                mapping[c] = x\n    res = ''.join(mapping[c] for c in s)\n    sys.stdout.write(res)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

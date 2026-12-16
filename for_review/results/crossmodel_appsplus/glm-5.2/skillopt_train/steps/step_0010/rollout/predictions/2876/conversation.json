@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    k = int(data[idx]); idx += 1\n    a = [int(data[idx + i]) for i in range(n)]\n    idx += n\n    t = [int(data[idx + i]) for i in range(n)]\n    idx += n\n\n    base = 0\n    for i in range(n):\n        if t[i] == 1:\n            base += a[i]\n\n    extra = 0\n    for i in range(k):\n        if t[i] == 0:\n            extra += a[i]\n\n    best = extra\n    for i in range(1, n - k + 1):\n        if t[i - 1] == 0:\n            extra -= a[i - 1]\n        if t[i + k - 1] == 0:\n            extra += a[i + k - 1]\n        if extra > best:\n            best = extra\n\n    print(base + best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

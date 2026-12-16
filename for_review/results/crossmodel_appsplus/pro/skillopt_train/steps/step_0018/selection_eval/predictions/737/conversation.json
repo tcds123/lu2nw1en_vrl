@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef b91decode(strng):\n    ts = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&()*+,./:;<=>?@[]^_`{|}~\"'\n    dec = [-1] * 256\n    for i, c in enumerate(ts):\n        dec[ord(c)] = i\n    result = bytearray()\n    ebq = 0\n    en = 0\n    ev = 0\n    for c in strng:\n        if dec[ord(c)] == -1:\n            continue\n        if ebq > 13:\n            dv = dec[ord(c)] | (en << 14)\n            ev = dv % 256\n            result.append(ev)\n            dv //= 256\n            ev = dv % 256\n            result.append(ev)\n            ebq = 0\n            en = 0\n        else:\n            if ebq == 0:\n                en = dec[ord(c)]\n                ebq = 13\n            elif ebq < 14:\n                en |= dec[ord(c)] << ebq\n                ebq += 13\n            if ebq == 14:\n                dv = en\n                ev = dv % 256\n                result.append(ev)\n                dv //= 256\n                ev = dv % 256\n                result.append(ev)\n                ebq = 0\n                en = 0\n    if ebq >= 8:\n        dv = en\n        ev = dv % 256\n        result.append(ev)\n    return result.decode('latin-1')\n\ndata = sys.stdin.read()\nif data.endswith('\\n'):\n    data = data[:-1]\nprint(repr(b91decode(data)))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n'N@\\t\\x80\\x08@\\x13\\x00<ÀZÀR'\n--- want ---\n['\"Hello World!\"']"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.read().strip()\n    if not s:\n        return\n    \n    # Count '1's\n    cnt1 = s.count('1')\n    \n    # Find the first '2' before which all non-'1' characters are '0'\n    # All '0's before that first '2' go first, then all '1's, then the rest\n    # If there is no '2', put all '0's then all '1's\n    first_two_idx = -1\n    for i, ch in enumerate(s):\n        if ch == '2':\n            first_two_idx = i\n            break\n    \n    res = []\n    if first_two_idx == -1:\n        # No '2' in string\n        zeros = s.count('0')\n        res.append('0' * zeros)\n        res.append('1' * cnt1)\n    else:\n        # Count '0's before first '2'\n        zeros_before_first_two = 0\n        for i in range(first_two_idx):\n            if s[i] == '0':\n                zeros_before_first_two += 1\n        \n        # Total zeros in the string\n        total_zeros = s.count('0')\n        \n        # Zeros before first '2' go first\n        res.append('0' * zeros_before_first_two)\n        # Then all '1's\n        res.append('1' * cnt1)\n        \n        # Now build the rest: for positions from first_two_idx to end,\n        # keep '2's and '0's that were after first '2' (in original order)\n        # But note: the '0's after first '2' can't cross '2's because 0 and 2 cannot be swapped.\n        # So we just take the substring from first_two_idx onward and remove '1's\n        suffix = []\n        for ch in s[first_two_idx:]:\n            if ch != '1':\n                suffix.append(ch)\n        res.append(''.join(suffix))\n    \n    print(''.join(res))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

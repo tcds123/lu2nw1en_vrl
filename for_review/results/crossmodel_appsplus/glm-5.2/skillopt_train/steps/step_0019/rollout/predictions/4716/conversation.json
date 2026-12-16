@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, for each selected position `p`, soldier at position `i` gets assigned `|i - p|`. I need to find the maximum `|i - p|` over all selected positions for each soldier `i`.\n\nThe maximum of `|i - p|` over all selected positions `p` equals `max(i - min_p, max_p - i)` where `min_p` and `max_p` are the minimum and maximum selected positions.\n\n**Verification with examples:**\n- N=4, M=1, positions=[1]: min_p=max_p=1. For i=0: max(0-1,1-0)=1. i=1: 0. i=2: 1. i=3: 2. → `1 0 1 2` ✓\n- N=6, M=2, positions=[2,3]: min_p=2, max_p=3. i=0: max(2,3)=3. i=1: max(1,2)=2. i=2: max(0,1)=1. i=3: max(1,0)=1. i=4: max(2,1)=2. i=5: max(3,2)=3. → `3 2 1 1 2 3` ✓\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out_lines = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        positions = [int(data[idx + i]) for i in range(m)]\n        idx += m\n        min_p = min(positions)\n        max_p = max(positions)\n        result = []\n        for i in range(n):\n            result.append(str(max(i - min_p, max_p - i)))\n        out_lines.append(' '.join(result))\n    sys.stdout.write('\\n'.join(out_lines) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

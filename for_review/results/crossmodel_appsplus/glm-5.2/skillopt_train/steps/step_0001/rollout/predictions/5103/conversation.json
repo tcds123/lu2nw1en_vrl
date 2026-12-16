@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out_lines = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        adj = [[] for _ in range(n + 1)]\n        for _ in range(n - 1):\n            u = int(data[idx]); v = int(data[idx + 1]); idx += 2\n            adj[u].append(v)\n            adj[v].append(u)\n        \n        # BFS to compute parent and order\n        parent = [0] * (n + 1)\n        order = []\n        visited = [False] * (n + 1)\n        queue = deque([1])\n        visited[1] = True\n        while queue:\n            u = queue.popleft()\n            order.append(u)\n            for v in adj[u]:\n                if not visited[v]:\n                    visited[v] = True\n                    parent[v] = u\n                    queue.append(v)\n        \n        size = [1] * (n + 1)\n        for u in reversed(order):\n            p = parent[u]\n            if p != 0:\n                size[p] += size[u]\n        \n        best_w = n\n        best_x = 1\n        for x in range(1, n + 1):\n            max_part = n - size[x]\n            for v in adj[x]:\n                if v == parent[x]:\n                    continue\n                if size[v] > max_part:\n                    max_part = size[v]\n            if max_part < best_w:\n                best_w = max_part\n                best_x = x\n        \n        out_lines.append(f\"{best_x} {best_w}\")\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n\n    # x^2 + s(x)*x = n  =>  x*(x + s(x)) = n\n    # s(x) <= 9 * len(str(x)) <= 9 * 18 = 162 for x <= 10^18\n    # So x + s(x) is within [x, x + 162], meaning x is close to sqrt(n).\n    # We check candidate x values around sqrt(n) within this range.\n\n    r = int(n ** 0.5)\n    lo = max(1, r - 200)\n    hi = r + 200\n\n    ans = -1\n    for x in range(lo, hi + 1):\n        s = sum(int(c) for c in str(x))\n        if x * x + s * x == n:\n            ans = x\n            break\n\n    sys.stdout.write(str(ans))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    b = [int(next(it)) for _ in range(n)]\n    \n    a_sorted = sorted(a)\n    b_sorted = sorted(b)\n    \n    best = None\n    \n    for i in range(n):\n        x = (b_sorted[i] - a_sorted[0]) % m\n        shifted = [(v + x) % m for v in a_sorted]\n        if shifted == b_sorted:\n            if best is None or x < best:\n                best = x\n    \n    sys.stdout.write(str(best))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNone\n--- want ---\n832"
+  }
+]

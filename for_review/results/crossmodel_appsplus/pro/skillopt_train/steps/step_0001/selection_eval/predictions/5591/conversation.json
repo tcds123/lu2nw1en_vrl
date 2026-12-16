@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport itertools\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        M = int(next(it))\n        costs = [int(next(it)) for _ in range(N)]\n        mask_cost = [0] * (1 << N)\n        # base case: buying meals individually\n        for mask in range(1, 1 << N):\n            # cost of buying items in mask individually\n            c = 0\n            m = mask\n            idx = 0\n            while m:\n                if m & 1:\n                    c += costs[idx]\n                m >>= 1\n                idx += 1\n            mask_cost[mask] = c\n\n        # process meal sets\n        for _ in range(M):\n            p = int(next(it))\n            q = int(next(it))\n            mask = 0\n            for __ in range(q):\n                a = int(next(it)) - 1\n                mask |= (1 << a)\n            # we can use set to cover some meals, but we need to consider supersets\n            # For DP we will combine later, but we can initialize mask_cost for exact mask\n            if p < mask_cost[mask]:\n                mask_cost[mask] = p\n\n        # DP over masks: subset convolution\n        # We want min cost to cover exactly S. This is standard DP over subsets:\n        # dp[mask] = min over submask of mask: cost[submask] + dp[mask ^ submask]\n        dp = [float('inf')] * (1 << N)\n        dp[0] = 0\n        for mask in range(1, 1 << N):\n            # iterate submasks of mask\n            sub = mask\n            while sub:\n                if mask_cost[sub] != 0 or sub == 0:\n                    cand = mask_cost[sub] + dp[mask ^ sub]\n                    if cand < dp[mask]:\n                        dp[mask] = cand\n                sub = (sub - 1) & mask\n            # also try just mask itself if cost defined\n            if mask_cost[mask] < dp[mask]:\n                dp[mask] = mask_cost[mask]\n        out_lines.append(str(dp[(1 << N) - 1]))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

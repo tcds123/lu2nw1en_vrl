@@ -1,0 +1,82 @@
+{
+  "reasoning": "Failure patches take priority. Both failure edits target critical systematic issues (time-boxing reasoning and verifying simplified conditions) and are inserted after the Pre-Submission Checklist. Success patches cover distinct algorithmic patterns not addressed by failure edits and are preserved. No conflicts or duplicates found. No edits target the protected SLOW_UPDATE section.",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+      "content": "- **Time-Box Your Reasoning — Write Code Early**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing NO code and scoring zero. Keep reasoning concise (under ~150 words). If the problem is complex, state the key insight in 1-2 sentences and immediately write a working solution — even if it is brute-force or O(n^2). A correct but slow solution that passes small cases is strictly better than an incomplete solution that never gets written. Do NOT derive step-by-step proofs in your response.",
+      "support_count": 5,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Time-Box Your Reasoning — Write Code Early**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing NO code and scoring zero. Keep reasoning concise (under ~150 words). If the problem is complex, state the key insight in 1-2 sentences and immediately write a working solution — even if it is brute-force or O(n^2). A correct but slow solution that passes small cases is strictly better than an incomplete solution that never gets written. Do NOT derive step-by-step proofs in your response.",
+      "content": "- **Verify Simplified Conditions Against ALL Examples**: When you derive a simple condition (e.g., \"YES if n==1 or m==1, else NO\"), you MUST check it against every example before writing code. If ANY example contradicts your condition, your simplification is WRONG. Do not assume a condition is complete just because it matches the first example. Common failure: a condition that works for 1D cases but misses valid 2D cases (e.g., 2x2 grids can be valid even when neither dimension is 1). If your simplified condition fails on any example, re-examine the problem structure for additional valid configurations.",
+      "support_count": 5,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.",
+      "content": "- **Total-then-correct**: When maximizing a sum subject to a divisibility/parity constraint, compute the total of all items first. If the total already satisfies the constraint, that's the answer. If not, subtract the smallest item whose removal fixes the violation (e.g., if the sum is odd and you need even, subtract the smallest odd number). This works because removing any single violating item fixes the parity, and removing the smallest one maximizes the remaining sum.",
+      "support_count": 3,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Greedy Matching by Complementary Signatures",
+      "content": "### Mapping Array for Batch Operations on Small Domains\nWhen a sequence of operations (e.g., swaps, replacements) is applied to elements from a small fixed domain (e.g., lowercase letters, digits 0-9), maintain a direct mapping array and update it per operation, then apply the final mapping in a single pass over the data. This avoids O(n*m) repeated scanning of the full dataset:\n```python\nmapping = {chr(ord('a') + i): chr(ord('a') + i) for i in range(26)}\nfor x, y in operations:\n    for c in mapping:\n        if mapping[c] == x: mapping[c] = y\n        elif mapping[c] == y: mapping[c] = x\nresult = ''.join(mapping[c] for c in data_string)\n```\nThis is O(domain_size * num_operations + data_size) instead of O(num_operations * data_size).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Mapping Array for Batch Operations on Small Domains",
+      "content": "### Candidate Generation for Digit-Property Optimization\nWhen asked for the maximum value ≤ x with an optimal digit property (e.g., maximum digit sum), generate candidates by decrementing each digit position and filling the suffix with 9s, then compare by the target property (and by numerical value for ties):\n```python\nbest = x; best_sum = sum(int(c) for c in x)\nfor i in range(len(x)):\n    if x[i] == '0': continue\n    candidate = x[:i] + str(int(x[i]) - 1) + '9' * (len(x) - i - 1)\n    candidate = candidate.lstrip('0') or '0'\n    s = sum(int(c) for c in candidate)\n    if s > best_sum or (s == best_sum and candidate > best):\n        best, best_sum = candidate, s\n```\nThis generates O(len(x)) candidates instead of searching the entire range.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Candidate Generation for Digit-Property Optimization",
+      "content": "### Divisibility-Constraint Counting with Floor-Division Grouping\nWhen counting combinations where a divisibility constraint applies (e.g., the minimum element must divide all others), iterate over the base value m, count its multiples in range, and use C(multiples, k-1). For efficiency with large n, group consecutive m values that share the same floor(n/m) quotient:\n```python\nm = 1\nwhile m <= n:\n    q = n // m\n    m_end = n // q  # last m with same quotient\n    count = m_end - m + 1\n    ans = (ans + count * comb(q - 1, k - 1)) % MOD\n    m = m_end + 1\n```\nThis reduces O(n) iterations to O(√n) groups while computing the same sum.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Binary Search on Answer with Greedy Feasibility",
+      "content": "### Greedy Simulation with Early Termination\nWhen a problem involves sequential decisions with a resource constraint (fuel, capacity, time), simulate step-by-step greedily: at each step, make the locally optimal choice (e.g., refuel only when you can't reach the next refuel point). Check feasibility at each step and **terminate immediately** with the failure answer (e.g., `-1`) if any step violates the constraint. This is simpler and less error-prone than computing a full result and validating afterward:\n```python\nfuel = b\nrefuels = 0\nfor i in range(k):\n    if fuel < dist_to_checkpoint:\n        print(-1); return\n    fuel -= dist_to_checkpoint\n    if fuel < dist_to_next_refuel:\n        fuel = b\n        refuels += 1\n    if fuel < dist_to_endpoint:\n        print(-1); return\n    fuel -= dist_to_endpoint\nprint(refuels)\n```\nKey: the 'next refuel opportunity' distance includes the endpoint of the current leg plus the distance to the station on the next leg, since the station is revisited after reaching the endpoint.",
+      "support_count": 3,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Greedy Simulation with Early Termination",
+      "content": "### Sliding Window with Two Pointers for Minimum Subarray\nWhen finding the minimum-length contiguous subarray that satisfies a coverage or constraint condition (e.g., contains all distinct characters/elements), use a two-pointer sliding window. Expand the right pointer to include elements, then shrink from the left while the condition still holds, tracking the minimum length:\n```python\ncnt = defaultdict(int)\nhave = 0\ntotal = len(set(s))\nbest = n\nleft = 0\nfor right in range(n):\n    if cnt[s[right]] == 0: have += 1\n    cnt[s[right]] += 1\n    while have == total:\n        best = min(best, right - left + 1)\n        cnt[s[left]] -= 1\n        if cnt[s[left]] == 0: have -= 1\n        left += 1\n```\nThis is O(n) and avoids O(n²) enumeration of all subarrays.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Sliding Window with Two Pointers for Minimum Subarray",
+      "content": "### Feasibility Interval Tracking for Time-Constrained Reachability\nWhen a controllable variable (e.g., temperature, position) changes by at most ±1 per time step and must fall within a per-step constraint [l_i, h_i], track the feasible range [lo, hi] of values at each step. Between events dt time steps apart, the range expands by dt in both directions: `lo -= dt; hi += dt`. Then intersect with the constraint: `lo = max(lo, l_i); hi = min(hi, h_i)`. If `lo > hi` at any step, the sequence is infeasible:\n```python\nlo = hi = initial_value\nprev_t = 0\nfor t, l, h in events:\n    dt = t - prev_t\n    lo -= dt; hi += dt\n    lo = max(lo, l); hi = min(hi, h)\n    if lo > hi: return False\n    prev_t = t\nreturn True\n```\nThis converts a seemingly complex simulation into O(n) interval arithmetic.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Telescoping Sum Simplification",
+      "content": "### Gap-Based Interval Counting\nWhen counting how many fixed-size items (e.g., breaks of length `a`) fit into gaps between ordered events (e.g., customer service intervals), scan events in order and compute `gap // unit` for each gap. Track the end of the previous event as a running cursor, and don't forget the gap after the last event to the boundary:\n```python\nprev_end = 0\nans = 0\nfor each event (start, duration):\n    gap = start - prev_end\n    ans += gap // unit\n    prev_end = start + duration\nans += (total_length - prev_end) // unit  # trailing gap\n```\nThis is O(n) and handles the n=0 case naturally (one gap from 0 to total_length).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Gap-Based Interval Counting",
+      "content": "### Two-Pointer Pair Counting on Sorted Values\nWhen counting pairs (i, j) where both values satisfy a ratio or threshold constraint (e.g., `2·min ≥ max`), sort the values and use two pointers. For each element `i` in sorted order, advance pointer `j` to the first element that satisfies the constraint with `vals[i]`; all elements from `j` to `i-1` form valid pairs with `i`:\n```python\nvals.sort()\nans = 0\nj = 0\nfor i in range(n):\n    while not_satisfied(vals[j], vals[i]):\n        j += 1\n    ans += i - j\n```\nThis converts O(n²) pair enumeration into O(n log n) sort + O(n) scan. The key insight is that the satisfaction condition is monotonic in sorted order, so `j` only moves forward.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

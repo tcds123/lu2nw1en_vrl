@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    a = [0] * (n + 2)\n    for i, ch in enumerate(s, 1):\n        a[i] = 0 if ch == '0' else 1\n\n    def can(k: int) -> bool:\n        d = [0] * (n + 5)\n        current_flips = 0\n        for i in range(1, n - k + 2):\n            current_flips += d[i]\n            val = a[i] ^ (current_flips & 1)\n            if val == 1:\n                current_flips += 1\n                d[i + k] -= 1\n        for i in range(n - k + 2, n + 1):\n            current_flips += d[i]\n            val = a[i] ^ (current_flips & 1)\n            if val == 1:\n                return False\n        return True\n\n    lo, hi = 1, n\n    ans = 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if can(mid):\n            ans = mid\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n8"
+  }
+]

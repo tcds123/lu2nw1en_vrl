@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        k = int(data[i])\n        for row in range(k):\n            stars = k - 1 - row\n            line = '*' * stars\n            for num in range(k, row, -1):\n                line += str(num)\n            out.append(line)\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n*21\n2\n**321\n*32\n3\n***4321\n**432\n*43\n4\n--- want ---\n1\n21\n*1\n321\n*21\n**1\n4321\n*321\n**21\n***1"
+  }
+]

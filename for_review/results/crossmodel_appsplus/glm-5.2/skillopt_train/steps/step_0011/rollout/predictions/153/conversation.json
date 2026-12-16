@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = []\n    for i in range(1, n + 1):\n        s.append(data[i].decode())\n    \n    # Process from the end: ensure s[i] <= s[i+1] lexicographically\n    for i in range(n - 2, -1, -1):\n        a = s[i]\n        b = s[i + 1]\n        # Find the first position where a and b differ\n        m = len(a)\n        k = len(b)\n        j = 0\n        while j < m and j < k and a[j] == b[j]:\n            j += 1\n        # If a is a prefix of b (or equal), a <= b already, no change needed\n        if j == m:\n            continue\n        # If b is a proper prefix of a, then a > b, must truncate a to length j\n        if j == k:\n            s[i] = a[:j]\n        else:\n            # a[j] != b[j]\n            if a[j] < b[j]:\n                # a < b regardless of length, no change needed\n                continue\n            else:\n                # a[j] > b[j], must truncate a to length j\n                s[i] = a[:j]\n    \n    out = '\\n'.join(s)\n    sys.stdout.write(out + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

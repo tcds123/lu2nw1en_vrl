@@ -1,0 +1,33 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Greedy extremum selection: track max_d and max_diff in single pass, then use ceiling division for remaining blows",
+    "Cycle decomposition of permutation: detect cycles by following p[i] links, then merge two largest cycles for optimal answer",
+    "Symmetric position grouping with median: for palindrome matrix, group symmetric positions, sort values, pick median to minimize total absolute deviations",
+    "Run-length encoding for parity: scan consecutive runs of same character, if any run has odd length the button must be working correctly",
+    "Bélády's optimal cache with lazy heap deletion: precompute next_use, use max-heap with cache_next validation to skip stale entries",
+    "Union-find for component counting: answer is 2^(n - num_components) when danger doubles per connected component merge",
+    "Fractional mixing with integer arithmetic: avoid floats by cross-multiplying to check feasibility of mixing constraints"
+  ],
+  "patch": {
+    "reasoning": "Across these 8 successful trajectories, several patterns emerge that are not yet covered in the skill document. (1) Greedy extremum + ceiling division appears in 2+ trajectories (dragon blows, stock digits) and is a broadly applicable pattern. (2) Cycle decomposition of permutations is a fundamental technique not mentioned. (3) Symmetric position grouping with median is a specific but generalizable pattern for palindrome/ symmetry problems. (4) Integer arithmetic to avoid floating-point precision issues appears in the mixing problem and is broadly applicable. These patterns are distinct from existing skill content and would help the agent recognize and apply these techniques more reliably.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Greedy Matching by Complementary Signatures",
+        "content": "### Greedy Extremum Selection with Ceiling Division\nWhen a problem asks for the minimum number of operations and each operation has a net effect (e.g., net reduction = damage - regrowth), the optimal strategy is often:\n1. Find the maximum one-shot effect (e.g., `max_d` that can finish in one blow if `max_d >= x`).\n2. Find the maximum net per-step effect (e.g., `max_diff = max(d_i - h_i)`).\n3. If the one-shot can't finish and net effect is non-positive, it's impossible (`-1`).\n4. Otherwise, use one blow for the max one-shot, then ceiling-divide the remainder by the max net effect:\n   `blows = 1 + (remaining + max_diff - 1) // max_diff`\nThis pattern applies to any \"reduce a value to zero with operations that have side effects\" problem.\n\n### Cycle Decomposition of Permutations\nWhen the input is a permutation (each element maps to exactly one other, forming cycles), decompose into cycles by following links:\n```python\nvisited = [False] * (n + 1)\ncycles = []\nfor i in range(1, n + 1):\n    if not visited[i]:\n        cur = i\n        length = 0\n        while not visited[cur]:\n            visited[cur] = True\n            cur = p[cur]\n            length += 1\n        cycles.append(length)\n```\nCommon follow-ups: sort cycle lengths, merge the two largest for optimization, or compute `sum(sizes²)` for reachability counting."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "### Symmetric Position Grouping with Median\nWhen a matrix (or sequence) must satisfy symmetry constraints (e.g., all rows and columns are palindromes), group elements that must be equal, then pick the median of each group to minimize total absolute deviations:\n```python\nfor i in range((n + 1) // 2):\n    for j in range((m + 1) // 2):\n        positions = [(i, j)]\n        mi, mj = n - 1 - i, m - 1 - j\n        if mi != i: positions.append((mi, j))\n        if mj != j: positions.append((i, mj))\n        if mi != i and mj != j: positions.append((mi, mj))\n        vals = sorted(a[x][y] for x, y in positions)\n        median = vals[len(vals) // 2]\n        total += sum(abs(v - median) for v in vals)\n```\nThe median minimizes `sum |v - target|`; the mean minimizes `sum (v - target)²`."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.",
+        "content": "- **Integer Arithmetic to Avoid Floating-Point**: When checking feasibility of ratios or mixing constraints (e.g., `x/y >= a/b`), cross-multiply instead of dividing: check `x * b >= a * y` rather than `x / y >= a / b`. This avoids precision errors with large integers. Similarly, for weighted-average temperature problems, derive the algebraic relationship between variables and verify with integer comparisons."
+      }
+    ]
+  },
+  "source_type": "success"
+}

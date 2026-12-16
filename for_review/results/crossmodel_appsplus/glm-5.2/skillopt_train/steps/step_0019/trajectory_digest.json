@@ -1,0 +1,54 @@
+{
+  "step": 19,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 20,
+  "failure_patterns": [
+    {
+      "pattern": "output_format_inference_error: LeetCode-style problems expect bracketed repr output (e.g., [1], [False]) but agent prints raw value or wrong casing (trajectories 4, 6, 7)",
+      "count": 12,
+      "task_ids": [
+        "1496",
+        "1521",
+        "2779",
+        "3671",
+        "409",
+        "4371",
+        "4497",
+        "4663",
+        "4814",
+        "6968",
+        "7098",
+        "733"
+      ]
+    },
+    {
+      "pattern": "output_format_error: Integer output printed when expected output requires float format with .0 suffix (trajectory 5)",
+      "count": 8,
+      "task_ids": [
+        "1577",
+        "1829",
+        "2982",
+        "3280",
+        "3977",
+        "6018",
+        "6579",
+        "6694"
+      ]
+    }
+  ],
+  "score_before": 0.5353535353535354,
+  "score_after": 0.46464646464646464,
+  "rejected_edits": [
+    {
+      "op": "insert_after",
+      "content": "- **LeetCode-style array inputs (NO length prefix)**: When a LeetCode problem takes a single array argument (e.g., `nums: List[int]`), the stdin contains ONLY the array elements as space-separated integers, with NO length prefix. Read all tokens: `nums = list(map(int, sys.stdin.read().split()))`. Do NOT treat `data[0]` as the array length.\n- **LeetCode-style grid/matrix inputs (NO dimension prefix)**: When a LeetCode problem takes a 2D grid (e.g., `dungeon: List[List[int]]`), the stdin contains grid rows as space-separated integers, one row per line, WITHOUT `m` and `n` on the first line. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line: `grid = [list(map(int, line.split())) for line in lines if line.strip()]`. Do NOT assume dimensions are given. For a grid + list input (e.g., `graph` + `initial`), the grid rows come first, then the list on the last line.\n- **LeetCode-style multi-array inputs**: When a LeetCode problem takes multiple array arguments (e.g., `nums1: List[int], nums2: List[int]`), the stdin typically contains each array on a separate line. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line as a separate array. Do NOT assume length prefixes precede each array.\n- **LeetCode-style array + scalar inputs**: When a LeetCode problem takes an array and a scalar (e.g., `nums: List[int], p: int`), the stdin contains the array elements followed by the scalar, with NO length prefix. Read all tokens: `data = sys.stdin.read().split()`, then `arr = list(map(int, data[:-1]))` and `scalar = int(data[-1])`.",
+      "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines."
+    },
+    {
+      "op": "replace",
+      "content": "- **Single-value LeetCode output (CRITICAL — most common error)**: When a problem has a `class Solution` scaffold, the expected output is almost ALWAYS the Python `repr()` of the return value, wrapped in brackets. Before writing output, CHECK the expected output in the examples: if it shows `[9]`, `[0]`, `[1]`, `[False]`, `[True]`, you MUST output `print(f'[{result}]')` for integers/booleans, NOT `print(result)`. For a string return: `print('[' + repr(result) + ']')`. This is the #1 most common output format error — when in doubt with a LeetCode scaffold, ALWAYS wrap in brackets.",
+      "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them."
+    }
+  ]
+}

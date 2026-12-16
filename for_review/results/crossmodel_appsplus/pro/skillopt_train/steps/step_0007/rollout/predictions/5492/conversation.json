@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    total = n * n\n    groups = [[] for _ in range(n)]\n    # Pair smallest with largest: 1 with n^2, 2 with n^2-1, etc.\n    # This gives each pair sum = total + 1, which is constant.\n    # Then distribute pairs equally among brothers.\n    for i in range(1, total // 2 + 1):\n        j = total - i + 1\n        brother_idx = (i - 1) % n\n        groups[brother_idx].append(str(i))\n        groups[brother_idx].append(str(j))\n    # Print results\n    out_lines = [' '.join(g) for g in groups]\n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1 100 11 90 21 80 31 70 41 60\n2 99 12 89 22 79 32 69 42 59\n3 98 13 88 23 78 33 68 43 58\n4 97 14 87 24 77 34 67 44 57\n5 96 15 86 25 76 35 66 45 56\n6 95 16 85 26 75 36 65 46 55\n7 94 17 84 27 74 37 64 47 54\n8 93 18 83 28 73 38 63 48 53\n9 92 19 82 29 72 39 62 49 52\n10 91 20 "
+  }
+]

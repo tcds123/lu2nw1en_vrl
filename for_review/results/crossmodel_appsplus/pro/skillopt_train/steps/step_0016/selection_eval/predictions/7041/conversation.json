@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    print(0)\n    sys.exit()\n\nn = int(data[0])\nsets = set()\nidx = 1\nfor _ in range(n):\n    a = int(data[idx]); b = int(data[idx+1]); c = int(data[idx+2])\n    idx += 3\n    arr = [a, b, c]\n    arr.sort()\n    sets.add(tuple(arr))\n\nprint(len(sets))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+  }
+]

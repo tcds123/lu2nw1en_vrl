@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    if not data:\n        return\n    n = int(data[0].strip())\n    s = data[1].strip() if len(data) > 1 else ''\n    \n    longest_outside = 0\n    count_inside = 0\n    in_paren = False\n    current_len = 0\n    \n    for ch in s:\n        if ch == '(':\n            if not in_paren and current_len > longest_outside:\n                longest_outside = current_len\n            current_len = 0\n            in_paren = True\n        elif ch == ')':\n            if in_paren and current_len > 0:\n                count_inside += 1\n            current_len = 0\n            in_paren = False\n        elif ch == '_':\n            if in_paren:\n                if current_len > 0:\n                    count_inside += 1\n            else:\n                if current_len > longest_outside:\n                    longest_outside = current_len\n            current_len = 0\n        else:\n            current_len += 1\n    \n    if not in_paren and current_len > longest_outside:\n        longest_outside = current_len\n    \n    print(f\"{longest_outside} {count_inside}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = int(data[1])\n    passengers = []\n    idx = 2\n    for _ in range(n):\n        f = int(data[idx])\n        t = int(data[idx+1])\n        passengers.append((f, t))\n        idx += 2\n    \n    # Sort passengers by floor descending, because elevator goes from top to bottom\n    passengers.sort(key=lambda x: x[0], reverse=True)\n    \n    current_time = 0\n    current_floor = s\n    \n    for f, t in passengers:\n        # Move from current_floor to f\n        move_time = current_floor - f\n        current_time += move_time\n        current_floor = f\n        \n        # If we arrive before the passenger, we must wait\n        if current_time < t:\n            current_time = t\n    \n    # Finally go to floor 0\n    move_time = current_floor - 0\n    current_time += move_time\n    \n    print(current_time)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

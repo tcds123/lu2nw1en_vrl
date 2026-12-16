@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    H = int(data[0]); W = int(data[1])\n    Ch = int(data[2]); Cw = int(data[3])\n    Dh = int(data[4]); Dw = int(data[5])\n    grid = data[6:6+H]\n    \n    start = (Ch-1, Cw-1)\n    goal = (Dh-1, Dw-1)\n    \n    INF = 10**9\n    dist = [[INF]*W for _ in range(H)]\n    dist[start[0]][start[1]] = 0\n    dq = deque()\n    dq.append(start)\n    \n    dirs4 = [(1,0),(-1,0),(0,1),(0,-1)]\n    \n    while dq:\n        r, c = dq.popleft()\n        d = dist[r][c]\n        if (r, c) == goal:\n            print(d)\n            return\n        \n        # Move A: walk to adjacent road squares (cost 0)\n        for dr, dc in dirs4:\n            nr, nc = r+dr, c+dc\n            if 0 <= nr < H and 0 <= nc < W and grid[nr][nc] == '.':\n                if d < dist[nr][nc]:\n                    dist[nr][nc] = d\n                    dq.appendleft((nr, nc))\n        \n        # Move B: warp to any road square in 5x5 area (cost 1)\n        for dr in range(-2, 3):\n            for dc in range(-2, 3):\n                nr, nc = r+dr, c+dc\n                if 0 <= nr < H and 0 <= nc < W and grid[nr][nc] == '.':\n                    if d + 1 < dist[nr][nc]:\n                        dist[nr][nc] = d + 1\n                        dq.append((nr, nc))\n    \n    print(-1)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

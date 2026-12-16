@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef getWinner(arr: List[int], k: int) -> int:\n    n = len(arr)\n    \n    # If k >= n-1, the maximum element will eventually win\n    # because it can only win against all others at most n-1 times\n    max_element = max(arr)\n    if k >= n - 1:\n        return max_element\n    \n    # Simulate with a queue, but we can optimize by tracking consecutive wins\n    current_winner = arr[0]\n    consecutive_wins = 0\n    \n    # We simulate rounds. Once we reach the maximum element, it will win forever\n    for i in range(1, n):\n        if current_winner > arr[i]:\n            consecutive_wins += 1\n        else:\n            current_winner = arr[i]\n            consecutive_wins = 1\n        \n        if consecutive_wins == k:\n            return current_winner\n    \n    # If we've gone through all elements and no winner yet,\n    # the current_winner is the max and will eventually win\n    return current_winner\n\nif __name__ == \"__main__\":\n    # Read input from stdin\n    data = sys.stdin.read().strip().split()\n    if not data:\n        exit()\n    \n    # Parse arr and k\n    # Format: first line is arr, second line is k\n    # But we'll handle flexible input\n    k = int(data[-1])\n    arr = list(map(int, data[:-1]))\n    \n    result = getWinner(arr, k)\n    print(result)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

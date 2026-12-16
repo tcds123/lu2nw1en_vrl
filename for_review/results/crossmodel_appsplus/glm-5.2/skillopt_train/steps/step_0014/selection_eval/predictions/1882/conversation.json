@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        a = [int(data[idx + i]) for i in range(m)]\n        idx += m\n        \n        # Count boxes by power of 2\n        cnt = {}\n        for x in a:\n            p = x.bit_length() - 1\n            cnt[p] = cnt.get(p, 0) + 1\n        \n        ans = 0\n        i = 0\n        while n > 0:\n            if n & 1:\n                # Need a box of size 2^i\n                # Try to find one at level i or split a larger one\n                j = i\n                while j <= 60 and cnt.get(j, 0) == 0:\n                    j += 1\n                if j > 60:\n                    # No box available to cover this bit\n                    ans = -1\n                    break\n                # Split from level j down to level i\n                ans += j - i\n                cnt[j] = cnt[j] - 1\n                # After splitting, we get one box at level i (used) and\n                # one box at each level from i to j-1 (leftover)\n                for k in range(i, j):\n                    cnt[k] = cnt.get(k, 0) + 1\n            n >>= 1\n            i += 1\n        \n        out.append(str(ans))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n-1\n1\n--- want ---\n2\n-1\n0"
+  }
+]

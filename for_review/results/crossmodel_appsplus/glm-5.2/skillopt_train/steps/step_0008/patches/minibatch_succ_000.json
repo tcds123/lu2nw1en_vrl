@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Prefix sum + greedy bit enumeration: iterate from MSB to LSB, at each '1' bit try setting it to 0 (allowing all lower bits to be 1) and take the max candidate, using prefix sums for O(1) lower-bit contribution",
+    "Boolean occupancy array for small bounded ranges: mark valid times/positions in a boolean array then check overlap by scanning shifted ranges against it",
+    "Single-pass prefix counting for equal-part splits: track running prefix sum, count how many times prefix equals target, and accumulate answer when prefix equals 2*target",
+    "Precompute factorial table up to MOD for modular combinatorics with large inputs, using Wilson's theorem (n! mod p == 0 when n >= p for prime p)",
+    "Grid validation with 8-directional neighbor counting: for each non-bomb cell, count adjacent bombs and compare to the cell's digit value"
+  ],
+  "patch": {
+    "reasoning": "The successful trajectories show several reusable algorithmic patterns not yet in the skill. The most broadly applicable are: (1) prefix-sum-based greedy bit enumeration for maximizing subset sums under a bitmask constraint, (2) boolean occupancy arrays for small bounded range overlap checking, and (3) single-pass prefix counting for equal-partition problems. These are distinct from existing patterns and appeared across multiple trajectories.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "### Greedy Bit Enumeration with Prefix Sums\nWhen maximizing a weighted subset sum subject to a bitmask upper bound (x ≤ m), iterate from MSB to LSB. At each '1' bit of m, try setting that bit to 0 (which allows ALL lower bits to be 1 freely) and compute the candidate using a prefix sum of weights. Then keep the bit at 1 and continue. Also consider x = m itself at the end:\n```python\npref = [0] * (n + 1)\nfor i in range(n): pref[i+1] = pref[i] + a[i]\nans = 0; suffix = 0\nfor i in range(n-1, -1, -1):\n    if s[i] == '1':\n        cand = pref[i] + suffix  # bit i = 0, all lower bits = 1\n        ans = max(ans, cand)\n        suffix += a[i]  # bit i = 1, continue\nans = max(ans, suffix)  # x = m itself\n```\nThis is O(n) and avoids enumerating all 2^n subsets."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Greedy Bit Enumeration with Prefix Sums",
+        "content": "### Boolean Occupancy Array for Small Bounded Ranges\nWhen checking overlap between shifted interval sets over a small range (e.g., times 0–2000), mark one set's coverage in a boolean array, then for each shift offset check if any shifted interval from the other set overlaps a marked position:\n```python\noccupied = [False] * (max_time + 1)\nfor a, b in intervals_A:\n    for t in range(a, b + 1): occupied[t] = True\ncount = 0\nfor shift in range(l, r + 1):\n    if any(occupied[c + shift] for c, d in intervals_B for t in range(c, d+1)):\n        count += 1\n```\nThis is simpler and often faster than interval intersection logic when ranges are small (≤ few thousand)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Boolean Occupancy Array for Small Bounded Ranges",
+        "content": "### Single-Pass Prefix Counting for Equal Partitions\nWhen counting ways to split an array into k equal-sum contiguous parts, compute total sum and check divisibility. Then single-pass: track running prefix sum, count how many times prefix equals `target = total/k`, and when prefix equals `2*target`, add the current count to the answer. Only iterate to `n-1` (the last element must be in the final part):\n```python\ntotal = sum(a)\nif total % 3 != 0: print(0); return\ntarget = total // 3\ncnt = ans = 0\nfor i in range(n - 1):\n    prefix += a[i]\n    if prefix == 2 * target: ans += cnt\n    if prefix == target: cnt += 1\nprint(ans)\n```\nThis avoids O(n²) nested loops or storing all split positions."
+      }
+    ]
+  },
+  "source_type": "success"
+}

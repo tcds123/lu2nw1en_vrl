@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().splitlines()\nif not data:\n    exit()\ns = data[0].strip()\nt = data[1].strip()\nn = len(s)\n\n# Build mapping and check consistency\nmapping = {}\nok = True\nfor i in range(n):\n    a = s[i]\n    b = t[i]\n    if a in mapping:\n        if mapping[a] != b:\n            ok = False\n            break\n    else:\n        mapping[a] = b\n    if b in mapping:\n        if mapping[b] != a:\n            ok = False\n            break\n    else:\n        mapping[b] = a\n\nif not ok:\n    print(-1)\nelse:\n    pairs = []\n    visited = set()\n    for key in mapping:\n        if key in visited:\n            continue\n        val = mapping[key]\n        if key == val:\n            visited.add(key)\n            continue\n        # Pair (key, val) should be swapped, ensure key < val for output\n        pairs.append((key, val) if key < val else (val, key))\n        visited.add(key)\n        visited.add(val)\n\n    # Output\n    print(len(pairs))\n    for a, b in pairs:\n        print(f\"{a} {b}\")\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    m = int(data[0])\n    n = int(data[1])\n    \n    # We want number of unique paths from (0,0) to (m-1, n-1).\n    # Classic combinatorial solution: C(m+n-2, m-1).\n    # Since m,n <= 100, we can compute the combination iteratively.\n    # Ensure N > K to simplify.\n    N = m + n - 2\n    K = min(m - 1, n - 1)\n    \n    # C(N, K) = product_{i=1..K} (N - K + i) / i\n    # Compute with integers to avoid floating point issues.\n    result = 1\n    for i in range(1, K + 1):\n        result = result * (N - K + i) // i\n    print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

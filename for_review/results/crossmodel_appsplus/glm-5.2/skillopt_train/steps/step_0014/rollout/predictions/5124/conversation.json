@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    l = int(data[1])\n    a = sorted(int(x) for x in data[2:2 + n])\n    \n    max_gap = 0.0\n    for i in range(1, n):\n        gap = a[i] - a[i - 1]\n        if gap > max_gap:\n            max_gap = gap\n    \n    d = max_gap / 2.0\n    left = a[0] - 0.0\n    right = l - a[-1]\n    if left > d:\n        d = left\n    if right > d:\n        d = right\n    \n    sys.stdout.write(\"{:.10f}\\n\".format(d))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2.5000000000\n--- want ---\n2.5"
+  }
+]

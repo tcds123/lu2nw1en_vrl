@@ -1,0 +1,25 @@
+{
+  "reasoning": "Failure-driven patches take priority. The failure patch group includes a critical Preamble Absolute Rule section and an Anti-Rambling Checklist, plus an enhanced Output section and an Early-Exit pattern. These address known catastrophic failure modes (non-code output, token truncation, output type errors). The success group contributes general algorithmic patterns. All success edits are added to the skill, excluding any that duplicate failure content. The success edit extending guard clauses is inserted after the existing guard clause section. No edits target the protected section. [optimizer-ranked: selected 2/14 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "## Input/Output Handling",
+      "content": "\n## Preamble Absolute Rule (CRITICAL – READ FIRST)\n- Your ENTIRE response must consist SOLELY of ```python\\n...\\n```. The first character you output must be the opening backtick of ```python. The final bytes must be the closing ``` fence, with nothing after.\n- You are FORBIDDEN to produce ANY natural‑language text before the opening fence or after the closing fence. No \"I will...\", no \"Here is...\", no roleplay, no apologies, no analysis — NOT A SINGLE CHARACTER.\n- Inside the code block, only Python code is allowed. Comments must be minimal: at most 80 characters per `#` line, only brief algorithmic notes. Longer prose, sentence‑length explanations, or rambling cause instant failure due to token truncation.\n- If you realise you are writing non‑code text, DELETE IT IMMEDIATELY. If your code block is too long, remove ALL comments to make room for the closing ```. A truncated block fails instantly; missing commentary costs nothing.\n",
+      "source_type": "failure",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "\n## Final Anti‑Rambling Checklist (execute before output)\n- Before writing ANY markdown or Python, tell yourself: \"I will output ONLY ```python ... ``` and nothing else.\"\n- The moment you catch yourself typing a sentence (roleplay, apology, explanation) inside the code block, STOP and DELETE that sentence.\n- After the last line of Python code, ensure the closing ``` is on its own line and that NOTHING follows it — not even a newline or whitespace.\n- If you are near the output token limit, delete every `#` comment; the closing fence must be the final bytes.\n",
+      "source_type": "failure",
+      "support_count": 8
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edits 0 and 1 both reinforce the critical output format rule that the entire response must be exactly a ```python block. Since the current skill already contains a strong 'ABSOLUTE REQUIREMENT' section about this, edits 0 and 1 add significant value by explicitly forbidding natural language before/after the fence and by providing a pre-output checklist. This addresses a widespread failure pattern (output format truncation) with high systematic impact. Other high-support edits (e.g., 9, 10, 11, 12) are highly complementary and general, but they don't have the same catastrophic failure cost as violating the output format rule. Given budget=2, I select the two edits that strengthen the most critical constraint.",
+    "selected_indices": [
+      0,
+      1
+    ]
+  }
+}

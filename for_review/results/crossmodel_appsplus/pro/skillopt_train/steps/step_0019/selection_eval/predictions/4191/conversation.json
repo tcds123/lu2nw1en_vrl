@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    \n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    \n    # For each shark, we need:\n    # total numbers in range: total = r - l + 1\n    # numbers divisible by p: cnt = r // p - (l - 1) // p\n    # probability that s_i is divisible by p: p_i = cnt / total\n    # probability that s_i is NOT divisible by p: q_i = 1 - p_i\n    \n    # For each adjacent pair (i, i+1) with wrap-around:\n    # the product is divisible by p iff at least one of the two is divisible by p.\n    # Prob(not divisible) = Prob(neither divisible) = q_i * q_j\n    # Prob(divisible) = 1 - q_i * q_j\n    # Each such pair contributes 2000 dollars (1000 to each shark) if product divisible by p.\n    # Expected contribution from pair (i, j) = 2000 * (1 - q_i * q_j)\n    # Total expected dollars = sum over all n pairs of 2000 * (1 - q_i * q_{i+1})\n    \n    # We compute q_i for all sharks.\n    q = []\n    for _ in range(n):\n        l = int(next(it))\n        r = int(next(it))\n        total = r - l + 1\n        cnt = r // p - (l - 1) // p\n        # probability not divisible\n        q.append((total - cnt) / total)\n    \n    # sum expected contributions\n    exp_total = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        exp_total += 1.0 - q[i] * q[j]\n    exp_total *= 2000.0\n    \n    # Print with formatting to avoid trailing zeros issues\n    # We want one decimal place if it's exact, but the problem expects standard format.\n    # Use :.10f and strip trailing zeros.\n    res = f\"{exp_total:.10f}\".rstrip('0').rstrip('.')\n    if not res:\n        res = \"0\"\n    print(res)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30000\n--- want ---\n30000.0"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    x = [int(next(it)) for _ in range(n)]\n    y = [int(next(it)) for _ in range(n)]\n    \n    diff = 0\n    for i in range(n):\n        if x[i] < y[i]:\n            diff += y[i] - x[i]\n    \n    if diff == 0:\n        print(\"Yes\")\n    else:\n        for i in range(n):\n            if x[i] < y[i] and x[i] + diff <= x[i] + (x[i] - y[i]) + diff:\n                continue\n            moved = 0\n            possible = True\n            for j in range(n):\n                if x[j] < y[j]:\n                    needed = y[j] - x[j]\n                    for k in range(n):\n                        if x[k] > y[k]:\n                            take = min(x[k] - y[k], needed)\n                            x[k] -= take\n                            needed -= take\n                            if needed == 0:\n                                break\n                    if needed > 0:\n                        possible = False\n                        break\n            if possible:\n                print(\"Yes\")\n                return\n            else:\n                for i in range(n):\n                    if x[i] > y[i]:\n                        diff2 = x[i] - y[i]\n                        for j in range(n):\n                            if x[j] < y[j]:\n                                need = y[j] - x[j]\n                                move = min(diff2, need)\n                                diff2 -= move\n                                x[j] += move\n                                x[i] -= move\n                                if diff2 == 0:\n                                    break\n                ok = True\n                for i in range(n):\n                    if x[i] < y[i]:\n                        ok = False\n                        break\n                if ok:\n                    print(\"Yes\")\n                else:\n                    print(\"No\")\n                return\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

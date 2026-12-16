@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    # Build list of (value, index) for all elements\n    indexed = [(a[i], i) for i in range(n)]\n    # We need the top m*k largest elements (since k subarrays, each takes m largest)\n    # Sort by value descending, then by index ascending to break ties in a consistent way\n    indexed.sort(key=lambda x: (-x[0], x[1]))\n    \n    # The beauty sum we can achieve is sum of top m*k values\n    total_beauty = sum(val for val, idx in indexed[:m * k])\n    \n    # To construct a valid partition, we need to pick cut points such that each subarray\n    # contains exactly m of those top elements.\n    # Mark which indices are \"chosen\" (top m*k elements)\n    chosen = [False] * n\n    for val, idx in indexed[:m * k]:\n        chosen[idx] = True\n    \n    # Now we walk through the array and count chosen elements.\n    # Every time we reach m chosen elements, we can consider a cut after this index,\n    # except the last subarray ends at n-1.\n    cuts = []\n    cnt = 0\n    for i in range(n):\n        if chosen[i]:\n            cnt += 1\n        if cnt == m and len(cuts) < k - 1:\n            # cut after index i\n            cuts.append(i + 1)  # 1-based index\n            cnt = 0\n    # Output\n    out = []\n    out.append(str(total_beauty))\n    if k > 1:\n        out.append(' '.join(map(str, cuts)))\n    sys.stdout.write('\\n'.join(out))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n12\n1 5\n--- want ---\n12\n4 5"
+  }
+]

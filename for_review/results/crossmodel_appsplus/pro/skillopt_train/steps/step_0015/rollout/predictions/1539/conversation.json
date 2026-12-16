@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    p = data[0]\n    \n    # dp[c] = length of the longest continuous substring ending with character c\n    # that follows the wraparound rule (i.e., consecutive chars in \"abcd...zabcd...\")\n    dp = [0] * 26\n    \n    n = len(p)\n    if n == 0:\n        print(0)\n        return\n        \n    # Current length of valid consecutive sequence ending at current index\n    cur_len = 1\n    dp[ord(p[0]) - ord('a')] = 1\n    \n    for i in range(1, n):\n        prev_char = p[i-1]\n        cur_char = p[i]\n        # Check if they are consecutive in wraparound: (prev+1 == cur) or (prev=='z' and cur=='a')\n        if (ord(prev_char) + 1 == ord(cur_char)) or (prev_char == 'z' and cur_char == 'a'):\n            cur_len += 1\n        else:\n            cur_len = 1\n        \n        idx = ord(cur_char) - ord('a')\n        if cur_len > dp[idx]:\n            dp[idx] = cur_len\n            \n    # The total number of unique substrings is sum of dp values\n    # because for each character c, any substring ending with c of length <= dp[c]\n    # is a unique valid substring.\n    print(sum(dp))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

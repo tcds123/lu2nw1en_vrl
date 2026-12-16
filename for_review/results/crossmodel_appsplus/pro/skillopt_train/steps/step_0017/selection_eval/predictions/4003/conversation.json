@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def PredictTheWinner(self, nums: List[int]) -> bool:\n        n = len(nums)\n        # dp[i][j] = max net score (player1 - player2) for the subarray nums[i..j]\n        dp = [[0] * n for _ in range(n)]\n        \n        for i in range(n):\n            dp[i][i] = nums[i]\n        \n        for length in range(2, n + 1):\n            for i in range(n - length + 1):\n                j = i + length - 1\n                pick_left = nums[i] - dp[i+1][j]\n                pick_right = nums[j] - dp[i][j-1]\n                dp[i][j] = max(pick_left, pick_right)\n        \n        return dp[0][n-1] >= 0\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # Input is expected as a space-separated list of numbers enclosed in brackets, or raw numbers\n    # Example: [1, 5, 233, 7]\n    # We'll parse robustly: join all data, remove unwanted characters, split by commas\n    raw = ' '.join(data)\n    # Remove characters that are not digits, commas, or minus\n    cleaned = ''.join(ch for ch in raw if ch.isdigit() or ch in (',', '-'))\n    if not cleaned:\n        return\n    parts = cleaned.split(',')\n    nums = [int(x.strip()) for x in parts if x.strip() != '']\n    \n    sol = Solution()\n    result = sol.PredictTheWinner(nums)\n    # Output exactly like the examples: True or False\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nFalse\n--- want ---\n[False]"
+  }
+]

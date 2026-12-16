@@ -1,0 +1,36 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "output_format_error",
+      "count": 3,
+      "description": "Output is a raw value (e.g. '2', 'true', 'ana') but expected is a Python list repr (e.g. '[2]', '[True]', '[\"ana\"]')"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 3,
+      "description": "Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 2, 3, 5)"
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 1,
+      "description": "Program crashes due to runtime error, e.g. json.loads failing on non-JSON stdin (trajectory 4)"
+    },
+    {
+      "failure_type": "output_ordering_error",
+      "count": 1,
+      "description": "Correct values but wrong order/format in output (trajectory 8)"
+    }
+  ],
+  "patch": {
+    "reasoning": "The most prevalent systematic failure across this batch (3/8) is outputting a raw value when the expected output is a Python list/Python repr format (e.g. `[2]`, `[True]`, `[\"ana\"]`). This stems from LeetCode-style problems where the scaffold shows a function returning a value, but the evaluation environment expects the stdout to match the Python `repr()` of that return value. The skill currently mentions matching boolean casing but does not address the broader pattern of outputting Python repr format for LeetCode-style problems. A second common issue (2/8) is algorithm logic errors where the agent does not verify against examples. The skill already has an 'Algorithm Verification' section, so I will strengthen the output format guidance to cover the Python repr pattern.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.\n- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`.",
+        "content": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.\n- **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `[\"ana\"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.\n- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

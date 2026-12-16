@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0].strip()\n    # If N has 9 digits and is >= 987654321, no answer\n    if len(s) == 9 and s >= \"987654321\":\n        print(0)\n        return\n\n    # Brute-force search for the next repetition-free number\n    n = int(s)\n    max_val = 987654321\n    for x in range(n + 1, max_val + 1):\n        sx = str(x)\n        if '0' not in sx and len(set(sx)) == len(sx):\n            print(x)\n            return\n    print(0)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

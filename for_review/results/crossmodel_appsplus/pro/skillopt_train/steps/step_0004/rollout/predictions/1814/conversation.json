@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out_lines = []\n    for _ in range(t):\n        n = int(data[idx]); k = int(data[idx+1]); idx += 2\n        s = data[idx]; idx += 1\n        \n        # Count 'a's and 'b's in the base string\n        cnt_a = 0\n        cnt_b = 0\n        ab_single = 0  # number of 'ab' subsequences within one S\n        for ch in s:\n            if ch == 'a':\n                cnt_a += 1\n            elif ch == 'b':\n                cnt_b += 1\n                ab_single += cnt_a\n        \n        # Total subsequences across K copies:\n        # Within each copy: ab_single * K\n        # Across different copies: for each 'a' in an earlier copy and 'b' in a later copy\n        # The number of such cross pairs is cnt_a * cnt_b * number of ordered copy pairs (i<j)\n        # The number of ordered copy pairs from K copies is K*(K-1)//2\n        cross_pairs = cnt_a * cnt_b * (k * (k - 1) // 2)\n        total = ab_single * k + cross_pairs\n        out_lines.append(str(total))\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n, m, a, b = map(int, data[:4])\n    \n    # Option 1: only single tickets\n    cost_single = n * a\n    \n    # Option 2: only multi tickets (buy enough to cover all rides)\n    tickets_needed = (n + m - 1) // m\n    cost_multi_only = tickets_needed * b\n    \n    # Option 3: some multi tickets + remaining single tickets\n    full_multi = n // m\n    remaining = n % m\n    cost_mixed = full_multi * b + remaining * a\n    \n    ans = min(cost_single, cost_multi_only, cost_mixed)\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

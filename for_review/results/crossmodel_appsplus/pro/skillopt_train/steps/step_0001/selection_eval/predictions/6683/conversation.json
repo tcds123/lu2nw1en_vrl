@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 998244353\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = [0] + [int(x) % MOD for x in data[1:1+n]]  # 1-indexed\n    \n    # Precompute powers of 2 modulo MOD\n    pow2 = [1] * (n + 1)\n    for i in range(1, n + 1):\n        pow2[i] = (pow2[i-1] * 2) % MOD\n    \n    # dp[i] = sum of difficulties of all 2^{i-1} journeys of length i\n    # We have dp[0] = 0, dp[1] = a_1\n    dp = [0] * (n + 1)\n    dp[1] = a[1] % MOD\n    \n    for i in range(2, n + 1):\n        # recurrence: dp[i] = 2 * dp[i-1] + (2^{i-1} - 1) * a_i + a_1 ?\n        # Actually derived: expected difficulty * 2^{i-1} = p * 2^{i-1}\n        # Let S_i = sum_{j=1}^{i} a_j\n        # We can use formula: dp[i] = 2 * dp[i-1] + (2^{i-1} - 1) * a_i + ... ?\n        # Simpler: directly use combinatorial formula\n        # E[i] = expected difficulty for length i.\n        # E[i] = (1/2) * E[i-1] + (1/2) * (E[i-1] + a_i ?) No.\n        # Better formula from editorial: \n        # Answer = sum_{k=1}^{n} a_k * (2^{n-1} + 2^{n-1-k} * (2^{k-1} - 1))\n        # Let's compute directly using that.\n        pass\n    \n    # Direct O(n) formula\n    ans = 0\n    for k in range(1, n + 1):\n        term = (pow2[n-1] + pow2[n-1-k] * (pow2[k-1] - 1)) % MOD\n        ans = (ans + a[k] * term) % MOD\n    \n    print(ans % MOD)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n911\n--- want ---\n60"
+  }
+]

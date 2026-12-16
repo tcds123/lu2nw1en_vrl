@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1] if len(data) > 1 else ''\n    # Map difference between counts of zeros and ones (ones - zeros) to earliest index\n    # Or simpler: map (count1 - count0) to first occurrence index\n    # Balanced means count0 = count1 => count1 - count0 = 0\n    diff_to_index = {0: -1}\n    count0 = 0\n    count1 = 0\n    max_len = 0\n    for i, ch in enumerate(s):\n        if ch == '0':\n            count0 += 1\n        else:\n            count1 += 1\n        diff = count1 - count0\n        if diff in diff_to_index:\n            length = i - diff_to_index[diff]\n            if length > max_len:\n                max_len = length\n        else:\n            diff_to_index[diff] = i\n    print(max_len)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

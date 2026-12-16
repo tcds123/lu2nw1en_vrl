@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        x = int(data[idx]); y = int(data[idx+1]); idx += 2\n        diff = x - y\n        # If diff == 1, it is impossible since no prime divides 1.\n        # For diff >= 2, it is possible if diff is not prime? Wait:\n        # We need to subtract p some number of times, i.e., diff = k * p.\n        # This means diff must be composite OR we can use p = diff itself (since diff >= 2)\n        # Actually if diff is prime, we can just use p = diff and k = 1.\n        # So ALWAYS possible if diff > 1? Let's verify:\n        # Wait, we need a single prime p for all subtractions.\n        # So we need to find p prime and integer k >= 1 such that x - k * p = y => k*p = diff.\n        # If diff = 1: no prime divides 1 => impossible.\n        # If diff >= 2: we can always pick p = diff if diff is prime? Or if diff is composite, we can pick any prime factor of diff.\n        # Actually if diff is prime, we pick p = diff, k=1.\n        # If diff is composite, we pick any prime divisor of diff, k = diff / p.\n        # So condition: diff != 1.\n        # Wait: is it really that simple? Let's test example: 41 40 -> diff=1 -> NO. YES.\n        # 100 98 -> diff=2 -> YES.\n        # 42 32 -> diff=10 -> composite -> YES.\n        # 1000000000000000000 1 -> diff=999999999999999999 -> check if that's 1? No, large -> YES.\n        # So condition is diff != 1.\n        if diff != 1:\n            out.append(\"YES\")\n        else:\n            out.append(\"NO\")\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

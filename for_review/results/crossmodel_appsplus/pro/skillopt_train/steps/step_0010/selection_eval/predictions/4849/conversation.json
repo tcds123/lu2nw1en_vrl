@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\nimport heapq\n\ndef minRefuelStops(target: int, startFuel: int, stations: List[List[int]]) -> int:\n    fuel = startFuel\n    stops = 0\n    h = []\n    idx = 0\n    n = len(stations)\n    \n    while fuel < target:\n        while idx < n and stations[idx][0] <= fuel:\n            heapq.heappush(h, -stations[idx][1])\n            idx += 1\n        \n        if not h:\n            return -1\n        \n        fuel += -heapq.heappop(h)\n        stops += 1\n    \n    return stops\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    target = int(next(it))\n    startFuel = int(next(it))\n    n = int(next(it))\n    stations = []\n    for _ in range(n):\n        pos = int(next(it))\n        cap = int(next(it))\n        stations.append([pos, cap])\n    \n    ans = minRefuelStops(target, startFuel, stations)\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

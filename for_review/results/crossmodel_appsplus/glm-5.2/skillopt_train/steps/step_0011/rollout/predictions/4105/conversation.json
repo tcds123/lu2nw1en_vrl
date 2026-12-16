@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n    \n    pos = {c: i for i, c in enumerate(s)}\n    \n    # Check for a valid split point i (1 <= i <= 25)\n    # such that the two segments s[:i] and s[i:] can be placed\n    # in the two rows of the grid without any adjacent conflicts.\n    for i in range(1, 26):\n        p1 = pos[s[i-1]]\n        p2 = pos[s[i]]\n        if abs(p1 - p2) != 13:\n            row1 = s[:i][::-1]\n            row2 = s[i:]\n            sys.stdout.write(row1 + \"\\n\" + row2 + \"\\n\")\n            return\n    \n    sys.stdout.write(\"Impossible\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nA\nBCDEFGHGIJKLMNOPQRSTUVWXYZ\n--- want ---\nTSRQPONMLKJIG\nUVWXYZABCDEFH"
+  }
+]

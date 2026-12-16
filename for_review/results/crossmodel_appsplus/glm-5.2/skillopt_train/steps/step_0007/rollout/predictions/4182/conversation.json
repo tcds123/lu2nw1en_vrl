@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    MOD = 10**9 + 7\n\n    # dp[v] = number of valid strings of current length ending with vowel v\n    # 0:a, 1:e, 2:i, 3:o, 4:u\n    dp = [1, 1, 1, 1, 1]\n\n    for _ in range(1, n):\n        a, e, i, o, u = dp\n        dp[0] = (e + i + u) % MOD   # 'a' follows e, i, u\n        dp[1] = (a + i) % MOD       # 'e' follows a, i\n        dp[2] = (e + o) % MOD       # 'i' follows e, o\n        dp[3] = i % MOD             # 'o' follows i\n        dp[4] = (i + o) % MOD       # 'u' follows i, o\n\n    sys.stdout.write(str(sum(dp) % MOD) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

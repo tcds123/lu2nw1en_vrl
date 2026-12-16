@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s = data[0].strip()\n    t = data[1].strip()\n    n = len(s)\n\n    # For each position, either s[i] == t[i] (key is correct),\n    # or s[i] and t[i] are swapped (key s[i] is where t[i] should be and vice versa).\n    # Build a graph on letters: for each mismatched position, add edge s[i] -- t[i].\n    # Each connected component must be a simple cycle (or single edge = 2-cycle).\n    # If any component has size > 2, it's impossible -> -1.\n\n    adj = {}\n    for ch in set(s) | set(t):\n        adj[ch] = set()\n\n    for i in range(n):\n        a, b = s[i], t[i]\n        if a != b:\n            adj[a].add(b)\n            adj[b].add(a)\n\n    visited = set()\n    pairs = []\n\n    for ch in adj:\n        if ch in visited:\n            continue\n        # BFS/DFS to find connected component\n        comp = []\n        stack = [ch]\n        visited.add(ch)\n        while stack:\n            u = stack.pop()\n            comp.append(u)\n            for v in adj[u]:\n                if v not in visited:\n                    visited.add(v)\n                    stack.append(v)\n\n        # Check each node in component has degree <= 2\n        ok = True\n        for u in comp:\n            if len(adj[u]) > 2:\n                ok = False\n                break\n        if not ok:\n            print(-1)\n            return\n\n        # Component must form a simple cycle. For a valid swap, it must be a 2-cycle.\n        # If component size == 1, it's an isolated node (no edges) - skip.\n        # If component size == 2, it's a single swap pair.\n        # If component size > 2, it's a cycle of length > 2 -> impossible.\n        if len(comp) == 1:\n            continue\n        if len(comp) > 2:\n            print(-1)\n            return\n\n        # len(comp) == 2: one swap pair\n        pairs.append((comp[0], comp[1]))\n\n    print(len(pairs))\n    for a, b in pairs:\n        print(f\"{a} {b}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\nb a\n--- want ---\n-1"
+  }
+]

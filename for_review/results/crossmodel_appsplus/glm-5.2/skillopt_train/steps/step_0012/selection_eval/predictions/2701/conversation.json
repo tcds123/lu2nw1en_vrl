@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s = data[0].strip()\n    t = data[1].strip()\n    n = len(s)\n    \n    # Build the required mapping: for each position, s[i] must map to t[i]\n    mapping = {}\n    for i in range(n):\n        a, b = s[i], t[i]\n        if a in mapping:\n            if mapping[a] != b:\n                print(-1)\n                return\n        else:\n            mapping[a] = b\n    \n    # Check consistency: if a -> b and b -> a' with a' != a, impossible\n    for a, b in mapping.items():\n        if b in mapping and mapping[b] != a:\n            print(-1)\n            return\n    \n    # Collect swap pairs (a, b) with a < b and a != b\n    seen = set()\n    pairs = []\n    for a, b in mapping.items():\n        if a != b:\n            key = (a, b) if a < b else (b, a)\n            if key not in seen:\n                seen.add(key)\n                pairs.append(key)\n    \n    print(len(pairs))\n    for a, b in pairs:\n        print(f\"{a} {b}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

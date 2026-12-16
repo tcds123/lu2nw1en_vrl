@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    q = int(data[idx]); idx += 1\n    a = [int(data[idx + i]) for i in range(n)]\n    idx += n\n\n    # Track the effective sign for each original value in [-M, M].\n    # sign[v] = 0 means original, 1 means negated.\n    M = 100000\n    size = 2 * M + 1\n    sign = bytearray(size)\n\n    for _ in range(q):\n        s = data[idx].decode()\n        x = int(data[idx + 1])\n        idx += 2\n        if s == '<':\n            if x <= -M:\n                # No values < x in range\n                continue\n            hi = x - 1\n            if hi > M:\n                hi = M\n            # Flip all v in [-M, hi]\n            lo_idx = 0\n            hi_idx = hi + M\n            # Use slice assignment for speed\n            chunk = sign[lo_idx:hi_idx + 1]\n            for i in range(len(chunk)):\n                chunk[i] ^= 1\n            sign[lo_idx:hi_idx + 1] = chunk\n        else:  # '>'\n            if x >= M:\n                # No values > x in range\n                continue\n            lo = x + 1\n            if lo < -M:\n                lo = -M\n            lo_idx = lo + M\n            hi_idx = size - 1\n            chunk = sign[lo_idx:hi_idx + 1]\n            for i in range(len(chunk)):\n                chunk[i] ^= 1\n            sign[lo_idx:hi_idx + 1] = chunk\n\n    out = []\n    for v in a:\n        if sign[v + M]:\n            out.append(str(-v))\n        else:\n            out.append(str(v))\n    sys.stdout.write(' '.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0 -1 -2 1 2\n--- want ---\n0 -1 2 -1 2"
+  }
+]

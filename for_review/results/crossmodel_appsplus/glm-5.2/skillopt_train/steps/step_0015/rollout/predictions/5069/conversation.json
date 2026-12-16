@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = data[0].strip()\n    n = len(x)\n    \n    best = x\n    best_sum = sum(int(c) for c in x)\n    \n    for i in range(n):\n        if x[i] == '0':\n            continue\n        candidate = x[:i] + str(int(x[i]) - 1) + '9' * (n - i - 1)\n        candidate = candidate.lstrip('0')\n        if not candidate:\n            candidate = '0'\n        s = sum(int(c) for c in candidate)\n        if s > best_sum or (s == best_sum and candidate > best):\n            best = candidate\n            best_sum = s\n    \n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

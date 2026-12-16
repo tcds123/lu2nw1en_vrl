@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    X = int(data[1])\n    D = int(data[2])\n\n    if D == 0:\n        if X == 0:\n            print(1)\n        else:\n            print(N + 1)\n        return\n\n    groups = {}\n    for k in range(N + 1):\n        r = (k * X) % D\n        if r not in groups:\n            groups[r] = []\n        groups[r].append(k)\n\n    total = 0\n    for r, ks in groups.items():\n        intervals = []\n        for k in ks:\n            c = k * X\n            mn = c + D * k * (k - 1) // 2\n            mx = c + D * k * (2 * N - k - 1) // 2\n            if mn > mx:\n                mn, mx = mx, mn\n            intervals.append((mn, mx))\n        intervals.sort()\n        merged = []\n        for mn, mx in intervals:\n            if merged and mn <= merged[-1][1] + 1:\n                if mx > merged[-1][1]:\n                    merged[-1] = (merged[-1][0], mx)\n            else:\n                merged.append((mn, mx))\n        for mn, mx in merged:\n            total += mx - mn + 1\n\n    print(total)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1157\n--- want ---\n299"
+  }
+]

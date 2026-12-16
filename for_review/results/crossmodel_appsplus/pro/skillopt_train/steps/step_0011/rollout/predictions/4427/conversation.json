@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    cnt = Counter(a)\n    \n    # Special case: many zeros\n    if cnt.get(0, 0) == n:\n        print(n)\n        return\n        \n    best = 2  # at least 2 elements always possible\n    \n    # We'll try all pairs (a_i, a_j) as the first two elements\n    # Since n <= 1000, O(n^2) = 1e6 operations which is fine.\n    # For each starting pair, simulate building the sequence.\n    # To avoid re-simulation for duplicate pairs, we can use a set of visited pairs,\n    # but we must be careful with the counts.\n    \n    # We'll iterate over all distinct values as i, then all distinct values as j.\n    # But using indices is also fine because n <= 1000.\n    # Using a frequency counter and a temporary copy (or by decrementing/incrementing) \n    # we simulate.\n    \n    # Optimization: use unique values to reduce loops\n    vals = list(cnt.keys())\n    # Try all ordered pairs (x, y) of values present, including same value if count >= 2.\n    for x in vals:\n        for y in vals:\n            if x == y and cnt[x] < 2:\n                continue\n            # Simulate\n            # We'll work on a copy of the counter for this pair\n            c = cnt.copy()\n            c[x] -= 1\n            c[y] -= 1\n            length = 2\n            prev, cur = x, y\n            while True:\n                nxt = prev + cur\n                if nxt in c and c[nxt] > 0:\n                    c[nxt] -= 1\n                    length += 1\n                    prev, cur = cur, nxt\n                else:\n                    break\n            if length > best:\n                best = length\n                \n    # Note: best might be 2 even if n=1? But n>=2 always.\n    print(best)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

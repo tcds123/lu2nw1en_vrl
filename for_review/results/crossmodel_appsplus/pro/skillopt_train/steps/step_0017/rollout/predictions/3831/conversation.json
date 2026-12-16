@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1].strip()\n    # Count each status\n    cnt_A = s.count('A')\n    cnt_I = s.count('I')\n    cnt_F = s.count('F')\n    # A player can show hand if their status is not 'F',\n    # and all other players are either 'A' or 'F'.\n    # That means the number of 'I' among other players must be 0.\n    # So if there is exactly 1 'I' total, that 'I' can show (others are A or F).\n    # Can an 'A' show? If there are 0 'I' total, then any 'A' can show.\n    ans = 0\n    if cnt_I == 0:\n        # all non-F (i.e., 'A') can show\n        ans = cnt_A\n    elif cnt_I == 1:\n        ans = 1  # the single 'I' can show\n    else:\n        ans = 0\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

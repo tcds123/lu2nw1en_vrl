@@ -1,0 +1,36 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 5,
+      "description": "Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 2, 4, 5, 6, 7)."
+    },
+    {
+      "failure_type": "output_format_inference_error",
+      "count": 1,
+      "description": "LeetCode-style boolean output printed as 'true' instead of '[True]' (trajectory 3)."
+    },
+    {
+      "failure_type": "input_parsing_error",
+      "count": 1,
+      "description": "LeetCode-style array input parsed with assumed length prefix, causing crash (trajectory 8)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The most prevalent failure is algorithm_logic_error (5/8), where agents commit to oversimplified formulas or greedy approaches without verifying against all examples. The existing 'Algorithm Verification' text is long but ineffective. I will replace it with a more forceful, action-oriented version that demands switching to brute-force/simulation when a formula fails, and explicitly warns against reverse-engineering formulas from examples. The output format error (trajectory 3) and input parsing error (trajectory 8) are already covered by existing skill rules but were ignored; I will add a concise final reminder to check output format and input format against examples as a mandatory pre-submission step.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Common errors: (1) Oversimplified greedy that ignores a constraint (e.g., assuming max degree equals max antimatching without checking if all edges share a common vertex). (2) Incorrect split point assumption (e.g., assuming `t = s + s'` splits at `len(t)//2` when `s'` is derived by removing specific characters from `s`, so the split point depends on the count of those characters). (3) Wrong direction priority for lexicographic minimization (e.g., trying 'D' before 'L' when 'D' < 'L' alphabetically but 'L' should be tried first if it leads to a valid path). When a greedy or closed-form approach fails on any example, immediately switch to a more robust method (DP, simulation, or brute-force if the search space is small).",
+        "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method."
+      },
+      {
+        "op": "replace",
+        "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+        "content": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use. (5) **Check output format**: Does the expected output have brackets (e.g., `[True]`)? If so, output brackets. (6) **Check input format**: Does the problem provide a length prefix for arrays, or are arrays given directly? Infer from examples, not from LeetCode scaffolds."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

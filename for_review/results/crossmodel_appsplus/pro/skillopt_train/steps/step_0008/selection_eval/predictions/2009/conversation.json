@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef unique_paths(m: int, n: int) -> int:\n    # We can use combinatorics: the number of unique paths is C(m+n-2, m-1)\n    # where C is binomial coefficient.\n    # Since m,n <= 100, we can also compute via DP, but combinatorics is O(min(m,n)).\n    if m == 1 or n == 1:\n        return 1\n    # Ensure m is the larger dimension to minimize loop\n    if m < n:\n        m, n = n, m\n    \n    # Compute C(m+n-2, n-1)\n    N = m + n - 2\n    K = n - 1\n    \n    # Compute binomial coefficient iteratively to avoid overflow (though Python handles big ints)\n    result = 1\n    for i in range(1, K + 1):\n        result = result * (N - K + i) // i\n    return result\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Parse input: it's given as m and n (two integers)\n    m = int(data[0])\n    n = int(data[1])\n    ans = unique_paths(m, n)\n    print(ans)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

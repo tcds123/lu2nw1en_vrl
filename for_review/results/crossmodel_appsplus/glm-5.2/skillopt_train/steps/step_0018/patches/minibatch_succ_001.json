@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Group-minimum precomputation: for problems where items are grouped and each item can be replaced by any item in its group, precompute the minimum cost per group and map each item to its group's minimum in a single pass, then answer queries by lookup.",
+    "Modular exponentiation for large combinatorial formulas: when the answer is a formula like K*(K-1)^(N-1) mod p with N,K up to 1e9, use Python's built-in pow(base, exp, mod) directly.",
+    "Residue-based DP for digit modification problems: when modifying digits to achieve a divisibility target, use DP over residues (mod 9) where each digit contributes a cost array over possible residue changes.",
+    "Merge sort inversion counting: count inversions in O(n log n) using merge sort, accumulating count when right-half element is taken before remaining left-half elements."
+  ],
+  "patch": {
+    "reasoning": "These 8 successful trajectories demonstrate several reusable patterns not yet covered in the skill document. The group-minimum precomputation pattern (traj 1) is a common competitive programming technique for substitution problems. The residue DP pattern (traj 3) generalizes to many digit/number modification problems. Merge sort inversion counting (traj 5) is a classic technique worth encoding. The modular exponentiation pattern (traj 2) reinforces using pow() for large formulas. These are all broadly applicable across many problem types.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Union-Find with Group Statistics",
+        "content": "### Group-Minimum Precomputation for Substitution Problems\nWhen items are partitioned into groups and any item can be substituted for another in the same group at its cost, precompute the minimum cost per group and map every item to its group's minimum. Then answer queries by direct lookup:\n```python\nmin_cost = [0] * n\nfor _ in range(k):\n    x = int(data[idx]); idx += 1\n    group = [int(data[idx+j]) - 1 for j in range(x)]; idx += x\n    mc = min(costs[i] for i in group)\n    for i in group:\n        min_cost[i] = mc\n# Query: total += min_cost[word_to_idx[w]]\n```\nThis is O(n) after reading input and handles up to 10^5 items efficiently."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Huge Number Modular Arithmetic",
+        "content": "### Modular Exponentiation for Large Combinatorial Formulas\nWhen the answer is a formula like `K * (K-1)^(N-1) mod p` with N, K up to 10^9, use Python's built-in `pow(base, exp, mod)` for O(log exp) computation. Handle edge cases where base is 0 or 1 separately:\n```python\nMOD = 10**9 + 7\nif k == 1:\n    ans = 1 if n == 1 else 0\nelse:\n    ans = (k % MOD) * pow((k - 1) % MOD, n - 1, MOD) % MOD\n```\nAlways reduce base mod MOD before exponentiating. This handles T=100 test cases with N,K=10^9 in milliseconds."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Binary Search on Answer with Greedy Feasibility",
+        "content": "### Residue-Based DP for Digit Modification Problems\nWhen modifying digits (increment/decrement by 1, bounded 0-9) to achieve a divisibility target (e.g., make number divisible by 9), use DP over residues. For each digit, compute a cost array `cost[t]` = minimum |change| to shift that digit's contribution by `t` (mod 9), respecting digit bounds. Then combine via DP:\n```python\ndp = [INF] * 9; dp[0] = 0\nfor i, d in enumerate(digits):\n    cost = compute_cost(d, allow_zero=(i != 0 or len(digits) == 1))\n    new_dp = [INF] * 9\n    for prev in range(9):\n        for t in range(9):\n            nr = (prev + t) % 9\n            new_dp[nr] = min(new_dp[nr], dp[prev] + cost[t])\n    dp = new_dp\nans = dp[target_residue]\n```\nHandle leading-zero constraints by excluding changes that make the first digit 0. This is O(n * 81) per test case."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Telescoping Sum Simplification",
+        "content": "### Merge Sort Inversion Counting\nTo count inversions (pairs i < j with a[i] > a[j]) in O(n log n), use merge sort and count during the merge step: when an element from the right half is placed before remaining left-half elements, add `(mid - i + 1)` to the count:\n```python\ndef count_inversions(arr):\n    temp = [0] * len(arr)\n    def merge_sort(l, r):\n        if l >= r: return 0\n        m = (l + r) // 2\n        cnt = merge_sort(l, m) + merge_sort(m + 1, r)\n        i, j, k = l, m + 1, l\n        while i <= m and j <= r:\n            if arr[i] <= arr[j]: temp[k] = arr[i]; i += 1\n            else: temp[k] = arr[j]; j += 1; cnt += (m - i + 1)\n            k += 1\n        while i <= m: temp[k] = arr[i]; i += 1; k += 1\n        while j <= r: temp[k] = arr[j]; j += 1; k += 1\n        arr[l:r+1] = temp[l:r+1]\n        return cnt\n    return merge_sort(0, len(arr) - 1)\n```\nThis handles n up to 10^5 efficiently. Alternative: use a Fenwick tree (BIT) for online counting."
+      }
+    ]
+  },
+  "source_type": "success"
+}

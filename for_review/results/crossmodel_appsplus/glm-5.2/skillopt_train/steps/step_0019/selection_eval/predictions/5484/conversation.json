@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n    if x == y:\n        print(\"=\")\n        return\n    # Compare x^y vs y^x by comparing y*ln(x) vs x*ln(y)\n    # Use Decimal for sufficient precision\n    from decimal import Decimal, getcontext\n    getcontext().prec = 50\n    a = Decimal(y) * Decimal(x).ln()\n    b = Decimal(x) * Decimal(y).ln()\n    if a > b:\n        print(\">\")\n    elif a < b:\n        print(\"<\")\n    else:\n        print(\"=\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

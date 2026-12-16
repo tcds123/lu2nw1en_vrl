@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    l = int(data[0])\n    r = int(data[1])\n    \n    # Generate all 2^x * 3^y <= 2e9\n    nums = []\n    limit = 2_000_000_000\n    x = 0\n    pow2 = 1\n    while pow2 <= limit:\n        y = 0\n        prod = pow2\n        while prod <= limit:\n            nums.append(prod)\n            y += 1\n            prod *= 3\n        x += 1\n        pow2 *= 2\n    \n    nums.sort()\n    \n    # Count how many are in [l, r]\n    cnt = 0\n    for v in nums:\n        if l <= v <= r:\n            cnt += 1\n        elif v > r:\n            break\n    \n    print(cnt)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

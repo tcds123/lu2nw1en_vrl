@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n\n    if m == 1:\n        print(n * n)\n        return\n\n    # Count residues r in [0, m) with (r*r) % m == r.\n    good = [False] * m\n    for r in range(m):\n        if (r * r) % m == r:\n            good[r] = True\n\n    # cnt[r] = number of x in [1, n] with x % m == r.\n    cnt = [0] * m\n    q = n // m\n    rem = n % m\n    for r in range(m):\n        cnt[r] = q\n    for r in range(rem):\n        cnt[r] += 1\n\n    ans = 0\n    for r in range(m):\n        if good[r]:\n            s = (-r) % m\n            if good[s]:\n                if r == s:\n                    ans += cnt[r] * cnt[r]\n                else:\n                    ans += cnt[r] * cnt[s]\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4000000\n--- want ---\n36000000"
+  }
+]

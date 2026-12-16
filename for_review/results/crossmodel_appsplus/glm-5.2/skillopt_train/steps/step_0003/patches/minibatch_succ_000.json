@@ -1,0 +1,23 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Greedy simulation: scan from farthest reachable position backward to find next valid landing spot, ensuring minimal jumps.",
+    "State machine / phase tracking: walk through array with sequential while-loops to validate monotonic phases (increasing, constant, decreasing).",
+    "Combinatorial counting: reduce substring/pair counting to product of category counts (e.g., count0 * count1) instead of enumerating pairs.",
+    "1D knapsack-style DP with space optimization: iterate j descending to avoid overwriting previous iteration's values.",
+    "Grid coverage counting: enumerate all valid placements, increment a coverage matrix, then pick the max cell.",
+    "Graph reachability (BFS/DFS) for maze/grid problems: block neighbors of bad actors, then BFS from exit to verify all good actors reachable and no bad actors reachable.",
+    "Segment detection and reversal verification: find first/last mismatch with identity, reverse the segment, and verify the entire array becomes identity."
+  ],
+  "patch": {
+    "reasoning": "The successful trajectories demonstrate several broadly applicable algorithmic patterns not yet covered in the skill: (1) greedy simulation with backward scanning for jump/reach problems, (2) phase-tracking state machines for validating sequential conditions, (3) reducing pair/substring counting to products of category counts, and (4) space-optimized 1D DP via descending iteration. These patterns appeared across multiple tasks and generalize well beyond their specific problems.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Deferred State Updates for Grouped Transitions",
+        "content": "\n### Greedy Simulation with Backward Scan\nWhen seeking the minimal number of steps to traverse from a start to a target (e.g., frog jumping), greedily jump to the **farthest reachable valid position** by scanning backward from the max reach. This minimizes jumps while ensuring feasibility:\n```python\nwhile pos < n - 1:\n    nxt = -1\n    for i in range(min(pos + d, n - 1), pos, -1):\n        if valid[i]:\n            nxt = i\n            break\n    if nxt == -1:\n        print(-1); return\n    pos = nxt\n    jumps += 1\n```\n\n### Phase-Tracking State Machine\nWhen validating a sequence that must pass through ordered phases (e.g., strictly increasing → constant → strictly decreasing), use sequential `while` loops that advance a shared index. Each loop handles one phase; if the index reaches the end after all phases, the sequence is valid:\n```python\ni = 0\nwhile i + 1 < n and a[i] < a[i+1]: i += 1\nwhile i + 1 < n and a[i] == a[i+1]: i += 1\nwhile i + 1 < n and a[i] > a[i+1]: i += 1\nvalid = (i == n - 1)\n```\n\n### Combinatorial Counting via Category Products\nWhen counting pairs/substrings where validity depends only on the endpoints' categories (e.g., start ≠ end), the answer is the product of category counts rather than an O(n²) enumeration:\n```python\nans = count_0 * count_1  # pairs where endpoints differ\n```\n\n### Space-Optimized 1D DP (Knapsack Style)\nWhen a DP transition uses `dp[i][j] = dp[i-1][j] + dp[i-1][j-1] * w`, use a 1D array and iterate `j` **descending** to avoid overwriting values from the previous iteration:\n```python\ndp = [0] * (m + 1)\ndp[0] = 1\nfor item in items:\n    for j in range(m, 0, -1):\n        dp[j] = (dp[j] + dp[j-1] * weight) % MOD\n```"
+      }
+    ]
+  },
+  "source_type": "success"
+}

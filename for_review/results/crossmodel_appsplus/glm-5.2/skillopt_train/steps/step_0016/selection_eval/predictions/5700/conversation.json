@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "A rainbow array has length `2*(a1+a2+a3+a4+a5+a6)+a7`. So `N` must be odd, with `a7 = N - 2*S` where `S = a1+...+a6`. We need `a7 >= 1`, so `S <= (N-1)/2`. The number of positive integer solutions to `a1+...+a6 = S` is `C(S-1, 5)`. Sum over all valid `S`.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n    if N % 2 == 0:\n        print(0)\n        return\n    half = (N - 1) // 2\n    # S = a1+...+a6, a7 = N - 2*S >= 1 => S <= half\n    # number of positive solutions to a1+...+a6 = S is C(S-1, 5)\n    # S ranges from 6 to half\n    ans = 0\n    for S in range(6, half + 1):\n        # C(S-1, 5)\n        val = 1\n        for k in range(5):\n            val = val * ((S - 1 - k) % MOD) % MOD\n        inv = [1, 1, 500000004, 333333336, 250000002, 83333334]\n        for k in range(2, 6):\n            val = val * inv[k] % MOD\n        ans = (ans + val) % MOD\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n416666670\n--- want ---\n1"
+  }
+]

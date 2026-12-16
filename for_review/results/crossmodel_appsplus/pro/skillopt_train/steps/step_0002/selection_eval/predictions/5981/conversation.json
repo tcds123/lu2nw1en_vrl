@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    # rows_occupied and cols_occupied keep track of which rows and columns have at least one rook\n    rows_occupied = set()\n    cols_occupied = set()\n    \n    out = []\n    for _ in range(m):\n        x = int(next(it))\n        y = int(next(it))\n        rows_occupied.add(x)\n        cols_occupied.add(y)\n        \n        # Number of safe rows = n - number of rows that have a rook\n        safe_rows = n - len(rows_occupied)\n        # Number of safe columns = n - number of columns that have a rook\n        safe_cols = n - len(cols_occupied)\n        \n        # Cells that are safe are exactly the intersection of safe rows and safe columns\n        safe_cells = safe_rows * safe_cols\n        out.append(str(safe_cells))\n    \n    sys.stdout.write(\" \".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

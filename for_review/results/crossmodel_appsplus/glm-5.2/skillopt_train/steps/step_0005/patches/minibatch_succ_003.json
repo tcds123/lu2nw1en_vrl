@@ -1,0 +1,20 @@
+{
+  "batch_size": 4,
+  "success_patterns": [
+    "Sort + greedy pairing: sort items and pair adjacent elements (e.g., take every other element) to maximize sum of minimums",
+    "Construct palindromes by concatenating a number with its reverse: s + s[::-1] generates even-length palindromes in order",
+    "Expand search radially from a known point when looking for nearest valid position, checking both directions at each distance",
+    "Split string by separator character into groups, count per group, then use running-sum DP across groups for combinatorial counting"
+  ],
+  "patch": {
+    "reasoning": "These 4 trajectories all succeeded with simple, elegant algorithmic patterns not yet covered in the skill. The sort+greedy pairing and palindrome construction patterns are broadly reusable. The radial search and group-split-then-DP patterns are also generalizable. I'll add the two most broadly applicable ones as a new subsection under Algorithmic Shortcuts.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "\n### Sort and Greedy Pairing\nWhen pairing items to optimize the sum of minimums (or similar), sorting followed by greedy adjacent pairing is often optimal:\n- **Sort ascending, pair consecutive elements**: `sorted_vals[2*i]` for i in range(n) gives the minimum of each adjacent pair, maximizing the total.\n- This works because pairing the smallest with the second smallest (rather than a larger element) wastes the least value.\n```python\nvals.sort()\ntotal = sum(vals[2*i] for i in range(n))\n```\n\n### Constructing Palindromes by Concatenation\nWhen a problem requires generating palindromes in order, concatenate a number with its reverse to form even-length palindromes:\n```python\nfor i in range(1, k + 1):\n    s = str(i)\n    pal = int(s + s[::-1])  # e.g., 12 -> 1221\n```\nThis generates palindromes in increasing order without needing to check each number for the palindrome property.\n\n### Radial Search from a Known Position\nWhen finding the nearest valid position to a starting point (e.g., nearest open restaurant on a line), search radially outward checking both directions at each distance:\n```python\nd = 0\nwhile True:\n    if s - d >= 1 and is_valid(s - d): return d\n    if s + d <= n and is_valid(s + d): return d\n    d += 1\n```\nThis is efficient when the number of invalid positions is small relative to the search space.\n\n### Group-Split-Then-DP for Sequential Counting\nWhen counting sequences across groups separated by a delimiter character, split into groups, count items per group, then use a running-sum DP:\n```python\ntotal = 0\nrunning_sum = 0\nfor c in groups:\n    dp_i = c * (1 + running_sum) % MOD  # c choices, 1 for new sequence + prior sequences\n    total = (total + dp_i) % MOD\n    running_sum = (running_sum + dp_i) % MOD\n```\nThe `1 + running_sum` term accounts for both starting a new sequence and extending prior ones."
+      }
+    ]
+  },
+  "source_type": "success"
+}

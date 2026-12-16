@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    if k == 1:\n        print(n)\n        return\n\n    rem = [x % k for x in a]\n    ans = 1\n\n    for r in range(k):\n        b = [(rem[i] - r) % k for i in range(n)]\n        c = [min(v, k - v) for v in b]\n        s = [0] * (n + 1)\n        for i in range(n):\n            s[i + 1] = s[i] + c[i]\n\n        left = 0\n        for right in range(n):\n            while s[right + 1] - s[left] > m:\n                left += 1\n            length = right - left + 1\n            if length > ans:\n                ans = length\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

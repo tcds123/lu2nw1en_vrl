@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    position = [int(x) for x in data[2:2 + n]]\n    position.sort()\n    \n    lo = 1\n    hi = position[-1] - position[0]\n    ans = 0\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        count = 1\n        last = position[0]\n        for p in position[1:]:\n            if p - last >= mid:\n                count += 1\n                last = p\n        if count >= m:\n            ans = mid\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

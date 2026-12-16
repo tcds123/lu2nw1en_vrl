@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef minRefuelStops(target: int, startFuel: int, stations: list[list[int]]) -> int:\n    # current fuel in the tank\n    fuel = startFuel\n    # number of refueling stops\n    stops = 0\n    # max-heap for stations we have passed but not refueled at\n    pq = []\n    # previous station position\n    prev = 0\n    \n    stations.append([target, 0])\n    \n    for pos, gas in stations:\n        # distance traveled from prev to pos\n        fuel -= (pos - prev)\n        # if we ran out of fuel before reaching pos, refuel from past stations\n        while pq and fuel < 0:\n            # take the station with the most gas\n            fuel += -heapq.heappop(pq)\n            stops += 1\n        # if still cannot reach, return -1\n        if fuel < 0:\n            return -1\n        # add current station's gas to heap\n        heapq.heappush(pq, -gas)\n        prev = pos\n    \n    return stops\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    target = int(next(it))\n    startFuel = int(next(it))\n    # next token is the number of stations or the beginning of stations list\n    # The problem statement expects stations as list of pairs, but input format isn't specified.\n    # We'll parse the rest as pairs until exhausted.\n    stations = []\n    remaining = list(it)\n    # remaining tokens should be even number: pos, gas, pos, gas...\n    for i in range(0, len(remaining), 2):\n        pos = int(remaining[i])\n        gas = int(remaining[i+1])\n        stations.append([pos, gas])\n    result = minRefuelStops(target, startFuel, stations)\n    print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

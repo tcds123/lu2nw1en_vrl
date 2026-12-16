@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    p = data[1]\n    n = len(s)\n    m = len(p)\n\n    # cost[i] = minimum characters to remove from s[i:] to form exactly one p as a subsequence\n    INF = float('inf')\n    cost = [INF] * (n + 1)\n    cost[n] = 0\n    for i in range(n - 1, -1, -1):\n        cost[i] = cost[i + 1] + 1\n        j = 0\n        k = i\n        while k < n and j < m:\n            if s[k] == p[j]:\n                j += 1\n            k += 1\n        if j == m:\n            removed = (k - i) - m\n            if removed < cost[i]:\n                cost[i] = removed\n\n    # dp[c] = max occurrences using exactly c removals\n    dp = [-INF] * (n + 1)\n    dp[0] = 0\n    for i in range(n - 1, -1, -1):\n        c = cost[i]\n        if c == INF:\n            continue\n        new_dp = [-INF] * (n + 1)\n        for rem in range(n + 1):\n            if dp[rem] < 0:\n                continue\n            # skip s[i]\n            if rem + 1 <= n and dp[rem] > new_dp[rem + 1]:\n                new_dp[rem + 1] = dp[rem]\n            # take p starting at i\n            if rem + c <= n and dp[rem] + 1 > new_dp[rem + c]:\n                new_dp[rem + c] = dp[rem] + 1\n        dp = new_dp\n\n    # ans[x] = max over c <= x of dp[c]\n    ans = [0] * (n + 1)\n    best = 0\n    for x in range(n + 1):\n        if dp[x] > best:\n            best = dp[x]\n        ans[x] = best\n\n    sys.stdout.write(\" \".join(map(str, ans)))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0 5 5 5 5 5\n--- want ---\n2 2 1 1 0 0"
+  }
+]

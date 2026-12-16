@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\n\nif not data:\n    sys.exit()\n\nt = int(data[0])\nidx = 1\n\nout_lines = []\n\ntarget = \"spoon\"\ntarget_len = len(target)\n\nfor _ in range(t):\n    r = int(data[idx]); idx += 1\n    c = int(data[idx]); idx += 1\n    \n    grid = []\n    for _ in range(r):\n        row = data[idx]; idx += 1\n        grid.append(row.lower())\n    \n    found = False\n    \n    # Check rows\n    for i in range(r):\n        row_str = grid[i]\n        for j in range(c - target_len + 1):\n            if row_str[j:j+target_len] == target:\n                found = True\n                break\n        if found:\n            break\n    \n    # Check columns\n    if not found:\n        for j in range(c):\n            col_chars = []\n            for i in range(r):\n                col_chars.append(grid[i][j])\n            col_str = \"\".join(col_chars)\n            for i in range(r - target_len + 1):\n                if col_str[i:i+target_len] == target:\n                    found = True\n                    break\n            if found:\n                break\n    \n    if found:\n        out_lines.append(\"There is a spoon!\")\n    else:\n        out_lines.append(\"There is indeed no spoon!\")\n\nsys.stdout.write(\"\\n\".join(out_lines))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

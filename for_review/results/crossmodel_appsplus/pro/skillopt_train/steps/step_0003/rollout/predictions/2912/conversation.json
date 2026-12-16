@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nclass Solution:\n    def integerReplacement(self, n: int) -> int:\n        # Use a dictionary for memoization to avoid redundant calculations\n        memo = {}\n        \n        def dp(num):\n            if num == 1:\n                return 0\n            if num in memo:\n                return memo[num]\n            \n            if num % 2 == 0:\n                # Even case: one operation, n/2\n                result = 1 + dp(num // 2)\n            else:\n                # Odd case: choose min between n+1 and n-1\n                # Note: n+1 could overflow if n is very large, but Python handles big ints\n                result = 1 + min(dp(num + 1), dp(num - 1))\n            \n            memo[num] = result\n            return result\n        \n        return dp(n)\n\ndef solve():\n    # Read all input tokens\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    \n    # Process each number in the input\n    solution = Solution()\n    for token in data:\n        n = int(token)\n        result = solution.integerReplacement(n)\n        print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Abstracting simulation using logical invariants (e.g., turns-needed with ceil division, contiguous >L segments) to reduce explicit simulation overhead.",
+    "Pre-processing input to compute necessary values (e.g., number of turns) in a single pass, then simple linear scan for final answer.",
+    "Using planguage-specific optimizations like sys.stdin.buffer.read().split() for speed on large inputs.",
+    "Handling dynamic updates by tracking state changes at boundaries (was_gt/is_gt) instead of recomputing from scratch."
+  ],
+  "patch": {
+    "reasoning": "Multiple successful trajectories share patterns: (1) Using `sys.stdin.buffer.read().split()` for fast token intake, (2) Converting simulation to simple arithmetic or state transitions using derived values (e.g., turns needed), (3) Updating aggregate counts dynamically by checking neighbor states instead of full recomputation. These patterns reduce code size, avoid timeout, and prevent off-by-one errors, complementing existing skill sections.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Input Speed\n- For very large inputs (n,m up to 100k), use `data = sys.stdin.buffer.read().split()` instead of `sys.stdin.read().split()` to reduce decoding overhead. Iterate with `it = iter(data)` and `int(next(it))`."
+      },
+      {
+        "op": "replace",
+        "target": "## Incremental Computation\n- Where possible, compute counts, sums, or other aggregates in the same loop that parses input to avoid extra passes over the data.",
+        "content": "## Incremental Computation\n- Where possible, compute counts, sums, or other aggregates in the same loop that parses input to avoid extra passes over the data.\n- When a repeated simulation can be replaced by a single precomputed value (e.g., number of turns needed = ceil(a[i]/m)), compute that derived value directly and use a simple scan for aggregation. Avoid simulating step-by-step processes unless necessary."
+      },
+      {
+        "op": "append",
+        "content": "## Dynamic Segment Counting\n- To maintain the number of contiguous segments satisfying a condition (e.g., a[i] > L) under point updates, track whether each element currently meets the condition. When updating element p, examine only its immediate neighbors:\n  - If condition changes from true→false: if both neighbors true, ans+=1; if both neighbors false, ans-=1; otherwise ans unchanged.\n  - If changes from false→true: if both neighbors true, ans-=1; if both neighbors false, ans+=1; else unchanged.\n- This O(1) per update replaces O(n) re-scans and handles up to 1e5 queries efficiently."
+      }
+    ]
+  },
+  "source_type": "success"
+}

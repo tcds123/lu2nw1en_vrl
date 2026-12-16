@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom math import gcd\nfrom functools import reduce\n\ndef survivor(zombies):\n    if not zombies:\n        return 0\n    # If gcd of all numbers is not 1 -> infinitely many non-representable numbers\n    g = reduce(gcd, zombies)\n    if g != 1:\n        return -1\n    max_val = max(zombies)\n    # Compute the Frobenius number for two numbers, but for multiple we need a sieve up to some bound.\n    # For a set with gcd=1, the largest non-representable number is bounded by max(zombies)^2 (actually less, but safe)\n    limit = max_val * max_val\n    dp = [False] * (limit + 1)\n    dp[0] = True\n    for z in zombies:\n        for i in range(z, limit + 1):\n            if dp[i - z]:\n                dp[i] = True\n    # Find the last False before the limit\n    # Since gcd=1, after some point everything is representable (Frobenius coin problem)\n    # The largest non-representable is the last false index from the end\n    for i in range(limit, -1, -1):\n        if not dp[i]:\n            return i\n    return 0\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # Input format: first token might be n, then n numbers, or just numbers? \n    # The problem statement says random cases will input up to 10 numbers with up to 1000 value.\n    # We'll assume the input is simply the list of numbers separated by whitespace.\n    # Since we don't have explicit format, we parse all tokens as the list.\n    zombies = list(map(int, data))\n    result = survivor(zombies)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

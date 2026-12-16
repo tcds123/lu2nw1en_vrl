@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    A = int(data[0])\n    B = int(data[1])\n\n    ans = 0\n    # For x >= 1, x^2 + y = k^2 with 1 <= y <= B\n    # y = k^2 - x^2 = (k - x)(k + x)\n    # Let d = k - x >= 1, then y = d(2x + d)\n    # Constraint: d(2x + d) <= B\n    # For each d, x ranges from 1 to min(A, (B - d^2) // (2d))\n    d = 1\n    while d * d < B:\n        max_x = (B - d * d) // (2 * d)\n        if max_x > A:\n            max_x = A\n        if max_x >= 1:\n            ans += max_x\n        d += 1\n\n    # For x = 0, F(0, y) = 0^2 + y = y, which is a perfect square iff y is a perfect square\n    # y ranges from 1 to B\n    s = 1\n    while s * s <= B:\n        ans += 1\n        s += 1\n\n    sys.stdout.write(str(ans))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+  }
+]

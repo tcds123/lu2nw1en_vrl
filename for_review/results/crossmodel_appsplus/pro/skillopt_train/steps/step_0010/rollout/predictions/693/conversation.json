@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    max_val = max(a)\n    \n    # Find the longest contiguous segment where all elements are max_val\n    longest = 0\n    current = 0\n    for val in a:\n        if val == max_val:\n            current += 1\n            if current > longest:\n                longest = current\n        else:\n            current = 0\n    \n    print(longest)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

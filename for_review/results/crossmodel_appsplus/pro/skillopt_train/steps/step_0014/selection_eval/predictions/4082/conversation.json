@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    # We want to form the reversed string t = s[::-1]\n    t = s[::-1]\n    \n    # We need minimum adjacent swaps to transform s into t.\n    # This is equivalent to counting inversions when matching characters\n    # from s to positions in t.\n    \n    # Build queues for each character's positions in s\n    from collections import defaultdict, deque\n    pos = defaultdict(deque)\n    for i, ch in enumerate(s):\n        pos[ch].append(i)\n    \n    # For each character in t, we take the earliest matching position from s\n    # This greedy assignment minimizes inversions\n    arr = []\n    for ch in t:\n        arr.append(pos[ch].popleft())\n    \n    # Now count inversions in arr using Fenwick tree\n    # arr is a permutation of 0..n-1\n    class Fenwick:\n        def __init__(self, size):\n            self.n = size\n            self.bit = [0] * (size + 1)\n        def update(self, idx, delta):\n            idx += 1\n            while idx <= self.n:\n                self.bit[idx] += delta\n                idx += idx & -idx\n        def query(self, idx):\n            # sum of [0..idx]\n            idx += 1\n            s = 0\n            while idx > 0:\n                s += self.bit[idx]\n                idx -= idx & -idx\n            return s\n    \n    ft = Fenwick(n)\n    inv = 0\n    for i in range(n - 1, -1, -1):\n        val = arr[i]\n        inv += ft.query(val - 1) if val > 0 else 0\n        ft.update(val, 1)\n    \n    print(inv)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

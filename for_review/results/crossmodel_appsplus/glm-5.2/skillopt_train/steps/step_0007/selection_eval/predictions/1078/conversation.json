@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n    n = len(s)\n    if n == 1:\n        print(1)\n        return\n    if n == 2:\n        print(2)\n        return\n\n    # For K >= 3, we can flip any single position i (1 <= i <= n-2) using\n    # the length-3 segment [i-1, i+1] and the length-2 segments [i-1, i] and [i, i+1].\n    # Thus K >= 3 is feasible iff we can clear the first and last positions.\n    # The first position can only be flipped by segments starting at 1.\n    # The last position can only be flipped by segments ending at n.\n    # A length-2 segment [1,2] flips both 1 and 2; a length-3 segment [1,3] flips 1, 2, and 3.\n    # So the parity of flips at 1 equals the parity of flips at 2.\n    # Similarly, the parity of flips at n equals the parity of flips at n-1.\n    # Therefore, K >= 3 is feasible iff S[0] == S[1] and S[n-1] == S[n-2].\n    if s[0] == s[1] and s[n-1] == s[n-2]:\n        print(n)\n    else:\n        print(n - 1)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n8\n--- want ---\n4"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    k = int(data[0])\n    a = int(data[1])\n    b = int(data[2])\n\n    # The number of multiples of k up to and including n (for n >= 0) is n // k + 1 (if we include 0).\n    # For general n, use floor division.\n    # Count of x in [a, b] divisible by k.\n    # The smallest multiple >= a is ceil(a/k)*k, the largest <= b is floor(b/k)*k.\n    # The count is floor(b/k) - ceil(a/k) + 1.\n    # ceil(a/k) = -((-a)//k) for positive k.\n    if k == 0:\n        # not possible by constraints (k >= 1), but just in case\n        print(0)\n        return\n\n    # floor division for negative numbers: Python's // does floor division, which is correct for positive k\n    # floor(b/k) = b // k if k > 0\n    # ceil(a/k) = -((-a) // k) if k > 0\n    first = -((-a) // k) if a > 0 else a // k  # Actually, the formula -((-a)//k) works universally for k>0\n    # Let's use a reliable way to compute ceil division for possibly negative a:\n    # ceil(a/k) = (a + k - 1) // k if a >= 0, but for negatives we need floor division.\n    # Python's // is floor. So ceil_div(a, k) = -(-a // k) for k>0\n    ceil_div = -(-a // k)\n    floor_div = b // k\n    ans = floor_div - ceil_div + 1\n    if ans < 0:\n        ans = 0\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

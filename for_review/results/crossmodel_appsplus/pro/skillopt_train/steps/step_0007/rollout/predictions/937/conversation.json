@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nfrom typing import List\nimport sys\n\nclass Solution:\n    def findLUSlength(self, strs: List[str]) -> int:\n        # Sort strings by length in descending order\n        strs.sort(key=len, reverse=True)\n        \n        def is_subsequence(s1: str, s2: str) -> bool:\n            \"\"\"Check if s1 is a subsequence of s2\"\"\"\n            i = 0\n            for c in s2:\n                if i < len(s1) and s1[i] == c:\n                    i += 1\n            return i == len(s1)\n        \n        for i, s in enumerate(strs):\n            # Check if s is a subsequence of any other string\n            found = False\n            for j, t in enumerate(strs):\n                if i == j:\n                    continue\n                if len(s) > len(t):\n                    # If s is longer than t, it cannot be a subsequence of t\n                    continue\n                if is_subsequence(s, t):\n                    found = True\n                    break\n            if not found:\n                return len(s)\n        return -1\n\ndef main():\n    # Read all input from stdin\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    \n    # Parse input - it could be comma-separated or space-separated quoted strings\n    # Handle the LeetCode input format: [\"aba\",\"cdc\",\"eae\"]\n    import ast\n    try:\n        # Try to parse as a Python list literal\n        strs = ast.literal_eval(data)\n    except:\n        # Fallback: split by commas and clean up\n        strs = [s.strip().strip('\"').strip(\"'\") for s in data.split(',')]\n    \n    sol = Solution()\n    result = sol.findLUSlength(strs)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n[5]"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    \n    # Find positions of G and T\n    gpos = s.index('G')\n    tpos = s.index('T')\n    start = min(gpos, tpos)\n    end = max(gpos, tpos)\n    # Direction from start to end\n    step = k\n    # Check if distance is multiple of k\n    if (end - start) % k != 0:\n        print(\"NO\")\n        return\n    # Check all intermediate cells in the jump path\n    for i in range(start+step, end, step):\n        if s[i] == '#':\n            print(\"NO\")\n            return\n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

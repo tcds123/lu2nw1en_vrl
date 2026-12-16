@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = int(data[1])\n    ans = 0\n    idx = 2\n    for _ in range(n):\n        f = int(data[idx])\n        t = int(data[idx + 1])\n        idx += 2\n        # The elevator reaches floor f at time max(s - f, t).\n        # From there it takes f seconds to reach floor 0.\n        arrival = max(s - f, t)\n        total = arrival + f\n        if total > ans:\n            ans = total\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

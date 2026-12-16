@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    cnt1 = a.count(1)\n    cnt2 = a.count(2)\n    # Each team needs either three 1's or one 2 and one 1\n    # Pair as many 2's with 1's as possible\n    teams_with_2 = min(cnt1, cnt2)\n    cnt1 -= teams_with_2\n    # Remaining 1's can form teams of three\n    teams_with_1 = cnt1 // 3\n    print(teams_with_2 + teams_with_1)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

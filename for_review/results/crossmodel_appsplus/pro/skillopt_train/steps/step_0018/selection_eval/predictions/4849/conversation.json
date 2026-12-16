@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef minRefuelStops(target, startFuel, stations):\n    # max-heap for fuels of passed stations\n    max_heap = []\n    fuel = startFuel\n    stops = 0\n    prev_pos = 0\n    \n    stations.append([target, 0])  # add target as final \"station\"\n    \n    for pos, gas in stations:\n        # fuel spent to reach this station\n        fuel -= (pos - prev_pos)\n        # while we don't have enough fuel, refuel from past stations\n        while max_heap and fuel < 0:\n            fuel += -heapq.heappop(max_heap)\n            stops += 1\n        # if still negative after using all past stations, impossible\n        if fuel < 0:\n            return -1\n        heapq.heappush(max_heap, -gas)\n        prev_pos = pos\n    \n    return stops\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    # first line: target, startFuel\n    target = int(next(it))\n    startFuel = int(next(it))\n    # number of stations\n    n = int(next(it))\n    stations = []\n    for _ in range(n):\n        pos = int(next(it))\n        gas = int(next(it))\n        stations.append([pos, gas])\n    \n    ans = minRefuelStops(target, startFuel, stations)\n    print(ans)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

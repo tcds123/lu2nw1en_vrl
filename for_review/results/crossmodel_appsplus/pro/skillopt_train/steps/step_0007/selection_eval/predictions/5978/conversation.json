@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def getWinner(self, arr: List[int], k: int) -> int:\n        n = len(arr)\n        # If k >= n-1, the maximum element will eventually win because it needs to defeat at most n-1 others\n        if k >= n:\n            return max(arr)\n        \n        current_winner = arr[0]\n        win_count = 0\n        \n        for i in range(1, n):\n            if current_winner > arr[i]:\n                win_count += 1\n            else:\n                current_winner = arr[i]\n                win_count = 1\n            \n            if win_count == k:\n                return current_winner\n        \n        # If we finish the array without reaching k wins, the current winner is the max and will keep winning\n        return current_winner\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # First token: number of elements in arr\n    n = int(data[0])\n    # Next n tokens: the array elements\n    arr = list(map(int, data[1:1+n]))\n    # Next token: k\n    k = int(data[1+n])\n    \n    sol = Solution()\n    result = sol.getWinner(arr, k)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

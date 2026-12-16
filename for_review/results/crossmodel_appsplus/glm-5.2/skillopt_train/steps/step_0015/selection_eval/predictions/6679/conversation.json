@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to find the expected sum of sweetness Alice gets when both players pick from either end with equal probability.\n\n**Key insight:** Since both players pick left or right with equal probability (50% each), by symmetry, each candy has an equal probability of being picked by Alice. Since Alice goes first and they alternate, Alice picks exactly ceil(n/2) candies out of n total candies.\n\nBy linearity of expectation:\n- E[Alice's sum] = sum over all candies of (probability Alice picks candy i) × a_i\n- Since each candy is equally likely to be picked by Alice (by symmetry of the random process), probability = ceil(n/2) / n\n\nSo E[Alice's sum] = (total_sum) × ceil(n/2) / n\n\n**Verification with examples:**\n- n=2, a=[1,2]: total=3, ceil(2/2)=1, E = 3 × 1/2 = 1.5 ✓\n- n=3, a=[1,2,3]: total=6, ceil(3/2)=2, E = 6 × 2/3 = 4.0 ✓\n\nThe symmetry argument holds because the process is completely symmetric with respect to all candies - each has the same probability distribution of being picked by Alice regardless of position.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    T = int(data[idx]); idx += 1\n    out = []\n    for _ in range(T):\n        n = int(data[idx]); idx += 1\n        total = 0\n        for i in range(n):\n            total += int(data[idx]); idx += 1\n        # Alice picks ceil(n/2) candies, each with equal probability\n        alice_count = (n + 1) // 2\n        expected = total * alice_count / n\n        out.append(f\"{expected:.15f}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1.500000000000000\n4.000000000000000\n--- want ---\n1.5\n4.0"
+  }
+]

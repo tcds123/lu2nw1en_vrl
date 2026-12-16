@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Using a prefix-balance check to verify if a 1 can move rightward (binary string transformation with 1/0 swaps)",
+    "Iterating over possible numbers of distinct kept letters (m) and using sorted frequencies to compute min operations when target count = n/m (balanced string problem)",
+    "Processing server-query simulation with a queue and maintaining free_time, handling simultaneous events by processing completions before new arrivals",
+    "Using sieve-like marking of multiples over a frequency/existence array to check divisibility constraints (elements divided by other elements)"
+  ],
+  "patch": {
+    "reasoning": "Multiple trajectories demonstrate patterns not yet in the skill: (1) prefix-balance check for 1's rightward movement feasibility (traj 8); (2) iterating over divisors of n and solving with sorted frequencies for balanced strings (traj 7); (3) server simulation with queue and free_time (traj 5); (4) sieve-marking multiples over existence array for divisibility (traj 4). These are generalizable and complementary to existing sections.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Rightward Movement Feasibility via Prefix Counts\n- For binary strings where a '1' can only swap rightwards with a '0', the transformation S → P is possible exactly when:\n  1. S and P have equal number of '1's.\n  2. In every prefix, the count of '1's in S is ≥ count of '1's in P.\n- This prefix-balance condition captures the impossibility of moving a '1' left to fill a deficit."
+      },
+      {
+        "op": "append",
+        "content": "## Balanced Multiset via Divisor Iteration\n- When you need a multiset of letters where exactly m distinct letters appear, each exactly n/m times (with n divisible by m), and you can change characters arbitrarily, the minimum number of changes = n - sum_{i in top m frequencies} min(freq[i], n/m).\n- Sort the 26 letter frequencies descending, take the highest m (including zeros if needed), sum the capped values, subtract from n. Iterate m over divisors of n (1..26) to find the global minimum."
+      },
+      {
+        "op": "append",
+        "content": "## Server/Job Simulation with Queue and Free-Time\n- Maintain `free_time` (moment server becomes free) and a queue of pending jobs.\n- For each new job (t, d): while `free_time <= t` and queue not empty, pop a job and update `free_time = free_time + dur`, recording its finish time.\n- Then if `free_time <= t` and queue empty, start new job immediately: `free_time = t + d`.\n- Else if queue size < b, push (index, d); otherwise reject.\n- After processing all arrivals, drain the remaining queue by repeatedly popping and updating `free_time`."
+      },
+      {
+        "op": "append",
+        "content": "## Divisibility/Elimination via Sieve over Existence Array\n- When we need to eliminate elements that have another element dividing them, create a boolean `exists` array up to max value.\n- For each distinct value v (with frequency count), iterate over multiples m = v, 2v, 3v… inside the array bounds:\n  - If m == v: mark as invalid only if freq[v] > 1.\n  - If m > v and exists[m]: mark m as invalid.\n- This O(max_val log max_val) sieve replaces per‑element divisor checking and handles up to 1e6 range efficiently."
+      }
+    ]
+  },
+  "source_type": "success"
+}

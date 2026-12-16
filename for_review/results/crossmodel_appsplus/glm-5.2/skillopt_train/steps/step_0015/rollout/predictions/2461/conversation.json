@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        X = int(data[idx]); Y = int(data[idx+1]); N = int(data[idx+2])\n        idx += 3\n        \n        if X == Y:\n            out.append(\"0\")\n            continue\n        \n        # Find the highest bit where X and Y differ.\n        diff = X ^ Y\n        b = diff.bit_length() - 1\n        \n        # (X ^ Z) < (Y ^ Z) iff the b-th bit of Z equals the b-th bit of X.\n        # Let target_bit = (X >> b) & 1.\n        # We need to count Z in [0, N] such that the b-th bit of Z is target_bit.\n        target_bit = (X >> b) & 1\n        \n        # Count integers in [0, N] with the b-th bit equal to target_bit.\n        # The b-th bit has a cycle of 2^(b+1): it is 0 for the first 2^b numbers,\n        # and 1 for the next 2^b numbers.\n        cycle = 1 << (b + 1)\n        half = 1 << b\n        \n        full_cycles = (N + 1) // cycle\n        count = full_cycles * half\n        \n        rem = (N + 1) % cycle\n        if target_bit == 0:\n            count += min(rem, half)\n        else:\n            count += max(0, rem - half)\n        \n        out.append(str(count))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "batch_size": 4,
+  "failure_summary": [
+    {
+      "failure_type": "ParadigmError",
+      "count": 2,
+      "description": "Agent uses sys.stdin.read() then parses manually, but already consumed the stream, leading to EOF/parsing errors."
+    },
+    {
+      "failure_type": "PerpetualDrafting",
+      "count": 1,
+      "description": "Agent produced code that was truncated mid-thought, resulting in a syntactically incomplete program."
+    },
+    {
+      "failure_type": "DeliberationMisfire",
+      "count": 1,
+      "description": "Agent outputted an incomplete program (missing proper tail of the code) because it ran out of generation length before finishing."
+    }
+  ],
+  "patch": {
+    "reasoning": "Two of the four trajectories fail because the agent uses sys.stdin.read() but then also tries to parse data via separate calls, leading to empty or mangled input. Another major issue is generating incomplete code due to excessive markdown commentary or truncated output. Adding explicit notes about reading input safely and outputting concise, complete programs addresses these common patterns.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Input/output handling\n- Use `sys.stdin.read().split()` to consume all tokens at once, then iterate with an index or `iter`. Do **not** mix `sys.stdin.read()` with `input()` or `sys.stdin.readline()` — that leads to data loss.\n- After reading all tokens, parse exactly the required number of values per test case. Do not rely on accidental newlines.\n- The program must be syntactically complete — no trailing comments or partial logic. If your reasoning is long, keep it in comments but make sure the body of the script ends with actual executable statements."
+      },
+      {
+        "op": "append",
+        "content": "\n## Output constraints\n- Your code block must contain only the final, self-contained Python script. No markdown prose, no trailing explanations. If you hit a length limit, cut commentary, not code."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

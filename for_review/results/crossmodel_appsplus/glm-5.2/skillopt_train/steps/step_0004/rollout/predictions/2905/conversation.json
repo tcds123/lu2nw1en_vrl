@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        N = int(data[idx]); K = int(data[idx+1]); M = int(data[idx+2]); X0 = int(data[idx+3])\n        idx += 4\n        \n        if K == 1:\n            # Each impact contributes exactly 1, so total = N.\n            out.append(\"yes\" if M == N else \"no\")\n            continue\n        \n        # For K >= 2, the set of achievable sums is all integers in [N, N*K + 2*K*(K^1+...+K^(N-1))].\n        # The minimum is N (all impacts at X0).\n        # The maximum is N*K + 2*K*(K + K^2 + ... + K^(N-1)) = N*K + 2*K^2*(K^(N-1)-1)/(K-1).\n        if M < N:\n            out.append(\"no\")\n            continue\n        \n        max_sum = N * K\n        term = K\n        for _ in range(N - 1):\n            term *= K\n            max_sum += 2 * term\n        \n        out.append(\"yes\" if M <= max_sum else \"no\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nyes\nyes\n--- want ---\nno\nyes"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    \n    N = int(next(it))\n    M = int(next(it))\n    \n    special = set()\n    for _ in range(N):\n        special.add(int(next(it)))\n    \n    posts = []\n    for _ in range(M):\n        f = int(next(it))\n        p = int(next(it))\n        s = next(it)\n        posts.append((f, p, s))\n    \n    # Key: sort primarily by whether friend is special (True first), then by popularity descending\n    # Since no two posts have same popularity, we don't need a tie-breaker.\n    posts.sort(key=lambda x: (x[0] not in special, -x[1]))\n    \n    out = [post[2] for post in posts]\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

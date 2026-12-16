@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    d = int(data[1])\n    s = data[2]\n    \n    # dp[i] will store the minimal number of jumps to reach point i\n    # Points are 1-indexed in problem, but 0-indexed in string\n    # We'll use 1-indexed dp for clarity: dp[1] = 0 because start at 1\n    INF = float('inf')\n    dp = [INF] * (n + 1)\n    dp[1] = 0\n    \n    for i in range(1, n + 1):\n        if dp[i] == INF:\n            continue\n        # from point i, we can jump to i+1 ... min(i+d, n)\n        for j in range(i + 1, min(i + d, n) + 1):\n            if s[j - 1] == '1':  # there is a lily at point j\n                if dp[j] > dp[i] + 1:\n                    dp[j] = dp[i] + 1\n    \n    ans = dp[n]\n    if ans == INF:\n        print(-1)\n    else:\n        print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

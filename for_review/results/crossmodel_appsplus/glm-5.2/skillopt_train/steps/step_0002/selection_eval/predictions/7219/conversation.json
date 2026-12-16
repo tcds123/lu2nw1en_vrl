@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if len(data) < 3:\n        return\n    A = int(data[0].strip())\n    B = int(data[1].strip())\n    C = data[2].strip()\n    \n    if C == '+':\n        result = A + B\n        print(result)\n    elif C == '-':\n        result = A - B\n        print(result)\n    elif C == '*':\n        result = A * B\n        print(result)\n    elif C == '/':\n        result = A / B\n        print(result)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

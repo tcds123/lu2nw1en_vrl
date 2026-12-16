@@ -1,6 +1,9 @@
 # lunwen 项目记忆索引
 
+- [APPS-Plus Stage 5 有效知识积累离线准备](memory/stage5-appsplus-knowledge-20261216.md) — 历史血缘审计、parent-fed A0 对真局部补丁 A1；范围已修订（暂缓 Audit 建设，历史 Val 受限比较，见 docs/stage5_appsplus_scope_revision_20261216.md）；付费 NO-GO。
 - [公司四模型 Thinking 手册核验](memory/thinking-protocol-four-models-20261215.md) — 原件复用、GLM 同路由控制、V3.2/Pro 文档路由授权边界。
+- [Pro 共享网关 Thinking 复测 liuchen21](memory/pro-shared-gateway-thinking-liuchen21-20261215.md) — 共享网关 thinking=true 单次 HTTP 200，reasoning_content=null；不判定模型不支持，疑网关未透传嵌套参数。
+- [Pro 共享网关原生 Thinking 通过 2026-12-16](memory/pro-shared-thinking-pass-20261216.md) — 开关=顶层 thinking:{type:enabled}+流式（非嵌套/非布尔/reasoning_effort 被忽略），2/2 复现 delta.reasoning_content 非空、stop、15/28；与 Flash 同 deepseek_v4 部署。
 - [SkillOpt 冒烟模型身份取证](memory/skillopt-smoke-model-identity-20261215.md) — Trainer 默认回退覆盖 V3.2；P0d 归档明确固定 V3.2，两者不混计。
 - [Flash 专属路由原生 Thinking 最小验收](memory/flash-native-protocol-20261215.md) — 文档路由单题 2×2，保留真实 JSON/SSE，不改正在运行的正式任务。
 
@@ -506,3 +509,6 @@
 - [✅ P1b A_resguard 证据闭环: 三门仍选 iter3 → 无独立收益证据, P1 诊断结束 (2026-12-14, 0 API 合并)](memory/p1b-resguard-evidence-20261214.md) — iter2 224 崩溃题单侧复核 (agent_ok=222, preserved=205/真回归=17/infra=2) → 原 net 的 −221 实为 infra 误计; 离线合并后逐轮 net(infra排除) iter1=+2 / iter2=−14 / iter3=+5。**net(排除/计入)/routed/A_resguard τ∈{0.13,0.15,0.17} 共 6 变体全部选 iter3**, 缺失敏感性两界仍全=3, τ 非 binding。裁决: A_resguard 本 run 无独立收益证据 (与 net 同选), 结束 P1, 不再扫阈值。产物 rollback_iter2_fixed.json + merge_verdict_iter2.json + 派生 net_val_iter2_merged.jsonl (原始未改)。
 - [🚀 P2 单轮机制桶 A/B 启动记录 (2026-12-14, 付费 Pro)](memory/p2-single-round-ab-20261214.md) — 单变 TF_MECH_HINT (1=机制桶 vs 0=旧通用 hint), 其余全固定: train_n=70 iters=1 g=4 net_gate=1 covering=1 skip_test=1 seed=42, 同 S₀ cache (train777/val394)。预算≈基线单轮 (~g×70 rewriter + val394 net route)。对比新候选有效救回/真实回归/净收益; 区分冻结离线重选(P1b) vs 在线轨迹(本 A/B)。仅 Train/Val。
 - [📊 跨模型结果更正 + GLM Routed vs SkillOpt 直比 (2026-12-14, 🔴12-15 二次更正)](memory/cross-model-summary-correction-20261214.md) — **⚠️旧表 "SkillOpt=1639" 实为 Soft 臂误标** (formal_test_20261211 summary 的 skill_path 指向 soft_traj_v2)。0-API 同集合重算: GLM **真 SkillOpt 1886/2736=.6893 vs S₀ +8.83pp CI[+7.12,+10.54] p=6.6e-24**; 真排序 SkillOpt(.686)>Routed(.645)>S₀(.596)≈Soft(.593); **Routed vs 真SkillOpt = −4.22pp 显著(p=1.7e-6), 旧 "Routed>SkillOpt" 撤销**。Pro: Evolver vs SkillOpt +2.79pp p=1.5e-4; Evolver vs S₀ +0.79 n.s.; SkillOpt vs S₀ −1.82 显著↓。
+
+- [📊 LiveMathBench 数学研究线阶段性总结 (2026-12-16, 0 API 离线核对)](memory/livemath-stage-summary-20261216.md) — 全局现状报告。**能显著超 S₀(Run E+6.92/SkillOpt+7.23/LEAF2+8.18, CI>0)但复杂机制无收益(Run F 0 晋升/expand 0 采纳/crossover 结构封死), 与 SkillOpt 无可靠优势(SkillOpt 高效 ~27×), Thinking 不可用=字段 bug(已修), 跨模型不一致(Pro Evolver>SkillOpt / GLM SkillOpt≫Routed), Meta 选项污染(84% 题 meta, 未拆)。** verify_offline.py 27 PASS。当前无实验在跑。论文最小闭环: meta/non-meta 拆解(0 API) + Minimal Evolver vs SkillOpt 等预算对照(需 API)。完整报告 `LiveMathBench_研究现状与阶段性总结_20261216.md`。关联 [[livemath-skill-evolution-ledger]] [[cross-model-summary-correction-20261214]]。
+- [📦 for_review 交付包复盘 + 候选冻结（2026-12-16, 0 API）](memory/for-review-package-freeze-20261216.md) — 全局研究复盘 + 修复 README verify 计数(23→29)/Flash 口径/GLM 四臂/meta拆解；产出 `for_review/REVIEW_HANDOFF.md`（11 节二审交接书）；**候选冻结快照、不宣布最终验收**，由 ChatGPT 二轮决定。保留 7ee64290ce 证据边界、不反向解释历史门控。工作树 3 处 git 异常（GLM RD=Soft 原件可弃/Pro 2×D 等价无影响），待用户确认后处置，未擅改原始证据。

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "We need to check if `x - y` can be expressed as `k * p` for some prime `p` and positive integer `k`. This is possible iff `x - y` is not 1 (since any number ≥ 2 has a prime factor). If `x - y == 1`, impossible since 1 has no prime factor.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        x = int(data[2 * i - 1])\n        y = int(data[2 * i])\n        d = x - y\n        if d == 1:\n            out.append(\"NO\")\n        else:\n            out.append(\"YES\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

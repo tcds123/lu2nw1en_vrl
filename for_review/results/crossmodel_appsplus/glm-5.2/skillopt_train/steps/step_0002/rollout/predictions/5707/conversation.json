@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    M = int(next(it))\n    L = int(next(it))\n    \n    INF = 1 << 60\n    dist = [[INF] * (N + 1) for _ in range(N + 1)]\n    for i in range(N + 1):\n        dist[i][i] = 0\n    for _ in range(M):\n        a = int(next(it))\n        b = int(next(it))\n        c = int(next(it))\n        if c <= L:\n            dist[a][b] = c\n            dist[b][a] = c\n    \n    for k in range(1, N + 1):\n        dk = dist[k]\n        for i in range(1, N + 1):\n            dik = dist[i][k]\n            if dik == INF:\n                continue\n            di = dist[i]\n            for j in range(1, N + 1):\n                nd = dik + dk[j]\n                if nd < di[j]:\n                    di[j] = nd\n    \n    hops = [[INF] * (N + 1) for _ in range(N + 1)]\n    for i in range(N + 1):\n        hops[i][i] = 0\n    for i in range(1, N + 1):\n        for j in range(1, N + 1):\n            if i != j and dist[i][j] <= L:\n                hops[i][j] = 1\n    \n    for k in range(1, N + 1):\n        hk = hops[k]\n        for i in range(1, N + 1):\n            hik = hops[i][k]\n            if hik == INF:\n                continue\n            hi = hops[i]\n            for j in range(1, N + 1):\n                nd = hik + hk[j]\n                if nd < hi[j]:\n                    hi[j] = nd\n    \n    Q = int(next(it))\n    out = []\n    for _ in range(Q):\n        s = int(next(it))\n        t = int(next(it))\n        ans = hops[s][t]\n        if ans == INF:\n            out.append(\"-1\")\n        else:\n            out.append(str(ans - 1))\n    \n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

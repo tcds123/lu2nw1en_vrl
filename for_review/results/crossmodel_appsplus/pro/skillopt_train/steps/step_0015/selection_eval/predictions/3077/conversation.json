@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    max_reachable = 0\n    ok = False\n    \n    for _ in range(n):\n        a = int(next(it))\n        b = int(next(it))\n        if a <= max_reachable:\n            if b > max_reachable:\n                max_reachable = b\n            if max_reachable >= m:\n                ok = True\n                break\n        else:\n            # Since a_i are non-decreasing, once we encounter a gap we cannot cross,\n            # we can stop as further teleports won't be reachable.\n            break\n    \n    print(\"YES\" if ok else \"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

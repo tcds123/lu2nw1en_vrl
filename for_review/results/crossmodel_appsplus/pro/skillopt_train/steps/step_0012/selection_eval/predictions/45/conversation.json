@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n\n    # Factorize b into primes and their exponents\n    # We need the smallest integer k such that b^k divides n!\n    # For each prime p with exponent e in b, compute exponent of p in n! and divide by e,\n    # then take the floor of the minimum over all primes.\n    \n    ans = float('inf')\n    temp = b\n    # Trial division up to sqrt(b)\n    p = 2\n    while p * p <= temp:\n        if temp % p == 0:\n            e = 0\n            while temp % p == 0:\n                temp //= p\n                e += 1\n            # Count exponent of p in n!\n            count = 0\n            power = p\n            while power <= n:\n                count += n // power\n                # avoid overflow with power * p for large n, but n <= 1e18, p <= 1e12 -> p*p can overflow in C but Python is fine.\n                if power > n // p:\n                    break\n                power *= p\n            ans = min(ans, count // e)\n        p += 1\n    if temp > 1:\n        # temp is a prime > sqrt(b)\n        p = temp\n        e = 1\n        count = 0\n        power = p\n        while power <= n:\n            count += n // power\n            if power > n // p:\n                break\n            power *= p\n        ans = min(ans, count // e)\n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

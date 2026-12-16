@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    total_types = len(set(s))\n    if total_types == 0:\n        print(0)\n        return\n    \n    from collections import defaultdict\n    cnt = defaultdict(int)\n    have = 0\n    best = n\n    \n    left = 0\n    for right in range(n):\n        ch = s[right]\n        if cnt[ch] == 0:\n            have += 1\n        cnt[ch] += 1\n        \n        while have == total_types:\n            length = right - left + 1\n            if length < best:\n                best = length\n            left_ch = s[left]\n            cnt[left_ch] -= 1\n            if cnt[left_ch] == 0:\n                have -= 1\n            left += 1\n    \n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

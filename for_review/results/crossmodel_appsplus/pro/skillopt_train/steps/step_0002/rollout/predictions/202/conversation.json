@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # Numbers from 1 to n not divisible by 2,3,4,5,6,7,8,9,10\n    # Equivalent to numbers not divisible by primes 2,3,5,7 (since 4,6,8,9,10 are composites of these primes)\n    # Use inclusion-exclusion principle\n    \n    # Count numbers divisible by 2,3,5,7\n    # |A ∪ B ∪ C ∪ D| = sum singles - sum pairs + sum triples - all four\n    \n    primes = [2, 3, 5, 7]\n    \n    total_divisible = 0\n    \n    # Single primes\n    for p in primes:\n        total_divisible += n // p\n    \n    # Pairs\n    from itertools import combinations\n    for combo in combinations(primes, 2):\n        product = combo[0] * combo[1]\n        total_divisible -= n // product\n    \n    # Triples\n    for combo in combinations(primes, 3):\n        product = combo[0] * combo[1] * combo[2]\n        total_divisible += n // product\n    \n    # All four\n    product = 2 * 3 * 5 * 7\n    total_divisible -= n // product\n    \n    result = n - total_divisible\n    print(result)\n\nif __name__ == \"__main__\":\n    from itertools import combinations\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    unique_sets = set()\n    for _ in range(n):\n        a = int(data[idx]); b = int(data[idx+1]); c = int(data[idx+2]); idx += 3\n        # Sorting the three numbers to get a canonical representation\n        # Since order doesn't matter\n        sorted_tuple = tuple(sorted((a, b, c)))\n        unique_sets.add(sorted_tuple)\n    print(len(unique_sets))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+  }
+]

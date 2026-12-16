@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\ndata = sys.stdin.read().strip().split()\nif not data:\n    sys.exit()\ntokens = iter(data)\n# The input format expected: read two integers m and n\ntry:\n    m = int(next(tokens))\n    n = int(next(tokens))\nexcept StopIteration:\n    # If not enough tokens, exit\n    sys.exit()\n\n# Since the problem is to compute unique paths in an m x n grid starting from top-left to bottom-right\n# moving only down or right. Number of paths = C(m+n-2, m-1) or C(m+n-2, n-1)\n# Constraints: m,n <= 100, so we can use dynamic programming or math.\n# We'll use math.comb for simplicity and efficiency.\n\nimport math\nresult = math.comb(m + n - 2, m - 1)\nprint(result)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

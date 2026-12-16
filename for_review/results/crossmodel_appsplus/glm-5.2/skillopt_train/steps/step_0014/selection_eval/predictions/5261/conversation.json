@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k, n1, n2, n3, t1, t2, t3 = map(int, data)\n\n    # Min-heap of (time when machine becomes free)\n    wash_heap = [0] * n1\n    dry_heap = [0] * n2\n    fold_heap = [0] * n3\n\n    heapq.heapify(wash_heap)\n    heapq.heapify(dry_heap)\n    heapq.heapify(fold_heap)\n\n    last_ready = 0\n\n    for _ in range(k):\n        # Wash: start when a washing machine is free\n        wash_start = heapq.heappop(wash_heap)\n        wash_end = wash_start + t1\n\n        # Dry: start when both washed and a dryer is free\n        dry_free = heapq.heappop(dry_heap)\n        dry_start = max(wash_end, dry_free)\n        dry_end = dry_start + t2\n\n        # Fold: start when both dried and a folder is free\n        fold_free = heapq.heappop(fold_heap)\n        fold_start = max(dry_end, fold_free)\n        fold_end = fold_start + t3\n\n        # Return machines back with their new free times\n        heapq.heappush(wash_heap, wash_end)\n        heapq.heappush(dry_heap, dry_end)\n        heapq.heappush(fold_heap, fold_end)\n\n        last_ready = max(last_ready, fold_end)\n\n    print(last_ready)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

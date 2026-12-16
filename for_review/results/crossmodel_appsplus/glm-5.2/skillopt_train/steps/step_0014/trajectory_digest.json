@@ -1,0 +1,54 @@
+{
+  "step": 14,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 20,
+  "failure_patterns": [
+    {
+      "pattern": "algorithm_logic_error: Core algorithm logic incorrect: wrong greedy assignment, wrong DP state, incorrect simulation, or incomplete implementation producing wrong results (trajectories 1, 2, 5, 7, 8)",
+      "count": 13,
+      "task_ids": [
+        "122",
+        "2393",
+        "2760",
+        "4745",
+        "4818",
+        "5089",
+        "5124",
+        "5441",
+        "6172",
+        "6207",
+        "6563",
+        "6927",
+        "905"
+      ]
+    },
+    {
+      "pattern": "output_format_inference_error: LeetCode-style problem expects bracketed repr output [2] but agent prints raw value 2 (trajectory 4)",
+      "count": 7,
+      "task_ids": [
+        "1352",
+        "1879",
+        "2823",
+        "3296",
+        "4138",
+        "7028",
+        "7373"
+      ]
+    }
+  ],
+  "score_before": 0.494949494949495,
+  "score_after": 0.4444444444444444,
+  "rejected_edits": [
+    {
+      "op": "replace",
+      "content": "- **Single-value LeetCode output (CRITICAL)**: When a problem has a `class Solution` scaffold, the expected output is almost ALWAYS the Python `repr()` of the return value, wrapped in brackets. For a single integer: `print(f'[{result}]')` (e.g., `print(2)` is wrong when expected is `[2]`). For a single string: `print('[' + repr(result) + ']')`. For a boolean: `print('[' + str(result) + ']')` (Python capitalized `True`/`False`). Do NOT print the raw value. This is the #1 most common output format error — when in doubt with a LeetCode scaffold, ALWAYS wrap in brackets.",
+      "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them."
+    },
+    {
+      "op": "insert_after",
+      "content": "- **LeetCode-style array + scalar inputs**: When a LeetCode problem takes an array and a scalar (e.g., `cardPoints: List[int], k: int` or `nums: List[int], S: int`), the stdin typically contains ONLY the array elements followed by the scalar, with NO length prefix. Read all tokens: `data = sys.stdin.read().split()`, then `arr = list(map(int, data[:-1]))` and `scalar = int(data[-1])`. Do NOT assume `data[0]` is the array length — it is the first array element. A common crash is `n = int(data[0])` followed by reading `n` elements, which misparses the input and causes an index error on the scalar.",
+      "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines."
+    }
+  ]
+}

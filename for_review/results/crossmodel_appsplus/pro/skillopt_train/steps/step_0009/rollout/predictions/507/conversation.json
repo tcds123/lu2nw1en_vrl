@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    v1 = int(data[0])\n    v2 = int(data[1])\n    t = int(data[2])\n    d = int(data[3])\n    \n    # The maximal distance is achieved by increasing the speed as fast as possible\n    # for the first part and decreasing symmetrically for the second part.\n    # We can think of building two arrays:\n    # max_speed_start[i] = v1 + i * d  (max possible at second i from start)\n    # max_speed_end[i] = v2 + (t - 1 - i) * d (max possible at second i from end)\n    # The actual speed at second i is min(max_speed_start[i], max_speed_end[i]).\n    \n    total_distance = 0\n    for i in range(t):\n        speed_from_start = v1 + i * d\n        speed_from_end = v2 + (t - 1 - i) * d\n        speed = speed_from_start if speed_from_start < speed_from_end else speed_from_end\n        total_distance += speed\n        \n    print(total_distance)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

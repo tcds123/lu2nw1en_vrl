@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Process operations in reverse. Maintain row shift `rs[i]` (left shift count) and column shift `cs[j]` (up shift count). For a type-3 query at `(r,c,x)`, the initial position is `(row, col)` where `row = (r-1 + cs[col]) % n` and `col = (c-1 + rs[row]) % m`. Set `ans[row][col] = x`. For type-1 in reverse, decrement `rs[r-1]`. For type-2 in reverse, decrement `cs[c-1]`.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    m = int(data[idx]); idx += 1\n    q = int(data[idx]); idx += 1\n    \n    ops = []\n    for _ in range(q):\n        t = int(data[idx]); idx += 1\n        if t == 1:\n            r = int(data[idx]); idx += 1\n            ops.append((1, r))\n        elif t == 2:\n            c = int(data[idx]); idx += 1\n            ops.append((2, c))\n        else:\n            r = int(data[idx]); idx += 1\n            c = int(data[idx]); idx += 1\n            x = int(data[idx]); idx += 1\n            ops.append((3, r, c, x))\n    \n    ans = [[0] * m for _ in range(n)]\n    rs = [0] * n\n    cs = [0] * m\n    \n    for op in reversed(ops):\n        if op[0] == 3:\n            _, r, c, x = op\n            r -= 1\n            c -= 1\n            row = (r + cs[c]) % n\n            col = (c + rs[row]) % m\n            ans[row][col] = x\n        elif op[0] == 1:\n            _, r = op\n            r -= 1\n            rs[r] = (rs[r] - 1) % m\n        else:\n            _, c = op\n            c -= 1\n            cs[c] = (cs[c] - 1) % n\n    \n    out = []\n    for row in ans:\n        out.append(' '.join(map(str, row)) + ' ')\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0 15\n--- want ---\n15  0"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    A = int(next(it))\n    B = int(next(it))\n    C = int(next(it))\n    T = int(next(it))\n    \n    t = [int(next(it)) for _ in range(n)]\n    \n    # For each message i arriving at t_i, we can choose a read time r_i in [t_i, T].\n    # Money gained from message: A - B*(r_i - t_i)\n    # Money gained from unread messages: for each minute x, we get C * (number of unread messages at time x)\n    # Let's analyze total money.\n    # If we decide to read message i at time r_i, then it contributes to the unread pool for minutes t_i, t_i+1, ..., r_i - 1.\n    # So for minute x, number of unread messages = sum over i: 1 if t_i <= x < r_i else 0.\n    # Total from unread: sum_{x=1..T} C * (number of unread at x)\n    # Total from reading: sum_i (A - B*(r_i - t_i))\n    # Overall sum = sum_i [A - B*(r_i - t_i)] + C * sum_i (r_i - t_i)\n    # Since r_i >= t_i, the number of minutes message i is unread = r_i - t_i.\n    # (If read immediately, r_i = t_i, unread minutes = 0)\n    # So total per message = A + (C - B) * (r_i - t_i)\n    # Maximize total: for each message independently, choose r_i in [t_i, T].\n    # If C - B > 0, we want to delay reading as much as possible => r_i = T\n    # If C - B <= 0, we want to read immediately => r_i = t_i\n    # So total = sum_i [A + max(0, C - B) * (T - t_i)]\n    \n    total = 0\n    for arrival in t:\n        delay = T - arrival\n        if C > B:\n            total += A + (C - B) * delay\n        else:\n            total += A\n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

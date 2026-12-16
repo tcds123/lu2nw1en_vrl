@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n\n    # We need the number of trailing zeros of n! in base b.\n    # That is the largest k such that b^k divides n!.\n    # Equivalent to min_{prime p dividing b} (v_p(n!) / v_p(b)).\n    \n    # Factorize b\n    factors = {}\n    temp = b\n    d = 2\n    while d * d <= temp:\n        if temp % d == 0:\n            cnt = 0\n            while temp % d == 0:\n                temp //= d\n                cnt += 1\n            factors[d] = cnt\n        d += 1 if d == 2 else 2  # slight optimization: after 2 check only odds\n    if temp > 1:\n        factors[temp] = factors.get(temp, 0) + 1\n\n    # Compute v_p(n!) for each prime\n    ans = float('inf')\n    for p, exp_b in factors.items():\n        # Legendre's formula\n        power = p\n        exp_n = 0\n        while power <= n:\n            exp_n += n // power\n            # Check for overflow of power\n            if power > n // p:\n                break\n            power *= p\n        ans = min(ans, exp_n // exp_b)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -27,3 +27,7 @@ S₀ 68571cb2a6 (n00001)
            └─ n00033…n00044  (Run F 12 候选, 全 KEEP)
 ```
 详见 `results/runF_evolution_tree/evolution_tree.mmd`。
+
+## 代码线 SkillOpt P0-D skill 全文（`skillopt_p0d_785ad8170f2a.md`）
+- 来源：`/data/zhuldz/skillopt/outputs/p0d_native_rerun_20261130/best_skill.md`（md5 `785ad8170f2a5bbd8be9202bf162b1c0`, 7333 bytes），即 LiveMath test106 SkillOpt +7.23 的 skill 全文。本包已复制为 `skillopt_p0d_785ad8170f2a.md` 以便离线复读。
+- **hash 口径说明**：ledger `memory/livemath-skill-evolution-ledger.md` 记的 `94031ea359d`（"7329 chars"）是当时 JSON `cand_md5`，**非本文件内容哈希，不可逐字节再现**（见 `docs/weekly_report_20261215.md` §85）。论文引用统一用 `best_skill.md` 的文件 md5 `785ad8170f2a`；`94031ea359d` 标注为不可复现的历史 cand_md5，不代替文件哈希。

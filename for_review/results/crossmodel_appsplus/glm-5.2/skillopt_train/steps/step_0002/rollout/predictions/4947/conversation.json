@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        a = int(data[idx]); b = int(data[idx+1]); p = int(data[idx+2]); idx += 3\n        s = data[idx]; idx += 1\n        n = len(s)\n        # Greedy from the end: each maximal run of same letters (excluding the last position) costs one ticket.\n        cost = 0\n        i = n - 1\n        # last position doesn't require a ticket\n        i -= 1\n        ans = n  # default: walk all the way to the last crossroad\n        if i >= 0:\n            # first segment ending at i\n            c = s[i]\n            cost += a if c == 'A' else b\n            if cost <= p:\n                ans = i + 1\n            else:\n                ans = i + 1\n            # move left while same character\n            while i > 0 and s[i-1] == c:\n                i -= 1\n            # now process further segments\n            while i > 0:\n                c = s[i-1]\n                cost += a if c == 'A' else b\n                if cost <= p:\n                    ans = i  # can start at i (1-indexed)\n                else:\n                    if ans == n:\n                        ans = i\n                i -= 1\n                while i > 0 and s[i-1] == c:\n                    i -= 1\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n1\n6\n4\n5\n--- want ---\n2\n1\n3\n1\n6"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(data[2 + i]) for i in range(n)]\n\n    b = a[:]\n    # Day before first day has exactly k walks.\n    # Ensure b[0] + b[1] >= k, i.e., b[1] >= k - b[0].\n    if n >= 2:\n        need = k - b[0]\n        if b[1] < need:\n            b[1] = need\n\n    # For consecutive days i and i+1, ensure b[i] + b[i+1] >= k.\n    for i in range(1, n - 1):\n        need = k - b[i]\n        if b[i + 1] < need:\n            b[i + 1] = need\n\n    additional = sum(b[i] - a[i] for i in range(n))\n\n    out = [str(additional), \" \".join(map(str, b))]\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

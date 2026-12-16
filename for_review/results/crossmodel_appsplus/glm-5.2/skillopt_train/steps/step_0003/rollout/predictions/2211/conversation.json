@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        k = int(next(it))\n        taps = [int(next(it)) for _ in range(k)]\n        taps.sort()\n        ans = 0\n        # gap before first tap\n        ans = max(ans, taps[0])\n        # gaps between consecutive taps\n        for i in range(1, k):\n            gap = taps[i] - taps[i - 1] - 1\n            # time to cover gap of length g between two taps is ceil((g+1)/2)\n            ans = max(ans, (gap + 2) // 2)\n        # gap after last tap\n        ans = max(ans, n - taps[-1] + 1)\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n10\n--- want ---\n11"
+  }
+]

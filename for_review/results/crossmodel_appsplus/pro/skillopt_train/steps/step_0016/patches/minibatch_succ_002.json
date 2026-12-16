@@ -1,0 +1,26 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Use `sys.stdin.buffer.read().split()` for fast binary input on large constraints (n,m up to 10^5) to reduce decoding overhead",
+    "When greedily accumulating over circular or repeated passes (simulating rounds over an array with a budget), compute full-sum batches first (`T // sum_price`) then do a single linear pass for the remainder, repeating if the active set shrinks",
+    "For maximum-profit problems under multiple resource constraints, explicitly compute both greedy orders (prioritize high-priced vs low-priced) and take the max, even if only one order seems optimal, to avoid edge-case errors"
+  ],
+  "patch": {
+    "reasoning": "Three distinct common patterns emerge across this batch. (1) Trajectory 8 uses `sys.stdin.buffer.read()` for high-speed binary input, a pattern worth reinforcing. (2) Trajectory 6 uses a 'macro-round then partial pass' strategy for a circular simulation with a large budget, a generalizable pattern for iterative budget problems. (3) Trajectory 7 computes both greedy orders and takes the max for a two-product profit problem, a simple robustness pattern that avoids off-by-one ordering bugs. All three are not yet covered in the skill.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Binary Input for Large Constraints\n- For constraints where total tokens exceed ~200k, read input as bytes with `data = sys.stdin.buffer.read().split()` and decode individual tokens with `.decode()` or use directly when comparing bytes. This is significantly faster than text-mode `sys.stdin.read().split()`."
+      },
+      {
+        "op": "append",
+        "content": "## Circular Simulation with Budget\n- When simulating cyclic passes over an array with a fixed budget where each item has a cost (e.g., buying candies at booths in a circle), use a two-phase loop:\n  1. Compute the sum of all affordable items and count them. While the remaining budget >= this sum, perform integer division to skip full rounds: `rounds = T // sum_cost`, then add `rounds * count` to answer and subtract `rounds * sum_cost` from budget.\n  2. Do a single pass through the array, buying when affordable. If no items are bought in a pass, break. Otherwise repeat from step 1 with the updated budget.\n- This avoids simulating individual steps when the budget is very large (up to 10^18)."
+      },
+      {
+        "op": "append",
+        "content": "## Max-Profit with Two Products\n- For problems where you must allocate a shared resource (e.g., buns) between two products with constraints (e.g., patties and cutlets), compute the profit for both priority orders: (1) max out the higher-priced product first, (2) max out the other product first. Take the maximum profit. This eliminates ordering edge cases in a single simple step."
+      }
+    ]
+  },
+  "source_type": "success"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    MOD = 10**9 + 7\n    vowels = set('aeiou')\n    for i in range(1, t + 1):\n        s = data[i]\n        n = 0\n        for ch in s:\n            bit = 0 if ch in vowels else 1\n            n = (n * 2 + bit) % MOD\n        out.append(str(n))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

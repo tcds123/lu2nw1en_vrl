@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # Generate all repetition-free numbers in increasing order, find first > n\n    # A repetition-free number uses digits 1-9 each at most once, no 0.\n    \n    # BFS/DFS to generate in sorted order is tricky; instead generate all and sort,\n    # but there are at most 9! + 9!/8! + ... = sum of P(9,k) for k=1..9 = 986409 numbers.\n    # That's manageable.\n    \n    results = []\n    digits = [1,2,3,4,5,6,7,8,9]\n    \n    def gen(current, used_mask):\n        if current > 0:\n            results.append(current)\n        for d in digits:\n            if not (used_mask & (1 << d)):\n                gen(current * 10 + d, used_mask | (1 << d))\n    \n    gen(0, 0)\n    results.sort()\n    \n    # Binary search for first > n\n    lo, hi = 0, len(results)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if results[mid] > n:\n            hi = mid\n        else:\n            lo = mid + 1\n    \n    if lo < len(results):\n        print(results[lo])\n    else:\n        print(0)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

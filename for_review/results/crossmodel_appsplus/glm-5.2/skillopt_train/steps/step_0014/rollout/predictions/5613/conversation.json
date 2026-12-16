@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n    n = len(s)\n    for i in range(n + 1):\n        for c in range(26):\n            ch = chr(ord('a') + c)\n            t = s[:i] + ch + s[i:]\n            if t == t[::-1]:\n                sys.stdout.write(t + \"\\n\")\n                return\n    sys.stdout.write(\"NA\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    times = []\n    for i in range(1, n + 1):\n        hh, mm = data[i].split(':')\n        times.append(int(hh) * 60 + int(mm))\n    \n    times.sort()\n    max_gap = 0\n    for i in range(n):\n        cur = times[i]\n        nxt = times[(i + 1) % n]\n        if nxt > cur:\n            gap = nxt - cur - 1\n        else:\n            gap = (nxt + 1440) - cur - 1\n        if gap > max_gap:\n            max_gap = gap\n    \n    h = max_gap // 60\n    m = max_gap % 60\n    sys.stdout.write(f\"{h:02d}:{m:02d}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

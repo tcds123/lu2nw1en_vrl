@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    M = int(next(it))\n\n    # X = a_k * (p + 0.5) = a_k/2 * (2p+1) for some non-negative integer p.\n    # So X must be an odd multiple of b_k = a_k / 2 for every k.\n    # Let b_k = 2^t_k * q_k with q_k odd. For X to be an odd multiple of b_k,\n    # X must be divisible by 2^t_k, and X / 2^t_k must be odd.\n    # This is consistent across all k only if all t_k are equal to some t.\n    # Then X = 2^t * L where L is an odd common multiple of all q_k.\n    # L must be an odd multiple of L0 = lcm(q_1, ..., q_N), which is odd.\n    # So X = 2^t * L0 * (odd positive integer).\n    # Count odd multiples of L0 up to M / 2^t.\n\n    t = -1\n    L0 = 1\n\n    for _ in range(N):\n        a = int(next(it))\n        b = a // 2\n        # Extract the 2-adic valuation of b\n        cnt = 0\n        while b % 2 == 0:\n            b //= 2\n            cnt += 1\n        if t == -1:\n            t = cnt\n        elif t != cnt:\n            print(0)\n            return\n        L0 = L0 * b // math.gcd(L0, b)\n\n    # X = 2^t * L0 * (2j + 1), j >= 0, X <= M\n    # 2j + 1 <= M / (2^t * L0)\n    # Number of odd positive integers <= K is ceil(K / 2) = (K + 1) // 2\n    K = M // ((1 << t) * L0)\n    ans = (K + 1) // 2\n    print(ans)\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

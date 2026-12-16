@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    \n    adj = [[] for _ in range(n + 1)]\n    edges = [None] * (n + 1)\n    for i in range(1, n):\n        a = int(data[idx]); idx += 1\n        b = int(data[idx]); idx += 1\n        l = int(data[idx]); idx += 1\n        adj[a].append((b, i))\n        adj[b].append((a, i))\n        edges[i] = (a, b, l)\n    \n    parent = [0] * (n + 1)\n    parent_edge = [0] * (n + 1)\n    order = [1]\n    parent[1] = 0\n    for u in order:\n        for v, eid in adj[u]:\n            if v != parent[u]:\n                parent[v] = u\n                parent_edge[v] = eid\n                order.append(v)\n    \n    size = [1] * (n + 1)\n    for u in reversed(order):\n        p = parent[u]\n        if p != 0:\n            size[p] += size[u]\n    \n    edge_size = [0] * (n + 1)\n    for eid in range(1, n):\n        a, b, l = edges[eid]\n        if parent[a] == b:\n            edge_size[eid] = size[a]\n        else:\n            edge_size[eid] = size[b]\n    \n    total_triples = n * (n - 1) * (n - 2)\n    \n    edge_contrib = [0] * (n + 1)\n    for eid in range(1, n):\n        s = edge_size[eid]\n        edge_contrib[eid] = s * (n - s) * (n - 2)\n    \n    total_contrib = sum(edge_contrib[eid] * edges[eid][2] for eid in range(1, n))\n    \n    q = int(data[idx]); idx += 1\n    out = []\n    for _ in range(q):\n        r = int(data[idx]); idx += 1\n        w = int(data[idx]); idx += 1\n        old_l = edges[r][2]\n        total_contrib += edge_contrib[r] * (w - old_l)\n        edges[r] = (edges[r][0], edges[r][1], w)\n        out.append(\"{:.10f}\".format(total_contrib / total_triples))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n469.0000000000\n377.0000000000\n239.3333333333\n--- want ---\n2814.0000000000\n2262.0000000000\n1436.0000000000"
+  }
+]

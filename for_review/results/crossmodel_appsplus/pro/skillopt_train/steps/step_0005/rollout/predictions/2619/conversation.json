@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    t = data[0]\n    idx = 1\n    out_lines = []\n    for _ in range(t):\n        n = data[idx]; s = data[idx+1]; k = data[idx+2]\n        idx += 3\n        closed = set(data[idx:idx+k])\n        idx += k\n        \n        # Check outward from s\n        for dist in range(0, min(n, 1001) + 1):  # k <= 1000, so at most we go 1000 steps\n            # check s + dist\n            floor_up = s + dist\n            if floor_up <= n and floor_up not in closed:\n                out_lines.append(str(dist))\n                break\n            # check s - dist\n            floor_down = s - dist\n            if floor_down >= 1 and floor_down not in closed:\n                out_lines.append(str(dist))\n                break\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

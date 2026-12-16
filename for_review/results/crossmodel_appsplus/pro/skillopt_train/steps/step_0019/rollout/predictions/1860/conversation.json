@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n, d = data[0], data[1]\n    points = data[2:2+n]\n    points.sort()\n    \n    max_keep = 0\n    l = 0\n    for r in range(n):\n        while points[r] - points[l] > d:\n            l += 1\n        max_keep = max(max_keep, r - l + 1)\n    \n    print(n - max_keep)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

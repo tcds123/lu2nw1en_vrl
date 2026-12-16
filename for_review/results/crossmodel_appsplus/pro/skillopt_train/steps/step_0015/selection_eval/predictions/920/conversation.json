@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef isSubsequence(s: str, t: str) -> bool:\n    # Quick check: empty s is always a subsequence\n    if not s:\n        return True\n    if not t:\n        return False\n    \n    # Follow-up optimization: preprocess t for fast queries\n    # Build a map from char to sorted list of positions in t\n    # This allows binary search for the next matching position\n    from bisect import bisect_left\n    \n    pos_map = {}\n    for i, ch in enumerate(t):\n        if ch not in pos_map:\n            pos_map[ch] = []\n        pos_map[ch].append(i)\n    \n    # For each character in s, find the smallest position in t\n    # that is greater than the last matched position\n    last_pos = -1\n    for ch in s:\n        if ch not in pos_map:\n            return False\n        positions = pos_map[ch]\n        idx = bisect_left(positions, last_pos + 1)\n        if idx == len(positions):\n            return False\n        last_pos = positions[idx]\n    \n    return True\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t_cases = int(next(it))\n    out = []\n    for _ in range(t_cases):\n        s = next(it)\n        t = next(it)\n        out.append(str(isSubsequence(s, t)).lower())\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

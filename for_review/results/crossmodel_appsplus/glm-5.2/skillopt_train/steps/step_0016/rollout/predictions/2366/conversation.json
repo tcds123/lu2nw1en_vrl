@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    h = int(data[1])\n    k = int(data[2])\n    a = list(map(int, data[3:3+n]))\n    \n    time = 0\n    cur = 0\n    for x in a:\n        if cur + x > h:\n            need = (cur + x - h + k - 1) // k\n            time += need\n            cur -= need * k\n            if cur < 0:\n                cur = 0\n        cur += x\n    time += (cur + k - 1) // k\n    print(time)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

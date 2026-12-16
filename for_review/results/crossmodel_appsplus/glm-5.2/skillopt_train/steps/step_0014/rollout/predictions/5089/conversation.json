@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    n1 = int(data[1])\n    n2 = int(data[2])\n    a = list(map(int, data[3:3 + n]))\n    a.sort(reverse=True)\n    # Assign the top max(n1, n2) elements to the larger group, next min(n1, n2) to the smaller\n    if n1 >= n2:\n        big, small = n1, n2\n    else:\n        big, small = n2, n1\n    s1 = sum(a[:big])\n    s2 = sum(a[big:big + small])\n    ans = s1 / big + s2 / small\n    sys.stdout.write(\"{:.8f}\\n\".format(ans))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n27596.80952381\n--- want ---\n47052.10714285714285714285714"
+  }
+]

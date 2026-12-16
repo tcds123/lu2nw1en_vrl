@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    try:\n        n = int(next(it))\n    except StopIteration:\n        return\n    unique_sets = set()\n    for _ in range(n):\n        # Read three integers and sort them so the order doesn't matter\n        a = int(next(it))\n        b = int(next(it))\n        c = int(next(it))\n        # The unique set is determined by the sorted triple\n        unique_sets.add(tuple(sorted((a, b, c))))\n    print(len(unique_sets))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+  }
+]

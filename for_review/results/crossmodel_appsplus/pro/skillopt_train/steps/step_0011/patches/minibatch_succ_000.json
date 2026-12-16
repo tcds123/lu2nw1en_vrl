@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Use bitwise shifts (1 << n) for powers of two when the exponent is small (< 32) and exact integer arithmetic suffices, avoiding math.pow or large multiplicative loops.",
+    "For problems where each element has two interchangeable states (e.g., rotate or not), greedily pick the largest state that still satisfies the monotonic constraint to maximize future flexibility.",
+    "When computing the maximum weight-sum path in a tree with non-negative node weights, a single post-order DP (max1, max2 children) suffices and avoids two-BFS complications.",
+    "For large-exponent modular exponentiation, compute total exponent via sum_{k>=1} floor(n / p^k) directly with a while loop multiplying pk by p each iteration, using pow(base, exp, MOD) only once at the end."
+  ],
+  "patch": {
+    "reasoning": "The batch shows patterns that are generally applicable: (1) bit-shift for small powers of two avoids slower methods and potential floating-point inaccuracy; (2) greedy choice of the larger valid state in sequence-with-flags problems preserves future options—this generalizes similar greedy approaches; (3) post-order DP for tree max-path with node weights is a standard technique not yet encoded; (4) computing total exponent by iterating powers for modular exponentiation of factorial-like products is efficient and generalizes to many 'product of gcd-like' problems. The first three are concise and broadly applicable, fitting within the L=4 budget.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Powers of Two via Bit Shifts\n- When calculating exact integer powers of two with small exponent (≤ 30 in the final answer, or ≤ 60 in intermediate Python ints safely), use `1 << n` instead of `pow(2, n)` or `2**n`. It is faster and avoids type issues.\n- For larger exponents where modular arithmetic is required or exponent exceeds 60, fall back to `pow(2, n, MOD)`."
+      },
+      {
+        "op": "append",
+        "content": "## Greedy with Two Permutable Options\n- When processing a sequence where each element can take one of two values (e.g., original or swapped), and a monotonic constraint must be preserved (non‑increasing height, non‑decreasing cost), choose the maximum allowed value that satisfies the constraint relative to the previous element. This leaves the most room for future elements and avoids backtracking.\n- Specifically, if `max(a_i, b_i) ≤ prev`, set `prev = max(a_i, b_i)`; else if `min(a_i, b_i) ≤ prev`, set `prev = min(a_i, b_i)`; else impossible."
+      },
+      {
+        "op": "append",
+        "content": "## Maximum Node-Weighted Path in Trees\n- For a tree where each node has a weight `w[u]` and all weights are non‑negative, the maximum sum of `w` over any simple path can be computed with a single post‑order DP:\n  - `dp[u] = w[u] + max(0, max_{v child of u} dp[v])`\n  - The best path through `u` is `w[u] + max1 + max2`, where `max1, max2` are the two largest `dp[v]` among children.\n- Use an explicit stack to obtain a post‑order sequence and process in reverse to avoid recursion limits."
+      },
+      {
+        "op": "append",
+        "content": "## Summing Exponents for Factorial-like Products\n- When computing `∏_{i=1..n} f(i)` where `f(i)` depends on prime factors, reduce to `∏_{p} p^{e_p}` and compute `e_p = Σ_{k≥1} floor(n / p^k)`. Use an integer variable `pk = p` and a while loop `while pk <= n: total_exp += n // pk; pk *= p`. Then multiply the result by `pow(p, total_exp, MOD)` modulo `MOD`.\n- This handles `n` up to 10^18 efficiently without iterating over every integer."
+      }
+    ]
+  },
+  "source_type": "success"
+}

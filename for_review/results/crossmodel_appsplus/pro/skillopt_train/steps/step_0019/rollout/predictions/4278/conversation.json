@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n\n    if n >= m:\n        # Only blue button (subtract 1) needed\n        print(n - m)\n        return\n\n    # BFS: n < m, we might need to go up to some limit\n    # The upper bound: if we overshoot m, we can only subtract 1\n    # Worst case: we never go beyond 2*m (or a bit more) because going too high is inefficient\n    limit = 2 * m\n    dist = [-1] * (limit + 1)\n    dist[n] = 0\n    q = deque([n])\n\n    while q:\n        cur = q.popleft()\n        if cur == m:\n            break\n\n        # red button: multiply by 2\n        nxt = cur * 2\n        if nxt <= limit and dist[nxt] == -1:\n            dist[nxt] = dist[cur] + 1\n            q.append(nxt)\n\n        # blue button: subtract 1\n        nxt = cur - 1\n        if nxt > 0 and dist[nxt] == -1:\n            dist[nxt] = dist[cur] + 1\n            q.append(nxt)\n\n    print(dist[m])\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

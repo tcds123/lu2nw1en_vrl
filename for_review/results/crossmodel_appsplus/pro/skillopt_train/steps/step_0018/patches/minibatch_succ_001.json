@@ -1,0 +1,19 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "All successful trajectories used iterative DP with step-by-step transitions after sorting constraints by time, rather than matrix exponentiation.",
+    "When enforcing time constraints during DP, agents reset the DP array to keep only the constrained state and zero out others, then continue stepping forward.",
+    "Modular exponentiation with pow(base, exp, MOD) used directly for large-exponent problems instead of custom binary exponentiation.",
+    "Trajectories that need to maximize configurations over tree/graph hierarchies recognize that a chain (leaf parent -> child -> ...) gives maximal independent choices, leading to formula k * (k-1)^(n-1)."
+  ],
+  "patch": {
+    "reasoning": "The trajectories show consistent patterns for step-by-step DP with sorted constraints, resetting DP arrays to enforce constraints, and using Python's built-in pow for modular exponentiation. The 'chain maximizes choices' pattern is covered by the existing modular arithmetic section, but the constraint-enforcement pattern and debug-free output are worth encoding. The most impactful generalization is the DP-reset-under-constraints pattern that appears in trajectory 8 and implicitly in trajectory 6.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Constrained Step-by-Step DP\n- When DP must satisfy hard constraints at specific times, sort constraints by time. Process the DP stepwise between consecutive constraint times, then after reaching a constraint time, zero out all states that violate the constraint and continue from the remaining valid state(s).\n- For multiple constraints at the same time, verify all are satisfied simultaneously; if not, the configuration is invalid (answer 0)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

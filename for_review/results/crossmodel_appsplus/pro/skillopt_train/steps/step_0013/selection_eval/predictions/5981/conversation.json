@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    row_used = set()\n    col_used = set()\n    \n    out = []\n    total = n * n\n    for _ in range(m):\n        x = int(next(it))\n        y = int(next(it))\n        row_used.add(x)\n        col_used.add(y)\n        unattacked = (n - len(row_used)) * (n - len(col_used))\n        out.append(str(unattacked))\n    \n    sys.stdout.write(' '.join(out))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

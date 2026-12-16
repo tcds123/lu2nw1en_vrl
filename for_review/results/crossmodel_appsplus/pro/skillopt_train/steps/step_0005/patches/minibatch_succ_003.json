@@ -1,0 +1,18 @@
+{
+  "batch_size": 3,
+  "success_patterns": [
+    "BFS-like outward search from starting position using increasing distance loop for nearest valid point when search space is naturally bounded by small closed set",
+    "Pattern-based generation: generate i-th constrained palindrome by concatenating i with its reverse, avoiding full enumeration or palindrome checking",
+    "Greedy allocation with pre-sorting: for 'use exactly k items with at least 1 unit each' — pick k cheapest, assign 1 to each, dump remaining weight into cheapest item"
+  ],
+  "patch": {
+    "reasoning": "All three trajectories exhibit lightweight problem-specific patterns that already align well with existing skill sections (Problem Simplification, Guard Clauses, Efficiency Patterns). No common new pattern spans multiple trajectories. The outward-search pattern (T1) and generation-by-concatenation (T2) are too specific to constrain a general skill. The greedy allocation (T3) was applied correctly but the existing skill does not cover the 'pick cheapest k, assign 1 each, dump remainder into cheapest' trick, which is a reusable injective-minimization pattern for constrained selection problems. I'll add it as a new subsection under a combined greedy/optimization section to reinforce the pattern for future agents.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Greedy Allocation Under Exact-Count Constraints\n- When you must use exactly `y` different items and each must contribute at least 1 unit toward a total weight `W`, pre-sort items by cost. Pick the `y` cheapest, pay their sum (one unit each), then assign all remaining weight `W - y` to the cheapest among them. Check feasibility upfront: if `y > W` or `y > len(items)`, it's impossible."
+      }
+    ]
+  },
+  "source_type": "success"
+}

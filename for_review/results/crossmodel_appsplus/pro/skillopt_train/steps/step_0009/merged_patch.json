@@ -1,0 +1,48 @@
+{
+  "reasoning": "Failure patches take priority. The replace-and-append failure edits (support_count=4) are structural output-enforcement rules designed to prevent truncated/corrupt code blocks. They do not conflict with any success content — they operate on a different section. Therefore they are kept as-is. The success edits are novel, non-duplicate patterns (greedy per-item optimization, problem reduction to extremes, growth caps, bitwise tests, greedy with max-heap for halving values) that add concrete algorithmic idioms not present in the current skill. None conflict with the failure edits or with each other. I retain exactly the failure edits and all five success edits.",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- For floating-point results, strip superfluous trailing zeros: use `print(f'{result:.10f}'.rstrip('0').rstrip('.'))` or `print(str(result).rstrip('0').rstrip('.'))` to avoid printing `2100.0000000000` when `2100.0` is expected.\n- For integer results, ensure you output exactly the expected Python type. If the sample output shows a list (e.g., `[9]`, `[0]`), you MUST print a list, not a bare integer. Use `print([result])` if a single-element list is needed. Verify against the sample output character-by-character.",
+      "content": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY ONE ```python ... ``` code block. First char = ```, last chars = ``` (no trailing whitespace).\n- INSIDE the block, ONLY valid Python code. NO markdown, NO commentary, NO rambling. If you output ANY non-code character, DELETE IT IMMEDIATELY. Non-code output = INSTANT FAILURE.\n- TRUNCATION = INSTANT FAILURE. If you are near the token limit, DELETE EVERYTHING except the code and the closing fence. The closing ``` MUST be the final bytes.\n- Before writing ANY output, check sample output type. List → `print(your_list)`. Float → `print(f'{val:.10f}'.rstrip('0').rstrip('.'))`. String with quotes → `print(f'\"{result}\"')`.",
+      "support_count": 4,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Emergency Anti-Ramble Protocol\n- The MOMENT you catch yourself typing natural language, roleplay, apologies, or anything that is NOT Python code inside the block, STOP. DELETE all non-code tokens immediately. Then write the remaining code and the closing ``` fence.\n- If your code block is incomplete, sacrifice ALL commentary to finish the block. An incomplete block fails 100%; missing commentary costs 0%.",
+      "support_count": 4,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "## Greedy per-Item Optimization\n- When total cost/reward is separable over items and each item's contribution is a function of a single independent decision (e.g., delay d_i ∈ [0, T - t_i]), write the total as `sum_i (base_i + f(d_i))`. If f is monotonic (always increasing or decreasing), the optimal per-item decision is an extreme: minimum or maximum feasible value. This avoids DP/simulation entirely and yields O(n).",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Problem Reduction\n- Before coding, check whether the objective depends only on extreme values (e.g., sum = first - last, profit depends only on min/max). If so, reduce to picking those extremes and treat the rest as independent.\n- For feasibility with parity/modular constraints, restate the condition in terms of counts (e.g., odd count of odd numbers) and test the few combinations instead of simulating selections.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Growth Caps and Early Termination\n- When dealing with rapidly growing sequences (factorials, LCMs, powers), find a small threshold beyond which the value exceeds the maximum possible input/relevant bound. If the parameter surpasses that threshold, output a fixed answer (\"No\", 0, etc.) without further computation.\n- Exit early during iterative generation once the value exceeds the bound to avoid unnecessary work.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Bitwise Patterns\n- To test if an integer `x` is of the form `2^k - 1` (all lower bits set), use `(x & (x + 1)) == 0`. This is O(1) and avoids loops.\n- Compute the highest power of two bounding a number via `(1 << x.bit_length())` (e.g., `(1 << a.bit_length()) - 1` gives the all-ones mask of the same bit-length).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Greedy with Decaying Values\n- When you can repeatedly use an item whose value halves (floor division) after each use, and need to minimize the number of operations to reach a target sum, use a max-heap (push negative values). Always pop the largest current value, subtract it from the deficit, and push the halved value back if >0. Larger values are strictly superior, guaranteeing optimality.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

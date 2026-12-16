@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        w = list(map(int, data[idx:idx + n])); idx += n\n        mx = max(w)\n        bad = [i for i, val in enumerate(w) if val == mx]\n        half = n // 2\n        m = len(bad)\n        if m == 1:\n            # Single max at position p. It is in the first half of the shifted\n            # array iff p is in [k, k+half-1] mod n. The complement (valid k)\n            # is the interval [p+half+1, p+n] mod n, which has length half-1.\n            out.append(str(half - 1))\n        else:\n            # Multiple maxima. Valid iff all maxima fit in some window of\n            # length half, i.e. max gap between consecutive maxima (cyclically)\n            # is >= half. Count starting positions k in the complement of the\n            # union of intervals [bad[i]+1, bad[i]+half] mod n.\n            # If max gap >= half, the complement is a single cyclic interval\n            # of length (max_gap - half), else it is empty.\n            max_gap = 0\n            for i in range(m):\n                gap = bad[(i + 1) % m] - bad[i]\n                if gap < 0:\n                    gap += n\n                if gap > max_gap:\n                    max_gap = gap\n            if max_gap >= half:\n                out.append(str(max_gap - half))\n            else:\n                out.append('0')\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n0\n--- want ---\n3\n0"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        x = int(data[i])\n        if x == 0:\n            out.append(\"1 1\")\n            continue\n        if x == 1:\n            out.append(\"-1\")\n            continue\n        # For m=2, answer = n^2 - ceil(n/2)^2 = floor(n/2) * ceil(n/2).\n        # For even n=2k: x = k^2. For odd n=2k+1: x = k(k+1).\n        # We try to find n such that floor(n/2)*ceil(n/2) == x.\n        # If n is even, n = 2*isqrt(x), check (n//2)^2 == x.\n        # If n is odd, n = 2*isqrt(x) + 1, check ((n-1)//2)*((n+1)//2) == x.\n        s = int(x ** 0.5)\n        # Adjust for floating point inaccuracy\n        while s * s < x:\n            s += 1\n        while s > 0 and s * s > x:\n            s -= 1\n        found = False\n        # Try even n\n        if s * s == x:\n            n = 2 * s\n            if 1 <= n <= 10**9:\n                out.append(f\"{n} 2\")\n                found = True\n        if not found:\n            # Try odd n: x = k(k+1), k = floor(n/2)\n            # k^2 < x < (k+1)^2, and x = k(k+1)\n            k = s\n            # Check k and k-1 as candidates\n            for cand in (k, k - 1):\n                if cand >= 0 and cand * (cand + 1) == x:\n                    n = 2 * cand + 1\n                    if 1 <= n <= 10**9:\n                        out.append(f\"{n} 2\")\n                        found = True\n                        break\n        if not found:\n            out.append(\"-1\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n5 2\n--- want ---\n-1"
+  }
+]

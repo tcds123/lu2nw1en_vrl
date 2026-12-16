@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    p = [0] * (n + 1)\n    for i in range(1, n + 1):\n        p[i] = int(data[i])\n    \n    visited = [False] * (n + 1)\n    cycles = []\n    for i in range(1, n + 1):\n        if not visited[i]:\n            cur = i\n            length = 0\n            while not visited[cur]:\n                visited[cur] = True\n                cur = p[cur]\n                length += 1\n            cycles.append(length)\n    \n    cycles.sort()\n    m = len(cycles)\n    \n    if m == 1:\n        print(n * n)\n        return\n    \n    last1 = cycles[-1]\n    last2 = cycles[-2]\n    merged = last1 + last2\n    rest_sum = sum(cycles[:-2])\n    \n    ans = merged * merged + rest_sum * rest_sum\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

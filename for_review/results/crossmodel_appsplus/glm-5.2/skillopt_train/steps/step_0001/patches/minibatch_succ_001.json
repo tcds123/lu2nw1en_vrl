@@ -1,0 +1,19 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Read all input at once via sys.stdin.read().split() and parse tokens by index, which handles arbitrary whitespace and line breaks robustly.",
+    "Wrap solution logic in a solve() function and call it at module level, keeping code clean and allowing early returns for edge cases.",
+    "Guard against empty input with `if not data: return` after reading and splitting stdin.",
+    "For multi-test-case problems, accumulate output lines in a list and write them all at once with sys.stdout.write(\"\\n\".join(out_lines)) for efficiency."
+  ],
+  "patch": {
+    "reasoning": "All 8 successful trajectories follow the same structural pattern: read all input at once with sys.stdin.read().split(), parse tokens by index, wrap logic in a solve() function, and guard against empty input. These are robust, generalizable patterns for competitive programming in Python that prevent common I/O parsing errors.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Implementation Patterns\n\n### Input Parsing\n- Read all input at once with `data = sys.stdin.read().split()` and parse tokens by index. This handles arbitrary whitespace and line breaks robustly.\n- Guard against empty input immediately after splitting: `if not data: return`.\n- For multi-test-case problems, use an index pointer to walk through `data` sequentially.\n\n### Code Structure\n- Wrap solution logic in a `solve()` function and call it at the bottom of the file. This keeps code clean and allows early `return` for edge cases.\n- For multi-output problems, accumulate results in a list and write all at once with `sys.stdout.write(\"\\n\".join(out_lines))` for efficiency.\n"
+      }
+    ]
+  },
+  "source_type": "success"
+}

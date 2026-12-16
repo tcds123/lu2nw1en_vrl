@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef main():\n    data = sys.stdin.read().strip().splitlines()\n    # Split lines handles potential trailing/leading whitespace; read two numbers and operator\n    # Use the first three non-empty lines as A, B, C.\n    lines = [line.strip() for line in data if line.strip() != '']\n    if len(lines) < 3:\n        return\n    A_str, B_str, C = lines[0], lines[1], lines[2]\n    A = int(A_str)\n    B = int(B_str)\n    C = C.strip()\n    \n    if C == '+':\n        result = A + B\n    elif C == '-':\n        result = A - B\n    elif C == '*':\n        result = A * B\n    elif C == '/':\n        # B != 0 per constraints, perform float division\n        result = A / B\n    else:\n        # Should not happen per constraints\n        result = None\n    \n    # Output formatting: if result is integer-like, print as integer (without .0)\n    # BUT sample for division shows \"4.0\", for addition shows \"8\".\n    # Problem says difference not more than 1e-6, so printing integer for integer results is acceptable.\n    # However to perfectly match samples:\n    if isinstance(result, float) and result.is_integer():\n        # For division that yields integer, sample expects decimal: 4.0\n        if C == '/':\n            print(f\"{result:.1f}\")\n        else:\n            print(int(result))\n    else:\n        # Use repr to avoid unnecessary floating point representation issues?\n        # Just print the result.\n        print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

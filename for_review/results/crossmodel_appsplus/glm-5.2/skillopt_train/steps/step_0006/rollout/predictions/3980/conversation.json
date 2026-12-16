@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx])\n        idx += 1\n        counts = {}\n        for _ in range(n):\n            s = data[idx]\n            idx += 1\n            for ch in s:\n                counts[ch] = counts.get(ch, 0) + 1\n        meals = min(\n            counts.get('c', 0) // 2,\n            counts.get('o', 0) // 1,\n            counts.get('d', 0) // 1,\n            counts.get('e', 0) // 2,\n            counts.get('h', 0) // 1,\n            counts.get('f', 0) // 1,\n        )\n        out.append(str(meals))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

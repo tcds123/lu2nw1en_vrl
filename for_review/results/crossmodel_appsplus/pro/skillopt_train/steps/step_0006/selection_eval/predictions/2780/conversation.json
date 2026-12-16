@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    it = iter(data)\n    t = next(it)\n    out_lines = []\n    for _ in range(t):\n        n = next(it)\n        k = next(it)\n        a = [next(it) for _ in range(n)]\n        if k == 0:\n            out_lines.append(' '.join(map(str, a)))\n            continue\n        d = max(a)\n        # first operation\n        a = [d - x for x in a]\n        k -= 1\n        if k % 2 == 1:\n            d2 = max(a)\n            a = [d2 - x for x in a]\n        out_lines.append(' '.join(map(str, a)))\n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

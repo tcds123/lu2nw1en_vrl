@@ -1,0 +1,41 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 5,
+      "description": "Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 4, 5, 6, 7, 8)."
+    },
+    {
+      "failure_type": "input_parsing_error",
+      "count": 1,
+      "description": "Input parsing fails when input format differs from expected, e.g., grid rows split incorrectly (trajectory 2)."
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 1,
+      "description": "Program crashes due to runtime error, e.g., using main guard when instruction says not to (trajectory 3)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The most common failure is incorrect algorithm logic, often due to rushing into code without fully validating the approach against examples. Additionally, input parsing errors (like splitting grid rows) and runtime errors (from using `if __name__ == '__main__'` when told not to) are systematic. These edits address these patterns by enforcing example validation, providing robust grid parsing guidance, and clarifying the main guard instruction.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "## Answer Format\nOutput only a single ```python ... ``` code block containing the full program. No prose before or after.",
+        "content": "## Answer Format\nOutput only a single ```python ... ``` code block containing the full program. No prose before or after.\n\n## Pre-Submission Checklist\n- **Trace examples by hand**: Before writing code, manually trace the problem's examples to ensure you understand the mechanics. If your mental model produces the wrong answer, fix your understanding before coding.\n- **Verify algorithm correctness**: After coding, trace your algorithm step-by-step against the examples. If the output mismatches, debug the logic before submitting.\n- **Avoid complex ad-hoc logic**: If your solution involves intricate case analysis or non-standard formulas, double-check each branch against examples. Prefer standard, well-understood algorithms."
+      },
+      {
+        "op": "replace",
+        "target": "- Read all input via `input()` / `sys.stdin`. Write all output via `print()`.",
+        "content": "- Read all input via `input()` / `sys.stdin`. Write all output via `print()`.\n- **Parse grids carefully**: When reading a grid/matrix of characters, use `sys.stdin.readline().strip()` per row. Do NOT use `sys.stdin.read().split()` for grids, as it splits on all whitespace and destroys row structure when rows contain no spaces."
+      },
+      {
+        "op": "replace",
+        "target": "Do NOT use a main guard is optional, but the program must run top-to-bottom.",
+        "content": "Do NOT use a `if __name__ == '__main__':` guard. The program must run top-to-bottom when executed."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

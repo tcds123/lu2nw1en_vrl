@@ -26,7 +26,7 @@
 
 | 版本 | 设计／变化 | 实跑及状态 |
 |---|---|---|
-| Original | 以当前 Skill 锚定失败驱动的局部补丁，可慢更新整合 | 历史实现；见 `for_review/versions/livemath_runE/PROVENANCE.md` |
+| Original | 以当前 Skill 锚定失败驱动的局部补丁，可慢更新整合 | 历史实现；见 `for_review/versions/README.md`（原 `PROVENANCE.md` 未被打包，属不可恢复历史，详见该文件） |
 | Run E 原版 | 增加结构搜索、动态注册、facet 自适应与合并裁剪 | 历史正式 test106 +6.92 pp；不是后来的修复版 |
 | B7–B11 隔离修复 | L/G 独立比较，参照与覆盖约束，同批单赢家等 | 正确性修复；不能当作可独立增益的算法创新 |
 | Full Redesign E v2/v3 | `cabf910` v2 分轴生成、L/G、继承；`56e4602` v3 从 G₄ 重启并改进停滞处理 | v2 有局部及全局晋升；v3 未增加全局晋升；终点 G₄ |

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n    n = len(s)\n    freq = [0] * 26\n    for ch in s:\n        freq[ord(ch) - 97] += 1\n    \n    res = [''] * n\n    odd_idx = -1\n    \n    # Place pairs from 'a' to 'z'\n    for c in range(26):\n        while freq[c] >= 2:\n            # Find the leftmost unfilled position\n            left = 0\n            while left < n and res[left] != '':\n                left += 1\n            if left >= n:\n                break\n            right = n - 1 - left\n            if right <= left:\n                break\n            res[left] = chr(c + 97)\n            res[right] = chr(c + 97)\n            freq[c] -= 2\n    \n    # Place the remaining odd character (if n is odd)\n    if n % 2 == 1:\n        for c in range(26):\n            if freq[c] == 1:\n                mid = n // 2\n                res[mid] = chr(c + 97)\n                freq[c] -= 1\n                break\n    \n    sys.stdout.write(''.join(res) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\noozzzzazzzzoo\n--- want ---\naoozzzzozzzzooa"
+  }
+]

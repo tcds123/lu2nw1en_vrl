@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    b0 = data[0]\n    b1 = data[1]\n    e0 = data[2]\n    e1 = data[3]\n\n    # Convert the 2x2 grid to a 1D string, then compute parity of permutation of non-X tiles\n    # The puzzle is a 2x2 sliding puzzle with 3 tiles and 1 empty.\n    # Two configurations are reachable from each other iff the permutation parity of the non-empty tiles\n    # (reading the grid in a fixed order, row-major) is the same.\n    # This is a known property of sliding puzzles on any graph under certain conditions.\n    \n    def parity(grid: List[str]) -> int:\n        # grid is two strings of length 2\n        # Combine them row-major into a list of 4 cells\n        cells = list(grid[0] + grid[1])\n        # Extract non-X tiles in order\n        seq = [c for c in cells if c != 'X']\n        # seq has length 3 (A, B, C)\n        # Count inversions\n        inv = 0\n        for i in range(len(seq)):\n            for j in range(i+1, len(seq)):\n                if seq[i] > seq[j]:\n                    inv += 1\n        return inv % 2\n    \n    b_par = parity([b0, b1])\n    e_par = parity([e0, e1])\n    \n    if b_par == e_par:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nYES\n--- want ---\nNO"
+  }
+]

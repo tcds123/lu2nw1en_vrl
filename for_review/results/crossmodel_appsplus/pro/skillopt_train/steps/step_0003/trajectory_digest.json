@@ -1,0 +1,59 @@
+{
+  "step": 3,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 15,
+  "failure_patterns": [
+    {
+      "pattern": "IncompleteTrajectory: Five trajectories exited with nonzero return code, indicating the agent output was truncated (e.g., incomplete code block or commentary) before the full solution could be extracted/run.",
+      "count": 10,
+      "task_ids": [
+        "1057",
+        "1801",
+        "2912",
+        "3427",
+        "4133",
+        "4341",
+        "4537",
+        "5011",
+        "5729",
+        "6365"
+      ]
+    },
+    {
+      "pattern": "AlgorithmicError: Clock-angle calculation returns wrong winner (prints '1' instead of '3' for first test case).",
+      "count": 5,
+      "task_ids": [
+        "4485",
+        "5449",
+        "6029",
+        "6080",
+        "6972"
+      ]
+    }
+  ],
+  "score_before": 0.5151515151515151,
+  "score_after": 0.5050505050505051,
+  "rejected_edits": [
+    {
+      "op": "append",
+      "content": "\n\n## CRITICAL: Output Length Management\n- The ONLY thing that matters is the final ```python ... ``` block. The output must be EXACTLY one fenced code block. Do NOT write ANY text before the opening fence or after the closing fence. If you are running out of output tokens, DELETE all intermediate reasoning, commentary, and non-code text. A truncated code block results in instant failure, while missing commentary has zero cost.\n- Before generating the final code block, count your remaining budget and be ready to drop everything except the working program. The closing ``` must be the final characters of your response.\n- Never output placeholder, pseudo-code, or rambling if you cannot fit the full solution — erase text aggressively to make room.",
+      "target": ""
+    },
+    {
+      "op": "append",
+      "content": "\n\n## Multi Test-Case Input Iteration\n- When using an iterator over all tokens for multiple test cases, if a case is determined early (e.g., defeat is confirmed), still consume all remaining tokens for that case from the iterator to keep the iterator at the correct position for the next test case. This prevents misalignment without needing to break the loop structure.",
+      "target": ""
+    },
+    {
+      "op": "append",
+      "content": "\n\n## Pre-Submission Output Verification\n- Before finalising, inspect the sample output given in the problem. Determine the exact Python class/type of the expected output: integer, float, string with quotes, list, tuple, etc.\n- If the expected output is a list (e.g., `[3]`, `[0, 1]`), you MUST print a Python list using `print(your_list)`. Do NOT print a bare integer, even if the list contains a single element.\n- If the expected output is a string with surrounding quotes (e.g., `\\\"210\\\"`), print with quotes. If it's a plain integer/float, print it with correct formatting.\n- After writing your code, trace the printed output for the given examples and confirm they match character-for-character (including brackets and commas) before finalising.",
+      "target": ""
+    },
+    {
+      "op": "append",
+      "content": "\n\n## State Machine via Loop Phases\n- For problems requiring validation of a sequence shape (increasing, constant, then decreasing), use a pointer/index that advances through consecutive phases in a single while loop. Check each phase's condition (e.g., strictly less, equal, strictly greater) sequentially and verify the pointer reaches the end. This avoids complex flags and multiple passes.",
+      "target": ""
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Read entire stdin at once via sys.stdin.read() and split into tokens, then process with an index or iterator.",
+    "Accumulate multiple test-case outputs in a list and join with newlines before a single sys.stdout.write() for efficiency.",
+    "Use integer-math formulas and modular arithmetic with constants defined at module level (e.g., MOD = 10**9+7).",
+    "Use prefix/suffix arrays (e.g., diff arrays, prefix sums, left_max/right_max scans) to convert O(n^2) logic to O(n)."
+  ],
+  "patch": {
+    "reasoning": "Across all 8 trajectories, agents consistently handle I/O, output accumulation, modular arithmetic, and prefix/suffix optimizations in the same effective way. These patterns are not yet in the skill document and would help future agents producing correct, efficient solutions.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## I/O and Output Patterns\n- Read all input at once with `sys.stdin.read().split()` to get a token list; iterate with an index or `iter()`.\n- Collect answers for multiple test cases in a list, then join them with newlines and output once via `sys.stdout.write(\"\\n\".join(out))` (or print each, but joining is more efficient).\n\n## Efficiency Patterns\n- Use difference arrays (`diff[l] += 1; diff[r+1] -= 1`) followed by prefix sums to compute frequency/counts in O(n).\n- For maximizing expressions over indices a<b<c<d, precompute left/right prefix-max arrays and combine them in a single pass.\n- Precompute powers of two or other constants into arrays when they are used repeatedly with modular arithmetic.\n\n## Modular Arithmetic\n- Define `MOD = 10**9 + 7` (or other modulus) at top level and apply `% MOD` at each addition/multiplication step to keep numbers small."
+      }
+    ]
+  },
+  "source_type": "success"
+}

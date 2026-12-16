@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Backward reachability + forward greedy for lexicographically smallest path/walk on small-state graphs",
+    "Sliding window with incremental sum update for fixed-length subarray optimization",
+    "Component classification (tree vs cyclic) via vertex/edge count to determine per-component minimums",
+    "O(sqrt(N)) divisor-sum computation using the hyperbola method for large N"
+  ],
+  "patch": {
+    "reasoning": "These 8 successful trajectories share several algorithmic patterns not yet covered in the skill. The backward-reachability + forward-greedy pattern (Trajectory 4) is a general technique for lexicographically smallest sequences on small-state graphs. The sliding-window pattern (Trajectory 1) is a fundamental technique for fixed-length subarray problems. The component classification pattern (Trajectory 8) generalizes the union-find section. The O(sqrt(N)) divisor-sum pattern (Trajectory 6) is a number-theory technique for large N. All are broadly applicable across competitive programming.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "### Backward Reachability + Forward Greedy for Lexicographically Smallest Path\nWhen finding the lexicographically smallest walk/path on a graph with a small, fixed set of states (e.g., ≤ 10 vertices), use a two-phase approach:\n1. **Backward reachability**: Compute `reachable[i]` = set of states from which the suffix `S[i:]` can be completed. Process right-to-left: `reachable[n] = all states`; `reachable[i] = {v : label(v) == S[i] and exists neighbor u in reachable[i+1]}`.\n2. **Forward greedy construction**: Start from the smallest state in `reachable[0]`. At each step, pick the smallest neighbor with the correct label that is in `reachable[i+1]`.\nThis guarantees the lexicographically smallest valid sequence in O(|S| * |states| * max_degree) time.\n```python\nreachable = [set() for _ in range(n + 1)]\nreachable[n] = set(range(num_states))\nfor i in range(n - 1, -1, -1):\n    for v in states_with_label[S[i]]:\n        if any(u in reachable[i + 1] for u in adj[v]):\n            reachable[i].add(v)\n# Forward: greedily pick smallest valid neighbor\n```"
+      },
+      {
+        "op": "insert_after",
+        "target": "### Backward Reachability + Forward Greedy for Lexicographically Smallest Path",
+        "content": "### Sliding Window for Fixed-Length Subarray Optimization\nWhen finding the optimal (min/max sum) contiguous subarray of fixed length k, use a sliding window with incremental sum updates instead of recomputing the sum for each position:\n```python\ncurrent_sum = sum(arr[:k])\nmin_sum = current_sum\nbest_start = 0\nfor i in range(1, n - k + 1):\n    current_sum = current_sum - arr[i - 1] + arr[i + k - 1]\n    if current_sum < min_sum:\n        min_sum = current_sum\n        best_start = i\n```\nThis runs in O(n) instead of O(n*k). Initialize with the first window, then slide by subtracting the departing element and adding the arriving element."
+      },
+      {
+        "op": "insert_after",
+        "target": "3. For each group with more than one member, compute the optimal assignment (e.g., keep the most frequent existing value, change the rest) and sum the costs.",
+        "content": "4. **Classify components by edge count**: After grouping, compare each component's edge count to its vertex count. A component with `edges == vertices - 1` is a tree; `edges >= vertices` means it contains a cycle. This classification determines per-component outcomes (e.g., trees contribute 1 to the answer, cyclic components contribute 0)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Combinatorial Counting via Category Products",
+        "content": "### O(√N) Divisor Sum via Hyperbola Method\nWhen computing `sum_{k=1}^{N} floor(N/k)` (or similar divisor-sum quantities) for large N (up to 10^9), use the hyperbola method to group equal quotients:\n```python\ns = 0\nk = 1\nwhile k <= n:\n    q = n // k\n    if q == 0:\n        break\n    m = n // q  # largest k' with same quotient q\n    s += q * (m - k + 1)\n    k = m + 1\n```\nThis runs in O(√N) instead of O(N). The key insight: `floor(N/k)` takes only O(√N) distinct values, and for each value q, the range of k producing that value is `[k, N//q]`."
+      }
+    ]
+  },
+  "source_type": "success"
+}

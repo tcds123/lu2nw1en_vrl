@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    A = float(data[0])\n    B = float(data[1])\n    C = data[2].strip()\n    \n    if C == '+':\n        result = A + B\n    elif C == '-':\n        result = A - B\n    elif C == '*':\n        result = A * B\n    elif C == '/':\n        result = A / B\n    else:\n        result = 0\n    \n    # Format to avoid trailing zeros while keeping necessary decimals\n    res_str = f'{result:.10f}'.rstrip('0').rstrip('.')\n    # If it becomes empty (e.g., very small number rounded to 0), output 0\n    if res_str == '' or res_str == '-0':\n        res_str = '0'\n    print(res_str)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.5\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n4.0"
+  }
+]

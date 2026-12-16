@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n    n = len(s)\n    if n == 1:\n        print(1)\n        return\n    \n    # a[i] = 1 if s[i] != s[i+1], else 0\n    a = [1 if s[i] != s[i+1] else 0 for i in range(n - 1)]\n    \n    # Prefix sums of a\n    pref = [0] * n\n    for i in range(n - 1):\n        pref[i + 1] = pref[i] + a[i]\n    \n    # For each K, check if all blocks of length K-1 have even sum\n    # Block i (0-indexed) covers a[i .. i+K-2], sum = pref[i+K-1] - pref[i]\n    # We need this even for all i in [0, n-K]\n    # Equivalently, pref[i] mod 2 must be constant for all i in [0, n-K]\n    \n    # Binary search for the maximum valid K\n    lo, hi = 1, n\n    ans = 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        L = mid - 1\n        if L == 0:\n            ans = mid\n            lo = mid + 1\n            continue\n        # Check if pref[i] mod 2 is constant for i in [0, n-mid]\n        # n - mid = n - (L+1) = n - L - 1\n        end = n - mid\n        parity = pref[0] & 1\n        valid = True\n        for i in range(1, end + 1):\n            if (pref[i] & 1) != parity:\n                valid = False\n                break\n        if valid:\n            ans = mid\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n8"
+  }
+]

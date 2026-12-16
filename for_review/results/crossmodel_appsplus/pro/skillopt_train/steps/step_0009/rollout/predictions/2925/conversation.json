@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef boeOL():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    S = data[1]\n    \n    # Count total triples with all different colors (unordered)\n    cntR = S.count('R')\n    cntG = S.count('G')\n    cntB = S.count('B')\n    total = cntR * cntG * cntB\n    \n    # Subtract triples where j - i == k - j i.e. i, j, k are equally spaced\n    # For each pair (i, k) with same parity, check middle j = (i+k)//2\n    # We can fix the middle j and look at i = j-d, k = j+d\n    # Condition: S[i], S[j], S[k] all different\n    invalid = 0\n    for j in range(N):\n        d = 1\n        while j - d >= 0 and j + d < N:\n            if S[j-d] != S[j] and S[j] != S[j+d] and S[j-d] != S[j+d]:\n                invalid += 1\n            d += 1\n    \n    print(total - invalid)\n\nboeOL()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

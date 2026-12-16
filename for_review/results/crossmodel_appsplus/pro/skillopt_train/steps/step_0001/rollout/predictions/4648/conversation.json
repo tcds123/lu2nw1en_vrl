@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    # Read the 5x5 matrix\n    r, c = -1, -1\n    for i in range(5):\n        row = sys.stdin.readline().strip().split()\n        # Find the column with '1' in this row\n        for j, val in enumerate(row):\n            if val == '1':\n                r, c = i, j\n                break\n\n    # Minimum moves is Manhattan distance to center (2,2) using 0-index\n    # Row index 2, column index 2 is the center\n    moves = abs(r - 2) + abs(c - 2)\n    print(moves)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "output_format_inference_error",
+      "count": 2,
+      "description": "LeetCode-style boolean/integer output printed as raw value instead of bracketed repr (trajectories 4, 5)"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 4,
+      "description": "Core algorithm logic incorrect: wrong greedy, wrong formula, or incomplete reasoning (trajectories 1, 3, 7, 8)"
+    },
+    {
+      "failure_type": "incomplete_implementation_error",
+      "count": 2,
+      "description": "Agent overthinks and never produces working code, or code crashes due to unfinished logic (trajectories 6, 7)"
+    },
+    {
+      "failure_type": "problem_understanding_error",
+      "count": 1,
+      "description": "Agent guesses formula from incomplete problem statement instead of deriving from first principles (trajectory 2)"
+    }
+  ],
+  "patch": {
+    "reasoning": "The two most fixable patterns are: (1) LeetCode boolean output still being printed as 'true'/'false' instead of '[True]'/'[False]' despite existing guidance — the existing Boolean Output bullet is too long and buries the bracketed case; making it more prominent should help. (2) Agents spending excessive reasoning time exploring dead-end approaches and never producing working code, or producing code with untested logic — adding a directive to implement and test a brute-force baseline first will reduce incomplete implementations and catch logic errors early.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.",
+        "content": "- **Boolean Output**: When a problem expects a boolean result, match the exact format shown in the examples. If the expected output is `[True]` or `[False]`, output that exact bracketed format with capital T/F: `print(f'[{result}]')`. If the expected output is lowercase `true`/`false`, explicitly convert: `print('true' if result else 'false')`. Do NOT print raw `True`/`False` or lowercase `true`/`false` when the expected output has brackets."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+        "content": "- **Implement and Test a Brute-Force Baseline First**: When the problem has small constraints or a straightforward brute-force solution (even if too slow for full marks), implement and test it FIRST before attempting an optimized approach. This verifies your understanding of the problem and provides a reference to check your optimized solution against. Do NOT spend excessive time reasoning about the optimal approach without writing any code — a working brute-force solution that passes small cases is better than an unfinished optimized solution that crashes.\n- **Time-Box Your Reasoning**: If you have spent significant reasoning exploring multiple approaches without converging on a solution, STOP and implement the simplest correct approach you can think of, even if it is O(n^2) or brute-force. A correct but slow solution that passes small test cases is strictly better than an incomplete or crashing solution. You can optimize later if needed."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

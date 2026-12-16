@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nfrom typing import List\nimport sys\n\nclass Solution:\n    def PredictTheWinner(self, nums: List[int]) -> bool:\n        n = len(nums)\n        # dp[i][j] will store the maximum net score player 1 can achieve over player 2\n        # for the subarray nums[i:j+1]\n        dp = [[0] * n for _ in range(n)]\n        \n        for i in range(n):\n            dp[i][i] = nums[i]\n            \n        for length in range(2, n + 1):\n            for i in range(n - length + 1):\n                j = i + length - 1\n                pick_left = nums[i] - dp[i+1][j]\n                pick_right = nums[j] - dp[i][j-1]\n                dp[i][j] = max(pick_left, pick_right)\n                \n        return dp[0][n-1] >= 0\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Expect input format: a single line list representation like [1,5,2] or 1,5,2\n    # Let's parse robustly\n    raw = \"\".join(data)\n    if raw.startswith('[') and raw.endswith(']'):\n        raw = raw[1:-1]\n    if not raw:\n        nums = []\n    else:\n        nums = list(map(int, raw.split(',')))\n    sol = Solution()\n    result = sol.PredictTheWinner(nums)\n    # Output exactly as specified: True or False with capital first letter\n    print(str(result))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

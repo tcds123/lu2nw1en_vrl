@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    x1 = int(next(it))\n    y1 = int(next(it))\n    x2 = int(next(it))\n    y2 = int(next(it))\n\n    flowers = []\n    for _ in range(n):\n        x = int(next(it))\n        y = int(next(it))\n        d1_sq = (x - x1)**2 + (y - y1)**2\n        d2_sq = (x - x2)**2 + (y - y2)**2\n        flowers.append((d1_sq, d2_sq))\n\n    # Sort by distance squared to fountain 1 (descending)\n    flowers.sort(key=lambda p: p[0], reverse=True)\n\n    ans = float('inf')\n    max_d2_sq = 0\n\n    for d1_sq, d2_sq in flowers:\n        ans = min(ans, d1_sq + max_d2_sq)\n        max_d2_sq = max(max_d2_sq, d2_sq)\n\n    ans = min(ans, max_d2_sq)\n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

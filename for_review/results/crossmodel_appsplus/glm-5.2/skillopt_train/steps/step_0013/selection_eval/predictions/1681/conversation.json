@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    x = list(map(int, data[1:1 + n]))\n    y = list(map(int, data[1 + n:1 + 2 * n]))\n    total_x = sum(x)\n    total_y = sum(y)\n    if total_y <= total_x and all(y[i] <= x[i] for i in range(n)):\n        sys.stdout.write(\"Yes\")\n    else:\n        sys.stdout.write(\"No\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNo\n--- want ---\nYes"
+  }
+]

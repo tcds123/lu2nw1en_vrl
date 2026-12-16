@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Sliding-window max over binary array: compute base sum, then slide a window of length k to find max additional gain from converting 0s to 1s within the window.",
+    "Precompute factorials and inverse factorials up to n for O(1) modular nCr queries, then iterate over possible counts to accumulate contributions.",
+    "Factorize large D (up to 10^15) by trial division up to sqrt, then for each query compute exponent differences; number of shortest paths in divisor lattice = multinomial coefficient of absolute exponent differences.",
+    "Two-pointer sliding window for 'maximum substring with at most k character changes': for each target char, slide right, adjust change count, shrink left when changes > k, track max window length.",
+    "Probability derived via symmetry and variance of hypergeometric: compute E[X^2] from Var(X)+E[X]^2 using closed-form formula to avoid simulation.",
+    "Matrix exponentiation for Fibonacci (using [[1,1],[1,0]]), then compute sum of geometric-like series of matrices via divide-and-conquer or formula to get sum of Fibonacci numbers at arithmetic progression indices.",
+    "DP on GCD: compress reachable GCDs using a dictionary mapping gcd->min cost, iteratively combine with each new item using math.gcd.",
+    "Factorial number system to represent permutation state as integer counter; only a small suffix (length ~20) varies, the prefix remains identity; answer range sum queries by splitting into prefix (O(1) formula) and suffix (O(K) regeneration from counter)."
+  ],
+  "patch": {
+    "reasoning": "All trajectories are fully successful, so no failure patterns to fix. The batch reveals several recurring algorithmic patterns not yet captured in the skill: sliding window for binary arrays with base+extra decomposition, factorial and inverse factorial precomputation with nCr, divisor-lattice shortest paths via factorization and multinomials, two-pointer for maximum substring with limited changes, deriving closed-form probabilities via variance, matrix methods for Fibonacci sums, GCD DP with dictionary states, and factorial number system for permutation stepping. These are generalizable and worth adding, but we have a budget of 4 edits. We'll prioritize the most broadly applicable and currently uncovered patterns: (1) sliding window base+extra decomposition, (2) two-pointer for at-most-k character changes, (3) GCD DP with dictionary propagation, and (4) factorial number system for permutation state. These are concise, cross-problem patterns.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Sliding Window over Binary Array\n- When maximizing sum with a fixed-length window that converts zeros to ones, precompute the base sum (original ones), then slide a window of length `k`: maintain `current_extra` by adding `a[i]` if `t[i]==0`, subtracting `a[i-k]` if `t[i-k]==0` when `i >= k`, and track the maximum `current_extra`. Answer = `base + max_extra`.\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## Two-Pointer for Substring with Limited Changes\n- For finding the longest substring of a binary string that can be made uniform by changing at most `k` characters, use two pointers per target character:\n  - Increment `right`, count mismatches (`changes += 1` if `s[right] != target`).\n  - While `changes > k`, shrink from `left`: if `s[left] != target`, `changes -= 1`; then `left += 1`.\n  - Update `best = max(best, right - left + 1)`.\n  - Take the max over both target characters ('a', 'b').\n  - This runs in O(n) and generalizes to any alphabet with a frequency map.\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## GCD DP (Reachability under GCD Combination)\n- When the objective is to achieve gcd=1 from a set of numbers each with a cost, maintain a dictionary `dp: {g: min_cost}`.\n  - For each new item with value `len` and cost `cost`:\n    - Create `new_dp = dict(dp)`.\n    - `new_dp[len] = min(new_dp.get(len, inf), cost)` (start a new set).\n    - For each existing `(g, price)` in `dp`, compute `new_g = math.gcd(g, len)`, `new_price = price + cost`, and update `new_dp[new_g] = min(new_dp.get(new_g, inf), new_price)`.\n    - Replace `dp = new_dp`.\n  - If `1 in dp`, answer is `dp[1]`, else `-1`.\n  - The number of distinct GCD values is at most the number of divisors of the largest number, keeping operations manageable.\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## Factorial Number System for Permutation Tracking\n- When applying \"next permutation\" many times and answering range-sum queries on an initially identity permutation, represent the state as an integer `steps` (total number of next-permutation calls).\n  - Only the last `K = min(n, 20)` elements change (since 20! ≈ 2.4e18 > max feasible steps).\n  - The prefix `[1..n-K]` stays identity; its sum over `[l, r]` is `(l+r)*(r-l+1)//2`.\n  - To get the current suffix for query `[l, r]` overlapping the suffix:\n    - Build `available = list(range(n-K+1, n+1))`.\n    - For pos from K down to 1, compute `idx = steps // fact[pos-1]`, `steps %= fact[pos-1]`, pop `available[idx]` and append to suffix.\n    - Map original indices to suffix (0-based) and sum the needed range.\n  - Type-2 query simply adds `x` to `steps`. O(K) per query.\n"
+      }
+    ]
+  },
+  "source_type": "success"
+}

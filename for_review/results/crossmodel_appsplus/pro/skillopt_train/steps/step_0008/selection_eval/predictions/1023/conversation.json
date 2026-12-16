@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0].strip()\n\n    # If the string contains 'c' or 'k', it cannot be a \"unique string\" (the result of conversions).\n    # According to the problem: if the given string is not a unique string (i.e., contains 'c' or 'k'), output 0.\n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n\n    n = len(s)\n    # dp[i] = number of ways to parse prefix of length i\n    # dp[0] = 1 (empty prefix)\n    dp = [0] * (n + 1)\n    dp[0] = 1\n\n    for i in range(1, n + 1):\n        # single character transition: always possible if not 'c' or 'k'\n        # but since we already excluded those, any single character is allowed.\n        dp[i] = dp[i-1]\n\n        # Check for \"ff\" -> 'c'\n        if i >= 2 and s[i-2:i] == \"ff\":\n            dp[i] = (dp[i] + dp[i-2]) % MOD\n\n        # Check for \"gg\" -> 'k'\n        if i >= 2 and s[i-2:i] == \"gg\":\n            dp[i] = (dp[i] + dp[i-2]) % MOD\n\n    print(dp[n] % MOD)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

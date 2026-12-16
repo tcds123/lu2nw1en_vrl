@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    s = int(next(it))\n    \n    passengers = []\n    for _ in range(n):\n        f = int(next(it))\n        t = int(next(it))\n        passengers.append((f, t))\n    \n    # The elevator starts at floor s at time 0.\n    # To bring a passenger to 0, the elevator must arrive at their floor\n    # no earlier than their arrival time, then spend f seconds to go down to 0.\n    # Total time for that passenger: arrival_time + f.\n    # But the elevator must also reach that floor from its current position,\n    # so the elevator's effective time when reaching that floor is max(current_time + distance, passenger_arrival).\n    # We process floors from top to bottom because elevator only moves down.\n    passengers.sort(key=lambda x: x[0], reverse=True)\n    \n    current_time = 0\n    current_floor = s\n    \n    for f, t in passengers:\n        # move down to f\n        current_time += (current_floor - f)\n        # wait if needed\n        if current_time < t:\n            current_time = t\n        # pick up passenger (no time)\n        current_floor = f\n    \n    # finally move to floor 0\n    current_time += current_floor\n    print(current_time)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

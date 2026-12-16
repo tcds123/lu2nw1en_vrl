@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef calculate(s: str) -> int:\n    stack = []\n    num = 0\n    sign = 1  # 1 for positive, -1 for negative\n    res = 0   # running result for current context\n\n    i = 0\n    while i < len(s):\n        ch = s[i]\n        if ch.isdigit():\n            num = 0\n            while i < len(s) and s[i].isdigit():\n                num = num * 10 + int(s[i])\n                i += 1\n            res += sign * num\n            continue  # i is already at the next character\n        elif ch == '+':\n            sign = 1\n        elif ch == '-':\n            sign = -1\n        elif ch == '(':\n            # push current result and sign onto stack\n            stack.append(res)\n            stack.append(sign)\n            # reset for the new sub-expression\n            res = 0\n            sign = 1\n        elif ch == ')':\n            # pop sign and previous result\n            prev_sign = stack.pop()\n            prev_res = stack.pop()\n            res = prev_res + prev_sign * res\n        # ignore spaces and other characters\n        i += 1\n\n    return res\n\ndef main():\n    data = sys.stdin.read()\n    if not data:\n        return\n    s = data.strip()\n    # The input might contain surrounding quotes like \"1 + 1\" or (1+1)\n    # Strip them if present, as per standard problem inputs.\n    if len(s) >= 2 and s[0] == '\"' and s[-1] == '\"':\n        s = s[1:-1]\n    result = calculate(s)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n--- want ---\n[2]"
+  }
+]

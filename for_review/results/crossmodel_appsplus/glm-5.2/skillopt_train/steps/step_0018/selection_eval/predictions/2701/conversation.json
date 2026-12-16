@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "For each position, if `s[i] == t[i]` the key is fine. Otherwise, we need a swap: the key at position i shows `t[i]` but should show `s[i]`, meaning `s[i]` and `t[i]` are swapped. For consistency, whenever `s[i] != t[i]`, we must have that at some position j, `s[j] == t[i]` and `t[j] == s[i]` (the paired position). If any position violates this, output -1. Collect unique pairs.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if len(data) < 2:\n        return\n    s = data[0]\n    t = data[1]\n    n = len(s)\n    \n    pairs = set()\n    for i in range(n):\n        if s[i] != t[i]:\n            a, b = s[i], t[i]\n            # need a position j where s[j]==b and t[j]==a\n            # check if such position exists\n            found = False\n            for j in range(n):\n                if s[j] == b and t[j] == a:\n                    found = True\n                    break\n            if not found:\n                print(-1)\n                return\n            pair = tuple(sorted((a, b)))\n            pairs.add(pair)\n    \n    out = [str(len(pairs))]\n    for a, b in pairs:\n        out.append(f\"{a} {b}\")\n    print(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\na b\n--- want ---\n-1"
+  }
+]

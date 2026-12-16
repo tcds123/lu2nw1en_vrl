@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    print(-1)\n    sys.exit()\n\np = int(data[0])\nn = int(data[1])\n\nseen = [False] * p\nconflict = -1\n\nidx = 2\nfor i in range(n):\n    if idx >= len(data):\n        break\n    x = int(data[idx])\n    idx += 1\n    bucket = x % p\n    if seen[bucket]:\n        conflict = i + 1\n        break\n    seen[bucket] = True\n\nprint(conflict)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    A = list(map(int, data[1:1+n]))\n    B = list(map(int, data[1+n:1+2*n]))\n\n    # Count frequencies of values in A\n    from collections import Counter\n    cnt = Counter(A)\n    max_freq = max(cnt.values())\n\n    # If some value appears more than n/2 times in A, impossible\n    if max_freq * 2 > n:\n        print(\"No\")\n        return\n\n    # Rotate B by max_freq positions to the right\n    k = max_freq\n    ans = B[-k:] + B[:-k]\n\n    # Verify (should always pass when max_freq * 2 <= n)\n    for i in range(n):\n        if A[i] == ans[i]:\n            print(\"No\")\n            return\n\n    print(\"Yes\")\n    print(*ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

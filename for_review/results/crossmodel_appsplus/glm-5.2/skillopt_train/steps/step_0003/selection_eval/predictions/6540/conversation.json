@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to figure out the maximum number of roses exchanged.\n\n**Understanding the problem:**\n- There are B boys and G girls\n- An exchange happens between a boy and a girl (both give each other a rose, so 2 roses per exchange)\n- An exchange occurs if at least one of them hasn't received a rose from anyone else\n- Each pair can exchange only once\n\n**Key insight:** \n- If a person has received a rose from someone, they can still exchange with anyone who hasn't received a rose yet\n- Once everyone has received at least one rose, no more exchanges can happen\n\n**Strategy:**\n- Start with all B boys and G girls having \"not received\" status\n- Each exchange involves one boy and one girl, and at least one must be \"not received\"\n- After the exchange, both become \"received\" status\n\n**Case 1: B ≥ G**\n- Pair each girl with a distinct boy: G exchanges (all girls become received, G boys become received)\n- Remaining boys (B - G) haven't received anything\n- Each remaining boy can exchange with any girl (all girls already received, but the boy hasn't): (B - G) × G exchanges\n- Total: G + (B - G) × G = G(1 + B - G) = G(B - G + 1)\n\n**Case 2: G > B**\n- By symmetry: B + (G - B) × B = B(G - B + 1)\n\n**Verification with sample:** B=2, G=3\n- Since G > B: B × (G - B + 1) = 2 × (3 - 2 + 1) = 2 × 2 = 4 exchanges\n- Total roses = 4 × 2 = 8 ✓\n\n**Formula:** `2 × min(B, G) × (|B - G| + 1)`\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        b = int(data[idx]); g = int(data[idx + 1]); idx += 2\n        m = min(b, g)\n        d = abs(b - g) + 1\n        out.append(str(2 * m * d))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

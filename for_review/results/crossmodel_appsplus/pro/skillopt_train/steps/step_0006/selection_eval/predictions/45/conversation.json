@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    \n    # We need max k such that b^k divides n!.\n    # Factorize b into primes: b = p1^e1 * p2^e2 * ...\n    # For each prime p with exponent e, compute how many times p divides n!\n    # The answer is min over all primes of (count_p // e)\n    \n    ans = float('inf')\n    temp = b\n    p = 2\n    while p * p <= temp:\n        if temp % p == 0:\n            e = 0\n            while temp % p == 0:\n                temp //= p\n                e += 1\n            \n            # Legendre's formula: count of p in n!\n            count_p = 0\n            pp = p\n            while pp <= n:\n                count_p += n // pp\n                # avoid overflow for n up to 1e18, but pp can become huge quickly\n                # we break if pp > n/p\n                if pp > n // p:\n                    break\n                pp *= p\n            # finish the loop with the last term handled\n            # Actually the loop condition handles correctly if we update properly.\n            # Simpler:\n            # m = n\n            # while m:\n            #     m //= p\n            #     count_p += m\n            # But we need to avoid infinite loop if p is large? No, works fine.\n            # Let's use the standard method:\n            m = n\n            cnt = 0\n            while m:\n                m //= p\n                cnt += m\n            ans = min(ans, cnt // e)\n        p += 1 if p == 2 else 2  # small optimization\n    if temp > 1:\n        # temp is a prime > sqrt(b), exponent e = 1\n        cnt = 0\n        m = n\n        while m:\n            m //= temp\n            cnt += m\n        ans = min(ans, cnt)\n    \n    if ans == float('inf'):\n        ans = 0\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

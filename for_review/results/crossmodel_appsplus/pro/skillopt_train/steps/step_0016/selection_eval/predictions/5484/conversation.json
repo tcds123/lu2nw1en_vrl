@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    sys.exit()\nx = int(data[0])\ny = int(data[1])\n\n# Compare x**y and y**x\n# Use logarithms to avoid huge numbers: compare y*log(x) vs x*log(y)\n# But also handle edge cases with small numbers where logs are close\nif x == y:\n    print('=')\nelse:\n    # For x=1, 1**y = 1, so x**y < y**x if y>1; = if y=1\n    if x == 1:\n        if y == 1:\n            print('=')\n        else:\n            print('<')\n    elif y == 1:\n        # symmetric: x**1 = x, 1**x = 1, so if x>1 then x**1 > 1**x\n        print('>')\n    else:\n        # For 2 and 3: 2**3=8 < 3**2=9; 2**4=16 == 4**2=16; 2**5=32 > 5**2=25\n        # Actually log approach works:\n        # Compare y*log(x) and x*log(y)\n        left = y * __import__('math').log(x)\n        right = x * __import__('math').log(y)\n        # Use tolerance for floating point\n        if abs(left - right) < 1e-12:\n            print('=')\n        elif left < right:\n            print('<')\n        else:\n            print('>')\n\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

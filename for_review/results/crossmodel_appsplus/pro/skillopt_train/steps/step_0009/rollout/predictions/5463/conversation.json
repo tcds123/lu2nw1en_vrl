@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = [int(x) for x in data[1:1 + n]]\n    \n    # We need to minimize sum_{i} (laziness_i * difficulty_{p(i)})\n    # where laziness and difficulty are both given by the multiset a.\n    # By the rearrangement inequality, to minimize the sum of products,\n    # we should pair the largest laziness with the smallest difficulty,\n    # second largest with second smallest, etc.\n    # So we sort one in ascending and the other in descending and multiply.\n    # But since both sets are identical, the optimal sum is exactly\n    # sum( a_asc[i] * a_desc[i] ) for i = 0..n-1.\n    \n    a.sort()\n    total = 0\n    # multiply smallest with largest, next smallest with next largest\n    for i in range(n):\n        total = (total + a[i] * a[n - 1 - i]) % 10007\n    \n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

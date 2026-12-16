@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Following the specifications, the provided code will read the mathematical expression from the standard input precisely; the program will then evaluate it and write the result to the standard output. Both steps are obligatory for this scenario.\n\n```python\nimport sys\nfrom math import *\n\nresult = eval(sys.stdin.read())\n\nif isinstance(result, float):\n    print('{:.6f}'.format(result))\nelse:\n    print(result)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n[[1, 1, 0, 1]]\n--- want ---\n[3]"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    a = [int(next(it)) for _ in range(6)]\n    n = int(next(it))\n    b = [int(next(it)) for _ in range(n)]\n    \n    # For each note, for each string, the fret needed is b[i] - a[j]\n    # We want to choose one string (fret) per note to minimize max_fret - min_fret.\n    # That is equivalent to: we have n * 6 possible fret values.\n    # We need to pick exactly one per note, minimizing range (max-min).\n    # Two-pointer / sliding window over sorted unique frets with note coverage.\n    \n    # Collect all (fret, note_index) pairs\n    pairs = []\n    for i, note in enumerate(b):\n        for aj in a:\n            fret = note - aj\n            pairs.append((fret, i))\n    \n    # Sort by fret value\n    pairs.sort(key=lambda x: x[0])\n    \n    total_notes = n\n    freq = [0] * n\n    covered = 0\n    left = 0\n    best = float('inf')\n    \n    m = len(pairs)\n    for right in range(m):\n        fret_r, note_r = pairs[right]\n        if freq[note_r] == 0:\n            covered += 1\n        freq[note_r] += 1\n        \n        # While all notes are covered, try to shrink the window from left\n        while covered == total_notes and left <= right:\n            current_diff = pairs[right][0] - pairs[left][0]\n            if current_diff < best:\n                best = current_diff\n            # try removing the leftmost element\n            fret_l, note_l = pairs[left]\n            freq[note_l] -= 1\n            if freq[note_l] == 0:\n                covered -= 1\n            left += 1\n    \n    print(best)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import defaultdict\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    MAX_VAL = 100000 * 2  # since we can multiply up to some limit\n\n    # For each initial value, we simulate all reachable values by multiplying/dividing\n    # steps[x] = total steps to bring all chemicals to value x\n    # count[x] = number of chemicals that can reach x\n    steps = defaultdict(int)\n    count = defaultdict(int)\n\n    for val in a:\n        cur = val\n        cur_steps = 0\n        # go down by dividing\n        while cur > 0:\n            # register current value\n            steps[cur] += cur_steps\n            count[cur] += 1\n            # try multiply branch from cur (if cur <= MAX_VAL//2)\n            if cur <= MAX_VAL // 2:\n                mul = cur * 2\n                mul_steps = cur_steps + 1\n                while mul <= MAX_VAL:\n                    steps[mul] += mul_steps\n                    count[mul] += 1\n                    mul *= 2\n                    mul_steps += 1\n            cur //= 2\n            cur_steps += 1\n        # also handle the 0 case? volumes >=1, division by 2 eventually goes to 0 but chemicals volumes must be >=1?\n        # The problem says a_i >=1, and division is integer division. 1//2 = 0. But equal volume could be 0?\n        # The sample uses equal to 1. But 0 is possible. Let's include 0.\n        cur = 0\n        cur_steps = 0\n        # but we need to reach 0 from val: steps to reach 0 is just number of divisions until 0.\n        # we already counted some paths, but we can directly compute steps to 0:\n        temp = val\n        s = 0\n        while temp > 0:\n            temp //= 2\n            s += 1\n        steps[0] += s\n        count[0] += 1\n\n    min_ops = float('inf')\n    for v in count:\n        if count[v] == n:\n            min_ops = min(min_ops, steps[v])\n    \n    print(min_ops)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n143\n--- want ---\n99"
+  }
+]

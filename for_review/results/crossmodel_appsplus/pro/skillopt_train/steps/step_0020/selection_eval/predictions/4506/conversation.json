@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    target = \"spoon\"\n    for _ in range(T):\n        R = int(next(it))\n        C = int(next(it))\n        matrix = []\n        for _ in range(R):\n            row = next(it).lower()\n            matrix.append(row)\n        found = False\n        # Check rows\n        for r in range(R):\n            if target in matrix[r]:\n                found = True\n                break\n        if not found:\n            # Check columns\n            for c in range(C):\n                col_str = ''.join(matrix[r][c] for r in range(R))\n                if target in col_str:\n                    found = True\n                    break\n        if found:\n            out_lines.append(\"There is a spoon!\")\n        else:\n            out_lines.append(\"There is indeed no spoon!\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

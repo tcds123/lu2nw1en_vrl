@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 998244353\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    pairs = [(int(next(it)), int(next(it))) for _ in range(n)]\n    \n    # Precompute factorials\n    fact = [1] * (n + 1)\n    for i in range(1, n + 1):\n        fact[i] = fact[i-1] * i % MOD\n\n    # Count sortings by first element\n    cnt_a = {}\n    for a, b in pairs:\n        cnt_a[a] = cnt_a.get(a, 0) + 1\n    ways_a = 1\n    for v in cnt_a.values():\n        ways_a = ways_a * fact[v] % MOD\n\n    # Count sortings by second element\n    cnt_b = {}\n    for a, b in pairs:\n        cnt_b[b] = cnt_b.get(b, 0) + 1\n    ways_b = 1\n    for v in cnt_b.values():\n        ways_b = ways_b * fact[v] % MOD\n\n    # Count sortings by both simultaneously\n    # We need the sequence sorted by first element and within ties sorted by second element.\n    # That is: sort by a, then by b. If the whole sequence is non-decreasing in (a, b), \n    # then any permutation that keeps pairs with same (a,b) in the same relative order \n    # will be sorted in both first and second elements.\n    # Check if sorted by (a,b) is non-decreasing\n    sorted_pairs = sorted(pairs)\n    ok = True\n    for i in range(1, n):\n        if sorted_pairs[i][1] < sorted_pairs[i-1][1]:\n            ok = False\n            break\n    ways_ab = 0\n    if ok:\n        cnt_ab = {}\n        for a, b in pairs:\n            key = (a, b)\n            cnt_ab[key] = cnt_ab.get(key, 0) + 1\n        ways_ab = 1\n        for v in cnt_ab.values():\n            ways_ab = ways_ab * fact[v] % MOD\n\n    total_bad = (ways_a + ways_b - ways_ab) % MOD\n    total_perm = fact[n]\n    ans = (total_perm - total_bad) % MOD\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

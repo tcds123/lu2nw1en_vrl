@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n\n    if m == 0:\n        print(1)\n        return\n    if m == n:\n        print(0)\n        return\n\n    # Maximum groups is min(m, n - m)\n    # Groups are bounded by the number of empty spaces (m) that can separate remaining cats,\n    # but each non-empty group needs at least one cat, so also bounded by remaining cats (n - m).\n    print(min(m, n - m))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

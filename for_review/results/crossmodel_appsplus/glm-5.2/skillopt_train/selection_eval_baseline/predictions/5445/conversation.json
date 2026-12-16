@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1].strip()\n    a = [int(c) for c in s]\n\n    # Difference array: d[i] = a[i] - a[i-1] (mod n)\n    d = [0] * n\n    for i in range(n):\n        d[i] = a[i] - a[i - 1]\n\n    # For each divisor m of n with m >= 2, we can adjust d at positions\n    # that are multiples of n/m by any common value. We greedily zero out\n    # d at positions 0, 1, ..., n-1 using the largest available step.\n    for m in range(2, n + 1):\n        if n % m != 0:\n            continue\n        step = n // m\n        ok = True\n        for r in range(step):\n            val = d[r]\n            if val != 0:\n                # All positions r, r+step, r+2*step, ... must have the same d\n                j = r + step\n                while j < n:\n                    if d[j] != val:\n                        ok = False\n                        break\n                    j += step\n                if not ok:\n                    break\n        if ok:\n            print(\"YES\")\n            return\n\n    print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNO\n--- want ---\nYES"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    \n    ans = 0\n    right = 0\n    xor_sum = 0\n    add_sum = 0\n    \n    for left in range(n):\n        while right < n and (xor_sum & a[right]) == 0:\n            xor_sum ^= a[right]\n            add_sum += a[right]\n            right += 1\n        ans += right - left\n        xor_sum ^= a[left]\n        add_sum -= a[left]\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    digits = data[0]\n    \n    mapping = {\n        '2': 'abc',\n        '3': 'def',\n        '4': 'ghi',\n        '5': 'jkl',\n        '6': 'mno',\n        '7': 'pqrs',\n        '8': 'tuv',\n        '9': 'wxyz'\n    }\n    \n    result = []\n    \n    def backtrack(index, current):\n        if index == len(digits):\n            result.append(current)\n            return\n        for ch in mapping[digits[index]]:\n            backtrack(index + 1, current + ch)\n    \n    if digits:\n        backtrack(0, \"\")\n    \n    print('[' + ','.join(repr(s) for s in result) + ']')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

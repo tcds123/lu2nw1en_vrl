@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    pts = [(int(data[i]), int(data[i+1])) for i in range(0, 6, 2)]\n    xs = [p[0] for p in pts]\n    ys = [p[1] for p in pts]\n    x_min, x_max = min(xs), max(xs)\n    y_min, y_max = min(ys), max(ys)\n\n    # Check if all three points are collinear along a horizontal or vertical line.\n    if len(set(xs)) == 1 or len(set(ys)) == 1:\n        print(1)\n        return\n\n    # Check if one point lies on the bounding rectangle boundary between the other two.\n    for i in range(3):\n        x, y = pts[i]\n        if x == x_min or x == x_max:\n            if y_min <= y <= y_max:\n                print(2)\n                return\n        if y == y_min or y == y_max:\n            if x_min <= x <= x_max:\n                print(2)\n                return\n\n    print(3)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n--- want ---\n3"
+  }
+]

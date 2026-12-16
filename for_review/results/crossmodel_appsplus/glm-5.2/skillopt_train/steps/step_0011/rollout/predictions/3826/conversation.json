@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    nums = [int(x) for x in data[1:1 + n]]\n    k = int(data[1 + n])\n    \n    # Prefix sum of odd counts: count[i] = number of odds in nums[0..i-1]\n    # We want count[j] - count[i] == k for i < j\n    # Equivalent to: for each j, count how many i < j with count[i] == count[j] - k\n    from collections import defaultdict\n    freq = defaultdict(int)\n    freq[0] = 0  # placeholder, will set below\n    \n    count = 0\n    ans = 0\n    freq = {0: 1}  # prefix sum 0 appears once before any element\n    \n    for num in nums:\n        if num % 2 == 1:\n            count += 1\n        # We want prefix sums equal to count - k\n        ans += freq.get(count - k, 0)\n        freq[count] = freq.get(count, 0) + 1\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

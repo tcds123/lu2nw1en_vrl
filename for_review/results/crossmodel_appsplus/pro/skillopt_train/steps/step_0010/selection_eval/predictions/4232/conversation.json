@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(k)]\n    \n    cnt4 = n\n    cnt2 = 2 * n\n    cnt1 = 0\n    \n    for x in a:\n        while x >= 4 and cnt4 > 0:\n            x -= 4\n            cnt4 -= 1\n        while x >= 2 and cnt2 > 0:\n            x -= 2\n            cnt2 -= 1\n        while x >= 1 and cnt1 > 0:\n            x -= 1\n            cnt1 -= 1\n        if x > 0:\n            if cnt4 > 0:\n                cnt4 -= 1\n                if x == 1:\n                    cnt2 += 1\n                    cnt1 += 1\n                elif x == 2:\n                    cnt2 += 1\n                elif x == 3:\n                    cnt1 += 1\n            elif cnt2 > 0:\n                cnt2 -= 1\n                if x == 1:\n                    cnt1 += 1\n            elif cnt1 > 0:\n                cnt1 -= 1\n            else:\n                print(\"NO\")\n                return\n    \n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nYES\n--- want ---\nNO"
+  }
+]

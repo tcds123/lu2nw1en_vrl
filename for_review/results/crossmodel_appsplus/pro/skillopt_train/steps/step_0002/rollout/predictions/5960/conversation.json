@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    s = int(next(it))\n    \n    buy_orders = {}\n    sell_orders = {}\n    \n    for _ in range(n):\n        d = next(it)\n        p = int(next(it))\n        q = int(next(it))\n        if d == 'B':\n            buy_orders[p] = buy_orders.get(p, 0) + q\n        else:\n            sell_orders[p] = sell_orders.get(p, 0) + q\n            \n    # Sell orders: best = lower price, but we output in descending order by price\n    sorted_sells = sorted(sell_orders.items(), key=lambda x: x[0])\n    # Take the s best sells (lowest prices)\n    best_sells = sorted_sells[:s]\n    # Output in descending order\n    best_sells.sort(key=lambda x: x[0], reverse=True)\n    \n    # Buy orders: best = higher price, output in descending order\n    sorted_buys = sorted(buy_orders.items(), key=lambda x: x[0], reverse=True)\n    best_buys = sorted_buys[:s]\n    \n    out_lines = []\n    for p, q in best_sells:\n        out_lines.append(f\"S {p} {q}\")\n    for p, q in best_buys:\n        out_lines.append(f\"B {p} {q}\")\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    # Read all segments\n    l = [0] * n\n    r = [0] * n\n    for i in range(n):\n        l[i] = int(next(it))\n        r[i] = int(next(it))\n    \n    # Precompute probability that si is divisible by p for each shark\n    prob_div = [0.0] * n\n    for i in range(n):\n        cnt_div = r[i] // p - (l[i] - 1) // p\n        total = r[i] - l[i] + 1\n        prob_div[i] = cnt_div / total\n    \n    # Expected value per pair (i, j): each pair contributes 2000 if product divisible by p.\n    # Prob(product divisible) = 1 - Prob(neither si nor sj divisible) = 1 - (1-pi)*(1-pj)\n    # Actually product divisible <=> at least one is divisible by p\n    # So expected contribution = 2000 * (1 - (1-pi)*(1-pj))\n    # Total expected = sum over all adjacent pairs (including n-1 <-> 0)\n    total_exp = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        pi = prob_div[i]\n        pj = prob_div[j]\n        # probability at least one divisible\n        prob_pair = 1.0 - (1.0 - pi) * (1.0 - pj)\n        total_exp += 2000.0 * prob_pair\n    \n    # Print with required precision, strip trailing zeros\n    ans = f\"{total_exp:.10f}\".rstrip('0').rstrip('.')\n    # If the ans becomes empty string (impossible but fallback), print \"0\"\n    if not ans:\n        ans = \"0\"\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30000\n--- want ---\n30000.0"
+  }
+]

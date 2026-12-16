@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef is_subsequence(s: str, t: str) -> bool:\n    n, m = len(s), len(t)\n    if n == 0:\n        return True\n    if m == 0:\n        return False\n    \n    i = 0  # index for s\n    for j in range(m):\n        if s[i] == t[j]:\n            i += 1\n            if i == n:\n                return True\n    return False\n\ndef main():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    # The input format is exactly two lines: first line s, second line t\n    s = data[0]\n    t = data[1] if len(data) > 1 else \"\"\n    result = is_subsequence(s, t)\n    # Output exactly as the examples: \"true\" or \"false\" (lowercase)\n    sys.stdout.write(str(result).lower())\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nfalse\n--- want ---\n[True]"
+  }
+]

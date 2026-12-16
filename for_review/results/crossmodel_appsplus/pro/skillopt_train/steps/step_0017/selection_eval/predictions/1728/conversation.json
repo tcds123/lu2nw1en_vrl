@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nsys.setrecursionlimit(1 << 25)\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    for _ in range(t):\n        if idx >= len(data):\n            break\n        s = data[idx]\n        idx += 1\n        # find shortest contiguous substring that contains all distinct characters of s\n        # first compute distinct characters\n        distinct = set(s)\n        need = len(distinct)\n        # sliding window to find minimal length substring that contains all distinct chars\n        n = len(s)\n        cnt = {}\n        l = 0\n        best_l = 0\n        best_len = n + 1\n        have = 0\n        for r in range(n):\n            ch = s[r]\n            prev = cnt.get(ch, 0)\n            cnt[ch] = prev + 1\n            if prev == 0:\n                have += 1\n            while have == need and l <= r:\n                cur_len = r - l + 1\n                if cur_len < best_len:\n                    best_len = cur_len\n                    best_l = l\n                left_ch = s[l]\n                cnt[left_ch] -= 1\n                if cnt[left_ch] == 0:\n                    have -= 1\n                l += 1\n        shortest = s[best_l:best_l + best_len]\n        # order the distinct characters of the shortest substring alphabetically\n        chars = sorted(set(shortest))\n        # map character to rank starting from 1\n        rank = {c: i + 1 for i, c in enumerate(chars)}\n        num_str = ''.join(str(rank[c]) for c in shortest)\n        out_lines.append(num_str)\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1234567\n43232315\n12\n21\n2341\n1\n--- want ---\n1234678\n2118418418122\n1015\n21\n46193\n20"
+  }
+]

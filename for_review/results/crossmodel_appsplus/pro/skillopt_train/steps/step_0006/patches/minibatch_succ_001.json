@@ -1,0 +1,33 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Using set cardinality to compute minimum coverage dimension (<set of X vs set of Y>) for geometric point coverage problems.",
+    "Recognizing that sum differences between consecutive input sets directly yield the single removed element when exactly one element is deleted per step.",
+    "Using input scanning with two-pass 'try pattern A then pattern B' logic for substring problems requiring non-overlapping occurrences in either order.",
+    "Reducing interval cover problems on a bounded grid to a simple min of distinct coordinate dimensions when segments can be chosen as all horizontal or all vertical.",
+    "Handling large decimal strings pointlessly with built-in floats by using manual string manipulation to strip leading/trailing zeros and compute exponent.",
+    "Looping over divisor candidates i from 1..n and using modulo/division bounds check to count occurrences of x = i*j in an n×n multiplication table."
+  ],
+  "patch": {
+    "reasoning": "All 8 trajectories succeeded. The new patterns observed are: (1) using sum differences to find a unique removed element from two adjacent multisets (Traj 3) — this is a general 'single-element deletion via sums' technique; (2) solving minimum-segment cover over bounded integer points by recognizing the answer is simply min(|unique_x|, |unique_y|) (Traj 6) — a geometric reducibility pattern; (3) preprocessing large decimal strings by stripping leading/trailing zeros and handling exponent computation manually, avoiding built-in float precision issues (Traj 7) — a big-number string manipulation pattern; (4) counting occurrences of x in an n×n multiplication table by iterating i=1..n and checking divisibility and quotient bound in O(n) (Traj 8). None of these are covered by the current skill. We select the most broadly applicable ones within the budget L=4: single-element deletion via sums is already partially covered by incremental computation but can be explicitly noted; geometric problem reduction and big-decimal string manipulation are valuable; table divisibility counting is a common pattern. We'll propose 4 append edits.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Identifying the Single Removed Element\n- When each step removes exactly one element from a multiset, and you are given the multiset before and after removal, the removed element is simply `sum_before - sum_after`. XOR (`xor_before ^ xor_after`) works as well, especially when values fit in integers and there are no duplicates. Sum differences handle duplicates correctly because only one instance is removed."
+      },
+      {
+        "op": "append",
+        "content": "\n## Minimum Segment Cover on Bounded Grid\n- If you must cover all given points on an M × M grid (M ≤ 100) with either all-horizontal or all-vertical segments, the answer is `min(number of distinct y coordinates with points, number of distinct x coordinates with points)`. Reason: a single segment of the chosen orientation can cover all points sharing the same coordinate, so you only need one segment per occupied row (or per occupied column). Precompute `unique_x` and `unique_y` and take their minimum sizes."
+      },
+      {
+        "op": "append",
+        "content": "\n## Large Decimal Strings (Avoid Floating-Point)\n- For inputs that are decimal strings up to 10^6 digits, do NOT parse them with `float`. Instead, work with the string directly: locate the decimal point, strip leading/trailing zeros appropriately, and compute the exponent b using the position of the first significant digit relative to the decimal point. Build the mantissa a as a normalized string (1 digit before decimal, optional fractional part with trailing zeros removed) and output in \"aEb\" format (omitting \"E0\"). This avoids precision loss and handles cases like leading decimal points (\".100\") and trailing dots (\"100.\")."
+      },
+      {
+        "op": "append",
+        "content": "\n## Counting Multiples in a Bounded Table\n- To count how many cells (i,j) with 1 ≤ i, j ≤ n satisfy i * j = x, iterate i from 1 to min(n, sqrt(x)) (or up to n if n is small). For each i, check if x % i == 0 and let j = x // i; increment count for (i,j) if j ≤ n, and also for (j,i) if i != j and j ≤ n. This runs in O(n) or O(sqrt(x)) and avoids nested loops."
+      }
+    ]
+  },
+  "source_type": "success"
+}

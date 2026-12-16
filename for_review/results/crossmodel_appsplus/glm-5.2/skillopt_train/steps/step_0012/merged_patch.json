@@ -1,0 +1,96 @@
+{
+  "reasoning": "Merged 4 failure-driven edits and 9 success-driven edits. Failure edits take priority and are preserved. No conflicts found between failure and success edits. Success edits cover algorithmic patterns (reachability arrays, reverse-order processing, dual-direction pass, sign assignment, tree validation, sliding window, DSU skip-pointer, segment tree, prefix sums, bit decomposition, etc.) not addressed by failure edits. All success edits are preserved. No edits target protected sections.",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+      "content": "- **LeetCode-style two-array arguments**: When a LeetCode problem takes two array arguments of the same length (e.g., `A: List[int], B: List[int]`), the stdin typically contains the two arrays on separate lines as space-separated integers, WITHOUT a prepended length. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line as an array: `A = list(map(int, lines[0].split()))`, `B = list(map(int, lines[1].split()))`. Do NOT assume the first token is the length `n` — if the problem does not explicitly show a length prefix in the input format, parse the entire line as the array.",
+      "support_count": 5,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "The feasibility check is often a single-pass greedy simulation (e.g., scan days, accumulate preparation credits, spend them on exam days). This converts an O(n²) search into O(n log n).",
+      "content": "- **Binary search boundary conditions**: When binary searching for the minimum `m` such that `f(m) >= target`, verify the boundary condition carefully. If `f(m)` is the sum of the largest `m` values from a range `[lo, hi]` (e.g., `f(m) = m*(2*hi - m + 1)//2`), the formula may have off-by-one errors in the `+1` term depending on whether the range is inclusive. Always test the formula with small values (e.g., m=1, m=2) and confirm `f(m)` matches the hand-computed sum before binary searching. If the answer is off by 1, check whether the range should be `[2, k]` (giving `k-1` items) vs `[1, k]` (giving `k` items) and adjust the `+1` constant accordingly.",
+      "support_count": 5,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.",
+      "content": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.\n- **String return value LeetCode output**: When a LeetCode problem returns a string (e.g., `def convert(self, s: str, ...) -> str`) and the expected output shows `['\"PAHNAPLSIIGYIR\"']` or `['x']`, you MUST output the bracketed repr format: `print('[' + repr(result) + ']')`. Do NOT print the raw string. The expected format wraps the string in Python `repr()` (with quotes) inside square brackets.\n- **General LeetCode output rule**: If the problem has a `class Solution` scaffold, the expected output is almost always the Python `repr()` of the return value, wrapped in brackets. When in doubt, use `print(repr(result))` or match the exact bracketed format shown in the examples.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+      "content": "- **Implement Brute-Force Baseline First**: When the problem has small constraints or a straightforward brute-force solution (even if too slow for full marks), implement and test it FIRST before attempting an optimized approach. This verifies your understanding of the problem and provides a reference to check your optimized solution against. A working brute-force solution that passes small cases is better than an unfinished optimized solution that crashes.\n- **Time-Box Your Reasoning**: If you have spent significant reasoning exploring multiple approaches without converging on a solution, STOP and implement the simplest correct approach you can think of, even if it is O(n^2) or brute-force. A correct but slow solution that passes small test cases is strictly better than an incomplete or crashing solution.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Phase-Tracking State Machine",
+      "content": "### Precomputed Reachability Arrays for Range Queries\nWhen answering many range queries about whether a subarray satisfies a monotonic property (e.g., \"is a ladder\" = non-decreasing then non-increasing), precompute for each index `i` the farthest index `up[i]` such that `a[i..up[i]]` is non-decreasing, and `down[i]` for non-increasing. Then a query `[l, r]` is a ladder if `up[l] >= r` or `down[l] >= r` or `down[up[l]+1] >= r`. This makes each query O(1) after O(n) preprocessing:\n```python\nup = [0]*(n+2); up[n] = n\nfor i in range(n-1, 0, -1):\n    up[i] = up[i+1] if a[i] <= a[i+1] else i\n```",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Precomputed Reachability Arrays for Range Queries",
+      "content": "### Reverse-Order Processing for State Reconstruction\nWhen events add items to a collection and remove the minimum/maximum, process events in reverse to reconstruct hidden state. In reverse, a removal becomes an insertion (push onto heap) and an addition becomes a removal (pop the minimum). This works because the item removed at time `t` must have been added before `t`, so in reverse it becomes available for the most recent preceding addition:\n```python\nheap = []; placement = [0]*n; pi = n-1\nfor i in range(2*n-1, -1, -1):\n    if events[i][0] == '-':\n        heapq.heappush(heap, events[i][1])\n    else:\n        if not heap: print(\"NO\"); return\n        placement[pi] = heapq.heappop(heap); pi -= 1\n```\nAlways verify the reconstructed state with a forward simulation.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Precomputed Reachability Arrays for Range Queries",
+      "content": "### Dual-Direction Pass for Bidirectional Constraints\nWhen each position's value depends on constraints from both left and right neighbors (e.g., sign sequences like `<`, `>`, `=`), compute two arrays: one left-to-right and one right-to-left, then take the element-wise max:\n```python\nleft = [1] * (n + 1)\nfor j in range(n):\n    if s[j] == '<': left[j+1] = left[j] + 1\n    elif s[j] == '>': left[j+1] = 1\n    else: left[j+1] = left[j]\nright = [1] * (n + 1)\nfor j in range(n-1, -1, -1):\n    if s[j] == '>': right[j] = right[j+1] + 1\n    elif s[j] == '<': right[j] = 1\n    else: right[j] = right[j+1]\nans = max(max(left[j], right[j]) for j in range(n+1))\n```\nThis is O(n) and avoids complex DP. The answer is the maximum value at any position.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Greedy Matching by Complementary Signatures",
+      "content": "### Sign Assignment via 2-Coloring from Distance Matrix\nWhen given a distance matrix `B[i][j] = |A[i] - A[j]|` and a fixed reference `A[1] = 0`, determine each element's sign relative to a fixed element (e.g., `A[2]` is negative for lexicographic minimality). For element `i`, if `B[ref][i] == B[1][ref] + B[1][i]`, the signs are opposite; if `B[ref][i] == abs(B[1][ref] - B[1][i])`, the signs are the same. This reduces to a 2-coloring problem where one element's sign is fixed and all others are determined by their relationship to it.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Sign Assignment via 2-Coloring from Distance Matrix",
+      "content": "### Structural Graph Property Check Before Traversal\nWhen checking if a graph is a valid tree (connected + no redundant edges), first check `m == n - 1` (edge count), then use union-find to verify no cycles and full connectivity. This is O(n α(n)) and avoids building adjacency lists or running BFS/DFS:\n```python\nif m != n - 1: print(\"no\"); return\n# union-find: if find(a) == find(b) at any edge, cycle detected → invalid\n# after all unions, check all nodes share one root\n```",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Binary Search on Answer with Greedy Feasibility",
+      "content": "### Sliding Window for Bottleneck Capacity\nWhen the answer is determined by the tightest constraint over all fixed-length windows (e.g., each frog must land on at least one stone in every window of length `l`), compute the sum of each window and take the minimum:\n```python\nwindow_sum = sum(a[:l])\nans = window_sum\nfor i in range(l, n):\n    window_sum += a[i] - a[i - l]\n    ans = min(ans, window_sum)\n```\nThis is O(n) and converts a seemingly complex flow/capacity problem into a simple running-minimum.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Bitmask Subset DP for Small Category Counts",
+      "content": "### DSU Skip-Pointer for Range Fill on Empty Positions\nWhen operations fill empty positions in a range and each position is filled at most once, use a DSU \"next unfilled\" pointer to skip already-filled positions. This ensures O(n α(n)) total work across all fill operations instead of O(n²):\n```python\nparent = list(range(n + 2))\ndef find(x):\n    while parent[x] != x:\n        parent[x] = parent[parent[x]]\n        x = parent[x]\n    return x\n# Fill empty positions in [l, r]:\npos = find(l)\nwhile pos <= r:\n    # process position pos\n    parent[pos] = pos + 1  # mark as filled\n    pos = find(pos + 1)\n```",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### DSU Skip-Pointer for Range Fill on Empty Positions",
+      "content": "### Segment Tree for Range Bitwise OR/AND with Point Updates\nWhen querying whether any element in a range satisfies a property (e.g., has a prime factor), encode properties as bitmask flags per position and use a segment tree for range OR queries. Range OR tells you which properties appear anywhere in the range:\n```python\nsize = 1\nwhile size < n: size *= 2\nseg = [0] * (2 * size)\ndef point_set(pos, val):\n    pos += size; seg[pos] = val; pos //= 2\n    while pos >= 1:\n        seg[pos] = seg[2*pos] | seg[2*pos+1]; pos //= 2\ndef range_or(l, r):\n    l += size; r += size; res = 0\n    while l <= r:\n        if l & 1: res |= seg[l]; l += 1\n        if not (r & 1): res |= seg[r]; r -= 1\n        l //= 2; r //= 2\n    return res\n```\nCombine with DSU skip-pointer for efficient range-fill-then-query patterns. Popcount of the OR result gives the count of distinct properties present.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Telescoping Sum Simplification",
+      "content": "### Prefix Sum for Range Queries\nWhen answering multiple range-sum queries (e.g., sum of elements from index Q1 to Q2), precompute a prefix sum array in O(n) and answer each query in O(1): `prefix[i] = prefix[i-1] + a[i]`, then `sum(l, r) = prefix[r] - prefix[l-1]`. This converts O(n) per query to O(1). Handle queries where Q1 > Q2 by normalizing: `l, r = min(q1, q2), max(q1, q2)`.\n\n### Interval Overlap Feasibility Check\nWhen checking whether two ranges [lo1, hi1] and [lo2, hi2] can simultaneously be satisfied (e.g., total weight falls in both a computed range and a given range), test for overlap: ranges overlap iff `lo1 <= hi2 and lo2 <= hi1`. This avoids enumerating all possible values. Common application: each item has range [a-b, a+b], total range is [n*(a-b), n*(a+b)], check if this overlaps with the target range [c-d, c+d].\n\n### Modular Inverse and Combinatorial Sums\nWhen computing sums involving binomial coefficients modulo a prime, use Fermat's little theorem for modular inverse: `inv(x) = pow(x, MOD-2, MOD)`. Compute C(n, k) iteratively: `C(n, k+1) = C(n, k) * (n-k) * inv(k+1) % MOD`. For sums of the form `S = sum_{j=0}^{K} C(n, j) * w^j`, iterate j from 0 to K, maintaining running `comb` and `pow_w` values. **Guard degenerate cases** before computing inverses: if a parameter value makes the inverse undefined (e.g., M-1 = 0 when M=1), handle that case separately before the general formula.\n\n### Bit-Decomposition for Pairwise XOR/AND/OR Sums\nWhen computing `sum of f(A_i, A_j)` over all pairs where `f` is a bitwise operation (XOR, AND, OR), decompose by bit position. For each bit `k`, count how many numbers have bit `k` set (`cnt1`). The contribution of bit `k` to the XOR pair sum is `cnt1 * (n - cnt1) * 2^k` (pairs where exactly one has the bit set). Sum contributions over all bits, applying modular arithmetic per bit:\n```python\nfor k in range(60):\n    cnt1 = sum(1 for x in a if x & (1 << k))\n    cnt0 = n - cnt1\n    total = (total + cnt0 * cnt1 % MOD * pow(2, k, MOD)) % MOD\n```\nThis reduces O(n^2) pairwise computation to O(n * bits).\n\n### Sort + Single-Pass Adjacent Scan\nWhen finding the minimum difference between any pair of elements (or counting pairs with minimum difference), sort the array first. The minimum difference is always between adjacent elements in sorted order. Scan adjacent pairs in one pass, tracking the running minimum and count:\n```python\na.sort()\nmin_dist = a[1] - a[0]\ncount = 1\nfor i in range(1, n - 1):\n    d = a[i + 1] - a[i]\n    if d < min_dist:\n        min_dist = d\n        count = 1\n    elif d == min_dist:\n        count += 1\n```\nThis converts an O(n^2) all-pairs comparison into O(n log n).\n\n### Set-Based Structural Validation\nWhen validating whether a set of points/elements matches an expected structural pattern (e.g., a 3x3 grid with center removed), use set operations:\n1. Extract distinct coordinate values and check they match the expected count (e.g., exactly 3 distinct x-values and 3 distinct y-values).\n2. Build the expected set of all required points.\n3. Verify every expected point exists in the input set and any excluded point does NOT exist.\n```python\ns = set(pts)\nfor i in range(3):\n    for j in range(3):\n        if (i, j) == excluded: continue\n        if (xs[i], ys[j]) not in s: return False\nif excluded_point in s: return False\n```\nThis is O(n) with hash sets and avoids complex geometric reasoning.\n\n### Split-Point Enumeration for Partition Problems\nWhen an array must be partitioned into a prefix and suffix such that different properties hold in each part (e.g., prefix keeps all 0s, suffix keeps all 1s), iterate over all n+1 split points. For each split point `i`, count valid elements in `s[0:i]` (matching prefix property) plus valid elements in `s[i:n]` (matching suffix property), and take the maximum:\n```python\nbest = 0\nfor i in range(n + 1):\n    cnt = sum(1 for j in range(i) if s[j] == 0) + sum(1 for j in range(i, n) if s[j] == 1)\n    best = max(best, cnt)\n```\nThis is O(n^2) for small n, or O(n) with prefix sums for larger n. It handles the boundary cases (i=0: all suffix, i=n: all prefix) naturally.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        x = int(data[idx]); y = int(data[idx + 1]); idx += 2\n        if x == y:\n            out.append('0')\n            continue\n        # We need to find a, b >= 1 minimizing a + b such that x*a == y*b.\n        # Let g = gcd(x, y). Then x = g * p, y = g * q with gcd(p, q) = 1.\n        # The minimal solution is a = q, b = p, giving power = p + q = (x + y) / g.\n        g = gcd(x, y)\n        ans = (x + y) // g\n        out.append(str(ans))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\ndef gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n5\n--- want ---\n0\n3"
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Binary search on answer with greedy feasibility check: when asked to find the minimum/maximum value satisfying a condition, binary search on the answer and verify feasibility with a linear scan",
+    "Bitmask subset DP for small category counts: when the number of distinct categories is small (≤20), use DP over bitmask of placed categories with precomputed pairwise costs",
+    "Simulation with cycle detection via visited set: when a process has bounded state space, simulate step-by-step tracking visited states to detect cycles and find optimal stopping point",
+    "Telescoping sum simplification: when a sum of differences between adjacent terms is requested, expand and cancel to find it equals only the boundary terms"
+  ],
+  "patch": {
+    "reasoning": "These four patterns appear across multiple successful trajectories and represent generalizable algorithmic strategies not yet covered in the skill document. Binary search on answer (traj 1), bitmask subset DP (traj 2), simulation with cycle detection (traj 6), and telescoping simplification (traj 8) are all broadly applicable competitive programming techniques.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Space-Optimized 1D DP (Knapsack Style)",
+        "content": "### Binary Search on Answer with Greedy Feasibility\nWhen asked to find the minimum/maximum value satisfying a monotonic condition, binary search on the answer and verify feasibility with a linear or greedy check. If the problem asks \"find the minimum day/step/cost such that X is possible,\" and feasibility is monotonic (if day `d` works, day `d+1` also works), use binary search:\n```python\nlo, hi = 1, n\nans = -1\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    if feasible(mid):  # greedy check: can we achieve goal by day `mid`?\n        ans = mid\n        hi = mid - 1\n    else:\n        lo = mid + 1\n```\nThe feasibility check is often a single-pass greedy simulation (e.g., scan days, accumulate preparation credits, spend them on exam days). This converts an O(n²) search into O(n log n).\n\n### Bitmask Subset DP for Small Category Counts\nWhen the number of distinct categories is small (≤ ~20) and you need to find an optimal ordering of categories, use DP over bitmask subsets. Precompute pairwise costs between categories, then:\n```python\ndp = [INF] * (1 << m)\ndp[0] = 0\nfor mask in range(1 << m):\n    for c in range(m):\n        if not (mask & (1 << c)):\n            dp[mask | (1 << c)] = min(dp[mask | (1 << c)], dp[mask] + cost[c][mask])\n```\n`cost[c][mask]` = cost of placing category `c` after all categories in `mask` (e.g., inversion count). Complexity is O(m · 2^m), feasible for m ≤ 20.\n\n### Simulation with Cycle Detection\nWhen a process transforms state deterministically and the state space is bounded (e.g., values < 100²), simulate step-by-step while tracking visited states in a set. Stop when you revisit a state (cycle detected) or can no longer proceed. Track the optimal value encountered and the step count at which it was achieved:\n```python\nvisited = set()\nvisited.add((a, b))\nbest_val, best_step = start_val, 0\nstep = 0\nwhile True:\n    # apply transformation to get (next_a, next_b)\n    step += 1\n    val = next_a * 100 + next_b\n    if val > best_val:\n        best_val, best_step = val, step\n    if (next_a, next_b) in visited:\n        break\n    visited.add((next_a, next_b))\n```\n\n### Telescoping Sum Simplification\nWhen a problem involves a sum of differences between adjacent terms (e.g., `(x₁-x₂)+(x₂-x₃)+...+(xₙ₋₁-xₙ)`), expand and cancel: the result telescopes to `x₁ - xₙ`. Only the boundary terms matter. Before implementing complex logic, check whether the objective function simplifies to a boundary-only expression. This applies to sums of consecutive differences, running sums with cancellation, and similar telescoping structures."
+      }
+    ]
+  },
+  "source_type": "success"
+}

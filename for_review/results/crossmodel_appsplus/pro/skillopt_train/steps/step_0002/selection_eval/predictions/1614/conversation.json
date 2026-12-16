@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # The problem asks: maximum number of offices with unique lucky numbers \n    # (numbers consisting only of digits 7 and 8) not longer than n digits.\n    # For length 1: 2 numbers (7, 8)\n    # For length 2: 4 numbers (77, 78, 87, 88)\n    # In general, for length k: 2^k numbers.\n    # Total for all lengths from 1 to n: sum_{k=1}^{n} 2^k = 2^(n+1) - 2\n    \n    result = (1 << (n + 1)) - 2  # 2^(n+1) - 2\n    print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

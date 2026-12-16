@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n\n    # Factorize b into primes\n    factors = {}\n    temp = b\n    d = 2\n    while d * d <= temp:\n        if temp % d == 0:\n            cnt = 0\n            while temp % d == 0:\n                temp //= d\n                cnt += 1\n            factors[d] = cnt\n        d += 1 if d == 2 else 2\n    if temp > 1:\n        factors[temp] = factors.get(temp, 0) + 1\n\n    # For each prime p, count exponent of p in n!\n    ans = None\n    for p, e in factors.items():\n        # Legendre's formula\n        count = 0\n        power = p\n        while power <= n:\n            count += n // power\n            # avoid overflow; in Python ints are arbitrary precision, but guard loop\n            if power > n // p:\n                break\n            power *= p\n        cand = count // e\n        if ans is None or cand < ans:\n            ans = cand\n\n    # If b == 1 (not possible per constraints), handle gracefully\n    if ans is None:\n        ans = 0\n\n    sys.stdout.write(str(ans))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

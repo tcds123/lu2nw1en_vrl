@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    data = sys.stdin.read().split()\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        m = int(next(it))\n        a = [[int(next(it)) for _ in range(m)] for _ in range(n)]\n        \n        # Group cells by (i+j) distance from start, where start is (1,1) -> index 0 in code\n        # distance 0 to (n+m-2)\n        # We need pairs: d and total-1-d (where total-1 = n+m-2)\n        total_dist = n + m - 2\n        cnt = [Counter() for _ in range(total_dist + 1)]\n        for i in range(n):\n            for j in range(m):\n                d = i + j\n                cnt[d][a[i][j]] += 1\n        \n        ans = 0\n        # Pairs: d and total_dist - d, for d < total_dist - d\n        for d in range((total_dist + 1) // 2):\n            d2 = total_dist - d\n            zeros = cnt[d][0] + cnt[d2][0]\n            ones = cnt[d][1] + cnt[d2][1]\n            # To make both groups same, we change the minority to majority\n            ans += min(zeros, ones)\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

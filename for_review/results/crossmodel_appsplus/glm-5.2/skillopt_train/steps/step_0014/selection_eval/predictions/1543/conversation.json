@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom math import gcd\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); a = int(data[idx+1]); k = int(data[idx+2])\n        idx += 3\n        # Sum of internal angles = (n-2)*180\n        # Angles in AP: a, a+d, a+2d, ..., a+(n-1)d\n        # Sum = n*a + d*n*(n-1)/2 = (n-2)*180\n        # d = [2*((n-2)*180 - n*a)] / [n*(n-1)]\n        num = 2 * ((n - 2) * 180 - n * a)\n        den = n * (n - 1)\n        # K-th angle = a + (K-1)*d = a + (K-1)*num/den\n        # = (a*den + (K-1)*num) / den\n        x = a * den + (k - 1) * num\n        y = den\n        g = gcd(abs(x), abs(y))\n        x //= g\n        y //= g\n        out.append(f\"{x} {y}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

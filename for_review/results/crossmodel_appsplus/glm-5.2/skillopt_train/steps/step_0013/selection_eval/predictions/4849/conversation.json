@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    target = int(data[idx]); idx += 1\n    startFuel = int(data[idx]); idx += 1\n    n = int(data[idx]); idx += 1\n    stations = []\n    for _ in range(n):\n        pos = int(data[idx]); idx += 1\n        fuel = int(data[idx]); idx += 1\n        stations.append([pos, fuel])\n    \n    fuel = startFuel\n    prev = 0\n    heap = []\n    stops = 0\n    \n    for pos, station_fuel in stations:\n        fuel -= (pos - prev)\n        while heap and fuel < 0:\n            fuel += -heapq.heappop(heap)\n            stops += 1\n        if fuel < 0:\n            print(-1)\n            return\n        heapq.heappush(heap, -station_fuel)\n        prev = pos\n    \n    fuel -= (target - prev)\n    while heap and fuel < 0:\n        fuel += -heapq.heappop(heap)\n        stops += 1\n    \n    if fuel < 0:\n        print(-1)\n    else:\n        print(stops)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

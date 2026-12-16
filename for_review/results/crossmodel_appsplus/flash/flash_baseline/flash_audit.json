@@ -1,0 +1,661 @@
+{
+ "rules_hash": "d7d5047b99427aef",
+ "A_train80_failpool": {
+  "source": "/data/zhuldz/lunwen/rl/train/verl1/outputs/crossmodel_baseline/tf-appsplus-routing-formal-20261113/train_s0_cache.json",
+  "n_records": 80,
+  "n_fail": 27,
+  "sample_keys": [
+   "agent_ok",
+   "difficulty",
+   "fail_reason",
+   "hard",
+   "id",
+   "pass_rate",
+   "soft"
+  ],
+  "n_infra": 0,
+  "infra_ids": [],
+  "n_guarded_fail": 2,
+  "n_hard_defect": 0,
+  "n_ambiguity": 0,
+  "route_hist": {
+   "stdin": 18,
+   "fncall_cls": 8,
+   "fncall_def": 1
+  },
+  "fail_reason_top": [
+   [
+    "stdout mismatch",
+    14
+   ],
+   [
+    "nonzero returncode=1",
+    13
+   ]
+  ],
+  "rows": [
+   {
+    "id": "6937",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\n2\n8\n--- want ---\n5\n8",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "5987",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "fncall_cls",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "262",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\n-1\n5\n5\n5\n--- want ---\n-1\n6\n5\n5",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "5554",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\n3\n3\n--- want ---\n5\n3",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "7205",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "fncall_cls",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "4947",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\n1\n1\n1\n1\n6\n--- want ---\n2\n1\n3\n1\n6",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "6968",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\n9\t2\n-4\t1\n-1\t8\n--- want ---\n9 2\n-4 1\n-1 8",
+    "route": "stdin",
+    "guarded_fail": true,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "2313",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\nYES\nNO\nNO\n--- want ---\nNO\nNO\nNO",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "5089",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\n47052.10714286\n--- want ---\n47052.10714285714285714285714",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "3324",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "fncall_def",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "3953",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\n21\n1\n321\n12\n1\n4321\n123\n21\n1\n--- want ---\n21\n1\n123\n21\n1\n4321\n123\n21\n1",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "5743",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\n9\n4\n--- want ---\n10\n4",
+    "route": "stdin",
+    "guarded_fail": true,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "7128",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "7379",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "fncall_cls",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "5395",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "fncall_cls",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "1052",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\nAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAABBAAB",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "1430",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\n9\n--- want ---\n[9]",
+    "route": "fncall_cls",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "5449",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "fncall_cls",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "6911",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "fncall_cls",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "3516",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "fncall_cls",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "3113",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\n1\n--- want ---\n4",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "4651",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\n2\n1\n1\n--- want ---\n3\n1\n1",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "2591",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "stdout mismatch:\n--- got ---\nYES\n2 1\n--- want ---\nYES\n1 2",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "2760",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "4566",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "6563",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   },
+   {
+    "id": "6894",
+    "agent_ok": true,
+    "hard": 0,
+    "fail_reason": "nonzero returncode=1",
+    "route": "stdin",
+    "guarded_fail": false,
+    "ambiguity": false,
+    "hard_defect": false
+   }
+  ]
+ },
+ "B_val100_rejudge": {
+  "source": "/data/zhuldz/lunwen/rl/train/verl1/outputs/crossmodel_baseline/appsplus-skillopt-flash-20261111-v2/train/selection_eval_baseline/results.json",
+  "n": 100,
+  "n_rejudged": 100,
+  "old_pass": 58,
+  "new_pass": 65,
+  "n_flip": 7,
+  "flips": [
+   {
+    "id": "131",
+    "old": 0,
+    "new": 1,
+    "route": "fncall_def",
+    "route_evidence": "stdin[0] list literal + declared function signature with params",
+    "fail_reason": ""
+   },
+   {
+    "id": "2683",
+    "old": 0,
+    "new": 1,
+    "route": "fncall_def",
+    "route_evidence": "stdin[0] list literal + declared function signature with params",
+    "fail_reason": ""
+   },
+   {
+    "id": "4299",
+    "old": 0,
+    "new": 1,
+    "route": "fncall_def",
+    "route_evidence": "stdin[0] list literal + declared function signature with params",
+    "fail_reason": ""
+   },
+   {
+    "id": "4604",
+    "old": 0,
+    "new": 1,
+    "route": "fncall_cls",
+    "route_evidence": "stdin[0] list literal + declared function signature with params",
+    "fail_reason": ""
+   },
+   {
+    "id": "4870",
+    "old": 0,
+    "new": 1,
+    "route": "fncall_def",
+    "route_evidence": "stdin[0] list literal + declared function signature with params",
+    "fail_reason": ""
+   },
+   {
+    "id": "737",
+    "old": 0,
+    "new": 1,
+    "route": "fncall_def",
+    "route_evidence": "stdin[0] list literal + declared function signature with params",
+    "fail_reason": ""
+   },
+   {
+    "id": "964",
+    "old": 0,
+    "new": 1,
+    "route": "fncall_def",
+    "route_evidence": "stdin[0] list literal + declared function signature with params",
+    "fail_reason": ""
+   }
+  ],
+  "n_guarded_fail_in_val": 3,
+  "rules_hash": "d7d5047b99427aef",
+  "note": "重判分只改 evaluator 口径, 不重跑模型; 不等于真实重评"
+ },
+ "CD_test2765": {
+  "inputs": {
+   "arm1": "/data/zhuldz/lunwen/rl/train/verl1/outputs/crossmodel_baseline/tf48-arm1-full-20261117/run_20261118_091052/test_independent_results.json",
+   "baseline": "/data/zhuldz/lunwen/rl/train/verl1/outputs/crossmodel_baseline/phase3b-static-baseline-2765-20261120/run_20261120_030416_full",
+   "n_common": 2765,
+   "n_both_agent_ok": 2765,
+   "n_arm_agent_ok": 2765,
+   "n_s0_agent_ok": 2765,
+   "response_persisted": "chunks 仅存 response_chars → Arm1/S₀ 历史 response 不可还原"
+  },
+  "defect_sets": {
+   "none": 0,
+   "route_flip": 0,
+   "guarded_fail": 15,
+   "hard_defect": 0,
+   "defect_union": 15,
+   "defect_union_plus_ambiguity": 15
+  },
+  "defect_ids": {
+   "none": [],
+   "route_flip": [],
+   "guarded_fail": [
+    "511",
+    "881",
+    "1733",
+    "2582",
+    "2777",
+    "2914",
+    "3116",
+    "3694",
+    "4732",
+    "4766",
+    "4850",
+    "5881",
+    "6006",
+    "6203",
+    "7324"
+   ],
+   "hard_defect": [],
+   "defect_union": [
+    "511",
+    "881",
+    "1733",
+    "2582",
+    "2777",
+    "2914",
+    "3116",
+    "3694",
+    "4732",
+    "4766",
+    "4850",
+    "5881",
+    "6006",
+    "6203",
+    "7324"
+   ],
+   "defect_union_plus_ambiguity": [
+    "511",
+    "881",
+    "1733",
+    "2582",
+    "2777",
+    "2914",
+    "3116",
+    "3694",
+    "4732",
+    "4766",
+    "4850",
+    "5881",
+    "6006",
+    "6203",
+    "7324"
+   ]
+  },
+  "overlap": {
+   "n_rescued": 275,
+   "n_regressed": 201,
+   "route_flip_rescued": 0,
+   "route_flip_regressed": 0,
+   "guarded_fail_rescued": 2,
+   "guarded_fail_regressed": 2,
+   "hard_defect_rescued": 0,
+   "hard_defect_regressed": 0,
+   "defect_union_rescued": 2,
+   "defect_union_regressed": 2,
+   "ambiguity_rescued": 0,
+   "ambiguity_regressed": 0,
+   "detail": [
+    {
+     "set": "route_flip",
+     "n": 0,
+     "in_set": 0,
+     "rescued_in": 0,
+     "regressed_in": 0,
+     "rescued_ids": [],
+     "regressed_ids": []
+    },
+    {
+     "set": "guarded_fail",
+     "n": 15,
+     "in_set": 15,
+     "rescued_in": 2,
+     "regressed_in": 2,
+     "rescued_ids": [
+      "3116",
+      "6203"
+     ],
+     "regressed_ids": [
+      "5881",
+      "7324"
+     ]
+    },
+    {
+     "set": "hard_defect",
+     "n": 0,
+     "in_set": 0,
+     "rescued_in": 0,
+     "regressed_in": 0,
+     "rescued_ids": [],
+     "regressed_ids": []
+    },
+    {
+     "set": "defect_union",
+     "n": 15,
+     "in_set": 15,
+     "rescued_in": 2,
+     "regressed_in": 2,
+     "rescued_ids": [
+      "3116",
+      "6203"
+     ],
+     "regressed_ids": [
+      "5881",
+      "7324"
+     ]
+    },
+    {
+     "set": "ambiguity",
+     "n": 0,
+     "in_set": 0,
+     "rescued_in": 0,
+     "regressed_in": 0,
+     "rescued_ids": [],
+     "regressed_ids": []
+    }
+   ]
+  },
+  "sensitivity": {
+   "arm1_vs_s0|none": {
+    "n": 2765,
+    "base_pass": 2003,
+    "arm_pass": 2077,
+    "delta_n": 74,
+    "delta_pp": 2.676,
+    "rescued": 275,
+    "regressed": 201,
+    "mcnemar_p": 0.000802,
+    "p1_rescue_share": 0.5777
+   },
+   "arm1_vs_skillopt|none": {
+    "n": 2765,
+    "base_pass": 1956,
+    "arm_pass": 2077,
+    "delta_n": 121,
+    "delta_pp": 4.376,
+    "rescued": 299,
+    "regressed": 178,
+    "mcnemar_p": 3.33e-08,
+    "p1_rescue_share": 0.6268
+   },
+   "arm1_vs_s0|route_flip": {
+    "n": 2765,
+    "base_pass": 2003,
+    "arm_pass": 2077,
+    "delta_n": 74,
+    "delta_pp": 2.676,
+    "rescued": 275,
+    "regressed": 201,
+    "mcnemar_p": 0.000802,
+    "p1_rescue_share": 0.5777
+   },
+   "arm1_vs_skillopt|route_flip": {
+    "n": 2765,
+    "base_pass": 1956,
+    "arm_pass": 2077,
+    "delta_n": 121,
+    "delta_pp": 4.376,
+    "rescued": 299,
+    "regressed": 178,
+    "mcnemar_p": 3.33e-08,
+    "p1_rescue_share": 0.6268
+   },
+   "arm1_vs_s0|guarded_fail": {
+    "n": 2750,
+    "base_pass": 1992,
+    "arm_pass": 2066,
+    "delta_n": 74,
+    "delta_pp": 2.691,
+    "rescued": 273,
+    "regressed": 199,
+    "mcnemar_p": 0.000762,
+    "p1_rescue_share": 0.5784
+   },
+   "arm1_vs_skillopt|guarded_fail": {
+    "n": 2750,
+    "base_pass": 1944,
+    "arm_pass": 2066,
+    "delta_n": 122,
+    "delta_pp": 4.436,
+    "rescued": 298,
+    "regressed": 176,
+    "mcnemar_p": 2.3e-08,
+    "p1_rescue_share": 0.6287
+   },
+   "arm1_vs_s0|hard_defect": {
+    "n": 2765,
+    "base_pass": 2003,
+    "arm_pass": 2077,
+    "delta_n": 74,
+    "delta_pp": 2.676,
+    "rescued": 275,
+    "regressed": 201,
+    "mcnemar_p": 0.000802,
+    "p1_rescue_share": 0.5777
+   },
+   "arm1_vs_skillopt|hard_defect": {
+    "n": 2765,
+    "base_pass": 1956,
+    "arm_pass": 2077,
+    "delta_n": 121,
+    "delta_pp": 4.376,
+    "rescued": 299,
+    "regressed": 178,
+    "mcnemar_p": 3.33e-08,
+    "p1_rescue_share": 0.6268
+   },
+   "arm1_vs_s0|defect_union": {
+    "n": 2750,
+    "base_pass": 1992,
+    "arm_pass": 2066,
+    "delta_n": 74,
+    "delta_pp": 2.691,
+    "rescued": 273,
+    "regressed": 199,
+    "mcnemar_p": 0.000762,
+    "p1_rescue_share": 0.5784
+   },
+   "arm1_vs_skillopt|defect_union": {
+    "n": 2750,
+    "base_pass": 1944,
+    "arm_pass": 2066,
+    "delta_n": 122,
+    "delta_pp": 4.436,
+    "rescued": 298,
+    "regressed": 176,
+    "mcnemar_p": 2.3e-08,
+    "p1_rescue_share": 0.6287
+   },
+   "arm1_vs_s0|defect_union_plus_ambiguity": {
+    "n": 2750,
+    "base_pass": 1992,
+    "arm_pass": 2066,
+    "delta_n": 74,
+    "delta_pp": 2.691,
+    "rescued": 273,
+    "regressed": 199,
+    "mcnemar_p": 0.000762,
+    "p1_rescue_share": 0.5784
+   },
+   "arm1_vs_skillopt|defect_union_plus_ambiguity": {
+    "n": 2750,
+    "base_pass": 1944,
+    "arm_pass": 2066,
+    "delta_n": 122,
+    "delta_pp": 4.436,
+    "rescued": 298,
+    "regressed": 176,
+    "mcnemar_p": 2.3e-08,
+    "p1_rescue_share": 0.6287
+   }
+  },
+  "baseline_semantics": "S₀/SkillOpt 的 hard 含 infra 失败按 0 计; 敏感性分析仅在同 agent_ok 子集上配对, n 会小于 2765"
+ }
+}

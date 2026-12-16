@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    teleports = []\n    for _ in range(n):\n        a = int(next(it))\n        b = int(next(it))\n        teleports.append((a, b))\n    # teleports are given sorted by a_i non-decreasing\n    # we need to see if we can reach m starting from 0\n    furthest = 0\n    i = 0\n    while i < n:\n        if teleports[i][0] > furthest:\n            break\n        # take all teleports we can reach\n        best = furthest\n        while i < n and teleports[i][0] <= furthest:\n            best = max(best, teleports[i][1])\n            i += 1\n        furthest = best\n        if furthest >= m:\n            print(\"YES\")\n            return\n    print(\"YES\" if furthest >= m else \"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

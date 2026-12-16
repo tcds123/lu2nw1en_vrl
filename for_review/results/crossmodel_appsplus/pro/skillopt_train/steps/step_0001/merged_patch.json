@@ -1,0 +1,27 @@
+{
+  "reasoning": "The failure-driven Group 1 has one edit. The success-driven Group 2 has two edits, both at merge_level 1 with support_count 8. Per merge guidelines: (1) failure patches take priority but Group 2 doesn't conflict with Group 1's I/O rules — they cover different topics (input parsing patterns, output formatting, DP, recursion, efficiency, modular arithmetic vs. strict I/O handling). (2) There is direct overlap on I/O: Group 1 focuses on the \"one block, no prose, no mixing readers\" constraint (failure fix), while Group 2 focuses on \"read all tokens, use index, join output lines\" (success pattern). Since Group 1's I/O edit (support_count 2) is more corrective/restrictive and targets specific failures, I'll preserve it as-is. Group 2's I/O section overlaps conceptually but doesn't conflict; however, to avoid redundancy, I won't duplicate the core message. I'll keep Group 2's non-overlapping sections as separate appends. Group 2's 'Prefer correct over clever' insert_after is unique with no conflict, so preserved. No protected section markers exist in the empty current skill. Support counts and source_type preserved as given.",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n## Input/Output Handling\n### Input\n- Use `sys.stdin.read().split()` to consume all tokens at once, then iterate with an index or `iter`. Do **not** mix `sys.stdin.read()` with `input()` or `sys.stdin.readline()` — that leads to data loss.\n- After reading all tokens, parse exactly the required number of values per test case. Do not rely on accidental newlines.\n### Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code.\n- When printing numbers, especially floating-point, avoid unnecessary trailing zeros (e.g., print the result as 166.0, not 166.0000000000). Match the sample output format exactly.",
+      "support_count": 2,
+      "source_type": "failure",
+      "merge_level": 1
+    },
+    {
+      "op": "append",
+      "content": "## Incremental Computation\n- Where possible, compute counts, sums, or other aggregates in the same loop that parses input to avoid extra passes over the data.\n\n## Recursion and Deep Search\n- For deep recursion (e.g., DFS on trees up to 10^5 nodes), increase the recursion limit with `sys.setrecursionlimit(...)` or prefer an explicit stack to avoid hitting Python's default limit.\n- Iterative post-order processing (computed from a stack/queue order) can replace recursion entirely for size/dp calculations on trees.\n\n## State Management in DP\n- When DP transitions must respect strict ordering (e.g., strictly increasing edge weights), sort items and process them in groups of equal key to avoid mixing states from the same group.\n- This `group by key then batch update` pattern prevents illegal same-weight transitions.\n\n## Efficiency Patterns\n- Use difference arrays (`diff[l] += 1; diff[r+1] -= 1`) followed by prefix sums to compute frequency/counts in O(n).\n- For maximizing expressions over indices a<b<c<d, precompute left/right prefix-max arrays and combine them in a single pass.\n- Precompute powers of two or other constants into arrays when they are used repeatedly with modular arithmetic.\n\n## Modular Arithmetic\n- Define `MOD = 10**9 + 7` (or other modulus) at top level and apply `% MOD` at each addition/multiplication step to keep numbers small.",
+      "support_count": 8,
+      "source_type": "success",
+      "merge_level": 1
+    },
+    {
+      "op": "insert_after",
+      "target": "- Prefer correct over clever: an O(n log n) solution that passes beats an O(n) solution with a bug.",
+      "content": "- Before coding, analyze the problem for invariants or necessary/sufficient conditions that can simplify the logic (e.g., XOR–sum relationships, parity of change, independent subproblems).\n- For problems with multiple move types or step costs, consider whether a 0-1 BFS or Dijkstra is needed instead of plain BFS/DFS (cost-0 edges require deque-based processing).\n- Systematically list edge cases before writing the main logic: minimal n, n=1, perfect squares, parity flips, and modulo boundaries. Verify your algorithm handles them correctly.",
+      "support_count": 8,
+      "source_type": "success",
+      "merge_level": 1
+    }
+  ]
+}

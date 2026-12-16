@@ -18,17 +18,24 @@
 
 | 文件 | 含义 |
 |---|---|
-| `glm-5.2/soft_test_cache.json` | GLM Soft 臂 test 逐题缓存（曾被误标为 SkillOpt） |
-| `glm-5.2/routed/arm_skillopt_test_cache.json` | GLM Routed 臂 test 逐题缓存 |
-| `glm-5.2/test_s0_cache.json` | GLM S₀ test 基线 |
-| `glm_soft_vs_routed_paired.json` | Soft vs Routed 配对比较 |
-| `deepseek-v4-pro/formal_test/_recover_20261214/` | **Pro 修正后**的三臂缓存（Evolved / SkillOpt / S₀）— 跨模型更正的原始数据 |
-| `deepseek-v4-pro/rq3c_paired_report.json` | Pro Evolver vs S₀ 配对报告 |
+| `glm-5.2/test_s0_cache.json` | GLM S₀ test 基线（2765 题） |
+| `glm-5.2/skillopt_test/arm_skillopt_test_cache.json` | **GLM 真 SkillOpt** 臂 test 逐题缓存（2752 题；源 `outputs/rq3/glm-5.2/rq3_test_20261207/`） |
+| `glm-5.2/skillopt_test/rq3c_paired_skillopt_vs_s0_FINAL.json` | 真 SkillOpt vs S₀ 配对报告（2752 对，独立产物，交叉校验用） |
+| `glm-5.2/routed/arm_skillopt_test_cache.json` | GLM Routed 臂 test 逐题缓存（2761 题） |
+| `glm-5.2/soft_test_cache.json` | GLM Soft 臂 test 逐题缓存（2765 题）。⚠️ 历史 `formal_test_20261211/arm_skillopt_test_cache.json` 实为**此 Soft 臂**，曾被误标为 SkillOpt |
+| `glm-5.2/glm_all_pairs.json` | **GLM 全交叉配对**统计（S₀/SkillOpt/Routed/Soft 两两，参数见 `verify/make_glm_paired.py`） |
+| `pro/formal_test/_recover_20261214/` | **Pro 修正后**的三臂缓存（Evolved / SkillOpt / S₀）— 跨模型更正的原始数据（`verify_offline.py` CHECK 2f 读取此路径） |
+| `deepseek-v4-pro/rq3c_paired_report.json` | ⚠️ 已 `BLOCKED`（`status: BLOCKED`, 覆盖不完整 Issue #122: n_s0=2694 缺 71），**不是**有效 Pro 配对报告，勿引用。Pro 配对结论以 `pro/formal_test/_recover_20261214/` 三臂逐题缓存复算 + `glm_all_pairs` 式配对为准 |
 
 **关键结论**（2026-12-15 更正）：
-- GLM 排序：SkillOpt(.686) > Routed(.645) > S₀(.596) ≈ Soft(.593)。**"Routed > SkillOpt" 已撤销**（Soft 误标）。
-- Pro 排序：Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)。Evolver 显著胜 SkillOpt +2.79pp，但仅持平 S₀。
+- GLM 排序：真 SkillOpt(.686) > Routed(.645) > S₀(.596) ≈ Soft(.593)。**旧结论"Routed > SkillOpt"已撤销**——其把 Soft 臂误标为 SkillOpt。真 SkillOpt vs S₀ +8.83pp（CI +7.12/+10.61，p=6.6e-24），Routed vs 真 SkillOpt −4.22pp（p=1.7e-06）。
+- Pro 排序：Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)。Evolver 显著胜 SkillOpt +2.79pp，但仅持平 S₀（+0.79pp, n.s.）。
 - 门控口径：routed（hard S₀-fail 救回）有效；soft（全有效对 mean delta）无效；Pro SkillOpt 显著低于 S₀。
+
+### Flash 口径（2026-12-16 复核：全量有效配对，cap-300 为不可比子集）
+- **有效全量配对** `flash/flash_baseline/flash_audit.json` → `CD_test2765.inputs`：同一 2765 题、同一模型 deepseek-v4-flash、temp 0、非 thinking、同一 evaluator（`_evaluate_d5`）。S₀ 2003 vs SkillOpt 1956 → **SkillOpt 显著低于 S₀**（−1.70pp，arm1−SkillOpt +4.376，rescued 299/regressed 178，p=3.33e-08）。这是包内可复算的结论。
+- **cap-300 子集** `flash/appsplus_skillopt_flash/`（`config.json`：`train_size=80, split_mode=split_dir`，`split_dir=appsplus_capped_seed42`；`train/selection_eval_baseline/results.json` 实为 **val 100 题**，与 test 2765 无重叠）：SkillOpt 受 env_num cap n=300，pass 0.7033；其 S₀ 基线 n=100（val）0.58。**val 子集不可与 test2765 混比**，不构成对 S₀ 的全量对照。
+- **结论**：Flash 全量下 SkillOpt ≤ S₀（显著低）。cap-300 不是矛盾，是在 val 子集上的 capped 早停结果，与 test2765 不同题集、不同 n，不可引用为"SkillOpt > S₀"。这与其他模型一致地说明"强基线依模型而变"（GLM SkillOpt 强 / Pro Evolver≥S₀>SkillOpt / Flash SkillOpt<S₀）。
 
 ## runF_evolution_tree/ — Run F 持久化进化树
 

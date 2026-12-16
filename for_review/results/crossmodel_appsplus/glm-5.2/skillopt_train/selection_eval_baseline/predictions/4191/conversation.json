@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    p = int(data[1])\n    L = [0] * n\n    R = [0] * n\n    idx = 2\n    for i in range(n):\n        L[i] = int(data[idx])\n        R[i] = int(data[idx + 1])\n        idx += 2\n\n    # Probability that a uniformly random integer in [l, r] is divisible by p\n    def prob_div(l, r):\n        return (r // p - (l - 1) // p) / (r - l + 1)\n\n    # Probability that the product of two independent random values is divisible by p\n    # = 1 - (1 - a)(1 - b) = a + b - a*b\n    def prob_prod(a, b):\n        return a + b - a * b\n\n    total = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        a = prob_div(L[i], R[i])\n        b = prob_div(L[j], R[j])\n        total += prob_prod(a, b)\n\n    ans = total * 2000.0\n    print(f\"{ans:.10f}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30000.0000000000\n--- want ---\n30000.0"
+  }
+]

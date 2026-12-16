@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    sys.exit()\nn = int(data[0])\nk = int(data[1])\n\nmoves = n // k\nif moves % 2 == 1:\n    print(\"YES\")\nelse:\n    print(\"NO\")\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

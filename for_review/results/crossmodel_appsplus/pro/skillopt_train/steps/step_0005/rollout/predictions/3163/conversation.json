@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        x = int(next(it))\n        max_d = 0\n        max_diff = 0\n        for _ in range(n):\n            d = int(next(it))\n            h = int(next(it))\n            if d > max_d:\n                max_d = d\n            diff = d - h\n            if diff > max_diff:\n                max_diff = diff\n        \n        if max_d >= x:\n            out_lines.append(\"1\")\n            continue\n        \n        if max_diff <= 0:\n            out_lines.append(\"-1\")\n            continue\n        \n        # need more than one blow\n        # first reduce to <= max_d, then finish\n        remaining = x - max_d\n        # number of blows needed to reduce remaining by max_diff each time\n        # ceiling division\n        blows = (remaining + max_diff - 1) // max_diff\n        out_lines.append(str(blows + 1))\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

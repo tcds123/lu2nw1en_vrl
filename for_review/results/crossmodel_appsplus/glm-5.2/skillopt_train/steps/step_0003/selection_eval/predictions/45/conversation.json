@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n\n    # Factorize b into primes\n    factors = {}\n    temp = b\n    d = 2\n    while d * d <= temp:\n        if temp % d == 0:\n            cnt = 0\n            while temp % d == 0:\n                temp //= d\n                cnt += 1\n            factors[d] = cnt\n        d += 1\n    if temp > 1:\n        factors[temp] = 1\n\n    # For each prime p with exponent e in b, count exponent of p in n!\n    # using Legendre's formula: sum_{k>=1} floor(n / p^k)\n    ans = None\n    for p, e in factors.items():\n        count = 0\n        pk = p\n        while pk <= n:\n            count += n // pk\n            # Avoid overflow: if pk > n // p, then pk*p > n, stop\n            if pk > n // p:\n                break\n            pk *= p\n        cand = count // e\n        if ans is None or cand < ans:\n            ans = cand\n\n    sys.stdout.write(str(ans) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

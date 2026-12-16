@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    a = [int(c) for c in s]\n    \n    # Check all divisors d of n where d >= 2.\n    # For each d, the points split into d cycles of length n/d.\n    # Within each cycle, the sum of values must be equal.\n    # If any d works, answer is YES.\n    divisors = []\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            divisors.append(i)\n            if i != n // i:\n                divisors.append(n // i)\n        i += 1\n    \n    for d in divisors:\n        cycle_len = n // d\n        sums = [0] * d\n        for j in range(n):\n            sums[j % d] += a[j]\n        if all(x == sums[0] for x in sums):\n            print(\"YES\")\n            return\n    \n    print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNO\n--- want ---\nYES"
+  }
+]

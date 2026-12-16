@@ -1,0 +1,58 @@
+{
+  "step": 13,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 19,
+  "failure_patterns": [
+    {
+      "pattern": "output_format_error: Integer output printed when expected output requires float format (e.g., '2' vs '2.0')",
+      "count": 16,
+      "task_ids": [
+        "1581",
+        "1894",
+        "2189",
+        "2627",
+        "2856",
+        "2869",
+        "339",
+        "4005",
+        "4387",
+        "4984",
+        "5498",
+        "62",
+        "6568",
+        "6577",
+        "664",
+        "6755"
+      ]
+    },
+    {
+      "pattern": "algorithm_logic_error: Core algorithm logic incorrect: wrong greedy choice, wrong formula, or incomplete state tracking producing wrong results",
+      "count": 3,
+      "task_ids": [
+        "5636",
+        "577",
+        "6290"
+      ]
+    }
+  ],
+  "score_before": 0.494949494949495,
+  "score_after": 0.42424242424242425,
+  "rejected_edits": [
+    {
+      "op": "insert_after",
+      "content": "### Stack-Based Pattern Removal\nWhen a problem requires repeatedly removing a fixed-length substring or pattern from a string (e.g., remove all \"abc\" substrings, re-scanning after each removal), use a single-pass stack instead of repeated string scanning. After pushing each character, check if the top of the stack matches the target pattern; if so, pop those elements:\n```python\nstack = []\nfor ch in s:\n    stack.append(ch)\n    if len(stack) >= 3 and stack[-3] == 'a' and stack[-2] == 'b' and stack[-1] == 'c':\n        stack.pop(); stack.pop(); stack.pop()\nresult = ''.join(stack)\n```\nThis is O(n) and handles nested/cascading removals correctly in a single pass.",
+      "target": "### Phase-Tracking State Machine"
+    },
+    {
+      "op": "insert_after",
+      "content": "### Extremal Dominance in Games\nIn competitive games where each player holds a set of items and the player with the larger item wins each round (items are reusable), the player holding the global maximum item always wins. Since the maximum item can be replayed every turn and never lost, that player captures all opponent items eventually. The answer reduces to comparing who holds `max(all_items)` — no game simulation needed.",
+      "target": "### Stack-Based Pattern Removal"
+    },
+    {
+      "op": "insert_after",
+      "content": "### Running Remainder for Sequential Capacity Problems\nWhen items are placed into fixed-capacity containers (e.g., pages, buckets) across multiple groups/days, and leftover capacity carries over, track only the running remainder instead of simulating each container:\n```python\nrem = 0\nfor x in items:\n    total = rem + x\n    turns = total // capacity\n    rem = total % capacity\n    out.append(turns)\n```\nThis computes per-group overflow (page turns, bucket fills) in O(n) without tracking individual containers.",
+      "target": "### Extremal Dominance in Games"
+    }
+  ]
+}

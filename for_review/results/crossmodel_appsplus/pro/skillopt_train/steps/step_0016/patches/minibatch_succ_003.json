@@ -1,0 +1,12 @@
+{
+  "batch_size": 1,
+  "success_patterns": [
+    "Uses `s // c` to compute affordable bars, then `(bought // a) * b` for free bars, handling promotions as integer multiples without simulation.",
+    "Accumulates output in a list and writes with `sys.stdout.write('\\n'.join(out_lines))` for efficient batch output."
+  ],
+  "patch": {
+    "reasoning": "Only one trajectory in the batch, so limited cross-trajectory patterns. The patterns observed (integer-only promotional math, output buffering) are already well-covered in the existing skill. No new generalizable pattern is identified that isn't already encoded.",
+    "edits": []
+  },
+  "source_type": "success"
+}

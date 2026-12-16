@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out_lines = []\n    for _ in range(t):\n        p = data[idx]; idx += 1\n        h = data[idx]; idx += 1\n        # check if any substring of h is an anagram of p\n        lp = len(p)\n        lh = len(h)\n        if lp > lh:\n            out_lines.append(\"NO\")\n            continue\n        # frequency of p\n        from collections import Counter\n        pcnt = Counter(p)\n        # sliding window over h\n        wcnt = Counter(h[:lp])\n        found = False\n        if wcnt == pcnt:\n            found = True\n        else:\n            for i in range(lp, lh):\n                # add h[i], remove h[i-lp]\n                left_char = h[i - lp]\n                wcnt[left_char] -= 1\n                if wcnt[left_char] == 0:\n                    del wcnt[left_char]\n                wcnt[h[i]] += 1\n                if wcnt == pcnt:\n                    found = True\n                    break\n        out_lines.append(\"YES\" if found else \"NO\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

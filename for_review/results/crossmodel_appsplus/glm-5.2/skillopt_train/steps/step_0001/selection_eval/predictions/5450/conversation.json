@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    d = int(next(it))\n    \n    affected = [False] * (n + 1)\n    for _ in range(m):\n        p = int(next(it))\n        affected[p] = True\n    \n    adj = [[] for _ in range(n + 1)]\n    for _ in range(n - 1):\n        u = int(next(it))\n        v = int(next(it))\n        adj[u].append(v)\n        adj[v].append(u)\n    \n    if n == 1:\n        print(1 if affected[1] else 0)\n        return\n    \n    # BFS from node 1 to find a farthest affected node u\n    dist = [-1] * (n + 1)\n    dist[1] = 0\n    queue = [1]\n    head = 0\n    while head < len(queue):\n        u = queue[head]\n        head += 1\n        for v in adj[u]:\n            if dist[v] == -1:\n                dist[v] = dist[u] + 1\n                queue.append(v)\n    \n    u = 1\n    maxd = -1\n    for i in range(1, n + 1):\n        if affected[i] and dist[i] > maxd:\n            maxd = dist[i]\n            u = i\n    \n    # BFS from u to compute distances du\n    du = [-1] * (n + 1)\n    du[u] = 0\n    queue = [u]\n    head = 0\n    while head < len(queue):\n        x = queue[head]\n        head += 1\n        for y in adj[x]:\n            if du[y] == -1:\n                du[y] = du[x] + 1\n                queue.append(y)\n    \n    # Find farthest affected node v from u\n    v = u\n    maxd = -1\n    for i in range(1, n + 1):\n        if affected[i] and du[i] > maxd:\n            maxd = du[i]\n            v = i\n    \n    # BFS from v to compute distances dv\n    dv = [-1] * (n + 1)\n    dv[v] = 0\n    queue = [v]\n    head = 0\n    while head < len(queue):\n        x = queue[head]\n        head += 1\n        for y in adj[x]:\n            if dv[y] == -1:\n                dv[y] = dv[x] + 1\n                queue.append(y)\n    \n    # Count nodes within distance d from both u and v\n    ans = 0\n    for i in range(1, n + 1):\n        if du[i] <= d and dv[i] <= d:\n            ans += 1\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

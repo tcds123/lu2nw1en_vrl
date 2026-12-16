@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    if not data:\n        return\n    t = int(data[0].strip())\n    out = []\n    for i in range(1, t + 1):\n        s = data[i].strip()\n        if s.endswith('po'):\n            out.append('FILIPINO')\n        elif s.endswith('desu') or s.endswith('masu'):\n            out.append('JAPANESE')\n        elif s.endswith('mnida'):\n            out.append('KOREAN')\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

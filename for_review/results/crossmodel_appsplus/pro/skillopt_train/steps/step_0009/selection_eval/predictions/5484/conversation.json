@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n    \n    if x == y:\n        print('=')\n        return\n    \n    # Handle small numbers with direct power comparison\n    # x^y < y^x  <-->  y * log(x) < x * log(y)  for positive x,y\n    # However, floating point may be imprecise for large numbers.\n    # We can compare without logs for safety.\n    \n    # Special cases where equality holds differently: x=2,y=4 or x=4,y=2\n    if (x == 2 and y == 4) or (x == 4 and y == 2):\n        print('=')\n        return\n    \n    # For x=1, 1^y = 1, y^1 = y -> 1 < y if y>1\n    if x == 1:\n        if y == 1:\n            print('=')\n        else:\n            print('<')\n        return\n    if y == 1:\n        print('>')\n        return\n    \n    # Now both x,y >= 2, and x != y, not 2,4 or 4,2.\n    # Comparing x^y and y^x is equivalent to comparing f(t) = ln(t)/t\n    # f(t) is increasing on (1, e] and decreasing on [e, ∞)\n    # e ≈ 2.71828\n    # So:\n    # If x < y and both <= e (i.e., <= 2 since e>2), then x^y < y^x (<) -> wait\n    # Let's just use logarithms carefully with decimal or fraction.\n    # Since python can handle large ints up to memory, but 1e9^(1e9) is huge to compute directly.\n    # So compare using logarithm.\n    \n    import math\n    # Use high precision: compare x * ln(y) vs y * ln(x)\n    # But floating point might fail near equality for distinct numbers (never exactly equal unless 2,4 case already covered)\n    # For x,y up to 1e9, use math.log\n    \n    if x == y:\n        print('=')\n        return\n    \n    left = math.log(x) / x  # f(x)\n    right = math.log(y) / y  # f(y)\n    \n    # Because f(t) decreasing for t>=3, so if x>y>=3 then left<right => x^y < y^x? Wait:\n    # x^y < y^x  <=>  y * log(x) < x * log(y) <=> log(x)/x < log(y)/y.\n    # So compare f(x) vs f(y).\n    if abs(left - right) < 1e-15:\n        print('=')\n    elif left < right:\n        print('<')\n    else:\n        print('>')\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

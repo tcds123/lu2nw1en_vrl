@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    W = int(next(it))\n    w1 = None\n    groups = [[], [], [], []]\n    for _ in range(N):\n        w = int(next(it))\n        v = int(next(it))\n        if w1 is None:\n            w1 = w\n        groups[w - w1].append(v)\n    \n    for g in groups:\n        g.sort(reverse=True)\n    \n    prefix = []\n    for g in groups:\n        ps = [0]\n        for v in g:\n            ps.append(ps[-1] + v)\n        prefix.append(ps)\n    \n    ans = 0\n    len0 = len(groups[0])\n    len1 = len(groups[1])\n    len2 = len(groups[2])\n    len3 = len(groups[3])\n    \n    for a in range(len0 + 1):\n        for b in range(len1 + 1):\n            for c in range(len2 + 1):\n                for d in range(len3 + 1):\n                    weight = a * w1 + b * (w1 + 1) + c * (w1 + 2) + d * (w1 + 3)\n                    if weight <= W:\n                        val = prefix[0][a] + prefix[1][b] + prefix[2][c] + prefix[3][d]\n                        if val > ans:\n                            ans = val\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

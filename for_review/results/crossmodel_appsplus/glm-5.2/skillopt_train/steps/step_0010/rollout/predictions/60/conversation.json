@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    if not data:\n        return\n    first = data[0].split()\n    if not first:\n        return\n    x = int(first[0])\n    k = int(first[1])\n\n    known = set()\n    for i in range(1, k + 1):\n        if i >= len(data):\n            break\n        parts = data[i].split()\n        if not parts:\n            continue\n        typ = int(parts[0])\n        if typ == 1:\n            num2 = int(parts[1])\n            num1 = int(parts[2])\n            known.add(num2)\n            known.add(num1)\n        else:\n            num = int(parts[1])\n            known.add(num)\n\n    # Identifiers 1..x-1 are rounds before the current round x.\n    # Sereja only participates in Div2 rounds.\n    # For each unknown identifier, we can choose its type to minimize or maximize missed Div2 rounds.\n\n    unknown = []\n    for i in range(1, x):\n        if i not in known:\n            unknown.append(i)\n\n    n = len(unknown)\n    if n == 0:\n        print(\"0 0\")\n        return\n\n    # For minimum missed: pair consecutive unknowns as (Div2, Div1) so Div2 is participated, Div1 is not a Div2 round.\n    # For maximum missed: make every unknown a usual Div2 round (all missed).\n    i = 0\n    min_missed = 0\n    while i < n:\n        if i + 1 < n and unknown[i + 1] - unknown[i] == 1:\n            # Pair them: one Div2 (participated, not missed), one Div1 (not a Div2 round, not missed)\n            i += 2\n        else:\n            # Single unknown must be a usual Div2 round (missed)\n            min_missed += 1\n            i += 1\n\n    max_missed = n\n    print(f\"{min_missed} {max_missed}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n6 14\n--- want ---\n10 14"
+  }
+]

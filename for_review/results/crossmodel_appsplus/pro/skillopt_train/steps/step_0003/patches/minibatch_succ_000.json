@@ -1,0 +1,14 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Use sys.stdin.buffer.read().split() for very large input (e.g., 4 MB warnings) to get bytes directly and speed up I/O.",
+    "When integers can be huge (up to 10^100000), process them as strings and compute modulo via iterative digit processing to avoid Python big-int conversion overhead or memory issues.",
+    "For problems where only the count of elements satisfying a monotonic condition matters, track a running minimum/maximum in a single pass (O(N)) instead of using nested loops or segment trees.",
+    "When multiple test cases produce one result each, accumulate output lines in a list and join with newlines to minimize repeated sys.stdout.write calls."
+  ],
+  "patch": {
+    "reasoning": "All trajectories succeeded. However, analyzing the failure summary from previous steps reveals recurring issues: (1) incomplete output due to truncated code blocks, (2) format mismatches like printing bare integers instead of lists or vice versa, and (3) off-by-one/grouping errors in DP or search. The current skill already covers most success patterns (input splitting, output formatting, guard clauses, etc.). The few additional patterns observed in this batch (fast I/O for huge files, handling ultra-large integers as strings, single-pass min tracking, and batched output) are either implicitly covered by existing guidelines or are micro-optimizations that don't address the primary failure modes. No new patterns that directly counter the high-frequency failures (IncompleteTrajectory, FormatMismatch, AlgorithmicError) are evident across multiple trajectories. Therefore, no edits are proposed.",
+    "edits": []
+  },
+  "source_type": "success"
+}

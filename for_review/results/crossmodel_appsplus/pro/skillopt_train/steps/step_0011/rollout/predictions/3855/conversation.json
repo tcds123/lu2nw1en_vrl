@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n = data[0]\n    a = data[1:1+n]\n    \n    a.sort()\n    \n    # We build the optimal circle by taking half the sorted list (even indices)\n    # and the other half (odd indices) reversed, then interleaving.\n    # For minimal discomfort, we place elements like:\n    # left = a[::2]   -- every other from start\n    # right = a[1::2][::-1]  -- every other from index 1, reversed\n    # Then concatenate left + right.\n    left = []\n    right = []\n    for i in range(n):\n        if i % 2 == 0:\n            left.append(a[i])\n        else:\n            right.append(a[i])\n    # reverse right to keep smooth transitions at both junctions\n    right.reverse()\n    result = left + right\n    \n    print(' '.join(map(str, result)))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

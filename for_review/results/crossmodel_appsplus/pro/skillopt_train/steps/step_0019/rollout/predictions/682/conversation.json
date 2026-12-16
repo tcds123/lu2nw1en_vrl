@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    N = data[0]\n    A = data[1:1+N]\n    freq = [0] * (N+1)\n    for x in A:\n        freq[x] += 1\n    total_pairs = 0\n    for f in freq:\n        if f >= 2:\n            total_pairs += f * (f-1) // 2\n    out = []\n    for x in A:\n        f = freq[x]\n        if f < 2:\n            out.append(str(total_pairs))\n        else:\n            pairs_without = total_pairs - (f * (f-1) // 2) + ((f-1) * (f-2) // 2)\n            out.append(str(pairs_without))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

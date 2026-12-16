@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1].strip()\n    a = [int(c) for c in s]\n\n    # Find smallest divisor d of n such that d >= 2.\n    d = n\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            d = i\n            break\n        i += 1\n\n    # Partition points into d residue classes modulo d.\n    # Each class has n/d points evenly spaced around the circle.\n    # Operations on a class add/subtract k to all its points simultaneously.\n    # So all points in the same class must have the same initial value.\n    for r in range(d):\n        v = a[r]\n        for j in range(r + d, n, d):\n            if a[j] != v:\n                print(\"NO\")\n                return\n    print(\"YES\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNO\n--- want ---\nYES"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    for _ in range(t):\n        x1 = int(data[idx]); y1 = int(data[idx+1])\n        x2 = int(data[idx+2]); y2 = int(data[idx+3])\n        idx += 4\n        # The number of different sums on paths from (x1, y1) to (x2, y2)\n        # moving only down or right is:\n        #   (x2 - x1) * (y2 - y1) + 1\n        # Because the minimal sum uses the path that goes right first then down,\n        # and the maximal sum uses down first then right.\n        # All integer sums between min and max are achievable, and the difference\n        # between max and min is exactly (x2 - x1) * (y2 - y1).\n        # So the count is (max - min + 1) = (dx * dy + 1).\n        dx = x2 - x1\n        dy = y2 - y1\n        ans = dx * dy + 1\n        out_lines.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

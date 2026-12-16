@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    text = sys.stdin.read()\n    if not text:\n        print(0)\n        return\n\n    n = len(text)\n    total = n\n\n    # Split text into words (contiguous sequences of lowercase letters)\n    words = []\n    i = 0\n    while i < n:\n        if 'a' <= text[i] <= 'z':\n            j = i\n            while j < n and 'a' <= text[j] <= 'z':\n                j += 1\n            words.append(text[i:j])\n            i = j\n        else:\n            i += 1\n\n    # Trie to track which words have been seen\n    trie = {}\n    seen = set()\n\n    for w in words:\n        if w in seen:\n            # Find the minimum prefix length p such that among all seen words,\n            # exactly one word (the first occurrence of w) has w[:p] as prefix.\n            node = trie\n            p = 0\n            for ch in w:\n                if ch not in node:\n                    break\n                node = node[ch]\n                p += 1\n                if node.get('_cnt', 0) == 1:\n                    break\n            # Autocomplete saves (len(w) - p) clicks\n            total -= (len(w) - p)\n        else:\n            # Insert w into the trie, incrementing prefix counts\n            node = trie\n            for ch in w:\n                if ch not in node:\n                    node[ch] = {}\n                node = node[ch]\n                node['_cnt'] = node.get('_cnt', 0) + 1\n            seen.add(w)\n\n    print(total)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n11\n--- want ---\n10"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # Find the largest lovely divisor of n.\n    # A number is lovely iff it is square-free (no prime squared divides it).\n    # The largest square-free divisor of n is n with each prime's exponent reduced to 1.\n    result = 1\n    temp = n\n    d = 2\n    while d * d <= temp:\n        if temp % d == 0:\n            result *= d\n            while temp % d == 0:\n                temp //= d\n        d += 1\n    if temp > 1:\n        result *= temp\n    \n    sys.stdout.write(str(result) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

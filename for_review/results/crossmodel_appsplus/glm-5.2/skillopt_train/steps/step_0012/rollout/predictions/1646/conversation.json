@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); a = int(data[idx+1]); b = int(data[idx+2])\n        c = int(data[idx+3]); d = int(data[idx+4])\n        idx += 5\n        lo_grain = a - b\n        hi_grain = a + b\n        lo_total = n * lo_grain\n        hi_total = n * hi_grain\n        lo_pack = c - d\n        hi_pack = c + d\n        if lo_total <= hi_pack and lo_pack <= hi_total:\n            out.append(\"Yes\")\n        else:\n            out.append(\"No\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

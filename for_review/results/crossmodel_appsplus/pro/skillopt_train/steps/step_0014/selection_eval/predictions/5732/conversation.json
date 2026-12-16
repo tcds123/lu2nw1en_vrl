@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        R = int(next(it))\n        C = int(next(it))\n        stable = True\n        for r in range(R):\n            for c in range(C):\n                val = int(next(it))\n                # number of neighbours for cell (r, c)\n                adj = 4\n                if r == 0 or r == R - 1:\n                    adj -= 1\n                if c == 0 or c == C - 1:\n                    adj -= 1\n                if adj <= val:\n                    stable = False\n        out_lines.append(\"Stable\" if stable else \"Unstable\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

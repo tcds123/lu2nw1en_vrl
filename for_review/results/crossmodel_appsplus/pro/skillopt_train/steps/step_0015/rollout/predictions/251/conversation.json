@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # Pre-build the string up to the needed length\n    s = []\n    length = 0\n    num = 1\n    while length < n:\n        snum = str(num)\n        s.append(snum)\n        length += len(snum)\n        num += 1\n    \n    full = ''.join(s)\n    print(full[n - 1])\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

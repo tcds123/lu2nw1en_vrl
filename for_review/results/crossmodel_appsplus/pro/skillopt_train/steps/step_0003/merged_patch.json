@@ -1,0 +1,60 @@
+{
+  "reasoning": "Merging failure (high priority) and success (lower priority) patch groups. The failure group contributes two edits: 'CRITICAL: Output Length Management' (support=7) and 'Pre-Submission Output Verification' (support=8). The success group contributes seven distinct edits with support ranging 1-8. There are no direct conflicts: the success edits cover patterns not addressed by the failure edits. Since no conflicts exist, all failure edits are preserved, and all success edits are incorporated. Protected section markers are absent. The merged result contains 9 edits total.",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n\n## CRITICAL: Output Length Management\n- The ONLY thing that matters is the final ```python ... ``` block. The output must be EXACTLY one fenced code block. Do NOT write ANY text before the opening fence or after the closing fence. If you are running out of output tokens, DELETE all intermediate reasoning, commentary, and non-code text. A truncated code block results in instant failure, while missing commentary has zero cost.\n- Before generating the final code block, count your remaining budget and be ready to drop everything except the working program. The closing ``` must be the final characters of your response.\n- Never output placeholder, pseudo-code, or rambling if you cannot fit the full solution — erase text aggressively to make room.",
+      "support_count": 7,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n\n## Pre-Submission Output Verification\n- Before finalising, inspect the sample output given in the problem. Determine the exact Python class/type of the expected output: integer, float, string with quotes, list, tuple, etc.\n- If the expected output is a list (e.g., `[3]`, `[0, 1]`), you MUST print a Python list using `print(your_list)`. Do NOT print a bare integer, even if the list contains a single element.\n- If the expected output is a string with surrounding quotes (e.g., `\\\"210\\\"`), print with quotes. If it's a plain integer/float, print it with correct formatting.\n- After writing your code, trace the printed output for the given examples and confirm they match character-for-character (including brackets and commas) before finalising.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "## Edge Cases via Guard Clauses",
+      "content": "\n## Zeros as Parity Buffers\n- When the goal is a target product (e.g., 1 or -1) and operations cost 1 per +/-1 step, zeros are special: moving a zero to -1 or 1 both cost 1. If the count of negative numbers has the wrong parity, a single zero can fix the parity with no extra cost beyond the 1 already paid to make it non-zero. Only pay the extra +2 if zeros are absent and parity is wrong.",
+      "support_count": 1,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n\n## Multi Test-Case Input Iteration\n- When using an iterator over all tokens for multiple test cases, if a case is determined early (e.g., defeat is confirmed), still consume all remaining tokens for that case from the iterator to keep the iterator at the correct position for the next test case. This prevents misalignment without needing to break the loop structure.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n\n## State Machine via Loop Phases\n- For problems requiring validation of a sequence shape (increasing, constant, then decreasing), use a pointer/index that advances through consecutive phases in a single while loop. Check each phase's condition (e.g., strictly less, equal, strictly greater) sequentially and verify the pointer reaches the end. This avoids complex flags and multiple passes.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n\n## Prefix-Suffix DP Combination\n- For problems where you must exclude exactly one item (e.g., 'the last dish can exceed the time limit'), build prefix and suffix DP tables over the items. Then iterate the excluded item's index and combine `dp_prefix[i][t] + dp_suffix[i+1][capacity - t]` in O(K * capacity) per index.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n\n## Right-to-Left Scanning with Accumulators\n- When counting substrings or pairs that satisfy a forward-direction condition (e.g., start and end with different characters), scan the string from right to left while maintaining counts of seen characters. For each character, add the count of opposite characters seen so far to the answer. This replaces a naive O(n^2) with O(n).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n\n## Digit DP with a Condition Flag\n- For counting numbers where some suffix (or prefix) property must hold, process digits from the least significant to the most significant (right to left). Maintain DP state `[remainder][flag]` where `flag` indicates whether the required property has already been satisfied. This naturally handles suffix constraints.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n\n## Safe Loop Bounds for Divisor/Parameter Search\n- When deriving loop limits via integer square root (e.g., `max_d = int(math.isqrt(N))`), add a small safety margin (e.g., `+ 2`) to avoid off-by-one errors due to floating-point inaccuracies or edge cases near perfect squares.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

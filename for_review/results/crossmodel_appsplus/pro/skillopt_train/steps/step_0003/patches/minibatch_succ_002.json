@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Right-to-left single-pass counting for substring/conditional pairs (Trajectory 4: counting valid substrings by scanning reversed string and accumulating opposite-character counts)",
+    "Prefix-suffix DP combination for 'last item free' knapsack variant: compute prefix and suffix DP tables separately, then combine by iterating over a split point to answer queries of form 'best without item k' (Trajectory 5: T-1 bounded knapsack plus one last dish eaten after deadline)",
+    "DP with boolean flag to track condition satisfaction during digit-by-digit construction from right to left (Trajectory 7: counting n-digit numbers where any non-leading-zero suffix is divisible by k)",
+    "Safe integer overflow bound heuristic using isqrt + small epsilon for loop limits in number theory enumeration (Trajectory 3: enumerating d up to isqrt(B+1)+2 to ensure full coverage of divisor range)"
+  ],
+  "patch": {
+    "reasoning": "Across 8 successful trajectories, several recurring patterns are worth encoding: (1) right-to-left scanning with cumulative counts for efficient substring/pair counting (tr.4); (2) prefix-suffix DP tables combined at a split point to handle 'exclude one item' variants (tr.5); (3) digit DP with a flag to track condition satisfaction, especially processing digits from right/least-significant to left/most-significant (tr.7); (4) safe loop bounds for divisor enumeration using integer sqrt plus a small constant (tr.3). None of these patterns are currently in the skill document.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Prefix-Suffix DP Combination\n- For problems where you must exclude exactly one item (e.g., 'the last dish can exceed the time limit'), build prefix and suffix DP tables over the items. Then iterate the excluded item's index and combine `dp_prefix[i][t] + dp_suffix[i+1][capacity - t]` in O(K * capacity) per index."
+      },
+      {
+        "op": "append",
+        "content": "## Right-to-Left Scanning with Accumulators\n- When counting substrings or pairs that satisfy a forward-direction condition (e.g., start and end with different characters), scan the string from right to left while maintaining counts of seen characters. For each character, add the count of opposite characters seen so far to the answer. This replaces a naive O(n^2) with O(n)."
+      },
+      {
+        "op": "append",
+        "content": "## Digit DP with a Condition Flag\n- For counting numbers where some suffix (or prefix) property must hold, process digits from the least significant to the most significant (right to left). Maintain DP state `[remainder][flag]` where `flag` indicates whether the required property has already been satisfied. This naturally handles suffix constraints."
+      },
+      {
+        "op": "append",
+        "content": "## Safe Loop Bounds for Divisor/Parameter Search\n- When deriving loop limits via integer square root (e.g., `max_d = int(math.isqrt(N))`), add a small safety margin (e.g., `+ 2`) to avoid off-by-one errors due to floating-point inaccuracies or edge cases near perfect squares."
+      }
+    ]
+  },
+  "source_type": "success"
+}

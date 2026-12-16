@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    w, m, k = map(int, data)\n    \n    # Handle the case when we cannot even afford the first number\n    length = 0\n    while w > 0:\n        # find the number of digits of m\n        digits = len(str(m))\n        # The next power of 10\n        next_pow = 10 ** digits\n        # How many numbers are in the current block?\n        count = next_pow - m\n        # cost for one number in this block\n        cost = digits * k\n        # total cost for the whole block\n        total_cost = count * cost\n        \n        if total_cost <= w:\n            w -= total_cost\n            length += count\n            m = next_pow\n        else:\n            # we cannot afford the whole block\n            # how many can we afford?\n            can_buy = w // cost\n            length += can_buy\n            w = 0  # exhausted\n    print(length)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n\n    if x == y:\n        print('=')\n        return\n\n    # Special small cases to avoid precision issues\n    if x == 1:\n        print('<')\n        return\n    if y == 1:\n        print('>')\n        return\n\n    # For x,y >= 2, we can safely use logarithm\n    # Compare x^y and y^x by comparing y*log(x) vs x*log(y)\n    # Using decimal for high precision, or just float. But float has enough precision for up to 1e9.\n    # However we can also avoid floating point completely by:\n    # x^y < y^x <=> x^(1/x) < y^(1/y) for x,y >= e\n    # But simpler: compare y * ln(x) vs x * ln(y)\n    # Let's use math.log which is double precision, enough for this problem (since we only care about sign)\n\n    left = y * math.log(x)\n    right = x * math.log(y)\n\n    if left < right:\n        print('<')\n    elif left > right:\n        print('>')\n    else:\n        print('=')\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

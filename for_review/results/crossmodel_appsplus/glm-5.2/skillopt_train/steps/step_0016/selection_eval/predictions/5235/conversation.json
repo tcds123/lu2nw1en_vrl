@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Key insight: Cells on the same anti-diagonal (where `i + j` is constant) must all have the same value for every path to be palindromic. The path length is `n + m - 1`, so position `k` pairs with position `n + m - 2 - k`. For each pair of anti-diagonals, count the total 0s and 1s, and flip the minority.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        grid = []\n        for i in range(n):\n            row = []\n            for j in range(m):\n                row.append(int(data[idx])); idx += 1\n            grid.append(row)\n        total = n + m - 1\n        ans = 0\n        for k in range(total // 2):\n            cnt0 = 0\n            cnt1 = 0\n            # anti-diagonal k: cells where i + j = k\n            for i in range(n):\n                j = k - i\n                if 0 <= j < m:\n                    if grid[i][j] == 0:\n                        cnt0 += 1\n                    else:\n                        cnt1 += 1\n            # anti-diagonal total-1-k: cells where i + j = total-1-k\n            k2 = total - 1 - k\n            for i in range(n):\n                j = k2 - i\n                if 0 <= j < m:\n                    if grid[i][j] == 0:\n                        cnt0 += 1\n                    else:\n                        cnt1 += 1\n            ans += min(cnt0, cnt1)\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

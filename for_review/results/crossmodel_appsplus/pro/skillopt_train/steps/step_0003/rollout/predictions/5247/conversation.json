@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    # Find first index where sequence stops strictly increasing\n    i = 0\n    while i + 1 < n and a[i] < a[i+1]:\n        i += 1\n    \n    # Now i points to the start of the \"constant\" segment (or end of increasing)\n    # Skip the constant (equal) segment\n    while i + 1 < n and a[i] == a[i+1]:\n        i += 1\n    \n    # Now check that the rest is strictly decreasing\n    while i + 1 < n and a[i] > a[i+1]:\n        i += 1\n    \n    # If we reached the end, it's unimodal\n    if i == n - 1:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        a = data[idx]; idx += 1\n        b = data[idx]; idx += 1\n        c = data[idx]; idx += 1\n        n = len(a)\n        possible = True\n        for i in range(n):\n            ai = a[i]\n            bi = b[i]\n            ci = c[i]\n            # After swapping c_i with a_i or b_i, a_i and b_i become:\n            # swap with a_i: a_i -> ci, b_i -> bi\n            # swap with b_i: a_i -> ai, b_i -> ci\n            # We need some choice making final a_i == final b_i.\n            if not (ci == bi or ci == ai):\n                possible = False\n                break\n        out.append(\"YES\" if possible else \"NO\")\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

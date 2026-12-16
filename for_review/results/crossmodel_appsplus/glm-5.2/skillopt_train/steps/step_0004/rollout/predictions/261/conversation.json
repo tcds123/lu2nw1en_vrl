@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport json\n\ndef solve() -> None:\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    rooms = json.loads(data)\n    n = len(rooms)\n    if n == 0:\n        print(\"true\")\n        return\n    visited = [False] * n\n    visited[0] = True\n    stack = [0]\n    count = 1\n    while stack:\n        room = stack.pop()\n        for key in rooms[room]:\n            if not visited[key]:\n                visited[key] = True\n                count += 1\n                stack.append(key)\n    print(\"true\" if count == n else \"false\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

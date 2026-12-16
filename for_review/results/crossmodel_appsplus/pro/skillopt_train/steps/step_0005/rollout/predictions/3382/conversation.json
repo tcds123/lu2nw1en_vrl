@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    w = int(next(it))\n    h = int(next(it))\n    u1 = int(next(it))\n    d1 = int(next(it))\n    u2 = int(next(it))\n    d2 = int(next(it))\n\n    # Ensure stones are ordered by descending height for easier processing.\n    # First stone (higher): (stone_weight, height)\n    # Second stone (lower): (stone_weight, height)\n    if d1 < d2:\n        d1, d2 = d2, d1\n        u1, u2 = u2, u1\n\n    # Simulate from height h down to 1\n    weight = w\n    cur_h = h\n\n    # Process first (higher) stone if it exists at or below current height.\n    while cur_h > 0:\n        weight += cur_h\n        if cur_h == d1:\n            weight -= u1\n            if weight < 0:\n                weight = 0\n        elif cur_h == d2:\n            weight -= u2\n            if weight < 0:\n                weight = 0\n        cur_h -= 1\n\n    # At cur_h == 0 the snowball stops. No further increase.\n    print(weight)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

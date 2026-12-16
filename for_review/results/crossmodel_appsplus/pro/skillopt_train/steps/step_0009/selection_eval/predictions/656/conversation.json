@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    # We need to pick exactly m*k largest elements overall,\n    # because in each of the k groups we sum m largest elements.\n    # The sum of beauties is simply the sum of the m*k largest elements of the whole array.\n    # Now we need to produce a valid partition into k groups, each of size >= m,\n    # such that the selected m*k elements are exactly the ones counted in their groups.\n    # We can always do this if we place m chosen elements into each group,\n    # and fill the rest with the remaining elements.\n    # We just need to output the split points.\n    \n    # Create list of pairs (value, index) and sort by value descending.\n    indexed = [(a[i], i) for i in range(n)]\n    # We'll mark the top m*k elements.\n    # Since there can be ties, we just pick any m*k with largest values.\n    indexed.sort(key=lambda x: (-x[0], x[1]))\n    \n    chosen = [False] * n\n    total_beauty = 0\n    for i in range(m * k):\n        val, idx = indexed[i]\n        chosen[idx] = True\n        total_beauty += val\n    \n    # Output total beauty\n    print(total_beauty)\n    \n    # Now we need to partition into k subarrays, each of length at least m,\n    # and each containing exactly m chosen elements.\n    # We can do a greedy scan: collect m chosen elements, then cut.\n    splits = []\n    cnt = 0\n    for i in range(n):\n        if chosen[i]:\n            cnt += 1\n        if cnt == m and len(splits) < k - 1:\n            splits.append(i + 1)\n            cnt = 0\n        # Do not cut after last group\n    \n    if splits:\n        print(' '.join(map(str, splits)))\n    else:\n        # k=1 should not happen because k>=2 per constraints\n        print()\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n12\n1 5\n--- want ---\n12\n4 5"
+  }
+]

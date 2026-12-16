@@ -1,0 +1,62 @@
+{
+  "step": 4,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 18,
+  "failure_patterns": [
+    {
+      "pattern": "IncompleteTrajectory: Trajectories ended with nonzero returncode=1, indicating truncated output, incomplete code block, or commentary before/after the required Python fence.",
+      "count": 8,
+      "task_ids": [
+        "104",
+        "1103",
+        "1583",
+        "2905",
+        "4801",
+        "509",
+        "6074",
+        "7071"
+      ]
+    },
+    {
+      "pattern": "FormatMismatch: Trajectory produced output 'false' instead of '[True]' (wrong type/format), and another produced 'yes/yes' instead of 'no/yes' (wrong logic/format).",
+      "count": 10,
+      "task_ids": [
+        "142",
+        "1606",
+        "2191",
+        "2591",
+        "261",
+        "3924",
+        "4301",
+        "4651",
+        "4717",
+        "83"
+      ]
+    }
+  ],
+  "score_before": 0.5151515151515151,
+  "score_after": 0.5151515151515151,
+  "rejected_edits": [
+    {
+      "op": "replace",
+      "content": "## Output\n- Your ONLY deliverable is a single ```python ... ``` code block containing the full, correct, self-contained Python program. No text before the opening fence, no text after the closing fence. No explanations, no markdown prose, no partial thoughts. If you approach your output token limit, aggressively delete EVERYTHING except the code block. A truncated code block fails instantly; missing commentary costs nothing. The closing ``` must be the very last characters of your response.",
+      "target": "## Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code."
+    },
+    {
+      "op": "append",
+      "content": "## Preventing Truncation and Runtime Errors\n- Prefer iterative BFS/DFS using explicit stacks/queues over recursion for problems with grids up to 500×500 (250k cells) or trees up to 100k nodes. If recursion is unavoidable, add `sys.setrecursionlimit(1000000)` at the top.\n- Write complete code with a single `print` or `sys.stdout.write` of the answer. Strip all debugging `print`s and ensure the program can reach the output statement. A program that is cut off before the final output statement fails immediately.",
+      "target": ""
+    },
+    {
+      "op": "append",
+      "content": "\n## Sequential Scheduling with Periods\n- When each step must occur on a day strictly after the previous step, and the i-th step has a start s_i and period d_i (available at s_i, s_i+d_i, ...), maintain `last = 0`. For each step:\n  - if `last < s_i`, set `last = s_i`;\n  - else set `last = s_i + ((last + 1 - s_i + d_i - 1) // d_i) * d_i`.\n- This avoids simulation and handles large step counts efficiently.\n",
+      "target": ""
+    },
+    {
+      "op": "append",
+      "content": "\n## Threshold Conditions via Prefix Transformation\n- When a condition depends on sum over a subarray exceeding a multiple of its length (e.g., sum > C * len), transform each element a[i] to (a[i] - C) and build a prefix array. The condition reduces to finding indices where pref[r] > pref[l]. This converts a two-variable constraint into a simple inequality on prefix values.\n",
+      "target": ""
+    }
+  ]
+}

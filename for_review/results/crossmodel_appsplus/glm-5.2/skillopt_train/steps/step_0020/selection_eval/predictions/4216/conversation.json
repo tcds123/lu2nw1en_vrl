@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(x) for x in data[2:2+n]]\n    \n    mask = (1 << k) - 1\n    # For each element, we can choose a[i] or a[i] ^ mask.\n    # XOR of segment [l,r] != 0 iff prefix[r] != prefix[l-1].\n    # We want to maximize the number of pairs (i < j) with prefix[i] != prefix[j].\n    # Total pairs = n*(n+1)//2. Minimize pairs with prefix[i] == prefix[j].\n    # For each value v, if it appears c times, it contributes c*(c-1)//2 bad pairs.\n    # So we minimize sum over v of c_v*(c_v-1)/2.\n    # Greedy: process left to right, at each step choose the option (a[i] or a[i]^mask)\n    # that currently has the smaller count, to minimize the increase in bad pairs.\n    \n    from collections import defaultdict\n    cnt = defaultdict(int)\n    cnt[0] = 1  # prefix before first element\n    \n    bad = 0\n    pref = 0\n    \n    for i in range(n):\n        # option 1: use a[i]\n        p1 = pref ^ a[i]\n        # option 2: use a[i] ^ mask\n        p2 = pref ^ (a[i] ^ mask)\n        \n        c1 = cnt.get(p1, 0)\n        c2 = cnt.get(p2, 0)\n        \n        if c1 <= c2:\n            bad += c1\n            cnt[p1] = c1 + 1\n            pref = p1\n        else:\n            bad += c2\n            cnt[p2] = c2 + 1\n            pref = p2\n    \n    total = n * (n + 1) // 2\n    print(total - bad)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

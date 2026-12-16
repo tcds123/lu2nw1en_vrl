@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        a = list(map(int, data[idx:idx + n])); idx += n\n        if n == 2:\n            out.append(\"1\")\n            continue\n        depth = 1\n        cnt = 1\n        i = 2\n        while i < n:\n            prev_cnt = cnt\n            cnt = 0\n            for _ in range(prev_cnt):\n                j = i\n                while j < n and a[j] > a[j - 1]:\n                    j += 1\n                cnt += j - i\n                i = j\n            depth += 1\n        out.append(str(depth))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: timeout"
+  }
+]

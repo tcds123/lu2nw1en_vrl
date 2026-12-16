@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef HyVij():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    weapons = data[1:1+n]\n    even_count = sum(1 for w in weapons if int(w) % 2 == 0)\n    odd_count = n - even_count\n    if even_count > odd_count:\n        print(\"READY FOR BATTLE\")\n    else:\n        print(\"NOT READY\")\n\nHyVij()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

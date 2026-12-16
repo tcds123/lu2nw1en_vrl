@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def maxWidthRamp(self, A: List[int]) -> int:\n        n = len(A)\n        # Create a decreasing stack of indices where values are decreasing\n        stack = []\n        for i in range(n):\n            if not stack or A[i] < A[stack[-1]]:\n                stack.append(i)\n        \n        max_width = 0\n        # Traverse from right to left\n        for j in range(n - 1, -1, -1):\n            while stack and A[stack[-1]] <= A[j]:\n                max_width = max(max_width, j - stack.pop())\n            if not stack:\n                break\n        \n        return max_width\n\ndef main():\n    # Read all input\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    \n    # Parse the input - it could be in various formats\n    # Try to extract numbers from the input string\n    import re\n    numbers = re.findall(r'\\d+', data)\n    A = [int(x) for x in numbers]\n    \n    sol = Solution()\n    result = sol.maxWidthRamp(A)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n[4]"
+  }
+]

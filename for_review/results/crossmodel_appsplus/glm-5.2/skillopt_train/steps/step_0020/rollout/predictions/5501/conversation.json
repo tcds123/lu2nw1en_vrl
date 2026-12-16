@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight is that a number is quasi-palindromic if we can add leading zeros to make it a palindrome. This means we need to find some number of leading zeros `k` such that the resulting string is a palindrome.\n\nFor a string with leading zeros to be a palindrome, the trailing characters must also be zeros (to match the leading zeros). So if we add `k` leading zeros, the last `k` characters of the original number must also be zeros.\n\nThe approach: try adding 0, 1, 2, ... leading zeros. For each `k`, the last `k` digits of the original number must be '0', and the remaining middle portion (after removing those trailing zeros) must itself be a palindrome.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = data[0]\n    n = len(x)\n    \n    for k in range(n + 1):\n        # Add k leading zeros\n        s = '0' * k + x\n        m = len(s)\n        # Check if palindrome\n        if s == s[::-1]:\n            print(\"YES\")\n            return\n    \n    print(\"NO\")\n\nsolve()\n```\n\nWait, let me verify with examples:\n- \"131\": k=0, s=\"131\", palindrome? Yes. Output YES. ✓\n- \"320\": k=0, \"320\" no. k=1, \"0320\" no. k=2, \"00320\" no. k=3, \"000320\" no. Output NO. ✓\n- \"2010200\": k=0, \"2010200\" → reverse \"0020102\" no. k=1, \"02010200\" → reverse \"00201020\" no. k=2, \"002010200\" → reverse \"002010200\" yes! Output YES. ✓\n\nThe solution works.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = data[0]\n    n = len(x)\n    \n    for k in range(n + 1):\n        s = '0' * k + x\n        if s == s[::-1]:\n            print(\"YES\")\n            return\n    \n    print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    a = []\n    for _ in range(n):\n        row = [int(next(it)) for _ in range(m)]\n        a.append(row)\n    \n    def is_symmetric_up_to(k):\n        # check if the first k rows are symmetric with the next k rows\n        # i.e., for i in [0, k-1], a[i] == a[2k-1-i]\n        for i in range(k):\n            if a[i] != a[2*k - 1 - i]:\n                return False\n        return True\n    \n    rows = n\n    while rows > 0:\n        if rows % 2 == 1:\n            break\n        half = rows // 2\n        if is_symmetric_up_to(half):\n            rows = half\n        else:\n            break\n    \n    print(rows)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

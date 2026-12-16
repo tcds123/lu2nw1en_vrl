@@ -1,0 +1,67 @@
+{
+  "reasoning": "Failure patches take priority. Only one of the six success-driven edits overlaps with a failure edit: 'Integer Ceil Division' (success) vs. no direct overlap. The other five success edits cover patterns NOT addressed by failure edits (Sequential Scheduling, Combinatorics large n small k, Threshold Prefix Transformation, Segment-Max Divide and Conquer, Combinatorial Counting for Repeated Patterns). All five are preserved with their support_count and source_type. The failure edit group (5 edits) is kept intact as it addresses critical output/truncation/algorithm issues with higher support counts and failure priority.",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "## Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code.",
+      "content": "## Output\n- Your ONLY deliverable is a single ```python ... ``` code block containing the full, correct, self-contained Python program. No text before the opening fence, no text after the closing fence. No explanations, no markdown prose, no partial thoughts. If you approach your output token limit, aggressively delete EVERYTHING except the code block. A truncated code block fails instantly; missing commentary costs nothing. The closing ``` must be the very last characters of your response.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "## Input/Output Handling",
+      "content": "## CRITICAL: Token Budget and Output Truncation\n- The ONLY thing that matters is the final ```python ... ``` block. If your response is going to be long, aggressively drop all explanatory text and commentary. Never let the closing ``` be omitted. An incomplete code block results in immediate failure.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "## Output Type and Wrapper Verification\n- Before finalising your program, examine the sample output in the problem statement. Determine the exact Python type/format expected: bare integer, list (`[0]`, `[1, 2, 3]`), quoted string (`\"210\"`), Boolean (`True`/`False`), or container-wrapped item (`['\"ana\"']`).\n- Print exactly that format. If the sample shows list syntax even for a single element, print a list. If it shows quoted strings, print quotes. If it shows a list containing a quoted string, print a list containing the quoted string.\n- Trace your logic against the given examples character-for-character (including brackets, commas, quotes, and case) before emitting the code block. Do not assume a bare value is acceptable when the sample shows a container.",
+      "support_count": 3,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "## Preventing Truncation and Runtime Errors\n- Prefer iterative BFS/DFS using explicit stacks/queues over recursion for problems with grids up to 500×500 (250k cells) or trees up to 100k nodes. If recursion is unavoidable, add `sys.setrecursionlimit(1000000)` at the top.\n- Write complete code with a single `print` or `sys.stdout.write` of the answer. Strip all debugging `print`s and ensure the program can reach the output statement. A program that is cut off before the final output statement fails immediately.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "## Strictly Increasing Subsequence Partitioning (Patience Sorting)\n- When partitioning a sequence into strictly increasing subsequences (same color requires A_i < A_j), the minimum number of colors equals the length of the longest non-decreasing subsequence (A_i >= A_j).\n- Compute this with patience sorting over non-decreasing chains: maintain a list `tails` where `tails[k]` is the minimum tail of a non-decreasing subsequence of length k+1. For each element x, binary search for the first tail that is **> x** and replace it with x; if x is >= all tails, append x. Using `< x` instead computes strictly decreasing chains—verify the comparator direction against the problem's definition of allowed same-color values.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Sequential Scheduling with Periods\n- When each step must occur on a day strictly after the previous step, and the i-th step has a start s_i and period d_i (available at s_i, s_i+d_i, ...), maintain `last = 0`. For each step:\n  - if `last < s_i`, set `last = s_i`;\n  - else set `last = s_i + ((last + 1 - s_i + d_i - 1) // d_i) * d_i`.\n- This avoids simulation and handles large step counts efficiently.\n",
+      "support_count": 6,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Combinatorics with Large n, Small k\n- When n is large (≤ 1e9) but k is small (≤ 2e5), compute C(n, k) modulo MOD using:\n  - numerator = product of (n - i) for i in 0..k-1,\n  - denominator = k!,\n  - result = numerator * pow(denominator, MOD-2, MOD) % MOD.\n- This avoids impossible factorial precomputation and uses Fermat's little theorem for modular inverse.\n",
+      "support_count": 6,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Threshold Conditions via Prefix Transformation\n- When a condition depends on sum over a subarray exceeding a multiple of its length (e.g., sum > C * len), transform each element a[i] to (a[i] - C) and build a prefix array. The condition reduces to finding indices where pref[r] > pref[l]. This converts a two-variable constraint into a simple inequality on prefix values.\n",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Segment-Max-Based Counting with Divide and Conquer\n- For problems counting pairs (l,r) where p[l] + p[r] = max in segment, use divide-and-conquer: find the index of the global maximum in the current segment via sparse table/segment tree, then iterate over the smaller side while looking up the needed partner via position array. Recurse on left and right subsegments. Total complexity O(n log n) due to smaller-half iteration.\n",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Combinatorial Counting for Repeated Patterns\n- When a base string/array S is repeated K times and you need to count subsequences or pairs (e.g., \"ab\"), compute intra-segment counts per copy and inter-segment cross counts using `cnt_a * cnt_b * (K*(K-1)//2)` instead of iterating over the full K-length concatenation.\n- This avoids O(N*K) time and works for any pattern where cross interactions are independent of position within a segment.\n",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

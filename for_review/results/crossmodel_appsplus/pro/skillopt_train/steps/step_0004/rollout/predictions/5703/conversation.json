@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    r = list(map(int, data[1:1+n]))\n    \n    max_len = 0\n    # We need to find the longest segment where sum > 100 * len\n    # => sum - 100*len > 0\n    # Define prefix sums: pref[i] = sum_{k=1..i} (r_k - 100)\n    # Then sum over [l+1..r] = pref[r] - pref[l] > 0\n    # We want max (r - l) such that pref[r] > pref[l]\n    pref = [0] * (n + 1)\n    # pref[0] = 0\n    for i in range(1, n + 1):\n        pref[i] = pref[i-1] + (r[i-1] - 100)\n    \n    # For each r, find the earliest l with pref[l] < pref[r] to maximize r - l\n    # Since n <= 5000, O(n^2) is perfectly fine\n    for right in range(1, n + 1):\n        for left in range(right):\n            if pref[right] > pref[left]:\n                if right - left > max_len:\n                    max_len = right - left\n    print(max_len)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

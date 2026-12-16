@@ -1,0 +1,20 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Precompute over max query value across all test cases, then answer each query in O(1) via prefix array lookup",
+    "Use ceiling division (a + b - 1) // b instead of math.ceil or float division for integer round-up",
+    "Parse colon-separated time strings (hh:mm) into total minutes for arithmetic, format back with f-string for output",
+    "Early-exit BFS: return immediately when target node is dequeued to avoid unnecessary traversal"
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and represent reusable competitive programming idioms not yet covered in the skill. Precomputation + prefix lookup is a broadly applicable strategy for multi-test-case problems. Ceiling division is a common arithmetic shortcut. Time-in-minutes conversion and early-exit BFS are concrete implementation patterns that generalize across many problem types.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Deferred State Updates for Grouped Transitions",
+        "content": "\n### Precomputation with Prefix Lookup\nWhen a problem has multiple test cases each querying over a range (e.g., sum of primes up to N, count of something up to X), **read all queries first, find the maximum, precompute once up to that maximum, then answer each query in O(1)** via a prefix array:\n```python\nns = [int(data[i+1]) for i in range(t)]\nmax_n = max(ns)\n# Precompute prefix array up to max_n\nprefix = [0] * (max_n + 1)\n# ... fill prefix ...\nout = [str(prefix[n]) for n in ns]\n```\nThis avoids recomputing per test case and is essential when T is large but the max value is bounded.\n\n### Ceiling Division\nUse integer arithmetic `(a + b - 1) // b` for ceiling division instead of `math.ceil(a / b)` or float-based approaches. This avoids floating-point precision issues and is idiomatic:\n```python\nsheets_per_person = (n + s - 1) // s  # ceil(n / s)\npacks = (total_sheets + p - 1) // p   # ceil(total / p)\n```\n\n### Time as Minutes Conversion\nFor problems involving time in `hh:mm` format, convert to total minutes for arithmetic, then convert back for output:\n```python\nhh, mm = token.split(':')\ntotal = int(hh) * 60 + int(mm)\n# ... arithmetic on total minutes ...\nsys.stdout.write(f\"{total // 60:02d}:{total % 60:02d}\")\n```\nFor circular time problems (e.g., gaps on a 24-hour clock), sort times and check the wrap-around gap using `(nxt + 1440) - cur`.\n\n### Early-Exit BFS\nWhen finding shortest path to a specific target, return immediately upon reaching the target instead of completing the full BFS traversal:\n```python\nif v == t:\n    sys.stdout.write(str(dist[v]))\n    return\n```\nThis saves computation when the target is found early and avoids building the full distance array."
+      }
+    ]
+  },
+  "source_type": "success"
+}

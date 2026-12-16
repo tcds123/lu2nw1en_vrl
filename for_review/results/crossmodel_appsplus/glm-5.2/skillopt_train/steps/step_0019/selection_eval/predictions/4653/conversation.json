@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    pts = [(int(data[i]), int(data[i+1])) for i in range(0, 6, 2)]\n    \n    # Check if all three points are collinear (either same x or same y)\n    if pts[0][0] == pts[1][0] == pts[2][0] or pts[0][1] == pts[1][1] == pts[2][1]:\n        print(1)\n        return\n    \n    # Check if two points share x and the third's y is strictly between them,\n    # or two points share y and the third's x is strictly between them.\n    # In these cases the middle point blocks the L-path, so we need 3 segments.\n    for i in range(3):\n        for j in range(3):\n            if i == j:\n                continue\n            k = 3 - i - j\n            if pts[i][0] == pts[j][0]:\n                lo = min(pts[i][1], pts[j][1])\n                hi = max(pts[i][1], pts[j][1])\n                if lo < pts[k][1] < hi:\n                    print(3)\n                    return\n            if pts[i][1] == pts[j][1]:\n                lo = min(pts[i][0], pts[j][0])\n                hi = max(pts[i][0], pts[j][0])\n                if lo < pts[k][0] < hi:\n                    print(3)\n                    return\n    \n    # Otherwise an L-shaped path (2 segments) works.\n    print(2)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

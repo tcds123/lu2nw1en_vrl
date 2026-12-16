@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef getWinner(arr: List[int], k: int) -> int:\n    n = len(arr)\n    max_val = max(arr)\n    \n    # If k >= n-1, the maximum element will eventually win\n    # because it will have to face all others and will get enough consecutive wins\n    if k >= n - 1:\n        return max_val\n        \n    current_winner = arr[0]\n    consecutive_wins = 0\n    \n    for i in range(1, n):\n        if current_winner > arr[i]:\n            consecutive_wins += 1\n        else:\n            current_winner = arr[i]\n            consecutive_wins = 1\n            \n        if consecutive_wins == k:\n            return current_winner\n    \n    # If we went through all elements without finding a winner with k consecutive wins,\n    # then the maximum element is the winner\n    return max_val\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    \n    # Read array\n    n = len(data) - 1  # Last token is k\n    arr = list(map(int, data[:-1]))\n    k = int(data[-1])\n    \n    result = getWinner(arr, k)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

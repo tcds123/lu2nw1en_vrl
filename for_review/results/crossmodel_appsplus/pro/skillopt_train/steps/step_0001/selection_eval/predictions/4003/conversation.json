@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nfrom typing import List\nimport sys\n\nclass Solution:\n    def PredictTheWinner(self, nums: List[int]) -> bool:\n        n = len(nums)\n        # dp[i][j] = max net score (player1 - player2) for subarray nums[i..j]\n        dp = [[0] * n for _ in range(n)]\n        \n        # Base cases: when i == j, only one element\n        for i in range(n):\n            dp[i][i] = nums[i]\n        \n        # Fill dp for lengths 2 to n\n        for length in range(2, n + 1):\n            for i in range(n - length + 1):\n                j = i + length - 1\n                # Player picks either left or right, and subtracts what opponent gets\n                dp[i][j] = max(nums[i] - dp[i+1][j], nums[j] - dp[i][j-1])\n        \n        return dp[0][n-1] >= 0\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    \n    # Input format: space-separated integers representing the array\n    nums = list(map(int, data))\n    \n    sol = Solution()\n    result = sol.PredictTheWinner(nums)\n    # Output as \"True\" or \"False\" with capital first letter\n    print(str(result))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

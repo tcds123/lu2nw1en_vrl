@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Use a stack: push opening brackets, and for each closing bracket, if the stack is empty it's impossible; otherwise pop the top and if the types don't match, increment the replacement count.\n\n```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n    opening = set('<{[(')\n    closing = set('>}])')\n    match = {'>': '<', '}': '{', ']': '[', ')': '('}\n    stack = []\n    ans = 0\n    for ch in s:\n        if ch in opening:\n            stack.append(ch)\n        else:\n            if not stack:\n                print(\"Impossible\")\n                return\n            top = stack.pop()\n            if match[ch] != top:\n                ans += 1\n    if stack:\n        print(\"Impossible\")\n    else:\n        print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

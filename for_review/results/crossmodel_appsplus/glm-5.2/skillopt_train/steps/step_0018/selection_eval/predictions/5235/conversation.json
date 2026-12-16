@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "For a path of length `n+m-1`, cells at positions `k` and `n+m-1-k` must be equal. All cells at the same anti-diagonal (where `i+j` is constant) must have the same value. For each pair of anti-diagonals at distance `d` and `n+m-2-d`, all cells in both must be equal. Count zeros and ones in each pair, add the minority count.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        grid = []\n        for i in range(n):\n            row = []\n            for j in range(m):\n                row.append(int(data[idx])); idx += 1\n            grid.append(row)\n        \n        total = n + m - 1\n        ans = 0\n        for d in range(total // 2):\n            zeros = 0\n            ones = 0\n            for i in range(n):\n                for j in range(m):\n                    if i + j == d or i + j == total - 1 - d:\n                        if grid[i][j] == 0:\n                            zeros += 1\n                        else:\n                            ones += 1\n            ans += min(zeros, ones)\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

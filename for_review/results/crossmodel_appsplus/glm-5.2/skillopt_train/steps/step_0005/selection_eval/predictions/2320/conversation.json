@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    g = s.index('G')\n    t = s.index('T')\n    if g > t:\n        g, t = t, g\n    ok = True\n    i = g\n    while i < t:\n        if s[i + k] == '#':\n            ok = False\n            break\n        i += k\n    if i != t:\n        ok = False\n    sys.stdout.write(\"YES\" if ok else \"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

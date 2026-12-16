@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "This is the classic **Frobenius / Coin Problem**.\n\n**Key facts:**\n- If `gcd(zombies) > 1`, only multiples of the gcd are representable → infinitely many unrepresentable → return `-1`.\n- If `1` is in the list, every number is representable → return `0`.\n- Otherwise (gcd = 1), the largest non-representable number (Frobenius number) is finite. Use the standard DP/coin-change approach: `reachable[i]` = True if `i` is representable. The answer is the largest `i < sum` that is not reachable.\n\n**DP approach:** Let `S = sum(zombies)`. All numbers `≥ S` are guaranteed reachable when gcd=1 (since among any `S` consecutive integers, at least one is reachable, and adding the smallest coin covers the rest). So we only need to check up to `S-1`. Use a boolean array of size `S`, mark reachable sums, and find the largest unreachable.\n\n**Complexity:** O(n * S) where S ≤ 10*1000 = 10000, very fast.\n\n```python\nimport sys\nfrom math import gcd\nfrom functools import reduce\n\ndef survivor(zombies):\n    if not zombies:\n        return 0\n    g = reduce(gcd, zombies)\n    if g != 1:\n        return -1\n    if 1 in zombies:\n        return 0\n    S = sum(zombies)\n    reachable = [False] * S\n    reachable[0] = True\n    for z in zombies:\n        for i in range(z, S):\n            if reachable[i - z]:\n                reachable[i] = True\n    for i in range(S - 1, -1, -1):\n        if not reachable[i]:\n            return i\n    return 0\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        print(0)\n        return\n    # Try parsing as JSON-style list first\n    s = data.strip()\n    if s.startswith('['):\n        s = s[1:]\n    if s.endswith(']'):\n        s = s[:-1]\n    parts = s.replace(',', ' ').split()\n    zombies = [int(x) for x in parts]\n    print(survivor(zombies))\n\nmain()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

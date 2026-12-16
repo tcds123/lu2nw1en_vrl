@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    \n    # Find positions of 'G' and 'T'\n    g = s.index('G')\n    t = s.index('T')\n    \n    # Check if they are reachable: they must be at same remainder modulo k\n    if (t - g) % k != 0:\n        print(\"NO\")\n        return\n    \n    # Determine direction: step is +k if t > g else -k\n    step = k if t > g else -k\n    pos = g\n    # Traverse until we reach t, checking obstacles\n    while pos != t:\n        pos += step\n        if pos < 0 or pos >= n or s[pos] == '#':\n            print(\"NO\")\n            return\n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

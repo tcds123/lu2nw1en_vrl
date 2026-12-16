@@ -1,0 +1,33 @@
+{
+  "batch_size": 6,
+  "success_patterns": [
+    "Multi-source Dijkstra with virtual source for shortest distance from any storage/facility to all nodes.",
+    "Parity/mask prefix technique for subarray validity requiring at most one odd-count color (popcount ≤ 1).",
+    "Forming teams that remove 3 from a 'free' pool without tracking identities, implemented as a simple counter decrement.",
+    "Counting distinct positive values in a non-decreasing array to compute minimum number of limited-vocabulary summands using ceiling formula.",
+    "Greedy simulation with bucketed availability: pick next student whose required handshake count equals current free count; if none and free ≥ 3, form a team (decrement free).",
+    "Increment-and-search for next year with distinct digits using while loop and set length check."
+  ],
+  "patch": {
+    "reasoning": "These patterns represent algorithmic techniques that appear across multiple successful trajectories and are not yet covered by the skill. Multi-source Dijkstra via virtual source initialization, parity-bitmask prefix scans for subarray problems with popcount constraints, bucket-based greedy simulation with 'free pool' abstraction, and distinct-value counting with ceiling formulas are all broadly applicable patterns worth encoding. The team-forming counter abstraction is particularly clever and simplifies complex state tracking.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Multi-Source Dijkstra via Virtual Source Initialization\n- When computing the minimum distance from ANY of a set of source nodes to all other nodes, push all source nodes into the priority queue with distance 0 at the start, rather than running Dijkstra from each source separately. This is equivalent to adding a virtual source with zero-weight edges to all real sources and runs in O((V+E) log V) regardless of the number of sources.\n- After the multi-source Dijkstra completes, the distance array holds `dist[v] = min_{s in sources} dist(s, v)`."
+      },
+      {
+        "op": "append",
+        "content": "## Subarray Validity via Prefix Bitmask Parity\n- When a subarray is valid if at most one value/color appears an odd number of times (i.e., popcount of parity mask ≤ 1), maintain a running XOR prefix of (1 << value) for each element. A subarray [l, r] is valid if `pref[r] ^ pref[l-1]` equals 0 or a power of two.\n- To find the longest valid subarray, scan left to right storing the first occurrence of each prefix mask in a dict. At position r, check `pref[r]` (for popcount 0) and `pref[r] ^ (1 << c)` for each possible color c (for popcount 1). Update max length using `r - first_occ[target]`."
+      },
+      {
+        "op": "append",
+        "content": "## State Abstraction with Counter Decrement for Removed Groups\n- When groups of fixed size (e.g., teams of 3) can be formed from an active pool and become permanently inactive (no longer interact with future arrivals), you do not need to track which specific members are in teams. Simply maintain a counter `free` of active individuals. When a team forms, decrement `free` by the group size. Future arrivals only interact with the remaining `free` individuals.\n- This abstraction is valid when the identities of removed members do not affect any future constraints (e.g., they stop greeting, stop competing). It transforms a complex selection problem into a simple counter manipulation."
+      },
+      {
+        "op": "append",
+        "content": "## Ceiling Division for Capacity Partitioning\n- When `m` arrays each have capacity `k` for distinct values and must jointly cover `D` distinct values (with optional shared zero), the minimal `m` for `k ≥ 2` is:\n  - `m = 1` if `D ≤ k`.\n  - `m = ceil((D - 1) / (k - 1))` if `D > k`.\n- Use integer ceiling division: `(D - 1 + k - 2) // (k - 1)` for `k ≥ 2`. This pattern generalizes to any resource with per-unit capacity `c` where one unit can hold the \"zero/inactive\" value without cost."
+      }
+    ]
+  },
+  "source_type": "success"
+}

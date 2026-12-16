@@ -1,0 +1,27 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Using math.gcd on differences to find all K with equal remainders (reduce modulo problem to divisor enumeration of GCD of pairwise differences)",
+    "Leveraging Wilson's theorem / modular factorial cutoff: when N ≥ MOD (a prime), N! ≡ 0 mod MOD, avoiding large loops for N up to 10^18",
+    "Computing sum_{b=1}^{n} floor(n/b) in O(√n) using the floor-sum trick (2 * sum_{i=1}^{√n} floor(n/i) - √n²) for counting pairs where GCD(A,B)=B",
+    "Reducing a graph orientation problem to per-component tree/cycle detection: isolated vertices count 1; a tree component adds 1; a component with a cycle adds 0",
+    "Using a fixed-size frequency array (e.g., size 100001) when value range is small and bounded, incrementally building counts while reading input",
+    "Detecting triangles efficiently via edge intersection: for each edge (u,v), iterate over the smaller adjacency list of one endpoint and check membership in the other's set, with O(m·√m) or O(m·deg) expected time",
+    "Accumulating output lines in a list and writing with sys.stdout.write('\\n'.join(out_lines)) for multi-test-case efficiency",
+    "Applying guard-clause return when input data is empty (if not data: return) to avoid index errors"
+  ],
+  "patch": {
+    "reasoning": "These trajectories all passed. While they exhibit good practices, most are already captured by the current skill (e.g., iter over data with iter/next, efficient counting, modular arithmetic, output buffering, guard clauses). Two techniques appear in multiple trajectories and are not yet covered: (1) using the GCD-of-differences approach for equal-remainder problems (Trajectories 2 and 5), and (2) the floor-sum trick for computing sum_{b=1}^{n} floor(n/b) in O(√n) (Trajectory 4, and also Trajectory 2's divisor enumeration implicitly uses √n ideas). Adding these as dedicated efficiency patterns can help future agents recognize these problem types faster.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## GCD and Divisor Patterns\n- For problems where you need K > 1 such that all `arr[i] % K` are equal, observe that this is equivalent to `K` dividing all differences `|arr[i] - arr[0]|`. Compute `g = gcd` of all differences, then iterate up to `√g` to collect all divisors > 1.\n- When checking if any element divides all others, compute the overall `gcd`, then test whether that `gcd` or any divisor of it appears in the array (using a set for O(1) lookup). If `gcd` itself is present, output it; otherwise enumerate divisors of `gcd` up to `√gcd`."
+      },
+      {
+        "op": "append",
+        "content": "\n## Sum of Floors in √n\n- For sums of the form `∑_{b=1}^{n} ⌊n/b⌋`, use the integer-square-root trick: let `m = ⌊√n⌋`, compute `s = ∑_{i=1}^{m} ⌊n/i⌋`, then `total = 2·s - m²`. This reduces O(n) to O(√n) and is useful for counting ordered pairs `(A,B)` where `B|A`, or similar divisor-counting queries."
+      }
+    ]
+  },
+  "source_type": "success"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    if not data:\n        return\n    s1 = data[0] if len(data) > 0 else \"\"\n    s2 = data[1] if len(data) > 1 else \"\"\n    \n    from collections import Counter\n    c1 = Counter(ch for ch in s1 if ch.islower())\n    c2 = Counter(ch for ch in s2 if ch.islower())\n    \n    all_letters = set(c1.keys()) | set(c2.keys())\n    parts = []\n    \n    for letter in all_letters:\n        cnt1 = c1.get(letter, 0)\n        cnt2 = c2.get(letter, 0)\n        mx = max(cnt1, cnt2)\n        if mx <= 1:\n            continue\n        if cnt1 > cnt2:\n            prefix = \"1:\"\n        elif cnt2 > cnt1:\n            prefix = \"2:\"\n        else:\n            prefix = \"=:\"\n        parts.append((prefix, letter * mx))\n    \n    parts.sort(key=lambda x: (-len(x[1]), x[0], x[1]))\n    \n    result = \"/\".join(p + s for p, s in parts)\n    sys.stdout.write(result + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1:nnnnnn/1:ooooo/1:sssss/1:gggg/1:uuuu/1:aaa/1:ddd/1:eee/1:iii/1:ll/1:rr/1:tt\n--- want ---\n['\"1:ooo/1:uuu/2:sss/=:nnn/1:ii/2:aa/2:dd/2:ee/=:gg\"']"
+  }
+]

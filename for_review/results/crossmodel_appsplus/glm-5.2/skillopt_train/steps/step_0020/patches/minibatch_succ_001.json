@@ -1,0 +1,19 @@
+{
+  "batch_size": 7,
+  "success_patterns": [
+    "Segment tree with level-dependent alternating operations for point updates and aggregate queries",
+    "Nested bounded enumeration with overflow guards (e.g., iterate powers of 2 and 3 within range using division to prevent overflow)",
+    "BFS-based multi-piece shortest path with DP over piece state for sequential target traversal on small grids"
+  ],
+  "patch": {
+    "reasoning": "These three patterns appear across multiple successful trajectories and represent generalizable algorithmic techniques not yet covered in the skill document. The segment tree pattern (trajectory 2) is a standard competitive programming data structure. The bounded enumeration with overflow guard (trajectory 4) is a safe technique for generating values within a range. The BFS + DP over piece state (trajectory 7) generalizes to any multi-mode traversal problem on small graphs.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Simulation with Cycle Detection",
+        "content": "\n### Segment Tree with Level-Dependent Operations\nWhen a sequence of 2^n elements is repeatedly combined pairwise (e.g., alternating OR/XOR layers), use a segment tree where each level applies a different operation. For point updates, update the leaf then recompute all ancestors up to the root, applying the correct operation based on the node's depth:\n```python\nsize = 1 << n\ntree = [0] * (2 * size)\n# build: for level in 1..n, combine children with OR if level odd, XOR if even\n# update: set leaf, then walk up applying level-based op\ntree[size + p] = b\nidx = (size + p) // 2\nlevel = 1\nwhile idx >= 1:\n    op_is_or = (level % 2 == 1)\n    tree[idx] = (tree[2*idx] | tree[2*idx+1]) if op_is_or else (tree[2*idx] ^ tree[2*idx+1])\n    idx //= 2; level += 1\n```\nThis handles m=10^5 updates in O(m·n) time.\n\n### Bounded Enumeration with Overflow Guard\nWhen generating all values of the form p1^a · p2^b · ... within [l, r], use nested loops with division-based overflow checks instead of multiplication checks:\n```python\nv = 1\nwhile v <= r:\n    w = v\n    while w <= r:\n        if w >= l: count += 1\n        if w > r // 3: break  # prevents w*3 from overflowing\n        w *= 3\n    if v > r // 2: break\n    v *= 2\n```\nThe `> r // base` check before multiplying avoids integer overflow in languages with fixed-width ints and is cleaner than post-multiply comparison.\n\n### BFS + DP Over Mode State for Sequential Traversal\nWhen traversing targets in order on a small graph (≤ ~100 nodes) with multiple movement modes (e.g., chess pieces), precompute BFS distances from every node for each mode, then use DP tracking which mode is active:\n```python\ndp = [(0, 0)] * num_modes  # (steps, replacements) at current target\nfor t in range(1, T):\n    new_dp = [(INF, INF)] * num_modes\n    for q in range(num_modes):  # ending mode\n        for p in range(num_modes):  # starting mode\n            if p == q:\n                cost = dist[p][A][B]\n            else:\n                cost = 1 + min(dist[p][A][X] + dist[q][X][B] for X in range(M))\n            new_dp[q] = min(new_dp[q], (dp[p][0] + cost, dp[p][1] + (p != q)))\n    dp = new_dp\n```\nThis handles mode switches as part of the DP state, optimizing both steps and switches lexicographically."
+      }
+    ]
+  },
+  "source_type": "success"
+}

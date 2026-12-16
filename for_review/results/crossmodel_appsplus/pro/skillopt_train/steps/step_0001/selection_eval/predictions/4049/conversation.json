@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    s = int(next(it))\n    \n    ans = 0\n    for _ in range(n):\n        f = int(next(it))\n        t = int(next(it))\n        # The elevator will reach floor f at time (s - f)\n        # If it arrives earlier, it must wait until t\n        arrival_time = s - f\n        if arrival_time < t:\n            arrival_time = t\n        ans = max(ans, arrival_time + f)\n    \n    # The elevator takes additional f seconds from floor f to 0 for the last passenger\n    # Actually ans already includes the +f for the bottleneck passenger\n    # So the total time is max over passengers of max(s - f_i, t_i) + f_i\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

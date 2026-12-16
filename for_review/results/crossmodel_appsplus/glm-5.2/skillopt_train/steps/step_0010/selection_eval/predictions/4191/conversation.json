@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "An elegant solution to this problem uses the linearity of expectation. For each pair of neighboring sharks, we calculate the probability that the product of their flowers is divisible by the prime $p$. Since $p$ is prime, the product $s_i \\cdot s_j$ is divisible by $p$ if and only if at least one of $s_i$ or $s_j$ is divisible by $p$. \n\nFor each shark $i$, the probability that $s_i$ is divisible by $p$ is given by the count of multiples of $p$ in the range $[l_i, r_i]$ divided by the total number of integers in the range, which is $r_i - l_i + 1$. The number of multiples of $p$ up to $x$ is $\\lfloor x / p \\rfloor$. Thus, the count in the range is $\\lfloor r_i / p \\rfloor - \\lfloor (l_i - 1) / p \\rfloor$.\n\nIf $P_i$ is the probability that $s_i$ is divisible by $p$, the probability that the product of neighbors $i$ and $j$ is divisible by $p$ is $P_i + P_j - P_i P_j$. Each qualifying pair contributes $2000$ dollars to the total sum (1000 to each shark). Summing this expected value over all $n$ neighboring pairs (including the circular pair $n$ and $1$) gives the total expected value.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    \n    n = int(data[0])\n    p = int(data[1])\n    \n    probs = []\n    idx = 2\n    for _ in range(n):\n        l = int(data[idx])\n        r = int(data[idx+1])\n        idx += 2\n        \n        total = r - l + 1\n        # Count of multiples of p in [l, r]\n        # Multiples up to r: r // p\n        # Multiples up to l-1: (l - 1) // p\n        multiples = (r // p) - ((l - 1) // p)\n        prob = multiples / total\n        probs.append(prob)\n    \n    ans = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        # Probability that s_i * s_j is divisible by p\n        # P(A or B) = P(A) + P(B) - P(A and B)\n        prob_pair = probs[i] + probs[j] - probs[i] * probs[j]\n        ans += prob_pair * 2000.0\n        \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n11110.602699850482\n--- want ---\n11110.602699850484"
+  }
+]

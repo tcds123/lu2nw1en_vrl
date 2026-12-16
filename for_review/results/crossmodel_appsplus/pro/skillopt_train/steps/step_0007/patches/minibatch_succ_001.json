@@ -1,0 +1,27 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Precompute constants (e.g., factorials up to 200, powers of 10 modulo m, SPF up to 1e6) at module level or at solve() start to trade O(MAX) precomputation for O(1) queries later.",
+    "Use parity checkerboard patterns (i+j)%2 to enforce local constraints without global analysis—e.g., increment a cell if its value's parity differs from the checkerboard parity to satisfy adjacency constraints.",
+    "Convert the problem's objective into a monotonic predicate and apply binary search on the answer (e.g., max hamburgers with a budget constraint).",
+    "Decompose a target configuration into a simple concatenation of pattern blocks (e.g., k-1 '()' pairs followed by a deep block) and then transform the initial state to that target via per-position fixes."
+  ],
+  "patch": {
+    "reasoning": "Across these 8 successful trajectories, three recurring patterns are not explicitly covered in the current skill: (1) precomputing lookup tables (factorials, SPF, powers-of-10 modulo) to speed up repeated queries, (2) using checkerboard parity to resolve adjacency constraints without complex search, and (3) framing problems as a monotonic predicate suitable for binary search. The fourth pattern (decompose target then fix positions) is essentially covered by state machine/simplification advice already present. Adding concise rules for the first three will help agents solve similar tasks without reinventing these tricks.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Precomputation of Lookup Tables\n- When a function is called many times (e.g., largest prime factor for every X1) or a value is needed modulo m for many different exponents, precompute the results into an array at the start of `solve()`. Example: precompute SPF (smallest prime factor) up to `MAX = 10**6` via a modified sieve; or precompute `pow10[i] = (pow10[i-1] * 10) % m` to answer shifted-number queries in O(1).\n- Precomputing factorials up to the maximum constraint and caching them in a list avoids repeated multiplication."
+      },
+      {
+        "op": "append",
+        "content": "\n## Checkerboard Parity for Local Constraints\n- For grid problems where adjacent cells cannot share the same value and you are allowed to increment each cell by at most 1, consider the parity of `(i + j)`. If a cell's current value has the same parity as `(i + j)`, leave it; otherwise increment it by 1. This guarantees that orthogonal neighbours always have different parity and therefore different values. The technique works whenever the operation is `+0` or `+1` and the goal is to break ties."
+      },
+      {
+        "op": "append",
+        "content": "\n## Binary Search on the Answer\n- When the problem asks for the maximum (or minimum) `X` that satisfies a monotonic condition, frame a predicate `can(X)` that returns `True` if achieving `X` is feasible and `False` otherwise. Binary search `X` over a safe range (e.g., `0` to `10**13`). For maximization, use the pattern:\n  ```python\n  low, high = 0, some_upper_bound\n  while low < high:\n      mid = (low + high + 1) // 2\n      if can(mid):\n          low = mid\n      else:\n          high = mid - 1\n  print(low)\n  ```\n- This is especially useful when the cost/value depends on accumulated resources or budgets (e.g., make `X` hamburgers with `r` rubles)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

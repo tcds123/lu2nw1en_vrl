@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    segments = []\n    for _ in range(n):\n        a = int(next(it))\n        b = int(next(it))\n        segments.append((a, b))\n    \n    # Pig starts at 0. We need to check if we can reach m.\n    # Using the given segments, we can move from a_i to any point up to b_i.\n    # The segments are given with non-decreasing a_i.\n    # We simulate the reachable interval.\n    current_end = 0\n    for a, b in segments:\n        if a <= current_end:\n            if b > current_end:\n                current_end = b\n        else:\n            break\n    print(\"YES\" if current_end >= m else \"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

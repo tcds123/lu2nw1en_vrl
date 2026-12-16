@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef can_place(position: List[int], m: int, dist: int) -> bool:\n    \"\"\"Check if we can place m balls such that min distance >= dist.\"\"\"\n    count = 1\n    last_pos = position[0]\n    for i in range(1, len(position)):\n        if position[i] - last_pos >= dist:\n            count += 1\n            last_pos = position[i]\n            if count >= m:\n                return True\n    return count >= m\n\nclass Solution:\n    def maxDistance(self, position: List[int], m: int) -> int:\n        position.sort()\n        left = 1\n        right = position[-1] - position[0]\n        ans = 0\n        while left <= right:\n            mid = (left + right) // 2\n            if can_place(position, m, mid):\n                ans = mid\n                left = mid + 1\n            else:\n                right = mid - 1\n        return ans\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out_lines = []\n    sol = Solution()\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        position = []\n        for _ in range(n):\n            position.append(int(data[idx])); idx += 1\n        m = int(data[idx]); idx += 1\n        out_lines.append(str(sol.maxDistance(position, m)))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

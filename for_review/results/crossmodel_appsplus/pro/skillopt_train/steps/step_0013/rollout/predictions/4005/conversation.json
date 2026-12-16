@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    s = sys.stdin.read().split()[0]  # the whole input string, trimming whitespace\n    cnt = 0\n    for ch in s:\n        if ch == 'H':\n            cnt += 1\n        elif ch == 'Q':\n            cnt -= 1\n        # other characters are ignored (there shouldn't be any, but safe)\n        if cnt < 0:\n            print(\"No\")\n            return\n    if cnt == 0:\n        print(\"Yes\")\n    else:\n        print(\"No\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNo\n--- want ---\nYes"
+  }
+]

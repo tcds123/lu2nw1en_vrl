@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    \n    # Each move removes exactly k sticks.\n    # Total number of moves possible = n // k\n    # Sasha moves first, so moves are: 1st (Sasha), 2nd (Lena), 3rd (Sasha), ...\n    # Sasha's moves = (total_moves + 1) // 2\n    # Lena's moves = total_moves // 2\n    # Sasha wins if his moves > Lena's moves => (total_moves + 1) // 2 > total_moves // 2\n    # This happens exactly when total_moves is odd.\n    # So check if n // k is odd.\n    \n    total_moves = n // k\n    if total_moves % 2 == 1:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

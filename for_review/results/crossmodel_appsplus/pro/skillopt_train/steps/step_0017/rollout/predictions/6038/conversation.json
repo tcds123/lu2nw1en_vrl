@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def containsNearbyAlmostDuplicate(self, nums: List[int], k: int, t: int) -> bool:\n        if t < 0 or k <= 0:\n            return False\n        \n        bucket = {}\n        width = t + 1\n        \n        for i, num in enumerate(nums):\n            bucket_id = num // width\n            \n            # Check current bucket\n            if bucket_id in bucket:\n                return True\n            \n            # Check adjacent buckets\n            if bucket_id - 1 in bucket and abs(num - bucket[bucket_id - 1]) < width:\n                return True\n            if bucket_id + 1 in bucket and abs(num - bucket[bucket_id + 1]) < width:\n                return True\n            \n            bucket[bucket_id] = num\n            \n            # Remove old element outside window of size k\n            if i >= k:\n                old_num = nums[i - k]\n                old_bucket_id = old_num // width\n                del bucket[old_bucket_id]\n        \n        return False\n\n\ndef main():\n    input_data = sys.stdin.read().strip()\n    if not input_data:\n        return\n    \n    # Expecting input format: nums = [...], k = ..., t = ...\n    # Simple parsing\n    parts = input_data.split(',')\n    nums_str = ''\n    k_val = 0\n    t_val = 0\n    \n    for part in parts:\n        part = part.strip()\n        if part.startswith('nums'):\n            nums_str = part.split('=')[1].strip()\n        elif part.startswith('k'):\n            k_val = int(part.split('=')[1].strip())\n        elif part.startswith('t'):\n            t_val = int(part.split('=')[1].strip())\n    \n    # Parse nums list\n    nums_str = nums_str.strip('[] ')\n    if nums_str:\n        nums = list(map(int, nums_str.split(',')))\n    else:\n        nums = []\n    \n    sol = Solution()\n    result = sol.containsNearbyAlmostDuplicate(nums, k_val, t_val)\n    # Output should be lowercase true/false exactly as examples\n    print(str(result).lower())\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nfalse\n--- want ---\n[True]"
+  }
+]

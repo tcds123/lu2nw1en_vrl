@@ -1,0 +1,50 @@
+{
+  "step": 20,
+  "action": "reject",
+  "n_total": 25,
+  "n_fail": 10,
+  "failure_patterns": [
+    {
+      "pattern": "output_format_error: Integer output printed when expected output requires float format with .0 suffix (trajectory 2)",
+      "count": 3,
+      "task_ids": [
+        "1083",
+        "1895",
+        "5511"
+      ]
+    },
+    {
+      "pattern": "algorithm_logic_error: Core algorithm logic incorrect: wrong rank formula for tournament problem (trajectory 1)",
+      "count": 6,
+      "task_ids": [
+        "1339",
+        "2123",
+        "2294",
+        "6750",
+        "714",
+        "7315"
+      ]
+    },
+    {
+      "pattern": "EmptyCode",
+      "count": 1,
+      "task_ids": [
+        "2313"
+      ]
+    }
+  ],
+  "score_before": 0.5353535353535354,
+  "score_after": 0.46464646464646464,
+  "rejected_edits": [
+    {
+      "op": "insert_after",
+      "content": "\n### Difference Array with Event-Based Sweep for Range Operations\nWhen multiple range operations (add, multiply) are applied over positions and you need per-position final values, use a difference array or event lists instead of O(n*m) per-operation updates. For range multiply where each position's value is a product of all covering multipliers:\n1. Create event lists: `events_add[pos]` and `events_rem[pos+1]` for each range [i,j] with multiplier k.\n2. Sweep left to right, maintaining a running product. At each position, apply additions (multiply product by k) and removals (divide product by k).\n3. Accumulate per-position results during the sweep.\n```python\nevents_add = [[] for _ in range(N + 2)]\nevents_rem = [[] for _ in range(N + 2)]\nfor i, j, k in queries:\n    events_add[i].append(k)\n    events_rem[j + 1].append(k)\nproduct = initial_value\ntotal = 0\nfor r in range(1, N + 1):\n    for k in events_add[r]: product *= k\n    for k in events_rem[r]: product //= k\n    total += product\n```\nThis is O(N + M) instead of O(N*M). Use Python's big integers for exact arithmetic when products are large.\n\n### 0-1 BFS on Modular State Space\nWhen finding shortest path under cyclic constraints (e.g., traffic lights with green/red cycles), model state as (position, time_mod_cycle). Use 0-1 BFS with a deque: transitions that stay within the same cycle (cost 0 in terms of cycle count) go to the front, transitions that cross a cycle boundary (cost 1) go to the back. This finds the minimum number of cycle crossings, from which total time is computed:\n```python\nfrom collections import deque\ndist = [[INF] * g for _ in range(m)]  # dist[island][time_in_cycle]\ndist[start][0] = 0\ndq = deque([(start, 0)])\nwhile dq:\n    pos, t = dq.popleft()\n    for nxt in neighbors(pos):\n        cost = move_cost(pos, nxt)\n        new_t = t + cost\n        if new_t < g:  # same cycle, 0-cost edge\n            if dist[pos][t] < dist[nxt][new_t]:\n                dist[nxt][new_t] = dist[pos][t]\n                dq.appendleft((nxt, new_t))\n        elif new_t == g:  # crosses cycle boundary, 1-cost edge\n            if dist[pos][t] + 1 < dist[nxt][0]:\n                dist[nxt][0] = dist[pos][t] + 1\n                dq.append((nxt, 0))\n```\nState space is O(positions × cycle_length). Total time = red_waits × (g + r) + final_time_in_cycle.",
+      "target": "### Telescoping Sum Simplification"
+    },
+    {
+      "op": "insert_after",
+      "content": "\n### Segment Tree with Level-Dependent Operations\nWhen a sequence of 2^n elements is repeatedly combined pairwise (e.g., alternating OR/XOR layers), use a segment tree where each level applies a different operation. For point updates, update the leaf then recompute all ancestors up to the root, applying the correct operation based on the node's depth:\n```python\nsize = 1 << n\ntree = [0] * (2 * size)\n# build: for level in 1..n, combine children with OR if level odd, XOR if even\n# update: set leaf, then walk up applying level-based op\ntree[size + p] = b\nidx = (size + p) // 2\nlevel = 1\nwhile idx >= 1:\n    op_is_or = (level % 2 == 1)\n    tree[idx] = (tree[2*idx] | tree[2*idx+1]) if op_is_or else (tree[2*idx] ^ tree[2*idx+1])\n    idx //= 2; level += 1\n```\nThis handles m=10^5 updates in O(m·n) time.\n\n### Bounded Enumeration with Overflow Guard\nWhen generating all values of the form p1^a · p2^b · ... within [l, r], use nested loops with division-based overflow checks instead of multiplication checks:\n```python\nv = 1\nwhile v <= r:\n    w = v\n    while w <= r:\n        if w >= l: count += 1\n        if w > r // 3: break  # prevents w*3 from overflowing\n        w *= 3\n    if v > r // 2: break\n    v *= 2\n```\nThe `> r // base` check before multiplying avoids integer overflow in languages with fixed-width ints and is cleaner than post-multiply comparison.\n\n### BFS + DP Over Mode State for Sequential Traversal\nWhen traversing targets in order on a small graph (≤ ~100 nodes) with multiple movement modes (e.g., chess pieces), precompute BFS distances from every node for each mode, then use DP tracking which mode is active:\n```python\ndp = [(0, 0)] * num_modes  # (steps, replacements) at current target\nfor t in range(1, T):\n    new_dp = [(INF, INF)] * num_modes\n    for q in range(num_modes):  # ending mode\n        for p in range(num_modes):  # starting mode\n            if p == q:\n                cost = dist[p][A][B]\n            else:\n                cost = 1 + min(dist[p][A][X] + dist[q][X][B] for X in range(M))\n            new_dp[q] = min(new_dp[q], (dp[p][0] + cost, dp[p][1] + (p != q)))\n    dp = new_dp\n```\nThis handles mode switches as part of the DP state, optimizing both steps and switches lexicographically.",
+      "target": "### Simulation with Cycle Detection"
+    }
+  ]
+}

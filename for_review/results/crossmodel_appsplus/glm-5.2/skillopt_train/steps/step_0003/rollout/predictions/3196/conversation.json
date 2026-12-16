@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    grid = data[2:2+n]\n\n    # cnt[r][c] = number of ship placements covering cell (r, c)\n    cnt = [[0] * n for _ in range(n)]\n\n    # Horizontal placements\n    for r in range(n):\n        row = grid[r]\n        c = 0\n        while c <= n - k:\n            ok = True\n            for cc in range(c, c + k):\n                if row[cc] == '#':\n                    ok = False\n                    break\n            if ok:\n                for cc in range(c, c + k):\n                    cnt[r][cc] += 1\n                c += 1\n            else:\n                c += 1\n\n    # Vertical placements\n    for c in range(n):\n        r = 0\n        while r <= n - k:\n            ok = True\n            for rr in range(r, r + k):\n                if grid[rr][c] == '#':\n                    ok = False\n                    break\n            if ok:\n                for rr in range(r, r + k):\n                    cnt[rr][c] += 1\n                r += 1\n            else:\n                r += 1\n\n    best = -1\n    br, bc = 0, 0\n    for r in range(n):\n        for c in range(n):\n            if cnt[r][c] > best:\n                best = cnt[r][c]\n                br, bc = r, c\n\n    # Output is 1-indexed\n    sys.stdout.write(f\"{br + 1} {bc + 1}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

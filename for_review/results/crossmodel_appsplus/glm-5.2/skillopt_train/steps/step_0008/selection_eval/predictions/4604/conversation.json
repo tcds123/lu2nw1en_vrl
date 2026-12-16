@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    A = list(map(int, data[1:1 + n]))\n    \n    if n <= 2:\n        print(n)\n        return\n    \n    dp = [{} for _ in range(n)]\n    ans = 2\n    \n    for i in range(1, n):\n        for j in range(i):\n            diff = A[i] - A[j]\n            prev_len = dp[j].get(diff, 1)\n            curr_len = prev_len + 1\n            if curr_len > dp[i].get(diff, 0):\n                dp[i][diff] = curr_len\n                if curr_len > ans:\n                    ans = curr_len\n                    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

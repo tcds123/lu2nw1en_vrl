@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    # Let s_i be the integer on scarf i.\n    # We know that for each i: a_i = XOR over j != i of s_j.\n    # Let X = XOR over all i of s_i.\n    # Then for each i: a_i = X XOR s_i -> s_i = X XOR a_i.\n    # Also, X = XOR over i of s_i = XOR over i of (X XOR a_i) = (X XOR ... XOR X) XOR (XOR over i of a_i).\n    # Since n is even, XOR over i of X = X XOR X ... (n times) = 0.\n    # Therefore X = XOR over i of a_i.\n    \n    X = 0\n    for val in a:\n        X ^= val\n    \n    # Now recover s_i = X XOR a_i\n    s = [str(X ^ val) for val in a]\n    sys.stdout.write(\" \".join(s))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

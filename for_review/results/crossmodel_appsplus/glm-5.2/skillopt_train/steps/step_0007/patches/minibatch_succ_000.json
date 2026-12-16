@@ -1,0 +1,21 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Two-pointer greedy simulation for turn-based games with endpoints (pick larger of left/right each turn)",
+    "Circular path shortest distance: compute forward arc sum, backward = total - forward, take min",
+    "Stack-based reduction for adjacent-pair removal games: count removals, winner determined by parity",
+    "Sorted greedy for min-difference window: sort array, sliding window of size n, track min(f[i+n-1]-f[i])",
+    "Bounded brute-force for small residual: when only a small remainder matters (e.g., mod 4), enumerate small multiples and brute-force the optimal combination"
+  ],
+  "patch": {
+    "reasoning": "These 8 trajectories all succeeded by correctly identifying a structural simplification or simulation pattern. The most broadly applicable patterns not yet in the skill are: (1) two-pointer endpoint simulation for greedy games, (2) circular path min(forward, total-forward), (3) stack-based adjacent-pair reduction with parity for game theory, and (4) bounded brute-force on small residuals. These are distinct from existing sections and appear across multiple tasks.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "\n### Two-Pointer Endpoint Simulation (Greedy Games)\nWhen a game involves taking from either end of a sequence (e.g., leftmost or rightmost card), use two pointers (`left`, `right`) and a turn counter. Each turn, pick the larger endpoint, advance the pointer, and flip the turn with `turn ^= 1`:\n```python\nleft, right = 0, n - 1\nturn = 0  # 0 = player1, 1 = player2\nwhile left <= right:\n    if cards[left] > cards[right]:\n        chosen = cards[left]; left += 1\n    else:\n        chosen = cards[right]; right -= 1\n    if turn == 0: s1 += chosen\n    else: s2 += chosen\n    turn ^= 1\n```\n\n### Circular Path Shortest Distance\nOn a circular path with segment distances, the shortest distance between two points is `min(forward, total - forward)`. Compute the forward arc sum between the two points (after normalizing order), then subtract from total:\n```python\na, b = min(s, t), max(s, t)\nforward = sum(d[a-1:b-1])  # or appropriate index range\ntotal = sum(d)\nans = min(forward, total - forward)\n```\nHandle `s == t` as a special case returning 0.\n\n### Stack-Based Adjacent-Pair Reduction\nWhen a game involves removing adjacent equal elements, a stack naturally simulates all removals in one pass. The total number of removals is fixed regardless of move order, so the winner is determined by parity of the removal count:\n```python\nstack = []\nmoves = 0\nfor ch in s:\n    if stack and stack[-1] == ch:\n        stack.pop(); moves += 1\n    else:\n        stack.append(ch)\n# Player 1 wins if moves is odd, else Player 2\n```\n\n### Bounded Brute-Force on Small Residuals\nWhen a problem reduces to satisfying a small modular constraint (e.g., `n + k ≡ 0 mod 4`), only a small range of `k` values needs checking (e.g., `k ∈ {4-r, 8-r, 12-r}`). Within each candidate `k`, brute-force the optimal combination of pack sizes since `k` is small:\n```python\nfor extra in range(3):  # only need a few multiples\n    k = (4 - r) + 4 * extra\n    # brute-force x3 in range(k//3 + 1), x2 in range(rem//2 + 1), x1 = remainder\n```"
+      }
+    ]
+  },
+  "source_type": "success"
+}

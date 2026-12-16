@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s = data[0].strip()\n    \n    # stack approach, storing indices\n    stack = [-1]  # base index before any character\n    max_len = 0\n    \n    for i, ch in enumerate(s):\n        if ch == '(':\n            stack.append(i)\n        else:  # ch == ')'\n            stack.pop()\n            if not stack:\n                # invalid, reset base\n                stack.append(i)\n            else:\n                # valid substring from stack[-1]+1 to i\n                current_len = i - stack[-1]\n                if current_len > max_len:\n                    max_len = current_len\n    \n    sys.stdout.write(str(max_len))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n[2]"
+  }
+]

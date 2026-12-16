@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    a, b, c = map(int, data[:3])\n    \n    # If c == 0, then all elements are equal to a.\n    if c == 0:\n        print(\"YES\" if a == b else \"NO\")\n        return\n    \n    # We need b = a + (i - 1) * c for some positive integer i.\n    # This means (b - a) must be divisible by c, and the quotient must be non-negative\n    # (since i - 1 >= 0).\n    diff = b - a\n    if diff % c == 0:\n        k = diff // c\n        if k >= 0:\n            print(\"YES\")\n            return\n    print(\"NO\")\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

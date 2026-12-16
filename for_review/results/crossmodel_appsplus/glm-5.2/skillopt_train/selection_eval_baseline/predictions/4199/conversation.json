@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = [int(x) for x in data[1:1+n]]\n    a.sort()\n    m = n + 1\n    P = [0] * (m + 1)\n    for i in range(n):\n        P[i+1] = P[i] + a[i]\n    P[n+1] = P[n]\n    total = P[n]\n    ans = []\n    for k in range(0, n+1):\n        left = P[k]\n        right = total - P[k]\n        if k > 0:\n            term1 = k * (k - 1)\n        else:\n            term1 = 0\n        if n - k > 0:\n            term2 = (n - k) * (m - 1)\n        else:\n            term2 = 0\n        lo = max(left - term2, k)\n        hi = min(left + right - term1, n)\n        if lo <= hi:\n            ans.append(k)\n    if ans:\n        print(' '.join(map(str, ans)))\n    else:\n        print(-1)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0 1 2 3 4 5 6 7\n--- want ---\n5"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Iterative parsing of mixed-format strings via state machine (letter/digit transitions) without regex over-reliance",
+    "Pattern matching on string suffixes (last dot + 2 digits) to disambiguate thousands separators from decimal points in currency parsing",
+    "Modular accumulation and formatting: converting dollars+cents to a single integer (cents), summing, then formatting back with thousands separators",
+    "Use of guard clauses: first check if already sorted or trivial case (e.g., n < min sum, or already sorted array) to return early"
+  ],
+  "patch": {
+    "reasoning": "Several trajectories show strong patterns that are not yet documented. (1) Parsing mixed-format strings (e.g., bills with names and prices) by scanning letter/digit transitions is a reusable pattern for problems where regex is fragile. (2) Disambiguating thousands separators from decimal points by checking whether exactly two digits follow the LAST dot is a specific but generalizable string-parsing trick for currency-like formats. (3) Converting currency to a smallest-unit integer (cents), performing arithmetic, and then formatting the output with thousands separators is a modular approach that avoids floating-point errors and simplifies summation. (4) Many solutions start with an early check for whether the input is already in the target state or violates basic constraints, returning immediately — this guard clause pattern already exists but is worth reinforcing with a specific example structure.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Pattern-Based String Parsing\n- For strings mixing names and numbers (e.g., \"name_1price_1name_2price_2...\"), scan character-by-character using transitions: letters define names, digits (and dots) define prices. A price always starts with a digit and ends with a digit; the next name starts when a letter is encountered. This avoids complex regex and handles malformed separators.\n- When disambiguating thousands separators from a decimal point in a currency string: locate the LAST dot. If exactly two digits follow that dot, it is a decimal point (cents); otherwise, all dots are thousands separators and the value has no fractional part. Remove all dots, parse as integer (dollars), then combine with cents as a total in the smallest unit (cents) for arithmetic.\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## Currency Arithmetic and Formatting\n- Parse each price into total cents (`dollars * 100 + cents`). Sum as integers to avoid floating-point inaccuracies.\n- To format back: compute `dollars, cents = divmod(total_cents, 100)`. Format the dollar part by inserting dots every three digits from right to left (reverse, chunk, reverse). Append `'.' + f'{cents:02d}'` if cents > 0, otherwise omit the decimal part.\n"
+      }
+    ]
+  },
+  "source_type": "success"
+}

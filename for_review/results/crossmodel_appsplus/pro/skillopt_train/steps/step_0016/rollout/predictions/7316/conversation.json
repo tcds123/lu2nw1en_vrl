@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    edges = []\n    for _ in range(m):\n        u = int(next(it))\n        v = int(next(it))\n        edges.append([u, v])\n    succProb = []\n    for _ in range(m):\n        succProb.append(float(next(it)))\n    start = int(next(it))\n    end = int(next(it))\n    \n    graph = [[] for _ in range(n)]\n    for (u, v), p in zip(edges, succProb):\n        graph[u].append((v, p))\n        graph[v].append((u, p))\n    \n    dist = [0.0] * n\n    dist[start] = 1.0\n    pq = [(-1.0, start)]\n    \n    while pq:\n        neg_prob, u = heapq.heappop(pq)\n        prob = -neg_prob\n        if prob < dist[u]:\n            continue\n        if u == end:\n            break\n        for v, p in graph[u]:\n            new_prob = prob * p\n            if new_prob > dist[v]:\n                dist[v] = new_prob\n                heapq.heappush(pq, (-new_prob, v))\n    \n    result = dist[end]\n    print(f\"{result:.5f}\")\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

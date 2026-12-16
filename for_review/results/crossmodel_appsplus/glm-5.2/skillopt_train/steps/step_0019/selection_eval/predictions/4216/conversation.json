@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0]); k = int(data[1])\n    a = list(map(int, data[2:2+n]))\n    mask = (1 << k) - 1\n    # prefix XOR; each element can be x or ~x (XOR with mask)\n    # segment [l,r] XOR = pref[r] ^ pref[l-1] != 0  => pref[r] != pref[l-1]\n    # maximize pairs (i<j) with pref[i] != pref[j], total pairs = n*(n+1)//2\n    # minimize pairs with pref[i] == pref[j]\n    # For each value v, we choose count c_v or (cnt_total - c_v) to minimize sum of C(chosen,2)\n    from collections import defaultdict\n    cnt = defaultdict(int)\n    pref = 0\n    cnt[0] = 1\n    for x in a:\n        pref ^= x\n        cnt[pref] += 1\n    total = n * (n + 1) // 2\n    bad = 0\n    half = mask // 2  # since mask = 2^k - 1 is odd, mask//2 = (mask-1)/2\n    for v, c in list(cnt.items()):\n        comp = v ^ mask\n        if comp in cnt:\n            if v <= comp:  # process each pair once; handle v==comp (v==half) separately\n                cc = cnt[comp]\n                if v == comp:\n                    # all same group, choose all or none -> choose 0 to minimize\n                    pass\n                else:\n                    # choose min of (C(c,2)+C(cc,2), C(c+cc,2)) but actually\n                    # we can split: put c in one, cc in other, or swap\n                    # bad contribution = C(c,2)+C(cc,2) if we keep as is\n                    # or C(cc,2)+C(c,2) if swap -> same\n                    # but we can also move all to one side: C(c+cc,2) + C(0,2)\n                    # we want min: min(C(c,2)+C(cc,2), C(c+cc,2))\n                    opt1 = c * (c - 1) // 2 + cc * (cc - 1) // 2\n                    opt2 = (c + cc) * (c + cc - 1) // 2\n                    bad += min(opt1, opt2)\n        else:\n            bad += c * (c - 1) // 2\n    print(total - bad)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

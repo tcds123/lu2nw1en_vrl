@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n    # total possible insertions = (n+1) * 26\n    # subtract duplicates caused by inserting the same character\n    # adjacent to an identical existing character:\n    # For each position between s[i] and s[i+1] where s[i] == s[i+1],\n    # inserting that character before or after yields the same string.\n    # Also, inserting character equal to s[i] in the gap immediately before s[i]\n    # vs immediately after the preceding occurrence gives duplicate? Better formula:\n    # answer = (n+1)*26 - n\n    # because for each original character, inserting the same character directly\n    # before or directly after it gives the same new string,\n    # except when characters are identical neighbors? Let's check:\n    # Standard known result: Number of distinct strings from inserting one char\n    # into a string of length n is (n+1)*26 - n.\n    # The duplicates come from inserting character X adjacent to an existing X:\n    # inserting X just before X vs just after the preceding X yields same.\n    # There are exactly n such duplicates, one for each original character.\n    # Therefore distinct = (n+1)*26 - n.\n    ans = (n + 1) * 26 - n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

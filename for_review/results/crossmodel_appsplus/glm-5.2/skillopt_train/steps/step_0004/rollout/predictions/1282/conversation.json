@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    edges = []\n    for _ in range(m):\n        u = int(next(it)) - 1\n        v = int(next(it)) - 1\n        edges.append((u, v))\n\n    if m == 0:\n        print(0)\n        return\n\n    adj = [[False] * n for _ in range(n)]\n    for u, v in edges:\n        adj[u][v] = True\n        adj[v][u] = True\n\n    best = 0\n\n    # Try all assignments of numbers 1..6 to vertices\n    for mask in range(6 ** n):\n        vals = [0] * n\n        t = mask\n        for i in range(n):\n            vals[i] = t % 6\n            t //= 6\n\n        # Count available dominoes (a,b) with 1<=a<=b<=6\n        used = [False] * 21\n        cnt = 0\n        for u, v in edges:\n            a = vals[u]\n            b = vals[v]\n            if a > b:\n                a, b = b, a\n            idx = a * 6 + b - (a * (a + 1) // 2)\n            if not used[idx]:\n                used[idx] = True\n                cnt += 1\n        if cnt > best:\n            best = cnt\n\n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nCHARS = \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\"\n\ndef char_to_val(c):\n    if '0' <= c <= '9':\n        return ord(c) - ord('0')\n    elif 'A' <= c <= 'Z':\n        return ord(c) - ord('A') + 10\n    elif 'a' <= c <= 'z':\n        return ord(c) - ord('a') + 36\n    return 0\n\ndef val_to_char(v):\n    return CHARS[v]\n\ndef is_polydivisible(s, b):\n    if not s:\n        return False\n    value = 0\n    for i, ch in enumerate(s, start=1):\n        digit = char_to_val(ch)\n        if digit >= b:\n            return False\n        value = value * b + digit\n        if value % i != 0:\n            return False\n    return True\n\ndef get_polydivisible(n, b):\n    if n == 0:\n        return \"0\"\n    count = 0\n    num_str = \"\"\n    while count < n:\n        num_str = next_num(num_str, b)\n        if is_polydivisible(num_str, b):\n            count += 1\n    return num_str\n\ndef next_num(s, b):\n    if not s:\n        return \"1\"\n    digits = list(s)\n    i = len(digits) - 1\n    while i >= 0:\n        val = char_to_val(digits[i])\n        val += 1\n        if val < b:\n            digits[i] = val_to_char(val)\n            return \"\".join(digits)\n        else:\n            digits[i] = \"0\"\n            i -= 1\n    return \"1\" + \"\".join(digits)\n\ndef main():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    for line in data:\n        if not line.strip():\n            continue\n        parts = line.strip().split()\n        if len(parts) == 0:\n            continue\n        cmd = parts[0]\n        if cmd == \"is_polydivisible\":\n            s = parts[1]\n            b = int(parts[2])\n            print(is_polydivisible(s, b))\n        elif cmd == \"get_polydivisible\":\n            n = int(parts[1])\n            b = int(parts[2])\n            print(get_polydivisible(n, b))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n\n--- want ---\n[True]"
+  }
+]

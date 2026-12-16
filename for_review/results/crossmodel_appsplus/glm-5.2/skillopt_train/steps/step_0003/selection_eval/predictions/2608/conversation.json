@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n    # Total possible insertions: (n+1) positions * 26 letters\n    # Duplicates occur when inserting letter c at position i (before s[i])\n    # equals inserting letter c at position i+1 (after s[i]) and s[i] == c.\n    # Number of such duplicate pairs = number of characters in s (each gives one duplicate).\n    ans = (n + 1) * 26 - n\n    sys.stdout.write(str(ans) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

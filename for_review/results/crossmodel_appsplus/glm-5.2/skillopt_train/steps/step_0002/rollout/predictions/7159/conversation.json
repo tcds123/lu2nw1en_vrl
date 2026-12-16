@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if len(data) < 3:\n        return\n    s = data[0]\n    t = data[1]\n    k = int(data[2])\n\n    if len(s) != len(t):\n        print(\"false\")\n        return\n\n    cnt = [0] * 26\n    for a, b in zip(s, t):\n        if a != b:\n            d = (ord(b) - ord(a)) % 26\n            cnt[d] += 1\n\n    for d in range(1, 26):\n        if cnt[d] > 0:\n            max_shift = (cnt[d] - 1) * 26 + d\n            if max_shift > k:\n                print(\"false\")\n                return\n\n    print(\"true\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

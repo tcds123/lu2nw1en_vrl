@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    target = int(next(it))\n    startFuel = int(next(it))\n    n = int(next(it))\n    stations = []\n    for _ in range(n):\n        pos = int(next(it))\n        fuel = int(next(it))\n        stations.append([pos, fuel])\n    \n    # stations are already sorted by position as per problem statement\n    # max-heap for available fuel from stations we have passed\n    heap = []\n    fuel = startFuel\n    prev = 0\n    stops = 0\n    \n    # add target as a final \"station\" with 0 fuel to trigger final processing\n    stations.append([target, 0])\n    \n    for pos, gas in stations:\n        # distance to travel from prev position to this station\n        fuel -= (pos - prev)\n        # if we ran out of fuel before reaching this station\n        # we must have refueled from stations we passed\n        while fuel < 0 and heap:\n            # refuel from the station with maximum gas passed so far\n            fuel += -heapq.heappop(heap)\n            stops += 1\n        # if still fuel < 0, cannot reach this station\n        if fuel < 0:\n            print(-1)\n            return\n        # add this station's fuel to heap for future use\n        heapq.heappush(heap, -gas)\n        prev = pos\n    \n    print(stops)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

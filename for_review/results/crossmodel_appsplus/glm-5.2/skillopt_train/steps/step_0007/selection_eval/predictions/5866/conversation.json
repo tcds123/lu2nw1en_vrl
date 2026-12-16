@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    X = int(data[1])\n    D = int(data[2])\n\n    if D == 0:\n        if X == 0:\n            print(1)\n        else:\n            print(N + 1)\n        return\n\n    from collections import defaultdict\n    groups = defaultdict(list)\n\n    for k in range(N + 1):\n        r = k % abs(D)\n        c = (2 * k - N) * X + 2 * D * (k * (k - 1) // 2)\n        groups[r].append(c)\n\n    total = 0\n    for r, vals in groups.items():\n        vals.sort()\n        cnt = 1\n        for i in range(1, len(vals)):\n            if vals[i] != vals[i - 1]:\n                cnt += 1\n        total += cnt\n\n    print(total)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n13\n--- want ---\n299"
+  }
+]

@@ -1,0 +1,96 @@
+{
+  "reasoning": "Failure patches take priority. I applied the failure-driven replace for 'Algorithm Verification' and kept its associated inserts (Manual Trace Protocol, DP Transition Correctness, Floating-Point Precision, Runtime Safety) as they target distinct failure modes. Success-driven edits that do not conflict with failure edits are preserved: Lazy Global Offset, Greedy Extremum Selection, Cycle Decomposition, Parity-Based Cost Minimization, Greedy Left-to-Right Propagation, Sort and Greedy Pairing, Constructing Palindromes, Radial Search, Symmetric Position Grouping, Mask-Based Transition DP, Binary attribute categorization, Set membership validation, and Integer Arithmetic. The success-driven 'Integer Arithmetic to Avoid Floating-Point' is kept as it addresses a distinct pattern (cross-multiplication for ratio checks) compared to the failure-driven 'Floating-Point Precision' (output formatting). All support counts and source types are carried forward.",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).",
+      "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by hand, computing the expected output step-by-step. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Switch to a brute-force simulation or a different algorithmic approach. Common errors include: off-by-one in loop bounds, incorrect inequality direction (strict vs non-strict), missing edge cases (n=1, empty input), algebraic simplifications that lose information, and overlooking constraints (e.g., 'each flavour must be used' implies a minimum quantity of 1 per item, not just selecting the cheapest). When a problem involves simulation with stacking effects or time-based events, simulate the first few steps explicitly rather than relying on a closed-form formula.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by hand, computing the expected output step-by-step. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Switch to a brute-force simulation or a different algorithmic approach. Common errors include: off-by-one in loop bounds, incorrect inequality direction (strict vs non-strict), missing edge cases (n=1, empty input), algebraic simplifications that lose information, and overlooking constraints (e.g., 'each flavour must be used' implies a minimum quantity of 1 per item, not just selecting the cheapest). When a problem involves simulation with stacking effects or time-based events, simulate the first few steps explicitly rather than relying on a closed-form formula.",
+      "content": "- **Manual Trace Protocol (Mandatory)**: Before finalizing your code block, you MUST perform a manual trace for EACH provided example:\n  1. Write down the expected output exactly as given.\n  2. Step through your core algorithm logic by hand for that specific input.\n  3. Write down the output your algorithm produces.\n  4. If step 2 and step 3 do not match, your algorithm is WRONG. Do not submit. Fix the core logic and re-trace until they match.",
+      "support_count": 4,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.",
+      "content": "- **DP Transition Correctness**: When using a DP based on inserting elements into a sequence (e.g., building permutations by insertion), carefully verify how the insertion affects the contribution of BOTH the new element AND all existing elements. For example, if element `i` is inserted at position `p` in a permutation of `1..i-1`, the oddness contribution is NOT simply `|i - (p+1)|` because the positions of elements after `p` shift by 1, changing their `|index - value|` contributions. You must account for all shifts. Trace the transition on a tiny case (e.g., n=2 or n=3) to confirm the recurrence matches the brute-force definition.",
+      "support_count": 4,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append \"\\n\" to the final output. When using `print()`, the newline is automatic.",
+      "content": "- **Floating-Point Precision**: When the problem specifies a precision tolerance (e.g., `10^{-6}`), output with sufficient decimal places. Use `print(f\"{result:.10f}\")` or `print(\"{:.10f}\".format(result))` to ensure enough digits. Do NOT round to 7 decimal places if the expected output has more. If the problem does not specify precision, print the full float or use `repr()` for exact representation. When computing distances, use `math.sqrt()` or `** 0.5` but be aware of floating-point accumulation errors in iterative computations.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+      "content": "- **Runtime Safety**: Ensure the program does not crash on any valid input. Common crash causes: (1) Index out of bounds when parsing input (check `len(data)` before indexing). (2) Division by zero. (3) Calling `int()` on a non-numeric string. (4) Recursion depth exceeded (use iterative BFS/DFS for large trees). (5) `KeyError` when accessing dictionaries with missing keys (use `.get(key, default)`). Wrap risky parsing in try/except or add explicit length checks. If the problem has multiple test cases, ensure the parsing loop correctly advances the index pointer by the right number of tokens per case.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Deferred State Updates for Grouped Transitions",
+      "content": "### Lazy Global Offset for Mixed Bulk/Point Operations\nWhen operations include both \"add to all elements\" and \"set single element\", avoid O(n) per bulk operation by tracking a running global offset. Store adjusted values (value - offset) for individual elements, and compute actual value as `stored + offset` at query time:\n```python\nadd = 0  # global offset\n# set a[v] = x: store x - add so that a[v] + add == x\na[v] = x - add\n# add y to all: just update offset\nadd += y\n# query a[q]: return a[q] + add\nresult = a[q] + add\n```\nThis makes all three operation types O(1).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Greedy Matching by Complementary Signatures",
+      "content": "### Greedy Extremum Selection with Ceiling Division\nWhen a problem asks for the minimum number of operations and each operation has a net effect (e.g., net reduction = damage - regrowth), the optimal strategy is often:\n1. Find the maximum one-shot effect (e.g., `max_d` that can finish in one blow if `max_d >= x`).\n2. Find the maximum net per-step effect (e.g., `max_diff = max(d_i - h_i)`).\n3. If the one-shot can't finish and net effect is non-positive, it's impossible (`-1`).\n4. Otherwise, use one blow for the max one-shot, then ceiling-divide the remainder by the max net effect:\n   `blows = 1 + (remaining + max_diff - 1) // max_diff`\nThis pattern applies to any \"reduce a value to zero with operations that have side effects\" problem.\n\n### Cycle Decomposition of Permutations\nWhen the input is a permutation (each element maps to exactly one other, forming cycles), decompose into cycles by following links:\n```python\nvisited = [False] * (n + 1)\ncycles = []\nfor i in range(1, n + 1):\n    if not visited[i]:\n        cur = i\n        length = 0\n        while not visited[cur]:\n            visited[cur] = True\n            cur = p[cur]\n            length += 1\n        cycles.append(length)\n```\nCommon follow-ups: sort cycle lengths, merge the two largest for optimization, or compute `sum(sizes²)` for reachability counting.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Parity Tracking",
+      "content": "### Parity-Based Cost Minimization\nWhen each operation changes a value by an odd number, the cost to change value `a` to target `t` is: 0 if `a == t`, 1 if `|a - t|` is odd, 2 if `|a - t|` is even and nonzero. To minimize total cost across all elements, group by parity and try both target parities:\n- **Same parity as target**: cost is 0 (if equal) or 2 (if different). Pick the most frequent value as target to minimize: `2 * (count_same_parity - max_freq_same_parity)`.\n- **Different parity from target**: cost is 1 each. Total: `count_diff_parity`.\n- Answer: `min(cost_target_even, cost_target_odd)`.\n- If all values share the same parity: answer is `2 * (n - max_frequency)`.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Handle Boundary Values Before General Logic",
+      "content": "### Greedy Left-to-Right Propagation for Adjacent Constraints\nWhen each adjacent pair must satisfy a constraint (e.g., `b[i] + b[i+1] >= k`) and values can only increase, process left-to-right and only increase the right element to meet the constraint. This is optimal because increasing the right element never violates prior constraints (the left element is unchanged) and may help satisfy the next constraint:\n```python\nb = a[:]\nfor i in range(n - 1):\n    need = k - b[i]\n    if b[i + 1] < need:\n        b[i + 1] = need\n```\nHandle the first element's boundary constraint (e.g., day before first) separately before the loop.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Phase-Tracking State Machine",
+      "content": "### Sort and Greedy Pairing\nWhen pairing items to optimize the sum of minimums (or similar), sorting followed by greedy adjacent pairing is often optimal:\n- **Sort ascending, pair consecutive elements**: `sorted_vals[2*i]` for i in range(n) gives the minimum of each adjacent pair, maximizing the total.\n- This works because pairing the smallest with the second smallest (rather than a larger element) wastes the least value.\n```python\nvals.sort()\ntotal = sum(vals[2*i] for i in range(n))\n```\n\n### Constructing Palindromes by Concatenation\nWhen a problem requires generating palindromes in order, concatenate a number with its reverse to form even-length palindromes:\n```python\nfor i in range(1, k + 1):\n    s = str(i)\n    pal = int(s + s[::-1])  # e.g., 12 -> 1221\n```\nThis generates palindromes in increasing order without needing to check each number for the palindrome property.\n\n### Radial Search from a Known Position\nWhen finding the nearest valid position to a starting point (e.g., nearest open restaurant on a line), search radially outward checking both directions at each distance:\n```python\nd = 0\nwhile True:\n    if s - d >= 1 and is_valid(s - d): return d\n    if s + d <= n and is_valid(s + d): return d\n    d += 1\n```\nThis is efficient when the number of invalid positions is small relative to the search space.\n\n### Symmetric Position Grouping with Median\nWhen a matrix (or sequence) must satisfy symmetry constraints (e.g., all rows and columns are palindromes), group elements that must be equal, then pick the median of each group to minimize total absolute deviations:\n```python\nfor i in range((n + 1) // 2):\n    for j in range((m + 1) // 2):\n        positions = [(i, j)]\n        mi, mj = n - 1 - i, m - 1 - j\n        if mi != i: positions.append((mi, j))\n        if mj != j: positions.append((i, mj))\n        if mi != i and mj != j: positions.append((mi, mj))\n        vals = sorted(a[x][y] for x, y in positions)\n        median = vals[len(vals) // 2]\n        total += sum(abs(v - median) for v in vals)\n```\nThe median minimizes `sum |v - target|`; the mean minimizes `sum (v - target)²`.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Space-Optimized 1D DP (Knapsack Style)",
+      "content": "### Mask-Based Transition DP for Small-Width Grids\nWhen a problem involves a narrow grid (width W ≤ ~10) with per-row local configurations, enumerate valid row masks as bitmasks and use DP over rows with mask transitions:\n1. **Enumerate valid masks**: for W columns, masks have W-1 bits (one per adjacent pair). Valid masks have no adjacent bits set (no shared endpoints).\n2. **Precompute transitions**: for each valid mask, compute the column permutation (bit j set swaps columns j and j+1).\n3. **DP over rows**: `dp[col]` = number of ways to reach each column. For each row, apply all valid mask permutations: `ndp[perm[j]] += dp[j]`.\n```python\nvalid_masks = [m for m in range(1 << (W-1)) if not (m & (m >> 1))]\n# precompute perm for each mask, then:\nfor _ in range(H):\n    ndp = [0] * W\n    for mask in valid_masks:\n        for j in range(W):\n            ndp[perm[mask][j]] = (ndp[perm[mask][j]] + dp[j]) % MOD\n    dp = ndp\n```\nThis handles counting problems on small-width grids (amidakuji, domino tilings, etc.) efficiently.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.",
+      "content": "- **Binary attribute categorization**: When items have binary attributes (e.g., two types, solvable/not-solvable), categorize by attribute combination and count. The answer often depends only on counts of specific categories (e.g., items only in group A vs only in group B), ignoring items in both or neither. Apply a simple formula to the counts (e.g., `count_A // count_B + 1`).\n- **Set membership for per-item validation**: When checking whether each item satisfies a constraint (e.g., all characters known, all digits distinct), use `set` operations: `all(ch in known_set for ch in item)` or `len(set(item)) == len(item)`. This is O(item_length) per item and avoids nested loops.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.",
+      "content": "- **Integer Arithmetic to Avoid Floating-Point**: When checking feasibility of ratios or mixing constraints (e.g., `x/y >= a/b`), cross-multiply instead of dividing: check `x * b >= a * y` rather than `x / y >= a / b`. This avoids precision errors with large integers. Similarly, for weighted-average temperature problems, derive the algebraic relationship between variables and verify with integer comparisons.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

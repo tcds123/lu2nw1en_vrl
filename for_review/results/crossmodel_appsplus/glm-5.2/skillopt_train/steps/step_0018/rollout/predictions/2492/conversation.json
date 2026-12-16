@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem: we need to maximize the number of ways to assign car colors to N zombies in a tree hierarchy, where each child's color differs from its parent's color.\n\n**Key insight**: To maximize the count, we want each zombie (except the root) to have as many color choices as possible. \n\n- The root has K choices.\n- For any non-root zombie, it must differ from its parent. If we arrange the tree as a path (chain), each node after the root has exactly (K-1) choices (it can pick any color except its parent's color, regardless of grandparent).\n\nFor a chain of N nodes: root has K choices, each of the remaining (N-1) nodes has (K-1) choices.\n\n**Answer = K × (K-1)^(N-1)**\n\nVerification with examples:\n- N=2, K=2: 2 × 1^1 = 2 ✓\n- N=3, K=3: 3 × 2^2 = 12 ✓\n\nEdge case: N=1 → K × (K-1)^0 = K × 1 = K (just the root choosing a car).\n\nWe need fast modular exponentiation since N, K can be up to 10^9.\n\n```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); k = int(data[idx+1]); idx += 2\n        if n == 0:\n            out.append(\"0\")\n            continue\n        # Answer = k * (k-1)^(n-1) mod MOD\n        if k == 0:\n            out.append(\"0\")\n            continue\n        if k == 1:\n            # (k-1) = 0, so if n > 1, answer is 0; if n == 1, answer is 1\n            if n == 1:\n                out.append(\"1\")\n            else:\n                out.append(\"0\")\n            continue\n        base = (k - 1) % MOD\n        exp = n - 1\n        # Fast modular exponentiation\n        result = pow(base, exp, MOD)\n        result = (result * (k % MOD)) % MOD\n        out.append(str(result))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

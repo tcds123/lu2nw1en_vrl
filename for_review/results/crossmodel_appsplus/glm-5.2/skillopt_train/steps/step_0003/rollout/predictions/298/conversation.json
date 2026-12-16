@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        m = int(next(it))\n        army = 0\n        defeated = False\n        for i in range(n):\n            a = int(next(it))\n            if i < m:\n                army += a\n            else:\n                army -= (a + 1) // 2\n                if army < 0:\n                    defeated = True\n        out.append(\"DEFEAT\" if defeated else \"VICTORY\")\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    x1 = int(data[idx]); idx += 1\n    y1 = int(data[idx]); idx += 1\n    x2 = int(data[idx]); idx += 1\n    y2 = int(data[idx]); idx += 1\n\n    d1 = []\n    d2 = []\n    for _ in range(n):\n        xi = int(data[idx]); idx += 1\n        yi = int(data[idx]); idx += 1\n        d1.append((xi - x1) * (xi - x1) + (yi - y1) * (yi - y1))\n        d2.append((xi - x2) * (xi - x2) + (yi - y2) * (yi - y2))\n\n    # Sort flowers by distance to fountain 1 descending.\n    # For each split point, flowers[0..i] are covered by fountain 1 (r1 = d1_sorted[i]),\n    # and flowers[i+1..n-1] must be covered by fountain 2 (r2 = max of their d2).\n    order = sorted(range(n), key=lambda i: d1[i], reverse=True)\n\n    best = float('inf')\n    # Case: fountain 1 covers nothing, fountain 2 covers all\n    r2 = 0\n    for i in range(n):\n        if d2[i] > r2:\n            r2 = d2[i]\n    if r2 < best:\n        best = r2\n\n    suffix_max_d2 = 0\n    for k in range(n - 1, -1, -1):\n        i = order[k]\n        # Flowers order[0..k] covered by fountain 1, r1 = d1[i] (largest among them)\n        r1 = d1[i]\n        # Flowers order[k+1..n-1] covered by fountain 2, r2 = suffix_max_d2\n        total = r1 + suffix_max_d2\n        if total < best:\n            best = total\n        # Update suffix max for next iteration (k-1)\n        if d2[i] > suffix_max_d2:\n            suffix_max_d2 = d2[i]\n\n    # Case: fountain 1 covers all, fountain 2 covers nothing\n    r1 = 0\n    for i in range(n):\n        if d1[i] > r1:\n            r1 = d1[i]\n    if r1 < best:\n        best = r1\n\n    sys.stdout.write(str(best) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n5\n--- want ---\n6"
+  }
+]

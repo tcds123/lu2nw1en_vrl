@@ -1,0 +1,16 @@
+{
+  "batch_size": 1,
+  "success_patterns": [
+    "Exploiting fast growth of binary value (exponential) to limit inner loop to logarithm of max constraint (e.g., 2e5 -> ~18 bits)."
+  ],
+  "patch": {
+    "reasoning": "Only one trajectory is provided. It demonstrates a common competitive-programming technique: converting an O(N^2) substring check into O(N * log(max_value)) by noting that the integer value of a binary string grows exponentially and quickly exceeds the length constraint, so only short substrings starting at each '1' need to be checked. This pattern is generalizable beyond binary strings to any numeric representation where the interpreted value grows superlinearly with length, allowing early termination of loops.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Exponential Growth Pruning\n- When checking all substrings for a property related to the numeric value of the substring (e.g., binary value, base-K value), observe that the value grows exponentially with length while maximum constraints (like string length) are linear. Limit inner loops to O(log(max_constraint)) iterations by breaking when the value exceeds the maximum possible answer bound.\n- For binary strings with max value V (often N, where N ≤ 2·10⁵ ≈ 2^18), check only substrings up to 18–20 characters starting at each '1'. This turns O(N²) into O(N log V)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

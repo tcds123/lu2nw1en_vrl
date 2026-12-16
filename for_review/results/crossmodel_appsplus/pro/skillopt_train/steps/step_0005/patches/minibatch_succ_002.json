@@ -1,0 +1,19 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Instant-capture with iter: several trajectories (id=4452, id=3438, id=1595, id=3163) use `it = iter(data)` right after `sys.stdin.read().split()` and then `int(next(it))` for all token consumption, keeping code concise and avoiding index tracking.",
+    "Output buffering with list + join: multiple trajectories (id=6130? actually id=6130 used print in loop, but id=6505, id=3438, id=162, id=6377, id=1595, id=3163) collect per-test-case answers in a `list` (`out_lines`) and write them with a single `sys.stdout.write(\"\\n\".join(out_lines))`, which is faster and avoids multiple print calls.",
+    "Mathematical reduction to O(1) formulas: several solutions (id=4452, id=6505, id=162, id=3163) derive closed-form arithmetic expressions from the problem constraints instead of simulating step-by-step, leading to extremely concise and fast code.",
+    "Early termination / guard clauses for trivial cases: id=4452 returns -1 immediately if only_r==0, id=3438 handles t3 outside [t1,t2] and equality cases separately before the general formula, id=3163 handles max_d >= x and max_diff <= 0 with immediate outputs. This keeps the main logic clean."
+  ],
+  "patch": {
+    "reasoning": "All eight trajectories succeeded. The common patterns are: (1) using `iter` on the split token list for clean sequential parsing; (2) buffering outputs in a list and writing once with `sys.stdout.write`; (3) reducing the problem to a small set of arithmetic formulas after quick analysis; (4) guarding with early returns for edge/trivial cases. These patterns are already present in the skill (Input/Output Handling mentions `iter`, Output mentions avoiding trailing zeros and matching format, Edge Cases via Guard Clauses is a dedicated section, Problem Simplification covers mathematical reduction). However, the current Output section only says \"Produce exactly ONE ```python ... ``` code block...\" and mentions floating-point formatting. It does not explicitly recommend output buffering with list+join for multi-test-case problems. Adding that as a brief note under Output would reinforce a pattern seen in 6/8 trajectories.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Multi-Test Output Buffering\n- For problems with many test cases, accumulate answers in a list (`out = []`) and write them in one shot with `sys.stdout.write('\\n'.join(out))`. This is faster than calling `print` in each iteration and avoids interleaving with any unexpected debug output."
+      }
+    ]
+  },
+  "source_type": "success"
+}

@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Transform constraints to simplify a combinatorial condition: in a problem where a_i ∈ [i-n, i-1], the transformation c_i = i - a_i maps indices into [1, n], reducing the zero-sum subset problem to cycle detection in a functional graph (Traj 2).",
+    "Use two monotonic deques over a sliding window partitioned by parity to compute DP of form dp[i] = 1 + min_{j in [i-K, i-1] with parity match} dp[j] in O(n) (Traj 3).",
+    "When a matrix can be repeatedly mirrored to produce the current matrix, greedily halve the row count while the top half is a palindrome with the bottom half. Stop when n is odd or symmetry fails, returning the minimal possible original rows (Traj 4).",
+    "For 'make all positions in equivalence classes match by changing minimum characters', identify equivalence classes under palindrome + period conditions by iterating over first half of block positions and using frequency counters to decide the majority character (Traj 8)."
+  ],
+  "patch": {
+    "reasoning": "Several trajectories exploited algorithmic transformations that are not yet covered. Traj 2 and 3 show reusable DP/monotonic-queue patterns. Traj 4 and 8 show symmetry/equivalence-class reduction patterns. These generalize to many problems. The edits are selected to cover the most impactful patterns within the budget.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Sliding-Window DP with Monotonic Queue\n- When DP follows `dp[i] = 1 + min_{j in [i-K, i-1] satisfying a condition} dp[j]`, maintain a deque for each condition value (e.g., parity, remainder) storing `(index, dp_value)` in increasing order of `dp_value`.\n- Before computing `dp[i]`, pop indices `< i-K` from the front of all deques. Then `dp[i] = 1 + deque[condition][front].value` if not empty, else INF.\n- After computing `dp[i]`, pop from the back of the deque for its condition while the back value `>= dp[i]`, then push `(i, dp[i])`.\n- Initialize by inserting a sentinel `(0, 0)` into deques for all conditions reachable from the start."
+      },
+      {
+        "op": "append",
+        "content": "## Constraint Transformation for Graph Reduction\n- If given `a_i` with bounds like `i-n <= a_i <= i-1`, look for a shifted value `c_i = i - a_i` that maps into a known range (e.g., 1..n). This can reveal a functional graph on a fixed set of vertices, turning subset-sum problems into cycle detection."
+      },
+      {
+        "op": "append",
+        "content": "## Greedy Symmetry Reduction\n- When an operation mirrors an `x × y` matrix to `2x × y`, and we want the minimum original rows, repeatedly halve the row count `r` while `r` is even and the first `r/2` rows form a palindrome with the next `r/2` rows (i.e., `row[i] == row[r - 1 - i]` for `i in 0..r/2-1`). Stop when condition fails or `r` is odd. This greedy reduction works because mirrorings compose only by doubling."
+      },
+      {
+        "op": "append",
+        "content": "## Palindrome + Period Equivalence Classes\n- For a word of length `n` that must be a palindrome and have period `k` (`n % k == 0`), positions that must share the same character form equivalence classes indexed by `i` modulo `k` and its palindrome counterpart `k-1-i`.\n- To minimize changes, iterate `i` from `0` to `(k+1)//2 - 1`. For each `i`, collect characters at all positions `j*k + i` and `j*k + (k-1-i)` for `j` in `0..m-1` where `m = n//k`. Keep the most frequent character and change the rest.\n- This achieves O(n) by processing each group independently with a frequency counter."
+      }
+    ]
+  },
+  "source_type": "success"
+}

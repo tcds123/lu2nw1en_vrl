@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Track visited **segments** (edges between consecutive positions), not points. Each new segment costs 5, each repeated segment costs 1. Use a set of normalized edges (sorted endpoint pair) for O(1) lookup.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    dx = {'N': 0, 'S': 0, 'E': 1, 'W': -1}\n    dy = {'N': 1, 'S': -1, 'E': 0, 'W': 0}\n    for i in range(1, t + 1):\n        s = data[i]\n        x = y = 0\n        seen = set()\n        total = 0\n        for c in s:\n            nx = x + dx[c]\n            ny = y + dy[c]\n            edge = (x, y, nx, ny) if (x, y) < (nx, ny) else (nx, ny, x, y)\n            if edge in seen:\n                total += 1\n            else:\n                total += 5\n                seen.add(edge)\n            x, y = nx, ny\n        out.append(str(total))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

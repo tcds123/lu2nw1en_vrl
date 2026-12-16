@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        s = data[i]\n        n = len(s)\n        ops = 0\n        left = 0\n        right = n - 1\n        while left < right:\n            a = ord(s[left])\n            b = ord(s[right])\n            if a > b:\n                ops += a - b\n            else:\n                ops += b - a\n            left += 1\n            right -= 1\n        out.append(str(ops))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

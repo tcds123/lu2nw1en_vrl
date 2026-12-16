@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        r = int(next(it))\n        c = int(next(it))\n        stable = True\n        for i in range(r):\n            for j in range(c):\n                val = int(next(it))\n                if stable:\n                    adj = 4\n                    if i == 0 or i == r - 1:\n                        adj -= 1\n                    if j == 0 or j == c - 1:\n                        adj -= 1\n                    if adj <= val:\n                        stable = False\n        out.append(\"Stable\" if stable else \"Unstable\")\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

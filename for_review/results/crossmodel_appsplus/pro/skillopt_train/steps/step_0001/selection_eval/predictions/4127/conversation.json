@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    # For each position i and each target remainder r in [0, k-1], we can precompute\n    # the cost to change a_i to have remainder r modulo k.\n    # Since k <= 7, this is very small.\n    # cost[i][r] = number of +1/-1 operations to turn a_i % k into r.\n    # We will use a sliding window approach for each remainder.\n    # For a fixed remainder r, we want the longest subarray such that the sum of costs <= m.\n\n    # Precompute costs for all i and all remainders.\n    # cost[i][r] = (r - (a[i] % k)) % k\n    # Actually, we can also go the other way around: operations can be +1 or -1,\n    # so the distance modulo k is min((r - rem) % k, (rem - r) % k) but note that\n    # (x mod k) cycles both ways. The minimum number of operations to change remainder\n    # from rem to r is min((r - rem) % k, (rem - r) % k).\n    rems = [x % k for x in a]\n    costs = [[0]*k for _ in range(n)]\n    for i in range(n):\n        rem = rems[i]\n        for r in range(k):\n            d1 = (r - rem) % k\n            d2 = (rem - r) % k\n            costs[i][r] = d1 if d1 < d2 else d2\n\n    ans = 0\n    # For each remainder r, find the longest window [L, R] with sum(costs[i][r]) <= m\n    for r in range(k):\n        L = 0\n        curr_sum = 0\n        for R in range(n):\n            curr_sum += costs[R][r]\n            while curr_sum > m and L <= R:\n                curr_sum -= costs[L][r]\n                L += 1\n            length = R - L + 1\n            if length > ans:\n                ans = length\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

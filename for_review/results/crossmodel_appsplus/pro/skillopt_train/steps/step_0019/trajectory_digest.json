@@ -1,0 +1,57 @@
+{
+  "step": 19,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 23,
+  "failure_patterns": [
+    {
+      "pattern": "IncompleteTrajectory: Trajectories terminated with nonzero returncode=1; output was truncated mid-code, contained natural-language rambling, or had syntactically incomplete code blocks violating the pure-code requirement.",
+      "count": 8,
+      "task_ids": [
+        "1496",
+        "1521",
+        "1829",
+        "2779",
+        "3671",
+        "409",
+        "4663",
+        "6968"
+      ]
+    },
+    {
+      "pattern": "FormatMismatch: Trajectories printed wrong output format: printed true/false instead of Python bool representation, and printed incorrect pattern due to wrong algorithm logic.",
+      "count": 15,
+      "task_ids": [
+        "1577",
+        "1692",
+        "2982",
+        "3280",
+        "3977",
+        "4110",
+        "4267",
+        "4371",
+        "4497",
+        "4716",
+        "4814",
+        "6018",
+        "6579",
+        "6694",
+        "733"
+      ]
+    }
+  ],
+  "score_before": 0.5353535353535354,
+  "score_after": 0.48484848484848486,
+  "rejected_edits": [
+    {
+      "op": "append",
+      "content": "\n## Binary Search on Sorted Enumeration\n- When the task is to find the k-th element in a structured set of values (e.g., multiplication table, sorted pairs), binary search over the possible value range and count how many elements are ≤ mid.\n- The counting step often exploits monotonicity per row/column: for an n×m multiplication table, `count(i) = min(mid // i, m)` for row i. Summing across rows gives O(n log(n·m)) total.\n- Reduce search dimension by enforcing n ≤ m to minimize the counting loop iterations.",
+      "target": ""
+    },
+    {
+      "op": "append",
+      "content": "\n## Exclude-One Aggregate Queries\n- When problems ask \"for each k, compute property P on the set of N-1 elements excluding the k-th element,\" precompute the global aggregate (e.g., total pairs, total sum, global frequency array). Then for each k, derive the answer by subtracting the contribution of the excluded element and adding back the recalculated contribution of the remaining same-value elements. For example, if total pairs = sum f*(f-1)/2 over all frequencies f, then for element with frequency f, answer = total - f*(f-1)/2 + (f-1)*(f-2)/2. This gives O(1) per query after O(n) preprocessing.",
+      "target": ""
+    }
+  ]
+}

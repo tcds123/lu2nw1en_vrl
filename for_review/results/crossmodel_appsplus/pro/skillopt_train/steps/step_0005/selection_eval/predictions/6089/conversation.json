@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = list(sys.stdin.read().split())\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        B = [int(next(it)) for _ in range(n)]\n        \n        # Check if B is non-decreasing in terms of bits set (prefix OR property)\n        possible = True\n        for i in range(1, n):\n            if (B[i] & B[i-1]) != B[i-1]:\n                possible = False\n                break\n        if not possible:\n            out.append(\"0\")\n            continue\n        \n        ans = 1\n        for i in range(1, n):\n            # B[i] must have all bits of B[i-1] set.\n            # The new bits that appeared are: new_bits = B[i] ^ B[i-1]\n            # But some of those might be already in B[i-1]? No, XOR gives only bits that changed.\n            # Actually, B[i] has all bits of B[i-1] set, so B[i] = B[i-1] | something.\n            # The \"something\" is exactly B[i] & ~B[i-1] = B[i] ^ B[i-1] (since B[i-1] subset of B[i]).\n            new_bits = B[i] ^ B[i-1]\n            # Among the bits of B[i-1], for each bit, A_i can be either 0 or 1, because OR with previous 1 keeps it 1.\n            # But wait: The bits that are already 1 in B[i-1] can be chosen arbitrarily for A_i (0 or 1), as long as OR with B[i-1] gives B[i-1] (they stay 1).\n            # Actually, B_i = B_{i-1} | A_i. Since B_{i-1} has some bits set, A_i can have those bits either 0 or 1. For bits that are new in B_i (i.e., in B_i but not in B_{i-1}), A_i MUST have them as 1, because B_{i-1} didn't have them.\n            # So number of choices for A_i is 2^{popcount(B[i-1])}.\n            # But wait: A_1 must equal B_1 exactly, because B_1 = A_1 (OR of empty prefix is 0). Actually B_1 = A_1 (since OR over empty set is 0, but problem says B_i = OR_{j=1}^i A_j). So B_1 = A_1. So no choice for i=1.\n            cnt = bin(B[i-1]).count('1')\n            ans = (ans * pow(2, cnt, MOD)) % MOD\n        \n        out.append(str(ans))\n    sys.stdout.write('\\n'.join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

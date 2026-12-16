@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    nums = list(map(int, data[1:1 + n]))\n    total = sum(nums)\n    if total % 2 == 0:\n        print(total)\n    else:\n        # Find the smallest odd number to subtract\n        smallest_odd = None\n        for x in nums:\n            if x % 2 == 1:\n                if smallest_odd is None or x < smallest_odd:\n                    smallest_odd = x\n        print(total - smallest_odd)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

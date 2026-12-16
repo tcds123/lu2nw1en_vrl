@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n\n    if x == y:\n        print(\"=\")\n        return\n\n    # Special cases where one base is 1\n    if x == 1:\n        print(\"<\")\n        return\n    if y == 1:\n        print(\">\")\n        return\n\n    # General case: compare x^y and y^x by comparing y*ln(x) and x*ln(y)\n    # Use math.log which is accurate enough for integers up to 1e9\n    import math\n    lhs = y * math.log(x)\n    rhs = x * math.log(y)\n\n    if lhs < rhs:\n        print(\"<\")\n    elif lhs > rhs:\n        print(\">\")\n    else:\n        print(\"=\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

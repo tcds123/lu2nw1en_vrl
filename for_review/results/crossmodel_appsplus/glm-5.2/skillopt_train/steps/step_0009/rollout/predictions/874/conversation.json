@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a1 = int(data[0])\n    a2 = int(data[1])\n    k1 = int(data[2])\n    k2 = int(data[3])\n    n = int(data[4])\n\n    # Maximum: send off players from the team requiring fewer cards first\n    if k1 <= k2:\n        small_k, small_a = k1, a1\n        large_k, large_a = k2, a2\n    else:\n        small_k, small_a = k2, a2\n        large_k, large_a = k1, a1\n\n    max_sent = 0\n    cards = n\n    # Send off as many from the \"cheaper\" team as possible\n    take = min(small_a, cards // small_k)\n    max_sent += take\n    cards -= take * small_k\n    # Then from the other team\n    take = min(large_a, cards // large_k)\n    max_sent += take\n\n    # Minimum: waste as many cards as possible without sending anyone off\n    waste = a1 * (k1 - 1) + a2 * (k2 - 1)\n    if n <= waste:\n        min_sent = 0\n    else:\n        min_sent = n - waste\n\n    print(min_sent, max_sent)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

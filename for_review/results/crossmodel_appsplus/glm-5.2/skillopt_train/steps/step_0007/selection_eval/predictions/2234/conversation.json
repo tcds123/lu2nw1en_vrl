@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\n\ndef countNumbersWithUniqueDigits(n: int) -> int:\n    if n < 0:\n        return 0\n    if n == 0:\n        return 1\n    if n > 10:\n        n = 10\n    ans = 1\n    cur = 9\n    for i in range(1, n + 1):\n        ans += cur\n        cur *= (10 - i)\n    return ans\n\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    print(countNumbersWithUniqueDigits(n))\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

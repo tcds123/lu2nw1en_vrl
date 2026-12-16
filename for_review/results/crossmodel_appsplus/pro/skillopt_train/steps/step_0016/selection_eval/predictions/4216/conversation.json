@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    sys.exit(0)\nit = iter(data)\nn = int(next(it))\nk = int(next(it))\na = [int(next(it)) for _ in range(n)]\n\nmask = (1 << k) - 1\ntotal_segments = n * (n + 1) // 2\n\nfreq = {}\npref = 0\nfreq[0] = 1\n\nfor val in a:\n    comp = (~val) & mask\n    if freq.get(pref ^ val, 0) < freq.get(pref ^ comp, 0):\n        pref ^= comp\n    else:\n        pref ^= val\n    freq[pref] = freq.get(pref, 0) + 1\n\nzero_pairs = 0\nfor v in freq.values():\n    zero_pairs += v * (v - 1) // 2\n\nprint(total_segments - zero_pairs)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n1"
+  }
+]

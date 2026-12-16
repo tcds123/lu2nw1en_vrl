@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1] if len(data) > 1 else ''\n    # We consider all cyclic shifts and all addition offsets.\n    # For each shift, we want to minimize the resulting string lexicographically\n    # by choosing an offset that makes the first digit zero (optimal).\n    best = None\n    for shift in range(n):\n        # rotated string\n        rotated = s[shift:] + s[:shift]\n        # find offset to turn the first digit into 0\n        first_digit = ord(rotated[0]) - ord('0')\n        offset = (10 - first_digit) % 10\n        # apply offset to all digits\n        transformed = []\n        for ch in rotated:\n            d = (ord(ch) - ord('0') + offset) % 10\n            transformed.append(str(d))\n        cand = ''.join(transformed)\n        if best is None or cand < best:\n            best = cand\n    print(best)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

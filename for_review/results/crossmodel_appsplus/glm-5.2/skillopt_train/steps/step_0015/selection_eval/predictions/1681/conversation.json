@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight: each jury member either removes one stone (decreasing total) or moves one stone (total unchanged). So the total can only decrease or stay the same. The records are consistent if and only if the sum of y ≤ sum of x, and each individual pile y_i ≤ x_i (since we can only remove or move stones out of a pile, never add stones to a pile beyond what's there... wait, we can move stones INTO a pile).\n\nLet me reconsider: moving stones can increase a pile. The only constraint is that total stones cannot increase (removing decreases, moving preserves). So the condition is simply: sum(y) ≤ sum(x).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    x = list(map(int, data[1:1+n]))\n    y = list(map(int, data[1+n:1+2*n]))\n    if sum(y) <= sum(x):\n        print(\"Yes\")\n    else:\n        print(\"No\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

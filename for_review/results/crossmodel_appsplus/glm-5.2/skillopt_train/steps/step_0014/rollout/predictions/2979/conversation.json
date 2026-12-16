@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    a = sorted(int(data[i]) for i in range(2, 2 + m))\n    \n    MOD = 1000000007\n    \n    # Precompute factorials and inverse factorials\n    max_fact = n + 1\n    fact = [1] * (max_fact + 1)\n    for i in range(1, max_fact + 1):\n        fact[i] = fact[i-1] * i % MOD\n    \n    inv_fact = [1] * (max_fact + 1)\n    inv_fact[max_fact] = pow(fact[max_fact], MOD - 2, MOD)\n    for i in range(max_fact - 1, -1, -1):\n        inv_fact[i] = inv_fact[i+1] * (i+1) % MOD\n    \n    def C(n, k):\n        if k < 0 or k > n:\n            return 0\n        return fact[n] * inv_fact[k] % MOD * inv_fact[n-k] % MOD\n    \n    # Process gaps between consecutive initially-on lights\n    ans = 1\n    total_off = 0\n    for i in range(1, m):\n        gap = a[i] - a[i-1] - 1\n        if gap > 0:\n            # For each gap of size g, there are 2^(g-1) ways to turn on the lights\n            # and C(total_off + g, g) ways to interleave with previously scheduled lights\n            ways = pow(2, gap - 1, MOD)\n            ans = ans * ways % MOD\n            ans = ans * C(total_off + gap, gap) % MOD\n            total_off += gap\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    outputs = []\n    while True:\n        try:\n            m = int(next(it))\n            n = int(next(it))\n        except StopIteration:\n            break\n        \n        # m rows, n columns. We need combinations C(m+n-2, min(m-1, n-1))\n        # Using math.comb for clarity and speed\n        import math\n        paths = math.comb(m + n - 2, m - 1) if m != 1 and n != 1 else 1\n        outputs.append(str(paths))\n    \n    sys.stdout.write(\"\\n\".join(outputs))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

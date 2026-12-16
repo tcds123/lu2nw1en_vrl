@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    # Try inserting each letter at each position\n    for i in range(n + 1):\n        for c in range(26):\n            ch = chr(c + ord('a'))\n            t = s[:i] + ch + s[i:]\n            if t == t[::-1]:\n                print(t)\n                return\n    print(\"NA\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

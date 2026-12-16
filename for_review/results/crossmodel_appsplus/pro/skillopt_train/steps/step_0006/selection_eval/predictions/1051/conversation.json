@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        a = [int(next(it)) for _ in range(n)]\n        # We maintain the current line as a list of persons.\n        # Because n <= 100, we can afford O(n^2) simulation per test case.\n        line = []\n        total_steps = 0\n        for i in range(1, n + 1):\n            target_right = a[i - 1]\n            if target_right == 0:\n                # insert at leftmost position\n                # people already in line stay, shift right by inserting at 0\n                pos = 0\n            else:\n                # find position of person target_right\n                # target_right is guaranteed to be already in line\n                pos = line.index(target_right) + 1\n            # shifts required: we can either shift left part left or right part right\n            # left part: indices 0..pos-1 -> size = pos\n            # right part: indices pos..len(line)-1 -> size = len(line) - pos\n            left_shift = pos\n            right_shift = len(line) - pos\n            # the minimum shift is the minimum of these two\n            steps = min(left_shift, right_shift)\n            total_steps += steps\n            line.insert(pos, i)\n        out.append(str(total_steps))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

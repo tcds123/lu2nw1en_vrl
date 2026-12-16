@@ -1,0 +1,19 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Iterating all tokens with `sys.stdin.read().split()` and `iter` for robust input handling across single and multi-test-case problems",
+    "Using an offset variable to handle global increments (type 2 operations) without touching the base array, reducing an O(n) update to O(1)",
+    "Recognizing that a permutation's graph consists of disjoint cycles and modelling reachability (convenience) as sum of cycle sizes squared",
+    "For parity/difference minimization problems, deriving optimal target by counting parity groups and picking the target that maximizes same-parity frequency"
+  ],
+  "patch": {
+    "reasoning": "The successful trajectories exhibit several robust patterns already mostly covered in the skill. However, one emergent pattern that is used by multiple trajectories (Trajectories 6 and 7) and is not explicitly documented is the 'lazy global offset' technique for array-wide updates. Trajectory 6 uses an `offset` variable to handle type-2 'add to all' operations in O(1) per operation, and Trajectory 7's analysis implicitly considers global properties (parity/counts) rather than per-element updates. Encoding this pattern will help agents avoid O(n) per-update solutions. The other common patterns (full-token iteration, permutation cycle decomposition, parity-group optimization) are already covered (Input/Output Handling, Problem Simplification, Incremental Computation / Mathematical Analysis sections).",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Lazy Global Updates with Offset\n- When an operation modifies every element of an array (e.g., 'add y to all elements'), maintain a global `offset` variable instead of looping over the array.\n- On a single-element write, store `value - offset` so that reads return `stored_value + offset`.\n- This turns O(n) updates into O(1) and works for any commutative operation (addition, XOR, etc.)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

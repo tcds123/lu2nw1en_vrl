@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    # We want the longest subarray where after at most m +-1 operations\n    # all elements have the same remainder modulo k.\n    # For a fixed target remainder r (0 <= r < k), the cost to change\n    # a_i to have remainder r is:\n    #   cost(i, r) = min( (a_i - r) mod k, (r - a_i) mod k )\n    # but since +1 and -1 are both allowed, it's simply the distance\n    # to the nearest number congruent to r mod k.\n    # Actually, we can compute remainder rem = a_i % k.\n    # Then cost to adjust to target remainder r is:\n    #   d = abs(rem - r)\n    #   min(d, k - d)  -- this equals distance on a circle of size k.\n    # Since k <= 7, we can try each remainder 0..k-1.\n    \n    # For a fixed r, we want the longest subarray where sum(cost(i,r)) <= m.\n    # This is a classic sliding window (two pointers) problem for each r.\n    # Complexity: O(k * n) which is fine for k <= 7 and n <= 2e5.\n    \n    ans = 0\n    # Precompute remainders\n    rems = [x % k for x in a]\n    \n    for r in range(k):\n        # sliding window\n        left = 0\n        cur_cost = 0\n        for right in range(n):\n            d = abs(rems[right] - r)\n            cost = d if d < k - d else k - d\n            cur_cost += cost\n            while cur_cost > m and left <= right:\n                d2 = abs(rems[left] - r)\n                cost2 = d2 if d2 < k - d2 else k - d2\n                cur_cost -= cost2\n                left += 1\n            length = right - left + 1\n            if length > ans:\n                ans = length\n    \n    sys.stdout.write(str(ans))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

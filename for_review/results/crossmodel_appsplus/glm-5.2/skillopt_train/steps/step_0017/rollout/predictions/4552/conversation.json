@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport json\n\n\ndef majorityElement(nums):\n    if not nums:\n        return []\n    c1, c2, cnt1, cnt2 = None, None, 0, 0\n    for n in nums:\n        if n == c1:\n            cnt1 += 1\n        elif n == c2:\n            cnt2 += 1\n        elif cnt1 == 0:\n            c1, cnt1 = n, 1\n        elif cnt2 == 0:\n            c2, cnt2 = n, 1\n        else:\n            cnt1 -= 1\n            cnt2 -= 1\n    res = []\n    if nums.count(c1) > len(nums) // 3:\n        res.append(c1)\n    if c2 is not None and nums.count(c2) > len(nums) // 3:\n        res.append(c2)\n    return res\n\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        print(\"[]\")\n        return\n    nums = json.loads(data)\n    result = majorityElement(nums)\n    print(\"[\" + \",\".join(repr(x) for x in result) + \"]\")\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n[[3, 2, 3]]\n--- want ---\n[[3]]"
+  }
+]

@@ -1,0 +1,92 @@
+{
+  "reasoning": "Failure-driven patches take priority. The failure patch group includes a critical Preamble Absolute Rule section and an Anti-Rambling Checklist, plus an enhanced Output section and an Early-Exit pattern. These address known catastrophic failure modes (non-code output, token truncation, output type errors). The success group contributes general algorithmic patterns. All success edits are added to the skill, excluding any that duplicate failure content. The success edit extending guard clauses is inserted after the existing guard clause section. No edits target the protected section.",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "## Input/Output Handling",
+      "content": "\n## Preamble Absolute Rule (CRITICAL – READ FIRST)\n- Your ENTIRE response must consist SOLELY of ```python\\n...\\n```. The first character you output must be the opening backtick of ```python. The final bytes must be the closing ``` fence, with nothing after.\n- You are FORBIDDEN to produce ANY natural‑language text before the opening fence or after the closing fence. No \"I will...\", no \"Here is...\", no roleplay, no apologies, no analysis — NOT A SINGLE CHARACTER.\n- Inside the code block, only Python code is allowed. Comments must be minimal: at most 80 characters per `#` line, only brief algorithmic notes. Longer prose, sentence‑length explanations, or rambling cause instant failure due to token truncation.\n- If you realise you are writing non‑code text, DELETE IT IMMEDIATELY. If your code block is too long, remove ALL comments to make room for the closing ```. A truncated block fails instantly; missing commentary costs nothing.\n",
+      "source_type": "failure",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "\n## Final Anti‑Rambling Checklist (execute before output)\n- Before writing ANY markdown or Python, tell yourself: \"I will output ONLY ```python ... ``` and nothing else.\"\n- The moment you catch yourself typing a sentence (roleplay, apology, explanation) inside the code block, STOP and DELETE that sentence.\n- After the last line of Python code, ensure the closing ``` is on its own line and that NOTHING follows it — not even a newline or whitespace.\n- If you are near the output token limit, delete every `#` comment; the closing fence must be the final bytes.\n",
+      "source_type": "failure",
+      "support_count": 8
+    },
+    {
+      "op": "replace",
+      "target": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- For floating-point results, strip superfluous trailing zeros: use `print(f'{result:.10f}'.rstrip('0').rstrip('.'))` or `print(str(result).rstrip('0').rstrip('.'))` to avoid printing `2100.0000000000` when `2100.0` is expected.\n- For integer results, ensure you output exactly the expected Python type. If the sample output shows a list (e.g., `[9]`, `[0]`), you MUST print a list, not a bare integer. Use `print([result])` if a single-element list is needed. Verify against the sample output character-by-character.",
+      "content": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately. Even one sentence of prose inside the block can overflow token budget and truncate the closing fence.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- For floating-point results, strip superfluous trailing zeros: use `print(f'{result:.10f}'.rstrip('0').rstrip('.'))` or `print(str(result).rstrip('0').rstrip('.'))` to avoid printing `2100.0000000000` when `2100.0` is expected.\n- For integer results, ensure you output exactly the expected Python type. If the sample output shows a list (e.g., `[9]`, `[0]`), you MUST print a list, not a bare integer. Use `print([result])` if a single-element list is needed. Verify against the sample output character-by-character.\n- **Output-type fail-safe:** before writing the final print statement, explicitly inspect the problem's sample output and hardcode the required format. For problems expecting a list, write exactly `print([ans])` or `print(result_list)`. Do not rely on remembering the rule at the last moment — apply it deliberately.",
+      "source_type": "failure",
+      "support_count": 3
+    },
+    {
+      "op": "append",
+      "content": "\n## Early-Exit on Degenerate Inputs\n- When the answer is trivially known for the smallest or boundary inputs (e.g., N < 2 → answer 0, empty string → 0, etc.), return immediately after consuming all necessary tokens. This avoids running the main algorithm on edge cases where it may produce wrong results due to unhandled assumptions (e.g., division by zero, empty ranges).\n- Pattern: after reading N, if N <= 1: print appropriate result (list or bare value as required) and return. This keeps the code robust against the full constraint range including 0.",
+      "source_type": "failure",
+      "support_count": 3
+    },
+    {
+      "op": "insert_after",
+      "target": "## Edge Cases via Guard Clauses",
+      "content": "\n- Extend this pattern: before entering the main loop, apply necessary-condition checks (capacity, parity, immediate contradictions). If the condition fails, output the failure result and exit immediately. This avoids deep nesting and keeps the main algorithm clean.",
+      "source_type": "success",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "## Digit DP for Lexicographic Bitwise Comparisons\n- For counting Z in [0, N] satisfying (X xor Z) < (Y xor Z) (or similar bitwise inequalities), use memoized recursion over bit positions from most significant to least.\n- State: (pos, tight, cmp_state) where cmp_state = 0 (undecided), 1 (already less), 2 (already greater — prune). At each step, try b=0,1 for current bit of Z, compute xbit = (X>>pos)&1 ^ b, ybit = (Y>>pos)&1 ^ b, update cmp_state, and recurse.\n- Works for any bitwise comparisons (AND, OR) by adjusting the comparison logic inside the loop.",
+      "source_type": "success",
+      "support_count": 5
+    },
+    {
+      "op": "append",
+      "content": "## Precomputed Lookup for Many Test Cases\n- When T is large (10^5–10^6) and query values are bounded (e.g., N ≤ 10^6), precompute answer arrays (like popcount, factorial mod, sieve results, or series sums e.g., `m*(m+1)*(2*m+1)//6`) up to the maximum possible value once, then answer each test case with a single array lookup.\n- Use `sys.stdin.buffer.read().split()` for speed, then store precomputed results in a list of size `MAX_VAL+1`.",
+      "source_type": "success",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "## Simulate-Then-Split for k-Second Constraints\n- For problems where you must: (a) simulate a process until completion to find all operations, (b) output exactly k seconds of operations, first simulate the raw process gathering total operations and grouping them by natural seconds. Check feasibility: total_ops ≥ k ≥ min_seconds.\n- If feasible, split raw seconds by taking a second with >1 operation and moving one operation to a new second inserted right after it, repeating until exactly k seconds are formed.\n- This pattern generalizes to any process where parallel disjoint operations can be unevenly distributed across arbitrary numbers of steps.",
+      "source_type": "success",
+      "support_count": 5
+    },
+    {
+      "op": "append",
+      "content": "## Contiguous-Block Arithmetic for Substring Counting\n- To count maximum non-overlapping substrings of length k consisting of the same character: scan the string to find maximal contiguous blocks of identical characters. For each block of length L, the number of length-k substrings is L // k. Sum these per character, then take the max across all characters.\n- This runs in O(n) and applies to any problem of partitioning runs into fixed-size identical pieces.",
+      "source_type": "success",
+      "support_count": 5
+    },
+    {
+      "op": "append",
+      "content": "## Bipartite Coloring for Cycle Detection\n- When a problem asks about odd-length cycles or requires checking whether a graph is bipartite, use a DFS/BFS 2-coloring (`color = [-1]*n`). -1 means unvisited. Color each node with 0/1, and if a neighbor has the same color, an odd cycle exists.\n- After coloring, components can be analyzed by counting nodes of each color. This decomposes the graph into left/right parts useful for counting potential edges.",
+      "source_type": "success",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "## Index-Based Token Parsing\n- Besides using `it = iter(data)`, another valid pattern is to keep an integer index `idx` into the token list `data`, doing `val = int(data[idx]); idx += 1`. This is useful when you need random access or look-ahead. Both patterns are acceptable as long as tokens are consumed from the same `sys.stdin.read().split()` source.",
+      "source_type": "success",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "## Output Buffering for Multi-Test Cases\n- Accumulate answers for each test case in a list, then write all at once: `out = []` → `out.append(str(ans))` → `sys.stdout.write('\\n'.join(out))`.\n- This avoids interleaved flushing and is faster than calling `print()` in every iteration, especially when T is up to 10^4.",
+      "source_type": "success",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "## Minimum Sliding Window with Distinct Categories\n- For problems asking for the shortest contiguous segment that contains all distinct categories (letters, types):\n  - Count distinct categories first with `len(set(s))`.\n  - Use `collections.defaultdict(int)` and a two-pointer window (`left`, `right`).\n  - Expand `right`, increment frequency; when `distinct == total_types`, repeatedly shrink `left` and update the minimum window length while still containing all types.\n- This runs in O(n) and works for strings up to 200 000 characters.",
+      "source_type": "success",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "## Connected Components for Swap Arrays\n- For problems where swaps are allowed only between certain adjacent indices (e.g., a binary string `s` where `s[i]=='1'` enables swapping `i` with `i+1`), compute a `max_reach` array:\n  - Init `r = 0`. For each `i` from `0` to `n-1`: if `i > r`, set `r = i`; then if `i < n-1` and `s[i]=='1'`, set `r = i+1`; finally `max_reach[i] = r`.\n  - An element at index `i` with target position `target` can reach it iff the segment between `i` and `target` is fully covered by '1's: check `max_reach[i] >= target` when `i <= target`, else `max_reach[target] >= i`.\n- This avoids explicit DSU and runs in O(n).",
+      "source_type": "success",
+      "support_count": 8
+    }
+  ]
+}

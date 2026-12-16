@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    idx = 1\n    seen = set()\n    for _ in range(n):\n        a = int(data[idx]); b = int(data[idx+1]); c = int(data[idx+2])\n        idx += 3\n        # Sort the three numbers so that we always have (math, science, english) order\n        # Since the problem states: max questions = maths, then science, least = english\n        # Sorting ascending gives (english, science, maths) -> reverse for required order\n        arr = sorted([a, b, c], reverse=True)  # maths, science, english\n        seen.add(tuple(arr))\n    print(len(seen))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+  }
+]

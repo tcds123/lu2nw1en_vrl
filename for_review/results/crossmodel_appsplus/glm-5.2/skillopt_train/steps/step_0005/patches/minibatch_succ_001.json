@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Lazy global offset: defer bulk operations (e.g., add-to-all) by tracking a running offset and storing adjusted individual values, so bulk ops become O(1) and individual queries compute value + offset.",
+    "Greedy left-to-right propagation: when satisfying pairwise constraints between adjacent elements, process left-to-right and only increase the right element to meet the constraint, which is optimal because increases never hurt prior constraints.",
+    "Parity-based cost minimization: when operations change parity, group elements by parity and try each target parity, computing cost as (same-parity mismatches * 2) + (different-parity count * 1).",
+    "Mask-based transition DP: for small-width grid problems, enumerate valid row masks (bitmasks with no adjacent bits), precompute permutations, and use 1D DP over columns with mask transitions per row."
+  ],
+  "patch": {
+    "reasoning": "These 8 successful trajectories share common algorithmic patterns not yet covered in the skill. The lazy offset pattern (traj 1) is a broadly applicable technique for mixed bulk/point operations. The greedy left-to-right propagation (traj 2) generalizes to many constraint-satisfaction problems. The parity-based cost minimization (traj 3) extends the existing parity section. The mask-based transition DP (traj 4) is a standard technique for small-width grid problems. All four patterns appeared in successful solutions and are likely to recur.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Deferred State Updates for Grouped Transitions",
+        "content": "### Lazy Global Offset for Mixed Bulk/Point Operations\nWhen operations include both \"add to all elements\" and \"set single element\", avoid O(n) per bulk operation by tracking a running global offset. Store adjusted values (value - offset) for individual elements, and compute actual value as `stored + offset` at query time:\n```python\nadd = 0  # global offset\n# set a[v] = x: store x - add so that a[v] + add == x\na[v] = x - add\n# add y to all: just update offset\nadd += y\n# query a[q]: return a[q] + add\nresult = a[q] + add\n```\nThis makes all three operation types O(1)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Handle Boundary Values Before General Logic",
+        "content": "### Greedy Left-to-Right Propagation for Adjacent Constraints\nWhen each adjacent pair must satisfy a constraint (e.g., `b[i] + b[i+1] >= k`) and values can only increase, process left-to-right and only increase the right element to meet the constraint. This is optimal because increasing the right element never violates prior constraints (the left element is unchanged) and may help satisfy the next constraint:\n```python\nb = a[:]\nfor i in range(n - 1):\n    need = k - b[i]\n    if b[i + 1] < need:\n        b[i + 1] = need\n```\nHandle the first element's boundary constraint (e.g., day before first) separately before the loop."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Parity Tracking",
+        "content": "### Parity-Based Cost Minimization\nWhen each operation changes a value by an odd number, the cost to change value `a` to target `t` is: 0 if `a == t`, 1 if `|a - t|` is odd, 2 if `|a - t|` is even and nonzero. To minimize total cost across all elements, group by parity and try both target parities:\n- **Same parity as target**: cost is 0 (if equal) or 2 (if different). Pick the most frequent value as target to minimize: `2 * (count_same_parity - max_freq_same_parity)`.\n- **Different parity from target**: cost is 1 each. Total: `count_diff_parity`.\n- Answer: `min(cost_target_even, cost_target_odd)`.\n- If all values share the same parity: answer is `2 * (n - max_frequency)`."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Space-Optimized 1D DP (Knapsack Style)",
+        "content": "### Mask-Based Transition DP for Small-Width Grids\nWhen a problem involves a narrow grid (width W ≤ ~10) with per-row local configurations, enumerate valid row masks as bitmasks and use DP over rows with mask transitions:\n1. **Enumerate valid masks**: for W columns, masks have W-1 bits (one per adjacent pair). Valid masks have no adjacent bits set (no shared endpoints).\n2. **Precompute transitions**: for each valid mask, compute the column permutation (bit j set swaps columns j and j+1).\n3. **DP over rows**: `dp[col]` = number of ways to reach each column. For each row, apply all valid mask permutations: `ndp[perm[j]] += dp[j]`.\n```python\nvalid_masks = [m for m in range(1 << (W-1)) if not (m & (m >> 1))]\n# precompute perm for each mask, then:\nfor _ in range(H):\n    ndp = [0] * W\n    for mask in valid_masks:\n        for j in range(W):\n            ndp[perm[mask][j]] = (ndp[perm[mask][j]] + dp[j]) % MOD\n    dp = ndp\n```\nThis handles counting problems on small-width grids (amidakuji, domino tilings, etc.) efficiently."
+      }
+    ]
+  },
+  "source_type": "success"
+}

@@ -1,0 +1,36 @@
+{
+  "batch_size": 4,
+  "failure_summary": [
+    {
+      "failure_type": "output_format_error",
+      "count": 2,
+      "description": "Output uses wrong separator (tab vs space) or wrong repr format (raw string vs bracketed repr)"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 1,
+      "description": "Pattern generation logic incorrect: wrong row structure and trailing space added to output lines"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 1,
+      "description": "Formula overflows for large inputs: 2^popcount(x) produces astronomically large numbers instead of capping at valid range"
+    }
+  ],
+  "patch": {
+    "reasoning": "Two of four failures are output format issues: trajectory 4 used tabs instead of spaces (the problem said 'tab spaced' in input but expected output uses spaces), and trajectory 3 printed a raw string instead of bracketed repr. The existing skill covers LeetCode repr but doesn't warn about separator mismatches between input and output. For the algorithm errors, trajectory 1 added trailing spaces to every output line, and trajectory 2's formula 2^popcount(x) overflowed for large x. The existing skill already warns about tracing examples and not reverse-engineering formulas, so I focus on the output format gaps: separator inference and trailing whitespace.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+        "content": "- **Output Separator**: Do NOT assume the output separator matches the input separator. If the input uses tabs, the expected output may use spaces. Always check the sample output to determine the exact separator (spaces, tabs, commas, etc.) and match it precisely."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append \"\\n\" to the final output. When using `print()`, the newline is automatic.",
+        "content": "- **No Trailing Whitespace on Lines**: Do NOT append trailing spaces or tabs to output lines unless the expected output explicitly shows them. When joining values with a separator, ensure no extra separator or whitespace is added at the end of each line. For example, use `' '.join(vals)` not `' '.join(vals) + ' '`."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to determine which buttons are **definitely working correctly**.\n\n**Key insight:** A button is definitely working correctly if it's **impossible** for it to be malfunctioning. A malfunctioning button always produces characters in pairs (consecutive runs of even length). So if a character ever appears in a run of **odd** length, that button **cannot** be malfunctioning — it must be working correctly.\n\n**Algorithm:**\n1. For each character, find all maximal consecutive runs of that character in the string.\n2. If any run has odd length, the button must be working correctly.\n3. Collect all such characters and output them in alphabetical order.\n\n**Verification with examples:**\n- `\"a\"`: run \"a\" has length 1 (odd) → `a` works → output `a` ✓\n- `\"zzaaz\"`: runs are \"zz\"(2), \"aa\"(2), \"z\"(1) → z has odd run → output `z` ✓\n- `\"ccff\"`: runs \"cc\"(2), \"ff\"(2) → all even → empty output ✓\n- `\"cbddbb\"`: runs \"c\"(1), \"b\"(1), \"dd\"(2), \"bb\"(2) → c and b have odd runs → output `bc` ✓\n\nAll examples match.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        s = data[i]\n        working = set()\n        n = len(s)\n        j = 0\n        while j < n:\n            k = j\n            while k < n and s[k] == s[j]:\n                k += 1\n            run_len = k - j\n            if run_len % 2 == 1:\n                working.add(s[j])\n            j = k\n        out.append(''.join(sorted(working)))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

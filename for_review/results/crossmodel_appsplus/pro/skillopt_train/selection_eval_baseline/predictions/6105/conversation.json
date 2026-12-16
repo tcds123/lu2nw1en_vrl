@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    a = list(map(int, data[1:1+N]))\n    \n    # Compute the xor of all a_i\n    xor_all = 0\n    for val in a:\n        xor_all ^= val\n    \n    # Each scarf value b_i = xor_all ^ a_i\n    # Because b_1 ^ b_2 ^ ... ^ b_N = (xor_all ^ a_1) ^ (xor_all ^ a_2) ^ ... \n    # = xor_all (N times) ^ (a_1 ^ ... ^ a_N) = (N even) 0 ^ xor_all = xor_all\n    # and for each i: xor of all except b_i = xor_all ^ b_i = xor_all ^ (xor_all ^ a_i) = a_i\n    b = [xor_all ^ a_i for a_i in a]\n    \n    print(' '.join(map(str, b)))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().splitlines()\n    if not data:\n        return\n    A = float(data[0].strip())\n    B = float(data[1].strip())\n    C = data[2].strip()\n    \n    if C == '+':\n        result = A + B\n    elif C == '-':\n        result = A - B\n    elif C == '*':\n        result = A * B\n    elif C == '/':\n        result = A / B\n    else:\n        return\n    \n    # Output formatting: if result is integer, print as integer, else as float\n    if result.is_integer():\n        print(int(result))\n    else:\n        print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.5\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n4.0"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "batch_size": 5,
+  "success_patterns": [
+    "Read all input at once via sys.stdin.buffer.read().split() or sys.stdin.read().split() for fast parsing, then parse with an index pointer",
+    "Collect output lines in a list and write once at the end with sys.stdout.write or print, rather than printing incrementally",
+    "Wrap solution logic in a solve() function and call it at module level (no if __name__ guard needed)",
+    "Handle empty input edge case with early return after reading data"
+  ],
+  "patch": {
+    "reasoning": "All 5 successful trajectories share the same structural patterns: bulk-read input, index-pointer parsing, collect-and-write output, and wrap in solve(). These are high-frequency competitive programming patterns in Python that consistently appear in successful solutions and are not yet covered in the skill document.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Implementation Patterns\n\n### Input Parsing\n- **Bulk-read all input at once** using `sys.stdin.buffer.read().split()` (or `sys.stdin.read().split()`), then parse with an index pointer. This is faster and simpler than repeated `input()` calls, especially for large inputs.\n- **Handle empty input** with an early `return` after reading data: `if not data: return`.\n\n### Output\n- **Collect output lines in a list** and write once at the end via `sys.stdout.write(\"\\n\".join(out))` rather than printing incrementally. This reduces I/O overhead.\n\n### Structure\n- **Wrap solution logic in a `solve()` function** and call it at the bottom of the file. No `if __name__ == '__main__'` guard is needed—the program runs top-to-bottom."
+      }
+    ]
+  },
+  "source_type": "success"
+}

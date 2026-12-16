@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        A = [int(next(it)) for _ in range(n)]\n        pos = [0] * (n + 2)  # pos[i] = position of person i (1-indexed)\n        # We'll simulate insertion and track movement cost\n        # Maintain sizes of segments? Instead directly simulate with positions.\n        # For small N (<=100) we can maintain an array of positions.\n        left = 0\n        right = 1\n        # We'll use a list to represent order of people left to right\n        line = []\n        total_steps = 0\n        for i in range(1, n + 1):\n            target = A[i - 1]\n            if target == 0:\n                # Insert at leftmost\n                line.insert(0, i)\n                # No steps needed\n            else:\n                # Find index of target person\n                idx = line.index(target)\n                # Insert to immediate right of target => at idx+1\n                # Steps needed = min( number of people to left of insertion point (including target?) \n                # According to problem: move all persons to left of the place to left one step each,\n                # OR all persons to right of the place to right one step each.\n                # Insertion point is after target, meaning between target and next person.\n                # Left side of insertion: persons from index 0..idx (total idx+1 persons to left)\n                # Right side: persons from idx+1..len(line)-1\n                left_count = idx + 1\n                right_count = len(line) - (idx + 1)\n                steps = min(left_count, right_count)\n                total_steps += steps\n                line.insert(idx + 1, i)\n        out_lines.append(str(total_steps))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

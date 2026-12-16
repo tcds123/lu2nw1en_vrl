@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        n = int(next(it))\n        a = [int(next(it)) for _ in range(n)]\n        \n        # DP[l][r] = expected total sweetness Alice will get from subarray a[l..r]\n        # given it's Alice's turn. Bob's turn handled symmetrically via subtraction.\n        # But simpler: expected value for current player given it's their turn on [l, r].\n        # Precompute prefix sums for quick range sum queries.\n        pref = [0] * (n + 1)\n        for i in range(n):\n            pref[i+1] = pref[i] + a[i]\n        total_sum = pref[n]\n        \n        # dp[l][r] = expected value for the player whose turn it is on subarray [l, r]\n        dp = [[0.0] * n for _ in range(n)]\n        for length in range(1, n + 1):\n            for l in range(0, n - length + 1):\n                r = l + length - 1\n                if length == 1:\n                    dp[l][r] = a[l]\n                else:\n                    # Option 1: eat leftmost candy\n                    # Then opponent plays on [l+1, r], their expected value is dp[l+1][r]\n                    # Total remaining sum = sum[a[l+1..r]] = pref[r+1] - pref[l+1]\n                    # So current player gets: a[l] + (remaining sum - opponent's expected)\n                    val_left = a[l] + ((pref[r+1] - pref[l+1]) - dp[l+1][r])\n                    # Option 2: eat rightmost candy\n                    val_right = a[r] + ((pref[r] - pref[l]) - dp[l][r-1])\n                    dp[l][r] = (val_left + val_right) / 2.0\n        \n        exp_alice = dp[0][n-1]\n        out_lines.append(f\"{exp_alice:.15f}\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1.500000000000000\n4.000000000000000\n--- want ---\n1.5\n4.0"
+  }
+]

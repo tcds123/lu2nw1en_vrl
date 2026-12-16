@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Equivalence class merging (Union-Find) + DAG longest path for constraint satisfaction with equality and inequality relations",
+    "Factorial number system / Lehmer code for computing permutations at a given rank without enumerating all permutations",
+    "Segment tree with prefix-sum-aware aggregate (sum, min, max) for online bracket validity and nesting depth queries",
+    "Binary search on coordinate-compressed values with greedy coverage check for k-th order statistic optimization"
+  ],
+  "patch": {
+    "reasoning": "These 8 successful trajectories showcase several advanced algorithmic patterns not yet covered in the skill document. The Union-Find + topological sort pattern (trajectory 5) generalizes beyond the existing 'Union-Find with Group Statistics' section by adding DAG construction and longest-path computation for inequality constraints. The factorial number system pattern (trajectory 3) is a distinct technique for rank-based permutation queries. The segment tree with prefix-sum-aware aggregates (trajectory 4) is a specific data structure pattern for online bracket queries. Binary search on compressed values with greedy feasibility (trajectory 6) extends the existing binary search section with coordinate compression.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Union-Find with Group Statistics",
+        "content": "### Union-Find + Topological Sort for Equality/Inequality Constraints\nWhen a problem has both equality (`=`) and strict inequality (`<`, `>`) constraints between items, first merge all equality-linked items into equivalence classes via Union-Find. Then build a DAG on the equivalence classes (one edge per strict inequality, deduplicated). If the DAG has a cycle, the constraints are unsatisfiable. Otherwise, compute the longest path from any source (via Kahn's topological sort) to assign minimal valid values:\n```python\n# 1. Union-Find to merge '=' relations\n# 2. Build DAG: for each '<' or '>', add edge between find(i) and find(j)\n# 3. Kahn's algorithm: if processed != total_nodes → cycle → \"No\"\n# 4. dist[v] = max(dist[u] + 1) over all edges u→v; value = dist + 1\n```"
+      },
+      {
+        "op": "insert_after",
+        "target": "### Binary Search on Answer with Greedy Feasibility",
+        "content": "### Binary Search on Compressed Values with Greedy Coverage\nWhen asked to find the minimum/maximum k-th order statistic or threshold value, binary search over the sorted unique values of the input (coordinate compression). For each candidate threshold `T`, run a greedy or DP feasibility check (e.g., count how many elements ≤ T can be covered by selecting at most m segments). This converts an O(n²) search into O(n log n · feasibility_cost):\n```python\nvals = sorted(set(a))\nlo, hi = 0, len(vals) - 1\nans = -1\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    T = vals[mid]\n    if feasible(T):  # e.g., greedy segment coverage count >= k\n        ans = T\n        hi = mid - 1\n    else:\n        lo = mid + 1\n```"
+      },
+      {
+        "op": "insert_after",
+        "target": "### Bitmask Subset DP for Small Category Counts",
+        "content": "### Factorial Number System for Rank-Based Permutation Queries\nWhen you need the permutation at a given rank `k` (0-indexed) without enumerating all permutations, use the factorial number system (Lehmer code). For a permutation of `m` elements, compute `k mod m!`, then decode digit-by-digit using factorials to select elements from an available list. This is O(m²) per query. Key insight: for large `n`, only the last ~20 positions change (since 20! > 10^18), so the prefix is fixed and only the suffix needs decoding:\n```python\nfact = [1] * 21\nfor i in range(1, 21): fact[i] = fact[i-1] * i\nkk = k % fact[m]\navail = list(range(1, m + 1))\nvals = [0] * m\nfor i in range(m):\n    f = fact[m - 1 - i]\n    vals[i] = avail.pop(kk // f)\n    kk %= f\n```"
+      },
+      {
+        "op": "insert_after",
+        "target": "### Simulation with Cycle Detection",
+        "content": "### Segment Tree with Prefix-Sum-Aware Aggregates for Bracket Queries\nFor online bracket-sequence validity and nesting-depth queries with point updates, use a segment tree where each node stores three aggregates over the bracket values (`(` = +1, `)` = -1, other = 0): **sum** (total balance), **min** (lowest prefix balance), and **max** (highest prefix balance). When merging left child `L` and right child `R`: `sum = L.sum + R.sum`, `min = min(L.min, L.sum + R.min)`, `max = max(L.max, L.sum + R.max)`. The sequence is valid iff `sum == 0` and `min >= 0`; the minimum colors (nesting depth) equals `max`. This handles point updates in O(log n) and queries in O(1) at the root.\n```python\ndef merge(L, R):\n    return (L[0]+R[0], min(L[1], L[0]+R[1]), max(L[2], L[0]+R[2]))\n# sum, min_prefix, max_prefix\n```"
+      }
+    ]
+  },
+  "source_type": "success"
+}

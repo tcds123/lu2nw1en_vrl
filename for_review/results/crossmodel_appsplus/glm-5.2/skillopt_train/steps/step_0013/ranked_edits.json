@@ -1,0 +1,34 @@
+{
+  "reasoning": "Failure-driven patches take priority. All 6 failure edits are preserved as-is. Success-driven patches cover distinct algorithmic patterns (Stack-Based Pattern Removal, Extremal Dominance, Running Remainder, 2D Prefix Sum, Iterative Tree Traversal, Precompute Per-Subset Merged Data, Modular Intermediate Values) not addressed by failure edits, so all 7 are included. One conflict: both groups insert after the 'Validate Recursive Formulas' target. The failure edit (Verify Greedy Selection Criteria, Verify Search Optimality, Verify Formula Against Examples) takes priority and is inserted first. The success edit (Modular Intermediate Values) is appended after the failure content to preserve both insights. Support counts and source types are carried forward. [optimizer-ranked: selected 3/12 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "### Phase-Tracking State Machine",
+      "content": "### Stack-Based Pattern Removal\nWhen a problem requires repeatedly removing a fixed-length substring or pattern from a string (e.g., remove all \"abc\" substrings, re-scanning after each removal), use a single-pass stack instead of repeated string scanning. After pushing each character, check if the top of the stack matches the target pattern; if so, pop those elements:\n```python\nstack = []\nfor ch in s:\n    stack.append(ch)\n    if len(stack) >= 3 and stack[-3] == 'a' and stack[-2] == 'b' and stack[-1] == 'c':\n        stack.pop(); stack.pop(); stack.pop()\nresult = ''.join(stack)\n```\nThis is O(n) and handles nested/cascading removals correctly in a single pass.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Stack-Based Pattern Removal",
+      "content": "### Extremal Dominance in Games\nIn competitive games where each player holds a set of items and the player with the larger item wins each round (items are reusable), the player holding the global maximum item always wins. Since the maximum item can be replayed every turn and never lost, that player captures all opponent items eventually. The answer reduces to comparing who holds `max(all_items)` — no game simulation needed.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Extremal Dominance in Games",
+      "content": "### Running Remainder for Sequential Capacity Problems\nWhen items are placed into fixed-capacity containers (e.g., pages, buckets) across multiple groups/days, and leftover capacity carries over, track only the running remainder instead of simulating each container:\n```python\nrem = 0\nfor x in items:\n    total = rem + x\n    turns = total // capacity\n    rem = total % capacity\n    out.append(turns)\n```\nThis computes per-group overflow (page turns, bucket fills) in O(n) without tracking individual containers.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit [6] has the highest systematic impact (support=8) and introduces a widely-applicable O(n) stack pattern for pattern removal that is currently missing from the skill. Edits [7] and [8] also have support=8 and fill distinct algorithmic gaps: [7] provides a general game-theory simplification principle, and [8] provides a general O(n) pattern for capacity/carryover problems. These three edits are complementary, general, and actionable, filling gaps in the current skill's algorithmic shortcuts section.",
+    "selected_indices": [
+      6,
+      7,
+      8
+    ]
+  }
+}

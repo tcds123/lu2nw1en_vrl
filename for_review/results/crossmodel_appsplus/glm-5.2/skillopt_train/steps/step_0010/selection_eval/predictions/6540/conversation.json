@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        b = int(data[idx]); g = int(data[idx+1])\n        idx += 2\n        # Each exchange uses 2 roses (one from each side).\n        # Maximum exchanges = B*G (complete bipartite pairing).\n        # Total roses = 2 * B * G.\n        out.append(str(2 * b * g))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n12\n--- want ---\n8"
+  }
+]

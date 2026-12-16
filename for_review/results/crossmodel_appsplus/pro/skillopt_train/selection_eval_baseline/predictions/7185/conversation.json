@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n\n    # Total number of moves possible if they always remove exactly k from either end\n    # is floor(n / k). Because each move removes exactly k sticks.\n    # If total moves is odd, Sasha makes the last move and makes strictly more moves\n    # than Lena (since Sasha goes first). If total moves is even, they make equal\n    # number of moves, so Sasha does NOT win.\n    if (n // k) % 2 == 1:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

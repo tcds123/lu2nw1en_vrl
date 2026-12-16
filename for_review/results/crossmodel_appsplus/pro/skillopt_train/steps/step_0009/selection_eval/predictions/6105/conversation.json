@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    a = [int(next(it)) for _ in range(N)]\n    \n    # Compute the total xor of all a_i\n    total_xor = 0\n    for val in a:\n        total_xor ^= val\n    \n    # The actual scarf numbers are x_i.\n    # We have a_i = total_xor_all ^ x_i, where total_xor_all = x_1 ^ ... ^ x_N.\n    # Then total_xor = (total_xor_all ^ x_1) ^ ... ^ (total_xor_all ^ x_N)\n    # Since N is even, this equals x_1 ^ ... ^ x_N = total_xor_all.\n    # Therefore total_xor_all = total_xor.\n    # Then x_i = total_xor ^ a_i.\n    result = [str(total_xor ^ val) for val in a]\n    sys.stdout.write(' '.join(result))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

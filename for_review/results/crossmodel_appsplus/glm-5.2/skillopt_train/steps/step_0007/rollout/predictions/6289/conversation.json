@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\n\ndef generate_parenthesis(n):\n    res = []\n    cur = []\n\n    def backtrack(open_count, close_count):\n        if len(cur) == 2 * n:\n            res.append(\"\".join(cur))\n            return\n        if open_count < n:\n            cur.append(\"(\")\n            backtrack(open_count + 1, close_count)\n            cur.pop()\n        if close_count < open_count:\n            cur.append(\")\")\n            backtrack(open_count, close_count + 1)\n            cur.pop()\n\n    backtrack(0, 0)\n    return res\n\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    result = generate_parenthesis(n)\n    out = [\"[\"]\n    for i, s in enumerate(result):\n        if i > 0:\n            out.append(\",\\n\")\n        out.append('\"' + s + '\"')\n    out.append(\"]\")\n    sys.stdout.write(\"\".join(out) + \"\\n\")\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

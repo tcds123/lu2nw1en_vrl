@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    \n    # Factorize base b into primes with counts\n    temp = b\n    prime_counts = []\n    p = 2\n    while p * p <= temp:\n        if temp % p == 0:\n            cnt = 0\n            while temp % p == 0:\n                temp //= p\n                cnt += 1\n            prime_counts.append((p, cnt))\n        p += 1 if p == 2 else 2  # skip even numbers after 2\n    if temp > 1:\n        prime_counts.append((temp, 1))\n    \n    # For each prime factor, find exponent in n!\n    ans = float('inf')\n    for prime, cnt in prime_counts:\n        exp_in_fact = 0\n        power = prime\n        while power <= n:\n            exp_in_fact += n // power\n            # prevent overflow for large n but python is fine,\n            # just break if power would exceed n anyway\n            if power > n // prime:\n                break\n            power *= prime\n        \n        ans = min(ans, exp_in_fact // cnt)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

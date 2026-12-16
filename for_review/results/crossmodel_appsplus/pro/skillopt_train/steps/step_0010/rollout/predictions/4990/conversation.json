@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n\n    parent = list(range(n + 1))\n    size = [1] * (n + 1)\n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n\n    def union(a, b):\n        ra = find(a)\n        rb = find(b)\n        if ra == rb:\n            return\n        if size[ra] < size[rb]:\n            ra, rb = rb, ra\n        parent[rb] = ra\n        size[ra] += size[rb]\n\n    for _ in range(m):\n        a = int(next(it))\n        b = int(next(it))\n        union(a, b)\n\n    comp_sizes = []\n    seen = [False] * (n + 1)\n    for i in range(1, n + 1):\n        r = find(i)\n        if not seen[r]:\n            seen[r] = True\n            comp_sizes.append(size[r])\n\n    total_pairs = n * (n - 1) // 2\n    friend_pairs = 0\n    for sz in comp_sizes:\n        friend_pairs += sz * (sz - 1) // 2\n\n    ans = total_pairs - friend_pairs\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

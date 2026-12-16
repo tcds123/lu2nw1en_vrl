@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    parts = []\n    idx = 0\n    for _ in range(4):\n        l, s, r, p = int(data[idx]), int(data[idx+1]), int(data[idx+2]), int(data[idx+3])\n        idx += 4\n        parts.append((l, s, r, p))\n    \n    # For each part i, the lanes that can reach part i are:\n    # - left turn from part (i+1)%4\n    # - straight from part (i+2)%4\n    # - right turn from part (i+3)%4\n    # Accident possible if pedestrian light p of part i is green (1)\n    # AND any of the corresponding incoming lanes is green (1).\n    accident = False\n    for i in range(4):\n        if parts[i][3] == 1:  # pedestrian light green\n            left_from = parts[(i + 1) % 4][0]   # left lane of part (i+1)%4\n            straight_from = parts[(i + 2) % 4][1]  # straight lane of part (i+2)%4\n            right_from = parts[(i + 3) % 4][2]  # right lane of part (i+3)%4\n            if left_from == 1 or straight_from == 1 or right_from == 1:\n                accident = True\n                break\n    \n    print(\"YES\" if accident else \"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNO\n--- want ---\nYES"
+  }
+]

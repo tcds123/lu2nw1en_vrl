@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    it = iter(data)\n    q = int(next(it))\n    out_lines = []\n    for _ in range(q):\n        n = int(next(it))\n        m = int(next(it))\n        grid = [list(next(it)) for _ in range(n)]\n        row_black = [0] * n\n        col_black = [0] * m\n        for i in range(n):\n            cnt = 0\n            for j in range(m):\n                if grid[i][j] == '*':\n                    cnt += 1\n            row_black[i] = cnt\n        for j in range(m):\n            cnt = 0\n            for i in range(n):\n                if grid[i][j] == '*':\n                    cnt += 1\n            col_black[j] = cnt\n        ans = n + m\n        for i in range(n):\n            for j in range(m):\n                need = (n - row_black[i]) + (m - col_black[j])\n                if grid[i][j] == '.':\n                    need -= 1\n                if need < ans:\n                    ans = need\n        out_lines.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

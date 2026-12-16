@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    x = list(map(int, data[1:1+n]))\n    y = list(map(int, data[1+n:1+2*n]))\n    \n    # Total stones must not increase; jury can only take or move stones.\n    # For each pile i, if y[i] > x[i], then the excess must have been moved from other piles.\n    # But moving stones only transfers, it doesn't create. So total must not increase.\n    if sum(y) > sum(x):\n        print(\"No\")\n        return\n    \n    # For each pile, we need to check if the increase can be supplied by decreases elsewhere.\n    # A necessary and sufficient condition: sum of positive differences (y[i] - x[i] where y[i] > x[i])\n    # must be <= sum of negative differences (x[i] - y[i] where y[i] < x[i]).\n    # This is equivalent to sum(y) <= sum(x). Since stones can be taken, we just need sum(y) <= sum(x).\n    # But is there any other constraint?\n    # Consider: if sum(y) <= sum(x), can we always achieve y from x?\n    # Yes: we can take stones to match total, then move stones arbitrarily.\n    # Since moves are unlimited, we can always rearrange any distribution of total S into any other distribution of total S.\n    # Taking stones reduces total; we can take from any piles with excess.\n    # So the only condition is sum(y) <= sum(x).\n    # However, note that in example 3: x=[2,3,9] sum=14, y=[1,7,9] sum=17 >14, so No.\n    # Example 1: x sum=15, y sum=15, Yes.\n    # Example 2: x sum=5, y sum=3, Yes.\n    # So condition holds.\n    \n    # But wait: The problem says \"each jury member either takes one stone for himself or moves one stone from one pile to another.\"\n    # This means total stones never increase, only decrease or stay same.\n    # So sum(y) <= sum(x) is necessary and sufficient.\n    \n    if sum(y) <= sum(x):\n        print(\"Yes\")\n    else:\n        print(\"No\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

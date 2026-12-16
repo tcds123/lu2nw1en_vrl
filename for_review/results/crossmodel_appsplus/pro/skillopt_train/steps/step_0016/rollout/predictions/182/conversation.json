@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    MOD = 10**9 + 7\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    # Read x coordinates\n    xs = [int(next(it)) for _ in range(n)]\n    # Read y coordinates\n    ys = [int(next(it)) for _ in range(m)]\n    \n    # Compute sum of widths over all vertical pairs (x_j - x_i) for i < j\n    sum_width = 0\n    for idx, x in enumerate(xs):\n        # x contributes positively for each pair where it is the right line (j)\n        # and negatively where it is the left line (i)\n        sum_width = (sum_width + x * idx - x * (n - 1 - idx)) % MOD\n    \n    # Compute sum of heights over all horizontal pairs (y_l - y_k) for k < l\n    sum_height = 0\n    for idx, y in enumerate(ys):\n        sum_height = (sum_height + y * idx - y * (m - 1 - idx)) % MOD\n        \n    total_area = (sum_width * sum_height) % MOD\n    print(total_area % MOD)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

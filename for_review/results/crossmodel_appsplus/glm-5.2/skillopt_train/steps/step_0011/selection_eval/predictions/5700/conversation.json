@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The rainbow array structure is: a1 ones, a2 twos, ..., a7 sevens, a6 sixes, ..., a1 ones. Total length N = 2(a1+a2+a3+a4+a5+a6) + a7. So N must be odd. Let S = (N-1)/2. We need to count the number of ways to write S = a1+a2+a3+a4+a5+a6 with each ai ≥ 1. This is the number of compositions of S into 6 positive parts = C(S-1, 5).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n    if N % 2 == 0:\n        print(0)\n        return\n    S = (N - 1) // 2\n    if S < 6:\n        print(0)\n        return\n    # C(S-1, 5) mod MOD\n    n = S - 1\n    k = 5\n    num = 1\n    for i in range(k):\n        num = num * (n - i) % MOD\n    den = 1\n    for i in range(1, k + 1):\n        den = den * i % MOD\n    # modular inverse of den\n    ans = num * pow(den, MOD - 2, MOD) % MOD\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n1.0"
+  }
+]

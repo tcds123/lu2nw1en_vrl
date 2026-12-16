@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef PCukZ():\n    # Read the number N from stdin\n    line = sys.stdin.readline().strip()\n    if not line:\n        return\n    N = int(line)\n    \n    # Check divisibility by 4\n    if N % 4 == 0:\n        result = N + 1\n    else:\n        result = N - 1\n    \n    # Output the result\n    print(result)\n\nif __name__ == \"__main__\":\n    PCukZ()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

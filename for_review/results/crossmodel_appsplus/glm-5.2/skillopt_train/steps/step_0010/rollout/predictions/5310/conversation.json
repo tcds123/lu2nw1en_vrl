@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    d = int(data[1])\n    a = list(map(int, data[2:2 + n]))\n\n    balance = 0\n    max_balance = 0\n    ans = 0\n\n    for x in a:\n        if x == 0:\n            if balance < 0:\n                # Need to deposit to make balance >= 0.\n                # Deposit the minimum positive amount: -balance.\n                balance = 0\n                ans += 1\n            # After ensuring balance >= 0, the maximum possible balance\n            # at this check point is at least 0.\n            if max_balance < 0:\n                max_balance = 0\n        else:\n            balance += x\n            max_balance += x\n            if max_balance > d:\n                # Even with optimal deposits, balance exceeds d -> impossible.\n                print(-1)\n                return\n            if balance > d:\n                # We must have deposited too much earlier. Reset to the\n                # maximum allowed balance at the last check point.\n                balance = d\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    ans = [0] * n\n    \n    # Find segments of consecutive same characters\n    i = 0\n    while i < n:\n        j = i\n        while j < n and s[j] == s[i]:\n            j += 1\n        \n        # For a group of R's followed by L's\n        if s[i] == 'R':\n            # s[i..j-1] are all 'R'\n            # the next group should be 'L' (since first char is R, last is L, this pattern must hold)\n            k = j\n            while k < n and s[k] == 'L':\n                k += 1\n            \n            # R's from i to j-1, L's from j to k-1\n            r_count = j - i\n            l_count = k - j\n            \n            # After many moves, people on R's go to the boundary between R and L\n            # The boundary is at index j-1 (last R) and j (first L)\n            # People starting on R's end up alternating between j-1 and j\n            # After even number of moves (10^100 is even), people starting at distance d from boundary\n            # end up at boundary if d even, or one step away if d odd.\n            # Actually, let's think: from an R at position pos, moving right until hitting L at j\n            # The child will oscillate between j-1 and j.\n            # After 10^100 (even) moves, children starting at even distance from j-1 end at j-1,\n            # odd distance end at j.\n            \n            for pos in range(i, j):\n                dist = (j - 1) - pos\n                if dist % 2 == 0:\n                    ans[j - 1] += 1\n                else:\n                    ans[j] += 1\n            \n            for pos in range(j, k):\n                dist = pos - j\n                if dist % 2 == 0:\n                    ans[j] += 1\n                else:\n                    ans[j - 1] += 1\n            \n            i = k\n        else:\n            # This shouldn't happen because we always start with R group\n            i = j\n    \n    print(' '.join(map(str, ans)))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

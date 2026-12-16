@@ -1,0 +1,32 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Mathematical simplification before coding: Several solutions derive a simplified formula (e.g., total points = n*ord(c) - sum(ord(s[i]))) before implementing the search over a small constant range, reducing complex-looking operations to an O(n) scan + O(26) check.",
+    "Edge-case handling through early-return or guard clauses: Multiple trajectories check for special conditions (B <= A, K <= A, S == T, REM < 2) at the top of the logic and return simple answers early, keeping the main algorithm clean.",
+    "BFS/DFS with early termination: In shortest-path problems, agents exit the search loop immediately when the target is reached (e.g., `if v == T: print(dist[v]); return`) rather than completing the full BFS and looking up the distance afterward.",
+    "Using `pow(base, exp, MOD)` for modular exponentiation is already a standard Python pattern in trajectories with large exponentiation, but it's not currently highlighted in the skill—the skill only mentions precomputing powers of two into arrays."
+  ],
+  "patch": {
+    "reasoning": "The batch consistently shows four high-value patterns not yet covered: (1) simplifying the problem mathematically before coding to turn seemingly complex cost functions into a trivial optimization over a small domain, (2) using early-return/guard-clause style for edge cases to keep main logic clean, (3) terminating BFS/DFS early when the target is found to save time and code, and (4) explicitly recommending `pow(a, b, mod)` for modular exponentiation instead of only mentioning precomputed arrays. These patterns reduce bugs and improve clarity across many problem types.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n\n## Problem Simplification\n- Before coding, rewrite the objective mathematically to isolate the true decision variables. E.g., \"minimize |points gained - points lost| over all target characters\" becomes `min_{k in [97,122]} |n*k - sum(ord(s[i]))|`, which is computed in O(n + |alphabet|) instead of O(n * |alphabet|)."
+      },
+      {
+        "op": "append",
+        "content": "## Early Termination in Search\n- In BFS/DFS for shortest paths or reachability, exit early (print/return) as soon as the target is first encountered instead of filling the full distance array. This avoids unnecessary work and simplifies the remaining code."
+      },
+      {
+        "op": "append",
+        "content": "## Edge Cases via Guard Clauses\n- Handle degenerate cases (e.g., profit impossible, insufficient operations, already at target) at the very beginning with simple `if` guards and immediate output/return. This keeps the main algorithm focused on the non-trivial case and prevents off-by-one errors slipping into the general logic."
+      },
+      {
+        "op": "insert_after",
+        "target": "## Modular Arithmetic",
+        "content": "\n- Use Python's built-in `pow(base, exp, MOD)` for fast modular exponentiation — it handles arbitrarily large exponents efficiently and is clearer than manual loops or precomputed arrays for single exponentiations."
+      }
+    ]
+  },
+  "source_type": "success"
+}

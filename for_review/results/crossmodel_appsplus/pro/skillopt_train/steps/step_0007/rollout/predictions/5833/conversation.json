@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    n = int(data[0].strip())\n    words = []\n    idx = 1\n    for _ in range(n):\n        words.append(data[idx].strip())\n        idx += 1\n    # The message may be empty? The problem says non-empty.\n    message = data[idx].strip() if idx < len(data) else ''\n    \n    # Build the target pattern: <3 + word_1 + <3 + word_2 + ... + <3\n    pattern_parts = []\n    for w in words:\n        pattern_parts.append('<3')\n        pattern_parts.append(w)\n    pattern_parts.append('<3')\n    pattern = ''.join(pattern_parts)\n    \n    # Check if pattern is subsequence of message\n    i = 0\n    for ch in message:\n        if i < len(pattern) and ch == pattern[i]:\n            i += 1\n        if i == len(pattern):\n            break\n    if i == len(pattern):\n        print(\"yes\")\n    else:\n        print(\"no\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

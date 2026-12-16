@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        cnt = [0] * 64\n        for i in range(m):\n            v = int(data[idx]); idx += 1\n            cnt[v.bit_length() - 1] += 1\n        \n        ans = 0\n        possible = True\n        for b in range(64):\n            if (n >> b) & 1:\n                # need a box of size 2^b\n                j = b\n                while j < 64 and cnt[j] == 0:\n                    j += 1\n                if j == 64:\n                    possible = False\n                    break\n                cnt[j] -= 1\n                ans += j - b\n                for k in range(b, j):\n                    cnt[k] += 1\n        out.append(str(ans) if possible else \"-1\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n-1\n1\n--- want ---\n2\n-1\n0"
+  }
+]

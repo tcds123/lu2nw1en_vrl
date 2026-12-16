@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    # There are 2 lucky digits (7, 8). For length up to n:\n    # total = 2^1 + 2^2 + ... + 2^n = 2*(2^n - 1)\n    # But careful with n=55, Python handles big ints naturally.\n    total = (1 << (n + 1)) - 2  # 2^(n+1) - 2\n    # Equivalent to 2*(2^n - 1)\n    sys.stdout.write(str(total))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

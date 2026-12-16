@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef containsCycle(grid: List[List[str]]) -> bool:\n    m = len(grid)\n    n = len(grid[0])\n    visited = [[False] * n for _ in range(m)]\n    directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]\n    \n    def dfs(r: int, c: int, pr: int, pc: int, char: str) -> bool:\n        visited[r][c] = True\n        for dr, dc in directions:\n            nr, nc = r + dr, c + dc\n            if nr == pr and nc == pc:\n                continue\n            if 0 <= nr < m and 0 <= nc < n and grid[nr][nc] == char:\n                if visited[nr][nc]:\n                    return True\n                if dfs(nr, nc, r, c, char):\n                    return True\n        return False\n    \n    for i in range(m):\n        for j in range(n):\n            if not visited[i][j]:\n                if dfs(i, j, -1, -1, grid[i][j]):\n                    return True\n    return False\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().strip().split()\n    if not data:\n        print(\"false\")\n        sys.exit()\n    \n    it = iter(data)\n    try:\n        m = int(next(it))\n        n = int(next(it))\n    except StopIteration:\n        print(\"false\")\n        sys.exit()\n    \n    grid = []\n    for _ in range(m):\n        row = []\n        for _ in range(n):\n            try:\n                row.append(next(it))\n            except StopIteration:\n                break\n        if len(row) == n:\n            grid.append(row)\n        else:\n            break\n    \n    if len(grid) != m:\n        print(\"false\")\n        sys.exit()\n    \n    result = containsCycle(grid)\n    print(\"true\" if result else \"false\")\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

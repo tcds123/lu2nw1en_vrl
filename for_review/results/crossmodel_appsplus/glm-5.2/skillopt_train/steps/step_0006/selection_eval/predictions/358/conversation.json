@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef f(x):\n    # f(x) = number of 1-bits in binary representation of x\n    return bin(x).count('1')\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = data[1:1 + n]\n    cnt = Counter()\n    for s in a:\n        cnt[bin(int(s)).count('1')] += 1\n    ans = 0\n    for v in cnt.values():\n        ans += v * (v - 1) // 2\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

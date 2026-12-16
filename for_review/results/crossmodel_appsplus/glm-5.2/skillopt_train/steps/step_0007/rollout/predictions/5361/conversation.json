@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n\n    # Minimum sum of k strictly increasing positive numbers is 1+2+...+k = k*(k+1)/2\n    if k > 2_000_000_000 or k * (k + 1) // 2 > n:\n        sys.stdout.write(\"-1\\n\")\n        return\n\n    best_d = 1\n    i = 1\n    # Find the largest divisor d of n such that n/d >= k*(k+1)/2\n    while i * i <= n:\n        if n % i == 0:\n            if i <= n // (k * (k + 1) // 2) and i > best_d:\n                best_d = i\n            j = n // i\n            if j <= n // (k * (k + 1) // 2) and j > best_d:\n                best_d = j\n        i += 1\n\n    # Build the sequence: d, 2d, 3d, ..., (k-1)*d, and the last element takes the remainder\n    out = []\n    s = 0\n    for t in range(1, k):\n        val = t * best_d\n        out.append(str(val))\n        s += val\n    out.append(str(n - s))\n\n    sys.stdout.write(\" \".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

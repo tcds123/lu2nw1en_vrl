@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    y, b, r = map(int, data[:3])\n    \n    # We need to find maximum non-negative integers Y, B, R\n    # such that Y <= y, B <= b, R <= r\n    # and B = Y + 1, R = B + 1 = Y + 2\n    # We want to maximize 3*Y + 3 (since Y + (Y+1) + (Y+2) = 3Y + 3)\n    # Constraints:\n    # Y <= y\n    # Y + 1 <= b  => Y <= b - 1\n    # Y + 2 <= r  => Y <= r - 2\n    maxY = min(y, b - 1, r - 2)\n    total = 3 * maxY + 3\n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

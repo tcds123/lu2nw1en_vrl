@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nclass Solution:\n    def isSubsequence(self, s: str, t: str) -> bool:\n        it = iter(t)\n        return all(c in it for c in s)\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    t = data[1] if len(data) > 1 else \"\"\n    sol = Solution()\n    result = sol.isSubsequence(s, t)\n    print(str(result).lower())\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nfalse\n--- want ---\n[True]"
+  }
+]

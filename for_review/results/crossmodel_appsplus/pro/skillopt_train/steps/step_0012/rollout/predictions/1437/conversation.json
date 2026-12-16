@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    cards = [int(x) for x in data[:5]]\n    from collections import Counter\n    cnt = Counter(cards)\n    total = sum(cards)\n    best = total\n    for val, freq in cnt.items():\n        if freq >= 2:\n            best = min(best, total - val * 2)\n        if freq >= 3:\n            best = min(best, total - val * 3)\n    print(best)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

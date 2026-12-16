@@ -1,0 +1,30 @@
+[
+  {
+    "op": "replace",
+    "target": "### Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explana",
+    "content_preview": "### Output — ABSOLUTE REQUIREMENT\n- Your entire response must be EXACTLY ONE ```python ... ``` code block and NOTHING ELSE. No text before ```python, no text after ```.\n- The block must contain ONLY v",
+    "status": "applied_replace",
+    "index": 1
+  },
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Pre-Submission Output Validation\n- Trace your code's printed output for the given examples. Confirm it matches the expected output exactly — character-by-character, including brackets, commas, quot",
+    "status": "applied_append",
+    "index": 2
+  },
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Output Efficiency\n- Instead of calling `print()` in a loop, accumulate results in a list (`out_lines = []`) and write them all at once with `sys.stdout.write('\\n'.join(out_lines))`. This reduces ov",
+    "status": "applied_append",
+    "index": 3
+  },
+  {
+    "op": "append",
+    "target": "## Efficiency Patterns",
+    "content_preview": "- For grid problems requiring filling zeros with maximum possible values under monotonic constraints, perform two passes: one from top-left to compute lower bounds (`max(left+1, top+1)`), and one from",
+    "status": "applied_append",
+    "index": 4
+  }
+]

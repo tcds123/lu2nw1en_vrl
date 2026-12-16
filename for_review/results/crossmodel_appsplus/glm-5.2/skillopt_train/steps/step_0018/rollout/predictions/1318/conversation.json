@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    A, B, C, N = map(int, data[:4])\n    # C must be within both A and B\n    if C > A or C > B:\n        print(-1)\n        return\n    only_A = A - C\n    only_B = B - C\n    passed = only_A + only_B + C\n    home = N - passed\n    if home >= 1 and passed >= 0 and only_A >= 0 and only_B >= 0:\n        print(home)\n    else:\n        print(-1)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

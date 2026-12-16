@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    t = list(map(int, data[1:1 + N]))\n    v = list(map(int, data[1 + N:1 + 2 * N]))\n\n    # Build per-second speed limits\n    T = sum(t)\n    max_v = [0.0] * (T + 1)\n    idx = 0\n    for i in range(N):\n        for _ in range(t[i]):\n            max_v[idx] = float(v[i])\n            idx += 1\n    max_v[T] = 0.0\n\n    # Forward pass: speed at time i cannot exceed speed at i-1 + 1\n    for i in range(1, T + 1):\n        max_v[i] = min(max_v[i], max_v[i - 1] + 1.0)\n\n    # Backward pass: speed at time i cannot exceed speed at i+1 + 1\n    for i in range(T - 1, -1, -1):\n        max_v[i] = min(max_v[i], max_v[i + 1] + 1.0)\n\n    # Compute distance using trapezoidal rule\n    dist = 0.0\n    for i in range(T):\n        dist += (max_v[i] + max_v[i + 1]) / 2.0\n\n    print(f\"{dist:.15f}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2550.000000000000000\n--- want ---\n2100.0"
+  }
+]

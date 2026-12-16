@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    sys.exit(0)\nt = int(data[0])\nout_lines = []\nidx = 1\nfor _ in range(t):\n    n = int(data[idx]); k = int(data[idx+1]); idx += 2\n    # Maximum sweetness is choosing maximum number of non-adjacent laddus\n    # That's ceil(n/2) laddus, each sweetness k\n    max_laddus = (n + 1) // 2\n    ans = max_laddus * k\n    out_lines.append(str(ans))\nsys.stdout.write(\"\\n\".join(out_lines))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    \n    # Rainbow array structure:\n    # a1 times 1, a2 times 2, ..., a6 times 6, a7 times 7,\n    # then a6 times 6, a5 times 5, ..., a1 times 1.\n    # Total length: 2*(a1+a2+a3+a4+a5+a6) + a7 = N\n    # Let S = a1+a2+...+a6, then 2*S + a7 = N\n    # a7 >= 1, so N must be odd (since 2*S even + a7 >=1)\n    # N = 2*S + a7, where S >= 6 (since each ai >= 1)\n    # a7 = N - 2*S, and a7 >= 1 => S <= (N-1)//2\n    # Also S >= 6 (sum of 6 positive integers)\n    # Number of ways to choose 6 positive integers summing to S = C(S-1, 5)\n    \n    if N < 13:  # minimum length: 2*6 + 1 = 13\n        print(0)\n        return\n        \n    if N % 2 == 0:\n        print(0)\n        return\n        \n    # Precompute factorials up to N\n    max_n = N\n    fact = [1] * (max_n + 1)\n    inv_fact = [1] * (max_n + 1)\n    for i in range(1, max_n + 1):\n        fact[i] = fact[i-1] * i % MOD\n    \n    inv_fact[max_n] = pow(fact[max_n], MOD-2, MOD)\n    for i in range(max_n, 0, -1):\n        inv_fact[i-1] = inv_fact[i] * i % MOD\n        \n    def nCr(n, r):\n        if r < 0 or r > n:\n            return 0\n        return fact[n] * inv_fact[r] % MOD * inv_fact[n-r] % MOD\n    \n    ans = 0\n    # S from 6 to (N-1)//2\n    # a7 = N - 2*S >= 1\n    max_S = (N - 1) // 2\n    for S in range(6, max_S + 1):\n        # ways to split S into 6 positive integers\n        ways = nCr(S - 1, 5)\n        ans = (ans + ways) % MOD\n        \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n1.0"
+  }
+]

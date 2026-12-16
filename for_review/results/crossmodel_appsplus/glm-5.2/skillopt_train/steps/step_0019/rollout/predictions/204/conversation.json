@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        b = sorted(int(data[idx + i]) for i in range(n)); idx += n\n        g = sorted(int(data[idx + i]) for i in range(n)); idx += n\n        \n        # Try pattern: boy, girl, boy, girl, ...\n        ok1 = True\n        for i in range(n):\n            if b[i] > g[i]:\n                ok1 = False\n                break\n        if ok1:\n            for i in range(n - 1):\n                if g[i] > b[i + 1]:\n                    ok1 = False\n                    break\n        \n        # Try pattern: girl, boy, girl, boy, ...\n        ok2 = True\n        for i in range(n):\n            if g[i] > b[i]:\n                ok2 = False\n                break\n        if ok2:\n            for i in range(n - 1):\n                if b[i] > g[i + 1]:\n                    ok2 = False\n                    break\n        \n        out.append(\"YES\" if (ok1 or ok2) else \"NO\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

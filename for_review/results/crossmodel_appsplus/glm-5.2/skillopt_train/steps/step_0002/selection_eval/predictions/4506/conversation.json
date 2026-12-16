@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    idx = 0\n    try:\n        T = int(data[idx].strip())\n    except ValueError:\n        return\n    idx += 1\n    out = []\n    target = \"spoon\"\n    for _ in range(T):\n        while idx < len(data) and data[idx].strip() == \"\":\n            idx += 1\n        if idx >= len(data):\n            break\n        parts = data[idx].split()\n        idx += 1\n        R = int(parts[0])\n        C = int(parts[1])\n        grid = []\n        for _ in range(R):\n            if idx < len(data):\n                grid.append(data[idx])\n                idx += 1\n            else:\n                grid.append(\"\")\n        found = False\n        for row in grid:\n            low = row.lower()\n            if target in low:\n                found = True\n                break\n        if not found:\n            for c in range(C):\n                col_chars = []\n                for r in range(R):\n                    if c < len(grid[r]):\n                        col_chars.append(grid[r][c].lower())\n                    else:\n                        col_chars.append(' ')\n                col_str = \"\".join(col_chars)\n                if target in col_str:\n                    found = True\n                    break\n        if found:\n            out.append(\"There is a spoon!\")\n        else:\n            out.append(\"There is indeed no spoon!\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

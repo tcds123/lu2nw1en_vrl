@@ -1,0 +1,38 @@
+{
+  "reasoning": "Failure patches take priority and address the core systematic failure: submitting code without verifying correctness. All 4 failure edits are preserved. The success edit (21 supports, merge_level 1) covers I/O patterns, code structure, and algorithmic shortcuts that are NOT addressed by any failure edit, so it is preserved as well. There is no direct conflict between the two groups: the failure group's grid-parsing guidance (use readline per row, not read().split() for grids) complements the success group's bulk-read pattern (read().split() for token-based input) — they apply to different input types. The failure group's main-guard fix and the success group's solve() structure guidance are also complementary. I include all 5 edits, keeping failure edits first in logical placement order, then appending the success-driven implementation patterns at the end.",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "## Answer Format\nOutput only a single ```python ... ``` code block containing the full program. No prose before or after.",
+      "content": "## Answer Format\nOutput only a single ```python ... ``` code block containing the full program. No prose before or after.\n\n## Pre-Submission Verification\nBefore finalizing your solution, you MUST mentally trace or explicitly test your code against ALL provided sample inputs and outputs.\n- **Trace examples by hand**: Before writing code, manually trace the problem's examples to ensure you understand the mechanics. If your mental model produces the wrong answer, fix your understanding before coding.\n- **Verify algorithm correctness**: After coding, trace your algorithm step-by-step against the examples. If the output mismatches or a runtime error occurs, debug the logic before submitting.\n- **Do not assume complex logic is correct**: If your solution involves intricate case analysis, non-standard formulas, greedy recurrences, or dynamic programming state transitions, double-check each branch against examples. Prefer standard, well-understood algorithms.",
+      "support_count": 3,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- Read all input via `input()` / `sys.stdin`. Write all output via `print()`.",
+      "content": "- Read all input via `input()` / `sys.stdin`. Write all output via `print()`.\n- **Parse grids carefully**: When reading a grid/matrix of characters, use `sys.stdin.readline().strip()` per row. Do NOT use `sys.stdin.read().split()` for grids, as it splits on all whitespace and destroys row structure when rows contain no spaces.",
+      "support_count": 1,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "Do NOT use a main guard is optional, but the program must run top-to-bottom.",
+      "content": "Do NOT use a `if __name__ == '__main__':` guard. The program must run top-to-bottom when executed.",
+      "support_count": 1,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Common Pitfalls Checklist\n- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.\n- **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.\n- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.",
+      "support_count": 1,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Implementation Patterns\n\n### Input Parsing\n- **Bulk-read all input at once** with `data = sys.stdin.read().split()` (or `sys.stdin.buffer.read().split()` for large inputs), then parse tokens by index or iterator. This is faster and simpler than repeated `input()` calls and handles arbitrary whitespace and line breaks robustly.\n```python\nimport sys\ndata = sys.stdin.read().split()\nidx = 0\nn = int(data[idx]); idx += 1\n# or use an iterator:\nit = iter(data)\nn = int(next(it))\n```\n- **Guard against empty input** immediately after splitting: `if not data: return`.\n- For multi-test-case problems, use an index pointer to walk through `data` sequentially.\n\n### Output\n- **Collect output lines in a list** and write once at the end via `sys.stdout.write(\"\\n\".join(out))` rather than printing incrementally. This reduces I/O overhead, especially for large output.\n\n### Code Structure\n- **Wrap solution logic in a `solve()` function** and call it at the bottom of the file. No `if __name__ == '__main__'` guard is needed—the program runs top-to-bottom. This keeps code clean and allows early `return` for edge cases.\n\n## Algorithmic Shortcuts\n\n### Parity Tracking\nWhen a problem only asks whether a count is odd or even, track parity with XOR (`^ 1`) instead of the full count. For example, reversing a segment of length `L` flips inversion parity by `(L*(L-1)//2) % 2`.\n\n### Deferred State Updates for Grouped Transitions\nWhen processing items grouped by a key (e.g., edges sorted by weight) where updates within a group must not affect each other, collect updates in a temporary list and apply them only after the entire group is processed:\n```python\nupdates = []\nfor k in range(i, j):  # same-weight group\n    updates.append((v, dp[u] + 1))\nfor v, val in updates:\n    if val > dp[v]:\n        dp[v] = val\n```\n",
+      "support_count": 21,
+      "source_type": "success"
+    }
+  ]
+}

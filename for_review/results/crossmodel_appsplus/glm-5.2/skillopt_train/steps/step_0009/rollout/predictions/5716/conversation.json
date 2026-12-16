@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    cities = [int(next(it)) for _ in range(n)]\n    towers = [int(next(it)) for _ in range(m)]\n\n    ans = 0\n    j = 0\n    for c in cities:\n        # advance j to the closest tower >= c, or the last tower\n        while j + 1 < m and towers[j + 1] <= c:\n            j += 1\n        # now towers[j] is the rightmost tower <= c (or towers[0] if all > c)\n        dist = abs(c - towers[j])\n        if j + 1 < m:\n            dist = min(dist, towers[j + 1] - c)\n        if dist > ans:\n            ans = dist\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

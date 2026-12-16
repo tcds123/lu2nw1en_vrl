@@ -1,0 +1,25 @@
+{
+  "batch_size": 3,
+  "success_patterns": [
+    "Divisibility by 3 reduces to digit-sum mod 3, avoiding permutation enumeration",
+    "Sum of k distinct odd integers: minimum is k^2, parity of sum matches parity of k",
+    "Modular division by small constants (e.g., 3) computed via pow(base, exp, 3*M) then integer-divide",
+    "Binary tree path position computed as base-2 accumulation: l->2*p, r->2*p+1"
+  ],
+  "patch": {
+    "reasoning": "All three trajectories successfully reduced seemingly complex problems to O(1) or O(n) mathematical formulas by identifying key invariants (digit-sum divisibility, minimum-sum + parity constraints, modular arithmetic with division). The modular division trick (pow with 3*M) is particularly generalizable and not yet covered.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Huge Number Modular Arithmetic",
+        "content": "### Modular Division by Small Constants\nWhen a formula requires division by a small constant `c` (e.g., `c=3`) followed by a mod `M` operation, and `c` and `M` are coprime, compute `pow(base, exp, c * M)` first, then integer-divide by `c`, then take mod `M`. This avoids modular inverse computation:\n```python\nmod_cM = c * M\npw = pow(2, k, mod_cM)\nresult = (pw + offset) // c % M\n```\nThis works because `pow(2, k, c*M)` preserves the value mod `c`, so the division by `c` is exact before reducing mod `M`."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.",
+        "content": "- **Divisibility tests**: A number is divisible by 3 iff its digit sum is divisible by 3. For permutation divisibility problems, all permutations share the same digit sum, so check digit sum mod 3 directly instead of enumerating permutations.\n- **Minimum sum + parity constraints**: When checking if `n` can be expressed as a sum of `k` items from a structured set (e.g., distinct odd integers), compute the minimum possible sum (e.g., `1+3+...+(2k-1) = k²`) and check both `n >= min_sum` and a parity condition (e.g., sum of `k` odd numbers has parity of `k`)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

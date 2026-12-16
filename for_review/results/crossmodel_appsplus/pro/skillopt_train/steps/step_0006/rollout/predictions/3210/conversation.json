@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        s = next(it)\n        # Count the number of positions i where s[i] == s[i+1]\n        mismatches = 0\n        # We only care about adjacent equal characters because reversing a substring\n        # can fix these. Specifically, each operation can fix at most 2 such adjacent pairs\n        # (the boundaries of the reversed substring). The minimum number of reversals\n        # is ceil(mismatches/2), where mismatches is the count of i with s[i]==s[i+1].\n        \n        # Actually, we can think of it as: we need to break all blocks of consecutive same chars.\n        # Each reversal can fix up to 2 boundaries between blocks.\n        # The number of operations needed is exactly the number of adjacent equal pairs divided by 2.\n        # Since each operation flips a substring, it changes the parity at the two ends.\n        \n        cnt = 0\n        for i in range(n-1):\n            if s[i] == s[i+1]:\n                cnt += 1\n        # Each operation can fix at most 2 such pairs (the left and right boundaries of the reversal).\n        # So we need at least ceil(cnt/2) operations. But can we always achieve this?\n        # Yes, by reversing segments that start and end at these boundaries.\n        ans = (cnt + 1) // 2\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

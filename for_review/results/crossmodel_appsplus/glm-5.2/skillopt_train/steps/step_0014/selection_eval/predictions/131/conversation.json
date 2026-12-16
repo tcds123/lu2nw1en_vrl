@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s1 = data[0] if len(data) > 0 else \"\"\n    s2 = data[1] if len(data) > 1 else \"\"\n\n    c1 = Counter(ch for ch in s1 if ch.islower())\n    c2 = Counter(ch for ch in s2 if ch.islower())\n\n    letters = set(c1.keys()) | set(c2.keys())\n\n    parts = []\n    for ch in letters:\n        v1 = c1.get(ch, 0)\n        v2 = c2.get(ch, 0)\n        mx = max(v1, v2)\n        if mx <= 1:\n            continue\n        if v1 == v2:\n            prefix = \"=:\"\n        elif v1 > v2:\n            prefix = \"1:\"\n        else:\n            prefix = \"2:\"\n        parts.append((prefix, ch, mx))\n\n    parts.sort(key=lambda x: (-x[2], x[0], x[1]))\n\n    result = \"/\".join(f\"{p}{ch * m}\" for p, ch, m in parts)\n    print(result)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1:nnnnnn/1:ooooo/1:sssss/1:gggg/1:uuuu/1:aaa/1:ddd/1:eee/1:iii/1:ll/1:rr/1:tt\n--- want ---\n['\"1:ooo/1:uuu/2:sss/=:nnn/1:ii/2:aa/2:dd/2:ee/=:gg\"']"
+  }
+]

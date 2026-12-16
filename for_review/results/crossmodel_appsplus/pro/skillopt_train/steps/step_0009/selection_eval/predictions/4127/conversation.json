@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    # If k == 1, all numbers are congruent mod 1, answer is n\n    if k == 1:\n        print(n)\n        return\n\n    # Precompute o[i] = a[i] % k\n    o = [x % k for x in a]\n\n    max_beauty = 1\n    # For each possible remainder r in 0..k-1\n    for r in range(k):\n        # Sliding window: find max subarray that can be made all congruent to r\n        # Cost to change a[i] to have remainder r:\n        # We need a[i] mod k == r. We can increase or decrease.\n        # dist = min((r - o[i]) mod k, (o[i] - r) mod k)\n        left = 0\n        current_cost = 0\n        for right in range(n):\n            diff = (r - o[right]) % k\n            # minimal number of +/-1 operations to change a[right] such that its remainder becomes r\n            cost = min(diff, k - diff)\n            current_cost += cost\n            # shrink from left while cost > m\n            while current_cost > m and left <= right:\n                diff_l = (r - o[left]) % k\n                cost_l = min(diff_l, k - diff_l)\n                current_cost -= cost_l\n                left += 1\n            # now window is valid\n            if right - left + 1 > max_beauty:\n                max_beauty = right - left + 1\n\n    print(max_beauty)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

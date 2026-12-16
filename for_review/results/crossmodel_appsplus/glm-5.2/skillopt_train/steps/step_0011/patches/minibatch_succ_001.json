@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Agents identify invariants (e.g., XOR sum) to determine feasibility and target values before constructing a solution",
+    "Agents avoid full simulation by counting only relevant elements (e.g., counting elements less than a threshold to determine post-sort position)",
+    "Agents use trial division up to sqrt(n) for factorization, then handle the remaining prime factor separately",
+    "Agents sort and greedily select items by a cumulative threshold to maximize count of satisfied constraints"
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and represent generalizable competitive programming techniques not yet covered in the skill document. Invariant identification is a fundamental problem-solving step. Counting-based shortcuts avoid expensive simulations. Trial division is the standard factorization approach for numbers up to 10^9. Greedy cumulative threshold selection is a common scheduling/optimization pattern.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Look for Mathematical or Structural Simplifications",
+        "content": "### Identify Invariants for Feasibility and Target Values\nBefore constructing a solution, identify quantities that remain invariant under allowed operations. Invariants often determine feasibility (whether a goal state is reachable) and the target value (what the goal state must look like). For example, the XOR of all elements is invariant under many XOR-based operations; if all elements must become equal to `x`, then `x` must equal the XOR sum (for odd `n`) or 0 (for even `n`). Check invariant conditions first to quickly output \"impossible\" or derive the target."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Identify Invariants for Feasibility and Target Values",
+        "content": "### Counting-Based Shortcuts to Avoid Full Simulation\nWhen asked whether a specific element changes after sorting a subarray, you don't need to actually sort. Instead, count how many elements in the range are strictly less than the element's value. After sorting, the element's new position is `l + count_less`. If this equals its original position, it hasn't moved. This converts an O(n log n) sort into an O(n) count per query."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Counting-Based Shortcuts to Avoid Full Simulation",
+        "content": "### Trial Division Factorization for Numbers up to 10^9\nTo find all prime factors of a number `x` (up to ~10^9), use trial division up to `sqrt(x)`. For each divisor `d` found, divide it out completely. If the remaining value is > 1, it is a prime factor itself:\n```python\nfactors = []\ntemp = x\nd = 2\nwhile d * d <= temp:\n    if temp % d == 0:\n        factors.append(d)\n        while temp % d == 0:\n            temp //= d\n    d += 1\nif temp > 1:\n    factors.append(temp)\n```\nThis runs in O(sqrt(x)) time, feasible for x up to ~10^9."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Trial Division Factorization for Numbers up to 10^9",
+        "content": "### Greedy Cumulative Threshold Selection\nWhen items can be processed in any order and each item is \"satisfied\" if the cumulative processing time so far does not exceed its threshold, sort items by threshold ascending and greedily select them. Track the running cumulative time; include an item only if the current cumulative time ≤ its threshold, then add its processing time to the cumulative:\n```python\nt.sort()\ncur = 0\nans = 0\nfor x in t:\n    if cur <= x:\n        ans += 1\n        cur += x\n```\nThis maximizes the count of satisfied items in O(n log n) time."
+      }
+    ]
+  },
+  "source_type": "success"
+}

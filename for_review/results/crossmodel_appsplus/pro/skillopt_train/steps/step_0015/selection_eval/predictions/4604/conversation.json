@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def longestArithSeqLength(self, A: List[int]) -> int:\n        n = len(A)\n        if n <= 2:\n            return n\n            \n        max_len = 0\n        # dp[i][diff] = length of longest arithmetic subsequence ending at i with difference diff\n        # Use list of dicts for sparse storage since differences can vary widely\n        dp = [{} for _ in range(n)]\n        \n        for i in range(n):\n            for j in range(i):\n                diff = A[i] - A[j]\n                # If there is a sequence ending at j with same diff, extend it\n                if diff in dp[j]:\n                    dp[i][diff] = dp[j][diff] + 1\n                else:\n                    dp[i][diff] = 2  # Start a new sequence from j to i\n                max_len = max(max_len, dp[i][diff])\n                \n        return max_len\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    \n    # Parse input: first token is the array length (or we can just parse all integers)\n    # The problem statement suggests A is given as a list of integers\n    # We'll just parse all integers as the array elements\n    A = list(map(int, data))\n    if len(A) < 2:\n        return\n    \n    sol = Solution()\n    result = sol.longestArithSeqLength(A)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

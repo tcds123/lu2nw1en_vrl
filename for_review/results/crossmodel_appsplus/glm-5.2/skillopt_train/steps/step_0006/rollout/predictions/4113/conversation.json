@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    total = 0\n    length = 1\n    start = 1\n    while start <= n:\n        end = min(n, start * 10 - 1)\n        total += (end - start + 1) * length\n        length += 1\n        start *= 10\n    \n    sys.stdout.write(str(total) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

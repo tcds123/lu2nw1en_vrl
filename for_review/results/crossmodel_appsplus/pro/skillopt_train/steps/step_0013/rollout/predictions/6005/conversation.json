@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        m = int(next(it))\n        parent = list(range(n))\n        size = [1] * n\n        \n        def find(x):\n            while parent[x] != x:\n                parent[x] = parent[parent[x]]\n                x = parent[x]\n            return x\n        \n        def union(x, y):\n            rx = find(x)\n            ry = find(y)\n            if rx == ry:\n                return\n            if size[rx] < size[ry]:\n                rx, ry = ry, rx\n            parent[ry] = rx\n            size[rx] += size[ry]\n        \n        for _ in range(m):\n            a = int(next(it))\n            b = int(next(it))\n            if a < 0 or b < 0 or a >= n or b >= n:\n                # just ignore out-of-bounds edges as per constraints they shouldn't happen\n                continue\n            union(a, b)\n        \n        q = int(next(it))\n        for _ in range(q):\n            x = int(next(it))\n            y = int(next(it))\n            if find(x) == find(y):\n                out_lines.append(\"YO\")\n            else:\n                out_lines.append(\"NO\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

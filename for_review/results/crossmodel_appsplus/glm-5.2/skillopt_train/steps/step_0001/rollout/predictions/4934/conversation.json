@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom math import factorial\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        s = data[i]\n        n = len(s)\n        total = factorial(n)\n        has_k = 'k' in s\n        has_a = 'a' in s\n        has_r = 'r' in s\n        has_s = 's' in s\n        has_h = 'h' in s\n        has_i = 'i' in s\n        kar = has_k and has_a and has_r\n        shi = has_s and has_h and has_i\n        if not kar and not shi:\n            out.append(str(total))\n            continue\n        if kar and not shi:\n            out.append(str(total - factorial(n - 2)))\n            continue\n        if shi and not kar:\n            out.append(str(total - factorial(n - 2)))\n            continue\n        # both kar and shi\n        # A = sequences with kar, B = sequences with shi\n        # |A| = |B| = (n-2)!\n        # |A ∩ B| = 2*(n-5)! + (n-4)!\n        if n >= 6:\n            inter = 2 * factorial(n - 5) + factorial(n - 4)\n        elif n == 5:\n            inter = factorial(1)  # = 1\n        else:  # n == 4\n            inter = factorial(0)  # = 1\n        ans = total - 2 * factorial(n - 2) + inter\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

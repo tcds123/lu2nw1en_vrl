@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    idx = 0\n    n1 = int(data[idx]); idx += 1\n    n2 = int(data[idx]); idx += 1\n    n3 = int(data[idx]); idx += 1\n    \n    # Collect numbers from all three lists into a frequency dictionary\n    freq = {}\n    \n    # First list\n    for _ in range(n1):\n        val = int(data[idx]); idx += 1\n        freq[val] = freq.get(val, 0) + 1\n        \n    # Second list\n    for _ in range(n2):\n        val = int(data[idx]); idx += 1\n        freq[val] = freq.get(val, 0) + 1\n        \n    # Third list\n    for _ in range(n3):\n        val = int(data[idx]); idx += 1\n        freq[val] = freq.get(val, 0) + 1\n        \n    # Filter numbers that appear in at least 2 lists\n    result = []\n    for num, count in freq.items():\n        if count >= 2:\n            result.append(num)\n            \n    # Sort the result in ascending order\n    result.sort()\n    \n    # Output\n    out_lines = [str(len(result))]\n    out_lines.extend(str(x) for x in result)\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

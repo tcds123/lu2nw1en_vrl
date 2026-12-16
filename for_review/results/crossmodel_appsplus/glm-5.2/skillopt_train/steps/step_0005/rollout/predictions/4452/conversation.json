@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    r = [int(data[1 + i]) for i in range(n)]\n    b = [int(data[1 + n + i]) for i in range(n)]\n\n    # Count problems by category:\n    # (r_i, b_i):\n    #   (1,0): only Robo solves -> helps Robo\n    #   (0,1): only Bionic solves -> helps Bionic\n    #   (1,1) or (0,0): both or neither -> no relative difference\n    only_r = 0\n    only_b = 0\n    for i in range(n):\n        if r[i] == 1 and b[i] == 0:\n            only_r += 1\n        elif r[i] == 0 and b[i] == 1:\n            only_b += 1\n\n    if only_r == 0:\n        # Robo can never get strictly more points\n        print(-1)\n        return\n\n    # We need: sum over only_r problems of p_i > sum over only_b problems of p_i\n    # All p_i >= 1. Minimize max p_i.\n    # Let M = max p_i. To beat Bionic with smallest M:\n    #   - give M to each only_r problem: Robo advantage = only_r * M\n    #   - give 1 to each only_b problem: Bionic advantage = only_b * 1\n    # Need only_r * M > only_b, so M > only_b / only_r, i.e., M >= floor(only_b/only_r) + 1\n    # But M must be at least 1.\n    M = only_b // only_r + 1\n    if M < 1:\n        M = 1\n    print(M)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

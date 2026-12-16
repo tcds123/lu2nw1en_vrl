@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+"""Build MANIFEST.json — unified experiment index with real sha256 hashes.
+Computes hashes of result files; assembles experiment metadata from result files
+and the authoritative weekly report (for runs whose primary archive is not in package).
+No API, no network. Run: python build_manifest.py
+"""
+import hashlib, json, os, time
+from pathlib import Path
+
+PKG = Path(__file__).resolve().parent.parent
+
+def sha256(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def file_ref(rel):
+    """Return {path, sha256} for a file relative to PKG. Skip if missing."""
+    p = PKG / rel
+    if not p.exists():
+        return None
+    return {"path": rel, "sha256": sha256(p)}
+
+def files_in(rel_dir, suffixes=None, exclude_dirs=("skills",)):
+    """List files in a dir relative to PKG, computing hashes. Skip huge skill-checkpoint dirs."""
+    d = PKG / rel_dir
+    if not d.exists():
+        return []
+    out = []
+    for p in sorted(d.rglob("*")):
+        if p.is_dir():
+            continue
+        if exclude_dirs and any(ed in p.parts for ed in exclude_dirs):
+            continue
+        if suffixes and p.suffix not in suffixes:
+            continue
+        rel = str(p.relative_to(PKG))
+        out.append({"path": rel, "sha256": sha256(p)})
+    return out
+
+def skill_blob_hash(h):
+    """Compute sha256 of a skill blob if present in skills/evolution_tree_blobs."""
+    p = PKG / "skills/evolution_tree_blobs" / f"{h}.md"
+    return sha256(p) if p.exists() else None
+
+# ---------------------------------------------------------------------------
+# EXPERIMENTS
+# ---------------------------------------------------------------------------
+EXPS = []
+def E(**kw):
+    EXPS.append(kw)
+
+# ===== LIVE MATH (DeepSeek-V3.2, test106 k=3 paired vs S0 68571cb2a6) =====
+# S0 baseline
+E(exp_id="livemath-s0-baseline-v32", line="math/livemath", model="deepseek-v3.2",
+  method="S0 baseline", algorithm_version="—",
+  dataset="LiveMath test106", eval_protocol="test106, k=3",
+  skill_hash="68571cb2a6",
+  result_files=files_in("results/livemath_v32/common_paired"),
+  key_result={"pass_rate": 0.3680, "delta_pp": 0.0, "verdict": "baseline",
+              "note": "S0 test106 pass ~0.368 (weekly_report); common_paired s0 k3_mean=0.3396"},
+  budget={"calls": "n/a (baseline)"}, status="completed",
+  conclusion="Fixed baseline S0 68571cb2a6 (1017 chars)")
+
+for sid, name, mp, dpp, cil, ver, sk_hash, note in [
+    ("G1","G1 (987b015dfc)",0.3805,3.14,-2.52,"not_sig","987b015dfc","正式(升)"),
+    ("G3","G3 (d60bba73bf)",0.3994,5.66,0.63,"significant","d60bba73bf","正式"),
+    ("G4","G4 (cbab480ae4)",0.3522,0.94,-4.40,"not_sig","cbab480ae4","正式(终点, 退化)"),
+    ("LEAF1","LEAF1 (89c7e17765)",0.4025,5.66,0.31,"significant","89c7e17765","叶晋升(回顾测)"),
+    ("LEAF2","LEAF2 (0c05cbd8a8)",0.3962,8.18,3.46,"significant","0c05cbd8a8","叶晋升(回顾择优)"),
+]:
+    rf = [file_ref(f"results/livemath_v32/midL2_eval_{sid}/{'G1' if sid=='G1' else 'G3' if sid=='G3' else sid}_L2_results.json" if sid in ('G1','G3') else f"results/livemath_v32/midL2_eval_{sid}/{sid}_TP_iter{'1' if sid=='LEAF1' else '2'}_L2_results.json")]
+    if sid == "G1": rf = [file_ref("results/livemath_v32/midL2_eval_G1/G1_L2_results.json")]
+    elif sid == "G3": rf = [file_ref("results/livemath_v32/midL2_eval_G3/G3_L2_results.json")]
+    elif sid == "LEAF1": rf = [file_ref("results/livemath_v32/midL2_eval_LEAF1/LEAF1_TP_iter1_L2_results.json")]
+    elif sid == "LEAF2": rf = [file_ref("results/livemath_v32/midL2_eval_LEAF2/LEAF2_TP_iter2_L2_results.json")]
+    else:
+        # G4 has no midL2 file in package
+        rf = [file_ref(f"paper_results/livemath_skill_evolution/results/{sid}_L2_results.json")]
+    rf = [r for r in rf if r]
+    E(exp_id=f"livemath-{sid.lower()}-v32-test106", line="math/livemath", model="deepseek-v3.2",
+      method=f"Evolver {name}", algorithm_version="Run E v2 facet_tree (skill_evolver_math_e.py / runf_lib)",
+      dataset="LiveMath test106", eval_protocol="test106, k=3, paired vs S0 68571cb2a6",
+      skill_hash=sk_hash, result_files=rf,
+      key_result={"pass_rate": mp, "delta_pp": dpp, "ci_lower": cil, "verdict": ver, "nature": note},
+      budget={"calls": "see midL2 budget_ledger"}, status="completed",
+      conclusion=f"{name}: Δ +{dpp}pp vs S0 ({ver})")
+
+# Run A/B/D/E (primary full-run archives NOT in package; numbers from weekly_report)
+for run, dpp, cil, ver, calls in [
+    ("Run A", 3.77, -1.57, "not_sig", 15640),
+    ("Run B", 6.60, 1.26, "significant", 38347),
+    ("Run D", 2.52, -2.20, "not_sig", 39333),
+    ("Run E original", 6.92, 0.94, "significant", 44917),
+]:
+    E(exp_id=f"livemath-{run.lower().replace(' ','-')}-v32-test106", line="math/livemath",
+      model="deepseek-v3.2", method=f"Evolver {run}",
+      algorithm_version="Run E original (skill_evolver_math.py single-chain patch)" if "E" in run else "Run E v2 facet_tree",
+      dataset="LiveMath test106", eval_protocol="test106, k=3, paired vs S0 68571cb2a6",
+      skill_hash=None,
+      result_files=[file_ref("results/livemath_v32/common_paired/SUMMARY.json")],
+      key_result={"delta_pp": dpp, "ci_lower": cil, "verdict": ver,
+                  "note": "primary run archive not in package; numbers from weekly_report_20261215.md"},
+      budget={"calls": calls}, status="completed",
+      conclusion=f"{run}: Δ +{dpp}pp vs S0 ({ver})")
+
+# SkillOpt P0-D
+E(exp_id="livemath-skillopt-p0d-v32-test106", line="math/livemath", model="deepseek-v3.2",
+  method="SkillOpt P0-D", algorithm_version="SkillOpt (baselines/skillopt, greedy net-improvement)",
+  dataset="LiveMath test106", eval_protocol="test106, k=3, paired vs S0 68571cb2a6",
+  skill_hash="785ad8170f2a",
+  result_files=[file_ref("results/livemath_v32/midL2_eval_SUMMARY.json")],
+  key_result={"pass_rate": 0.4214, "delta_pp": 7.23, "ci_lower": 0.63, "verdict": "significant",
+              "note": "highest point estimate on LiveMath; skill hash per ledger 94031ea359d (cand_md5) vs file md5 785ad8170f2a"},
+  budget={"calls": 1725}, status="completed",
+  conclusion="SkillOpt P0-D: Δ +7.23pp — the strongest LiveMath result; Evolver does not exceed it")
+
+# Run F (persistent evolution tree)
+E(exp_id="livemath-runF-v32-select71", line="math/livemath", model="deepseek-v3.2",
+  method="Run F (persistent Evolution Tree + Unified Select)",
+  algorithm_version="Run F (runf_lib/skill_evolver_math_f.py, fork from LEAF2)",
+  dataset="LiveMath select71", eval_protocol="select71, k=3, NOT test106",
+  skill_hash="0c05cbd8a8",
+  result_files=files_in("results/runF_evolution_tree/formal_run") + [file_ref("results/runF_evolution_tree/select_results.json")] + files_in("results/runF_evolution_tree", suffixes={".json",".jsonl",".mmd"}, exclude_dirs=("nodes","formal_run")),
+  key_result={"pass_rate": 0.3192, "delta_vs_S0_select71": 0.0939, "verdict": "0 promotions",
+              "note": "12 candidates all KEEP-PARENT; Best=Last Global=LEAF2; test106_used=false"},
+  budget={"calls": 10662, "wall_h": 6.68}, status="completed",
+  conclusion="12/12 KEEP-PARENT, 0 promotions; persistent tree V1-V7 acceptance PASS")
+
+# Run E v3 warm
+E(exp_id="livemath-runE-v3-warm-v32", line="math/livemath", model="deepseek-v3.2",
+  method="Run E v3 warm (restart from G4)",
+  algorithm_version="Run E v3 (skill_evolver_math_e.py)",
+  dataset="LiveMath select71", eval_protocol="select71, k=3",
+  skill_hash="cbab480ae4",
+  result_files=files_in("results/livemath_v32/runE_v3_warm"),
+  key_result={"verdict": "0 promotions", "note": "49 candidates, 0 promotions; statistical resolution insufficient"},
+  budget={"calls": 40250}, status="completed",
+  conclusion="Restart from G4: 49 candidates, 0 promotions")
+
+# Shared baseline pairing (fairness correction)
+E(exp_id="livemath-common-paired-fairness", line="math/livemath", model="deepseek-v3.2",
+  method="Shared-baseline paired re-eval",
+  algorithm_version="—", dataset="LiveMath test106",
+  eval_protocol="test106, k=3, same-batch S0 re-eval",
+  skill_hash=None,
+  result_files=files_in("results/livemath_v32/common_paired"),
+  key_result={"verdict": "LEAF2/G1/G3/G4 pairwise CI all cross 0",
+              "note": "Under fair comparison LEAF2 not distinguishable from G1/G3; challenges 'LEAF2 best'"},
+  budget={"calls": "n/a (re-eval)"}, status="completed",
+  conclusion="Fair shared-baseline: LEAF2/G1/G3/G4 statistically indistinguishable at k=3")
+
+# ===== APPS-Plus (code, test~2765) =====
+# Flash Evolver Arm1 (+2.68pp p=8e-4) — historical positive
+E(exp_id="appsplus-flash-evolver-arm1", line="code/appsplus", model="deepseek-v4-flash",
+  method="Evolver Arm1 (facet_tree, 3 iters)",
+  algorithm_version="Run E v2 facet_tree (skill_evolver_math_e.py)",
+  dataset="APPS-Plus test 2765", eval_protocol="test, paired vs S0",
+  skill_hash=None,
+  result_files=[file_ref("results/crossmodel_appsplus/flash/appsplus_evolver_flash_tf_run_log.json")],
+  key_result={"delta_pp": 2.68, "p": 8e-4, "verdict": "significant",
+              "note": "3 iters accepted (val Δ 0.047→0.060); the only significant positive Evolver result on APPS-Plus full test"},
+  budget={"calls": "see tf_run_log"}, status="completed",
+  conclusion="Flash Evolver Arm1: +2.68pp (p=8e-4) — significant positive on APPS-Plus")
+
+# Flash SkillOpt (n=300, +1pp n.s.)
+E(exp_id="appsplus-flash-skillopt", line="code/appsplus", model="deepseek-v4-flash",
+  method="SkillOpt (LLM text rewrite, greedy)",
+  algorithm_version="SkillOpt (baselines/skillopt)",
+  dataset="APPS-Plus capped n=300", eval_protocol="capped, paired vs S0",
+  skill_hash=None,
+  result_files=[file_ref(f) for f in [
+      "results/crossmodel_appsplus/flash/appsplus_skillopt_flash/summary.json",
+      "results/crossmodel_appsplus/flash/appsplus_skillopt_flash/s0_baseline_summary.json",
+      "results/crossmodel_appsplus/flash/appsplus_skillopt_flash/test_eval_best_summary.json"] if (PKG/f).exists()],
+  key_result={"delta_pp": 1.0, "p": 0.72, "verdict": "not_sig", "note": "n=300 capped"},
+  budget={"calls": "see summary"}, status="completed",
+  conclusion="Flash SkillOpt: +1.0pp (n=300, n.s.) — essentially noise")
+
+# Flash static S0 2765
+E(exp_id="appsplus-flash-static-s0-2765", line="code/appsplus", model="deepseek-v4-flash",
+  method="Static S0 + SkillOpt eval",
+  algorithm_version="—", dataset="APPS-Plus test 2765",
+  eval_protocol="test, hard_rate",
+  skill_hash="68571cb2a6",
+  result_files=[file_ref("results/crossmodel_appsplus/flash/appsplus_static_s0_2765/run_summary.json"),
+                file_ref("results/crossmodel_appsplus/flash/appsplus_static_s0_2765/protocol.json")],
+  key_result={"s0_hard_rate": 0.7244, "skillopt_hard_rate": 0.7074, "verdict": "static protocol"},
+  budget={"calls": 0, "prompt_tokens": 3505103, "completion_tokens": 4120104}, status="completed",
+  conclusion="Flash static S0 2765: hard_rate 0.7244")
+
+# Pro: Evolver / SkillOpt / S0 (corrected 12-14)
+for arm, hr, note in [
+    ("s0", 0.7972, "Pro S0 baseline (test_s0_cache)"),
+    ("evolved", 0.8051, "Pro Evolver iter3"),
+    ("skillopt", 0.7751, "Pro SkillOpt"),
+]:
+    rf = []
+    if arm == "skillopt":
+        rf = [file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_skillopt_test_summary.json"),
+              file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_skillopt_test_cache.json")]
+    elif arm == "evolved":
+        rf = [file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_evolved_test_cache.json")]
+    elif arm == "s0":
+        rf = [file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/test_s0_cache.json")]
+    rf += [file_ref(f"results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/{'test_s0' if arm=='s0' else 'arm_'+arm}_test_cache.json")]
+    rf = [r for r in rf if r]
+    E(exp_id=f"appsplus-pro-{arm}-test2765", line="code/appsplus", model="deepseek-v4-pro",
+      method=f"Evolver {arm}" if arm=="evolved" else f"SkillOpt" if arm=="skillopt" else "S0 baseline",
+      algorithm_version="Run E v2 (skill_evolver_math.py non-E)" if arm=="evolved" else ("SkillOpt" if arm=="skillopt" else "—"),
+      dataset="APPS-Plus test 2765", eval_protocol="test, thinking-off, 16K, hard_rate paired",
+      skill_hash=None, result_files=rf,
+      key_result={"hard_rate": hr, "verdict": "see paired", "note": note},
+      budget={"calls": "see summary"}, status="completed",
+      conclusion=note)
+
+E(exp_id="appsplus-pro-paired-corrected", line="code/appsplus", model="deepseek-v4-pro",
+  method="Paired comparison (corrected 12-14)",
+  algorithm_version="—", dataset="APPS-Plus test ~2689 common-valid",
+  eval_protocol="McNemar exact + bootstrap 5000, seed42",
+  skill_hash=None,
+  result_files=[file_ref("results/crossmodel_appsplus/deepseek-v4-pro/rq3c_paired_report.json"),
+                file_ref("results/crossmodel_appsplus/deepseek-v4-pro/rq3c_missing_sensitivity.json")],
+  key_result={"evolver_vs_skillopt": {"delta_pp": 2.79, "ci": [1.38,4.20], "p": 1.5e-4, "verdict": "strong"},
+              "evolver_vs_s0": {"delta_pp": 0.79, "ci": [-0.52,2.13], "p": 0.28, "verdict": "n.s."},
+              "skillopt_vs_s0": {"delta_pp": -1.82, "ci": [-3.27,-0.37], "p": 0.0146, "verdict": "significant↓"},
+              "ordering": "Evolver(0.805) ≈ S0(0.797) > SkillOpt(0.777)"},
+  budget={"calls": 0}, status="completed",
+  conclusion="Pro: Evolver significant > SkillOpt (+2.79pp); Evolver only ties S0; SkillOpt significantly < S0")
+
+# GLM: SkillOpt(true) / Routed / Soft / S0
+for arm, hr, fpath, note in [
+    ("s0", 0.5957, "results/crossmodel_appsplus/glm-5.2/test_s0_summary.json", "GLM S0 baseline"),
+    ("soft", 0.5931, "results/crossmodel_appsplus/glm-5.2/arm_skillopt_test_summary.json", "GLM Soft arm (MISLABELED as SkillOpt in early reports)"),
+    ("routed", 0.6429, "results/crossmodel_appsplus/glm-5.2/routed/arm_skillopt_test_summary.json", "GLM Routed arm"),
+]:
+    rf = [file_ref(fpath), file_ref(fpath.replace("summary.json","cache.json"))]
+    rf = [r for r in rf if r]
+    E(exp_id=f"appsplus-glm-{arm}-test2765", line="code/appsplus", model="glm-5.2",
+      method=f"{'Routed' if arm=='routed' else 'Soft' if arm=='soft' else 'S0 baseline'}",
+      algorithm_version="Evolver routed/soft trajectory" if arm in ("routed","soft") else "—",
+      dataset="APPS-Plus test 2765", eval_protocol="test, thinking-off, 16K, stream, hard_rate paired",
+      skill_hash=None, result_files=rf,
+      key_result={"hard_rate": hr, "verdict": "see paired", "note": note},
+      budget={"calls": "see summary"}, status="completed",
+      conclusion=note)
+
+# GLM true SkillOpt (from rq3_test_20261207, not in package as separate cache)
+E(exp_id="appsplus-glm-skillopt-true-test2765", line="code/appsplus", model="glm-5.2",
+  method="SkillOpt (true, rq3_test_20261207)",
+  algorithm_version="SkillOpt (baselines/skillopt)",
+  dataset="APPS-Plus test 2765", eval_protocol="test, paired",
+  skill_hash="4c28dfd6",
+  result_files=[file_ref("results/crossmodel_appsplus/glm_soft_vs_routed_paired.json")],
+  key_result={"hard_rate": 0.6864, "vs_s0_delta_pp": 8.83, "ci": [7.12,10.54], "p": 6.6e-24, "verdict": "strong",
+              "note": "skill 17598 bytes md5 4c28dfd6; the TRUE GLM SkillOpt (not the soft arm mislabeled)"},
+  budget={"calls": "see rq3_test_20261207"}, status="completed",
+  conclusion="GLM true SkillOpt: +8.83pp vs S0 (p=6.6e-24) — strongest GLM result")
+
+E(exp_id="appsplus-glm-paired-corrected", line="code/appsplus", model="glm-5.2",
+  method="Paired comparison (corrected 12-15)",
+  algorithm_version="—", dataset="APPS-Plus test ~2752 common-valid",
+  eval_protocol="McNemar exact + bootstrap 5000, seed42",
+  skill_hash=None,
+  result_files=[file_ref("results/crossmodel_appsplus/glm_soft_vs_routed_paired.json"),
+                file_ref("paper_results/glm_livemath_rq3/soft_vs_routed_paired.json")],
+  key_result={"routed_vs_s0": {"delta_pp": 4.67, "ci": [3.04,6.37], "p": 4.6e-8, "verdict": "strong"},
+              "routed_vs_skillopt_true": {"delta_pp": -4.22, "ci": [-5.93,-2.51], "p": 1.7e-6, "verdict": "strong (routed LOWER)"},
+              "soft_vs_s0": {"delta_pp": -0.25, "ci": [-1.88,1.37], "p": 0.80, "verdict": "n.s."},
+              "ordering": "SkillOpt(0.686) > Routed(0.645) > S0(0.596) ≈ Soft(0.593)",
+              "retraction": "'routed > SkillOpt' RETRACTED — root cause: Soft arm mislabeled as SkillOpt"},
+  budget={"calls": 0}, status="completed",
+  conclusion="GLM corrected: SkillOpt > Routed > S0 ≈ Soft. 'routed>SkillOpt' retracted (Soft mislabel).")
+
+# ===== AIME (math, held-out) =====
+E(exp_id="aime26-heldout-evolver", line="math/aime", model="deepseek-v3.2",
+  method="Evolver best_skill (e00ed96a)",
+  algorithm_version="skill_evolver_aime_v2.py",
+  dataset="AIME26 (30 题, eval_k=8, 3 seeds)", eval_protocol="held-out, multi-seed vs S0",
+  skill_hash="e00ed96a",
+  result_files=files_in("results/aime/aime26_heldout"),
+  key_result={"s0_mean_pass": 0.6847, "evolved_mean_pass": 0.7111, "delta_pp": 2.6, "per_seed_delta": [2.9,3.3,1.7],
+              "verdict": "per-seed CI not cross 0", "rescue": 5, "regress": 1},
+  budget={"calls": 720, "eval_k": 8, "seeds": 3}, status="completed",
+  conclusion="AIME26 held-out: Evolver +2.6pp (per-seed CI>0); rescue 5 / regress 1")
+
+E(exp_id="aime25-heldout-evolver", line="math/aime", model="deepseek-v3.2",
+  method="Evolver best_skill",
+  algorithm_version="skill_evolver_aime_v2.py",
+  dataset="AIME25 (30 题, eval_k=8, 3 seeds)", eval_protocol="held-out, multi-seed vs S0",
+  skill_hash=None,
+  result_files=files_in("results/aime/aime25_heldout"),
+  key_result={"s0_mean_pass": 0.5933, "evolved_mean_pass": 0.6133, "delta_pp": 1.9, "per_seed_delta": [0.0,0.8,5.0],
+              "verdict": "weak (seed1 Δ=0)", "rescue": 3, "regress": 3},
+  budget={"calls": 720, "eval_k": 8, "seeds": 3}, status="completed",
+  conclusion="AIME25 held-out: Evolver +1.9pp (weak; seed1 Δ=0); rescue 3 / regress 3")
+
+E(exp_id="aime-token-budget-ablation", line="math/aime", model="deepseek-v3.2",
+  method="Token budget ablation (cap 8192 vs 16384)",
+  algorithm_version="—", dataset="AIME",
+  eval_protocol="cap comparison",
+  skill_hash=None,
+  result_files=files_in("results/aime/token_budget_ablation_aime"),
+  key_result={"verdict": "cap=8192 vs 16384 not significant; cap=8192 reasonable default"},
+  budget={"calls": "n/a"}, status="completed",
+  conclusion="Token budget: cap=8192 is reasonable default (no significant diff vs 16384)")
+
+# ===== THINKING =====
+E(exp_id="thinking-flash-s0-k5-select71", line="thinking", model="deepseek-v4-flash",
+  method="Flash Thinking S0 (thinking.type=enabled, 32K)",
+  algorithm_version="—", dataset="LiveMath select71 × k5",
+  eval_protocol="select71, k=5, 32K, thinking on",
+  skill_hash="68571cb2a6",
+  result_files=[file_ref("results/thinking_3arm/flash_s0_k5_summary.json"),
+                file_ref("results/thinking_3arm/flash_s0_k5_cache.json"),
+                file_ref("results/thinking_3arm/flash_s0_k5_select71.jsonl")],
+  key_result={"mean_pass_rate": 0.2366, "items_any_pass": 26, "truncated_tasks": 26, "wall_s": 9109,
+              "verdict": "S0 verified (after field fix)"},
+  budget={"calls": 355, "completion_tokens": 7222411}, status="completed",
+  conclusion="Flash Thinking S0 (post-fix): 0.2366 pass; 26/71 truncated")
+
+E(exp_id="thinking-v32-gate-6q", line="thinking", model="deepseek-v3.2",
+  method="V3.2 Thinking gate (reasoning_effort=high, 32K)",
+  algorithm_version="—", dataset="LiveMath 6-probe",
+  eval_protocol="6 题, 32K, reasoning_effort=high",
+  skill_hash=None,
+  result_files=[file_ref("results/thinking_3arm/v32_thinking_gate_6q.jsonl"),
+                file_ref("results/thinking_3arm/v32_rest_13q.jsonl")],
+  key_result={"verdict": "5 stop / 1 length, 2/6 correct", "note": "V3.2 Thinking usable (reasoning_effort)"},
+  budget={"calls": 6}, status="completed",
+  conclusion="V3.2 Thinking: usable (reasoning_effort=high); 2/6 correct, 1 length-truncated")
+
+E(exp_id="thinking-glm-nb-s0-65q", line="thinking", model="glm-5.2",
+  method="GLM NB S0 (no field, backend raw)",
+  algorithm_version="—", dataset="LiveMath 65 题",
+  eval_protocol="65 题, 16K, no thinking field",
+  skill_hash="68571cb2a6",
+  result_files=[file_ref("running_experiments/glm_nb_s0/s0_results.jsonl")],
+  key_result={"pass_rate": 0.169, "verdict": "completed 65/65"},
+  budget={"calls": 65}, status="completed",
+  conclusion="GLM NB S0 (no field): pass 0.169")
+
+# ===== RUNNING (not frozen) =====
+E(exp_id="running-v32-s0-arm", line="thinking", model="deepseek-v3.2",
+  method="V3.2 S0 arm (select71, k=1, 32K, reasoning_effort=high)",
+  algorithm_version="—", dataset="LiveMath select71",
+  eval_protocol="select71, k=1, 32K, reasoning_effort=high",
+  skill_hash="68571cb2a6",
+  result_files=[file_ref("running_experiments/v32_s0_arm_partial/manifest.json"),
+                file_ref("running_experiments/v32_s0_arm_partial/requests_count.txt"),
+                file_ref("running_experiments/PROCESS_SNAPSHOT.txt")],
+  key_result={"status": "running", "note": "65/71 requests sent at snapshot; NOT frozen"},
+  budget={"calls": 65}, status="running",
+  conclusion="V3.2 S0 arm: RUNNING (not frozen)")
+
+E(exp_id="running-glm-nb-v2full", line="math/livemath", model="glm-5.2",
+  method="GLM NB v2-full evolver",
+  algorithm_version="runf_lib",
+  dataset="LiveMath select71", eval_protocol="select71, k=3",
+  skill_hash=None,
+  result_files=[file_ref("running_experiments/PROCESS_SNAPSHOT.txt")],
+  key_result={"status": "running", "note": "PID 108514, 25.7h+; iter1 4 candidates +Δ; iter2 running. User decided not to rerun."},
+  budget={"calls": 11450}, status="running",
+  conclusion="GLM NB v2-full: RUNNING (iter2); user decided not to rerun after completion")
+
+# ---------------------------------------------------------------------------
+# SKILL HASHES
+# ---------------------------------------------------------------------------
+skill_hashes = {
+    "68571cb2a6": "S0 baseline (1017 chars) — fixed reference for all LiveMath runs",
+    "987b015dfc": "G1 (Iter1 OC global, +3.14)",
+    "d60bba73bf": "G3 (Iter1 HY global, +5.66 sig)",
+    "cbab480ae4": "G4 (Iter2 OC global endpoint, +0.94 degraded)",
+    "89c7e17765": "LEAF1 (Iter1 TP leaf, +5.66 sig)",
+    "0c05cbd8a8": "LEAF2 (Iter2 TP leaf, +8.18 sig) — Run F fork origin",
+    "e00ed96a": "AIME Evolver best_skill",
+    "785ad8170f2a": "SkillOpt P0-D (LiveMath, file md5)",
+    "4c28dfd6": "GLM true SkillOpt (17598 bytes)",
+}
+# verify skill blobs
+for h in list(skill_hashes):
+    s = skill_blob_hash(h[:10])
+    if s:
+        skill_hashes[h] = skill_hashes[h] + f" | blob sha256={s[:16]}..."
+
+# ---------------------------------------------------------------------------
+# ASSEMBLE
+# ---------------------------------------------------------------------------
+manifest = {
+    "package_version": "2026-12-15",
+    "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    "description": "Unified experiment index for the Skill self-evolution review package. "
+                   "Every experiment links to result files with sha256 hashes. Numbers from "
+                   "result files where present; from docs/weekly_report_20261215.md for runs "
+                   "whose primary archive is not in the package (noted in key_result.note).",
+    "protocol_legend": {
+        "test106": "LiveMath independent test set (106 items, k=3) — DO NOT mix with select71",
+        "select71": "LiveMath selection set (71 items, includes 18 training items) — DO NOT mix with test106",
+        "test2765": "APPS-Plus code test set (~2765 items)",
+        "verdict": "significant = CI lower > 0; not_sig = CI crosses 0",
+    },
+    "experiments": EXPS,
+    "skill_hashes": skill_hashes,
+    "retractions": [
+        "GLM 'routed > SkillOpt significant' RETRACTED (2026-12-15): Soft arm was mislabeled as SkillOpt. True ordering: SkillOpt(0.686) > Routed(0.645) > S0 ≈ Soft.",
+        "Flash 'Thinking full-truncation = model reasoning too long' PARTIALLY RETRACTED: root cause is field-name bug (thinking.type vs enable_thinking) + non-streaming, not model behavior.",
+        "'LEAF2 is the best of all methods' NOT SUPPORTED: Run B/E/SkillOpt all >= LEAF2; LEAF2 is only best among v2 mid-skills, and indistinguishable from G1/G3 under shared baseline.",
+    ],
+}
+
+out = PKG / "MANIFEST.json"
+out.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+print(f"Wrote {out}")
+print(f"Experiments: {len(EXPS)}")
+print(f"Skill hashes: {len(skill_hashes)}")

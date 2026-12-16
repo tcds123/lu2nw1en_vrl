@@ -1,0 +1,26 @@
+{
+  "batch_size": 3,
+  "success_patterns": [
+    "Simple state-tracking with running count for resource allocation (officers/crimes untreated) in a single pass",
+    "Running maximum of transformed key per item (min/max dimension) for batch feasibility queries without storing all items",
+    "Precomputed row/column prefix sums for O(1) sliding-window sum queries on 2D grid"
+  ],
+  "patch": {
+    "reasoning": "While the skill already mentions difference arrays, prefix sums, and incremental computation, these three trajectories share additional reusable patterns: simple on-line resource tracking (Traj 1), dimensionality reduction for feasibility checks by maintaining running max of transformed quantities (Traj 3), and using separate row/col prefix-sum arrays for 2D sliding windows (Traj 2). The running-max pattern for rectangle fitting is especially generalizable to any problem where all items must fit under a single global envelope.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Online Maximum of Transformed Keys\n- For problems where every item must satisfy a global envelope (e.g., all rectangles fit into a wallet, all intervals fit into a range), maintain running maxima of transformed quantities (e.g., `max(min(x,y))`, `max(max(x,y))`). Answer envelope queries in O(1) by comparing envelope dimensions against these maxima instead of storing all items.\n- This pattern avoids O(n) per query when the condition depends only on extreme values of the collection."
+      },
+      {
+        "op": "append",
+        "content": "## Running Resource Counter\n- For events that add units and then consume them on demand (police officers, inventory, capacity), keep a single integer counter incremented on supply events and decremented on demand events. A deficit counter tracks unmet demand. This avoids list storage and runs in O(n) single pass."
+      },
+      {
+        "op": "append",
+        "content": "## 2D Sliding-Window Max Sum via Separate Row/Col Prefix Arrays\n- For finding the maximum sum of a contiguous segment of length K either horizontally or vertically in a grid, compute separate prefix-sum arrays for rows and columns. For each row, compute `row_pref[i][j+K] - row_pref[i][j]`; for each column, compute `col_pref[j][i+K] - col_pref[j][i]`. Keep the global maximum across both orientations. This runs in O(NM) without needing 2D prefix sums."
+      }
+    ]
+  },
+  "source_type": "success"
+}

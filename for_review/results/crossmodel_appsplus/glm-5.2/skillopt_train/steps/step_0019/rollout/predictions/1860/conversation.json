@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Sort the points, then for each point as the left endpoint, find the maximum number of points within distance `d` (using binary search). The answer is `n - max_count`.\n\n```python\nimport sys\nfrom bisect import bisect_right\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    d = int(data[1])\n    points = sorted(int(x) for x in data[2:2+n])\n    \n    max_keep = 0\n    for i in range(n):\n        j = bisect_right(points, points[i] + d)\n        keep = j - i\n        if keep > max_keep:\n            max_keep = keep\n    \n    print(n - max_keep)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

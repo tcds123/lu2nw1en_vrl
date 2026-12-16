@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        n = int(next(it))\n        m = int(next(it))\n        a = [int(next(it)) for _ in range(n)]\n        if m < n or m > n * (n - 1) // 2:\n            out_lines.append(\"-1\")\n            continue\n        order = sorted(range(n), key=lambda i: a[i])\n        cost = 0\n        edges = []\n        for i in range(n):\n            j = (i + 1) % n\n            u = order[i] + 1\n            v = order[j] + 1\n            cost += a[u - 1] + a[v - 1]\n            edges.append((u, v))\n        extra = m - n\n        if extra > 0:\n            for i in range(n):\n                for j in range(i + 2, n):\n                    if extra == 0:\n                        break\n                    u = order[i] + 1\n                    v = order[j] + 1\n                    cost += a[u - 1] + a[v - 1]\n                    edges.append((u, v))\n                    extra -= 1\n                if extra == 0:\n                    break\n        out_lines.append(str(cost))\n        for u, v in edges:\n            out_lines.append(f\"{u} {v}\")\n    sys.stdout.write(\"\\n\".join(out_lines) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n140\n9 3\n3 5\n5 1\n1 6\n6 2\n2 8\n8 4\n4 7\n7 10\n10 9\n138\n1 3\n3 7\n7 8\n8 9\n9 10\n10 2\n2 5\n5 4\n4 6\n6 1\n-1\n158\n3 9\n9 4\n4 7\n7 8\n8 10\n10 6\n6 1\n1 5\n5 2\n2 3\n218\n1 8\n8 9\n9 7\n7 2\n2 4\n4 5\n5 10\n10 3\n3 6\n6 1\n146\n1 2\n2 4\n4 6\n6 9\n9 3\n3 5\n5 10\n10 7\n7 8\n8 1\n152\n5 10\n10 8\n8 9\n9 6\n6 4\n4 7\n7 3\n3 1\n"
+  }
+]

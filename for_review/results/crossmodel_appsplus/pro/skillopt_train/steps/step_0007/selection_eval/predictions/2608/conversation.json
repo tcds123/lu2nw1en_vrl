@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    # Total distinct strings you can form by inserting one of 26 letters\n    total_possible = 26 * (n + 1)\n    # Subtract duplicates. If we insert the same letter as s[i] to the left or right,\n    # it creates the same string. More formally, for each adjacent equal pair or \n    # same letter at either side? Actually, the duplicates come from inserting a letter\n    # equal to the existing one at positions i and i+1, which produce the same string\n    # if the inserted letter equals s[i]. So for each position i from 0 to n-1,\n    # if we insert s[i] at i (left side) and at i+1 (right side), they are the same.\n    # But wait: inserting s[i] at position i gives ... s[i] s[i] ... and at i+1 gives ... s[i] s[i] ...\n    # They are identical. So for each character in the original string, we overcount by 1.\n    # So answer = 26*(n+1) - n.\n    ans = 26 * (n + 1) - n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

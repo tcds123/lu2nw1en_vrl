@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = [int(v) for v in data]\n    n = len(x)\n    if n < 4:\n        print(\"false\")\n        return\n    \n    i = 3\n    while i < n and x[i] > x[i - 2]:\n        i += 1\n    \n    if i == n:\n        print(\"false\")\n        return\n    \n    if i == 3:\n        if x[3] >= x[1] - x[0]:\n            print(\"true\")\n            return\n        i = 4\n    else:\n        if x[i] >= x[i - 2] - x[i - 4]:\n            x[i - 1] -= x[i - 3]\n        i += 1\n    \n    while i < n and x[i] < x[i - 2]:\n        i += 1\n    \n    if i == n:\n        print(\"false\")\n    else:\n        print(\"true\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

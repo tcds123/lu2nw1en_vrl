@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nfrom typing import List\nimport sys\nimport math\n\nclass Solution:\n    def validSquare(self, p1: List[int], p2: List[int], p3: List[int], p4: List[int]) -> bool:\n        def dist2(a, b):\n            return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2\n        \n        points = [p1, p2, p3, p4]\n        points.sort(key=lambda x: (x[0], x[1]))\n        p = points\n        \n        # Check for any duplicate points\n        if p[0] == p[1] or p[0] == p[2] or p[0] == p[3] or p[1] == p[2] or p[1] == p[3] or p[2] == p[3]:\n            return False\n        \n        d01 = dist2(p[0], p[1])\n        d02 = dist2(p[0], p[2])\n        d03 = dist2(p[0], p[3])\n        d12 = dist2(p[1], p[2])\n        d13 = dist2(p[1], p[3])\n        d23 = dist2(p[2], p[3])\n        \n        # In a sorted square: p[0] is bottom-left, p[1] is bottom-right, p[2] is top-left, p[3] is top-right\n        # The sides are: p0-p1, p1-p3, p3-p2, p2-p0\n        # The diagonals are: p0-p3, p1-p2\n        \n        side1 = d01\n        side2 = dist2(p[1], p[3])\n        side3 = dist2(p[3], p[2])\n        side4 = d02\n        \n        diag1 = d03\n        diag2 = d12\n        \n        if side1 > 0 and side1 == side2 and side2 == side3 and side3 == side4:\n            if diag1 == diag2 and diag1 == 2 * side1:\n                return True\n        \n        return False\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # There should be 8 integers: x1 y1 x2 y2 x3 y3 x4 y4\n    it = iter(data)\n    try:\n        x1 = int(next(it))\n        y1 = int(next(it))\n        x2 = int(next(it))\n        y2 = int(next(it))\n        x3 = int(next(it))\n        y3 = int(next(it))\n        x4 = int(next(it))\n        y4 = int(next(it))\n    except StopIteration:\n        return\n    \n    sol = Solution()\n    result = sol.validSquare([x1, y1], [x2, y2], [x3, y3], [x4, y4])\n    if result:\n        print(\"True\")\n    else:\n        print(\"False\")\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

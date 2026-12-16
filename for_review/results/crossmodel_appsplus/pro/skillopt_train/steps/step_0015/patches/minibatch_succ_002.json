@@ -1,0 +1,34 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Output buffering with `sys.stdout.write('\n'.join(out_lines))` for multi-test-case problems.",
+    "Precomputation of problem-specific series (e.g., sum of squares) into an array up to max N to answer queries in O(1).",
+    "Sliding-window with `defaultdict` frequency tracking to find minimum-length subarray containing all distinct categories (letters/types).",
+    "Mapping transformations using a single alphabet array updated by swapping targets, avoiding O(n*m) string manipulations on large inputs.",
+    "Decomposition into connected components via `max_reach` scanning for swap-array problems, followed by O(n) reachability check.",
+    "Brute-forcing the optimal candidate by reducing each digit and filling with 9s, then comparing digit sums and numeric values for tie-breaking.",
+    "Sorting both arrays and trying each target pairing for the smallest element to find minimal modular shift."
+  ],
+  "patch": {
+    "reasoning": "The batch shows several recurring patterns not yet captured: (1) output buffering with newline joins, (2) precomputing series values up to max constraint, (3) sliding-window with frequency counting to find minimal segment covering all distinct elements, (4) swap/pairwise mapping via a single mapping array updated iteratively, (5) connected-component / reachability scanning for binary swap strings. The existing skill mentions 'Output Efficiency' briefly but not the specific `'\n'.join(out_lines)` buffering pattern. The sliding-window, precomputation, mapping updates, and reachability scans are missing. Adding them will help agents reuse these patterns across similar tasks.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Output Buffering for Multi-Test Cases\n- Accumulate answers for each test case in a list, then write all at once: `out = []` → `out.append(str(ans))` → `sys.stdout.write('\\n'.join(out))`.\n- This avoids interleaved flushing and is faster than calling `print()` in every iteration, especially when T is up to 10^4."
+      },
+      {
+        "op": "append",
+        "content": "## Precomputation for Query-Heavy Series\n- When a series follows a simple formula (e.g., sum of squares, triangular numbers), precompute all required values up to the maximum possible N into a list. Each test case then becomes an O(1) lookup.\n- Use integer arithmetic and format the formula accordingly (e.g., `m*(m+1)*(2*m+1)//6` for sum of squares)."
+      },
+      {
+        "op": "append",
+        "content": "## Minimum Sliding Window with Distinct Categories\n- For problems asking for the shortest contiguous segment that contains all distinct categories (letters, types):\n  - Count distinct categories first with `len(set(s))`.\n  - Use `collections.defaultdict(int)` and a two-pointer window (`left`, `right`).\n  - Expand `right`, increment frequency; when `distinct == total_types`, repeatedly shrink `left` and update the minimum window length while still containing all types.\n- This runs in O(n) and works for strings up to 200 000 characters."
+      },
+      {
+        "op": "append",
+        "content": "## Connected Components for Swap Arrays\n- For problems where swaps are allowed only between certain adjacent indices (e.g., a binary string `s` where `s[i]=='1'` enables swapping `i` with `i+1`), compute a `max_reach` array:\n  - Init `r = 0`. For each `i` from `0` to `n-1`: if `i > r`, set `r = i`; then if `i < n-1` and `s[i]=='1'`, set `r = i+1`; finally `max_reach[i] = r`.\n  - An element at index `i` with target position `target` can reach it iff the segment between `i` and `target` is fully covered by '1's: check `max_reach[i] >= target` when `i <= target`, else `max_reach[target] >= i`.\n- This avoids explicit DSU and runs in O(n)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

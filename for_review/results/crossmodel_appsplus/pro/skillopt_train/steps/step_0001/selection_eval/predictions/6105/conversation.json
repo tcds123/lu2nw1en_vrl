@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n = data[0]\n    a = data[1:1 + n]\n    \n    # Compute total_xor = a[0] ^ a[1] ^ ... ^ a[n-1]\n    total_xor = 0\n    for val in a:\n        total_xor ^= val\n    \n    # For each i, answer_i = total_xor ^ a[i]\n    # Because total_xor = (xor of all scarves) XOR (a_i XOR scarf_i) repeated => \n    # total_xor = (xor of all a_i) where a_i = xor of all scarves except scarf_i = S ^ scarf_i (S = xor of all scarves)\n    # So total_xor = XOR_{i}(S ^ scarf_i). Since n even, XOR_{i} S = 0, and XOR_{i} scarf_i = S, so total_xor = S.\n    # Thus S = total_xor. Then scarf_i = S ^ a_i.\n    res = []\n    s = total_xor\n    for val in a:\n        res.append(str(s ^ val))\n    print(' '.join(res))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

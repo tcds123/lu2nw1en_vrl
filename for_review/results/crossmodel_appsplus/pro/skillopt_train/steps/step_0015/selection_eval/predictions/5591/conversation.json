@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        M = int(next(it))\n        base_cost = [0] * N\n        for i in range(N):\n            base_cost[i] = int(next(it))\n        offers = []\n        for _ in range(M):\n            P = int(next(it))\n            Q = int(next(it))\n            mask = 0\n            for __ in range(Q):\n                meal = int(next(it)) - 1\n                mask |= (1 << meal)\n            offers.append((mask, P))\n        size = 1 << N\n        INF = 10**15\n        dp = [INF] * size\n        dp[0] = 0\n        for mask in range(size):\n            if dp[mask] == INF:\n                continue\n            # buy single meals\n            for i in range(N):\n                if not (mask & (1 << i)):\n                    nm = mask | (1 << i)\n                    c = dp[mask] + base_cost[i]\n                    if c < dp[nm]:\n                        dp[nm] = c\n            # buy offers\n            for om, p in offers:\n                nm = mask | om\n                if nm != mask:\n                    c = dp[mask] + p\n                    if c < dp[nm]:\n                        dp[nm] = c\n        out_lines.append(str(dp[size - 1]))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

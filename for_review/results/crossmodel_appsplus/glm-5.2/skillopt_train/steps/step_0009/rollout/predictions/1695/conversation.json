@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = []\n    idx = 1\n    for i in range(n):\n        row = list(map(int, data[idx:idx + n]))\n        idx += n\n        a.append(row)\n    \n    for i in range(n):\n        for j in range(n):\n            if a[i][j] == 1:\n                continue\n            found = False\n            for s in range(n):\n                if found:\n                    break\n                for t in range(n):\n                    if a[i][j] == a[i][s] + a[t][j]:\n                        found = True\n                        break\n            if not found:\n                print(\"No\")\n                return\n    print(\"Yes\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

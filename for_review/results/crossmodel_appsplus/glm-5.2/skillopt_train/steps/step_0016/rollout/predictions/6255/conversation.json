@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Sort prices, then binary search for each query.\n\n```python\nimport sys\nfrom bisect import bisect_right\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    prices = sorted(int(data[idx + i]) for i in range(n))\n    idx += n\n    q = int(data[idx]); idx += 1\n    out = []\n    for i in range(q):\n        m = int(data[idx + i])\n        out.append(str(bisect_right(prices, m)))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

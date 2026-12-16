@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = int(data[1])\n    length = len(s)\n    if length <= 1:\n        print(s)\n        return\n    \n    n %= length\n    \n    if n == 0:\n        print(s)\n        return\n    \n    res = [' '] * length\n    \n    for i in range(length):\n        if i % 2 == 0:\n            pos = (i + n) % length\n        else:\n            pos = (i - n) % length\n        res[pos] = s[i]\n    \n    print(''.join(res))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

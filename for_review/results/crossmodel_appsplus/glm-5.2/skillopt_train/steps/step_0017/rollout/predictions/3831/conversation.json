@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "A player can show their hand if they are not \"FOLDED\" (status \"A\" or \"I\") and all other players are either \"A\" or \"F\". This means no other player has status \"I\". So if there is exactly one \"I\" player, only that player can show. If there are zero \"I\" players, all non-\"F\" players can show. If there are two or more \"I\" players, no one can show.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    cnt_I = s.count('I')\n    if cnt_I == 0:\n        ans = s.count('A')\n    elif cnt_I == 1:\n        ans = 1\n    else:\n        ans = 0\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

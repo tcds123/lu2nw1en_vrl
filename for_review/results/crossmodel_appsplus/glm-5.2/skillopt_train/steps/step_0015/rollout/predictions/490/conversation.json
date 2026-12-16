@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    s = data[1 + n] if len(data) > 1 + n else \"\"\n    for i in range(n):\n        pos = i + 1\n        if a[i] != pos:\n            lo = min(a[i], pos) - 1\n            hi = max(a[i], pos) - 1\n            if '0' in s[lo:hi]:\n                print(\"NO\")\n                return\n    print(\"YES\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "batch_size": 6,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 3,
+      "description": "Trajectories 1, 3, 6 terminated with nonzero returncode (segfault -11 or runtime error 1), indicating exceptions or hitting recursion limits during execution."
+    },
+    {
+      "failure_type": "WrongAnswer",
+      "count": 2,
+      "description": "Trajectories 2 and 4 produced incorrect outputs due to algorithmic bugs (misapplied Dilworth/matching, factor inclusion of 1 causing off-by-one in sum)."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 1,
+      "description": "Trajectory 5 output bare number '210' instead of quoted string '\"210\"' as required by problem output specification."
+    }
+  ],
+  "patch": {
+    "reasoning": "Across the batch, the most impactful failure is runtime errors (recursion limit / exceptions) in complex simulations (Trajectories 1,3,6). The skill already mentions raising recursion limit for deep recursion, but not for iterative algorithms that accidentally trigger deep recursion via DSU find operations or other patterns. Additionally, the format mismatch (Trajectory 5) suggests insufficient emphasis on matching output exactly including string quotes when the problem specifies a string return. The wrong-answer bugs (2,4) are algorithmic logic errors not easily prevented by general skill edits without task-specific hints, so we focus on the runtime and format patterns that are systematic. Propose 1) a note about setting recursion limit even for non-obvious recursive patterns (like DSU with path compression), and 2) stronger output format guidance for string results.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "For deep recursion (e.g., DFS on trees up to 10^5 nodes), increase the recursion limit with `sys.setrecursionlimit(...)` or prefer an explicit stack to avoid hitting Python's default limit.",
+        "content": "For deep recursion (e.g., DFS on trees up to 10^5 nodes), increase the recursion limit with `sys.setrecursionlimit(...)` or prefer an explicit stack to avoid hitting Python's default limit. Also set recursion limit when using algorithms with unknowable recursion depth such as Disjoint Set Union with path compression, or any lazy recursion that could exceed the default in pathological cases. Consider rewriting such functions iteratively if possible."
+      },
+      {
+        "op": "append",
+        "content": "\n## Output Formatting for String Results\n- When the problem states that the result must be a string (e.g., ``\"210\"``), output the string representation including quotes by using `print(f'\"{result}\"')` or `print('\"' + result + '\"')`. Do not output the bare value."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

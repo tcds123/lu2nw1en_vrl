@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        a = [int(data[idx + i]) for i in range(m)]\n        idx += m\n        \n        # Count boxes by power of 2\n        cnt = [0] * 64\n        total = 0\n        for x in a:\n            p = x.bit_length() - 1\n            cnt[p] += 1\n            total += x\n        \n        if total < n:\n            out.append(\"-1\")\n            continue\n        \n        # Greedy: fill n from smallest powers\n        rem = n\n        ans = 0\n        for p in range(64):\n            if rem == 0:\n                break\n            bit = (n >> p) & 1\n            if bit:\n                if cnt[p] > 0:\n                    cnt[p] -= 1\n                else:\n                    # Find next available larger power\n                    q = p + 1\n                    while q < 64 and cnt[q] == 0:\n                        q += 1\n                    if q == 64:\n                        # Shouldn't happen since total >= n\n                        break\n                    # Split down from q to p\n                    cnt[q] -= 1\n                    for r in range(q - 1, p, -1):\n                        cnt[r] += 1\n                    ans += q - p\n            # Carry remaining boxes of this size to next power\n            if p + 1 < 64:\n                cnt[p + 1] += cnt[p] // 2\n        \n        out.append(str(ans))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

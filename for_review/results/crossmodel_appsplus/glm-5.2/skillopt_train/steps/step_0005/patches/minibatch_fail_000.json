@@ -1,0 +1,41 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 6,
+      "description": "Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 2, 5, 6, 7, 8)."
+    },
+    {
+      "failure_type": "output_format_error",
+      "count": 1,
+      "description": "Floating-point output precision does not match expected format (trajectory 4)."
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 1,
+      "description": "Program crashes with nonzero return code (trajectory 3)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch is dominated by algorithm logic errors where agents derive formulas or greedy approaches without verifying against ALL examples. The existing 'Algorithm Verification' checklist item is not being followed. A stronger, more directive edit emphasizing manual tracing and brute-force fallback is needed. Additionally, floating-point precision issues (trajectory 4) and runtime crashes (trajectory 3) need targeted guidance.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).",
+        "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by hand, computing the expected output step-by-step. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Switch to a brute-force simulation or a different algorithmic approach. Common errors include: off-by-one in loop bounds, incorrect inequality direction (strict vs non-strict), missing edge cases (n=1, empty input), and algebraic simplifications that lose information. When a problem involves simulation with stacking effects or time-based events, simulate the first few steps explicitly rather than relying on a closed-form formula."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `\"\\n\"` to the final output. When using `print()`, the newline is automatic.",
+        "content": "- **Floating-Point Precision**: When the problem specifies a precision tolerance (e.g., `10^{-6}`), output with sufficient decimal places. Use `print(f\"{result:.10f}\")` or `print(\"{:.10f}\".format(result))` to ensure enough digits. Do NOT round to 7 decimal places if the expected output has more. If the problem does not specify precision, print the full float or use `repr()` for exact representation. When computing distances, use `math.sqrt()` or `** 0.5` but be aware of floating-point accumulation errors in iterative computations."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+        "content": "- **Runtime Safety**: Ensure the program does not crash on any valid input. Common crash causes: (1) Index out of bounds when parsing input (check `len(data)` before indexing). (2) Division by zero. (3) Calling `int()` on a non-numeric string. (4) Recursion depth exceeded (use iterative BFS/DFS for large trees). (5) `KeyError` when accessing dictionaries with missing keys (use `.get(key, default)`). Wrap risky parsing in try/except or add explicit length checks. If the problem has multiple test cases, ensure the parsing loop correctly advances the index pointer by the right number of tokens per case."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

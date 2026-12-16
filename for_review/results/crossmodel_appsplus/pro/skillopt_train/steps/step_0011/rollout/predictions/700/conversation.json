@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    n = int(data[1])\n    MOD = 10**9 + 7\n\n    # Step 1: prime factorization of x\n    primes = []\n    temp = x\n    d = 2\n    while d * d <= temp:\n        if temp % d == 0:\n            primes.append(d)\n            while temp % d == 0:\n                temp //= d\n        d += 1 if d == 2 else 2  # after 2, skip even numbers\n    if temp > 1:\n        primes.append(temp)\n\n    ans = 1\n    # Step 2: for each prime p in x, compute product of g(i, p) for i=1..n\n    for p in primes:\n        # g(i, p) = p^{v_p(i)} where v_p(i) is the exponent of p in i\n        # We need product over i=1..n of p^{v_p(i)} = p^{sum_{i=1}^n v_p(i)}\n        # Sum of v_p(i) for i=1..n is number of times p divides some i,\n        # which is sum_{k>=1} floor(n / p^k)\n        total_exp = 0\n        pk = p\n        while pk <= n:\n            total_exp += n // pk\n            # prevent overflow for pk when pk * p might exceed n but still fit integer\n            # Python handles big ints, so safe\n            pk *= p\n        ans = (ans * pow(p, total_exp, MOD)) % MOD\n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

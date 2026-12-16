@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Binary search on time `t`. Feasible iff total charge needed `sum(max(0, a_i*t - b_i))` ≤ `p*t`. If `sum(a_i) ≤ p`, answer is `-1`.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    a = [0]*n\n    b = [0]*n\n    sa = 0\n    for i in range(n):\n        a[i] = int(next(it))\n        b[i] = int(next(it))\n        sa += a[i]\n    if sa <= p:\n        print(-1)\n        return\n    lo = 0.0\n    hi = 0.0\n    for i in range(n):\n        hi = max(hi, b[i] / a[i])\n    hi += 1.0\n    for _ in range(200):\n        mid = (lo + hi) / 2\n        need = 0.0\n        for i in range(n):\n            d = a[i]*mid - b[i]\n            if d > 0:\n                need += d\n        if need <= p*mid:\n            lo = mid\n        else:\n            hi = mid\n    print(f\"{lo:.10f}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n11.0000000000\n--- want ---\n20.0"
+  }
+]

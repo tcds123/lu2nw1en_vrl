@@ -1,0 +1,29 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "FormatMismatch",
+      "count": 5,
+      "description": "Trajectories printed bare strings/integers/booleans instead of required output format: printed bare 'bab' instead of ['\"bab\"']; printed bare integer 9 instead of list [3]; printed 0 instead of [2]; printed 0 instead of [2] (again); printed wrong block arrangement leading to format mismatch although output was string."
+    },
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 3,
+      "description": "Trajectories (4214, 1461, 4105) died with nonzero returncode=1 due to massive non-code rambling, roleplay, or commentary that overflowed output tokens and truncated the code block prematurely. Agents produced extended natural-language reasoning, fake product descriptions, and ASCII-art instead of concise code."
+    }
+  ],
+  "patch": {
+    "reasoning": "The two dominant failure patterns are: (1) FormatMismatch—agents ignore the required output format and print bare values or wrong Python types (e.g., a bare integer when a list is expected, a bare string when a list containing a quoted string is expected). The skill already has strong rules about this, but they are scattered and appear to be ignored, suggesting the output-type check is not effectively cued at the right moment. Adding a concise, immediate pre-output 'type-interpretation' rule that explicitly handles list-of-strings, boolean lists, and mixed formats may help. (2) IncompleteTrajectory—agents ramble with huge non-code commentary, roleplay, and irrelevant prose inside the code block, which overflows the token budget and truncates the block. The skill already prohibits this, but we can strengthen it by adding a hard token-budget awareness rule and a 'non-code detection' interrupt pattern that forces immediate deletion of any non-code tokens. We propose two edits only because budget is 4 and we already have extensive output-format rules; trying to add more risks redundancy.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Non-Code Token Interrupt and Token Budget Guard\n- The ENTIRE response must be EXACTLY one ```python ... ``` block. The block may contain ONLY Python code and minimal, terse inline comments (e.g., `# prefix sums`). Any sentence, explanation, roleplay, apology, ASCII-art, or placeholder (like `...` or `# TODO`) is FORBIDDEN and must be DELETED IMMEDIATELY.\n- If you realise you have output any non-code text, STOP generating and DELETE those tokens instantly.\n- Estimate your remaining output tokens. If you are below 200 tokens, STRIP ALL COMMENTS and non-essential whitespace to make room for the closing fence. The closing ``` fence MUST be the final bytes; missing it causes instant failure.\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## Pre-Print Output Type Check (Concise)\n- Before ANY print, scan the problem's sample output for EXACT delimiters:\n  * `[...]` → print a Python list.\n  * `[...]` with quotes inside (e.g., `['\"bab\"']`) → each element is a string including quotes; build as `print([\"'\" + s + \"'\"])` or equivalent.\n  * `[...]` with booleans (e.g., `[True]`) → print a Python list of bools.\n  * A bare integer or float → print bare value with correct formatting.\n  * Multiple test-case outputs → ensure newlines/spaces match example precisely.\n- After finalising your print statement, mentally trace your output against the sample and verify character-by-character. If they differ, FIX BEFORE closing the block.\n"
+      }
+    ]
+  },
+  "source_type": "failure"
+}

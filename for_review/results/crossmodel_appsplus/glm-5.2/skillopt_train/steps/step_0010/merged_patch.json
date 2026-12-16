@@ -1,0 +1,117 @@
+{
+  "reasoning": "Merged 4 failure-driven edits and 13 success-driven edits. Failure edits take priority: (1) LeetCode grid parsing inserted after string arguments. (2) Algorithm Verification expanded with errors (6) and (7) — this replaces the success-driven off-by-one verification bullet, which covers the same point but with less detail. (3) Boolean Output rewritten to prioritize bracketed format. (4) Brute-force baseline and time-box reasoning added after Pre-Submission Checklist. Success edits preserved: 12 new algorithmic pattern sections inserted at appropriate locations, all covering patterns NOT addressed by failure edits. No conflicts between failure and success edits except the Algorithm Verification overlap, resolved by keeping the failure version.",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+      "content": "- **LeetCode-style grid/matrix inputs**: When a LeetCode problem takes a 2D grid (e.g., `obstacleGrid: List[List[int]]`), the stdin typically contains the grid rows as space-separated integers, one row per line, WITHOUT prepended dimensions. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line as a row: `grid = [list(map(int, line.split())) for line in lines if line.strip()]`. Do NOT assume `m` and `n` are given on the first line unless the problem explicitly states so.",
+      "support_count": 6,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.",
+      "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. (6) Wrong traversal direction for pattern generation (e.g., zigzag/anti-diagonal fill — verify which direction each diagonal goes by checking specific values in the example). (7) Incomplete state tracking — when a process has multiple interacting phases (e.g., cutting leaves in rounds where new leaves appear), simulate all rounds rather than assuming a single pass suffices. (8) Off-by-one errors in derived formulas — verify the formula against ALL examples; if it matches some but not all, re-examine for missing constants or offsets (e.g., distance from floor `f` to origin is `f - 1` if origin is floor `1`, not `f`). When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.",
+      "content": "- **Boolean Output**: When a problem expects a boolean result, match the exact format shown in the examples. If the expected output is `[True]` or `[False]`, output that exact bracketed format with capital T/F: `print(f'[{result}]')`. If the expected output is lowercase `true`/`false`, explicitly convert: `print('true' if result else 'false')`. Do NOT print raw `True`/`False` or lowercase `true`/`false` when the expected output has brackets.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+      "content": "- **Implement and Test a Brute-Force Baseline First**: When the problem has small constraints or a straightforward brute-force solution (even if too slow for full marks), implement and test it FIRST before attempting an optimized approach. This verifies your understanding of the problem and provides a reference to check your optimized solution against. Do NOT spend excessive time reasoning about the optimal approach without writing any code — a working brute-force solution that passes small cases is better than an unfinished optimized solution that crashes.\n- **Time-Box Your Reasoning**: If you have spent significant reasoning exploring multiple approaches without converging on a solution, STOP and implement the simplest correct approach you can think of, even if it is O(n^2) or brute-force. A correct but slow solution that passes small test cases is strictly better than an incomplete or crashing solution. You can optimize later if needed.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Union-Find with Group Statistics",
+      "content": "### Union-Find + Topological Sort for Equality/Inequality Constraints\nWhen a problem has both equality (`=`) and strict inequality (`<`, `>`) constraints between items, first merge all equality-linked items into equivalence classes via Union-Find. Then build a DAG on the equivalence classes (one edge per strict inequality, deduplicated). If the DAG has a cycle, the constraints are unsatisfiable. Otherwise, compute the longest path from any source (via Kahn's topological sort) to assign minimal valid values:\n```python\n# 1. Union-Find to merge '=' relations\n# 2. Build DAG: for each '<' or '>', add edge between find(i) and find(j)\n# 3. Kahn's algorithm: if processed != total_nodes → cycle → \"No\"\n# 4. dist[v] = max(dist[u] + 1) over all edges u→v; value = dist + 1\n```",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Binary Search on Answer with Greedy Feasibility",
+      "content": "### Binary Search on Compressed Values with Greedy Coverage\nWhen asked to find the minimum/maximum k-th order statistic or threshold value, binary search over the sorted unique values of the input (coordinate compression). For each candidate threshold `T`, run a greedy or DP feasibility check (e.g., count how many elements ≤ T can be covered by selecting at most m segments). This converts an O(n²) search into O(n log n · feasibility_cost):\n```python\nvals = sorted(set(a))\nlo, hi = 0, len(vals) - 1\nans = -1\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    T = vals[mid]\n    if feasible(T):  # e.g., greedy segment coverage count >= k\n        ans = T\n        hi = mid - 1\n    else:\n        lo = mid + 1\n```",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Binary Search on Compressed Values with Greedy Coverage",
+      "content": "### Sliding Window for Fixed-Length Subarray Optimization\nWhen maximizing the sum of a fixed-length window (e.g., \"choose k consecutive elements\"), compute the base contribution (elements already counted) separately, then slide a window over only the *additional* elements gained by the operation. This avoids recomputing the full sum each time:\n```python\nbase = sum(a[i] for i in range(n) if t[i] == 1)  # already-awake theorems\nextra = sum(a[i] for i in range(k) if t[i] == 0)  # window of asleep theorems\nbest = extra\nfor i in range(1, n - k + 1):\n    if t[i - 1] == 0: extra -= a[i - 1]       # remove outgoing\n    if t[i + k - 1] == 0: extra += a[i + k - 1]  # add incoming\n    best = max(best, extra)\nans = base + best\n```\nThis is O(n) instead of O(n*k).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Sliding Window for Fixed-Length Subarray Optimization",
+      "content": "### Sliding Window with Two Pointers Under Resource Budget\nWhen optimizing a contiguous segment under a resource budget (e.g., \"change at most k characters to maximize a run of equal values\"), use a two-pointer sliding window. Expand the right pointer, track the cost (e.g., count of non-target characters), and shrink from the left when the budget is exceeded. Track the maximum window size seen:\n```python\ndef max_segment(target, s, n, k):\n    left = 0\n    changes = 0\n    best = 0\n    for right in range(n):\n        if s[right] != target:\n            changes += 1\n        while changes > k:\n            if s[left] != target:\n                changes -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best\n```\nThis is O(n) per target. Try all relevant targets (e.g., 'a' and 'b') and take the max.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Sliding Window with Two Pointers Under Resource Budget",
+      "content": "### Case-Based Simplification by Parameter Partitioning\nWhen a problem's optimal strategy changes qualitatively with a small parameter (e.g., k=1, k=2, k≥3), check each case explicitly and apply the simplest correct logic for each. For example, when splitting an array into k segments to maximize the max-of-minimums: k=1 → min of entire array; k=2 → max of first and last element (isolate the larger endpoint); k≥3 → max of entire array (isolate the single best element). Always verify each case against the provided examples.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Case-Based Simplification by Parameter Partitioning",
+      "content": "### Sort-and-Pair-from-Ends for Constant-Sum Matching\nWhen 2n items must be paired so each pair sums to the same total, sort the items and pair the i-th smallest with the i-th largest. This guarantees all pairs have the same sum (smallest + largest = second-smallest + second-largest, etc.):\n```python\na.sort()\nfor i in range(n):\n    print(f\"{a[i]} {a[2*n - 1 - i]}\")\n```\nThis works when the problem guarantees a valid pairing exists.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Sort-and-Pair-from-Ends for Constant-Sum Matching",
+      "content": "### Event-Driven Simulation with Delta State Updates\nWhen simulating a queue or processor over time with discrete events (e.g., tasks arriving at times t_i with c_i messages, processing 1 per second), avoid simulating every second. Instead, jump between events using delta-based state updates: between the current time and the next event time, process `min(delta, queue_size)` items, update the queue and last-sent time, then apply the new event. After all events, drain the remaining queue:\n```python\nqueue = 0\ncurrent_time = 0\nfor t, c in tasks:\n    if current_time < t and queue > 0:\n        delta = t - current_time\n        sent = min(delta, queue)\n        queue -= sent\n        last_sent = current_time + sent\n        current_time = t\n    elif current_time < t:\n        current_time = t\n    queue += c\n    max_queue = max(max_queue, queue)\nif queue > 0:\n    last_sent = current_time + queue\n```\nThis is O(n) instead of O(max_time).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Bitmask Subset DP for Small Category Counts",
+      "content": "### Factorial Number System for Rank-Based Permutation Queries\nWhen you need the permutation at a given rank `k` (0-indexed) without enumerating all permutations, use the factorial number system (Lehmer code). For a permutation of `m` elements, compute `k mod m!`, then decode digit-by-digit using factorials to select elements from an available list. This is O(m²) per query. Key insight: for large `n`, only the last ~20 positions change (since 20! > 10^18), so the prefix is fixed and only the suffix needs decoding:\n```python\nfact = [1] * 21\nfor i in range(1, 21): fact[i] = fact[i-1] * i\nkk = k % fact[m]\navail = list(range(1, m + 1))\nvals = [0] * m\nfor i in range(m):\n    f = fact[m - 1 - i]\n    vals[i] = avail.pop(kk // f)\n    kk %= f\n```",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Simulation with Cycle Detection",
+      "content": "### Set-Based DP for Uncertain Choices\nWhen a problem involves elements with uncertain/optional states (e.g., '?', wildcard, or choices) and asks whether a target value is achievable, use DP where the state maps to a **set of all possible objective values** rather than a single value. Process each element, branching on each possible choice, and track the set of reachable outcomes:\n```python\n# cur = {trailing_state: set_of_possible_max_values}\ncur = {0: {0}}\nfor c in s:\n    nxt = {}\n    for trail, maxset in cur.items():\n        for choice in get_choices(c):  # e.g., ['Y','N'] for '?'\n            new_trail, new_maxs = transition(trail, maxset, choice)\n            nxt.setdefault(new_trail, set()).update(new_maxs)\n    cur = nxt\n# Check if target is in any reachable set\ntarget_reachable = any(target in maxset for maxset in cur.values())\n```\nThis is more robust than greedy assignment of '?' because greedy cannot backtrack when an early choice constrains later outcomes.",
+      "support_count": 2,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Set-Based DP for Uncertain Choices",
+      "content": "### GCD-Based Reachability with Dictionary DP\nWhen combining items where the objective depends on a monoid-like state (e.g., GCD of chosen items must equal 1), use a dictionary mapping achievable states to minimum cost. Iterate over items, and for each, compute new states by combining with all existing states. Prune items whose cost already exceeds the current best answer:\n```python\ndp = {}  # state -> min cost\nans = float('inf')\nfor item, cost in sorted_items:\n    if cost >= ans: break  # prune\n    new_dp = {item: cost}  # start new subset with this item\n    for g, cg in dp.items():\n        ng = gcd(g, item)\n        new_dp[ng] = min(new_dp.get(ng, inf), cg + cost)\n    for g, cg in new_dp.items():\n        if g == 1: ans = min(ans, cg)\n        else: dp[g] = min(dp.get(g, inf), cg)\n```\nThe number of distinct GCD states is bounded by the number of divisors, making this efficient even for large values.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### GCD-Based Reachability with Dictionary DP",
+      "content": "### Modular Combinatorics with Precomputed Factorials\nWhen a problem requires C(n, k) mod p (p prime) for many queries or a loop over k, precompute factorials and inverse factorials in O(n) using Fermat's little theorem (`pow(fact[n], p-2, p)`), then answer each C(n, k) in O(1):\n```python\nMOD = 10**9 + 7\nfact = [1] * (n + 1)\nfor i in range(1, n + 1): fact[i] = fact[i-1] * i % MOD\ninv_fact = [1] * (n + 1)\ninv_fact[n] = pow(fact[n], MOD - 2, MOD)\nfor i in range(n, 0, -1): inv_fact[i-1] = inv_fact[i] * i % MOD\ndef C(n, k):\n    if k < 0 or k > n: return 0\n    return fact[n] * inv_fact[k] % MOD * inv_fact[n-k] % MOD\n```\nThis is essential for problems involving counting arrangements, ballot numbers, or Catalan-like quantities under a prime modulus.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Modular Combinatorics with Precomputed Factorials",
+      "content": "### Game Theory Classification by Structural Properties\nFor turn-based games on numbers (divide, subtract, etc.), classify positions by structural properties rather than simulating all moves. Common classifications:\n- **n=1**: terminal (current player loses).\n- **Odd n > 1**: first player can often divide by n itself to reach 1 (winning).\n- **Even n**: factor out powers of 2; if n is a power of 2, the only move is subtract 1 (giving odd, which may be winning for opponent). If n = 2^k * m (m odd ≥ 3), the first player can divide by m to reach 2^k (a losing position for opponent if k ≥ 2).\n- **n = 2 * odd**: dividing by the odd part gives 2, which may be winning for opponent.\nAlways verify the classification against ALL provided examples before committing, as game-theoretic analysis is error-prone.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s = data[0].strip()\n    MOD = 10**9 + 7\n    \n    # If the string contains 'c' or 'k', it's not a unique string\n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n    \n    # Count ways to reverse the conversion:\n    # \"ff\" -> \"c\" or stay \"ff\"\n    # \"gg\" -> \"k\" or stay \"gg\"\n    # Each maximal run of 'f's of length L contributes Fibonacci(L+1) ways\n    # Each maximal run of 'g's of length L contributes Fibonacci(L+1) ways\n    # Total is the product of all contributions\n    \n    result = 1\n    \n    i = 0\n    n = len(s)\n    while i < n:\n        ch = s[i]\n        if ch == 'f' or ch == 'g':\n            j = i\n            while j < n and s[j] == ch:\n                j += 1\n            L = j - i\n            # Fibonacci(L+1): F(1)=1, F(2)=2, F(3)=3, F(4)=5, ...\n            a, b = 1, 2\n            for _ in range(L - 1):\n                a, b = b, (a + b) % MOD\n            fib = b if L >= 1 else 1\n            result = (result * fib) % MOD\n            i = j\n        else:\n            i += 1\n    \n    print(result)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n--- want ---\n1"
+  }
+]

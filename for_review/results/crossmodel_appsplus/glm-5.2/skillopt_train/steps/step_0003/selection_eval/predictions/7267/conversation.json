@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    position = [int(x) for x in data[2:2 + n]]\n    position.sort()\n\n    def can_place(min_dist: int) -> bool:\n        count = 1\n        last_pos = position[0]\n        for i in range(1, n):\n            if position[i] - last_pos >= min_dist:\n                count += 1\n                last_pos = position[i]\n                if count >= m:\n                    return True\n        return count >= m\n\n    lo = 1\n    hi = position[-1] - position[0]\n    ans = 0\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if can_place(mid):\n            ans = mid\n            lo = mid + 1\n        else:\n            hi = mid - 1\n\n    sys.stdout.write(str(ans) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

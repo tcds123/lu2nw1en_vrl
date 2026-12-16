@@ -1,0 +1,42 @@
+{
+  "reasoning": "Failure patches take priority. All 3 failure edits are preserved as-is: (1) Output Format/Boolean Output replacement adds Python repr formatting guidance, (2) Input Parsing insertion adds stdout format inference and grid parsing for LeetCode-style problems, (3) Algorithm Verification replacement strengthens to mandatory with pre-submission checklist. Success patches are preserved where they cover distinct patterns not addressed by failures: brute-force enumeration, two-pointer turn-based games, small-to-large iteration, line-based parsing, and ceiling division. No conflicts detected between failure and success edits. All success edits target different sections/bullets than failure edits. [optimizer-ranked: selected 4/8 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "### Combinatorial Counting via Category Products",
+      "content": "### Brute-Force Enumeration for Small or Bounded State Spaces\nWhen the problem has a small parameter (e.g., n ≤ 7) or a provably small upper bound on the search space (e.g., the answer is guaranteed ≤ 475 distinct states due to modular arithmetic), prefer direct brute-force enumeration over complex greedy, DP, or closed-form derivation. Two common forms:\n\n**Base-N encoding** for assignments (feasible when `base ** n` is small, e.g., 6^7 ≈ 280K):\n```python\nfor mask in range(base ** n):\n    vals = [0] * n\n    t = mask\n    for i in range(n):\n        vals[i] = t % base\n        t //= base\n    # evaluate this assignment\n```\n\n**Bounded-range search** when problem structure limits the candidate range:\n```python\nfor hacks in range(476):       # bounded by problem structure\n    for unhacks in range(476):\n        s = x + 100*hacks - 50*unhacks\n        if s >= y and check(s):\n            print(hacks); return\n```\n\nAlways check constraints to confirm the search space is tractable before committing to brute force.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "- If the input is a list of strings (e.g., `[\"c3\", \"d4\"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.",
+      "content": "- **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "replace",
+      "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.\n- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`.",
+      "content": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.\n- **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `[\"ana\"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.\n- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Algorithm Verification**: Before finalizing, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).",
+      "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).\n- **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.\n- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+      "support_count": 2,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit [3] addresses a widespread failure pattern: attempting complex algorithms when brute-force is viable for small inputs. It provides general, actionable guidance with code examples. Edit [6] fixes a systematic input-parsing issue where token-based `.split()` destroys line boundaries for mixed-type rows, filling a gap in the current skill. Edit [0] addresses recurring output format mismatches for LeetCode-style problems (repr formatting, bracketed booleans), complementing the existing output section. Edit [2] strengthens the verification checklist with mandatory pre-submission steps and recursive formula validation, addressing systematic failures from unverified logic.",
+    "selected_indices": [
+      3,
+      6,
+      0,
+      2
+    ]
+  }
+}

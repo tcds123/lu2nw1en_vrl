@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    m = int(data[0])\n    n = int(data[1])\n    dungeon = []\n    idx = 2\n    for i in range(m):\n        row = []\n        for j in range(n):\n            row.append(int(data[idx]))\n            idx += 1\n        dungeon.append(row)\n    \n    INF = float('inf')\n    dp = [INF] * (n + 1)\n    dp[n - 1] = 1\n    \n    for i in range(m - 1, -1, -1):\n        for j in range(n - 1, -1, -1):\n            need = min(dp[j], dp[j + 1]) - dungeon[i][j]\n            if need <= 0:\n                need = 1\n            dp[j] = need\n        dp[n] = INF\n    \n    print(dp[0])\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

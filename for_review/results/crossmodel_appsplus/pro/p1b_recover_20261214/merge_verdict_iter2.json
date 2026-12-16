@@ -1,0 +1,72 @@
+{
+  "run_dir": "outputs/rq3/xmodel_evolver_pro_netgate_restart_20261207_174034/run_20261207_174036",
+  "merged_iter": 2,
+  "n_applied": 224,
+  "derived_jsonl": "outputs/rq3/xmodel_evolver_pro_netgate_restart_20261207_174034/run_20261207_174036/net_val_iter2_merged.jsonl",
+  "coverage": {
+    "s0_pass_infra": 224,
+    "covered": 224,
+    "uncovered": 0,
+    "still_infra": 2
+  },
+  "missing_sensitivity": null,
+  "per_iter": {
+    "1": {
+      "hard_net": 2,
+      "net_infra": -210,
+      "rescue": 11,
+      "regress": 9,
+      "rescue_frac": 0.2972972972972973,
+      "regress_frac": 0.10975609756097561,
+      "n_s0fail": 37,
+      "n_s0pass": 82
+    },
+    "2": {
+      "hard_net": -14,
+      "net_infra": -16,
+      "rescue": 10,
+      "regress": 24,
+      "rescue_frac": 0.2777777777777778,
+      "regress_frac": 0.0821917808219178,
+      "n_s0fail": 36,
+      "n_s0pass": 292
+    },
+    "3": {
+      "hard_net": 5,
+      "net_infra": 4,
+      "rescue": 29,
+      "regress": 24,
+      "rescue_frac": 0.31521739130434784,
+      "regress_frac": 0.08191126279863481,
+      "n_s0fail": 92,
+      "n_s0pass": 293
+    }
+  },
+  "select": {
+    "net_infra_excluded": 3,
+    "net_infra_counted": 3,
+    "routed": 3,
+    "resguard_tau_0.13": 3,
+    "resguard_tau_0.15": 3,
+    "resguard_tau_0.17": 3
+  },
+  "select_missing_sens": {
+    "tau_on_sens_best": {
+      "tau_0.13": 3,
+      "tau_0.15": 3,
+      "tau_0.17": 3
+    },
+    "tau_on_sens_worst": {
+      "tau_0.13": 3,
+      "tau_0.15": 3,
+      "tau_0.17": 3
+    }
+  },
+  "all_gates_agree": true,
+  "n_valid": 390,
+  "skill_chars": {
+    "1": 3447,
+    "2": 2939,
+    "3": 3525
+  }
+}

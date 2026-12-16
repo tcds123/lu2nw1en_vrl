@@ -1,0 +1,18 @@
+{
+  "batch_size": 2,
+  "success_patterns": [
+    "Python floor division (//) correctly handles negative numbers for counting multiples in a range: count of k-divisible values in [a,b] = b//k - (a-1)//k",
+    "Sliding window of fixed size K over rows and columns to find maximum K-consecutive sum in a grid"
+  ],
+  "patch": {
+    "reasoning": "Both trajectories use mathematical/structural simplification to avoid brute-force. The floor-division counting formula handles negative ranges correctly in Python and generalizes to any 'count multiples in [a,b]' problem. The sliding window pattern for grid max-sum is a common technique worth encoding. These are not yet covered in the skill document.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Telescoping Sum Simplification",
+        "content": "\n### Floor Division for Counting Multiples in a Range\nWhen counting integers in [a, b] divisible by k (including negative ranges), use Python's floor division which handles negatives correctly: `count = b // k - (a - 1) // k`. This works because `n // k` gives the count of multiples of k in [1, n] (or the negative equivalent). Do NOT use `math.floor(b/k) - math.floor((a-1)/k)` with floats — float precision fails for large values (up to 10^18). Python's `//` on integers is exact.\n```python\nk, a, b = map(int, data)\nans = b // k - (a - 1) // k\n```\n\n### Sliding Window for Fixed-Size Subarray Sum\nWhen finding the maximum (or minimum) sum of K consecutive elements in an array or grid, use a sliding window: compute the initial window sum, then slide by adding the new element and subtracting the one leaving the window. This is O(n) per row/column instead of O(n*K):\n```python\ns = sum(arr[:k])\nbest = s\nfor i in range(k, n):\n    s += arr[i] - arr[i - k]\n    best = max(best, s)\n```\nFor grids, apply this to each row (horizontal) and each column (vertical) to find the maximum K-consecutive sum in either direction."
+      }
+    ]
+  },
+  "source_type": "success"
+}

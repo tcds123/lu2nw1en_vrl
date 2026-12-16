@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    # Pair each element with its index (1-based)\n    indexed = [(a[i], i + 1) for i in range(n)]\n    \n    # We want to pick exactly m * k elements for the beauties.\n    # Sort descending by value, and for ties, by index ascending\n    indexed.sort(key=lambda x: (-x[0], x[1]))\n    \n    # The m*k largest elements will contribute to the total beauty\n    # Among them, we need to extract partition points.\n    needed = m * k\n    positions = []\n    total_beauty = 0\n    for i in range(needed):\n        val, pos = indexed[i]\n        total_beauty += val\n        positions.append(pos)\n    \n    # Sort positions to know where these selected elements lie\n    positions.sort()\n    \n    # Now we need to form k groups, each containing exactly m selected positions\n    # The group boundaries will be after the m-th selected element of each group\n    # We need k-1 cut points. The i-th cut point will be the position of the \n    # i*m-th selected element (since we need at least m elements in a subarray,\n    # placing the cut right at that position ensures the subarray ends there\n    # and contains exactly m selected elements up to that point).\n    cuts = []\n    for i in range(1, k):\n        cuts.append(positions[i * m - 1])\n    \n    out = [str(total_beauty), ' '.join(map(str, cuts))]\n    sys.stdout.write('\\n'.join(out))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n12\n1 5\n--- want ---\n12\n4 5"
+  }
+]

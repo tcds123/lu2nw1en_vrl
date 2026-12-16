@@ -1,0 +1,19 @@
+{
+  "t": 1,
+  "phase": "done",
+  "accepted": true,
+  "s_new_chars": 2860,
+  "best_S": "# Competitive Programming Skill (stdin/stdout)\n\n## Output Format — Exact Match Required\n- The judge compares byte-by-byte. Match the sample output character-for-character.\n- Print exactly one answer per test case on its own line, with no extra text.\n- **Forbidden patterns**: `'Answer: 3'`, `'[3]'`, `'3.0'`, trailing spaces, debug prints, explanatory text.\n- Respect casing exactly: if the sample shows `YES`, output `YES` not `Yes` or `yes`.\n- Remove all `print(…)` debug statements before final submission.\n\n## Input Parsing — Token-Based Only\n- Read ALL tokens at once: `data = sys.stdin.read().split()`.\n- Consume tokens sequentially with an index pointer. Never call `input()` inside loops assuming line boundaries.\n- Validate token count; handle empty input or missing tokens gracefully (exit or output 0).\n- Cast tokens to the required types (int/float/str) once, then reuse.\n\n## Constraint-Driven Complexity Gate (Before Coding)\n- Extract the maximum input size from constraints. State your algorithm's Big-O complexity.\n- Multiply by the worst-case bound: if operations > ~10⁸ for Python, reject the approach.\n- Map constraints to acceptable classes:\n  - n ≤ 20 → exponential OK\n  - n ≤ 10³ → O(n²) OK\n  - n ≤ 10⁵ → O(n log n) or O(n) required\n  - n ≤ 10⁹ → O(log n) or O(1) required\n- Write a comment confirming your algorithm meets the bound.\n\n## Edge-Case Verification (Mandatory Pre-Coding Step)\n- Trace these boundary cases manually before writing code:\n  - n=0 or empty input → expected output\n  - n=1 → verify no index-out-of-bounds\n  - All elements identical → confirm no infinite loop\n  - Maximum constraint values → verify no overflow\n- Your code must handle all of these correctly.\n\n## Modular Arithmetic Hygiene\n- Define `MOD = <exact value>` once at the top.\n- Apply `% MOD` after every addition or multiplication in accumulation loops.\n- For subtraction, use `(a - b + MOD) % MOD` to avoid negative results.\n- Apply modulo frequently even in Python to keep integers manageable.\n\n## Early-Exit for Trivial Cases\n- Before the general algorithm, check and short-circuit degenerate cases:\n  - n == 0, n == 1, divisor == 1, already-satisfied conditions, impossible parameters.\n- Return the correct trivial answer immediately.\n\n## Correctness Discipline\n- Work through the sample I/O by hand before coding; re-run mentally after writing.\n- Verify the algorithm's correctness argument (greedy choice, invariant, monotonicity).\n- Check off-by-one errors: `range(n)` vs `range(1, n+1)`, half-open vs closed intervals.\n- Reinitialize shared structures per test case; never mutate across cases.\n- Avoid `==` on floats; scale to integers or use an epsilon when allowed.\n\n## Final Submission Check\n- Trace the smallest non-trivial case and one boundary case through your code.\n- Confirm the output matches the expected format exactly, byte-for-byte.",
+  "best_net": {
+    "net": 13,
+    "rescue": 34,
+    "regression": 21,
+    "n_valid": 390
+  },
+  "ts": "2026-12-15T06:18:55.909487",
+  "per_item_agg": {
+    "n_per_item": 394,
+    "n_cand_infra": 2,
+    "n_capture": 0
+  }
+}

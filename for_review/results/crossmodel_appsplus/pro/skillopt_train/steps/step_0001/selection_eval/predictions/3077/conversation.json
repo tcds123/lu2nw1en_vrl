@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    max_reachable = 0\n    \n    # Since input guarantees a_i >= a_{i-1}, we can process in order.\n    # We need to check if we can continuously cover from 0 to m.\n    for _ in range(n):\n        a = int(next(it))\n        b = int(next(it))\n        \n        # If the current teleport starts at or before our current max reachable point,\n        # and it extends further, we can extend our reach.\n        if a <= max_reachable and b > max_reachable:\n            max_reachable = b\n        # If a > max_reachable, there's a gap we can't cross.\n        # But we still need to process all input.\n\n    if max_reachable >= m:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

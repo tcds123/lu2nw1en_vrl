@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    \n    # We start with 1 pipe with flowing water.\n    # Using m splitters with x1, x2, ..., xm outputs (each xi in [2, k], distinct),\n    # the total number of pipes with flowing water becomes:\n    #   1 + (x1 - 1) + (x2 - 1) + ... + (xm - 1)\n    # We need this to equal n, so sum(xi) = n - 1 + m.\n    # To minimize m, we pick the largest available xi values: k, k-1, ..., k-m+1.\n    # The maximum sum with m splitters is m*(2k - m + 1)/2.\n    # We need m*(2k - m + 1)/2 >= n - 1.\n    # Also, m <= k - 1 (since xi ranges from 2 to k, giving k-1 distinct splitters).\n    # If n == 1, we need 0 splitters.\n    \n    if n == 1:\n        print(0)\n        return\n    \n    target = n - 1\n    # Binary search for the minimum m in [1, k-1] such that\n    # m*(2k - m + 1)/2 >= target.\n    lo = 1\n    hi = k - 1\n    ans = -1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        # Compute mid*(2k - mid + 1)/2 without overflow (Python handles big ints)\n        s = mid * (2 * k - mid + 1) // 2\n        if s >= target:\n            ans = mid\n            hi = mid - 1\n        else:\n            lo = mid + 1\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n105572809\n--- want ---\n105572810"
+  }
+]

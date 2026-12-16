@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom itertools import combinations\nfrom collections import defaultdict\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    # The input is provided as a Python literal list, we can safely eval it.\n    points = eval(data)\n    \n    # Total given points\n    total_points = len(points)\n    \n    # Group points by colour\n    colour_groups = defaultdict(list)\n    for pt, col in points:\n        colour_groups[col].append(pt)\n    \n    total_colours = len(colour_groups)\n    \n    total_triangles = 0\n    colour_triangles = {}\n    \n    for col, pts in colour_groups.items():\n        n = len(pts)\n        if n < 3:\n            colour_triangles[col] = 0\n            continue\n        count = 0\n        for (ax, ay), (bx, by), (cx, cy) in combinations(pts, 3):\n            # determinant for collinearity:\n            # | ax ay 1 |\n            # | bx by 1 |\n            # | cx cy 1 |\n            det = ax*(by - cy) - ay*(bx - cx) + 1*(bx*cy - by*cx)\n            if det != 0:\n                count += 1\n        colour_triangles[col] = count\n        total_triangles += count\n    \n    # Find max triangles\n    max_tri = max(colour_triangles.values()) if colour_triangles else 0\n    \n    if max_tri == 0:\n        top_colours_list = []\n    else:\n        top_colours = sorted([col for col, cnt in colour_triangles.items() if cnt == max_tri])\n        top_colours_list = top_colours + [max_tri]\n    \n    result = [total_points, total_colours, total_triangles, top_colours_list]\n    print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

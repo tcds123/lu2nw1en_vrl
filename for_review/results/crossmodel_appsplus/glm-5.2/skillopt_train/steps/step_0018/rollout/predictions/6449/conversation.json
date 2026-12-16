@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Binary search on the answer. For a candidate max length `x`, each log of length `A_i` needs `ceil(A_i / x) - 1` cuts. Sum these and check if total ≤ K.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    K = int(data[1])\n    A = list(map(int, data[2:2+N]))\n    \n    lo, hi = 1, max(A)\n    ans = hi\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        cuts = 0\n        for a in A:\n            cuts += (a + mid - 1) // mid - 1\n        if cuts <= K:\n            ans = mid\n            hi = mid - 1\n        else:\n            lo = mid + 1\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

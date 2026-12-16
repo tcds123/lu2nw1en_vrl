@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nsys.setrecursionlimit(200000)\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    if n == 1:\n        # No roads, expected length is 0\n        print(\"0.0\")\n        return\n    \n    g = [[] for _ in range(n)]\n    for _ in range(n - 1):\n        u = int(next(it)) - 1\n        v = int(next(it)) - 1\n        g[u].append(v)\n        g[v].append(u)\n    \n    # We will compute expected lengths from the leaves upwards.\n    # For a node u, we want E[u] = expected additional length from u to termination.\n    # For leaves, E[u] = 0. For internal node, it has children (neighbours except parent).\n    # The horse picks uniformly among unvisited neighbours. \n    # E[u] = 1 + (1 / degree_without_parent) * sum_{child} E[child]\n    # We compute via recursion/DFS.\n    \n    def dfs(u: int, p: int) -> float:\n        # returns expected additional length from u, assuming we just arrived at u from p\n        # p is -1 for root\n        children = []\n        for w in g[u]:\n            if w != p:\n                children.append(w)\n        if not children:\n            return 0.0\n        child_sum = 0.0\n        for w in children:\n            child_sum += dfs(w, u)\n        k = len(children)\n        return 1.0 + child_sum / k\n    \n    ans = dfs(0, -1)\n    # Print with sufficient precision, trailing zeros stripped to match typical checker, \n    # but sample shows many decimal digits. We can print with high precision.\n    print(f\"{ans:.15f}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1.500000000000000\n--- want ---\n1.5"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    # We want to reverse the string. Reversing means the character at position i (0-indexed)\n    # goes to position n-1-i. So we need to match each character in the original to its target position.\n    # This is equivalent to finding the minimum adjacent swaps to transform s into reversed(s).\n    # To do this, we process from left to right and maintain queues of positions for each character.\n    \n    from collections import defaultdict, deque\n    pos = defaultdict(deque)\n    for i, ch in enumerate(s):\n        pos[ch].append(i)\n    \n    # Now we build the target array: for each character in reversed(s), we take the earliest occurrence\n    # of that character (greedy) to assign it to the target position.\n    # We'll create an array a of length n, where a[i] = original index of the character that should end up at position i.\n    a = [0] * n\n    rev = s[::-1]\n    for i, ch in enumerate(rev):\n        a[i] = pos[ch].popleft()\n    \n    # Now we need to count inversions in array a, which gives the minimum adjacent swaps.\n    # Use Fenwick tree (BIT) since n up to 200000.\n    bit = [0] * (n + 1)\n    \n    def bit_add(idx, val):\n        idx += 1\n        while idx <= n:\n            bit[idx] += val\n            idx += idx & -idx\n    \n    def bit_sum(idx):\n        # sum of [0, idx)\n        s = 0\n        while idx > 0:\n            s += bit[idx]\n            idx -= idx & -idx\n        return s\n    \n    inv = 0\n    for i in range(n - 1, -1, -1):\n        inv += bit_sum(a[i])\n        bit_add(a[i], 1)\n    \n    print(inv)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,95 @@
+{
+  "model": "glm-5.2",
+  "note": "Regenerated offline from packaged per-item caches. soft arm was historically mislabeled as SkillOpt in formal_test_20261211/.",
+  "arm_sizes": {
+    "s0": 2765,
+    "skillopt": 2752,
+    "routed": 2761,
+    "soft": 2765
+  },
+  "pairs": {
+    "skillopt_vs_s0": {
+      "baseline": "s0",
+      "treatment": "skillopt",
+      "n_common": 2752,
+      "baseline_hard_rate": 0.59811,
+      "treatment_hard_rate": 0.68641,
+      "delta_pp": 8.83,
+      "rescue": 418,
+      "regress": 175,
+      "discordant": 593,
+      "net_gain": 243,
+      "mcnemar_exact_p": 6.5537806906025415e-24,
+      "ci_lo_pp": 7.12,
+      "ci_hi_pp": 10.61,
+      "ci_includes_zero": false
+    },
+    "skillopt_vs_soft": {
+      "baseline": "soft",
+      "treatment": "skillopt",
+      "n_common": 2752,
+      "baseline_hard_rate": 0.595567,
+      "treatment_hard_rate": 0.68641,
+      "delta_pp": 9.08,
+      "rescue": 458,
+      "regress": 208,
+      "discordant": 666,
+      "net_gain": 250,
+      "mcnemar_exact_p": 1.5791545445055143e-22,
+      "ci_lo_pp": 7.23,
+      "ci_hi_pp": 10.9,
+      "ci_includes_zero": false
+    },
+    "routed_vs_s0": {
+      "baseline": "s0",
+      "treatment": "routed",
+      "n_common": 2761,
+      "baseline_hard_rate": 0.596161,
+      "treatment_hard_rate": 0.642883,
+      "delta_pp": 4.67,
+      "rescue": 341,
+      "regress": 212,
+      "discordant": 553,
+      "net_gain": 129,
+      "mcnemar_exact_p": 4.5755561321162824e-08,
+      "ci_lo_pp": 3.01,
+      "ci_hi_pp": 6.34,
+      "ci_includes_zero": false
+    },
+    "routed_vs_skillopt": {
+      "baseline": "skillopt",
+      "treatment": "routed",
+      "n_common": 2748,
+      "baseline_hard_rate": 0.687409,
+      "treatment_hard_rate": 0.645197,
+      "delta_pp": -4.22,
+      "rescue": 233,
+      "regress": 349,
+      "discordant": 582,
+      "net_gain": -116,
+      "mcnemar_exact_p": 1.7360809258513568e-06,
+      "ci_lo_pp": -5.93,
+      "ci_hi_pp": -2.51,
+      "ci_includes_zero": false
+    },
+    "soft_vs_s0": {
+      "baseline": "s0",
+      "treatment": "soft",
+      "n_common": 2765,
+      "baseline_hard_rate": 0.59566,
+      "treatment_hard_rate": 0.593128,
+      "delta_pp": -0.25,
+      "rescue": 271,
+      "regress": 278,
+      "discordant": 549,
+      "net_gain": -7,
+      "mcnemar_exact_p": 0.7979220070533066,
+      "ci_lo_pp": -1.88,
+      "ci_hi_pp": 1.45,
+      "ci_includes_zero": true
+    }
+  },
+  "provenance": {
+    "skillopt_vs_s0_crosscheck": "rq3c_paired_skillopt_vs_s0_FINAL.json in skillopt_test/ (independent producer) should match pairs.skillopt_vs_s0"
+  }
+}

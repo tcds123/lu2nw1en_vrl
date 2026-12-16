@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    H = int(data[0])\n    W = int(data[1])\n    K = int(data[2])\n    MOD = 1000000007\n\n    # Precompute valid row masks and their transition matrices\n    # A row mask has bits set for horizontal lines between column i and i+1\n    # Valid: no two adjacent bits set (no shared endpoints)\n    valid_masks = []\n    for mask in range(1 << (W - 1)):\n        ok = True\n        for i in range(W - 2):\n            if (mask >> i) & 1 and (mask >> (i + 1)) & 1:\n                ok = False\n                break\n        if ok:\n            valid_masks.append(mask)\n\n    # For each valid mask, compute the permutation of columns\n    # Column j goes to j-1 if bit j-1 set, j+1 if bit j set, else j\n    trans = []\n    for mask in valid_masks:\n        perm = list(range(W))\n        for j in range(W):\n            if (mask >> j) & 1:\n                perm[j] = j + 1\n                perm[j + 1] = j\n        trans.append(perm)\n\n    # DP: dp[j] = number of ways to reach column j at current row\n    dp = [0] * W\n    dp[0] = 1\n\n    for _ in range(H):\n        ndp = [0] * W\n        for idx, mask in enumerate(valid_masks):\n            perm = trans[idx]\n            cnt = 1  # each valid mask contributes 1 way\n            for j in range(W):\n                if dp[j]:\n                    ndp[perm[j]] = (ndp[perm[j]] + dp[j] * cnt) % MOD\n        dp = ndp\n\n    print(dp[K - 1] % MOD)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

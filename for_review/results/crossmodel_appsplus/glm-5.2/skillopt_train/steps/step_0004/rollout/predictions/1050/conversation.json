@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n, m, a, b = map(int, data[:4])\n    \n    # Cost if we use only single ride tickets\n    cost_single = n * a\n    \n    # Cost if we use only m-ride tickets (enough to cover all n rides)\n    cost_multi = ((n + m - 1) // m) * b\n    \n    # Cost if we mix: use floor(n/m) m-ride tickets and the remainder as single tickets\n    full_tickets = n // m\n    remainder = n % m\n    cost_mixed = full_tickets * b + remainder * a\n    \n    ans = min(cost_single, cost_multi, cost_mixed)\n    sys.stdout.write(str(ans) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

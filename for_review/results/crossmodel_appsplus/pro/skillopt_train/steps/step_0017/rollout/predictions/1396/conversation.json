@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out_lines = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        s = data[idx]; idx += 1\n        p = data[idx]; idx += 1\n        \n        # If number of ones differs, impossible\n        if s.count('1') != p.count('1'):\n            out_lines.append(\"No\")\n            continue\n        \n        # For each position, we need to move ones from S to P.\n        # Operation: swap 1 (left) with 0 (right). This means a 1 can only move right.\n        # So for any prefix, the number of ones in S must be >= number of ones in P.\n        # Because a 1 can't move left to fill a deficit.\n        cnt_s = 0\n        cnt_p = 0\n        possible = True\n        for i in range(n):\n            if s[i] == '1':\n                cnt_s += 1\n            if p[i] == '1':\n                cnt_p += 1\n            if cnt_s < cnt_p:\n                possible = False\n                break\n        out_lines.append(\"Yes\" if possible else \"No\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

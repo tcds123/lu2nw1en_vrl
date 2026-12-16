@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    it = iter(data)\n    n = next(it)\n    m = next(it)\n    k = next(it)\n    a = [next(it) for _ in range(n)]\n\n    # We want maximum length subarray where all elements have same remainder mod k\n    # Using at most m operations (+1 or -1)\n    # For each target remainder r in [0, k-1], we compute cost to convert a[i] to remainder r\n    # a[i] mod k = val. To reach r:\n    # cost = min(abs(val - r), k - abs(val - r)) because we can go up/down and wrap around via mod\n    # But wait: +1/-1 changes the actual value, not just remainder directly wrapping.\n    # a[i] can become a[i] +/- delta. remainder changes as (a[i] +/- delta) % k.\n    # cost to change remainder from x to y = min((y - x) mod k, (x - y) mod k)\n    # Because we can add or subtract, and each step changes remainder by 1 mod k.\n    # So cost = min((r - rem) % k, (rem - r) % k)\n    # Actually the simplest: take diff = abs(rem - r), cost = min(diff, k - diff)\n    \n    # Precompute remainders\n    rem = [x % k for x in a]\n    \n    # For each possible remainder r, we want max subarray with sum(cost) <= m\n    # Use sliding window (two pointers) for each r\n    # Complexity O(n * k) which is 2e5 * 7 = 1.4e6, fine.\n    ans = 0\n    for r in range(k):\n        # cost array\n        cost = [min(abs(rem[i] - r), k - abs(rem[i] - r)) for i in range(n)]\n        # two pointers\n        left = 0\n        curr_sum = 0\n        for right in range(n):\n            curr_sum += cost[right]\n            while curr_sum > m and left <= right:\n                curr_sum -= cost[left]\n                left += 1\n            # now curr_sum <= m\n            length = right - left + 1\n            if length > ans:\n                ans = length\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

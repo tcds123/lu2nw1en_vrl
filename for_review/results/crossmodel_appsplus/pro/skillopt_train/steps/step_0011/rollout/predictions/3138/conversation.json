@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = list(map(int, sys.stdin.read().split()))\n    a = data[:14]\n    max_score = 0\n    \n    for i in range(14):\n        if a[i] == 0:\n            continue\n        \n        stones = a[i]\n        b = a[:]\n        b[i] = 0\n        \n        full_rounds = stones // 14\n        remainder = stones % 14\n        \n        for j in range(14):\n            b[j] += full_rounds\n        \n        pos = (i + 1) % 14\n        for _ in range(remainder):\n            b[pos] += 1\n            pos = (pos + 1) % 14\n        \n        score = 0\n        for x in b:\n            if x % 2 == 0:\n                score += x\n        \n        if score > max_score:\n            max_score = score\n    \n    print(max_score)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

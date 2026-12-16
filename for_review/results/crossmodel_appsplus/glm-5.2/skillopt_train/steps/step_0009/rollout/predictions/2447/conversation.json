@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n    freq = Counter(s)\n    odd_count = sum(1 for v in freq.values() if v % 2 == 1)\n    if odd_count == 0:\n        print(\"First\")\n    elif odd_count % 2 == 1:\n        print(\"First\")\n    else:\n        print(\"Second\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

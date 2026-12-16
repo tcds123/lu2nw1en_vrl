@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nclass Solution:\n    def countNumbersWithUniqueDigits(self, n: int) -> int:\n        if n == 0:\n            return 1\n        # numbers with unique digits for k digits (k>=1)\n        # first digit cannot be 0: 9 choices\n        # then 9*8*...*(9-k+2)\n        total = 10  # n=1: 0-9\n        prev = 9  # count for exactly 1 digit (non-zero)\n        cur = 9   # available digits after first pick\n        for k in range(2, min(n, 10) + 1):\n            prev *= cur\n            total += prev\n            cur -= 1\n        return total\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().split()\n    if not data:\n        print(1)\n    else:\n        n = int(data[0])\n        sol = Solution()\n        print(sol.countNumbersWithUniqueDigits(n))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

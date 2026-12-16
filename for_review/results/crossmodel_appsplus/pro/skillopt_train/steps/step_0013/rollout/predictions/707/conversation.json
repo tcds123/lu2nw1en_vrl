@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    b = [int(next(it)) for _ in range(n)]\n    \n    # We need to buy at least k items at price a, the rest can be bought at min(a_i, b_i)\n    # Actually, for any item we can choose to buy now (price a_i) or later (price b_i).\n    # We must choose at least k items to buy now.\n    # Equivalent: start by assuming we buy all items later (cost = sum(b)).\n    # For each item we switch to buying now, we add (a_i - b_i) to the total.\n    # We must pick at least k items to switch. Some items have a_i < b_i (good to buy now),\n    # some have a_i > b_i (bad to buy now). We must pick exactly those k items that minimize\n    # the total (or more if they are beneficial).\n    # So algorithm: compute diff = a_i - b_i. Sort items by diff.\n    # We will definitely buy now all items with diff < 0 (because they reduce total).\n    # If we have less than k such items, we need to pick additional ones with the smallest\n    # non-negative diff to reach k.\n    \n    items = list(zip(a, b))\n    # compute initial total if we buy all later\n    total = sum(b)\n    # compute diffs\n    diffs = [(a[i] - b[i], i) for i in range(n)]\n    diffs.sort(key=lambda x: x[0])\n    \n    # We will add diffs for items we decide to buy now.\n    # We must select at least k items. It's always optimal to select ones with smallest diff first.\n    # So we select first k items from sorted diffs, but if there are more with diff < 0 after k,\n    # we should also select them (since they reduce total). So we select all items with diff < 0,\n    # but at least k items total.\n    selected = 0\n    added = 0\n    for diff, idx in diffs:\n        if selected < k or diff < 0:\n            added += diff\n            selected += 1\n        else:\n            break\n    \n    total += added\n    print(total)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nfrom typing import List\n\nclass Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:\n        if not grid:\n            return 0\n        \n        rows = len(grid)\n        cols = len(grid[0])\n        count = 0\n        \n        def dfs(r: int, c: int) -> None:\n            if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] == '0':\n                return\n            grid[r][c] = '0'\n            dfs(r + 1, c)\n            dfs(r - 1, c)\n            dfs(r, c + 1)\n            dfs(r, c - 1)\n        \n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == '1':\n                    count += 1\n                    dfs(r, c)\n        return count\n\n\ndef solve():\n    import sys\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # The input format may vary; we support two common formats:\n    # 1) Multiple lines of strings (like the examples).\n    # 2) A JSON-like 2D array (e.g., [[\"1\",\"1\",\"0\"],...]).\n    # We try to parse accordingly.\n    \n    # If the first token starts with '[', treat the whole input as a single JSON array.\n    if data[0].startswith('['):\n        raw = sys.stdin.read().strip()\n        # It might have been already read as data, so reassemble\n        if not data:\n            data = raw.split()\n        raw = ' '.join(data) if data else raw\n        import json\n        grid = json.loads(raw)\n        sol = Solution()\n        print(sol.numIslands(grid))\n        return\n    \n    # Otherwise assume lines of strings containing only 0s and 1s\n    grid = []\n    for token in data:\n        grid.append(list(token))\n    sol = Solution()\n    print(sol.numIslands(grid))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

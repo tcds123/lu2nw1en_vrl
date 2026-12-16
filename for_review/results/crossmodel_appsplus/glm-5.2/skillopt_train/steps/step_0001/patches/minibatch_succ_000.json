@@ -1,0 +1,23 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Bulk-read all input at once via sys.stdin.read().split() or sys.stdin.buffer.read().split() and parse with an index pointer or iterator, rather than calling input() repeatedly.",
+    "Accumulate all output lines in a list and flush once at the end via sys.stdout.write(\"\\n\".join(out)) to avoid per-line print() overhead.",
+    "When a problem asks only for parity (odd/even), track parity with XOR (^ 1) instead of maintaining the full count.",
+    "When processing grouped transitions (e.g., edges sorted by weight), defer state updates within the same group to a temporary list and apply them after the group is fully processed, preventing intra-group contamination."
+  ],
+  "patch": {
+    "reasoning": "All 8 successful solutions share the same I/O skeleton: bulk-read + split + index/iterator parse, and batch-accumulate output for a single write. These are high-value, universally applicable patterns for competitive programming in Python. The parity-tracking and deferred-update patterns are also broadly applicable algorithmic techniques that appeared in the batch.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## I/O Patterns for Speed and Correctness\n\n### Bulk Input Parsing\nAlways read all input at once and parse from a list rather than calling `input()` repeatedly:\n```python\nimport sys\ndata = sys.stdin.read().split()  # or sys.stdin.buffer.read().split() for large inputs\nidx = 0\nn = int(data[idx]); idx += 1\n# or use an iterator:\nit = iter(data)\nn = int(next(it))\n```\nThis avoids per-line overhead and simplifies parsing of mixed formats.\n\n### Batch Output\nAccumulate all output lines in a list and flush once at the end:\n```python\nout = []\n# ... compute ...\nout.append(str(result))\nsys.stdout.write(\"\\n\".join(out))\n```\nThis is significantly faster than calling `print()` per line, especially for large output.\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## Algorithmic Shortcuts\n\n### Parity Tracking\nWhen a problem only asks whether a count is odd or even, track parity with XOR (`^ 1`) instead of the full count. For example, reversing a segment of length `L` flips inversion parity by `(L*(L-1)//2) % 2`.\n\n### Deferred State Updates for Grouped Transitions\nWhen processing items grouped by a key (e.g., edges sorted by weight) where updates within a group must not affect each other, collect updates in a temporary list and apply them only after the entire group is processed:\n```python\nupdates = []\nfor k in range(i, j):  # same-weight group\n    updates.append((v, dp[u] + 1))\nfor v, val in updates:\n    if val > dp[v]:\n        dp[v] = val\n```\n"
+      }
+    ]
+  },
+  "source_type": "success"
+}

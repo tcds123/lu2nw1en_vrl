@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    p = data[1]\n    n = len(s)\n    m = len(p)\n\n    # nxt[i][j] = smallest index k >= i such that p appears as a subsequence\n    # in s[i:k] ending exactly at position k-1 (i.e., s[k-1] == p[m-1]).\n    # If impossible, nxt[i][j] = n.\n    nxt = [[n] * (m + 1) for _ in range(n + 1)]\n    for start in range(n - 1, -1, -1):\n        row = nxt[start]\n        next_row = nxt[start + 1]\n        for j in range(m + 1):\n            if j == 0:\n                row[j] = start\n            else:\n                if s[start] == p[j - 1]:\n                    if j == 1:\n                        row[j] = start + 1\n                    else:\n                        row[j] = next_row[j - 1]\n                else:\n                    row[j] = next_row[j]\n        row[0] = start\n\n    # dp[c] = minimum removals to obtain exactly c occurrences of p\n    INF = n + 1\n    dp = [INF] * (n + 1)\n    dp[0] = 0\n\n    for i in range(n):\n        end = nxt[i][m]\n        cost = end - i - m\n        if end <= n and cost >= 0:\n            new_dp = dp[:]\n            for c in range(n + 1):\n                if dp[c] <= n:\n                    nc = c + 1\n                    ncost = dp[c] + cost\n                    if ncost < new_dp[nc]:\n                        new_dp[nc] = ncost\n            dp = new_dp\n\n    # ans[x] = max c such that dp[c] <= x\n    ans = [0] * (n + 1)\n    for c in range(n + 1):\n        if dp[c] <= n:\n            for x in range(dp[c], n + 1):\n                if c > ans[x]:\n                    ans[x] = c\n\n    sys.stdout.write(' '.join(map(str, ans)) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4 4 4 4 4 4\n--- want ---\n2 2 1 1 0 0"
+  }
+]

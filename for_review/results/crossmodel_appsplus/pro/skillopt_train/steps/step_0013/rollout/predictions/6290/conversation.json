@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\nfrom typing import List\n\nclass Solution:\n    def minSetSize(self, arr: List[int]) -> int:\n        freq = Counter(arr)\n        counts = sorted(freq.values(), reverse=True)\n        target = len(arr) // 2\n        removed = 0\n        ans = 0\n        for c in counts:\n            removed += c\n            ans += 1\n            if removed >= target:\n                return ans\n        return ans\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().split()\n    if not data:\n        sys.exit(0)\n    # Format is: first token is the array length n? Actually the input might just be the list.\n    # The problem statement says \"Input: arr = [3,3,3,3,5,5,5,2,2,7]\".\n    # We assume the stdin input format is exactly the array as space/newline separated integers.\n    # Since constraints don't specify exact format but typical LeetCode input uses a list representation.\n    # We'll parse all tokens as integers.\n    arr = list(map(int, data))\n    sol = Solution()\n    result = sol.minSetSize(arr)\n    print(result)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

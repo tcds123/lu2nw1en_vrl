@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        M = int(next(it))\n        edges = []\n        for _ in range(M):\n            x = int(next(it))\n            y = int(next(it))\n            z = int(next(it))\n            edges.append((x, y, z))\n        A = int(next(it))\n        B = int(next(it))\n\n        adj = [[] for _ in range(N + 1)]\n        for x, y, z in edges:\n            adj[x].append((y, z))\n\n        INF = float('inf')\n        dist = [[INF] * (N + 1) for _ in range(N + 1)]\n        dist[A][A] = 0.0\n        pq = [(0.0, A, A)]\n        best = INF\n\n        while pq:\n            d, u, s = heapq.heappop(pq)\n            if d > dist[u][s]:\n                continue\n            if u == B:\n                if d < best:\n                    best = d\n            for v, w in adj[u]:\n                nd = d + w\n                if nd < dist[v][s]:\n                    dist[v][s] = nd\n                    heapq.heappush(pq, (nd, v, s))\n\n        if best == INF:\n            out_lines.append(\"-1\")\n        else:\n            out_lines.append(f\"{best:.10f}\")\n\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nimport heapq\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3.0000000000\n11.0000000000\n--- want ---\n1.5000000\n1.0000000"
+  }
+]

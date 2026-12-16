@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    k = int(data[2])\n    \n    # Binary search for the maximum pillows Frodo can have\n    low = 1\n    high = m\n    ans = 1\n    \n    def pillows_needed(x):\n        \"\"\"Total pillows needed if Frodo has x pillows, maintaining the constraint.\"\"\"\n        total = 0\n        \n        # Left side: from k down to 1\n        left_len = k - 1\n        if left_len > 0:\n            # The sequence: x-1, x-2, ... down to max(1, x-left_len)\n            # This is an arithmetic sequence if x-1 >= 1, otherwise it bottoms out at 1\n            if x - 1 >= left_len:\n                # Full decreasing sequence from x-1 down to x-left_len\n                # Sum = left_len * ( (x-1) + (x-left_len) ) // 2\n                total += left_len * (2 * x - left_len - 1) // 2\n            else:\n                # Part decreasing, then all 1s\n                # Decreasing part: from x-1 down to 1, length = x-1\n                dec_len = x - 1\n                total += dec_len * (x) // 2  # sum from 1 to x-1\n                # Remaining positions filled with 1\n                total += left_len - dec_len\n        \n        # Right side: from k+1 to n\n        right_len = n - k\n        if right_len > 0:\n            if x - 1 >= right_len:\n                total += right_len * (2 * x - right_len - 1) // 2\n            else:\n                dec_len = x - 1\n                total += dec_len * (x) // 2\n                total += right_len - dec_len\n        \n        # Add Frodo's pillows\n        total += x\n        return total\n    \n    while low <= high:\n        mid = (low + high) // 2\n        if pillows_needed(mid) <= m:\n            ans = mid\n            low = mid + 1\n        else:\n            high = mid - 1\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

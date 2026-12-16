@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        B = [int(next(it)) for _ in range(N)]\n        \n        # The number of ways to choose A_i given B_i.\n        # Conditions:\n        # 1. B_i must have all bits of B_{i-1} set, i.e., B_{i-1} | B_i == B_i.\n        #    Otherwise 0 ways.\n        # 2. A_i can be any integer such that A_i | B_{i-1} = B_i.\n        #    This means A_i must be a subset of B_i,\n        #    and it must contain all bits that are in B_i but not in B_{i-1}.\n        #    Bits that are in B_{i-1} and also in B_i can be either 0 or 1 in A_i.\n        \n        ans = 1\n        prev = 0\n        for x in B:\n            if (prev | x) != x:\n                ans = 0\n                break\n            # Bits that are new: x ^ prev, but also bits that were in prev can still be set.\n            # Actually, the condition: A_i must have all bits of x that are not in prev.\n            # For bits that are in both prev and x, they can be either 0 or 1.\n            # Number of such bits = popcount(prev & x).\n            # Each such bit gives 2 choices for A_i.\n            common = prev & x\n            # count bits in common\n            ways_here = 1 << common.bit_count()\n            ans = (ans * ways_here) % MOD\n            prev = x\n        \n        out_lines.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

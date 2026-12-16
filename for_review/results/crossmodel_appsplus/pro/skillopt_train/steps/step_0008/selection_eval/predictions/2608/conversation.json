@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    # Total possible insertions: choose a position (n+1 choices) and a character (26 choices) = 26*(n+1)\n    # But we must subtract duplicates.\n    # Two different insertion operations yield the same string if and only if:\n    # they insert the same character ch, and the insertion positions are between the same pair of original characters\n    # (including before the first and after the last). For a given ch, if ch appears consecutive times in the original,\n    # inserting ch anywhere in that run yields the same result as inserting ch at any other position in that run.\n    # In other words, for each character ch, there are (n+1) insertion \"gaps\" (before, between, after).\n    # But if ch is inserted adjacent to an existing ch, several gaps map to the same new string.\n    # Actually, a simpler way: total distinct strings = 26*(n+1) - sum_{ch} max(0, freq[ch]).\n    # Because for each occurrence of ch in the original string, inserting ch right before it yields the same string as\n    # inserting ch right after the previous occurrence (or before first). We overcount by exactly freq[ch] for each ch.\n    # Let's verify with examples:\n    # s = \"a\": n=1, total = 26*2 = 52. freq['a']=1, subtract 1 => 51. Correct.\n    # s = \"hi\": n=2, total = 26*3 = 78. freq['h']=1, freq['i']=1, subtract 2 => 76. Correct.\n    # s = \"aa\": n=2, total = 26*3 = 78. freq['a']=2, subtract 2 => 76.\n    # Let's manually check \"aa\": insert 'a': positions: before first 'a' gives \"aaa\", between gives \"aaa\", after gives \"aaa\". 3 ops yield 1 unique.\n    # For other chars: e.g., 'b': before first gives \"baa\", between gives \"aba\", after gives \"aab\". 3 unique. So for 'a': 1 unique, others: 25*3 = 75 unique. Total = 76. Correct.\n    \n    freq = [0] * 26\n    for ch in s:\n        freq[ord(ch) - 97] += 1\n    \n    total = 26 * (n + 1)\n    for cnt in freq:\n        total -= cnt\n    \n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

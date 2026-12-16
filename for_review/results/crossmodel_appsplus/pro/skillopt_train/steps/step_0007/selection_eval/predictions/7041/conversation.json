@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    unique_sets = set()\n    for _ in range(n):\n        a = int(next(it))\n        b = int(next(it))\n        c = int(next(it))\n        # Sort the three numbers to get a canonical representation.\n        # Since the problem says each set has maths max, then science, then english least,\n        # the unique assignment per team is sorted descending.\n        # But \"in no particular order\" means the three numbers can be permuted.\n        # So we sort ascending to form a unique tuple.\n        triple = tuple(sorted([a, b, c]))\n        unique_sets.add(triple)\n    print(len(unique_sets))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+  }
+]

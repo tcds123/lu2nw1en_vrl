@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        voters = []\n        for i in range(n):\n            m = int(data[idx]); idx += 1\n            p = int(data[idx]); idx += 1\n            voters.append((m, p))\n        voters.sort()\n        bought = 0\n        heap = []\n        j = n - 1\n        for i in range(n - 1, -1, -1):\n            m_i = voters[i][0]\n            while j > i and voters[j][0] > n - 1 - i:\n                heapq.heappush(heap, voters[j][1])\n                j -= 1\n            need = m_i - (n - 1 - i)\n            while need > 0 and heap:\n                bought += heapq.heappop(heap)\n                need -= 1\n            if need > 0:\n                bought += voters[i][1] * need\n        out.append(str(bought))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30\n11\n38\n--- want ---\n8\n0\n7"
+  }
+]

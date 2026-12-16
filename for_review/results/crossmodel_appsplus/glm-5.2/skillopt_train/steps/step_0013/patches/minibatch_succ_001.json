@@ -1,0 +1,30 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Iterative formula derivation: when a closed-form formula is not immediately obvious, iteratively test candidate formulas against all examples, adjusting constants until all examples match",
+    "Stack-based pattern removal: when repeatedly removing fixed-length substrings/patterns from a string, use a stack and check the top N elements after each push for O(n) single-pass processing",
+    "Extremal dominance: in games/competitions where the player holding the maximum element can always win by replaying it, the answer depends only on who holds the global maximum",
+    "Running remainder tracking: when items are placed into fixed-capacity containers sequentially across groups, track only the remainder (not full state) to compute per-group overflow in O(n)"
+  ],
+  "patch": {
+    "reasoning": "These 8 successful trajectories share common patterns not explicitly covered in the skill. The stack-based removal and running remainder patterns are broadly applicable implementation techniques. The extremal dominance and iterative formula derivation are algorithmic insights that appear across multiple problem types.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "### Stack-Based Pattern Removal\nWhen a problem requires repeatedly removing a fixed-length substring or pattern from a string (e.g., remove all \"abc\" substrings, re-scanning after each removal), use a single-pass stack instead of repeated string scanning. After pushing each character, check if the top of the stack matches the target pattern; if so, pop those elements:\n```python\nstack = []\nfor ch in s:\n    stack.append(ch)\n    if len(stack) >= 3 and stack[-3] == 'a' and stack[-2] == 'b' and stack[-1] == 'c':\n        stack.pop(); stack.pop(); stack.pop()\nresult = ''.join(stack)\n```\nThis is O(n) and handles nested/cascading removals correctly in a single pass."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Stack-Based Pattern Removal",
+        "content": "### Extremal Dominance in Games\nIn competitive games where each player holds a set of items and the player with the larger item wins each round (items are reusable), the player holding the global maximum item always wins. Since the maximum item can be replayed every turn and never lost, that player captures all opponent items eventually. The answer reduces to comparing who holds `max(all_items)` — no game simulation needed."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Extremal Dominance in Games",
+        "content": "### Running Remainder for Sequential Capacity Problems\nWhen items are placed into fixed-capacity containers (e.g., pages, buckets) across multiple groups/days, and leftover capacity carries over, track only the running remainder instead of simulating each container:\n```python\nrem = 0\nfor x in items:\n    total = rem + x\n    turns = total // capacity\n    rem = total % capacity\n    out.append(turns)\n```\nThis computes per-group overflow (page turns, bucket fills) in O(n) without tracking individual containers."
+      }
+    ]
+  },
+  "source_type": "success"
+}

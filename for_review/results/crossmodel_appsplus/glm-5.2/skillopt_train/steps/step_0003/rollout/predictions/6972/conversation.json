@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    c = [0] * (n + 1)\n    for i in range(1, n + 1):\n        c[i] = int(next(it))\n    parent = list(range(n + 1))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    for _ in range(m):\n        l = int(next(it))\n        r = int(next(it))\n        rl = find(l)\n        rr = find(r)\n        if rl != rr:\n            parent[rl] = rr\n    groups = {}\n    for i in range(1, n + 1):\n        root = find(i)\n        if root not in groups:\n            groups[root] = []\n        groups[root].append(i)\n    ans = 0\n    for members in groups.values():\n        if len(members) <= 1:\n            continue\n        freq = {}\n        max_freq = 0\n        for idx in members:\n            color = c[idx]\n            cnt = freq.get(color, 0) + 1\n            freq[color] = cnt\n            if cnt > max_freq:\n                max_freq = cnt\n        ans += len(members) - max_freq\n    sys.stdout.write(str(ans))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

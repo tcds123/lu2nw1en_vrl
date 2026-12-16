@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    arr = list(map(int, data[1:1 + n]))\n    target = int(data[1 + n])\n\n    INF = float('inf')\n    # best[i] = minimum length of a valid subarray ending at or before index i\n    best = [INF] * n\n    prefix = {0: -1}\n    cur = 0\n    ans = INF\n\n    for i, x in enumerate(arr):\n        cur += x\n        # best from previous index (or INF if i == 0)\n        prev_best = best[i - 1] if i > 0 else INF\n\n        if cur - target in prefix:\n            j = prefix[cur - target]\n            length = i - j\n            if j >= 0 and best[j] != INF:\n                ans = min(ans, best[j] + length)\n            # update best[i] with this subarray ending at i\n            if length < prev_best:\n                best[i] = length\n            else:\n                best[i] = prev_best\n        else:\n            best[i] = prev_best\n\n        prefix[cur] = i\n\n    if ans == INF:\n        print(-1)\n    else:\n        print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

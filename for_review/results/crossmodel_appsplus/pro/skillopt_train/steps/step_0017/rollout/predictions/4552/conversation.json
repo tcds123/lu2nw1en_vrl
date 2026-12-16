@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nfrom typing import List\nimport sys\n\nclass Solution:\n    def majorityElement(self, nums: List[int]) -> List[int]:\n        # Boyer-Moore Majority Vote algorithm for > n/3\n        if not nums:\n            return []\n        \n        # Candidate phase\n        cand1, cand2 = None, None\n        count1, count2 = 0, 0\n        \n        for num in nums:\n            if cand1 == num:\n                count1 += 1\n            elif cand2 == num:\n                count2 += 1\n            elif count1 == 0:\n                cand1 = num\n                count1 = 1\n            elif count2 == 0:\n                cand2 = num\n                count2 = 1\n            else:\n                count1 -= 1\n                count2 -= 1\n        \n        # Verification phase\n        result = []\n        count1 = count2 = 0\n        for num in nums:\n            if num == cand1:\n                count1 += 1\n            elif num == cand2:\n                count2 += 1\n        \n        n = len(nums)\n        if count1 > n // 3:\n            result.append(cand1)\n        if count2 > n // 3 and cand2 is not None:\n            result.append(cand2)\n        \n        return result\n\ndef main():\n    # Read all input\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    \n    # Parse the input - it's expected to be in format like: [3,2,3] or [1,1,1,3,3,2,2,2]\n    # Remove brackets and split by comma\n    data = data.replace('[', '').replace(']', '')\n    if data:\n        nums = [int(x.strip()) for x in data.split(',')]\n    else:\n        nums = []\n    \n    sol = Solution()\n    result = sol.majorityElement(nums)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n[1]\n--- want ---\n[[1]]"
+  }
+]

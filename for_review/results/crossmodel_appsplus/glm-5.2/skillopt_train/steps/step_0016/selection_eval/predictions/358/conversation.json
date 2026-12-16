@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "f(x) counts the number of 1-bits in x (popcount). Count pairs with equal popcount.\n\n```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = data[1:1+n]\n    cnt = Counter(bin(int(x)).count('1') for x in a)\n    ans = sum(v * (v - 1) // 2 for v in cnt.values())\n    sys.stdout.write(str(ans) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

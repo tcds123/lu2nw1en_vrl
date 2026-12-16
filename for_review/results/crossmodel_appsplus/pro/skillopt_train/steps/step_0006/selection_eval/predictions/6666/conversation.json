@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        x = int(data[idx]); y = int(data[idx+1]); idx += 2\n        d = x - y\n        # We can subtract prime p k times. So we need x - k*p = y  => d = k*p.\n        # We can choose any prime p and any k >= 1.\n        # The question is whether there exists prime p >= 2 such that d is multiple of p and d / p >= 1.\n        # Equivalent: d has at least one prime factor, so d >= 2 and d is not 1.\n        if d > 1:\n            out.append(\"YES\")\n        else:\n            out.append(\"NO\")\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

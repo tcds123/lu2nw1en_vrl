@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    pts = []\n    idx = 1\n    for _ in range(4 * n + 1):\n        x = int(data[idx]); y = int(data[idx + 1])\n        pts.append((x, y))\n        idx += 2\n\n    xs = [p[0] for p in pts]\n    ys = [p[1] for p in pts]\n\n    # Candidate square boundaries: x = x1, x = x2, y = y1, y = y2\n    # with x1 < x2 and y1 < y2. The side length s = x2 - x1 = y2 - y1.\n    # We try all combinations of distinct x and y values as boundaries.\n    uniq_x = sorted(set(xs))\n    uniq_y = sorted(set(ys))\n\n    for x1 in uniq_x:\n        for x2 in uniq_x:\n            if x1 >= x2:\n                continue\n            s = x2 - x1\n            for y1 in uniq_y:\n                y2 = y1 + s\n                if y2 not in set(uniq_y):\n                    continue\n                # Count points strictly inside this square\n                inside = [p for p in pts if x1 < p[0] < x2 and y1 < p[1] < y2]\n                if len(inside) == 1:\n                    print(f\"{inside[0][0]} {inside[0][1]}\")\n                    return\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n10 24\n--- want ---\n3 0"
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Iterative functional decomposition with a dedicated `can_build()` decision function keeps complex multi-way DP logic isolated and testable.",
+    "Character-availability precomputation using `next_pos` tables enables amortized O(1) subsequence checks across concatenated/repeated strings.",
+    "Inclusion-exclusion with combinatorial enumeration over a small set of independent constraints (e.g., prime divisibility) reduces a counting problem to O(1) arithmetic.",
+    "Cycle detection with step-indexed visited array (or dictionary) and remainder arithmetic efficiently handles large-step simulations without full simulation.",
+    "Context-aware greedy traversal using a `next_pos` table handles repeated-string subsequence matching by tracking current position and full-copy counter.",
+    "Ceiling division via `(n + d - 1) // d` provides compact integer division rounding up for piece/pack packing problems.",
+    "Interval counting via direct formula enumeration over sums `s = x + y` transforms a 2D range problem into a 1D loop over feasible sums.",
+    "Exponent-grouping count carries with `cnt // x` forwarding correctly compute the minimum exponent in numerator sums for modular GCD problems.",
+    "Frequency counting with a single dictionary over multiple input lists then filtering for counts ≥ 2 elegantly solves multi-list majority voting."
+  ],
+  "patch": {
+    "reasoning": "Across all 8 successful trajectories, every solution parses all input with sys.stdin.read().split() and uses an iterator or index—this is already well covered in the skill. Several solutions use next-pos precomputation for fast subsequence checks across repeated/remaining strings (T1, T4), cycle detection with step-indexed visited arrays (T3), and exponent-grouping counts with carry-forward (T7). The skill currently lacks explicit guidance on these patterns: next-pos tables for multi-copy subsequence matching, cycle detection and fast-forward with remainders, and exponent/divisor carry-forward with group counts. Adding these will help generalize the successful techniques to other problems with repeated concatenations, large-step simulations, and modular-exponent GCD factoring. We propose 3 edits that append concise pattern descriptions without adding new top-level sections.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Subsequence Matching Across Repeated Strings\n- When matching a target string `t` as a subsequence of many concatenated copies of a pattern `s`, precompute a `next_pos` table: `next_pos[i][c]` = the smallest index >= i where character `c` occurs in `s` (or `n` if not found).\n- Traverse `t` character by character, using `next_pos` to jump within the current copy; if the character is not found, increment a copy counter and reset the search position to 0. The total consumed prefix length is `copies * n + final_position`.\n\n## Cycle Detection and Fast-Forward\n- For problems that simulate deterministic transitions with a very large number of steps (e.g., following functional graphs with up to 10^18 steps), maintain a `visited` array storing the step number when each state was first reached.\n- As soon as a state repeats, compute the cycle length and use remainder arithmetic to skip over complete cycles, then finish with at most one more traversal of the cycle.\n\n## Exponent Grouping with Carry-Forward\n- When summing fractions with denominator `x^{total}` and numerator terms `x^{total - a_i}`, the exponent of `x` in the GCD can be found by counting how many terms have each exponent, then repeatedly carrying `count // x` to the next higher exponent until some exponent is not divisible by `x`.\n- This generalizes to any problem where we need the largest power of a base dividing a sum of powers: group equal exponents, then propagate carries upward."
+      }
+    ]
+  },
+  "source_type": "success"
+}

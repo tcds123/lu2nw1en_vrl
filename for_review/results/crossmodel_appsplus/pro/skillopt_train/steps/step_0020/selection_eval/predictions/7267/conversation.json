@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nfrom typing import List\nimport sys\n\nclass Solution:\n    def maxDistance(self, position: List[int], m: int) -> int:\n        position.sort()\n        n = len(position)\n        \n        def can_place(force: int) -> bool:\n            count = 1\n            last_pos = position[0]\n            for i in range(1, n):\n                if position[i] - last_pos >= force:\n                    count += 1\n                    last_pos = position[i]\n                    if count >= m:\n                        return True\n            return count >= m\n        \n        low = 1\n        high = position[-1] - position[0]\n        ans = 0\n        \n        while low <= high:\n            mid = (low + high) // 2\n            if can_place(mid):\n                ans = mid\n                low = mid + 1\n            else:\n                high = mid - 1\n        \n        return ans\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    # The actual input format is not standard competitive programming format\n    # but the code will handle the typical list and m inputs.\n    # We'll read the entire input and parse accordingly.\n    # The problem statement didn't specify exact stdin format,\n    # but typical for such problems: first line position array, second line m\n    # Or all in one line. We'll parse as: first token is position array,\n    # second is m.\n    # However, a robust way: read all ints, the last one is m, others are positions.\n    nums = []\n    for token in it:\n        nums.append(int(token))\n    if len(nums) < 2:\n        return\n    m = nums[-1]\n    position = nums[:-1]\n    sol = Solution()\n    ans = sol.maxDistance(position, m)\n    print(ans)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

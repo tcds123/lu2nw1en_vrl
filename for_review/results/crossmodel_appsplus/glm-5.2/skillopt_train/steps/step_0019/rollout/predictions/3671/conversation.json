@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Key insight: For a sorted array, a non-degenerate triangle is impossible when `a[i] + a[j] <= a[k]`. The best candidates are three consecutive elements where `a[i] + a[i+1] <= a[i+2]`. If no such consecutive triple exists, then for any `i < j < k`, we have `a[i] + a[i+1] > a[i+2]`, which means `a[i] + a[j] >= a[i] + a[i+1] > a[i+2] >= ... >= a[k-1]`, and since `a[k-1] + a[k] > a[k]` (all positive), the triangle inequality holds. So checking consecutive triples is sufficient.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        a = list(map(int, data[idx:idx+n])); idx += n\n        found = False\n        for i in range(n - 2):\n            if a[i] + a[i+1] <= a[i+2]:\n                out.append(f\"{i+1} {i+2} {i+3}\")\n                found = True\n                break\n        if not found:\n            out.append(\"-1\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2 3 4\n--- want ---\n1 2 6"
+  }
+]

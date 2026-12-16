@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        a = data[idx]; idx += 1\n        b = data[idx]; idx += 1\n        c = data[idx]; idx += 1\n        \n        # For each position i, we have three characters: a[i], b[i], c[i].\n        # We can swap c[i] with a[i] or with b[i].\n        # After the swap, the new a[i] and new b[i] are determined.\n        # We want to know if we can make a[i] == b[i] for all i.\n        # For each i, we check if there is a choice such that after the swap a[i] == b[i].\n        # Let's list possibilities.\n        # Option 1: swap c[i] with a[i].\n        #   Then new a[i] = c[i], new b[i] = b[i] (unchanged).\n        #   We need c[i] == b[i] for equality.\n        # Option 2: swap c[i] with b[i].\n        #   Then new a[i] = a[i] (unchanged), new b[i] = c[i].\n        #   We need a[i] == c[i] for equality.\n        # Alternatively, one might consider not swapping? But problem says you MUST swap each i exactly once.\n        # But note: swapping c[i] with a[i] also changes a[i] and c[i], while b[i] remains.\n        # So at each position, if either c[i] == b[i] or a[i] == c[i], we can achieve equality for that position.\n        # Because we choose the swap that yields equality. If neither holds, it's impossible.\n        \n        possible = True\n        for i in range(len(a)):\n            if not (c[i] == b[i] or a[i] == c[i]):\n                possible = False\n                break\n        out.append(\"YES\" if possible else \"NO\")\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

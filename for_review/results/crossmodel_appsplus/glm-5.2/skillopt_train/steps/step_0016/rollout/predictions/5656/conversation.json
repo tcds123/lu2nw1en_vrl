@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The array is $a_i = i \\cdot (-1)^i$. The prefix sum $S(n) = \\sum_{i=1}^{n} a_i$ can be computed in closed form: pairs $(1,2), (3,4), \\ldots$ each contribute $+1$, so $S(n) = \\lfloor n/2 \\rfloor$ when $n$ is even, and $S(n) = -\\lceil n/2 \\rceil$ when $n$ is odd. The answer to a query $[l, r]$ is $S(r) - S(l-1)$.\n\n```python\nimport sys\n\ndef prefix_sum(n):\n    if n <= 0:\n        return 0\n    if n % 2 == 0:\n        return n // 2\n    else:\n        return -(n + 1) // 2\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    q = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(q):\n        l = int(data[idx]); r = int(data[idx + 1])\n        idx += 2\n        ans = prefix_sum(r) - prefix_sum(l - 1)\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

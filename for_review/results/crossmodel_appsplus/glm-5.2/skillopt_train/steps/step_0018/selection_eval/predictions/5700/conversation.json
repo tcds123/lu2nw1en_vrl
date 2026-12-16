@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "A rainbow array has structure: a1·1, a2·2, ..., a7·7, a6·6, ..., a1·1 with total length 2(a1+a2+a3+a4+a5+a6)+a7 = N. So N must be odd. Let S = (N-a7)/2 where a7 is odd and ≥1. We need a1,...,a6 ≥ 1 with sum S. Number of solutions = C(S-1,5). Sum over odd a7 from 1 to N with S≥6.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n    \n    if N % 2 == 0:\n        print(0)\n        return\n    \n    # Precompute factorials up to N\n    MAX = N\n    fact = [1] * (MAX + 1)\n    for i in range(1, MAX + 1):\n        fact[i] = fact[i-1] * i % MOD\n    inv_fact = [1] * (MAX + 1)\n    inv_fact[MAX] = pow(fact[MAX], MOD - 2, MOD)\n    for i in range(MAX - 1, -1, -1):\n        inv_fact[i] = inv_fact[i+1] * (i+1) % MOD\n    \n    def C(n, r):\n        if r < 0 or r > n:\n            return 0\n        return fact[n] * inv_fact[r] % MOD * inv_fact[n-r] % MOD\n    \n    ans = 0\n    # a7 odd, a7 >= 1, S = (N - a7)/2 >= 6\n    # a7 = 1, 3, 5, ... while S >= 6\n    a7 = 1\n    while True:\n        S = (N - a7) // 2\n        if S < 6:\n            break\n        # number of solutions a1+...+a6 = S, each >= 1\n        ans = (ans + C(S - 1, 5)) % MOD\n        a7 += 2\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n1.0"
+  }
+]

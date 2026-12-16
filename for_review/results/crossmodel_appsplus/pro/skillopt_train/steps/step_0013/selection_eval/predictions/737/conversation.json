@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef b91decode(strng):\n    table = ('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'\n             '!#$%&()*+,./:;<=>?@[]^_`{|}~\"')\n    indices = {c: i for i, c in enumerate(table)}\n    data = []\n    value = -1\n    n = 0\n    for c in strng:\n        idx = indices[c]\n        if value < 0:\n            value = idx\n        else:\n            value += idx * 91\n            n |= 1\n        if n:\n            n = 0\n            data.append(value & 255)\n            value >>= 8\n            if value > 90:\n                data.append(value & 255)\n            value = -1\n    if value >= 0:\n        data.append(value & 255)\n    return bytes(data).decode('utf-8', errors='replace')\n\ndef b91encode(data):\n    table = ('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'\n             '!#$%&()*+,./:;<=>?@[]^_`{|}~\"')\n    if isinstance(data, str):\n        data = data.encode('utf-8')\n    result = []\n    ebq = 0\n    en = 0\n    ev = 0\n    for byte in data:\n        ebq |= byte << en\n        en += 8\n        if en > 13:\n            ev = ebq & 8191\n            if ev > 88:\n                ebq >>= 13\n                en -= 13\n            else:\n                ev = ebq & 16383\n                ebq >>= 14\n                en -= 14\n            result.append(table[ev % 91])\n            result.append(table[ev // 91])\n    if en:\n        result.append(table[ebq % 91])\n        if en > 7 or ebq > 90:\n            result.append(table[ebq // 91])\n    return ''.join(result)\n\ndef main():\n    input_data = sys.stdin.read()\n    if '\\n' in input_data:\n        input_data = input_data.split('\\n')[0]\n    else:\n        input_data = input_data.strip()\n    decoded = b91decode(input_data)\n    print(decoded)\n\nif __name__ == '__main__':\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

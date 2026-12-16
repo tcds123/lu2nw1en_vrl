@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    r = int(data[0])\n    # H(x,y) = x^2 + 2xy + x + 1 = x(2y + x + 1) + 1\n    # So r - 1 = x * (2y + x + 1). Let k = 2y + x + 1, then r-1 = x*k.\n    # Since y >= 1, k = 2y + x + 1 >= x + 3 > x, so x < k.\n    # Also k - x = 2y + 1 is odd, so x and k have opposite parity.\n    # We want the smallest x, so iterate x from 1 upward and check if\n    # (r-1) % x == 0 and ((r-1)//x - x) is odd and > 1.\n    n = r - 1\n    x = 1\n    while x * x < n:\n        if n % x == 0:\n            k = n // x\n            diff = k - x\n            if diff > 1 and (diff & 1) == 1:\n                y = (diff - 1) // 2\n                print(f\"{x} {y}\")\n                return\n        x += 1\n    print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

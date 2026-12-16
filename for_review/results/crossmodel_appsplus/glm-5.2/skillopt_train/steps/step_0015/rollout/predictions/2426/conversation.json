@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    s = data[2]\n    # mapping[c] = what c becomes after all operations\n    mapping = {chr(ord('a') + i): chr(ord('a') + i) for i in range(26)}\n    idx = 3\n    for _ in range(m):\n        x = data[idx]\n        y = data[idx + 1]\n        idx += 2\n        if x == y:\n            continue\n        # swap: everything that mapped to x now maps to y, and vice versa\n        for c in mapping:\n            if mapping[c] == x:\n                mapping[c] = y\n            elif mapping[c] == y:\n                mapping[c] = x\n    out = ''.join(mapping[c] for c in s)\n    sys.stdout.write(out + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

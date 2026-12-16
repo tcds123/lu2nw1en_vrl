@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to find the K-th angle of a polygon where internal angles form an arithmetic progression.\n\n**Key observations:**\n1. Sum of internal angles of an N-sided polygon = (N-2) × 180°\n2. Angles form an AP: A, A+d, A+2d, ..., A+(N-1)d\n3. Sum = N×A + d×(0+1+...+(N-1)) = N×A + d×N×(N-1)/2\n4. Setting equal: N×A + d×N×(N-1)/2 = (N-2)×180\n5. Solving for d: d = [2×((N-2)×180 - N×A)] / [N×(N-1)]\n\nThe K-th angle (1-indexed) = A + (K-1)×d\n\n**Verification with sample:** N=3, A=30, K=2\n- d = [2×(1×180 - 3×30)] / [3×2] = [2×90]/6 = 180/6 = 30\n- K-th angle = 30 + 1×30 = 60 = 60/1 ✓\n\n**Implementation approach:**\n- K-th angle = A + (K-1) × [2×((N-2)×180 - N×A)] / [N×(N-1)]\n- = [A×N×(N-1) + (K-1)×2×((N-2)×180 - N×A)] / [N×(N-1)]\n\nLet numerator = A×N×(N-1) + 2×(K-1)×((N-2)×180 - N×A), denominator = N×(N-1), then reduce by GCD.\n\n```python\nimport sys\nfrom math import gcd\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); a = int(data[idx+1]); k = int(data[idx+2])\n        idx += 3\n        \n        # d = 2*((n-2)*180 - n*a) / (n*(n-1))\n        # kth angle = a + (k-1)*d\n        # = [a*n*(n-1) + 2*(k-1)*((n-2)*180 - n*a)] / [n*(n-1)]\n        \n        num = a * n * (n - 1) + 2 * (k - 1) * ((n - 2) * 180 - n * a)\n        den = n * (n - 1)\n        \n        g = gcd(abs(num), abs(den))\n        if g == 0:\n            g = 1\n        num //= g\n        den //= g\n        \n        out.append(f\"{num} {den}\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

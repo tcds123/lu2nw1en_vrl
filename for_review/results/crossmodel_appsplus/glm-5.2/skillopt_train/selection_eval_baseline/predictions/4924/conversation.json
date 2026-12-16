@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    cnt = [0] * 26\n    for ch in s:\n        cnt[ord(ch) - 97] += 1\n\n    odd = -1\n    for i in range(26):\n        if cnt[i] & 1:\n            odd = i\n\n    res = [''] * n\n    if odd != -1:\n        res[n // 2] = chr(odd + 97)\n        cnt[odd] -= 1\n\n    left = 0\n    right = n - 1\n    for i in range(26):\n        c = cnt[i]\n        if c == 0:\n            continue\n        ch = chr(i + 97)\n        half = c // 2\n        for _ in range(half):\n            res[left] = ch\n            res[right] = ch\n            left += 1\n            right -= 1\n\n    print(''.join(res))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\noozzzzzzzzzoo\n--- want ---\naoozzzzozzzzooa"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    sys.exit(0)\n\nA = float(data[0])\nB = float(data[1])\nC = data[2]\n\nresult = None\nif C == '+':\n    result = A + B\nelif C == '-':\n    result = A - B\nelif C == '*':\n    result = A * B\nelif C == '/':\n    result = A / B\n\nif result is not None:\n    if result == int(result):\n        print(int(result))\n    else:\n        formatted = f'{result:.10f}'.rstrip('0').rstrip('.')\n        print(formatted)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.5\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n4.0"
+  }
+]

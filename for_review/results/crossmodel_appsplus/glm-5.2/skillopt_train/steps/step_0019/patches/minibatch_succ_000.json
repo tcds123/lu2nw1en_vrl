@@ -1,0 +1,25 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Binary search on answer with O(n) feasibility check for counting problems (multiplication table k-th element, pillow distribution)",
+    "Event-based sweep line for interval overlap counting (birth/death year max alive)",
+    "Greedy reduction to extremal statistics (min/max of selected positions determines max distance)",
+    "Surplus/deficit counting for load balancing (sum of excess above ceiling)"
+  ],
+  "patch": {
+    "reasoning": "All 8 trajectories succeeded. The batch shows two strong patterns: (1) binary search on answer with a counting feasibility check (trajectories 5, 8) — already partially covered but the counting-table variant is distinct; (2) event-based sweep line for interval problems (trajectory 1) — not covered at all. The other patterns (extremal reduction, surplus counting) are already covered under 'Look for Mathematical or Structural Simplifications'. I'll add the two missing patterns.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Binary Search on Answer with Greedy Feasibility",
+        "content": "### Binary Search on Answer with Counting Feasibility\nWhen asked to find the k-th smallest/largest element in an implicit sorted structure (e.g., multiplication table where element[i][j] = i*j), binary search on the answer value. For each candidate `x`, count how many elements are ≤ `x` in O(n) by summing per-row contributions:\n```python\nlo, hi = 1, n * m\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    cnt = sum(min(mid // i, m) for i in range(1, n + 1))\n    if cnt >= k:\n        ans = mid; hi = mid - 1\n    else:\n        lo = mid + 1\n```\nThis converts an O(n*m) enumeration into O(n log(n*m)). The feasibility function counts elements ≤ `x` without generating them."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Binary Search on Answer with Counting Feasibility",
+        "content": "### Event-Based Sweep Line for Interval Counting\nWhen finding the point in time with the maximum number of overlapping intervals (e.g., birth/death years), convert each interval [b, d) into two events: (b, +1) and (d, -1). Sort events by time, then sweep while accumulating a running count. Track the maximum count and the earliest time it occurs:\n```python\nevents = []\nfor b, d in intervals:\n    events.append((b, 1))   # interval starts\n    events.append((d, -1))  # interval ends (exclusive)\nevents.sort()\ncurrent = 0\nbest_count = -1\nbest_year = 0\ni = 0\nwhile i < len(events):\n    year = events[i][0]\n    while i < len(events) and events[i][0] == year:\n        current += events[i][1]\n        i += 1\n    if current > best_count:\n        best_count = current\n        best_year = year\n```\nThis is O(n log n) and handles the tie-breaking (minimum year) naturally by processing all events at the same timestamp together before checking the maximum."
+      }
+    ]
+  },
+  "source_type": "success"
+}

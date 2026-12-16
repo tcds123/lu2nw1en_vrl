@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    M = int(next(it))\n    P = int(next(it))\n    edges = []\n    for _ in range(M):\n        a = int(next(it))\n        b = int(next(it))\n        c = int(next(it))\n        edges.append((a, b, c))\n\n    INF = float('inf')\n    dist = [-INF] * (N + 1)\n    dist[1] = 0\n\n    for _ in range(N - 1):\n        updated = False\n        for a, b, c in edges:\n            if dist[a] != -INF and dist[a] + (c - P) > dist[b]:\n                dist[b] = dist[a] + (c - P)\n                updated = True\n        if not updated:\n            break\n\n    ans = dist[N]\n    if ans < 0:\n        ans = 0\n\n    reachable = [False] * (N + 1)\n    stack = [1]\n    reachable[1] = True\n    while stack:\n        u = stack.pop()\n        for a, b, c in edges:\n            if a == u and not reachable[b]:\n                reachable[b] = True\n                stack.append(b)\n\n    rev = [[] for _ in range(N + 1)]\n    for a, b, c in edges:\n        rev[b].append(a)\n\n    toN = [False] * (N + 1)\n    stack = [N]\n    toN[N] = True\n    while stack:\n        u = stack.pop()\n        for v in rev[u]:\n            if not toN[v]:\n                toN[v] = True\n                stack.append(v)\n\n    on_path = [reachable[i] and toN[i] for i in range(N + 1)]\n\n    for _ in range(N):\n        updated = False\n        for a, b, c in edges:\n            if dist[a] != -INF and dist[a] + (c - P) > dist[b]:\n                dist[b] = dist[a] + (c - P)\n                updated = True\n        if not updated:\n            break\n\n    for a, b, c in edges:\n        if dist[a] != -INF and dist[a] + (c - P) > dist[b]:\n            if on_path[a] and on_path[b]:\n                print(-1)\n                return\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

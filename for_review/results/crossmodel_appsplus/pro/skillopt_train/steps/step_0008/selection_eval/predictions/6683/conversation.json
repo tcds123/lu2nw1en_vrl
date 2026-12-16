@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 998244353\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    \n    # Precompute powers of 2 modulo MOD\n    pow2 = [1] * (n + 1)\n    for i in range(1, n + 1):\n        pow2[i] = (pow2[i - 1] * 2) % MOD\n    \n    # For each position i (1-indexed for the problem), the contribution of a_i\n    # to the expected value times 2^{n-1} is:\n    # a_i * ( 2^{n-i} + (i-1) * 2^{n-i-1} )  for i < n\n    # and for i = n: a_n * 1\n    # But careful: for i = n, the formula 2^{n-i} + (i-1)*2^{n-i-1} gives\n    # 2^0 + (n-1)*2^{-1} which is not integer. The last element appears only once\n    # in all distributions (the last kilometer never gets reset because there is\n    # no rest site after it that could change the counter).\n    # So handle i = n separately.\n    \n    ans = 0\n    for i in range(1, n + 1):\n        ai = a[i - 1]\n        if i == n:\n            term = 1  # a_n always appears exactly once regardless of rest sites\n        else:\n            # term = 2^{n-i} + (i-1) * 2^{n-i-1}\n            term = (pow2[n - i] + (i - 1) * pow2[n - i - 1]) % MOD\n        ans = (ans + ai * term) % MOD\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n45\n--- want ---\n60"
+  }
+]

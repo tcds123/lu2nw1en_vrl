@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    idx = 1\n    a = list(map(int, data[idx:idx + n])); idx += n\n    b = list(map(int, data[idx:idx + n - 1])); idx += n - 1\n    c = list(map(int, data[idx:idx + n - 2])); idx += n - 2\n\n    ca = Counter(a)\n    cb = Counter(b)\n    cc = Counter(c)\n\n    first = None\n    for k, v in ca.items():\n        if v != cb.get(k, 0):\n            first = k\n            break\n\n    second = None\n    for k, v in cb.items():\n        if v != cc.get(k, 0):\n            second = k\n            break\n\n    sys.stdout.write(f\"{first}\\n{second}\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

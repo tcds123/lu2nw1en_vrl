@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    K = int(next(it))\n    A = [int(next(it)) for _ in range(N)]\n\n    # Binary search the answer (before ceiling).\n    # We want the smallest integer X such that we can make all pieces <= X\n    # after at most K cuts.  The real-valued optimum is ceil of some value,\n    # but we can binary search directly on the integer answer.\n    # For a given integer L, the number of cuts needed for a log of length a\n    # to have all pieces <= L is (a - 1) // L.\n    # If total cuts <= K, L is feasible.\n    lo = 1\n    hi = max(A)  # upper bound, no cuts can't reduce max\n    while lo < hi:\n        mid = (lo + hi) // 2\n        cuts = 0\n        for a in A:\n            cuts += (a - 1) // mid\n            if cuts > K:  # early exit\n                break\n        if cuts <= K:\n            hi = mid\n        else:\n            lo = mid + 1\n    print(lo)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

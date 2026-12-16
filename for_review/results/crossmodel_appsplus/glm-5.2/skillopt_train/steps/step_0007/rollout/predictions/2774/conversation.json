@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    d = []\n    for _ in range(n):\n        d.append(int(data[idx])); idx += 1\n    s = int(data[idx]); idx += 1\n    t = int(data[idx]); idx += 1\n\n    if s == t:\n        print(0)\n        return\n\n    a = min(s, t)\n    b = max(s, t)\n\n    forward = 0\n    for i in range(a, b):\n        forward += d[i - 1]\n\n    total = sum(d)\n    backward = total - forward\n\n    print(min(forward, backward))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

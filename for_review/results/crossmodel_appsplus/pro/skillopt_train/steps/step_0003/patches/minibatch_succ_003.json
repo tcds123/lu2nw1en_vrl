@@ -1,0 +1,17 @@
+{
+  "batch_size": 1,
+  "success_patterns": [
+    "Uses sys.stdin.read().split() for parsing and handles zero-count logic cleanly for parity adjustment"
+  ],
+  "patch": {
+    "reasoning": "Only one trajectory provided, but a clear pattern emerges: when dealing with sign flips and parity of negatives, zero elements provide flexibility to absorb parity corrections without extra cost, and the logic is cleanly separated. The existing skill does not yet cover the trick of using zeros as free parity buffers in product-target problems.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "## Edge Cases via Guard Clauses",
+        "content": "\n## Zeros as Parity Buffers\n- When the goal is a target product (e.g., 1 or -1) and operations cost 1 per +/-1 step, zeros are special: moving a zero to -1 or 1 both cost 1. If the count of negative numbers has the wrong parity, a single zero can fix the parity with no extra cost beyond the 1 already paid to make it non-zero. Only pay the extra +2 if zeros are absent and parity is wrong."
+      }
+    ]
+  },
+  "source_type": "success"
+}

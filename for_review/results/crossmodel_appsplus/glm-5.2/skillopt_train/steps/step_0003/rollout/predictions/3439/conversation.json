@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x1, y1, x2, y2 = map(int, data[:4])\n\n    dx = x2 - x1\n    dy = y2 - y1\n\n    if dx == 0:\n        # vertical segment -> side length |dy|\n        L = abs(dy)\n        x3, y3 = x1 + L, y1\n        x4, y4 = x2 + L, y2\n    elif dy == 0:\n        # horizontal segment -> side length |dx|\n        L = abs(dx)\n        x3, y3 = x1, y1 + L\n        x4, y4 = x2, y2 + L\n    elif abs(dx) == abs(dy):\n        # diagonal -> the two points are opposite corners\n        x3, y3 = x1, y2\n        x4, y4 = x2, y1\n    else:\n        print(-1)\n        return\n\n    print(f\"{x3} {y3} {x4} {y4}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

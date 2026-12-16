@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    m = int(next(it))\n    b = [int(next(it)) for _ in range(m)]\n\n    total_a = sum(a)\n    total_b = sum(b)\n    if total_a != total_b:\n        print(-1)\n        return\n\n    # two-pointer greedy merging\n    i = 0\n    j = 0\n    count = 0\n    sum_a = 0\n    sum_b = 0\n\n    while i < n and j < m:\n        if sum_a <= sum_b:\n            sum_a += a[i]\n            i += 1\n        else:\n            sum_b += b[j]\n            j += 1\n        if sum_a == sum_b:\n            count += 1\n            sum_a = 0\n            sum_b = 0\n\n    # after the loop, one array might still have leftover parts.\n    # but since totals are equal and we synchronize on equal sums,\n    # remaining elements should sum to zero (already cleared each time\n    # we found equality). If there are leftovers, something went wrong.\n    # We must consume the rest.\n    while i < n:\n        sum_a += a[i]\n        i += 1\n        if sum_a == sum_b:\n            count += 1\n            sum_a = 0\n            sum_b = 0\n    while j < m:\n        sum_b += b[j]\n        j += 1\n        if sum_a == sum_b:\n            count += 1\n            sum_a = 0\n            sum_b = 0\n\n    # if after processing everything sums are not zero, impossible\n    if sum_a != 0 or sum_b != 0:\n        print(-1)\n    else:\n        print(count)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

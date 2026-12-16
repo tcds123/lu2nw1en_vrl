@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 5,
+      "description": "Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 4, 5, 7, 8) or crashing due to incomplete implementation (trajectory 1)."
+    },
+    {
+      "failure_type": "input_format_inference_error",
+      "count": 3,
+      "description": "Input parsing fails because LeetCode-style scaffolds do not specify stdin format, leading to incorrect assumptions (trajectories 2, 3, 6)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch exhibits two systematic failure patterns. First, LeetCode-style problems (trajectories 2, 3, 6) lack explicit stdin format, causing the agent to guess incorrectly (e.g., assuming a count prefix exists). Second, algorithm logic errors (trajectories 1, 4, 5, 7, 8) stem from unverified assumptions and incorrect mathematical derivations. The proposed edits add a robust input inference strategy and a mandatory verification protocol to catch logic errors before submission.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- For multi-test-case problems, use an index pointer to walk through `data` sequentially.",
+        "content": "- **LeetCode-style input inference**: When a problem provides a LeetCode scaffold (e.g., `class Solution`, function signature) without explicit stdin format, infer the format from the examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Avoid prepending a length prefix unless the examples explicitly show it."
+      },
+      {
+        "op": "replace",
+        "target": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.",
+        "content": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.\n- **Algorithm Verification**: Before finalizing, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state)."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

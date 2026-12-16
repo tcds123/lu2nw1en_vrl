@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Sorting an array then greedily assigning increasing target values (e.g., 1,2,3...) by skipping insufficient values.",
+    "Using a sliding window or simple linear scan to find the longest contiguous segment satisfying a Fibonacci-like (or any local recursive) condition.",
+    "For palindrome/pattern matching as a subsequence, concatenate expected pattern pieces explicitly, then linear-probe the message string.",
+    "Collecting output lines in a list and writing them with sys.stdout.write('\\n'.join(out)) to avoid multiple print calls.",
+    "For queries depending on max edge weight, precompute answers for all possible thresholds incrementally (adding edges by weight) and answer queries in O(1) via prefix subtraction.",
+    "Using vector-matrix multiplication (A*vec repeatedly) instead of full matrix multiplication to compute total walks of a given length in O(n^2) per threshold.",
+    "For convex grid checking, verifying each row's and column's black cells are contiguous, no empty rows inside vertical span, and left/right boundaries are monotonic with at most one direction change.",
+    "Computing forbidden intervals on a circular array and merging them to count valid shifts, handling wrap-around intervals."
+  ],
+  "patch": {
+    "reasoning": "Across 8 trajectories, three high-level patterns recur that are not in the current skill: (1) subsequence pattern matching via explicit concatenation and linear scan, (2) incremental threshold precomputation for queries on max edge weight, (3) circular forbidden interval merging for counting valid cyclic shifts. These are general enough to encode and will reduce future formatting/algorithmic errors.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Subsequence Matching via Target String\n- When verifying if a sequence of words with a fixed wrapper (e.g., `<3word<3...`) exists as a **subsequence** in a noisy message, explicitly build the full expected pattern string and then perform a single linear scan through the message, advancing a pointer on matches. This avoids error-prone regex or piecemeal logic."
+      },
+      {
+        "op": "append",
+        "content": "## Incremental Threshold Precomputation for Max-Weight Queries\n- For problems that count structures (walks, paths, subgraphs) where the **cost is defined as the maximum edge weight** and queries ask \"how many when cost = X?\", precompute the answer for all possible thresholds by adding edges in order of increasing weight. At each step, update a connectivity/count structure and record `total_leq[T]`. Then answer each X with `total_leq[X] - total_leq[X-1]`."
+      },
+      {
+        "op": "append",
+        "content": "## Circular Forbidden Intervals\n- When counting the number of cyclic shifts that avoid placing certain marked indices within the first half (or any contiguous segment), derive a forbidden interval for each marked index: `[ (i - half + 1) mod n , i ]`. Collect all intervals, split wrap-around intervals into two, sort by left endpoint, and merge overlapping or adjacent intervals. The number of valid shifts is `n - sum(merged_interval_lengths)`."
+      }
+    ]
+  },
+  "source_type": "success"
+}

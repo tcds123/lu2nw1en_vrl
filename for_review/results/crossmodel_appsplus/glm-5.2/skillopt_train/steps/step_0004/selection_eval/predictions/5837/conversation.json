@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    \n    adj = [[] for _ in range(n + 1)]\n    edges = []\n    for i in range(n - 1):\n        a = int(data[idx]); idx += 1\n        b = int(data[idx]); idx += 1\n        l = int(data[idx]); idx += 1\n        adj[a].append((b, i))\n        adj[b].append((a, i))\n        edges.append((a, b, l))\n    \n    parent = [0] * (n + 1)\n    parent_edge = [0] * (n + 1)\n    order = [1]\n    parent[1] = 0\n    for node in order:\n        for nb, eid in adj[node]:\n            if nb != parent[node]:\n                parent[nb] = node\n                parent_edge[nb] = eid\n                order.append(nb)\n    \n    size = [1] * (n + 1)\n    for node in reversed(order):\n        if parent[node] != 0:\n            size[parent[node]] += size[node]\n    \n    edge_size = [0] * (n - 1)\n    for eid in range(n - 1):\n        a, b, l = edges[eid]\n        if parent[a] == b:\n            edge_size[eid] = size[a]\n        else:\n            edge_size[eid] = size[b]\n    \n    total = 0\n    for eid in range(n - 1):\n        total += edge_size[eid] * edges[eid][2]\n    \n    denom = n * (n - 1) * (n - 2)\n    inv_denom = 6.0 / denom\n    \n    out = []\n    q = int(data[idx]); idx += 1\n    for _ in range(q):\n        r = int(data[idx]); idx += 1\n        w = int(data[idx]); idx += 1\n        old_l = edges[r][2]\n        total -= edge_size[r] * (old_l - w)\n        edges[r] = (edges[r][0], edges[r][1], w)\n        out.append(\"{:.10f}\".format(total * inv_denom))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

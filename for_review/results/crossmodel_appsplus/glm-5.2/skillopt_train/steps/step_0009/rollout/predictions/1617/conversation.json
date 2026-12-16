@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    \n    target = n // 2\n    \n    # For each pile, compute cost to make it a square (cost_sq) and cost to make it non-square (cost_nsq)\n    cost_sq = []\n    cost_nsq = []\n    \n    for x in a:\n        r = int(math.isqrt(x))\n        # Adjust r to be the floor of sqrt(x)\n        while (r + 1) * (r + 1) <= x:\n            r += 1\n        while r * r > x:\n            r -= 1\n        \n        if r * r == x:\n            # x is a perfect square\n            cost_sq.append(0)\n            if x == 0:\n                # 0 is square, nearest non-square is 1 (cost 1) or -1 (invalid), so cost 1\n                cost_nsq.append(1)\n            else:\n                # nearest non-square: x-1 or x+1, both cost 1\n                cost_nsq.append(1)\n        else:\n            # x is not a perfect square\n            cost_nsq.append(0)\n            # cost to make it a square: min(x - r*r, (r+1)*(r+1) - x)\n            cost_sq.append(min(x - r * r, (r + 1) * (r + 1) - x))\n    \n    # Count how many are already squares\n    sq_count = sum(1 for i in range(n) if cost_sq[i] == 0)\n    \n    if sq_count == target:\n        print(0)\n        return\n    elif sq_count > target:\n        # Need to convert (sq_count - target) squares to non-squares\n        # Each square costs 1 to convert to non-square\n        print(sq_count - target)\n        return\n    else:\n        # Need to convert (target - sq_count) non-squares to squares\n        # Pick the cheapest non-squares to convert\n        need = target - sq_count\n        # Collect costs of non-squares (cost_sq[i] > 0)\n        nonsq_costs = [cost_sq[i] for i in range(n) if cost_sq[i] > 0]\n        nonsq_costs.sort()\n        print(sum(nonsq_costs[:need]))\n        return\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n6"
+  }
+]

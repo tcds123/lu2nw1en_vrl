@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    for idx in range(1, t + 1):\n        k = int(data[idx])\n        # For each test case, generate exactly k lines\n        # The pattern:\n        # For i from 0 to k-1 (line index)\n        #   number of '*' = (k - 1 - i) // 2\n        #   Then a decreasing sequence of numbers from (i//2 + 1) down to 1\n        # Wait, let's decode from the sample:\n        # K=1: line 0: 1\n        # K=2: line 0: 21, line 1: *1\n        # K=3: line 0: 321, line 1: *21, line 2: **1\n        # K=4: line 0: 4321, line 1: *321, line 2: **21, line 3: ***1\n        # Pattern per line i (0-indexed):\n        #   stars = i // 2? No.\n        # Let's index: K=4\n        # i=0: 0 stars, numbers 4,3,2,1 -> numbers start = 4 = K\n        # i=1: 1 star, numbers 3,2,1 -> start = 3 = K-1\n        # i=2: 2 stars, numbers 2,1 -> start = 2 = K-2\n        # i=3: 3 stars, numbers 1 -> start = 1 = K-3\n        # So for line i (0-indexed): \n        #   stars = i\n        #   numbers from (K - i) down to 1\n        # Wait check K=3:\n        # i=0: stars=0, nums: 3,2,1 -> 321\n        # i=1: stars=1, nums: 2,1 -> *21\n        # i=2: stars=2, nums: 1 -> **1\n        # matches!\n        # K=2:\n        # i=0: stars=0, nums: 2,1 -> 21\n        # i=1: stars=1, nums: 1 -> *1\n        # matches!\n        # K=1:\n        # i=0: stars=0, nums: 1 -> 1\n        # matches!\n        # So simple rule: for line i in range(k): stars = i, numbers = range(k-i, 0, -1)\n        for i in range(k):\n            stars = '*' * i\n            nums = ''.join(str(d) for d in range(k - i, 0, -1))\n            out_lines.append(stars + nums)\n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

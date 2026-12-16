@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    d = int(data[0])\n    m = int(data[1])\n    y = int(data[2])\n    \n    # Zeller's congruence\n    if m < 3:\n        m += 12\n        y -= 1\n    K = y % 100\n    J = y // 100\n    h = (d + (13 * (m + 1)) // 5 + K + K // 4 + J // 4 - 2 * J) % 7\n    days = [\"Saturday\", \"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\"]\n    sys.stdout.write(days[h] + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

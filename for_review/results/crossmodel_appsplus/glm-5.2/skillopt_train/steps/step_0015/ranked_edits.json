@@ -1,0 +1,26 @@
+{
+  "reasoning": "Failure patches take priority. Both failure edits target critical systematic issues (time-boxing reasoning and verifying simplified conditions) and are inserted after the Pre-Submission Checklist. Success patches cover distinct algorithmic patterns not addressed by failure edits and are preserved. No conflicts or duplicates found. No edits target the protected SLOW_UPDATE section. [optimizer-ranked: selected 2/11 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+      "content": "- **Time-Box Your Reasoning — Write Code Early**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing NO code and scoring zero. Keep reasoning concise (under ~150 words). If the problem is complex, state the key insight in 1-2 sentences and immediately write a working solution — even if it is brute-force or O(n^2). A correct but slow solution that passes small cases is strictly better than an incomplete solution that never gets written. Do NOT derive step-by-step proofs in your response.",
+      "support_count": 5,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Greedy Matching by Complementary Signatures",
+      "content": "### Mapping Array for Batch Operations on Small Domains\nWhen a sequence of operations (e.g., swaps, replacements) is applied to elements from a small fixed domain (e.g., lowercase letters, digits 0-9), maintain a direct mapping array and update it per operation, then apply the final mapping in a single pass over the data. This avoids O(n*m) repeated scanning of the full dataset:\n```python\nmapping = {chr(ord('a') + i): chr(ord('a') + i) for i in range(26)}\nfor x, y in operations:\n    for c in mapping:\n        if mapping[c] == x: mapping[c] = y\n        elif mapping[c] == y: mapping[c] = x\nresult = ''.join(mapping[c] for c in data_string)\n```\nThis is O(domain_size * num_operations + data_size) instead of O(num_operations * data_size).",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit 0 addresses a systematic failure pattern: running out of output budget before writing code, resulting in zero score. This is a general, actionable rule that applies across all tasks and fills a gap not covered by the current skill. Edit 3 addresses a recurring algorithmic pattern (batch operations on small domains) with high support (8 examples) and provides concrete, general-purpose guidance that complements existing algorithmic shortcuts without duplicating them.",
+    "selected_indices": [
+      0,
+      3
+    ]
+  }
+}

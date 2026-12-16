@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0]); m = int(data[1]); k = int(data[2])\n    a = [int(x) % k for x in data[3:3+n]]\n    \n    # For each target remainder r, compute minimal operations to make a[i] % k == r\n    # cost[i][r] = min((a[i] - r) mod k, (r - a[i]) mod k)\n    # Since a[i] is already reduced mod k, cost = min((a[i]-r)%k, (r-a[i])%k)\n    # = min(d, k-d) where d = (a[i]-r) mod k\n    \n    best = 1\n    for r in range(k):\n        # Sliding window: find longest subarray where sum of costs <= m\n        left = 0\n        cur = 0\n        for right in range(n):\n            d = (a[right] - r) % k\n            c = d if d <= k - d else k - d\n            cur += c\n            while cur > m and left <= right:\n                d2 = (a[left] - r) % k\n                c2 = d2 if d2 <= k - d2 else k - d2\n                cur -= c2\n                left += 1\n            length = right - left + 1\n            if length > best:\n                best = length\n    \n    sys.stdout.write(str(best) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

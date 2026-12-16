@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    s = int(next(it))\n    need = 1000000 - s\n    if need <= 0:\n        print(\"0\")\n        return\n    locs = []\n    for _ in range(n):\n        x = int(next(it))\n        y = int(next(it))\n        k = int(next(it))\n        d2 = x * x + y * y\n        locs.append((d2, k))\n    locs.sort()\n    total = 0\n    for d2, k in locs:\n        total += k\n        if total >= need:\n            r = d2 ** 0.5\n            print(\"{:.7f}\".format(r))\n            return\n    print(\"-1\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n26.1725047\n--- want ---\n26.1725046566048"
+  }
+]

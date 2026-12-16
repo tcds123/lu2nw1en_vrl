@@ -1,0 +1,46 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "input_format_inference_error",
+      "count": 3,
+      "description": "LeetCode-style multi-argument inputs parsed incorrectly: agent assumes length prefix or wrong token layout (trajectories 5, 6, 8)"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 3,
+      "description": "Core algorithm logic incorrect: DP transition bug, simulation validation missing, or wrong greedy assumption (trajectories 1, 3, 7)"
+    },
+    {
+      "failure_type": "output_format_error",
+      "count": 1,
+      "description": "Float output precision mismatch: printing 12 decimal places when expected output has fewer (trajectory 2)"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 1,
+      "description": "Balanced string problem: algorithm doesn't account for characters with frequency exceeding target (trajectory 4)"
+    }
+  ],
+  "patch": {
+    "reasoning": "The most common pattern is LeetCode-style multi-argument input parsing failure (3/8). The agent assumes a length prefix or wrong token layout when the input is just arrays separated by spaces/newlines. Second is algorithm logic errors from incomplete state tracking or missing validation. Third is float precision mismatch. I'll add a pattern for LeetCode multi-array parsing, strengthen the algorithm verification checklist with simulation validation, and add a float precision matching rule.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+        "content": "- **LeetCode-style multi-array inputs**: When a LeetCode problem takes multiple array arguments (e.g., `startTime: List[int], endTime: List[int], profit: List[int]`), the stdin typically contains each array on a separate line as space-separated integers, with NO length prefix. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line: `arr1 = list(map(int, lines[0].split()))`, `arr2 = list(map(int, lines[1].split()))`, etc. Do NOT assume `data[0]` is the array length — it is the first element. A common crash is reading all tokens with `.split()` and then guessing how to split them into arrays, which misparses multi-line inputs."
+      },
+      {
+        "op": "replace",
+        "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.",
+        "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. (6) DP transition that only considers keeping/deleting independently but misses that deleting a character costs `a[i]` — when deleting, add the cost to the transition. (7) Simulation that doesn't validate the final state (e.g., match must end exactly at the last serve, with the winner having strictly more sets than the loser). (8) Counting distinct prime factors but missing that `1` also counts as a valid coprime divisor choice. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+        "content": "- **Float Precision Matching**: When the problem specifies a precision tolerance (e.g., `10^{-9}`) and the examples show a specific number of decimal places (e.g., `0.125`, `1.000000000000`), match the example format exactly. If the example shows 12 decimal places, use `f\"{result:.12f}\"`. If the example shows fewer places (e.g., `0.125`), use `print(result)` or match the exact format. Do NOT print more decimal places than the expected output shows when the checker does exact string comparison."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

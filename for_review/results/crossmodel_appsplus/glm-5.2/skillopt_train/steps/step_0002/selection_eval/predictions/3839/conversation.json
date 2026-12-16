@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        print(0)\n        return\n    n = len(s)\n    INF = float('inf')\n    dp = [INF] * (n + 1)\n    dp[0] = 0\n    for i in range(1, n + 1):\n        for j in range(i):\n            L = i - j\n            best = INF\n            for d in range(1, L + 1):\n                if L % d != 0:\n                    continue\n                ok = True\n                for k in range(j + d, i):\n                    if s[k] != s[k - d]:\n                        ok = False\n                        break\n                if ok:\n                    cnt = L // d\n                    c = 1 if cnt < 10 else (2 if cnt < 100 else (3 if cnt < 1000 else 4))\n                    val = dp[j] + d + c\n                    if val < best:\n                        best = val\n            if best < dp[i]:\n                dp[i] = best\n    print(dp[n])\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

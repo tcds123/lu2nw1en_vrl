@@ -1,0 +1,29 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 5,
+      "description": "Trajectories 4387, 2627, 5636, 339, 1581 terminated with nonzero returncode=1. The code blocks were truncated mid-code due to excessive natural-language commentary (roleplay, reasoning, rambling) inside or outside the Python fence, overflowing the output token budget before the solution could be completed."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 3,
+      "description": "Trajectories 4005, 5498, 1341 produced wrong output format or incorrect answer: printed 'No' instead of 'Yes' (algorithmic error in balance check), printed bare string instead of quoted string inside a list (Dire vs ['\"Radiant\"']), and printed 'No' instead of 'Yes' (incorrect rotational symmetry check using distance frequency while ignoring edge directionality)."
+    }
+  ],
+  "patch": {
+    "reasoning": "Over half the batch (5/8) failed due to truncation caused by agents writing massive natural-language commentary, internal monologue, or roleplay inside the code block or as surrounding text. The skill already contains strong directives, but agents still ramble. We add a hard 'minimal code only' requirement with token budget awareness and a specific line to mentally trace output format before printing. The format failures show agents still print bare values when lists or quoted strings are required; we add a concise pre-output format check that covers the observed patterns (list with quoted strings).",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Code Block Content Restrictions\n- The code block must contain ONLY import statements, function definitions, and actual solution logic. Maximum 80 characters per line of comments.\n- NATURAL LANGUAGE, roleplay, apologies, self-talk, analysis, or reasoning INSIDE the block = IMMEDIATE FAILURE. If you accidentally write such text, DELETE IT and continue with code.\n- If you are running out of tokens, DELETE ALL COMMENTS and non-essential whitespace before removing code. The closing ``` fence MUST be the final bytes.\n- Use single-letter variable names where clarity is not compromised to save tokens."
+      },
+      {
+        "op": "append",
+        "content": "\n## Pre-Final Output Format Checklist\n- Before the final `print()`, check the problem's sample output character-by-character.\n  - If it contains square brackets `[...]`: your output MUST be a Python list. Print with `print(your_list)`.\n    - If elements inside have double quotes (e.g., `'\"Radiant\"'`), each element is a string including quotes. Construct as `['\"' + result + '\"']`.\n  - If it is a bare string with quotes (e.g., `\"210\"`): print with quotes using `print(f'\"{result}\"')`.\n  - If it is a bare integer or float: print the value (floats: strip trailing zeros).\n- Trace your output mentally against the sample and verify exact match before closing the block."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

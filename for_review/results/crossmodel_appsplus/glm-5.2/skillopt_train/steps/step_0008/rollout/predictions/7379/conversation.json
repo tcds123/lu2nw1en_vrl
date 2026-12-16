@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    MOD = 10**9 + 7\n    idx = 0\n    n1 = int(data[idx]); idx += 1\n    nums1 = [int(data[idx + i]) for i in range(n1)]\n    idx += n1\n    n2 = int(data[idx]); idx += 1\n    nums2 = [int(data[idx + i]) for i in range(n2)]\n    idx += n2\n\n    i, j = 0, 0\n    sum1, sum2 = 0, 0\n    while i < n1 and j < n2:\n        if nums1[i] < nums2[j]:\n            sum1 += nums1[i]\n            i += 1\n        elif nums1[i] > nums2[j]:\n            sum2 += nums2[j]\n            j += 1\n        else:\n            best = sum1 if sum1 > sum2 else sum2\n            sum1 = best + nums1[i]\n            sum2 = best + nums2[j]\n            i += 1\n            j += 1\n    while i < n1:\n        sum1 += nums1[i]\n        i += 1\n    while j < n2:\n        sum2 += nums2[j]\n        j += 1\n    ans = sum1 if sum1 > sum2 else sum2\n    print(ans % MOD)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

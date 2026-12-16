@@ -1,0 +1,23 @@
+[
+  {
+    "op": "replace",
+    "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-bre",
+    "content_preview": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by hand, computing the expected output step-by-step. If your formula or ",
+    "status": "applied_replace",
+    "index": 1
+  },
+  {
+    "op": "insert_after",
+    "target": "- **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.",
+    "content_preview": "- **Complexity Budget Check**: Before committing to an approach, multiply the input size by your algorithm's complexity factor. For Python, ~10^7 operations per second is a safe budget. If n=10^5 and ",
+    "status": "applied_insert_after",
+    "index": 2
+  },
+  {
+    "op": "insert_after",
+    "target": "When processing items grouped by a key (e.g., edges sorted by weight) where updates within a group must not affect each other, collect updates in a temporary list and apply them only after the entire ",
+    "content_preview": "### In-Place DP State Update Safety\nWhen updating a DP array in-place (e.g., `dp[i] = f(dp[i-1], dp[i+1])`), you MUST snapshot the previous state before modifying it. Reading from array positions that",
+    "status": "applied_insert_after",
+    "index": 3
+  }
+]

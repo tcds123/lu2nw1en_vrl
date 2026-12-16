@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    recipe = data[0]\n    nb = int(data[1])\n    ns = int(data[2])\n    nc = int(data[3])\n    pb = int(data[4])\n    ps = int(data[5])\n    pc = int(data[6])\n    r = int(data[7])\n\n    rb = recipe.count('B')\n    rs = recipe.count('S')\n    rc = recipe.count('C')\n\n    def can_make(x):\n        need_b = max(0, rb * x - nb)\n        need_s = max(0, rs * x - ns)\n        need_c = max(0, rc * x - nc)\n        cost = need_b * pb + need_s * ps + need_c * pc\n        return cost <= r\n\n    lo = 0\n    # Upper bound: current ingredients + all money spent on the cheapest possible single-ingredient recipe\n    hi = max(nb, ns, nc) + r + 1\n    ans = 0\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if can_make(mid):\n            ans = mid\n            lo = mid + 1\n        else:\n            hi = mid - 1\n\n    sys.stdout.write(str(ans) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

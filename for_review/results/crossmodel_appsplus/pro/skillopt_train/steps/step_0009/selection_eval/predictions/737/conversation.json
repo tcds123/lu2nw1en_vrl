@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef b91decode(strng):\n    # basE91 decoding table\n    table = ('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'\n             '!#$%&()*+,./:;<=>?@[]^_`{|}~\"')\n    # Build reverse mapping\n    dec_table = {c: i for i, c in enumerate(table)}\n    \n    v = -1\n    b = 0\n    n = 0\n    out = bytearray()\n    \n    for c in strng:\n        if c == \"'\":\n            continue\n        if c not in dec_table:\n            continue\n        d = dec_table[c]\n        if v < 0:\n            v = d\n        else:\n            v += d * 91\n            b |= v << n\n            n += 13 if (v & 8191) > 88 else 14\n            while n >= 8:\n                out.append(b & 255)\n                b >>= 8\n                n -= 8\n            v = -1\n    \n    if v >= 0:\n        out.append((b | v << n) & 255)\n    \n    return out.decode('latin-1')\n\nif __name__ == '__main__':\n    input_data = sys.stdin.read()\n    # Remove trailing newlines if present\n    if input_data.endswith('\\n'):\n        input_data = input_data[:-1]\n    if input_data.endswith('\\r'):\n        input_data = input_data[:-1]\n    print(b91decode(input_data))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nO R\u0019\u001bÛ\u001bÈÕ\n\u001bY\u0004@\n--- want ---\n['\"Hello World!\"']"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    p = data[1]\n    n = len(s)\n    m = len(p)\n\n    # nxt[i][c] = smallest j >= i such that s[j] == c, else n\n    nxt = [[n] * 26 for _ in range(n + 1)]\n    for c in range(26):\n        nxt[n][c] = n\n    for i in range(n - 1, -1, -1):\n        for c in range(26):\n            nxt[i][c] = nxt[i + 1][c]\n        nxt[i][ord(s[i]) - 97] = i\n\n    # cost[i] = min chars to remove from s[i:] to form exactly k copies of p\n    INF = n + 1\n    cost = [[INF] * (n + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        cost[i][0] = 0\n\n    for i in range(n - 1, -1, -1):\n        for k in range(1, n - i + 1):\n            # skip s[i]\n            val = cost[i + 1][k]\n            if val < cost[i][k]:\n                cost[i][k] = val\n            # try to form one p starting at s[i]\n            if s[i] == p[0]:\n                pos = i\n                ok = True\n                for c in p[1:]:\n                    pos = nxt[pos + 1][ord(c) - 97]\n                    if pos >= n:\n                        ok = False\n                        break\n                if ok:\n                    used = pos - i + 1\n                    rem = cost[pos + 1][k - 1]\n                    if rem != INF:\n                        val2 = used - m + rem\n                        if val2 < cost[i][k]:\n                            cost[i][k] = val2\n\n    # ans[x] = max k such that cost[0][k] <= x\n    ans = [0] * (n + 1)\n    for k in range(1, n + 1):\n        c = cost[0][k]\n        if c <= n:\n            if k > ans[c]:\n                ans[c] = k\n\n    # ans is non-increasing in x\n    for x in range(n - 1, -1, -1):\n        if ans[x] < ans[x + 1]:\n            ans[x] = ans[x + 1]\n\n    sys.stdout.write(' '.join(map(str, ans)) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2 0 0 0 0 0\n--- want ---\n2 2 1 1 0 0"
+  }
+]

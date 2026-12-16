@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    m = int(data[idx]); idx += 1\n    q = int(data[idx]); idx += 1\n\n    # Track current position of original cell (i, j) after operations\n    # pos[i][j] = (r, c) means original cell (i, j) is now at row r, col c\n    pos = [[(i, j) for j in range(m)] for i in range(n)]\n\n    queries = []\n    for _ in range(q):\n        t = int(data[idx]); idx += 1\n        if t == 1:\n            r = int(data[idx]) - 1; idx += 1\n            # Shift row r left: original cells in row r move right by 1\n            for j in range(m):\n                pi, pj = pos[r][j]\n                pos[r][j] = (pi, (pj + 1) % m)\n        elif t == 2:\n            c = int(data[idx]) - 1; idx += 1\n            # Shift column c up: original cells in column c move down by 1\n            for i in range(n):\n                pi, pj = pos[i][c]\n                pos[i][c] = ((pi + 1) % n, pj)\n        else:\n            r = int(data[idx]) - 1; idx += 1\n            c = int(data[idx]) - 1; idx += 1\n            x = int(data[idx]); idx += 1\n            queries.append((r, c, x))\n\n    # Build inverse mapping: now_at[r][c] = (original_i, original_j)\n    now_at = [[None] * m for _ in range(n)]\n    for i in range(n):\n        for j in range(m):\n            r, c = pos[i][j]\n            now_at[r][c] = (i, j)\n\n    # Initialize matrix with zeros\n    matrix = [[0] * m for _ in range(n)]\n\n    # Apply type-3 queries: cell (r, c) at query time has value x\n    # This means original cell now_at[r][c] = x\n    for r, c, x in queries:\n        oi, oj = now_at[r][c]\n        matrix[oi][oj] = x\n\n    out = []\n    for i in range(n):\n        out.append(' '.join(str(matrix[i][j]) for j in range(m)) + ' ')\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n15 0\n--- want ---\n15  0"
+  }
+]

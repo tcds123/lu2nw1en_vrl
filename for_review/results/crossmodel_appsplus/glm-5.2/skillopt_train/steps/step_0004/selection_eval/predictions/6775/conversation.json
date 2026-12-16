@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    \n    idx = 0\n    rows = []\n    while idx < len(data):\n        rows.append(data[idx])\n        idx += 1\n    \n    if not rows:\n        print(0)\n        return\n    \n    m = len(rows)\n    n = len(rows[0])\n    \n    visited = [[False] * n for _ in range(m)]\n    \n    count = 0\n    for i in range(m):\n        for j in range(n):\n            if rows[i][j] == '1' and not visited[i][j]:\n                count += 1\n                stack = [(i, j)]\n                visited[i][j] = True\n                while stack:\n                    x, y = stack.pop()\n                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n                        nx, ny = x + dx, y + dy\n                        if 0 <= nx < m and 0 <= ny < n:\n                            if rows[nx][ny] == '1' and not visited[nx][ny]:\n                                visited[nx][ny] = True\n                                stack.append((nx, ny))\n    \n    print(count)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

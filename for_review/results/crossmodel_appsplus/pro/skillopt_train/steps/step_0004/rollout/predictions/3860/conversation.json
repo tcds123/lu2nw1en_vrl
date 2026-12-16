@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef can_fit(board_w, board_h, w1, h1, w2, h2):\n    # Try all arrangements of the two paintings inside the board\n    # The paintings are placed with sides parallel to the board sides\n    \n    # Function to check if two rectangles fit inside a larger rectangle\n    # without overlapping, assuming they are placed side by side or stacked.\n    # This is a simplified version: we try all possible orientations and side-by-side placements.\n    \n    orientations1 = [(w1, h1), (h1, w1)]\n    orientations2 = [(w2, h2), (h2, w2)]\n    \n    for (pw1, ph1) in orientations1:\n        for (pw2, ph2) in orientations2:\n            # Try placing them side by side horizontally\n            if max(ph1, ph2) <= board_h and pw1 + pw2 <= board_w:\n                return True\n            # Try placing them side by side vertically\n            if max(pw1, pw2) <= board_w and ph1 + ph2 <= board_h:\n                return True\n            # The paintings could be in a more complex arrangement where one is\n            # not aligned with the other, but in this 2-rectangle case, the only way\n            # to pack them without overlapping in an axis-aligned manner is either\n            # side-by-side or stacked. Because any axis-aligned packing of two rectangles\n            # in a larger rectangle that are not purely side-by-side or stacked would\n            # require one to be placed in a corner and the other filling the remaining\n            # L-shaped region, which is impossible without overlapping since they are rectangles.\n            # So the above two checks suffice.\n            \n    return False\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    a1 = int(next(it))\n    b1 = int(next(it))\n    a2 = int(next(it))\n    b2 = int(next(it))\n    a3 = int(next(it))\n    b3 = int(next(it))\n    \n    if can_fit(a1, b1, a2, b2, a3, b3):\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

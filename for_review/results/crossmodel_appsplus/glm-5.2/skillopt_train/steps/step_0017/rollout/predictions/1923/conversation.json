@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The number of integers in [a, b] divisible by k equals floor(b/k) - floor((a-1)/k). Using Python's floor division directly handles negative numbers correctly.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k = int(data[0])\n    a = int(data[1])\n    b = int(data[2])\n    # count of multiples of k in [a, b] = floor(b/k) - floor((a-1)/k)\n    ans = b // k - (a - 1) // k\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

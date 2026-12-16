@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n    # Number of distinct strings obtained by inserting one character\n    # There are (n+1) positions to insert, and 26 choices for the character.\n    # However, for each pair of adjacent characters (or boundary), inserting\n    # the same character as the one already there in some positions may create duplicates.\n    # Specifically, if we insert a character c at position i, and c == s[i] (if i < n),\n    # then this is the same as inserting c at position i+1 in some cases?\n    # Actually, the standard formula is: distinct insertions = (n+1) * 26 - n.\n    # Because for each original adjacent pair (including boundaries), there are duplicates.\n    # Let's derive:\n    # For any string s, consider inserting a character at position j (0...n).\n    # The resulting string is s[0:j] + c + s[j:].\n    # Two insertions (j1, c1) and (j2, c2) produce the same string iff the strings are equal.\n    # It's known that number of distinct strings = (n+1)*26 - n.\n    # Let's verify with examples:\n    # s = \"a\" (n=1): (2)*26 - 1 = 52 - 1 = 51. correct.\n    # s = \"hi\" (n=2): (3)*26 - 2 = 78 - 2 = 76. correct.\n    ans = (n + 1) * 26 - n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

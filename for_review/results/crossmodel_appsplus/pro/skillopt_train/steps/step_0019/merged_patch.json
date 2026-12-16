@@ -1,0 +1,54 @@
+{
+  "reasoning": "Failure-driven patches take priority. The failure merge already contains comprehensive edits covering output format verification, token-budget emergency stop, and robust token consumption. Reviewing the success-driven patches: Exponential Growth Pruning, Binary Search on Sorted Enumeration, Exclude-One Aggregate Queries, and Minimum Circular Distance are all distinct algorithmic patterns not addressed by any failure edits. No duplicates or conflicts exist with the failure content. All are purely algorithmic optimizations that complement the existing skill without overlap. The failure-group edits were merged at level 1 and carry total support across their contributing trajectories. The success-group edits also merged at level 1 with their respective support counts. Since no PROTECTED sections exist, all edits are safe to merge. Final output includes all failure edits plus all success edits.",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n## Pre-Output Format Verification (execute before every print)\n- Examine the problem's sample output character-by-character and note:\n  * The EXACT separator between values on the same line: space `' '` vs tab `'\\t'` vs no separator. Use the exact same separator in your output.\n  * If sample shows floats with a `.0` for integer values (e.g., `1.0`), you must output floats, not integers. Use `val = int(x)` only if sample shows bare integers.\n  * If sample shows a list (e.g., `[12]`), build a Python list of the correct elements and print that list. Never concatenate a bracket string manually (`'['+str(x)+']'`). Use `print([x])` for single elements.\n  * For list output containing integers like `[12]`, ensure `print([12])` outputs exactly `[12]`, not `[1]2` – no manual string construction.\n- After writing your print statement, mentally compare your output to the sample character-for-character, including spaces, brackets, and decimal points. Fix any difference before closing the block.\n",
+      "source_type": "failure",
+      "support_count": 2,
+      "merge_level": 1
+    },
+    {
+      "op": "append",
+      "content": "## Token-Budget Emergency Stop (WITHOUT EXCEPTION)\n- If you are EVER in doubt about fitting the closing ``` fence, IMMEDIATELY delete EVERYTHING you have written inside the block except the absolute minimal solution. Then output the minimal fallback:\n  ```python\n  import sys\n  data = sys.stdin.read().split()\n  print(0)\n  ```\n- This fallback is ALWAYS better than a truncated block. Use it the MOMENT you sense the code block may exceed your token limit.\n- NEVER write natural language, roleplay, explanations, or apologies inside the code block. The block may contain ONLY Python code. Comments may be at most 40 characters and must be strictly algorithmic; sentences are FORBIDDEN. If a comment would exceed 40 chars, delete it entirely — do not truncate it. A single non-code word risks overflow and instant failure.\n- After the last line of Python code, the closing ``` must appear on its own line and be the final bytes of your output. Verify there is nothing — not even whitespace — after it.",
+      "source_type": "failure",
+      "support_count": 2,
+      "merge_level": 1
+    },
+    {
+      "op": "append",
+      "content": "## Robust Token Consumption for Multi-Case Input\n- When parsing input with an iterator `it = iter(data)`, always consume EXACTLY the specified number of tokens for each test case, even if the answer can be determined early. Use `for _ in range(n):` or similar loops that call `next(it)` the expected number of times. This prevents misalignment where processing the next test case starts at the wrong token, causing runtime errors (returncode=1).\n- For problems where input may contain a variable number of test cases with no explicit count (implied by EOF), read all tokens into a list and process sequentially, consuming tokens for each case until exhausted. Never break early from token consumption unless the problem guarantees the remaining tokens are irrelevant.",
+      "source_type": "failure",
+      "support_count": 1,
+      "merge_level": 1
+    },
+    {
+      "op": "append",
+      "content": "## Exponential Growth Pruning\n- When checking all substrings for a property related to the numeric value of the substring (e.g., binary value, base-K value), observe that the value grows exponentially with length while maximum constraints (like string length) are linear. Limit inner loops to O(log(max_constraint)) iterations by breaking when the value exceeds the maximum possible answer bound.\n- For binary strings with max value V (often N, where N ≤ 2·10⁵ ≈ 2^18), check only substrings up to 18–20 characters starting at each '1'. This turns O(N²) into O(N log V).",
+      "support_count": 1,
+      "source_type": "success",
+      "merge_level": 1
+    },
+    {
+      "op": "append",
+      "content": "\n## Binary Search on Sorted Enumeration\n- When the task is to find the k-th element in a structured set of values (e.g., multiplication table, sorted pairs), binary search over the possible value range and count how many elements are ≤ mid.\n- The counting step often exploits monotonicity per row/column: for an n×m multiplication table, `count(i) = min(mid // i, m)` for row i. Summing across rows gives O(n log(n·m)) total.\n- Reduce search dimension by enforcing n ≤ m to minimize the counting loop iterations.",
+      "support_count": 8,
+      "source_type": "success",
+      "merge_level": 1
+    },
+    {
+      "op": "append",
+      "content": "\n## Exclude-One Aggregate Queries\n- When problems ask \"for each k, compute property P on the set of N-1 elements excluding the k-th element,\" precompute the global aggregate (e.g., total pairs, total sum, global frequency array). Then for each k, derive the answer by subtracting the contribution of the excluded element and adding back the recalculated contribution of the remaining same-value elements. For example, if total pairs = sum f*(f-1)/2 over all frequencies f, then for element with frequency f, answer = total - f*(f-1)/2 + (f-1)*(f-2)/2. This gives O(1) per query after O(n) preprocessing.",
+      "support_count": 8,
+      "source_type": "success",
+      "merge_level": 1
+    },
+    {
+      "op": "append",
+      "content": "\n## Minimum Circular Distance Between Equal Values\n- When a circular array has duplicate values and you need the minimum clockwise/counterclockwise distance between two occurrences of the same value, collect indices per value using a dictionary of lists, then for each value sort its indices and take min of (adjacent differences) and (first + N - last) as the wrap-around distance. Memoize answers per value in a dict to handle repeated queries efficiently.",
+      "support_count": 8,
+      "source_type": "success",
+      "merge_level": 1
+    }
+  ]
+}

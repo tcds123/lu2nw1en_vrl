@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    A = [0] * (n + 1)\n    for i in range(1, n + 1):\n        A[i] = int(data[i])\n    P = [0] * (n + 1)\n    for i in range(1, n + 1):\n        P[i] = int(data[n + i])\n    \n    children = [[] for _ in range(n + 1)]\n    root = 1\n    for i in range(1, n + 1):\n        if P[i] == -1:\n            root = i\n        else:\n            children[P[i]].append(i)\n    \n    INF = float('inf')\n    max_diff = -INF\n    \n    stack = [(root, False)]\n    min_in_subtree = [INF] * (n + 1)\n    \n    while stack:\n        node, processed = stack.pop()\n        if processed:\n            m = A[node]\n            for c in children[node]:\n                if min_in_subtree[c] < m:\n                    m = min_in_subtree[c]\n            min_in_subtree[node] = m\n            for c in children[node]:\n                diff = A[node] - min_in_subtree[c]\n                if diff > max_diff:\n                    max_diff = diff\n        else:\n            stack.append((node, True))\n            for c in children[node]:\n                stack.append((c, False))\n    \n    print(max_diff)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

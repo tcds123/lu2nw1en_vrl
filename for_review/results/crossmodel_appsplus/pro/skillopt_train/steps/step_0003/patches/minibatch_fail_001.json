@@ -1,0 +1,30 @@
+{
+  "batch_size": 7,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 5,
+      "description": "5 trajectories terminated with nonzero returncode=1 due to truncated, syntactically malformed, or completely off-task output."
+    },
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 1,
+      "description": "1 trajectory (4485) compiled but produced wrong output (0 instead of 472), indicating a logic flaw or misunderstanding of the algorithm."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 1,
+      "description": "1 trajectory (5729) produced irrelevant English text instead of solving the coding problem, resulting in stdout mismatch."
+    }
+  ],
+  "patch": {
+    "reasoning": "Across the batch, the dominant failure mode is incomplete or broken code output (trajectories 4537, 6365, 1057, 5729, and arguably 6972 — 5/7 trajectories). These result in nonzero returncode=1 because the agent produced truncated code, syntax errors, or off-task rambling. The common root cause is that the model ran past its output length limit and the code was cut off mid-stream. The existing skill partially addresses this ('If you hit a length limit, cut commentary, not code') but it is not aggressive enough. The directions need to be made more emphatic and placed earlier in the prompt, possibly with a stricter warning that only the code block matters and any prose must be sacrificed. The second pattern is a strategic algorithmic error (trajectory 4485) where a greedy heap approach was applied to a problem that requires a different strategy, but that's a single instance and may be problem-specific; no skill edit can easily fix it. The third pattern (fabricated off-task text) is a symptom of the same length-limit issue. Therefore, the highest-impact edit is to reinforce code-output discipline more forcefully at the very top of the skill, and to remind the model that a broken code block causes complete failure.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n\n## CRITICAL: Output Length Management\n- The ONLY thing that matters is the final ```python ... ``` block. If you are running out of output tokens, DELETE all intermediate reasoning, commentary, and non-code text. A truncated code block results in instant failure, while missing commentary has zero cost.\n- Before generating the final code block, count your remaining budget and be ready to drop everything except the working program.\n- Never output placeholder, pseudo-code, or rambling if you cannot fit the full solution — erase text aggressively to make room."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

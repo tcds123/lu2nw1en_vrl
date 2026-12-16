@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight is that the game is equivalent to repeatedly removing adjacent equal characters, which is exactly what a stack-based reduction does. The total number of moves is fixed regardless of player choices (each move removes one pair, and the final reduced string is unique). So we just count how many pairs get removed and check if that count is odd.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    stack = []\n    moves = 0\n    for ch in s:\n        if stack and stack[-1] == ch:\n            stack.pop()\n            moves += 1\n        else:\n            stack.append(ch)\n    sys.stdout.write(\"Yes\" if moves % 2 == 1 else \"No\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

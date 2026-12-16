@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        n = int(data[i])\n        perimeter = 4 * n\n        m = n + 1\n        \n        # We need the minimum k such that k * m is a multiple of perimeter\n        # LCM(m, perimeter) / m\n        # Since perimeter = 4 * n, and m = n + 1\n        # gcd(m, perimeter) needed\n        a = m\n        b = perimeter\n        # compute gcd\n        x, y = a, b\n        while y:\n            x, y = y, x % y\n        gcd_val = x\n        lcm = a // gcd_val * b\n        moves = lcm // a\n        out.append(str(moves))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

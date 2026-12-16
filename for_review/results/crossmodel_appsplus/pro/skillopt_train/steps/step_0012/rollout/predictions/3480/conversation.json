@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 998244353\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    M = int(data[1])\n    K = int(data[2])\n    \n    # Precompute factorials and inverse factorials up to N\n    max_n = N\n    fact = [1] * (max_n + 1)\n    for i in range(1, max_n + 1):\n        fact[i] = fact[i-1] * i % MOD\n    inv_fact = [1] * (max_n + 1)\n    inv_fact[max_n] = pow(fact[max_n], MOD - 2, MOD)\n    for i in range(max_n, 0, -1):\n        inv_fact[i-1] = inv_fact[i] * i % MOD\n    \n    def nCr(n, r):\n        if r < 0 or r > n:\n            return 0\n        return fact[n] * inv_fact[r] % MOD * inv_fact[n - r] % MOD\n\n    # The number of ways to choose the first color: M choices\n    # After that, each of the remaining N-1 positions either matches the previous one \n    # or uses any of the other M-1 colors.\n    # Let x be the number of adjacent equal pairs (x <= K).\n    # Choose x positions among N-1 to be \"same as previous\". \n    # For each of these x positions: 1 way (forced same color)\n    # For the other (N-1-x) positions: each has (M-1) choices (different from previous)\n    # The first block has M choices.\n    # Total = sum_{x=0}^{K} M * (M-1)^{N-1-x} * C(N-1, x)\n    \n    ans = 0\n    # Precompute powers of (M-1) modulo MOD\n    pow_m_minus_1 = [1] * (N + 1)\n    for i in range(1, N + 1):\n        pow_m_minus_1[i] = pow_m_minus_1[i-1] * (M - 1) % MOD\n    \n    for x in range(0, K + 1):\n        ways = nCr(N - 1, x)\n        ways = ways * pow_m_minus_1[N - 1 - x] % MOD\n        ans = (ans + ways) % MOD\n\n    ans = ans * M % MOD\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve() -> None:\n    s = sys.stdin.readline().strip()\n    \n    # If 'c' or 'k' present, it's not a unique string -> 0\n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n    \n    n = len(s)\n    # dp[i] = number of ways to parse prefix of length i\n    # dp[0] = 1 (empty prefix)\n    # We can extend by interpreting the next characters in the original string\n    # s is the \"unique string\". The original string before conversion has:\n    # 'c' -> \"ff\", 'k' -> \"gg\", other chars are unchanged.\n    # We need to count the number of original strings that could have produced s.\n    \n    dp = [0] * (n + 1)\n    dp[0] = 1\n    \n    for i in range(n):\n        if dp[i] == 0:\n            continue\n        ch = s[i]\n        # case single character (not from c or k)\n        # original char = ch, and it was not 'c' or 'k'\n        if ch not in ('c', 'k'):\n            dp[i+1] = (dp[i+1] + dp[i]) % MOD\n        \n        # case two-character expansions: \"ff\" from 'c', \"gg\" from 'k'\n        if i + 1 < n:\n            if ch == 'f' and s[i+1] == 'f':\n                dp[i+2] = (dp[i+2] + dp[i]) % MOD\n            if ch == 'g' and s[i+1] == 'g':\n                dp[i+2] = (dp[i+2] + dp[i]) % MOD\n    \n    print(dp[n] % MOD)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

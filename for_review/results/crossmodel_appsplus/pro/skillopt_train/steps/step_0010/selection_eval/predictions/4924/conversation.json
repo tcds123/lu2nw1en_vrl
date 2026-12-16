@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    cnt = Counter(s)\n    # list of characters with odd frequency\n    odd_chars = [ch for ch, c in cnt.items() if c % 2 == 1]\n    # we will fix odd frequencies by changing one odd char to another\n    # sort odd chars to pair smallest with largest lexicographically\n    odd_chars.sort()\n    i = 0\n    j = len(odd_chars) - 1\n    changes = 0\n    while i < j:\n        # change odd_chars[j] to odd_chars[i]\n        # we need to decrease count of odd_chars[j] by 1 and increase odd_chars[i] by 1\n        cnt[odd_chars[j]] -= 1\n        cnt[odd_chars[i]] += 1\n        changes += 1\n        i += 1\n        j -= 1\n    \n    # now at most one character has odd frequency\n    middle_char = ''\n    for ch in cnt:\n        if cnt[ch] % 2 == 1:\n            middle_char = ch\n            cnt[ch] -= 1\n            break\n    \n    # build half string\n    half_chars = []\n    for ch in sorted(cnt.keys()):\n        half_chars.append(ch * (cnt[ch] // 2))\n    half = ''.join(half_chars)\n    # palindrome\n    res = half + middle_char + half[::-1]\n    print(res)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

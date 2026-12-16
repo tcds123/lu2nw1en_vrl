@@ -1,0 +1,14 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "accumulate output lines in a list and write at the end with sys.stdout.write('\\n'.join(out))",
+    "use indexed access into the data list (e.g., data[0], data[1]) instead of iter() when the input structure is simple and fixed-size",
+    "pre-build adjacency lists (g = [...]) and letter mapping arrays rather than constructing them during parsing",
+    "use a dictionary for DP states across steps (dp = {...}) when the state space is sparse, and filter by required letter before iterating neighbors"
+  ],
+  "patch": {
+    "reasoning": "All 8 successful trajectories share patterns that the existing skill already covers: reading all tokens with sys.stdin.read().split(), accumulating output in a list for a single write at the end, using prefix sums / difference arrays, and handling edge cases with guard clauses. The skill already describes list-based output buffering, indexed/iterator token access, and precomputing constant arrays. No new cross-batch pattern is strong enough to require an edit, and adding more would just dilute the existing high-quality guidance. Therefore, zero edits are proposed.",
+    "edits": []
+  },
+  "source_type": "success"
+}

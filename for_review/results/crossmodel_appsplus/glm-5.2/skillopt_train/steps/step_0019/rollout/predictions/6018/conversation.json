@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    p = int(data[-1])\n    nums = list(map(int, data[:-1]))\n    n = len(nums)\n    total = sum(nums) % p\n    if total == 0:\n        print(0)\n        return\n    target = total\n    last = {0: -1}\n    pref = 0\n    best = n\n    for i, x in enumerate(nums):\n        pref = (pref + x) % p\n        need = (pref - target) % p\n        if need in last:\n            best = min(best, i - last[need])\n        last[pref] = i\n    if best < n:\n        print(best)\n    else:\n        print(-1)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

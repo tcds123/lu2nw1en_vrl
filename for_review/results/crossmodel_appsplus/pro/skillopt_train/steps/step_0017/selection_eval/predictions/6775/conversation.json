@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        print(0)\n        return\n    \n    # Parse the grid dimensions\n    # Assuming input format: rows of strings '0' and '1'\n    # We need to process the input as a list of strings\n    # But if the input is given as a list of strings, we just read them\n    grid_lines = data\n    \n    grid: List[List[str]] = [list(line) for line in grid_lines if line]\n    \n    if not grid:\n        print(0)\n        return\n    \n    rows = len(grid)\n    cols = len(grid[0])\n    \n    def dfs(r: int, c: int) -> None:\n        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] == '0':\n            return\n        grid[r][c] = '0'\n        dfs(r-1, c)\n        dfs(r+1, c)\n        dfs(r, c-1)\n        dfs(r, c+1)\n    \n    count = 0\n    for i in range(rows):\n        for j in range(cols):\n            if grid[i][j] == '1':\n                count += 1\n                dfs(i, j)\n    \n    print(count)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

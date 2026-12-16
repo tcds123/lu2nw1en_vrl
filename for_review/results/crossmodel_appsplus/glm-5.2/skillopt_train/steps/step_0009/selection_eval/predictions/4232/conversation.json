@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(x) for x in data[2:2+k]]\n    \n    # Seat blocks per row: {1,2}=2, {3,4,5,6}=4, {7,8}=2\n    # Total blocks: n of size 2, n of size 4, n of size 2\n    # We can split a size-4 block into 2+2, 3+1, or 1+3.\n    # Greedy: use largest groups first, fill largest available blocks.\n    \n    a.sort(reverse=True)\n    \n    c2 = n      # count of size-2 blocks\n    c4 = n      # count of size-4 blocks\n    \n    for s in a:\n        if s >= 4:\n            if c4 > 0:\n                c4 -= 1\n                s -= 4\n            elif c2 >= 2:\n                c2 -= 2\n                s -= 4\n            else:\n                print(\"NO\")\n                return\n        # Now s < 4, handle remainder\n        if s == 3:\n            if c4 > 0:\n                c4 -= 1\n            elif c2 >= 2:\n                c2 -= 2\n            else:\n                print(\"NO\")\n                return\n        elif s == 2:\n            if c2 > 0:\n                c2 -= 1\n            elif c4 > 0:\n                c4 -= 1\n                c2 += 1  # split 4 into 2+2, use one 2, return the other\n            else:\n                print(\"NO\")\n                return\n        elif s == 1:\n            if c2 > 0:\n                c2 -= 1\n            elif c4 > 0:\n                c4 -= 1\n                c2 += 1  # split 4 into 1+3, use the 1, the 3 becomes a size-2 block\n            else:\n                print(\"NO\")\n                return\n        # s == 0: nothing to do\n    \n    print(\"YES\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nYES\n--- want ---\nNO"
+  }
+]

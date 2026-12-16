@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    m = int(data[0])\n    b = int(data[1])\n\n    # The line is y = -x/m + b. For integer x >= 0, the maximum integer y on or\n    # under the line is floor(-x/m + b). The optimal rectangle has its top-right\n    # corner at (x, floor(-x/m + b)) for some x in [0, m*b]. For each such x,\n    # the best rectangle is [0, x] x [0, y], giving the banana sum:\n    #   S(x) = (x+1) * y*(y+1)/2 + (y+1) * x*(x+1)/2.\n    # We iterate over all valid x and take the maximum S(x).\n\n    best = 0\n    x_max = m * b\n    for x in range(x_max + 1):\n        # y = floor((-x + m*b) / m) = (m*b - x) // m\n        y = (m * b - x) // m\n        # S = (x+1) * y*(y+1)//2 + (y+1) * x*(x+1)//2\n        s = (x + 1) * (y * (y + 1) // 2) + (y + 1) * (x * (x + 1) // 2)\n        if s > best:\n            best = s\n\n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

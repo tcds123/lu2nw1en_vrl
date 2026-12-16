@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    cnt = Counter(s)\n    \n    # Build list of characters with their frequencies\n    freq = [cnt.get(chr(ord('a') + i), 0) for i in range(26)]\n    \n    # Find pairs to adjust\n    left = 0\n    right = 25\n    while left < right:\n        while left < 26 and freq[left] % 2 == 0:\n            left += 1\n        while right >= 0 and freq[right] % 2 == 0:\n            right -= 1\n        if left < right:\n            # Transfer one occurrence from right to left\n            freq[left] += 1\n            freq[right] -= 1\n            left += 1\n            right -= 1\n            \n    # Build the left half\n    left_half = []\n    middle = ''\n    for i in range(26):\n        c = chr(ord('a') + i)\n        half = freq[i] // 2\n        left_half.append(c * half)\n        if freq[i] % 2 == 1:\n            if middle == '':\n                middle = c\n    \n    left_str = ''.join(left_half)\n    result = left_str + middle + left_str[::-1]\n    print(result)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

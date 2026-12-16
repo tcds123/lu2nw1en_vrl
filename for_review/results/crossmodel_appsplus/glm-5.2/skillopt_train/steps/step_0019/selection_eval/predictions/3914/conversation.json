@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "For each query, count white cells per row and per column. The cost of a cross at (x, y) is `white_in_row[x] + white_in_col[y] - (1 if cell(x,y) is white else 0)`. The answer is the minimum over all (x, y).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    q = int(data[idx]); idx += 1\n    out = []\n    for _ in range(q):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        row_white = [0] * n\n        col_white = [0] * m\n        grid = []\n        for i in range(n):\n            row = data[idx]; idx += 1\n            grid.append(row)\n            cnt = 0\n            for j in range(m):\n                if row[j] == ord('.'):\n                    cnt += 1\n                    col_white[j] += 1\n            row_white[i] = cnt\n        best = n + m\n        for i in range(n):\n            rw = row_white[i]\n            row_bytes = grid[i]\n            for j in range(m):\n                cost = rw + col_white[j]\n                if row_bytes[j] == ord('.'):\n                    cost -= 1\n                if cost < best:\n                    best = cost\n        out.append(str(best))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

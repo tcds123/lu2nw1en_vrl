@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        # read permutation\n        a = [int(next(it)) for _ in range(n)]\n        # Array is reducible to one element iff the first element is 1 or the last element is n\n        # More generally, we can always keep element 1 if it starts at position 0,\n        # or element n if it ends at position n-1.\n        # In fact, the necessary and sufficient condition is a[0] == 1 or a[-1] == n.\n        if a[0] == 1 or a[-1] == n:\n            out_lines.append(\"YES\")\n        else:\n            out_lines.append(\"NO\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nYES\nYES\nNO\nNO\n--- want ---\nYES\nYES\nNO\nYES"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**6 + 3\n\n# Precompute factorials up to MOD-1 under modulo MOD\nfact = [1] * MOD\nfor i in range(1, MOD):\n    fact[i] = fact[i-1] * i % MOD\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); x = int(data[idx+1]); idx += 2\n        if n >= MOD:\n            out.append('0')\n        else:\n            out.append(str(fact[n] * (x % MOD) % MOD))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

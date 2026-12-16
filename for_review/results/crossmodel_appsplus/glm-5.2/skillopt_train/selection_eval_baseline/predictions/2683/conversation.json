@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The problem asks for the largest number that **cannot** be represented as a non-negative integer combination of the given positive integers (the Frobenius coin problem). If all numbers share a common divisor > 1, infinitely many numbers are unrepresentable → return -1. If 1 is present, every number is representable → return 0. Otherwise, compute the Frobenius number via the standard shortest-path / DP method over residues modulo the smallest number.\n\n```python\nimport sys\nfrom math import gcd\nfrom functools import reduce\nfrom heapq import heappush, heappop\n\ndef survivor(zombies):\n    nums = [x for x in zombies if x > 0]\n    if not nums:\n        return -1\n    if 1 in nums:\n        return 0\n    g = reduce(gcd, nums)\n    if g != 1:\n        return -1\n    a = min(nums)\n    INF = float('inf')\n    dist = [INF] * a\n    dist[0] = 0\n    pq = [0]\n    while pq:\n        d = heappop(pq)\n        r = d % a\n        if d > dist[r]:\n            continue\n        for x in nums:\n            nr = (r + x) % a\n            nd = d + x\n            if nd < dist[nr]:\n                dist[nr] = nd\n                heappush(pq, nd)\n    return max(dist) - a\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        print(-1)\n        return\n    tokens = data.replace('[', ' ').replace(']', ' ').replace(',', ' ').split()\n    if not tokens:\n        print(-1)\n        return\n    zombies = [int(t) for t in tokens]\n    print(survivor(zombies))\n\nmain()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n-1\n--- want ---\n[-1]"
+  }
+]

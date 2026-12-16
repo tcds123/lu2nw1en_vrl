@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = [int(x) for x in data[1:1+n]]\n    \n    a.sort()\n    \n    # Suffix sums of a\n    suffix = [0] * (n + 1)\n    for i in range(n - 1, -1, -1):\n        suffix[i] = suffix[i+1] + a[i]\n    \n    # Prefix sums of a\n    prefix = [0] * (n + 1)\n    for i in range(n):\n        prefix[i+1] = prefix[i] + a[i]\n    \n    # Total sum of a\n    S = prefix[n]\n    \n    # For each candidate k (Bob's degree), we need:\n    #   L(k) <= R(k)\n    # where:\n    #   L(k) = S + k - suffix[n-k] + k*(k-1) - (k is odd ? 1 : 0)\n    #   R(k) = prefix[n-k] + k*(n-k)\n    # and k must have the same parity as S.\n    \n    # We'll find all valid k in [0, n] with parity matching S.\n    \n    # Precompute parity adjustment: if k is odd, subtract 1 from L.\n    # We can handle this by checking k % 2.\n    \n    results = []\n    \n    # We need to find k such that:\n    # 1) k % 2 == S % 2\n    # 2) L(k) <= R(k)\n    # 3) 0 <= k <= n\n    \n    # Let's compute for each k efficiently.\n    # Note: L(k) and R(k) can be computed in O(1) with prefix/suffix arrays.\n    \n    parity_S = S & 1\n    \n    for k in range(0, n + 1):\n        if (k & 1) != parity_S:\n            continue\n        # Compute L(k)\n        # suffix[n-k] is sum of a[n-k..n-1], the largest k elements\n        L = S + k - suffix[n - k] + k * (k - 1)\n        if k & 1:\n            L -= 1\n        # Compute R(k)\n        R = prefix[n - k] + k * (n - k)\n        if L <= R:\n            results.append(k)\n    \n    if not results:\n        sys.stdout.write(\"-1\\n\")\n    else:\n        sys.stdout.write(\" \".join(map(str, results)) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1 3 5\n--- want ---\n5"
+  }
+]

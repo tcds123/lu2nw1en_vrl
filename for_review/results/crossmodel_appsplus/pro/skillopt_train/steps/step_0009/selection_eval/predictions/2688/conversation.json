@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    MOD = 10**9 + 7\n    \n    if n == 1:\n        print(10)\n        return\n    \n    # adjacency for a standard phone pad: 0-9\n    # 0 -> 4,6\n    # 1 -> 6,8\n    # 2 -> 7,9\n    # 3 -> 4,8\n    # 4 -> 0,3,9\n    # 5 -> (no moves)\n    # 6 -> 0,1,7\n    # 7 -> 2,6\n    # 8 -> 1,3\n    # 9 -> 2,4\n    moves = [\n        [4, 6],      # 0\n        [6, 8],      # 1\n        [7, 9],      # 2\n        [4, 8],      # 3\n        [0, 3, 9],   # 4\n        [],          # 5\n        [0, 1, 7],   # 6\n        [2, 6],      # 7\n        [1, 3],      # 8\n        [2, 4]       # 9\n    ]\n    \n    # dp[length][digit]\n    # we only need previous row\n    prev = [1] * 10\n    curr = [0] * 10\n    \n    for _ in range(1, n):\n        # reset curr\n        for d in range(10):\n            curr[d] = 0\n        for d in range(10):\n            if prev[d] == 0:\n                continue\n            for nxt in moves[d]:\n                curr[nxt] = (curr[nxt] + prev[d]) % MOD\n        prev, curr = curr, prev\n    \n    # sum over digits 0-9\n    ans = sum(prev) % MOD\n    print(ans)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

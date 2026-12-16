@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    a = [int(data[2 + i]) for i in range(n)]\n    \n    q = deque(range(n))\n    last = -1\n    while q:\n        idx = q.popleft()\n        a[idx] -= m\n        if a[idx] > 0:\n            q.append(idx)\n        last = idx\n    \n    sys.stdout.write(str(last + 1) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

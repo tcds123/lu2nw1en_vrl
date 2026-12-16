@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    field = []\n    for _ in range(n):\n        field.append(list(next(it)))\n    \n    # Directions for 8 neighbors\n    dirs = [(-1,-1), (-1,0), (-1,1), (0,-1), (0,1), (1,-1), (1,0), (1,1)]\n    \n    for i in range(n):\n        for j in range(m):\n            cell = field[i][j]\n            # Count bombs around\n            bomb_count = 0\n            for di, dj in dirs:\n                ni, nj = i + di, j + dj\n                if 0 <= ni < n and 0 <= nj < m:\n                    if field[ni][nj] == '*':\n                        bomb_count += 1\n            if cell == '*':\n                # bomb cells are always valid\n                continue\n            elif cell == '.':\n                if bomb_count != 0:\n                    print(\"NO\")\n                    return\n            else:\n                # digit\n                digit = int(cell)\n                if bomb_count != digit:\n                    print(\"NO\")\n                    return\n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    preorder = data[0]\n    nodes = preorder.split(',')\n    \n    slots = 1\n    for node in nodes:\n        slots -= 1\n        if slots < 0:\n            print(\"false\")\n            return\n        if node != '#':\n            slots += 2\n    \n    print(\"true\" if slots == 0 else \"false\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nfalse\n--- want ---\n[True]"
+  }
+]

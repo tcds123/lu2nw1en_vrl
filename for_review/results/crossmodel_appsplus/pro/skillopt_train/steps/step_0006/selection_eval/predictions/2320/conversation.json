@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    \n    start = s.index('G')\n    target = s.index('T')\n    \n    if start == target:\n        sys.stdout.write(\"YES\\n\")\n        return\n    \n    # Determine direction\n    if start < target:\n        step = k\n    else:\n        step = -k\n    \n    pos = start\n    while 0 <= pos < n:\n        if s[pos] == '#':\n            sys.stdout.write(\"NO\\n\")\n            return\n        if pos == target:\n            sys.stdout.write(\"YES\\n\")\n            return\n        pos += step\n    \n    sys.stdout.write(\"NO\\n\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

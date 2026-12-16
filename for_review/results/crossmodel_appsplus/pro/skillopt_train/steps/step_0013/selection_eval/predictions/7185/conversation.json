@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    \n    # Each turn, exactly k sticks are removed from either end.\n    # The game continues as long as there are at least k sticks.\n    # Total number of moves = n // k.\n    moves = n // k\n    \n    # Sasha moves first, so he gets moves 1, 3, 5, ...\n    # Sasha's moves = (moves + 1) // 2  if moves is odd, else moves // 2\n    # Lena's moves = moves // 2\n    \n    # Sasha wins if he makes strictly more moves than Lena.\n    # This happens exactly when moves is odd.\n    if moves % 2 == 1:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

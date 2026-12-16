@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # The input format in competitive programming for this problem is typically:\n    # First line: s, Second line: t\n    # But using sys.stdin.read().split() will give tokens separated by whitespace.\n    # We'll assume exactly two tokens: s and t.\n    # If there are more (e.g., multiple test cases), we process them in pairs.\n    out_lines = []\n    idx = 0\n    while idx + 1 < len(data):\n        s = data[idx]\n        t = data[idx + 1]\n        idx += 2\n        \n        # Two-pointer approach for single check\n        i = 0\n        for c in t:\n            if i < len(s) and c == s[i]:\n                i += 1\n        out_lines.append(str(i == len(s)).lower())  # \"true\" or \"false\"\n    \n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nfalse\n--- want ---\n[True]"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s1 = data[0].strip()\n    s2 = data[1].strip()\n    \n    target = 0\n    for c in s1:\n        if c == '+':\n            target += 1\n        else:\n            target -= 1\n    \n    known = 0\n    unknown = 0\n    for c in s2:\n        if c == '+':\n            known += 1\n        elif c == '-':\n            known -= 1\n        else:\n            unknown += 1\n    \n    need = target - known\n    # need = (#plus - #minus) among unknowns\n    # let p = number of '+' among unknowns, m = number of '-' among unknowns\n    # p + m = unknown, p - m = need => p = (unknown + need)/2\n    if (unknown + need) % 2 != 0:\n        print(\"0.000000000000\")\n        return\n    p = (unknown + need) // 2\n    if p < 0 or p > unknown:\n        print(\"0.000000000000\")\n        return\n    \n    # probability = C(unknown, p) / 2^unknown\n    from math import comb\n    total = 2 ** unknown\n    good = comb(unknown, p)\n    prob = good / total\n    print(f\"{prob:.12f}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0.125000000000\n--- want ---\n0.125"
+  }
+]

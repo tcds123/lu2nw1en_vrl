@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The elevator starts at floor `s` at time 0 and can only move down. For each passenger at floor `f` arriving at time `t`, the earliest the elevator can reach floor `f` is `max(s - f, t)` (it takes `s - f` seconds to descend there, but must also wait until the passenger arrives). The elevator must visit the highest such effective time first, then descend. The answer is the maximum of `max(s - f, t) + f` over all passengers (reach floor `f` at the effective time, then descend to 0).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = int(data[1])\n    ans = 0\n    idx = 2\n    for _ in range(n):\n        f = int(data[idx]); t = int(data[idx+1]); idx += 2\n        reach = max(s - f, t)\n        total = reach + f\n        if total > ans:\n            ans = total\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

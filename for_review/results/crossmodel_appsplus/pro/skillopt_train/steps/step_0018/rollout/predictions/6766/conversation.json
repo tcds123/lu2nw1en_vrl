@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    m = int(next(it))\n    \n    words = [next(it) for _ in range(n)]\n    costs = [int(next(it)) for _ in range(n)]\n    \n    group_min_cost = [0] * n\n    for _ in range(k):\n        x = int(next(it))\n        group_indices = [int(next(it)) - 1 for _ in range(x)]\n        min_c = min(costs[i] for i in group_indices)\n        for i in group_indices:\n            group_min_cost[i] = min_c\n            \n    word_to_min_cost = {}\n    for i in range(n):\n        word_to_min_cost[words[i]] = group_min_cost[i]\n        \n    total = 0\n    for _ in range(m):\n        w = next(it)\n        total += word_to_min_cost[w]\n        \n    print(total)\n    \nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "batch_size": 3,
+  "failure_summary": [
+    {
+      "failure_type": "input_parsing_error",
+      "count": 1,
+      "description": "LeetCode-style array+integer input parsed with wrong format assumption (assumed length prefix n, but stdin is just array values then k)"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 2,
+      "description": "Greedy simulation or digit-counting logic is fundamentally wrong, producing incorrect results on hidden tests"
+    }
+  ],
+  "patch": {
+    "reasoning": "All 3 trajectories share a common root cause: the agent commits to an algorithm or parsing strategy without first verifying it against ALL provided examples. In trajectory 1, the LeetCode input format was guessed (assumed n prefix) instead of inferred from examples. In trajectories 2 and 3, the core algorithm logic was incorrect but the agent didn't trace it carefully. The existing skill already has an 'Algorithm Verification' section, but it focuses on formula/greedy verification. I'll strengthen it to explicitly require (1) verifying input parsing against examples and (2) tracing simulation logic step-by-step, since these are the two recurring failure modes. I'll also add a note about LeetCode array inputs without length prefixes.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.",
+        "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. (6) Greedy simulation that collects items in a single sweep per direction without reconsidering — when items unlock after collecting others, a single pass may miss newly-available items; re-scan or use BFS. (7) Digit-enumeration logic with off-by-one in prefix matching — carefully handle the case where the number itself qualifies vs. only smaller numbers qualify. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.\n- **Input Parsing Verification (Mandatory)**: Before writing code, verify your input parsing against ALL provided examples. For LeetCode-style problems with `arr: List[int], k: int`, the stdin is typically the array elements followed by k on a separate line — NO length prefix. Parse as `arr = list(map(int, data[:-1])), k = int(data[-1])`. Do NOT assume `data[0]` is the array length unless the problem explicitly states dimensions are given. Trace through: if example shows `Input: arr = [1,2], k = 3`, then stdin is `1 2\\n3` (3 tokens), NOT `2 1 2 3` (4 tokens with length prefix)."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    # We need to choose exactly k subarrays, each of length >= m.\n    # The beauty of a subarray is the sum of its m largest elements.\n    # To maximize total beauty, we want to pick the m*k largest elements overall,\n    # because each subarray contributes exactly its m largest, and these sets\n    # are disjoint across subarrays. The sum of the top m*k elements is an upper bound\n    # and can be achieved if we can partition such that each subarray contains exactly\n    # m of these chosen elements (and the rest can be anything).\n\n    # Sort indices by value descending.\n    order = sorted(range(n), key=lambda i: a[i], reverse=True)\n    chosen = [False] * n\n    for i in order[:m * k]:\n        chosen[i] = True\n\n    # Now we need to split into k contiguous parts, each containing exactly m chosen elements.\n    # We walk left to right, counting chosen elements. When we reach m, we cut, until we have k-1 cuts.\n    cuts = []\n    cnt = 0\n    for i in range(n):\n        if chosen[i]:\n            cnt += 1\n        if cnt == m:\n            cuts.append(i + 1)  # 1-based index of last element of this subarray\n            cnt = 0\n            if len(cuts) == k - 1:\n                break\n\n    # The total beauty is sum of values of the top m*k elements.\n    total_beauty = sum(a[i] for i in order[:m * k])\n\n    out_lines = [str(total_beauty), ' '.join(map(str, cuts))]\n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n12\n1 5\n--- want ---\n12\n4 5"
+  }
+]

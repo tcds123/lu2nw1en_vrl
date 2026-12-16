@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    idx = 1\n    unique_sets = set()\n    \n    for _ in range(n):\n        # read three integers\n        a = int(data[idx]); b = int(data[idx+1]); c = int(data[idx+2])\n        idx += 3\n        \n        # According to the problem: In every set, maximum questions were related to maths,\n        # then science, and the least were related to English.\n        # So the sorted order from largest to smallest is: [Maths, Science, English]\n        # The team reports the numbers in no particular order, so we must sort them.\n        # The unique set is determined by these three numbers in that canonical order.\n        sorted_triple = tuple(sorted((a, b, c), reverse=True))\n        unique_sets.add(sorted_triple)\n    \n    # Output the number of unique sets\n    print(len(unique_sets))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+  }
+]

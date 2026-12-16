@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    k = int(data[0])\n    n1 = int(data[1])\n    n2 = int(data[2])\n    n3 = int(data[3])\n    t1 = int(data[4])\n    t2 = int(data[5])\n    t3 = int(data[6])\n    \n    # Priority queues to track when a machine becomes free\n    wash_free = [0] * n1  # all washing machines free at time 0\n    dry_free = [0] * n2\n    fold_free = [0] * n3\n    \n    # Min-heaps for dry and fold machines\n    heapq.heapify(wash_free)\n    heapq.heapify(dry_free)\n    heapq.heapify(fold_free)\n    \n    finish_times = []\n    \n    for _ in range(k):\n        # Get the earliest time a washing machine is free\n        wash_start = heapq.heappop(wash_free)\n        # Finish washing at wash_start + t1\n        wash_end = wash_start + t1\n        heapq.heappush(wash_free, wash_end)\n        \n        # Now drying: must start after wash_end, and when a dryer is free\n        dryer_available = heapq.heappop(dry_free)\n        dry_start = max(wash_end, dryer_available)\n        dry_end = dry_start + t2\n        heapq.heappush(dry_free, dry_end)\n        \n        # Folding: must start after dry_end, when folder is free\n        folder_available = heapq.heappop(fold_free)\n        fold_start = max(dry_end, folder_available)\n        fold_end = fold_start + t3\n        heapq.heappush(fold_free, fold_end)\n        \n        finish_times.append(fold_end)\n    \n    print(max(finish_times))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

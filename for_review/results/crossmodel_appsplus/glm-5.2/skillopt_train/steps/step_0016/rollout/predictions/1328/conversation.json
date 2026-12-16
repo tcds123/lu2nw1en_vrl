@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    # Remove the surrounding braces\n    inner = s[1:-1].strip()\n    if not inner:\n        print(0)\n        return\n    # Split by \", \" and collect distinct letters\n    parts = inner.split(', ')\n    distinct = set(p.strip() for p in parts if p.strip())\n    print(len(distinct))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

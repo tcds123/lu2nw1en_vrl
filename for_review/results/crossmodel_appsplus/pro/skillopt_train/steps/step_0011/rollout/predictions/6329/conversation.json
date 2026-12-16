@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\nMOD = 10**9 + 7\n\ndef prime_factorize(x):\n    factors = []\n    d = 2\n    while d * d <= x:\n        if x % d == 0:\n            cnt = 0\n            while x % d == 0:\n                x //= d\n                cnt += 1\n            factors.append(cnt)\n        d += 1 if d == 2 else 2  # small optimization: check 2 then odd numbers\n    if x > 1:\n        factors.append(1)\n    return factors\n\ndef comb(n, k):\n    if k < 0 or k > n:\n        return 0\n    # Use multiplicative formula for nCk\n    if k > n - k:\n        k = n - k\n    res = 1\n    for i in range(k):\n        res = res * (n - i) // (i + 1)\n    return res\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    M = int(next(it))\n\n    # For each prime factor with exponent e, we need to distribute e identical items into N distinct boxes\n    # (allowing empty boxes). That's C(e + N - 1, N - 1).\n    # The total answer is the product over all prime factors.\n    factors = prime_factorize(M)\n    \n    ans = 1\n    for e in factors:\n        ways = comb(e + N - 1, N - 1) % MOD\n        ans = (ans * ways) % MOD\n    \n    print(ans % MOD)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

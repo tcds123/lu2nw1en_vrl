@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef string_func(s, n):\n    if not s:\n        return s\n    length = len(s)\n    total_states = 2 * length - 1\n    n = n % total_states\n\n    if n == 0:\n        return s\n\n    front = 0\n    back = length - 1\n    result = [None] * length\n    idx = 0\n\n    if n <= length:\n        # forward phase\n        for i in range(n):\n            if i % 2 == 0:\n                result[idx] = s[back]\n                back -= 1\n            else:\n                result[idx] = s[front]\n                front += 1\n            idx += 1\n        for i in range(length - n):\n            if n % 2 == 0:\n                result[idx] = s[front]\n                front += 1\n            else:\n                result[idx] = s[back]\n                back -= 1\n            idx += 1\n    else:\n        # backward phase: n > length\n        n = total_states - n\n        for i in range(n):\n            if i % 2 == 0:\n                result[idx] = s[back]\n                back -= 1\n            else:\n                result[idx] = s[front]\n                front += 1\n            idx += 1\n        for i in range(length - n):\n            if n % 2 == 0:\n                result[idx] = s[front]\n                front += 1\n            else:\n                result[idx] = s[back]\n                back -= 1\n            idx += 1\n        # reverse the whole array\n        result = result[::-1]\n\n    return ''.join(result)\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = int(data[1])\n    print(string_func(s, n))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

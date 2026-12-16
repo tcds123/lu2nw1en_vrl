@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef f(x):\n    # f(0) = 0\n    # f(2*x) = f(x)\n    # f(2*x+1) = f(x) + 1\n    # This is just popcount (number of set bits) in binary representation\n    return bin(x).count('1')\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = [int(x) for x in data[1:n+1]]\n    \n    freq = {}\n    for val in a:\n        bits = f(val)\n        freq[bits] = freq.get(bits, 0) + 1\n    \n    total = 0\n    for cnt in freq.values():\n        if cnt >= 2:\n            total += cnt * (cnt - 1) // 2\n    \n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

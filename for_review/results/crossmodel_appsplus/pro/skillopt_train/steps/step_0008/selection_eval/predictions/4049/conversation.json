@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    s = int(next(it))\n    # We want the maximum over all passengers of max(start_time, arrive_time) + floor\n    # where start_time = s - f_i\n    ans = 0\n    for _ in range(n):\n        f = int(next(it))\n        t = int(next(it))\n        arrival = s - f\n        if arrival < t:\n            total = t + f\n        else:\n            total = arrival + f\n        if total > ans:\n            ans = total\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

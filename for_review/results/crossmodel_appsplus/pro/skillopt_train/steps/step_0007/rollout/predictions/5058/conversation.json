@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    total_points = 4 * n + 1\n    xs = []\n    ys = []\n    for _ in range(total_points):\n        xs.append(int(next(it)))\n        ys.append(int(next(it)))\n    \n    # Find min and max x and y, which correspond to the square boundaries\n    min_x = min(xs)\n    max_x = max(xs)\n    min_y = min(ys)\n    max_y = max(ys)\n    \n    # The point not on the boundary will have x strictly between min_x and max_x,\n    # or y strictly between min_y and max_y, or both.\n    # Since all other points are on the boundary, the outlier is the one\n    # where x != min_x and x != max_x and y != min_y and y != max_y,\n    # or more precisely, it's the point that is NOT on any boundary.\n    # But wait: points on corners are on both boundaries.\n    # The outlier is the one where (x != min_x and x != max_x) or (y != min_y and y != max_y)?\n    # Actually, the points on the boundary satisfy x == min_x or x == max_x or y == min_y or y == max_y.\n    # The outlier satisfies: x != min_x and x != max_x and y != min_y and y != max_y.\n    # Because if it were on a boundary, it would be equal to min_x or max_x or min_y or max_y.\n    # But note: It could be that the outlier lies exactly on an extension of a side? No, it's not on the boundary,\n    # so it cannot have x equal to min_x or max_x, nor y equal to min_y or max_y.\n    # So we can just find the point that violates being on the boundary.\n    for i in range(total_points):\n        x = xs[i]\n        y = ys[i]\n        if (x != min_x and x != max_x) and (y != min_y and y != max_y):\n            print(x, y)\n            return\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n10 24\n--- want ---\n3 0"
+  }
+]

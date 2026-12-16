@@ -2,7 +2,7 @@
 
 > 目的: 在正式结束 Run E v2→v3 后，基于**实际历史源码/配置/产物**重新理解 Original 与 Full Redesign 的算法差异，并提出一个最值得做的平行对照。
 > 不以新规范做 bug 清单；不预设 B7–B11 变更都必要；不删除或覆盖任何历史算法。
-> 关联: `for_review/versions/livemath_runE/PROVENANCE.md`, `memory/run-e-v3-recovery-20261208.md`
+> 关联: `for_review/versions/README.md`（原 PROVENANCE 未打包）, `memory/run-e-v3-recovery-20261208.md`
 > 成绩（L2, test106）: Original Run E **+6.92pp** / SkillOpt P0d **+7.23pp** / 修后 v3 (G₄) **+0.94pp** (CI −4.40, medium)
 
 ---

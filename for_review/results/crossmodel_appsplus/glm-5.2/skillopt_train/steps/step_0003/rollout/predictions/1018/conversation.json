@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight is that the maximum value of A[i] % A[j] is achieved when A[i] is as large as possible and A[j] is the smallest value that is strictly greater than A[i]. If no such A[j] exists, we fall back to the second largest value modulo the largest value.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    \n    if n == 1:\n        print(0)\n        return\n    \n    mx = max(a)\n    # best = max over x < mx of (x % mx) = second largest distinct value\n    second = -1\n    for v in a:\n        if v < mx and v > second:\n            second = v\n    \n    # best = max over x < y of (x % y)\n    # For each y, the best x < y is the largest x < y\n    # We process unique values in sorted order\n    uniq = sorted(set(a))\n    m = len(uniq)\n    best = 0\n    for i in range(m):\n        y = uniq[i]\n        # find largest x < y using binary search\n        lo, hi = 0, i\n        while lo < hi:\n            mid = (lo + hi) // 2\n            if uniq[mid] < y:\n                lo = mid + 1\n            else:\n                hi = mid\n        if lo > 0:\n            x = uniq[lo - 1]\n            if x % y > best:\n                best = x % y\n    \n    if second > best:\n        best = second\n    \n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

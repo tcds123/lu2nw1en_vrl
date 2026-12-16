@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef main():\n    line = sys.stdin.readline().strip()\n    # day of week\n    if \"week\" in line:\n        x_str = line.split()[0]\n        x = int(x_str)\n        # 2016 is a leap year, starts on Friday (5th day of week if Monday=1)\n        # Jan 1, 2016 is Friday, so day 5 in our numbering (Mon=1, Sun=7)\n        # The year has 366 days.\n        # A particular weekday occurs either 52 or 53 times.\n        # The extra day falls on the weekday of Jan 1 (Friday = 5) and Jan 2 (Saturday = 6)\n        # because 366 = 52*7 + 2. So days 5 and 6 occur 53 times, others 52.\n        if x == 5 or x == 6:\n            print(53)\n        else:\n            print(52)\n    elif \"month\" in line:\n        x_str = line.split()[0]\n        x = int(x_str)\n        # day of month\n        # 2016 has 12 months: Jan 31, Feb 29 (leap), Mar 31, Apr 30, May 31, Jun 30,\n        # Jul 31, Aug 31, Sep 30, Oct 31, Nov 30, Dec 31\n        months_with_day = 0\n        days_in_month = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n        for d in days_in_month:\n            if x <= d:\n                months_with_day += 1\n        print(months_with_day)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

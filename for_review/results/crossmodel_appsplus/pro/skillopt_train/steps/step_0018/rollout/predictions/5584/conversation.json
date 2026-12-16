@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    parts = []\n    for _ in range(4):\n        l = int(next(it))\n        s = int(next(it))\n        r = int(next(it))\n        p = int(next(it))\n        parts.append((l, s, r, p))\n    \n    accident = False\n    \n    for i in range(4):\n        l, s, r, p = parts[i]\n        \n        if p == 1:\n            # cars from this same part can hit pedestrian crossing this part\n            if l == 1 or s == 1 or r == 1:\n                accident = True\n                break\n            \n            # car from part (i-1)%4 going straight or right\n            # part (i-1)%4: its straight goes to part i? Let's define directions:\n            # For part i:\n            # left lane goes to part (i+1)%4\n            # straight lane goes to part (i+2)%4\n            # right lane goes to part (i+3)%4\n            \n            # Cars that can hit pedestrian at part i:\n            # - from part (i+1)%4: its right turn comes to part i\n            prev_part = (i + 1) % 4\n            if parts[prev_part][2] == 1:  # right lane\n                accident = True\n                break\n            \n            # - from part (i+2)%4: its straight goes to part i\n            prev_part2 = (i + 2) % 4\n            if parts[prev_part2][1] == 1:  # straight lane\n                accident = True\n                break\n            \n            # - from part (i+3)%4: its left turn goes to part i\n            prev_part3 = (i + 3) % 4\n            if parts[prev_part3][0] == 1:  # left lane\n                accident = True\n                break\n    \n    print(\"YES\" if accident else \"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nYES\n--- want ---\nNO"
+  }
+]

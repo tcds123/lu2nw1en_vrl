@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s1 = data[0] if len(data) > 0 else \"\"\n    s2 = data[1] if len(data) > 1 else \"\"\n\n    c1 = [0] * 26\n    c2 = [0] * 26\n    for ch in s1:\n        if 'a' <= ch <= 'z':\n            c1[ord(ch) - 97] += 1\n    for ch in s2:\n        if 'a' <= ch <= 'z':\n            c2[ord(ch) - 97] += 1\n\n    parts = []\n    for i in range(26):\n        m1 = c1[i]\n        m2 = c2[i]\n        mx = max(m1, m2)\n        if mx > 1:\n            if m1 == m2:\n                prefix = \"=:\"\n            elif m1 > m2:\n                prefix = \"1:\"\n            else:\n                prefix = \"2:\"\n            parts.append(prefix + chr(97 + i) * mx)\n\n    parts.sort(key=lambda x: (-len(x), x))\n    sys.stdout.write(\"/\".join(parts) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1:nnnnnn/1:ooooo/1:sssss/1:gggg/1:uuuu/1:aaa/1:ddd/1:eee/1:iii/1:ll/1:rr/1:tt\n--- want ---\n['\"1:ooo/1:uuu/2:sss/=:nnn/1:ii/2:aa/2:dd/2:ee/=:gg\"']"
+  }
+]

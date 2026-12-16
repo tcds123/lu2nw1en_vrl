@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(x) for x in data[2:2+k]]\n    \n    # Available seat blocks:\n    # - 4-seat blocks (seats 1-2, 3-6, 7-8): n each\n    # - 2-seat blocks (seats 3-4, 5-6): n each\n    # - 1-seat blocks (seat 4, seat 5): n each\n    four = n\n    two = n\n    one = n\n    \n    for s in a:\n        # Use 4-seat blocks first\n        use4 = min(s // 4, four)\n        s -= use4 * 4\n        four -= use4\n        \n        if s == 0:\n            continue\n        \n        if s >= 3:\n            # Need a 4-seat block for 3 or 4 soldiers\n            if four > 0:\n                four -= 1\n                s = 0\n            else:\n                # Use two 2-seat blocks\n                if two >= 2:\n                    two -= 2\n                    s = 0\n                else:\n                    print(\"NO\")\n                    return\n        else:  # s == 1 or s == 2\n            # Prefer 2-seat block\n            if s == 2:\n                if two > 0:\n                    two -= 1\n                    s = 0\n                elif four > 0:\n                    four -= 1\n                    one += 1\n                    s = 0\n                elif one >= 2:\n                    one -= 2\n                    s = 0\n                else:\n                    print(\"NO\")\n                    return\n            else:  # s == 1\n                if one > 0:\n                    one -= 1\n                    s = 0\n                elif two > 0:\n                    two -= 1\n                    s = 0\n                elif four > 0:\n                    four -= 1\n                    one += 1\n                    s = 0\n                else:\n                    print(\"NO\")\n                    return\n    \n    print(\"YES\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nYES\n--- want ---\nNO"
+  }
+]

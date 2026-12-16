@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to find the K-th angle of a polygon where internal angles form an arithmetic progression.\n\n**Key observations:**\n1. Sum of internal angles of an N-sided polygon = (N-2) × 180°\n2. Angles form AP: A, A+d, A+2d, ..., A+(N-1)d\n3. Sum = N×A + d×(0+1+...+(N-1)) = N×A + d×N×(N-1)/2\n\nSolving for d:\n- (N-2)×180 = N×A + d×N×(N-1)/2\n- d = [2×((N-2)×180 - N×A)] / [N×(N-1)]\n\nThe K-th angle (1-indexed) = A + (K-1)×d\n\n**Verification with sample:** N=3, A=30, K=2\n- d = [2×(1×180 - 3×30)] / [3×2] = [2×90]/6 = 180/6 = 30\n- 2nd angle = 30 + 1×30 = 60 → \"60 1\" ✓\n\n**Implementation approach:**\n- Compute numerator and denominator of d as a fraction\n- Compute K-th angle = A + (K-1)×d, keeping everything as exact fractions\n- Simplify using GCD\n\n```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); a = int(data[idx+1]); k = int(data[idx+2])\n        idx += 3\n        \n        # d = 2*((n-2)*180 - n*a) / (n*(n-1))\n        d_num = 2 * ((n - 2) * 180 - n * a)\n        d_den = n * (n - 1)\n        \n        # K-th angle = a + (k-1)*d = a + (k-1)*d_num/d_den\n        # = (a*d_den + (k-1)*d_num) / d_den\n        num = a * d_den + (k - 1) * d_num\n        den = d_den\n        \n        g = math.gcd(abs(num), abs(den))\n        if g == 0:\n            g = 1\n        num //= g\n        den //= g\n        \n        # Ensure denominator is positive\n        if den < 0:\n            num = -num\n            den = -den\n        \n        out.append(f\"{num} {den}\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

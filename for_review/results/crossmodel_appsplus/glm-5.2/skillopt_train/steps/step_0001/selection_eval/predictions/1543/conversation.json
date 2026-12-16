@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The internal angles of a polygon with $N$ sides sum to $(N-2) \\cdot 180^\\circ$. Given the angles are in arithmetic progression with the smallest angle $A$ and common difference $d$, the sum is:\n\n$$\\sum_{i=1}^{N} (A + (i-1)d) = N \\cdot A + d \\cdot \\frac{N(N-1)}{2} = (N-2) \\cdot 180$$\n\nSolving for $d$:\n\n$$d = \\frac{2 \\cdot ((N-2) \\cdot 180 - N \\cdot A)}{N(N-1)}$$\n\nThe $K$-th angle is $A + (K-1) \\cdot d$. Substituting and simplifying:\n\n$$\\theta_K = A + \\frac{2(K-1)((N-2) \\cdot 180 - N \\cdot A)}{N(N-1)}$$\n\n$$= \\frac{A \\cdot N(N-1) + 2(K-1)((N-2) \\cdot 180 - N \\cdot A)}{N(N-1)}$$\n\nWe compute the numerator and denominator, then reduce by their GCD.\n\n```python\nimport sys\nfrom math import gcd\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); a = int(data[idx+1]); k = int(data[idx+2])\n        idx += 3\n        # Sum of internal angles = (n-2)*180\n        # Angles in AP: a, a+d, ..., a+(n-1)d\n        # n*a + d*n*(n-1)/2 = (n-2)*180\n        # d = 2*((n-2)*180 - n*a) / (n*(n-1))\n        # k-th angle = a + (k-1)*d\n        # = [a*n*(n-1) + 2*(k-1)*((n-2)*180 - n*a)] / [n*(n-1)]\n        num = a * n * (n - 1) + 2 * (k - 1) * ((n - 2) * 180 - n * a)\n        den = n * (n - 1)\n        g = gcd(num, den)\n        if g != 0:\n            num //= g\n            den //= g\n        out.append(f\"{num} {den}\")\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

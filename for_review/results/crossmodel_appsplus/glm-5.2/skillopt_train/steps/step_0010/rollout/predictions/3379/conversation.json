@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom itertools import combinations\n\nEPS = 1e-6\n\ndef solve24(nums):\n    if len(nums) == 1:\n        return abs(nums[0] - 24) < EPS\n    n = len(nums)\n    for i, j in combinations(range(n), 2):\n        rest = [nums[k] for k in range(n) if k != i and k != j]\n        a, b = nums[i], nums[j]\n        candidates = [a + b, a - b, b - a, a * b]\n        if abs(b) > EPS:\n            candidates.append(a / b)\n        if abs(a) > EPS:\n            candidates.append(b / a)\n        for c in candidates:\n            if solve24(rest + [c]):\n                return True\n    return False\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    data = data.replace('[', ' ').replace(']', ' ').replace(',', ' ')\n    nums = [int(x) for x in data.split()]\n    result = solve24(nums)\n    sys.stdout.write('true' if result else 'false')\n    sys.stdout.write('\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\ntrue\n--- want ---\n[True]"
+  }
+]

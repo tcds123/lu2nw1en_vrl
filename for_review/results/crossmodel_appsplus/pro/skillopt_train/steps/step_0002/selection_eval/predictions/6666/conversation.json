@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        x = int(data[idx]); y = int(data[idx+1])\n        idx += 2\n        diff = x - y\n        # We can subtract prime p any number of times.\n        # This means we can reduce x by any multiple of p: k * p.\n        # So we need diff to have a prime divisor p such that we can subtract it an integer number of times.\n        # Since we can subtract p any number of times, we can reduce by diff if diff is a multiple of some prime p.\n        # But wait: diff itself can be composite. If diff is composite, we can choose one of its prime factors p, and subtract it diff/p times.\n        # However, if diff = 1, it has no prime factors (1 is not prime), so it's impossible.\n        # If diff is a prime, we can subtract it once.\n        # If diff > 1 and not prime, it has some prime factor p, and we can subtract p diff/p times.\n        # So the only impossible case is diff = 1.\n        if diff == 1:\n            out.append(\"NO\")\n        else:\n            out.append(\"YES\")\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

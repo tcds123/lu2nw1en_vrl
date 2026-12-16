@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    S = int(data[1])\n    \n    # The minimum number of coins is achieved by using as many coins of value n as possible\n    # because larger coins reduce the count needed.\n    # If S is not a multiple of n, we can replace one n-coin with S % n in the worst case,\n    # but since we have all coins 1..n, we can always achieve the sum with exactly ceil(S / n) coins.\n    # ceil(S / n) = (S + n - 1) // n\n    ans = (S + n - 1) // n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        a = [int(next(it)) for _ in range(n)]\n        # simulate with linked list style, track positions\n        # persons 1..n, initially empty line\n        # we store line as list\n        line = []\n        total = 0\n        for i in range(n):\n            target = a[i]  # 0-indexed person to the right of whom to insert\n            # find index of target in line, if target==0 then put at beginning\n            if target == 0:\n                line.insert(0, i+1)\n            else:\n                # find position of target\n                idx = line.index(target)\n                # insert after target\n                pos = idx + 1\n                left = pos\n                right = len(line) - pos\n                steps = min(left, right)\n                total += steps\n                line.insert(pos, i+1)\n        out.append(str(total))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\nimport random\nfrom collections import defaultdict\n\ndef compute_f_optimal(a):\n    # f(0) = 0\n    # f(2x) = f(x)\n    # f(2x+1) = f(x) + 1\n    # This is just the number of 1-bits in the binary representation of a\n    return a.bit_count()\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    cnt = defaultdict(int)\n    for _ in range(n):\n        val = int(next(it))\n        f_val = val.bit_count()\n        cnt[f_val] += 1\n\n    ans = 0\n    for v in cnt.values():\n        if v >= 2:\n            ans += v * (v - 1) // 2\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

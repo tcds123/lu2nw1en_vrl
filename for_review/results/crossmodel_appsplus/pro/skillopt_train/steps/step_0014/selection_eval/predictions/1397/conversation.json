@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 998244353\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [0] * n\n    b = [0] * n\n    for i in range(n):\n        a[i] = int(next(it))\n        b[i] = int(next(it))\n    \n    fact = [1] * (n + 1)\n    for i in range(1, n + 1):\n        fact[i] = fact[i-1] * i % MOD\n    \n    cnt_a = {}\n    for x in a:\n        cnt_a[x] = cnt_a.get(x, 0) + 1\n    \n    cnt_b = {}\n    for x in b:\n        cnt_b[x] = cnt_b.get(x, 0) + 1\n    \n    sorted_by_a = 1\n    for v in cnt_a.values():\n        sorted_by_a = sorted_by_a * fact[v] % MOD\n    \n    sorted_by_b = 1\n    for v in cnt_b.values():\n        sorted_by_b = sorted_by_b * fact[v] % MOD\n    \n    pairs = list(zip(a, b))\n    pairs.sort()\n    \n    sorted_by_both = 1\n    ok = True\n    for i in range(1, n):\n        if pairs[i-1][1] > pairs[i][1]:\n            ok = False\n            break\n    \n    if ok:\n        i = 0\n        while i < n:\n            j = i\n            while j < n and pairs[j] == pairs[i]:\n                j += 1\n            cnt = j - i\n            sorted_by_both = sorted_by_both * fact[cnt] % MOD\n            i = j\n    else:\n        sorted_by_both = 0\n    \n    bad = (sorted_by_a + sorted_by_b - sorted_by_both) % MOD\n    total = fact[n]\n    ans = (total - bad) % MOD\n    print(ans)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

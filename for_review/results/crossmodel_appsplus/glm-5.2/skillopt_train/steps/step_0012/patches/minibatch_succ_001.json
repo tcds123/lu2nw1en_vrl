@@ -1,0 +1,30 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Precompute reachability arrays (e.g., up[i], down[i]) for O(1) range-query validation of sequence properties like ladders",
+    "Process events in reverse order to reconstruct hidden state (e.g., assign placements by reverse-processing buy events with a min-heap)",
+    "Reduce sign-assignment problems to 2-coloring: fix one element's sign, determine others by checking if pairwise distance equals sum or difference of magnitudes",
+    "Check structural graph properties (tree = connected + exactly n-1 edges) before complex traversal"
+  ],
+  "patch": {
+    "reasoning": "These 8 successful trajectories share common algorithmic patterns not yet covered in the skill document. The patterns are broadly applicable: precomputed reachability arrays for range queries, reverse-order processing for state reconstruction, sign-assignment via 2-coloring, and structural property checks. These appeared across multiple trajectories and represent generalizable competitive programming techniques.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "### Precomputed Reachability Arrays for Range Queries\nWhen answering many range queries about whether a subarray satisfies a monotonic property (e.g., \"is a ladder\" = non-decreasing then non-increasing), precompute for each index `i` the farthest index `up[i]` such that `a[i..up[i]]` is non-decreasing, and `down[i]` for non-increasing. Then a query `[l, r]` is a ladder if `up[l] >= r` or `down[l] >= r` or `down[up[l]+1] >= r`. This makes each query O(1) after O(n) preprocessing:\n```python\nup = [0]*(n+2); up[n] = n\nfor i in range(n-1, 0, -1):\n    up[i] = up[i+1] if a[i] <= a[i+1] else i\n```"
+      },
+      {
+        "op": "insert_after",
+        "target": "### Precomputed Reachability Arrays for Range Queries",
+        "content": "### Reverse-Order Processing for State Reconstruction\nWhen events add items to a collection and remove the minimum/maximum, process events in reverse to reconstruct hidden state. In reverse, a removal becomes an insertion (push onto heap) and an addition becomes a removal (pop the minimum). This works because the item removed at time `t` must have been added before `t`, so in reverse it becomes available for the most recent preceding addition:\n```python\nheap = []; placement = [0]*n; pi = n-1\nfor i in range(2*n-1, -1, -1):\n    if events[i][0] == '-':\n        heapq.heappush(heap, events[i][1])\n    else:\n        if not heap: print(\"NO\"); return\n        placement[pi] = heapq.heappop(heap); pi -= 1\n```\nAlways verify the reconstructed state with a forward simulation."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Greedy Matching by Complementary Signatures",
+        "content": "### Sign Assignment via 2-Coloring from Distance Matrix\nWhen given a distance matrix `B[i][j] = |A[i] - A[j]|` and a fixed reference `A[1] = 0`, determine each element's sign relative to a fixed element (e.g., `A[2]` is negative for lexicographic minimality). For element `i`, if `B[ref][i] == B[1][ref] + B[1][i]`, the signs are opposite; if `B[ref][i] == abs(B[1][ref] - B[1][i])`, the signs are the same. This reduces to a 2-coloring problem where one element's sign is fixed and all others are determined by their relationship to it.\n\n### Structural Graph Property Check Before Traversal\nWhen checking if a graph is a valid tree (connected + no redundant edges), first check `m == n - 1` (edge count), then use union-find to verify no cycles and full connectivity. This is O(n α(n)) and avoids building adjacency lists or running BFS/DFS:\n```python\nif m != n - 1: print(\"no\"); return\n# union-find: if find(a) == find(b) at any edge, cycle detected → invalid\n# after all unions, check all nodes share one root\n```"
+      }
+    ]
+  },
+  "source_type": "success"
+}

@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Material transformation with tree-structured conversion rates: iterative post-order traversal without recursion, capping deficit/surplus to avoid huge integers",
+    "Maximum weight closure reduction to min-cut / max-flow (Dinic) for profit/weight tradeoffs with vertex costs and edge profits",
+    "Grouping by frequency for nesting/chaining problems where equal elements cannot be contained within each other: answer = max frequency",
+    "Quick combinatorial condition for grid/rectangle tiling or rearrangement: dimension parity determines feasibility without simulation"
+  ],
+  "patch": {
+    "reasoning": "The observed batch shows several algorithmic patterns not yet covered: (1) iterative post-order tree processing with overflow caps for material transformation problems, (2) max-weight closure via min-cut (Dinic) for subgraph profit optimization, (3) frequency-based nesting argument (visible boxes/min chains = max frequency), and (4) parity-based conditions for tiling/rearrangement problems. Encoding these will help agents recognize and apply these proven templates.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Tree Propagation with Overflow Caps\n- For problems where material can be transformed between parent and child (lossy downward, 1:1 upward), process nodes in iterative post-order.\n- Accumulate `total = initial_amount + sum(surplus_from_children) - sum(deficit_to_children * factor)`.\n- Cap intermediate values at `INF = 10**18` (or other bounds based on total possible supply) to avoid huge integer blowups. If `total` drops below `-INF`, treat as impossible.\n- At the root, if final surplus ≥ 0 the requirement is satisfiable."
+      },
+      {
+        "op": "append",
+        "content": "\n## Maximum Weight Closure via Min-Cut\n- For problems maximizing `sum(edge_weights) - sum(vertex_costs)` in a chosen subgraph, model as a closure problem: source → edge nodes (capacity `w`), edge nodes → endpoint vertices (capacity INF), vertices → sink (capacity `cost`).\n- Answer = `total_w - max_flow`. Use Dinic with `N ≤ 2000`, `E ≤ 4000` for fast execution."
+      },
+      {
+        "op": "append",
+        "content": "\n## Nesting/Chaining via Frequency Analysis\n- When items must be nested in strictly larger containers and equal-sized items cannot contain each other, the minimum number of visible (top-level) containers equals the maximum frequency of any size.\n- This applies to problems like 'minimize visible boxes' or 'partition into increasing subsequences'."
+      },
+      {
+        "op": "append",
+        "content": "\n## Grid Rearrangement via Parity Check\n- For problems asking if a grid's occupants can move to adjacent cells (left/right/top/bottom) forming a perfect matching, the answer is YES iff at least one dimension is even. This avoids flow/simulation."
+      }
+    ]
+  },
+  "source_type": "success"
+}

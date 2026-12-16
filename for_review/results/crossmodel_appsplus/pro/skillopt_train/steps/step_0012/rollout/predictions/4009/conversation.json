@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    it = iter(data)\n    N = next(it)\n    D = next(it)\n    A = next(it)\n    \n    monsters = []\n    for _ in range(N):\n        x = next(it)\n        h = next(it)\n        monsters.append((x, h))\n    \n    # sort by coordinate\n    monsters.sort(key=lambda t: t[0])\n    \n    X = [m[0] for m in monsters]\n    H = [m[1] for m in monsters]\n    \n    # diff array for damage applied at each monster's position\n    # we will accumulate applied damage via sweep\n    diff = [0] * (N + 1)  # diff[i] applies to i-th monster\n    cur_damage = 0\n    ans = 0\n    \n    # two-pointer to find rightmost index that a bomb at X[i] can reach\n    # right[i] = max index j such that X[j] <= X[i] + 2*D\n    right = [0] * N\n    r = 0\n    for i in range(N):\n        while r < N and X[r] <= X[i] + 2 * D:\n            r += 1\n        right[i] = r - 1\n    \n    for i in range(N):\n        cur_damage += diff[i]\n        remaining = H[i] - cur_damage\n        if remaining > 0:\n            # number of bombs needed specifically at this position\n            bombs_needed = (remaining + A - 1) // A\n            ans += bombs_needed\n            damage_add = bombs_needed * A\n            cur_damage += damage_add\n            # apply damage to all monsters within range [i, right[i]]\n            diff[i] += damage_add\n            if right[i] + 1 < N:\n                diff[right[i] + 1] -= damage_add\n    \n    print(ans)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

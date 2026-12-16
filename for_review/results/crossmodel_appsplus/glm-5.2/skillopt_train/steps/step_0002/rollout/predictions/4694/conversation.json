@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if len(data) < 2:\n        return\n    s = data[0]\n    t = data[1]\n    n = len(s)\n\n    # Precompute next occurrence positions for each character in s\n    # nxt[i][c] = smallest j >= i such that s[j] == c, or -1 if none\n    nxt = [[-1] * 26 for _ in range(n + 1)]\n    for c in range(26):\n        nxt[n][c] = -1\n    for i in range(n - 1, -1, -1):\n        for c in range(26):\n            nxt[i][c] = nxt[i + 1][c]\n        nxt[i][ord(s[i]) - 97] = i\n\n    cycles = 0\n    pos = 0  # current position in s (0-indexed), next character to consider is s[pos]\n\n    for ch in t:\n        c = ord(ch) - 97\n        j = nxt[pos][c]\n        if j == -1:\n            # Need to wrap to next copy of s\n            cycles += 1\n            j = nxt[0][c]\n            if j == -1:\n                # Character ch never appears in s\n                print(-1)\n                return\n        pos = j + 1  # move past the matched character\n\n    # Total characters used = cycles full copies + pos characters in current copy\n    print(cycles * n + pos)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

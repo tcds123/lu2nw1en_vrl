@@ -1,0 +1,30 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Brute-force enumeration over small state spaces (e.g., 6^n for n<=7) instead of complex greedy/DP",
+    "Greedy two-pointer simulation for turn-based games with sorted lists",
+    "Line-based parsing with split('\\n') when input lines contain embedded strings with spaces",
+    "Ceiling division via (abs(s) + x - 1) // x for min-items-to-cover problems"
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and represent generalizable strategies not yet covered in the skill. Brute-force enumeration is a key fallback when state spaces are small. Two-pointer greedy is a common game-theory pattern. Line-based parsing handles string inputs with spaces. Ceiling division is a recurring mathematical shortcut.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Combinatorial Counting via Category Products",
+        "content": "### Brute-Force Enumeration for Small State Spaces\nWhen the problem has a small parameter (e.g., n ≤ 7) and involves assigning values or configurations, enumerate all possibilities via base-N encoding rather than attempting complex greedy or DP:\n```python\nfor mask in range(base ** n):\n    vals = [0] * n\n    t = mask\n    for i in range(n):\n        vals[i] = t % base\n        t //= base\n    # evaluate this assignment\n```\nThis is feasible when `base ** n` is small (e.g., 6^7 ≈ 280K). Always check constraints to confirm the search space is tractable before committing to brute force.\n\n### Greedy Two-Pointer for Turn-Based Games\nWhen two players alternate turns picking from sorted lists (either taking their own best item or removing the opponent's best), sort both lists descending and use two pointers with a turn counter:\n```python\na.sort(reverse=True); b.sort(reverse=True)\ni = j = 0; turn = 0  # 0 = player A, 1 = player B\nwhile i < n or j < n:\n    if turn == 0:\n        if i < n and (j >= n or a[i] >= b[j]):\n            score_a += a[i]; i += 1  # take own best\n        else:\n            j += 1  # remove opponent's best\n    else:\n        # symmetric for player B\n    turn ^= 1\n```\nThe key insight: on each turn, compare the top of your own list vs the opponent's list—take whichever is larger (or remove opponent's if theirs is larger)."
+      },
+      {
+        "op": "insert_after",
+        "target": "- If the input is a list of strings (e.g., `[\"c3\", \"d4\"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.",
+        "content": "- **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.",
+        "content": "- **Ceiling division for min-count**: When computing the minimum number of items of max value `x` needed to cover a sum `s`, use ceiling division: `(abs(s) + x - 1) // x`. Handle `s == 0` as a special case returning 0 before applying the formula."
+      }
+    ]
+  },
+  "source_type": "success"
+}

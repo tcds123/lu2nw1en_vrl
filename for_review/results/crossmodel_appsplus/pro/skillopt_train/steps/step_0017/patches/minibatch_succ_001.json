@@ -1,0 +1,16 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Trajectories consistently avoid any natural‑language text before/after the code block or inside it beyond minimal # comments.",
+    "All solutions use `sys.stdin.read().split()` and parse tokens via `iter` or indexing, then loop exactly N times.",
+    "When output has multiple lines per test case or per answer, agents accumulate strings in a list and join with `\\n` before writing once via `sys.stdout.write` or `print`.",
+    "Agents convert 1‑based indexing in problem statements (managers, days) to 0‑based for internal arrays and convert back when printing.",
+    "Several solutions compute two‑pass greedies (earliest/latest feasible placements) to identify forced choices in scheduling/ordering problems.",
+    "For DP with large state values, agents use dictionaries keyed by value (or prime factorization) instead of full arrays, generating divisors on the fly."
+  ],
+  "patch": {
+    "reasoning": "The skill already covers most of the observed patterns (input handling, output buffering, type checks, recursion/DFS, two‑pointer, prefix sums, DP grouping). None of the 8 trajectories exhibited a new, batch‑wide behavior that is not already codified. The existing rules were followed precisely by all successful agents. Adding more rules would only bloat the skill without improving performance, so a zero‑edit patch is appropriate.",
+    "edits": []
+  },
+  "source_type": "success"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    q = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    # difference array to count how many times each index is queried\n    diff = [0] * (n + 2)  # 1-indexed, extra space for end+1\n    for _ in range(q):\n        l = int(next(it))\n        r = int(next(it))\n        diff[l] += 1\n        diff[r + 1] -= 1\n    freq = [0] * (n + 1)\n    cur = 0\n    for i in range(1, n + 1):\n        cur += diff[i]\n        freq[i] = cur\n    # we don't need index 0, but we can just slice from 1\n    freq = freq[1:]  # length n\n    freq.sort(reverse=True)\n    a.sort(reverse=True)\n    ans = 0\n    for f, val in zip(freq, a):\n        ans += f * val\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

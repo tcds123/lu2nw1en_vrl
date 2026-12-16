@@ -1,0 +1,57 @@
+{
+  "step": 9,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 12,
+  "failure_patterns": [
+    {
+      "pattern": "IncompleteTrajectory: Trajectories terminated with nonzero returncode=1 due to truncated, corrupt, or syntactically incomplete output (trajectory 1 truncated mid-code, trajectory 2 has formatting issue, trajectory 3 filled with massive non-code rambling).",
+      "count": 4,
+      "task_ids": [
+        "1080",
+        "1617",
+        "3837",
+        "3840"
+      ]
+    },
+    {
+      "pattern": "AlgorithmicError: Trajectory 4 has correct output format but wrong answer on water-bottle tilting geometry (80.91 vs 89.75), indicating incorrect formula or missing case handling.",
+      "count": 6,
+      "task_ids": [
+        "1348",
+        "2208",
+        "3544",
+        "4360",
+        "545",
+        "5509"
+      ]
+    },
+    {
+      "pattern": "timeout",
+      "count": 2,
+      "task_ids": [
+        "485",
+        "5716"
+      ]
+    }
+  ],
+  "score_before": 0.5353535353535354,
+  "score_after": 0.5151515151515151,
+  "rejected_edits": [
+    {
+      "op": "replace",
+      "content": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY ONE ```python ... ``` code block. First char = ```, last chars = ``` (no trailing whitespace).\n- INSIDE the block, ONLY valid Python code. NO markdown, NO commentary, NO rambling. If you output ANY non-code character, DELETE IT IMMEDIATELY. Non-code output = INSTANT FAILURE.\n- TRUNCATION = INSTANT FAILURE. If you are near the token limit, DELETE EVERYTHING except the code and the closing fence. The closing ``` MUST be the final bytes.\n- Before writing ANY output, check sample output type. List → `print(your_list)`. Float → `print(f'{val:.10f}'.rstrip('0').rstrip('.'))`. String with quotes → `print(f'\"{result}\"')`.",
+      "target": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- For floating-point results, strip superfluous trailing zeros: use `print(f'{result:.10f}'.rstrip('0').rstrip('.'))` or `print(str(result).rstrip('0').rstrip('.'))` to avoid printing `2100.0000000000` when `2100.0` is expected.\n- For integer results, ensure you output exactly the expected Python type. If the sample output shows a list (e.g., `[9]`, `[0]`), you MUST print a list, not a bare integer. Use `print([result])` if a single-element list is needed. Verify against the sample output character-by-character."
+    },
+    {
+      "op": "append",
+      "content": "\n## Emergency Anti-Ramble Protocol\n- The MOMENT you catch yourself typing natural language, roleplay, apologies, or anything that is NOT Python code inside the block, STOP. DELETE all non-code tokens immediately. Then write the remaining code and the closing ``` fence.\n- If your code block is incomplete, sacrifice ALL commentary to finish the block. An incomplete block fails 100%; missing commentary costs 0%.",
+      "target": ""
+    },
+    {
+      "op": "append",
+      "content": "## Growth Caps and Early Termination\n- When dealing with rapidly growing sequences (factorials, LCMs, powers), find a small threshold beyond which the value exceeds the maximum possible input/relevant bound. If the parameter surpasses that threshold, output a fixed answer (\"No\", 0, etc.) without further computation.\n- Exit early during iterative generation once the value exceeds the bound to avoid unnecessary work.",
+      "target": ""
+    }
+  ]
+}

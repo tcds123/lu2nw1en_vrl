@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    X = int(data[1])\n    D = int(data[2])\n\n    if D == 0:\n        if X == 0:\n            print(1)\n        else:\n            print(N + 1)\n        return\n\n    groups = {}\n    for k in range(N + 1):\n        # Sum of k chosen elements: k*X + D * k*(k-1)/2\n        # S - T = 2*sum - total_sum = 2*k*X + D*k*(k-1) - D*N*(N-1)/2\n        # Group by parity of k (since D*k*(k-1) is always even, parity of S-T\n        # is determined by k mod 2 when D is odd).\n        groups.setdefault(k & 1, []).append(k)\n\n    total = 0\n    for ks in groups.values():\n        # For each k, S-T ranges over an arithmetic progression with step 2*D.\n        # Within a parity group, these progressions share the same step,\n        # so we can merge intervals and count distinct values.\n        intervals = []\n        for k in ks:\n            lo = 2 * k * X + D * k * (k - 1)\n            hi = lo + 2 * D * k\n            if D < 0:\n                lo, hi = hi, lo\n            intervals.append((lo, hi))\n        intervals.sort()\n        merged_lo = intervals[0][0]\n        merged_hi = intervals[0][1]\n        for lo, hi in intervals[1:]:\n            if lo <= merged_hi:\n                if hi > merged_hi:\n                    merged_hi = hi\n            else:\n                total += (merged_hi - merged_lo) // (2 * abs(D)) + 1\n                merged_lo = lo\n                merged_hi = hi\n        total += (merged_hi - merged_lo) // (2 * abs(D)) + 1\n\n    print(total)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n91\n--- want ---\n299"
+  }
+]

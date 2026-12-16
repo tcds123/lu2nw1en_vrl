@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        a = []\n        for i in range(n):\n            row = []\n            for j in range(m):\n                row.append(int(data[idx])); idx += 1\n            a.append(row)\n        \n        total = 0\n        for i in range((n + 1) // 2):\n            for j in range((m + 1) // 2):\n                # collect all symmetric positions\n                positions = [(i, j)]\n                mi = n - 1 - i\n                mj = m - 1 - j\n                if mi != i:\n                    positions.append((mi, j))\n                if mj != j:\n                    positions.append((i, mj))\n                if mi != i and mj != j:\n                    positions.append((mi, mj))\n                \n                vals = [a[x][y] for x, y in positions]\n                vals.sort()\n                median = vals[len(vals) // 2]\n                for v in vals:\n                    total += abs(v - median)\n        out.append(str(total))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Lucky numbers use digits 7 and 8 only. For length exactly k, there are 2^k numbers. Summing for lengths 1 to n: 2^1 + 2^2 + ... + 2^n = 2^(n+1) - 2.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    print((1 << (n + 1)) - 2)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

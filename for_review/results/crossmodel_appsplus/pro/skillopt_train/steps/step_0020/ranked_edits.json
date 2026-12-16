@@ -1,0 +1,25 @@
+{
+  "reasoning": "Failure patches address critical issues (output prose causing truncation, type/case mismatches) and are preserved as-is with their high support_count. Success patches add useful patterns that don't conflict with failure edits. Since the failure patch 'Absolute Silence Outside Code Fence' partially overlaps with existing 'Output — ABSOLUTE REQUIREMENT' section, I append it separately. 'Pre-Output Type & Case Scrutiny' is inserted after the target header as specified. All six success edits are appended since they cover distinct patterns not in the skill. The success patch about 'Inferring Hidden Constants' and 'Redundant Island' have lower merge_level=1 but are retained as they add unique content. [optimizer-ranked: selected 2/8 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "## Before You Write ANY Output",
+      "content": "\n## Pre-Output Type & Case Scrutiny\n- Inspect the problem's sample output to determine the EXACT required Python type and casing:\n  * If the sample shows floats like `2.0`, `0.125`, convert your result to float and print with `print(f'{ans:.10f}'.rstrip('0').rstrip('.'))`. Do NOT print an integer when a float is expected.\n  * If the sample shows strings with mixed case like `Yes`, `No`, `YES`, `NO`, `True`, `False`, match the casing character-for-character. Never output uppercase when the sample uses title-case, and vice versa.\n- After writing your `print` statement, mentally compare your output casing and type to the sample. Fix any discrepancy before closing the code block.\n",
+      "support_count": 5,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "## Segment Tree with Level-Dependent Operations\n- When building a segment tree where the operation alternates per level (e.g., OR then XOR then OR...), compute the depth of a node using its index: `depth = n + 1 - idx.bit_length()` where leaves have index in `[size, 2*size-1]` and `size = 1 << n`.\n- Use this depth to decide the merge operation: `if depth % 2 == 1: tree[i] = left | right else: tree[i] = left ^ right`. This avoids level-by-level loops and works for point updates by propagating up from the leaf while recomputing with the same depth rule.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "I evaluated each edit against the ranking criteria. Edit 1 (Pre-Output Type & Case Scrutiny) has the highest priority because it addresses a systematic failure pattern: mismatches in output type (e.g., integer vs float) or casing (e.g., 'Yes' vs 'YES') are extremely common and automatable errors that cause WA. It directly complements the existing 'Before You Write ANY Output' section by adding concrete, actionable type and case checks. Edit 4 (Segment Tree with Level-Dependent Operations) ranks next because it is a highly actionable, general technique for a specific but recurring pattern (level-dependent segment trees) that is not currently covered in the skill; it provides clear, concise code logic that prevents bugs. Edits 5, 6, 7 are also strong but are more specific to particular problem types than the broad, systematic output scrutiny of Edit 1. Edit 0 reinforces existing silence rules (lower complementarity), Edit 2 targets hidden constants (lower generality), Edit 3 is a specific reduction (lower generality). With budget 2, Edit 1 and Edit 4 maximize systematic impact and complementarity.",
+    "selected_indices": [
+      1,
+      4
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Guard clauses at the very beginning to check impossible conditions and return immediately, keeping the main logic focused.",
+    "Bipartite coloring (2-color DFS/BFS) used to detect odd-length cycles and analyze component structure.",
+    "Iterating with an index pointer over a token list as an alternative to iter(data), using int(data[idx]) and idx+=1.",
+    "Accumulating outputs in a list and writing with sys.stdout.write('\\n'.join(out_lines)) for multi-test-case problems.",
+    "Using -1 sentinel arrays for unvisited state and checking before processing.",
+    "Mathematical reduction of problem constraints: checking parity counts and capacities separately before greedy assignment."
+  ],
+  "patch": {
+    "reasoning": "Across 8 successful trajectories, several common patterns appear that are not yet in the skill: (1) early guard clauses that reject impossible inputs before the main algorithm runs, keeping the core logic simple; (2) bipartite coloring to detect odd cycles and decompose graphs; (3) index-based token parsing as an alternative to iter(); (4) output accumulation in a list for multi-test-case problems; (5) -1 sentinel initialization for unvisited states; (6) capacity/parity pre-checks before greedy assignment. The most broadly useful patterns worth encoding are early guard clauses (already partially covered, but reinforce), bipartite coloring for cycle detection, and index-based token access (since both iter and index patterns are used successfully).",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "## Edge Cases via Guard Clauses",
+        "content": "\n- Extend this pattern: before entering the main loop, apply necessary-condition checks (capacity, parity, immediate contradictions). If the condition fails, output the failure result and exit immediately. This avoids deep nesting and keeps the main algorithm clean."
+      },
+      {
+        "op": "append",
+        "content": "\n## Bipartite Coloring for Cycle Detection\n- When a problem asks about odd-length cycles or requires checking whether a graph is bipartite, use a DFS/BFS 2-coloring (`color = [-1]*n`). -1 means unvisited. Color each node with 0/1, and if a neighbor has the same color, an odd cycle exists.\n- After coloring, components can be analyzed by counting nodes of each color. This decomposes the graph into left/right parts useful for counting potential edges."
+      },
+      {
+        "op": "append",
+        "content": "\n## Index-Based Token Parsing\n- Besides using `it = iter(data)`, another valid pattern is to keep an integer index `idx` into the token list `data`, doing `val = int(data[idx]); idx += 1`. This is useful when you need random access or look-ahead. Both patterns are acceptable as long as tokens are consumed from the same `sys.stdin.read().split()` source."
+      }
+    ]
+  },
+  "source_type": "success"
+}

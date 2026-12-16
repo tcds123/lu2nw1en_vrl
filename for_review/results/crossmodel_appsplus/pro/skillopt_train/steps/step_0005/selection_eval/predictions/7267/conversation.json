@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        m = int(next(it))\n        position = [int(next(it)) for _ in range(n)]\n        position.sort()\n        \n        lo = 1\n        hi = position[-1] - position[0]\n        ans = 0\n        \n        while lo <= hi:\n            mid = (lo + hi) // 2\n            count = 1\n            last_pos = position[0]\n            for i in range(1, n):\n                if position[i] - last_pos >= mid:\n                    count += 1\n                    last_pos = position[i]\n                    if count >= m:\n                        break\n            if count >= m:\n                ans = mid\n                lo = mid + 1\n            else:\n                hi = mid - 1\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

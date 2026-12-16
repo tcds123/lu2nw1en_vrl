@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef length_of_lis(nums):\n    if not nums:\n        return 0\n    dp = [1] * len(nums)\n    for i in range(len(nums)):\n        for j in range(i):\n            if nums[j] < nums[i]:\n                dp[i] = max(dp[i], dp[j] + 1)\n    return max(dp)\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    # The input is expected to be a Python list representation, e.g., [10,9,2,5,3,7,101,18]\n    # We safely evaluate it to a list.\n    # Remove whitespace and evaluate\n    nums = eval(data)\n    ans = length_of_lis(nums)\n    print(ans)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n[4]"
+  }
+]

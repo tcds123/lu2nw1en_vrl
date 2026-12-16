@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    # positions of each character in the original string\n    pos = {chr(ord('a') + i): [] for i in range(26)}\n    for idx, ch in enumerate(s):\n        pos[ch].append(idx)\n    \n    # target[i] = original index of the character that should end up at position i\n    target = [0] * n\n    for i in range(n):\n        ch = s[n - 1 - i]\n        target[i] = pos[ch].pop(0)\n    \n    # count inversions in target using Fenwick tree\n    size = n + 2\n    bit = [0] * size\n    \n    def bit_add(idx, val):\n        while idx < size:\n            bit[idx] += val\n            idx += idx & (-idx)\n    \n    def bit_sum(idx):\n        res = 0\n        while idx > 0:\n            res += bit[idx]\n            idx -= idx & (-idx)\n        return res\n    \n    inv = 0\n    for i in range(n - 1, -1, -1):\n        inv += bit_sum(target[i] + 1)\n        bit_add(target[i] + 1, 1)\n    \n    print(inv)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

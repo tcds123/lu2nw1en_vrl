@@ -1,0 +1,29 @@
+{
+  "batch_size": 2,
+  "failure_summary": [
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 1,
+      "description": "Longest non-increasing subsequence logic inverted: computed decreasing (>=) instead of non-decreasing (<=) to get minimum number of strictly increasing subsequences."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 1,
+      "description": "Output printed as bare quoted string '\"ana\"' but expected output wrapped in a list, i.e., ['\"ana\"']."
+    }
+  ],
+  "patch": {
+    "reasoning": "Two distinct failure modes across the batch. Trajectory 1 (task 6074) uses the wrong comparator in patience sorting: for minimum colors to partition into strictly increasing subsequences, we need the size of the longest non-decreasing (A_i >= A_j) subsequence, but the code searched for decreasing (A_i > A_j) by looking for tails < x. The skill currently has no guidance on this Dilworth/patience-sorting pattern. Trajectory 2 (task 509) has a novel output format issue: the expected output is a list containing a quoted string, e.g., ['\"ana\"'], but the agent printed a bare quoted string. Existing skill rules cover printing lists but not the combination of list wrapping with string quoting. Both patterns are likely to recur. Propose two edits: (1) append a note on patience sorting for coloring/subsequence partitioning, and (2) append a rule to inspect the exact wrapper type required (list vs bare) before printing, especially when the sample output shows list syntax.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Minimum Colors for Strictly Increasing Subsequences (Patience Sorting)\n- When partitioning a sequence into strictly increasing subsequences (same color => A_i < A_j), the minimum number of colors equals the length of the longest non-decreasing subsequence (A_i >= A_j).\n- Compute this with patience sorting: maintain a list `tails` where `tails[k]` is the minimum possible tail of a non-decreasing subsequence of length k+1. For each element x, binary search for the first tail that is **> x** (not `< x`), because we can append x to a chain ending with a value > x. Replace that tail with x, or append if x is >= all tails.\n- Common pitfall: searching for `< x` computes the longest strictly decreasing subsequence instead. Always double-check the comparator direction against the problem condition."
+      },
+      {
+        "op": "append",
+        "content": "\n## Output Wrapper Verification\n- Before printing, inspect the sample output to determine whether the result must be wrapped in a container (list, tuple) even if it is a single value. E.g., if the sample shows `['\"ana\"']`, you must print a Python list containing the quoted string: `print([f'\"{result}\"'])` or `print(['\"' + result + '\"'])`.\n- Do not assume a bare value is acceptable just because the logical answer is a string or number; match the exact container syntax shown in the sample."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

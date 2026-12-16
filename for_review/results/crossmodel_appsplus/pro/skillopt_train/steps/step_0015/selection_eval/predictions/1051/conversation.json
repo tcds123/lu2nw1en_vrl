@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        A = [int(next(it)) for _ in range(N)]\n        \n        # The line is represented as a doubly-linked list concept,\n        # but we can simulate positions with an array representing \n        # the current order of people.\n        # However, simulating O(N^2) per test is fine as N <= 100.\n        \n        # We'll maintain the sequence (list) of people currently sitting.\n        # Initially empty.\n        seq = []\n        total_steps = 0\n        \n        for i in range(1, N + 1):\n            target = A[i - 1]\n            if target == 0:\n                # i goes to the leftmost end\n                # No steps needed because we just add to the left?\n                # Wait, the rule says: \"if A[i] = 0, then this person just stands at the leftmost end of the line.\"\n                # No steps are needed because no one is moved? But let's check example: first person A[1]=0, steps=0.\n                # So just insert at index 0.\n                seq.insert(0, i)\n            else:\n                # Find the index of target person in seq\n                idx = seq.index(target)\n                # Person i sits to the immediate right of target, so position = idx + 1\n                left_count = idx + 1  # number of persons to the left of the new spot\n                right_count = len(seq) - (idx + 1)  # number of persons to the right of the new spot\n                \n                # We can move left group leftwards (each takes 1 step), or right group rightwards.\n                # The minimum of the two is the steps added.\n                steps = min(left_count, right_count)\n                total_steps += steps\n                \n                # Insert at position idx + 1\n                seq.insert(idx + 1, i)\n        \n        out_lines.append(str(total_steps))\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

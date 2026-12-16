@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s = data[0].strip()\n    t = data[1].strip()\n    n = len(s)\n    \n    # Build mapping: for each position, s[i] should map to t[i]\n    # If keys are swapped in pairs, then the permutation is product of transpositions\n    # meaning each element is either fixed or part of a 2-cycle\n    \n    mapping = {}\n    possible = True\n    for i in range(n):\n        a, b = s[i], t[i]\n        if a in mapping:\n            if mapping[a] != b:\n                possible = False\n                break\n        else:\n            mapping[a] = b\n    \n    if not possible:\n        print(-1)\n        return\n    \n    # Check that mapping is an involution (product of disjoint transpositions)\n    # For each a, mapping[mapping[a]] must equal a\n    visited = set()\n    pairs = []\n    for a in sorted(mapping.keys()):\n        if a in visited:\n            continue\n        b = mapping[a]\n        if a == b:\n            # fixed point, no swap needed\n            visited.add(a)\n            continue\n        # b must map back to a\n        if b not in mapping or mapping[b] != a:\n            possible = False\n            break\n        visited.add(a)\n        visited.add(b)\n        pairs.append((a, b))\n    \n    if not possible:\n        print(-1)\n        return\n    \n    print(len(pairs))\n    for a, b in pairs:\n        print(f\"{a} {b}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    # For each possible remainder target r in 0..k-1 we will find the maximum length\n    # subarray that we can turn into all having remainder r with at most m operations.\n    # For an element a[i]:\n    #   d = a[i] % k\n    #   If we want remainder r:\n    #     need = (r - d) mod k\n    #   Since we can increment only? Actually we can do +1 or -1, each costs 1.\n    #   The minimum number of operations to change remainder from d to r is min(need, k - need).\n    #   Because we can go forward by need steps or backward by k-need steps.\n    ans = 0\n    for r in range(k):\n        cost = [0] * n\n        for i in range(n):\n            d = a[i] % k\n            need = (r - d) % k\n            cost[i] = min(need, k - need)\n        \n        # Now we need the longest subarray with sum of cost <= m\n        left = 0\n        cur_sum = 0\n        for right in range(n):\n            cur_sum += cost[right]\n            while cur_sum > m and left <= right:\n                cur_sum -= cost[left]\n                left += 1\n            ans = max(ans, right - left + 1)\n    \n    out = str(ans)\n    sys.stdout.write(out)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

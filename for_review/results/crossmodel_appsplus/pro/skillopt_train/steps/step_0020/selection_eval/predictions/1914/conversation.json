@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    outputs = []\n    idx = 0\n    t = len(data)\n    # The problem description is for a single integer k, but we handle multiple testcases just in case.\n    while idx < t:\n        k = int(data[idx])\n        idx += 1\n        # Generate Fibonacci numbers up to k\n        fib = [1, 1]\n        while fib[-1] < k:\n            fib.append(fib[-1] + fib[-2])\n        cnt = 0\n        # Greedy: subtract the largest Fibonacci number not exceeding current k\n        i = len(fib) - 1\n        while k > 0:\n            while fib[i] > k:\n                i -= 1\n            k -= fib[i]\n            cnt += 1\n        outputs.append(str(cnt))\n    sys.stdout.write(\"\\n\".join(outputs))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

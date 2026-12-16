@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a = int(data[0])\n    b = int(data[1])\n    x = int(data[2])\n\n    # Volume when the water level exactly reaches the top edge of the base\n    V_critical = a * a * b / 2\n\n    if x >= V_critical:\n        # Water fills more than half: the limiting surface passes through the\n        # top edge of the base. The empty space forms a triangular prism.\n        # tan(theta) = 2 * (a^2 * b - x) / a^3\n        theta_rad = math.atan(2 * (a * a * b - x) / (a ** 3))\n    else:\n        # Water fills less than half: the limiting surface passes through the\n        # bottom edge of the base. The water forms a triangular prism.\n        # tan(theta) = a * b^2 / (2 * x)\n        theta_rad = math.atan(a * b * b / (2 * x))\n\n    theta_deg = math.degrees(theta_rad)\n    print(f\"{theta_deg:.10f}\")\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n89.7453537677\n--- want ---\n89.74535376772715"
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 4,
+      "description": "Trajectories exited with nonzero returncode=1, agents' outputs were truncated or syntactically incomplete before code block could be executed successfully."
+    },
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 3,
+      "description": "Agents produced logically flawed algorithms for ranking, scheduling, or array construction tasks, outputting wrong numeric values or sequences."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 1,
+      "description": "Agent printed bare integer 0 instead of list [2] for expected list output."
+    }
+  ],
+  "patch": {
+    "reasoning": "Four of eight trajectories failed with nonzero returncode=1, indicating truncated output/agent stopped prematurely. Three others had algorithmic bugs. The format mismatch (bare int vs list) is already covered in the skill. To reduce truncation failures and improve general algorithmic robustness, we add guidelines requiring agents to generate complete, minimal-commentary code blocks, use iterative BFS/DFS instead of recursion for deep/large problems (two failures had recursion-based code that likely hit limits), and pre-write termination conditions for search loops to avoid infinite loops or early exits.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Preventing Truncation and Runtime Errors\n- Prefer iterative BFS/DFS using explicit stacks/queues over recursion for problems with grids up to 500x500 (250k cells) or trees up to 100k nodes. If you must use recursion, add `sys.setrecursionlimit(1000000)` at the top.\n- Always write complete code with a single `print` or `sys.stdout.write` of the answer; avoid verbose commentary inside the final code block.\n- Before writing the final code block, strip all debugging `print`s and ensure the program can reach the output statement; an incomplete code block results in immediate failure."
+      },
+      {
+        "op": "append",
+        "content": "\n## Completing Trajectories\n- If you realize the code block is becoming too long, drop ALL explanatory text and commentary — only the Python code matters. The closing ``` must be the final characters of your output."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

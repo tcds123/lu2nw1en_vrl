@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Let me analyze this problem.\n\nWe have n sticks. Each turn, a player removes exactly k sticks from left or right. Sasha goes first. Game ends when fewer than k sticks remain. Sasha wins if he makes strictly more moves than Lena.\n\nThe key insight: each move removes exactly k sticks. The total number of moves is floor(n/k). If this is odd, Sasha makes one more move than Lena (Sasha gets moves 1, 3, 5, ... and Lena gets 2, 4, 6, ...). If even, they make equal moves.\n\nSo Sasha wins iff floor(n/k) is odd, which is equivalent to (n // k) % 2 == 1.\n\nLet me verify:\n- Example 1: n=1, k=1. n//k = 1, which is odd → YES ✓\n- Example 2: n=10, k=4. n//k = 2, which is even → NO ✓\n\nThe direction of removal doesn't matter since we always remove exactly k sticks, and the game only ends when fewer than k remain. The total moves is always floor(n/k) regardless of strategy.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    moves = n // k\n    if moves % 2 == 1:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

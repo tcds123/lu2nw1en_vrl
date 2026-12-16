@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    freq = Counter(a)\n    # The minimum number of visible boxes is the maximum frequency of any side length.\n    # We can nest boxes of strictly increasing sizes. The number of visible boxes equals\n    # the size of the largest multiset of equal elements because equal elements cannot\n    # be nested into each other. More formally, we can sort boxes and greedily assign\n    # them to chains (nested sequences). The number of chains needed is exactly the\n    # maximum frequency.\n    if n == 0:\n        print(0)\n        return\n    ans = max(freq.values())\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

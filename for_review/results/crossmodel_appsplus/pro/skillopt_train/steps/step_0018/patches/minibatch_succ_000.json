@@ -1,0 +1,32 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Run-length encoding stack for left-to-right merge of consecutive equal elements",
+    "Binary search the minimal threshold capacity and then pick cheapest item exceeding it",
+    "Linear scan with tracking the maximum element so far and its index to decide optimal skip",
+    "Mathematical reduction of a property to `max(x_i + y_i)` by recognizing invariant geometry",
+    "Group-by-key / bucket counting with O(1) per-test-case parity analysis"
+  ],
+  "patch": {
+    "reasoning": "Across 8 successful trajectories, I observe a few highly generic algorithmic tactics that recur but are not currently captured in the skill. (1) Run-length encoding with a stack to merge consecutive equal elements — used for the merge-into-leftmost problem (Traj 7). (2) Binary-search the minimum capacity needed, then scan for the cheapest item meeting that threshold — used in cars and gas stations (Traj 6) and log cutting (Traj 4). (3) Linear scan updating 'max so far' and its index to decide whether skipping the current maximum is beneficial — used in the verse-part skipping problem (Traj 3). (4) Identifying that covering points with an isosceles right triangle on axes reduces to `max(x+y)` — a geometric-invariant simplification (Traj 8). (5) Counting parity types (odd/even) for a turn-based game with optimal play — already partially covered by 'group by key' but the parity-game analysis is a distinct pattern (Traj 1). Encoding the binary-search+threshold and the stack merge patterns will likely generalize to many unseen problems and currently cause failures (timeouts/wrong answers). The linear-scan max+skip and the geometric-reduction patterns are also highly reusable. I'm selecting the most impactful and broadly applicable ones under the budget L=4.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Binary-Search Threshold + Minimum Cost Selection\n- When the problem asks for the minimum cost among entities that each have a capacity parameter, and feasibility is monotonic in capacity:\n  1. Binary search to find the *minimum capacity* `V_min` that satisfies the constraints.\n  2. Iterate over all entities and pick the one with `capacity >= V_min` that has the smallest cost.\n- This avoids checking every entity against the feasibility function (which may be O(k) each) and is useful when cost and capacity are independent attributes."
+      },
+      {
+        "op": "append",
+        "content": "\n## Stack-Based Run-Length Encoding for Merging Consecutive Equal Elements\n- When the operation \"find the leftmost pair of equal consecutive elements, replace them with value+1\" must be repeated until fixpoint:\n  - Maintain a stack of `(value, count)`. For each new element `x`, while the stack top has `value == x`, decrement its count (and pop if zero), then increment `x`.\n  - This simulates cascade merges in O(n) without repeated linear scans or while-true loops over the entire array."
+      },
+      {
+        "op": "append",
+        "content": "\n## Linear Scan with Best-Element Tracking\n- For \"choose at most one element to skip to maximize prefix length under a sum constraint\", iterate while maintaining `max_val` and its index. At each step, if `total - max_val <= limit`, the current prefix is valid and we record the index of the maximum as the best skip. This greedy-on-the-fly method is O(n) and avoids nested attempts."
+      },
+      {
+        "op": "append",
+        "content": "\n## Geometric Invariant Reduction\n- For covering points with an isosceles right triangle whose legs lie on the positive axes, the minimal side length is exactly `max(x_i + y_i)` over all points. Recognizing that the boundary is `x + y = S` turns an apparently complex shape-fitting problem into a trivial O(n) reduction."
+      }
+    ]
+  },
+  "source_type": "success"
+}

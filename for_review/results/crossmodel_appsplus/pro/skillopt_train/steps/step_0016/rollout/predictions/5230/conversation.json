@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    # Already sorted?\n    sorted_flag = True\n    for i in range(1, n):\n        if a[i] < a[i-1]:\n            sorted_flag = False\n            break\n    if sorted_flag:\n        print(0)\n        return\n    \n    # Find all positions where a drop occurs: a[i] > a[i+1]\n    # The array is a cyclic shift of a sorted array if and only if there is exactly one drop.\n    drops = []\n    for i in range(n - 1):\n        if a[i] > a[i+1]:\n            drops.append(i)\n    # Also check between last and first\n    if a[-1] > a[0]:\n        drops.append(n - 1)\n    \n    if len(drops) > 1:\n        print(-1)\n        return\n    if len(drops) == 0:\n        # This means array is fully non-decreasing (handled above), but just in case:\n        print(0)\n        return\n    \n    # Now exactly one drop point\n    drop_idx = drops[0]  # index i where a[i] > a[i+1] (or n-1 for last>first)\n    \n    # We will cut after drop_idx: the part to move to front is a[drop_idx+1 : n]\n    # The number of operations = number of elements we move = n - (drop_idx + 1)\n    ops = n - (drop_idx + 1)\n    \n    # Verify the resulting sequence after this many shifts is sorted\n    # After shifting, sequence becomes: a[drop_idx+1:] + a[:drop_idx+1]\n    shifted = a[drop_idx+1:] + a[:drop_idx+1]\n    ok = True\n    for i in range(1, n):\n        if shifted[i] < shifted[i-1]:\n            ok = False\n            break\n    if ok:\n        print(ops)\n    else:\n        print(-1)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

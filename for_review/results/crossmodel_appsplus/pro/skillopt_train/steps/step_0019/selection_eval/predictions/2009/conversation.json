@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Input may consist of multiple test cases, each with m and n.\n    # We process them in pairs.\n    out_lines = []\n    i = 0\n    while i + 1 < len(data):\n        m = int(data[i])\n        n = int(data[i+1])\n        i += 2\n        \n        # We need to compute C(m+n-2, m-1) or C(m+n-2, n-1)\n        # To avoid huge numbers we can compute using combinatorial formula\n        # Number of paths = (m+n-2)! / ((m-1)! * (n-1)!)\n        # We can compute using DP or math.comb\n        import math\n        ans = math.comb(m + n - 2, m - 1)\n        out_lines.append(str(ans))\n    \n    # The problem examples show single outputs per test case, each on a new line.\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

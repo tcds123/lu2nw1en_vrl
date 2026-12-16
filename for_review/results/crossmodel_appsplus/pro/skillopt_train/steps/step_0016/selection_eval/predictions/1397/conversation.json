@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\nMOD = 998244353\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    pairs = []\n    for _ in range(n):\n        a = int(next(it))\n        b = int(next(it))\n        pairs.append((a, b))\n\n    if n <= 2:\n        fact_n = 1\n        for i in range(2, n + 1):\n            fact_n = (fact_n * i) % MOD\n        print(fact_n)\n        return\n\n    # total permutations\n    fact_n = 1\n    for i in range(2, n + 1):\n        fact_n = (fact_n * i) % MOD\n\n    # Count permutations bad by first elements\n    counter_a = Counter(a for a, _ in pairs)\n    bad_a = 1\n    for cnt in counter_a.values():\n        f = 1\n        for i in range(2, cnt + 1):\n            f = (f * i) % MOD\n        bad_a = (bad_a * f) % MOD\n\n    # Count permutations bad by second elements\n    counter_b = Counter(b for _, b in pairs)\n    bad_b = 1\n    for cnt in counter_b.values():\n        f = 1\n        for i in range(2, cnt + 1):\n            f = (f * i) % MOD\n        bad_b = (bad_b * f) % MOD\n\n    # Count permutations bad by both simultaneously\n    bad_both = 0\n    sorted_pairs = sorted(pairs)\n    # Check if sorted by first implies sorted by second\n    ok = True\n    for i in range(1, n):\n        if sorted_pairs[i][1] < sorted_pairs[i-1][1]:\n            ok = False\n            break\n    if ok:\n        # count permutations that keep relative order within identical first elements\n        bad_both = 1\n        # group by (a, b)\n        counter_ab = Counter(pairs)\n        for cnt in counter_ab.values():\n            f = 1\n            for i in range(2, cnt + 1):\n                f = (f * i) % MOD\n            bad_both = (bad_both * f) % MOD\n    else:\n        bad_both = 0\n\n    good = fact_n\n    good = (good - bad_a) % MOD\n    good = (good - bad_b) % MOD\n    good = (good + bad_both) % MOD\n    print(good)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n--- want ---\n0"
+  }
+]

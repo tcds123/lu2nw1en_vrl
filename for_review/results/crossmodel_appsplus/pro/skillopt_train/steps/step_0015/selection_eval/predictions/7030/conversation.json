@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\n# Read input, strip whitespace\ns = sys.stdin.read().strip()\nif not s:\n    print(0)\n    sys.exit()\n\nn = int(s)\n\n# Max possible repetition-free number is 987654321\nMAX_REP_FREE = 987654321\n\nif n >= MAX_REP_FREE:\n    print(0)\n    sys.exit()\n\ndef is_rep_free(num):\n    \"\"\"Check if a positive integer is repetition-free: digits 1-9 each at most once, no digit 0.\"\"\"\n    digits = set()\n    while num > 0:\n        d = num % 10\n        if d == 0 or d in digits:\n            return False\n        digits.add(d)\n        num //= 10\n    return True\n\n# Try numbers starting from n+1 up to MAX_REP_FREE\ncandidate = n + 1\nwhile candidate <= MAX_REP_FREE:\n    if is_rep_free(candidate):\n        print(candidate)\n        sys.exit()\n    candidate += 1\n\n# If loop finishes without finding, print 0\nprint(0)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

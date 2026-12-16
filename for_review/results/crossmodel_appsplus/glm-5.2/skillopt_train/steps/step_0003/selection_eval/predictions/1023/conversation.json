@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    MOD = 10**9 + 7\n\n    # If the string contains 'c' or 'k', it is not a unique string.\n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n\n    # Count ways to partition runs of 'f' and 'g' into blocks of size 1 or 2.\n    # dp0 = ways ending with a block of size 1\n    # dp1 = ways ending with a block of size 2\n    ans = 1\n    i = 0\n    n = len(s)\n    while i < n:\n        ch = s[i]\n        if ch == 'f' or ch == 'g':\n            j = i\n            while j < n and s[j] == ch:\n                j += 1\n            length = j - i\n            dp0 = 1\n            dp1 = 0\n            for _ in range(1, length):\n                new_dp0 = (dp0 + dp1) % MOD\n                new_dp1 = dp0\n                dp0, dp1 = new_dp0, new_dp1\n            ans = (ans * (dp0 + dp1)) % MOD\n            i = j\n        else:\n            i += 1\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

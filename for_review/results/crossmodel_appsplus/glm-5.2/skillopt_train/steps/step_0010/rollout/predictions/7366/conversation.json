@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        s = data[i]\n        n = len(s)\n        # Good strings: all 0s, all 1s, 0s followed by 1s, or 1s followed by 0s.\n        # For each split point k (0..n), left part = s[:k] all 0, right part = s[k:] all 1.\n        # Count flips = (zeros in left) + (ones in right).\n        # Also consider all 0s (k=n) and all 1s (k=0), covered by the loop.\n        # Also consider 1s followed by 0s: left all 1, right all 0.\n        ones = s.count('1')\n        zeros = n - ones\n        # all 0s\n        best = ones\n        # all 1s\n        if zeros < best:\n            best = zeros\n        # 0s then 1s\n        left_ones = 0\n        right_ones = ones\n        for k in range(n):\n            # left = s[:k+1] all 0, right = s[k+1:] all 1\n            if s[k] == '1':\n                left_ones += 1\n                right_ones -= 1\n            flips = left_ones + right_ones\n            if flips < best:\n                best = flips\n        # 1s then 0s\n        left_zeros = 0\n        right_zeros = zeros\n        for k in range(n):\n            # left = s[:k+1] all 1, right = s[k+1:] all 0\n            if s[k] == '0':\n                left_zeros += 1\n                right_zeros -= 1\n            flips = left_zeros + right_zeros\n            if flips < best:\n                best = flips\n        out.append(str(best))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n6\n8\n2\n0\n0\n3\n6\n7\n5\n1\n9\n4\n2\n--- want ---\n0\n6\n4\n0\n0\n0\n1\n6\n6\n2\n1\n6\n4\n1"
+  }
+]

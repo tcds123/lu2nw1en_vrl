@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Bit-decomposition for XOR/AND/OR pair sums: decompose bitwise, count 1s per bit, multiply cnt1*(n-cnt1)*2^bit, sum with modular arithmetic",
+    "Sort + single-pass adjacent scan for closest pair / minimum difference counting: sort array, scan adjacent pairs tracking min and count",
+    "Set-based structural validation: check exact count of distinct coordinates, verify all expected grid points exist and excluded point absent",
+    "Iterate over all split points for partition problems: when array must be split into prefix+suffix with different properties, try all n+1 split points"
+  ],
+  "patch": {
+    "reasoning": "These 8 successful trajectories share common algorithmic patterns not explicitly covered in the skill document. Bit-decomposition for XOR sums, sort+scan for closest pair, set-based structural validation, and split-point iteration are broadly applicable techniques that appeared across multiple tasks and produced correct solutions.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Telescoping Sum Simplification",
+        "content": "\n### Bit-Decomposition for Pairwise XOR/AND/OR Sums\nWhen computing `sum of f(A_i, A_j)` over all pairs where `f` is a bitwise operation (XOR, AND, OR), decompose by bit position. For each bit `k`, count how many numbers have bit `k` set (`cnt1`). The contribution of bit `k` to the XOR pair sum is `cnt1 * (n - cnt1) * 2^k` (pairs where exactly one has the bit set). Sum contributions over all bits, applying modular arithmetic per bit:\n```python\nfor k in range(60):\n    cnt1 = sum(1 for x in a if x & (1 << k))\n    cnt0 = n - cnt1\n    total = (total + cnt0 * cnt1 % MOD * pow(2, k, MOD)) % MOD\n```\nThis reduces O(n^2) pairwise computation to O(n * bits)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Bit-Decomposition for Pairwise XOR/AND/OR Sums",
+        "content": "\n### Sort + Single-Pass Adjacent Scan\nWhen finding the minimum difference between any pair of elements (or counting pairs with minimum difference), sort the array first. The minimum difference is always between adjacent elements in sorted order. Scan adjacent pairs in one pass, tracking the running minimum and count:\n```python\na.sort()\nmin_dist = a[1] - a[0]\ncount = 1\nfor i in range(1, n - 1):\n    d = a[i + 1] - a[i]\n    if d < min_dist:\n        min_dist = d\n        count = 1\n    elif d == min_dist:\n        count += 1\n```\nThis converts an O(n^2) all-pairs comparison into O(n log n)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Sort + Single-Pass Adjacent Scan",
+        "content": "\n### Set-Based Structural Validation\nWhen validating whether a set of points/elements matches an expected structural pattern (e.g., a 3x3 grid with center removed), use set operations:\n1. Extract distinct coordinate values and check they match the expected count (e.g., exactly 3 distinct x-values and 3 distinct y-values).\n2. Build the expected set of all required points.\n3. Verify every expected point exists in the input set and any excluded point does NOT exist.\n```python\ns = set(pts)\nfor i in range(3):\n    for j in range(3):\n        if (i, j) == excluded: continue\n        if (xs[i], ys[j]) not in s: return False\nif excluded_point in s: return False\n```\nThis is O(n) with hash sets and avoids complex geometric reasoning."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Set-Based Structural Validation",
+        "content": "\n### Split-Point Enumeration for Partition Problems\nWhen an array must be partitioned into a prefix and suffix such that different properties hold in each part (e.g., prefix keeps all 0s, suffix keeps all 1s), iterate over all n+1 split points. For each split point `i`, count valid elements in `s[0:i]` (matching prefix property) plus valid elements in `s[i:n]` (matching suffix property), and take the maximum:\n```python\nbest = 0\nfor i in range(n + 1):\n    cnt = sum(1 for j in range(i) if s[j] == 0) + sum(1 for j in range(i, n) if s[j] == 1)\n    best = max(best, cnt)\n```\nThis is O(n^2) for small n, or O(n) with prefix sums for larger n. It handles the boundary cases (i=0: all suffix, i=n: all prefix) naturally."
+      }
+    ]
+  },
+  "source_type": "success"
+}

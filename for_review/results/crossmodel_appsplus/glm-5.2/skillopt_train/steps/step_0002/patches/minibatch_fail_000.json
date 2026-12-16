@@ -1,0 +1,26 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 6,
+      "description": "Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 2, 3, 4, 5, 7)."
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 2,
+      "description": "Program crashes due to runtime error, e.g., using main guard when instruction says not to (trajectories 6, 8)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch exhibits two systematic failure patterns. First, agents frequently implement greedy or simulation algorithms that are fundamentally incorrect for the problem constraints, often failing to handle interleaving, ordering rules, or proper mathematical definitions (e.g., proper factors vs. divisors). Second, agents repeatedly use the `if __name__ == '__main__':` guard despite explicit instructions not to, causing runtime errors. The skill document already states no main guard is needed, but agents still use it, indicating the rule needs to be an explicit, mandatory checklist item. For algorithm logic, adding a verification step to the checklist will encourage agents to validate their core logic against provided examples before finalizing.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.",
+        "content": "- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.\n- **No Main Guard**: NEVER use `if __name__ == '__main__':` guard. The program must run top-to-bottom. Using it causes runtime errors in the evaluation environment.\n- **Algorithm Verification**: Before finalizing, manually trace your core algorithm logic against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state)."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

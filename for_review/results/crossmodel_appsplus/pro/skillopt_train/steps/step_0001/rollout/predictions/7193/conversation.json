@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def maxScoreSightseeingPair(self, A: List[int]) -> int:\n        # We want to maximize A[i] + i + A[j] - j for i < j.\n        # Keep track of the maximum A[i] + i seen so far.\n        max_i = A[0] + 0\n        ans = 0\n        for j in range(1, len(A)):\n            ans = max(ans, max_i + A[j] - j)\n            max_i = max(max_i, A[j] + j)\n        return ans\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Parse input: could be space-separated or bracket-enclosed list.\n    # We'll try to parse it as a list of ints.\n    # Remove possible brackets and commas.\n    if data[0].startswith('['):\n        # input is like \"[8,1,5,2,6]\"\n        s = sys.stdin.read().strip()\n        # remove brackets and split by comma\n        s = s.strip('[]')\n        parts = s.split(',')\n        A = [int(x.strip()) for x in parts if x.strip()]\n    else:\n        # assume just space-separated numbers\n        A = [int(x) for x in data]\n    \n    sol = Solution()\n    print(sol.maxScoreSightseeingPair(A))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

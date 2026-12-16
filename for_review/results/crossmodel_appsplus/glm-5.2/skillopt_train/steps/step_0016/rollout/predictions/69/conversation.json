@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "We need to determine if mass `m` can be represented as a sum of distinct powers of `w` with coefficients in {-1, 0, 1}. This is equivalent to checking if `m` can be written in balanced base-`w` representation.\n\nAlgorithm: Repeatedly divide `m` by `w`. At each step, the remainder `r = m % w` must be 0, 1, or `w-1` (which corresponds to a digit of -1, handled by adding 1 to the quotient). If `r` is any other value, it's impossible.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    w = int(data[0])\n    m = int(data[1])\n    \n    while m > 0:\n        r = m % w\n        if r == 0:\n            m //= w\n        elif r == 1:\n            m = (m - 1) // w\n        elif r == w - 1:\n            m = (m + 1) // w\n        else:\n            print(\"NO\")\n            return\n    print(\"YES\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    print(0.0)\n    sys.exit()\n\nit = iter(data)\nn = int(next(it))\np = int(next(it))\nprobs = []\nfor _ in range(n):\n    l = int(next(it))\n    r = int(next(it))\n    total = r - l + 1\n    cnt = r // p - (l - 1) // p\n    prob = cnt / total\n    probs.append(prob)\n\n# expected pairs: each neighbor pair (i, i+1 mod n)\n# contribution: 2000 * prob_i * prob_j\n# each shark gets 1000 from each neighbor if prod divisible by p.\n# total = sum over edges of (1000 * P(edge) for each shark = 2000 * P(edge))\n# expectation linearity\nans = 0.0\nfor i in range(n):\n    j = (i + 1) % n\n    ans += 2000.0 * probs[i] * probs[j]\n\n# Format to avoid trailing zeros, use round or just print\nprint(f\"{ans:.10f}\".rstrip('0').rstrip('.'))\n\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n10000\n--- want ---\n30000.0"
+  }
+]

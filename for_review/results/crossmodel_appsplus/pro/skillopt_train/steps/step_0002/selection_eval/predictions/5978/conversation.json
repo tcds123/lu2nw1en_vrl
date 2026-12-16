@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef getWinner(arr: List[int], k: int) -> int:\n    n = len(arr)\n    if k >= n - 1:\n        return max(arr)\n    \n    current_winner = arr[0]\n    win_count = 0\n    \n    for i in range(1, n):\n        if current_winner > arr[i]:\n            win_count += 1\n        else:\n            current_winner = arr[i]\n            win_count = 1\n        \n        if win_count == k:\n            return current_winner\n    \n    return current_winner\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    \n    # First token is either the array elements or we need to parse the input format\n    # Input format: first line contains array elements, second line contains k\n    # But since we read everything, we need to figure out the format\n    \n    # The problem statement says \"arr = [...]\" and \"k = ...\" format\n    # Let's parse the input properly\n    \n    # Re-read using lines if possible\n    input_lines = sys.stdin.read().strip().split('\\n') if data == [] else data\n    # Actually, we already consumed with read(), let's handle both cases\n    \n    # Reset and read properly\n    sys.stdin.seek(0)\n    text = sys.stdin.read().strip()\n    \n    # Parse the array and k from the input\n    # The array is the first line, k is the second line\n    lines = text.split('\\n')\n    \n    # Remove any empty lines\n    lines = [line.strip() for line in lines if line.strip()]\n    \n    if len(lines) >= 2:\n        # Parse array\n        arr_str = lines[0]\n        # Remove brackets and split\n        arr_str = arr_str.replace('[', '').replace(']', '').replace(',', ' ')\n        arr = list(map(int, arr_str.split()))\n        \n        # Parse k\n        k = int(lines[1])\n    else:\n        # Alternative: all in one line or space-separated\n        # Last token is k, rest are array elements\n        data = text.split()\n        k = int(data[-1])\n        arr = list(map(int, data[:-1]))\n    \n    result = getWinner(arr, k)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

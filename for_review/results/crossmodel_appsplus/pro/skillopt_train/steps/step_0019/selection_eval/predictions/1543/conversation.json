@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        A = int(next(it))\n        K = int(next(it))\n        # Sum of internal angles of an N-gon (convex) is (N-2)*180 degrees.\n        # Let the angles be in arithmetic progression: a, a+d, a+2d, ..., a+(N-1)d.\n        # Sum = N/2 * (2a + (N-1)d) = (N-2)*180.\n        # We have a = A.\n        # So N/2 * (2A + (N-1)d) = (N-2)*180\n        # => 2A + (N-1)d = 2*(N-2)*180 / N\n        # => d = [2*(N-2)*180 / N - 2A] / (N-1)\n        # d = (2*(N-2)*180 - 2A*N) / (N*(N-1))\n        # d = 2 * ((N-2)*180 - A*N) / (N*(N-1))\n        # The K-th angle is A + (K-1)*d\n        # We want X/Y reduced.\n        # d as fraction: num = 2 * ((N-2)*180 - A*N), den = N*(N-1)\n        # Simplify\n        num = 2 * ((N-2) * 180 - A * N)\n        den = N * (N-1)\n        g = math.gcd(num, den)\n        num //= g\n        den //= g\n        \n        # K-th angle = A + (K-1)*d = A + (K-1)*num/den\n        # = (A*den + (K-1)*num) / den\n        res_num = A * den + (K - 1) * num\n        res_den = den\n        g2 = math.gcd(res_num, res_den)\n        res_num //= g2\n        res_den //= g2\n        out_lines.append(f\"{res_num} {res_den}\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "batch_size": 2,
+  "success_patterns": [
+    "Delayed constraint validation with deferred digit/bomb checking across DP states",
+    "Rolling double-hash with power caching for distinct substring counting under O(n^2) constraints",
+    "Prefix-sum array for fast O(1) range bad-character sums",
+    "Explicit handling of boundary conditions (b_next=0 after last cell) in DP transitions"
+  ],
+  "patch": {
+    "reasoning": "The trajectories demonstrate three reusable patterns not yet encoded: (1) delayed DP constraint checking where a cell's digit validity is verified only when its right neighbor is known, (2) rolling double-hash substring deduplication, and (3) prefix-sum precomputation for efficient range queries. These appear in both trajectories and generalize to respectively any DP with neighbor dependencies, string uniqueness problems, and sliding-window/constraint-checking problems. The edits add sections for 'Delayed Constraint Validation in DP' and 'Rolling Hash for Distinct Substrings', and also strengthen the existing 'Efficiency Patterns' section with the prefix-sum idiom exemplified in trajectory 2.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Delayed Constraint Validation in DP\n- When DP cell validity depends on the value of a not-yet-chosen neighbor (e.g., a digit requiring the sum of left and right bomb counts), defer the check until the missing neighbor is decided.\n- In practice: at step i, tentatively place the value for cell i; only validate cell i-1 (or earlier) once cell i's choice is made. After the final cell, enforce boundary conditions with a sentinel neighbor value (e.g., no bomb beyond the end → b_next=0).\n- This pattern avoids backtracking and keeps the state space small (e.g., only the last two decisions)."
+      },
+      {
+        "op": "append",
+        "content": "\n## Rolling Hash for Distinct Substrings\n- When counting distinct substrings under O(n^2) constraints (n ≤ 2000), use a rolling polynomial hash with double moduli to avoid collisions.\n- Precompute prefix hashes and powers of the base; the hash of s[l:r] is `(pref[r] - pref[l] * pow[r-l]) % mod`.\n- Combine two independent hashes (e.g., `base1/mod1` and `base2/mod2`) into a single integer via `(h1 << 32) | h2` and store in a set to deduplicate.\n- Carefully check the substring's property (e.g., bad character count) before inserting into the set."
+      },
+      {
+        "op": "insert_after",
+        "target": "## Efficiency Patterns",
+        "content": "- Use prefix-sum arrays (`pref[i+1] = pref[i] + arr[i]`) to answer range-sum queries `sum(arr[l:r]) = pref[r] - pref[l]` in O(1), avoiding inner loops for constraint checks."
+      }
+    ]
+  },
+  "source_type": "success"
+}

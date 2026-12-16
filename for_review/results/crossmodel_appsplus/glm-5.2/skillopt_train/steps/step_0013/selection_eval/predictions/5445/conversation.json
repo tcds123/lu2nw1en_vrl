@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    a = [int(c) for c in s]\n    \n    # Find smallest divisor d of n such that d >= 2.\n    d = n\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            d = i\n            break\n        i += 1\n    \n    # Check if we can make all elements zero using operations on regular polygons\n    # with d vertices (d evenly spaced points). This is possible iff for each\n    # residue class modulo d, the sum of elements in that class is zero.\n    sums = [0] * d\n    for j in range(n):\n        sums[j % d] += a[j]\n    \n    if all(v == 0 for v in sums):\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNO\n--- want ---\nYES"
+  }
+]

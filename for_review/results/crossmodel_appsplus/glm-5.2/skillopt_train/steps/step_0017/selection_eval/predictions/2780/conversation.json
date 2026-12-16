@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Key insight: After one operation, the array becomes `d - a[i]` where `d` is the max. After two operations, it becomes `d2 - (d - a[i])` where `d2` is the new max. Since `d2 = d - min(a)`, the second operation gives `a[i] + (d - min(a) - d) = a[i] - min(a) + d - d`... actually it simplifies: after 2 operations the array returns to a fixed pattern. So only k=1 vs k even/odd matters.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out_lines = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        k = int(data[idx]); idx += 1\n        a = [int(data[idx + i]) for i in range(n)]\n        idx += n\n        \n        d = max(a)\n        b = [d - x for x in a]\n        if k == 1:\n            out_lines.append(' '.join(map(str, b)))\n        else:\n            d2 = max(b)\n            c = [d2 - x for x in b]\n            if k % 2 == 0:\n                out_lines.append(' '.join(map(str, c)))\n            else:\n                out_lines.append(' '.join(map(str, b)))\n    sys.stdout.write('\\n'.join(out_lines) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

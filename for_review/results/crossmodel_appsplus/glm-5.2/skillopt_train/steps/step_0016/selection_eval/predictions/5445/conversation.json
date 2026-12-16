@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    a = [int(c) for c in s]\n\n    # For each divisor d of n with d >= 2, we can operate on regular d-gons.\n    # Operating on a d-gon adds k to positions i, i+n/d, i+2n/d, ...\n    # This means for each residue class mod (n/d), all positions in that class\n    # get the same adjustment. So differences between positions in the same\n    # residue class mod (n/d) must be zero for the operation to help.\n    #\n    # Key insight: we can zero out all values iff for every prime p dividing n,\n    # the sum of a[i] over each residue class mod (n/p) is equal.\n    # Actually, the condition is: for each prime p | n, sum over each class\n    # mod (n/p) must be equal. This is equivalent to checking that the\n    # \"discrete derivative\" at step n/p is zero everywhere.\n\n    # Find all prime factors of n\n    temp = n\n    primes = set()\n    d = 2\n    while d * d <= temp:\n        if temp % d == 0:\n            primes.add(d)\n            while temp % d == 0:\n                temp //= d\n        d += 1\n    if temp > 1:\n        primes.add(temp)\n\n    for p in primes:\n        step = n // p\n        # Check that a[i] == a[i + step] for all i (cyclically)\n        # This means the array is periodic with period step\n        ok = True\n        for i in range(n):\n            if a[i] != a[(i + step) % n]:\n                ok = False\n                break\n        if ok:\n            print(\"YES\")\n            return\n\n    print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNO\n--- want ---\nYES"
+  }
+]

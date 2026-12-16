@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = [int(x) for x in data[1:1+n]]\n    \n    a.sort()\n    \n    # Prefix sum of sorted a\n    pref = [0] * (n + 1)\n    for i in range(n):\n        pref[i+1] = pref[i] + a[i]\n    \n    # Total sum of degrees of the n people\n    S = pref[n]\n    \n    # For a candidate k (Bob's degree), the Erdős–Gallai condition reduces to:\n    # For r = number of people with degree > k:\n    #   LHS = S + k\n    #   RHS = r*(r-1) + sum_{i=0..n-r-1} a[i] + min(k, r) * (n - r)\n    # We need LHS == RHS (parity already matches since both equal S+k).\n    # \n    # We only need to check candidate k values at \"critical points\":\n    #   k = a[i] and k = a[i]-1 for each i, plus k = n.\n    # Between critical points, r is constant and RHS is linear in k with slope\n    # (n - r) >= 0, while LHS has slope 1. So solutions are isolated points\n    # (if n-r=1) or don't exist in the interior (if n-r>1, RHS grows faster).\n    \n    candidates = set()\n    for v in a:\n        candidates.add(v)\n        if v > 0:\n            candidates.add(v - 1)\n    candidates.add(n)\n    \n    valid = []\n    for k in candidates:\n        if k < 0 or k > n:\n            continue\n        \n        # Binary search for r = number of elements > k\n        lo, hi = 0, n\n        while lo < hi:\n            mid = (lo + hi) // 2\n            if a[mid] > k:\n                hi = mid\n            else:\n                lo = mid + 1\n        r = lo\n        \n        rhs = r * (r - 1) + pref[n - r] + min(k, r) * (n - r)\n        if rhs == S + k:\n            valid.append(k)\n    \n    valid.sort()\n    \n    if not valid:\n        sys.stdout.write(\"-1\\n\")\n    else:\n        sys.stdout.write(\" \".join(map(str, valid)) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0 5\n--- want ---\n5"
+  }
+]

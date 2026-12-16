@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    # Find the first position i where s[i] > s[i+1]; removing s[i] gives the\n    # lexicographically smallest result. If no such position exists, the\n    # string is non-decreasing, so removing the last character is optimal.\n    pos = -1\n    for i in range(n - 1):\n        if s[i] > s[i + 1]:\n            pos = i\n            break\n    if pos == -1:\n        pos = n - 1\n    sys.stdout.write(s[:pos] + s[pos + 1:])\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

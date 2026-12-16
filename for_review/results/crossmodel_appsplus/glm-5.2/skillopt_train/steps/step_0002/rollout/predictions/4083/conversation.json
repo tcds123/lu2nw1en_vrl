@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The operation can be rephrased as: partition the original string `s` into two subsequences `p1` and `p2` (where `p1` is taken first, then `p2`), and the final string is `p = p1 + p2`. We want `p = t`.\n\nWe can check this by trying every split point `k` in `t` (from `0` to `len(t)`), and verifying whether `t[:k]` and `t[k:]` can be found as two disjoint subsequences in `s` (in order: first `t[:k]`, then `t[k:]`).\n\nTo check if `t[:k]` and `t[k:]` are disjoint subsequences of `s` in order, we can greedily match `t[:k]` from the left, and `t[k:]` from the right, and ensure the two matches don't overlap.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t_cases = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t_cases):\n        s = data[idx]; idx += 1\n        t = data[idx]; idx += 1\n        \n        n = len(s)\n        m = len(t)\n        possible = False\n        \n        for k in range(m + 1):\n            left = t[:k]\n            right = t[k:]\n            \n            # Greedily match `left` from the start of s\n            i = 0\n            for ch in left:\n                while i < n and s[i] != ch:\n                    i += 1\n                if i == n:\n                    i = -1\n                    break\n                i += 1\n            \n            if i == -1:\n                continue\n            \n            # Greedily match `right` from the end of s\n            j = n - 1\n            for ch in reversed(right):\n                while j >= 0 and s[j] != ch:\n                    j -= 1\n                if j < 0:\n                    j = -1\n                    break\n                j -= 1\n            \n            if j == -1:\n                continue\n            \n            # Ensure the two matches don't overlap\n            if i - 1 <= j:\n                possible = True\n                break\n        \n        out.append(\"YES\" if possible else \"NO\")\n    \n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNO\nNO\nNO\nYES\n--- want ---\nYES\nNO\nNO\nYES"
+  }
+]

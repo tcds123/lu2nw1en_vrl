@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef calculate(s: str) -> int:\n    stack = []\n    result = 0\n    num = 0\n    sign = 1\n\n    for ch in s:\n        if ch.isdigit():\n            num = num * 10 + int(ch)\n        elif ch == '+':\n            result += sign * num\n            num = 0\n            sign = 1\n        elif ch == '-':\n            result += sign * num\n            num = 0\n            sign = -1\n        elif ch == '(':\n            stack.append(result)\n            stack.append(sign)\n            result = 0\n            sign = 1\n        elif ch == ')':\n            result += sign * num\n            num = 0\n            result *= stack.pop()\n            result += stack.pop()\n\n    result += sign * num\n    return result\n\ndef solve():\n    data = sys.stdin.read()\n    if not data:\n        return\n    s = data.strip()\n    print(calculate(s))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n--- want ---\n[2]"
+  }
+]

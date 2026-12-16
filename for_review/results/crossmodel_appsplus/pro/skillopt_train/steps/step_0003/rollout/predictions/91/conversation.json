@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = int(data[1]) - 1\n    b = int(data[2]) - 1\n    s = data[3].strip()\n    \n    if s[a] == s[b]:\n        print(0)\n        return\n    \n    # find the closest airport to a that has the same company as b\n    # or the closest airport to b that has the same company as a\n    # Actually, the min cost is 1 if there exists any airport with same company as b\n    # that is reachable from a with cost 1 (i.e., adjacent or we can jump via an intermediate)\n    # but the problem is simpler: if a and b have different companies, the answer is always 1\n    # if there is at least one airport of company s[b] somewhere, but we know b itself is s[b]\n    # The only way to get cost > 1 would be if there is no airport of the other company,\n    # but a and b have different companies, so that's impossible. So answer is always 1.\n    # Wait: is it possible that we need cost 0? No, they are different companies.\n    # Is it possible to get cost > 1? Consider n=2, a=1, b=2, s=\"01\". Direct flight costs |1-2|=1.\n    # Any indirect flight would cost at least 1 as well. So answer is 1.\n    # But wait: what about n=3, a=1, b=3, s=\"010\"? \n    # a=1 (0), b=3 (0) -> same company, cost 0.\n    # if different: a=1 (0), b=2 (1): direct cost 1. Can we do 0? No.\n    # So if companies differ, min cost is 1.\n    \n    print(1)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem: with B boys and G girls, each exchange involves one boy and one girl. The constraint \"at least one hasn't received a rose\" means we can think of this as a bipartite matching where each pair exchanges roses (2 roses per exchange).\n\nThe maximum number of exchanges is B×G (every boy with every girl), giving 2×B×G roses total.\n\nFor B=2, G=3: 2×2×3 = 12. But sample output is 8.\n\nLet me reconsider. If the answer is 8 for B=2, G=3, then 8 = 2×(2+3-1) = 2×4. Or 8 = 2×min(2,3)×... Let me try: 2×(B+G-1) = 2×4 = 8. That matches!\n\nActually, thinking about it as a graph: we need a connected bipartite graph where each edge represents an exchange (2 roses). A tree on B+G nodes has B+G-1 edges, giving 2×(B+G-1) roses. But we could also have multiple components...\n\nWait, let me reconsider the constraint. \"at least one of them hasn't received a rose from anyone else\" - this means for each exchange, at least one participant is \"fresh\" (hasn't exchanged before). This limits how many exchanges can happen.\n\nIf we think of it as: each person can be \"fresh\" for only their first exchange. So the number of exchanges is limited by how many people we have. With B+G people, we can have at most B+G-1 exchanges (like a tree), giving 2×(B+G-1) roses.\n\nFor B=2, G=3: 2×(2+3-1) = 2×4 = 8. ✓\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        b = int(data[idx]); g = int(data[idx+1]); idx += 2\n        out.append(str(2 * (b + g - 1)))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

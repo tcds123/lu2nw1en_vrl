@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    nums = [int(x) for x in data.strip(\"[] \\n\\t\\r\").replace(\",\", \" \").split()]\n    if not nums:\n        return\n    nums.sort()\n    median = nums[len(nums) // 2]\n    moves = sum(abs(x - median) for x in nums)\n    print(moves)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n--- want ---\n[2]"
+  }
+]

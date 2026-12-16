@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1] if len(data) > 1 else \"\"\n    \n    max_len_outside = 0\n    inside_word_count = 0\n    inside = False\n    cur_len = 0\n    \n    for ch in s:\n        if ch == '(':\n            # character before '(' ends a possible word outside\n            if not inside and cur_len > 0:\n                max_len_outside = max(max_len_outside, cur_len)\n            cur_len = 0\n            inside = True\n        elif ch == ')':\n            # character before ')' ends a possible word inside\n            if inside and cur_len > 0:\n                inside_word_count += 1\n            cur_len = 0\n            inside = False\n        elif ch == '_':\n            if cur_len > 0:\n                if inside:\n                    inside_word_count += 1\n                else:\n                    max_len_outside = max(max_len_outside, cur_len)\n            cur_len = 0\n        else:  # letter\n            cur_len += 1\n    \n    # handle possible last word outside (if we never hit a closing parenthesis)\n    if not inside and cur_len > 0:\n        max_len_outside = max(max_len_outside, cur_len)\n    \n    print(f\"{max_len_outside} {inside_word_count}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\nfrom typing import List\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    target = int(next(it))\n    startFuel = int(next(it))\n    n = int(next(it))\n    stations = []\n    for _ in range(n):\n        pos = int(next(it))\n        fuel = int(next(it))\n        stations.append([pos, fuel])\n    \n    # The priority queue will hold fuel amounts we can take.\n    # Invert to simulate max-heap.\n    pq = []\n    tank = startFuel\n    stops = 0\n    prev = 0\n    \n    stations.append([target, 0])\n    for pos, fuel in stations:\n        tank -= (pos - prev)\n        while pq and tank < 0:\n            tank += -heapq.heappop(pq)\n            stops += 1\n        if tank < 0:\n            print(-1)\n            return\n        heapq.heappush(pq, -fuel)\n        prev = pos\n    \n    print(stops)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

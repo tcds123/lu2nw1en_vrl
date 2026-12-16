@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The internal angles of a polygon with N sides sum to (N-2)*180. If the angles are in arithmetic progression with first term A and common difference d, the K-th angle is A + (K-1)*d.\n\nUsing the sum formula: N/2 * (2A + (N-1)*d) = (N-2)*180, which gives d = (360 - 2A) / N.\n\nThe K-th angle = A + (K-1)*d = (A*N + (K-1)*(360 - 2A)) / N.\n\nWe compute the numerator, reduce by GCD with N, and output.\n\n```python\nimport sys\nfrom math import gcd\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); a = int(data[idx+1]); k = int(data[idx+2])\n        idx += 3\n        num = a * n + (k - 1) * (360 - 2 * a)\n        den = n\n        g = gcd(num, den)\n        if g < 0:\n            g = -g\n        out.append(f\"{num // g} {den // g}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n130 1\n--- want ---\n60 1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    instructions = data[0]\n\n    x, y = 0, 0\n    dx, dy = 0, 1  # facing north\n\n    for ch in instructions:\n        if ch == 'G':\n            x += dx\n            y += dy\n        elif ch == 'L':\n            dx, dy = -dy, dx\n        elif ch == 'R':\n            dx, dy = dy, -dx\n\n    # Robot is bounded if it returns to origin after one cycle,\n    # or if it is facing a different direction (will loop in 4 cycles).\n    result = (x == 0 and y == 0) or (dx != 0 or dy != 1)\n    print('true' if result else 'false')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\ntrue\n--- want ---\n[True]"
+  }
+]

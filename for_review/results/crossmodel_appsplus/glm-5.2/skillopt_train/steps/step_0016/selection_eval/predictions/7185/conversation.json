@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The game removes exactly `k` sticks per turn. The total number of full turns is `n // k`. Sasha moves on turns 1, 3, 5, ... and Lena on turns 2, 4, 6, ... Sasha wins if the total number of turns is odd (he gets one more move than Lena).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    turns = n // k\n    if turns % 2 == 1:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

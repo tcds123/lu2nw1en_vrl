@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out_lines = []\n    for _ in range(t):\n        N = int(data[idx]); A = int(data[idx+1]); K = int(data[idx+2])\n        idx += 3\n        \n        # The interior angles of an N-gon sum to (N-2)*180 degrees.\n        # Let the smallest angle be A, and let the common difference be d.\n        # The angles are A, A+d, A+2d, ..., A+(N-1)d.\n        # Sum = N*A + d * (0+1+...+N-1) = N*A + d * N*(N-1)/2 = (N-2)*180.\n        # So, d = (2 * ((N-2)*180 - N*A)) / (N*(N-1)).\n        # The K-th angle is A + (K-1)*d.\n        \n        total_sum = (N - 2) * 180\n        numerator_d = 2 * (total_sum - N * A)\n        denominator_d = N * (N - 1)\n        \n        # K-th angle = A + (K-1)*d = A + (K-1)*numerator_d/denominator_d\n        # = (A * denominator_d + (K-1)*numerator_d) / denominator_d\n        num_angle = A * denominator_d + (K - 1) * numerator_d\n        den_angle = denominator_d\n        \n        g = math.gcd(num_angle, den_angle)\n        # In Python 3.5+, math.gcd is available; in 3.9+ math.gcd is deprecated but math.gcd still works.\n        # For compatibility, use math.gcd if exists, else fallback:\n        # Actually math.gcd was added in 3.5, math.gcd is an alias. We'll use math.gcd.\n        # To be safe, we'll implement our own if needed, but standard library has math.gcd.\n        # Let's just use math.gcd.\n        X = num_angle // g\n        Y = den_angle // g\n        out_lines.append(f\"{X} {Y}\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

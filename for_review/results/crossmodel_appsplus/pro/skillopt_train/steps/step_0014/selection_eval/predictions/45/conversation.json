@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n\n    # Factorize b\n    temp = b\n    ans = float('inf')\n    p = 2\n    while p * p <= temp:\n        if temp % p == 0:\n            cnt = 0\n            while temp % p == 0:\n                temp //= p\n                cnt += 1\n            # Legendre's formula: exponent of prime p in n!\n            exp = 0\n            power = p\n            while power <= n:\n                exp += n // power\n                power *= p\n            ans = min(ans, exp // cnt)\n        p += 1 if p == 2 else 2  # check 2, then odd numbers\n    if temp > 1:\n        # temp is a prime factor that remained\n        cnt = 1\n        exp = 0\n        power = temp\n        while power <= n:\n            exp += n // power\n            power *= temp\n        ans = min(ans, exp // cnt)\n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

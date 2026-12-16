@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef prime_factors(b):\n    \"\"\"Return a dictionary {prime: count} for the factorization of b.\"\"\"\n    factors = {}\n    temp = b\n    # Handle factor 2\n    while temp % 2 == 0:\n        factors[2] = factors.get(2, 0) + 1\n        temp //= 2\n    # Handle odd factors\n    p = 3\n    while p * p <= temp:\n        while temp % p == 0:\n            factors[p] = factors.get(p, 0) + 1\n            temp //= p\n        p += 2\n    if temp > 1:\n        factors[temp] = factors.get(temp, 0) + 1\n    return factors\n\ndef count_prime_in_factorial(n, p):\n    \"\"\"Return the exponent of prime p in n!.\"\"\"\n    count = 0\n    power = p\n    while power <= n:\n        count += n // power\n        power *= p\n    return count\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    \n    # Get prime factorization of b\n    factors = prime_factors(b)\n    \n    # Find the minimum of floor(count_in_factorial / required) for each prime\n    ans = float('inf')\n    for p, req in factors.items():\n        cnt = count_prime_in_factorial(n, p)\n        ans = min(ans, cnt // req)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

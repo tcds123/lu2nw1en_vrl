@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        colors = data[idx:idx+6]\n        idx += 6\n        front, back, left, right, top, bottom = colors\n        possible = (\n            (front == left == top) or\n            (front == left == bottom) or\n            (front == right == top) or\n            (front == right == bottom) or\n            (back == left == top) or\n            (back == left == bottom) or\n            (back == right == top) or\n            (back == right == bottom)\n        )\n        out.append(\"YES\" if possible else \"NO\")\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

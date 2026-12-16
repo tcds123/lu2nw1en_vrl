@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    x1 = int(data[idx]); idx += 1\n    y1 = int(data[idx]); idx += 1\n    x2 = int(data[idx]); idx += 1\n    y2 = int(data[idx]); idx += 1\n    \n    d1 = []\n    d2 = []\n    for _ in range(n):\n        xi = int(data[idx]); idx += 1\n        yi = int(data[idx]); idx += 1\n        d1.append((xi - x1) * (xi - x1) + (yi - y1) * (yi - y1))\n        d2.append((xi - x2) * (xi - x2) + (yi - y2) * (yi - y2))\n    \n    # Sort flowers by distance to fountain 1 descending\n    order = sorted(range(n), key=lambda i: d1[i], reverse=True)\n    \n    # r1 covers the first k flowers in sorted order (largest d1 first)\n    # remaining flowers must be covered by r2\n    best = float('inf')\n    max_d2 = 0\n    for k in range(n + 1):\n        # k flowers covered by r1: those at indices order[0..k-1]\n        # remaining n-k flowers covered by r2: order[k..n-1]\n        r1_sq = d1[order[k-1]] if k > 0 else 0\n        total = r1_sq + max_d2\n        if total < best:\n            best = total\n        if k < n:\n            j = order[k]\n            if d2[j] > max_d2:\n                max_d2 = d2[j]\n    \n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n6"
+  }
+]

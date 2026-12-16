@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\n\ndef minFlips(a: int, b: int, c: int) -> int:\n    flips = 0\n    while a > 0 or b > 0 or c > 0:\n        bit_a = a & 1\n        bit_b = b & 1\n        bit_c = c & 1\n\n        if bit_c == 0:\n            flips += bit_a + bit_b\n        else:\n            if bit_a == 0 and bit_b == 0:\n                flips += 1\n\n        a >>= 1\n        b >>= 1\n        c >>= 1\n\n    return flips\n\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n\n    a = int(data[0])\n    b = int(data[1])\n    c = int(data[2])\n\n    print(minFlips(a, b, c))\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

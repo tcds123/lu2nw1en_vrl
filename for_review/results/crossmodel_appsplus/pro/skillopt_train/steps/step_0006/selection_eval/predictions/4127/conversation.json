@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    # Since k <= 7, we can try all possible target remainders (0..k-1)\n    ans = 0\n\n    # For each target remainder r, we want the longest subarray where converting\n    # elements to have remainder r costs at most m operations.\n    # Cost for a single element a_i to reach remainder r is:\n    # min steps of +-1 to change a_i to a number congruent to r mod k.\n    # That's simply the distance from a_i mod k to r on the circle of remainders.\n    # dist = min((a_i % k - r) % k, (r - a_i % k) % k)\n    # which is just min( (a_i % k - r) mod k, (r - a_i % k) mod k ) = min(forward, backward)\n    # Actually (a_i % k - r) % k gives forward distance, (r - a_i % k) % k gives backward.\n    # So cost = min((a_i % k - r) % k, (r - a_i % k) % k)\n\n    mods = [x % k for x in a]\n\n    for r in range(k):\n        # sliding window for longest subarray with sum(cost) <= m\n        left = 0\n        curr_cost = 0\n        for right in range(n):\n            a_mod = mods[right]\n            diff = (a_mod - r) % k\n            if diff > k - diff:\n                diff = k - diff\n            curr_cost += diff\n            while curr_cost > m and left <= right:\n                a_mod_left = mods[left]\n                diff_left = (a_mod_left - r) % k\n                if diff_left > k - diff_left:\n                    diff_left = k - diff_left\n                curr_cost -= diff_left\n                left += 1\n            length = right - left + 1\n            if length > ans:\n                ans = length\n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

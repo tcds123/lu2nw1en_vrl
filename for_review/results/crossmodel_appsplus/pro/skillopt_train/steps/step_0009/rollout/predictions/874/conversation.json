@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a1 = int(data[0])\n    a2 = int(data[1])\n    k1 = int(data[2])\n    k2 = int(data[3])\n    n = int(data[4])\n\n    # Maximum possible send-offs:\n    # Send off players with the smaller threshold first, because they require fewer cards.\n    # We will greedily give cards to the team with the smaller k until we run out of cards.\n    cards = n\n    send_offs = 0\n    if k1 <= k2:\n        # first team has smaller threshold (or equal, order doesn't matter for max)\n        # fully send off first team as much as possible\n        take_a1 = min(a1, cards // k1)\n        send_offs += take_a1\n        cards -= take_a1 * k1\n        # then second team\n        take_a2 = min(a2, cards // k2)\n        send_offs += take_a2\n        # cards -= take_a2 * k2  # not needed further\n    else:\n        # second team has smaller threshold\n        take_a2 = min(a2, cards // k2)\n        send_offs += take_a2\n        cards -= take_a2 * k2\n        take_a1 = min(a1, cards // k1)\n        send_offs += take_a1\n        # cards -= take_a1 * k1  # not needed further\n\n    max_sent = send_offs\n\n    # Minimum possible send-offs:\n    # Try to give everyone (k-1) cards so nobody gets sent off.\n    # Total harmless cards we can distribute = a1*(k1-1) + a2*(k2-1)\n    harmless = a1 * (k1 - 1) + a2 * (k2 - 1)\n    if n <= harmless:\n        min_sent = 0\n    else:\n        min_sent = n - harmless\n\n    print(f\"{min_sent} {max_sent}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

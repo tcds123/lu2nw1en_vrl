@@ -1,0 +1,54 @@
+{
+  "reasoning": "Failure patches address critical issues (output prose causing truncation, type/case mismatches) and are preserved as-is with their high support_count. Success patches add useful patterns that don't conflict with failure edits. Since the failure patch 'Absolute Silence Outside Code Fence' partially overlaps with existing 'Output — ABSOLUTE REQUIREMENT' section, I append it separately. 'Pre-Output Type & Case Scrutiny' is inserted after the target header as specified. All six success edits are appended since they cover distinct patterns not in the skill. The success patch about 'Inferring Hidden Constants' and 'Redundant Island' have lower merge_level=1 but are retained as they add unique content.",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n## Absolute Silence Outside Code Fence\n- Your ENTIRE output must begin with ```python and end with ```. No preface, no postscript, no \"Here is the solution:\", no newline before the opening backticks, no newline after the closing backticks.\n- If you inadvertently type any non-code character outside the fence, DELETE IT IMMEDIATELY. The first character of your response MUST be the backtick.\n\n## Forbidden Internal Prose Protocol\n- Inside the code block, ONLY Python code is allowed. If you write ANY natural-language word, sentence, apology, roleplay, or explanation, DELETE IT THE MOMENT IT APPEARS. Even brief phrases like \"wait, we need to...\" are forbidden. Use at most 60 characters of `#` comments per line, strictly for algorithmic notes like `# prefix sums`.\n- If you approach the token limit, SACRIFICE ALL COMMENTS AND NON-ESSENTIAL WHITESPACE before sacrificing code. The closing ``` must be the last bytes of your response.\n",
+      "support_count": 5,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "## Before You Write ANY Output",
+      "content": "\n## Pre-Output Type & Case Scrutiny\n- Inspect the problem's sample output to determine the EXACT required Python type and casing:\n  * If the sample shows floats like `2.0`, `0.125`, convert your result to float and print with `print(f'{ans:.10f}'.rstrip('0').rstrip('.'))`. Do NOT print an integer when a float is expected.\n  * If the sample shows strings with mixed case like `Yes`, `No`, `YES`, `NO`, `True`, `False`, match the casing character-for-character. Never output uppercase when the sample uses title-case, and vice versa.\n- After writing your `print` statement, mentally compare your output casing and type to the sample. Fix any discrepancy before closing the code block.\n",
+      "support_count": 5,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "## Inferring Hidden Constants\n- When problem statements reference missing pictures or ambiguous constants (e.g., \"R is defined in the picture\"), use the sample input/output to deduce their values: compute candidate expressions (e.g., `ceil(pi * sum)` or `ceil(sqrt(2) * sum)`) and verify which produces the relative ordering or exact result shown in the sample. Lock in the inferred formula before writing the general solution.",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Redundant Island / Set-Cover Simplification\n- For problems asking whether a collection of subsets covers a universe and whether any subset is **redundant** (i.e., the universe can be covered without it), first check if the union of all subsets is the full universe (else output \"sad\"). Then compute global frequencies of each element across all subsets. Any subset whose elements all have frequency ≥ 2 is redundant → output \"some\"; otherwise output \"all\". This avoids NP-hard set cover and runs in O(total elements).",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Segment Tree with Level-Dependent Operations\n- When building a segment tree where the operation alternates per level (e.g., OR then XOR then OR...), compute the depth of a node using its index: `depth = n + 1 - idx.bit_length()` where leaves have index in `[size, 2*size-1]` and `size = 1 << n`.\n- Use this depth to decide the merge operation: `if depth % 2 == 1: tree[i] = left | right else: tree[i] = left ^ right`. This avoids level-by-level loops and works for point updates by propagating up from the leaf while recomputing with the same depth rule.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Max-Profit with Limited Transactions (Best-Balance DP)\n- When you can hold at most one item and make at most K transactions (buy+sell pairs), use DP over trades `t` and days `i`. Keep `dp_prev` for the previous trade count and update `dp_curr[i] = max(dp_curr[i-1], best_balance + price[i])`, where `best_balance = max(best_balance, dp_prev[i-1] - price[i-1])`.\n- This rolling best-balance technique compresses the inner loop from O(N²) to O(N) per trade, giving O(N*K) total. Initialize `best_balance = -INF` for each new trade layer.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Difference-Array per Key for Range Multiplication\n- When each query multiplies scores in a range `[l, r]` by a factor `k` (with `k` bounded, e.g., ≤ 100), process each possible `k` separately. For each `k`, use a difference array `diff_k[l] += 1; diff_k[r+1] -= 1` to count how many times each position is covered by that factor.\n- After prefix sums, the final value for each position is `base * product(k^cnt_k)`. This avoids O(N*M) naive updates and works even when the number of queries is up to 1e5.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Minimizer of Sum of Powers |x - A_i|^K\n- For `K=1`, the minimizer is the median (use `A[(n-1)//2]` after sorting).\n- For `K=2`, the minimizer is the mean rounded to the nearest integer(s): try floor and ceil of `sum(A)/n` and pick the one giving smaller F(x) (prefer smaller x on tie).\n- For `K=3`, the function is convex; use ternary search on integer domain `[min(A), max(A)]`; when the range is small (<4), brute-force to find the minimum, preferring the smallest x on ties.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

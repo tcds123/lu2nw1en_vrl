@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    parent = list(range(n + 1))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    idx = 2\n    for _ in range(m):\n        x = int(data[idx]); y = int(data[idx+1]); idx += 2\n        rx, ry = find(x), find(y)\n        if rx != ry:\n            parent[rx] = ry\n    components = set()\n    for i in range(1, n + 1):\n        components.add(find(i))\n    k = len(components)\n    print(1 << (n - k))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

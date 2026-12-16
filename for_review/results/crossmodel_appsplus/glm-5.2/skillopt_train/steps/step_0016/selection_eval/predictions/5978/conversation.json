@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight: once the maximum element reaches the front, it wins forever. So we only need to simulate until either some element wins k consecutive rounds, or we reach the maximum element (which then wins regardless of k).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    arr = list(map(int, data[1:1+n]))\n    k = int(data[1+n])\n    \n    if k >= n - 1:\n        print(max(arr))\n        return\n    \n    cur = arr[0]\n    win = 0\n    for i in range(1, n):\n        if arr[i] > cur:\n            cur = arr[i]\n            win = 1\n        else:\n            win += 1\n        if win >= k:\n            print(cur)\n            return\n    \n    print(cur)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

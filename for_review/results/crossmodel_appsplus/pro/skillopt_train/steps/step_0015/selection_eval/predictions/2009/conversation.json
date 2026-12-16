@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef uniquePaths(m: int, n: int) -> int:\n    # We need C(m+n-2, min(m-1, n-1))\n    # Use multiplicative formula to avoid overflow and large intermediate values\n    # Since m, n <= 100, the result fits in Python int easily\n    N = m + n - 2\n    K = min(m - 1, n - 1)\n    if K == 0:\n        return 1\n    res = 1\n    for i in range(1, K + 1):\n        res = res * (N - K + i) // i\n    return res\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # The input format is simply two integers: m and n\n    m = int(data[0])\n    n = int(data[1])\n    print(uniquePaths(m, n))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Fast input parsing via sys.stdin.read().split() followed by manual integer conversion and index/iterator traversal",
+    "Explicit handling of large recursion or deep search via sys.setrecursionlimit",
+    "Systematic problem reduction to a known combinatorial structure (e.g., identifying centroids, sliding window, DP on sorted edges grouped by weight)",
+    "Conservative modulo arithmetic with constants defined at module level and applied at each DP step"
+  ],
+  "patch": {
+    "reasoning": "All 8 trajectories use a consistent fast-I/O pattern (sys.stdin.read().split() + iter or manual index) that is not currently documented in the skill. Several trajectories also rely on recursion-limit boosting and explicit state-size optimization (e.g., O(n) centroids via iterative stack instead of recursion, grouping edges by weight to avoid same-weight transitions). These are general-purpose patterns that improve correctness and performance on large inputs and should be added to the existing guidelines.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Fast Input Parsing\n- Use `data = sys.stdin.read().strip().split()` to read all tokens at once; then iterate with an explicit index or `iter(data)`.\n- Convert tokens to the required type (e.g., `int(...)`) on the fly.\n- This pattern is faster than repeated `input()` calls and avoids whitespace-related issues.\n\n## Recursion and Deep Search\n- For deep recursion (e.g., DFS on trees up to 10^5 nodes), increase the recursion limit with `sys.setrecursionlimit(...)` or prefer an explicit stack to avoid hitting Python's default limit.\n- Iterative post-order processing (computed from a stack/queue order) can replace recursion entirely for size/dp calculations on trees.\n\n## State Management in DP\n- When DP transitions must respect strict ordering (e.g., strictly increasing edge weights), sort items and process them in groups of equal key to avoid mixing states from the same group.\n- This `group by key then batch update` pattern prevents illegal same-weight transitions."
+      }
+    ]
+  },
+  "source_type": "success"
+}

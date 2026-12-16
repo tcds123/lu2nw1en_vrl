@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight is that the common divisors of A and B are exactly the divisors of gcd(A, B). To maximize the number of pairwise coprime divisors, we should pick one divisor for each distinct prime factor of the gcd. The answer is the number of distinct prime factors of gcd(A, B).\n\n```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    A = int(data[0])\n    B = int(data[1])\n    g = math.gcd(A, B)\n    \n    count = 0\n    d = 2\n    while d * d <= g:\n        if g % d == 0:\n            count += 1\n            while g % d == 0:\n                g //= d\n        d += 1\n    if g > 1:\n        count += 1\n    \n    print(count)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n10\n--- want ---\n11"
+  }
+]

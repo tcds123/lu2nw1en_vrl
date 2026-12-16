@@ -1,0 +1,12 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Excluding powers of K from sum uses a simple while-loop to accumulate powers until exceeding N, with a special guard for K=1.",
+    "For distinctness-check problems, using `len(set(seq)) == n` is a concise O(n) pattern that avoids manual duplicate detection."
+  ],
+  "patch": {
+    "reasoning": "None of the trajectories exhibited novel, generalizable patterns beyond what is already captured. The power-exclusion pattern is an instance of the existing 'Growth Caps and Early Termination' advice. The distinctness check is a basic Python idiom unlikely to improve agent behavior when added to a skill already emphasizing set-based techniques. No edits are worth consuming the budget on this batch.",
+    "edits": []
+  },
+  "source_type": "success"
+}

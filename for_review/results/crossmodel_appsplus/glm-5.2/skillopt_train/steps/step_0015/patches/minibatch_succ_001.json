@@ -1,0 +1,28 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Sort by absolute value + two-pointer sliding window for ratio/threshold pair counting (trajectories 5)",
+    "Gap-based interval counting: scan events in order, count floor(gap / unit) between consecutive events and at boundaries (trajectory 2)",
+    "Run-length reset counting: scan once tracking consecutive matches, count and reset on reaching threshold k (trajectory 3)",
+    "Circular distance: min(diff, mod - diff) for modular/cyclic step counting (trajectory 6)",
+    "Factor counting in arithmetic sequences via modular inverse for huge N (trajectory 7)",
+    "Sort by abs value, take top-K, fix sign parity by swapping with best replacement from rest (trajectory 4)",
+    "Derive closed-form formula from first principles, verify against ALL examples before coding (trajectories 1, 5, 8)"
+  ],
+  "patch": {
+    "reasoning": "Two patterns appear across multiple successful trajectories and are not yet covered in the skill. (1) Gap-based interval counting (trajectory 2) is a general single-pass technique for counting how many fixed-size items fit in gaps between ordered events. (2) Two-pointer pair counting on sorted values with a ratio/threshold condition (trajectory 5) is a general O(n log n) technique for counting pairs satisfying a monotonic constraint. Both are broadly applicable beyond their specific tasks.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Telescoping Sum Simplification",
+        "content": "### Gap-Based Interval Counting\nWhen counting how many fixed-size items (e.g., breaks of length `a`) fit into gaps between ordered events (e.g., customer service intervals), scan events in order and compute `gap // unit` for each gap. Track the end of the previous event as a running cursor, and don't forget the gap after the last event to the boundary:\n```python\nprev_end = 0\nans = 0\nfor each event (start, duration):\n    gap = start - prev_end\n    ans += gap // unit\n    prev_end = start + duration\nans += (total_length - prev_end) // unit  # trailing gap\n```\nThis is O(n) and handles the n=0 case naturally (one gap from 0 to total_length)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Gap-Based Interval Counting",
+        "content": "### Two-Pointer Pair Counting on Sorted Values\nWhen counting pairs (i, j) where both values satisfy a ratio or threshold constraint (e.g., `2·min ≥ max`), sort the values and use two pointers. For each element `i` in sorted order, advance pointer `j` to the first element that satisfies the constraint with `vals[i]`; all elements from `j` to `i-1` form valid pairs with `i`:\n```python\nvals.sort()\nans = 0\nj = 0\nfor i in range(n):\n    while not_satisfied(vals[j], vals[i]):\n        j += 1\n    ans += i - j\n```\nThis converts O(n²) pair enumeration into O(n log n) sort + O(n) scan. The key insight is that the satisfaction condition is monotonic in sorted order, so `j` only moves forward."
+      }
+    ]
+  },
+  "source_type": "success"
+}

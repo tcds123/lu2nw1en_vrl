@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    text = sys.stdin.read()\n    if not text:\n        print(0)\n        return\n\n    # Split text into words and non-word separators\n    tokens = []\n    cur = []\n    cur_is_word = None\n    for ch in text:\n        is_letter = ('a' <= ch <= 'z')\n        if cur_is_word is None:\n            cur.append(ch)\n            cur_is_word = is_letter\n        elif is_letter == cur_is_word:\n            cur.append(ch)\n        else:\n            tokens.append(''.join(cur))\n            cur = [ch]\n            cur_is_word = is_letter\n    if cur:\n        tokens.append(''.join(cur))\n\n    # Build trie of all words seen so far\n    trie = {}\n    ans = 0\n    for tok in tokens:\n        if 'a' <= tok[0] <= 'z':\n            # Word token\n            node = trie\n            used_auto = False\n            for ch in tok:\n                ans += 1\n                if ch not in node:\n                    node[ch] = {}\n                node = node[ch]\n                if not used_auto and len(node) == 1 and None in node:\n                    # Unique completion available, use it\n                    used_auto = True\n            # Mark word as complete\n            node[None] = True\n        else:\n            # Non-word token (spaces, punctuation, line feeds)\n            ans += len(tok)\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n11\n--- want ---\n10"
+  }
+]

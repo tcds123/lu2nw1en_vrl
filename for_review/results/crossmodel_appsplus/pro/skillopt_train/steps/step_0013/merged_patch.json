@@ -1,0 +1,53 @@
+{
+  "reasoning": "The failure-driven patch (Group 1) contains a critical 'Final Absolute Execution Rule' with support_count=2 that addresses fundamental output format and code-block discipline failures. This rule is not covered by any success-driven patch and must be preserved with highest priority. The success-driven patches (Group 2) contribute seven distinct algorithmic patterns (small-subset precomputation, inclusion-exclusion, running remainder, tree propagation with overflow caps, max-weight closure via min-cut, nesting via frequency analysis, grid rearrangement via parity). These are all non-overlapping with the failure edit and not present in the current skill. Since there are no conflicts, I merge all eight edits: the failure edit first (highest priority), followed by all seven success edits with their original support_counts and source_types preserved.",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n## Final Absolute Execution Rule (READ THIS BEFORE ANY OUTPUT)\n- The code block MUST contain **ONLY** Python code. That means: imports, function definitions, and solution logic. Any natural-language word, apology, explanation, roleplay, or analysis inside the block = IMMEDIATE FAILURE. The moment you type such text, DELETE IT and continue with code. A single non-code character risks truncation that causes the closing ``` fence to be lost.\n- Before writing the final `print` statement, examine the problem's sample output character-by-character and determine the EXACT Python format required:\n  * If it is a list (`[6]`, `[0, 1]`) → `print(your_list)`.\n    - If the sample list elements have double quotes (e.g., `['\"Radiant\"']`), each element must be a string including quotes. Construct as `[\"'\" + result + '\"']` or similar.\n  * If it is a float (`2.0`) → `print(f'{val:.10f}'.rstrip('0').rstrip('.'))`.\n  * If it is a bare string with quotes (`\"210\"`) → `print(f'\"{result}\"')`.\n  * If it is a bare integer → print the integer.\n- After writing your `print`, mentally compare your output to the sample character-by-character (brackets, commas, spaces, quotes). If they differ, fix the print statement **before** the closing ```.\n- If you are running out of tokens, DELETE ALL COMMENTS and non-essential whitespace before removing code. The closing ``` fence MUST be the final bytes of your response.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "## Small-Subset Precomputation for Queries\n- When a problem involves a small set of categories (e.g., ≤6 brands) and many queries ask for the K-th element in a union of chosen categories, precompute the sorted merged list for every possible subset mask (2^categories ≤ 64). Each element contributes to all masks containing its category, keeping total stored elements at most N * 2^(c-1), which is small.\n- Queries then just index into the precomputed list for the corresponding mask in O(1).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Inclusion-Exclusion over a Small Set\n- For counting numbers ≤ N that are NOT multiples of any of K given lengths (K ≤ 20), use inclusion-exclusion over all non-empty subsets:\n  - For each subset, compute LCM of its lengths; if LCM > N skip.\n  - Add or subtract N // LCM depending on subset parity.\n- This avoids simulating each caterpillar and handles N up to 10^9.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Running Remainder for Cumulative Allocation\n- For problems where you repeatedly fill a container of capacity M with amounts a_i and need to know how many times the container fills (pages turned, blocks completed, etc.), maintain a running remainder `rem`.\n  - For each a_i, compute `total = a_i + rem`, then `fills = total // M`, `rem = total % M`.\n  - This computes per-step completions in O(1) without iterating over individual units.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Tree Propagation with Overflow Caps\n- For problems where material can be transformed between parent and child (lossy downward, 1:1 upward), process nodes in iterative post-order.\n- Accumulate `total = initial_amount + sum(surplus_from_children) - sum(deficit_to_children * factor)`.\n- Cap intermediate values at `INF = 10**18` (or other bounds based on total possible supply) to avoid huge integer blowups. If `total` drops below `-INF`, treat as impossible.\n- At the root, if final surplus ≥ 0 the requirement is satisfiable.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Maximum Weight Closure via Min-Cut\n- For problems maximizing `sum(edge_weights) - sum(vertex_costs)` in a chosen subgraph, model as a closure problem: source → edge nodes (capacity `w`), edge nodes → endpoint vertices (capacity INF), vertices → sink (capacity `cost`).\n- Answer = `total_w - max_flow`. Use Dinic with `N ≤ 2000`, `E ≤ 4000` for fast execution.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Nesting/Chaining via Frequency Analysis\n- When items must be nested in strictly larger containers and equal-sized items cannot contain each other, the minimum number of visible (top-level) containers equals the maximum frequency of any size.\n- This applies to problems like 'minimize visible boxes' or 'partition into increasing subsequences'.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Grid Rearrangement via Parity Check\n- For problems asking if a grid's occupants can move to adjacent cells (left/right/top/bottom) forming a perfect matching, the answer is YES iff at least one dimension is even. This avoids flow/simulation.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

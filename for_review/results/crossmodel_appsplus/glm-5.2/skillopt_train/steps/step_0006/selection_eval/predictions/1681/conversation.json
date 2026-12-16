@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Let me analyze this problem.\n\nEach jury member either:\n1. Takes one stone (removes from the system)\n2. Moves one stone from one pile to another (total preserved)\n\nSo the total number of stones can only decrease or stay the same. It can never increase.\n\nFor the records to be consistent:\n- The sum of y must be ≤ sum of x (stones can only be removed, not added)\n- Each y_i ≤ x_i is NOT required because stones can be moved between piles\n\nWait, let me reconsider. Moving a stone from pile A to pile B increases B by 1 and decreases A by 1. Taking a stone decreases some pile by 1. So:\n- Total can only decrease or stay same: sum(y) ≤ sum(x)\n- No individual pile can gain stones beyond what's possible... but actually any pile can gain stones from moves.\n\nActually the only constraint is sum(y) ≤ sum(x), because:\n- We can move stones freely between piles (unlimited jury members)\n- We can remove stones from any pile\n\nSo if sum(y) ≤ sum(x), we can always achieve y from x:\n- First, remove (sum(x) - sum(y)) stones from any piles that have excess\n- Then move stones around to match\n\nWait, but we need to be careful. Let me think again. We need to go from x to y. The difference in total is sum(x) - sum(y) ≥ 0 stones must be removed. The rest can be redistributed via moves.\n\nSince moves preserve total and we can do unlimited moves, we can redistribute freely. And removals just reduce total. So the only constraint is sum(y) ≤ sum(x).\n\nLet me verify with examples:\n- Example 1: sum(x)=15, sum(y)=15. 15≤15 → Yes ✓\n- Example 2: sum(x)=5, sum(y)=3. 3≤5 → Yes ✓\n- Example 3: sum(x)=14, sum(y)=17. 17≤14 is false → No ✓\n\nAll examples match. The answer is simply checking if sum(y) ≤ sum(x).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    x = list(map(int, data[1:1+n]))\n    y = list(map(int, data[1+n:1+2*n]))\n    if sum(y) <= sum(x):\n        print(\"Yes\")\n    else:\n        print(\"No\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

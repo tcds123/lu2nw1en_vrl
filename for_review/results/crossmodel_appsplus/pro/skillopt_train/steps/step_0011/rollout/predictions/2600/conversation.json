@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # find all prime factors\n    temp = n\n    result = 1\n    # handle factor 2\n    cnt = 0\n    while temp % 2 == 0:\n        temp //= 2\n        cnt += 1\n    if cnt > 0:\n        # For the largest square-free divisor, we take each prime at most once\n        result *= 2\n    \n    # handle odd factors\n    p = 3\n    while p * p <= temp:\n        if temp % p == 0:\n            while temp % p == 0:\n                temp //= p\n            result *= p\n        p += 2\n    # if temp is a prime > 2\n    if temp > 1:\n        result *= temp\n    \n    print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

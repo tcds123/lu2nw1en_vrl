@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\n\ndef getWinner(arr: List[int], k: int) -> int:\n    n = len(arr)\n    if k >= n - 1:\n        return max(arr)\n    \n    cur = arr[0]\n    wins = 0\n    for i in range(1, n):\n        if cur > arr[i]:\n            wins += 1\n        else:\n            cur = arr[i]\n            wins = 1\n        if wins == k:\n            return cur\n    return cur\n\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    arr_len = int(next(it))\n    arr = [int(next(it)) for _ in range(arr_len)]\n    k = int(next(it))\n    ans = getWinner(arr, k)\n    print(ans)\n\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

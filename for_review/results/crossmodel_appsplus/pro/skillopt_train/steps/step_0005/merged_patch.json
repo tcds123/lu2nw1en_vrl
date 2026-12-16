@@ -1,0 +1,48 @@
+{
+  "reasoning": "Following the merge rules carefully. Group 1 (failure-driven) has three edits: a replacement of the Output section, an anti-truncation checklist append, and a sums-over-paths append. Group 2 (success-driven) has four appends: program structure, output buffering, lazy global offset, and greedy allocation. There are no direct conflicts between the failure and success edits - they address different sections or topics. The Output replacement from Group 1 is a stronger, more explicit version of the Output section and takes priority over any success edits in that area (none exist in Group 2). All four success appends cover patterns not addressed by failure edits (program structure, buffering, lazy offset, greedy allocation), so they are preserved with their original support counts. No protected section markers are present, so that constraint is not triggered. The merge results in 7 total edits: 1 replace from Group 1 + 2 appends from Group 1 + 4 appends from Group 2.",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "### Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code.\n- When printing numbers, especially floating-point, avoid unnecessary trailing zeros (e.g., print the result as 166.0, not 166.0000000000). Match the sample output format exactly.",
+      "content": "### Output — ABSOLUTE REQUIREMENT\n- Your ENTIRE response must consist of EXACTLY one ```python ... ``` code block and NOTHING ELSE. No text before the opening ```python, no text after the closing ```.\n- The block must contain ONLY valid Python code — no markdown, no explanations, no commentary, no rambling, no roleplay, no incomplete thoughts. If you realize you are writing non-code text, STOP IMMEDIATELY and DELETE those sentences to make room for the code.\n- A truncated code block (missing the closing ```) causes instant failure. Missing commentary costs nothing; a missing closing fence costs everything. The closing ``` MUST be the very last characters of your response. Verify the block is syntactically complete and that the final line is ``` alone.\n- When printing floating-point numbers, avoid unnecessary trailing zeros (e.g., print as 166.0, not 166.0000000000). Match the sample output format exactly.\n- Do not output placeholder code, pseudo-code, or natural-language descriptions. Either produce the complete working program or aggressively strip all non-code text until it fits.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Anti-Truncation and Anti-Rambling Checklist\n- Before writing anything, remind yourself: \"I will output ONLY the Python code block.\" If you catch yourself producing reasoning or commentary, DELETE those tokens.\n- The closing ``` fence must be the absolute final bytes of your response. After the last line of code, immediately output the closing ``` and stop generating.\n- Never use `input()` or `sys.stdin.readline()`; always use `sys.stdin.read().split()` to consume all tokens, preventing truncated reads that cause runtime errors.\n- When you cannot fit both code and commentary, sacrifice all commentary to ensure the code block is complete and correctly closed.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Sums Over Paths with Cumulative Conditions\n- For counting sequences with increasing indices and intermediate constraints (e.g., 'a's separated by at least one 'b'), use DP states that track the number of valid prefixes and the number of prefixes that are 'active' (ready to be extended). Maintain states like `cnt_end_with_a` and `cnt_ready_to_extend` and update them linearly through the sequence.\n- When each element's contribution depends on overlapping active intervals (e.g., damage/heal over time), model the total effect as a prefix sum of events: an array of (+a at cast, -b over heal range). The maximum prefix sum after any number of casts gives the answer. Derive closed-form peak using the net damage per cast (a - b*c) and the overlap count floor(c/d). If a > b*c, answer is infinite (-1). Otherwise, the peak occurs at cast count k ≤ ceil(c/d).",
+      "support_count": 5,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Program Structure\n- Always start with `import sys`.\n- Define a `solve()` function that reads all tokens via `sys.stdin.read().split()`, processes test cases with an iterator or index, and writes all output at the end via `sys.stdout.write` or `print`.\n- Guard the call with `if __name__ == \"__main__\": solve()` at the bottom.\n- Keep the main logic inside `solve()`; do not scatter top-level I/O calls outside it. This ensures the program is self-contained and avoids accidental truncation of top-level code.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Multi-Test Output Buffering\n- For problems with many test cases, accumulate answers in a list (`out = []`) and write them in one shot with `sys.stdout.write('\\n'.join(out))`. This is faster than calling `print` in each iteration and avoids interleaving with any unexpected debug output.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Lazy Global Updates with Offset\n- When an operation modifies every element of an array (e.g., 'add y to all elements'), maintain a global `offset` variable instead of looping over the array.\n- On a single-element write, store `value - offset` so that reads return `stored_value + offset`.\n- This turns O(n) updates into O(1) and works for any commutative operation (addition, XOR, etc.).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Greedy Allocation Under Exact-Count Constraints\n- When you must use exactly `y` different items and each must contribute at least 1 unit toward a total weight `W`, pre-sort items by cost. Pick the `y` cheapest, pay their sum (one unit each), then assign all remaining weight `W - y` to the cheapest among them. Check feasibility upfront: if `y > W` or `y > len(items)`, it's impossible.",
+      "support_count": 3,
+      "source_type": "success"
+    }
+  ]
+}

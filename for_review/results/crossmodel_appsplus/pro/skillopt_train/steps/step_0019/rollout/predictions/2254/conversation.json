@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    idx = 1\n    events = []\n    for _ in range(n):\n        b = int(data[idx]); d = int(data[idx+1])\n        idx += 2\n        events.append((b, 1))   # birth adds population\n        events.append((d, -1))  # death removes population (at beginning of d, so person not alive in d)\n    events.sort(key=lambda x: (x[0], x[1]))  # sort by year, then -1 before 1 to handle death before birth in same year if needed,\n                                             # but according to note, death at beginning means not alive in d, so we want\n                                             # deaths processed before births when year is same. The sort by (year, delta)\n                                             # with delta -1 before 1 achieves that. Wait, problem says living from b to d,\n                                             # born at beginning of b, died at beginning of d. So person is alive in year b,\n                                             # not alive in year d. Thus for same year, we should subtract deaths before adding births?\n                                             # Actually, when we process events in order of year, we want to subtract deaths first\n                                             # so that the population count during year d does not include that person.\n                                             # So sort by (year, delta) ensures delta=-1 comes before delta=1.\n    max_alive = -1\n    min_year = 0\n    current = 0\n    for year, delta in events:\n        current += delta\n        if current > max_alive:\n            max_alive = current\n            min_year = year\n    print(min_year, max_alive)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

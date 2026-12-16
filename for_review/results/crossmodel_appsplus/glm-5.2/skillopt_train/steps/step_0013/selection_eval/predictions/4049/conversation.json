@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = int(data[1])\n    idx = 2\n    ans = 0\n    for _ in range(n):\n        f = int(data[idx])\n        t = int(data[idx + 1])\n        idx += 2\n        # Time to reach floor 0 from floor f, considering arrival time t\n        time = t + f\n        if time > ans:\n            ans = time\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

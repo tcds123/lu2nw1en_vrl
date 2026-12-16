@@ -1,0 +1,30 @@
+[
+  {
+    "op": "replace",
+    "target": "### Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explana",
+    "content_preview": "### Output — ABSOLUTE REQUIREMENT\n- Your ENTIRE response must consist of EXACTLY one ```python ... ``` code block and NOTHING ELSE. No text before the opening ```python, no text after the closing ```.",
+    "status": "applied_replace",
+    "index": 1
+  },
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Anti-Truncation and Anti-Rambling Checklist\n- Before writing anything, remind yourself: \"I will output ONLY the Python code block.\" If you catch yourself producing reasoning or commentary, DELETE t",
+    "status": "applied_append",
+    "index": 2
+  },
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Program Structure\n- Always start with `import sys`.\n- Define a `solve()` function that reads all tokens via `sys.stdin.read().split()`, processes test cases with an iterator or index, and writes al",
+    "status": "applied_append",
+    "index": 3
+  },
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Multi-Test Output Buffering\n- For problems with many test cases, accumulate answers in a list (`out = []`) and write them in one shot with `sys.stdout.write('\\n'.join(out))`. This is faster than ca",
+    "status": "applied_append",
+    "index": 4
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef JKkVu():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    idx = 0\n    for i in range(5):\n        for j in range(5):\n            if data[idx] == '1':\n                print(abs(i - 2) + abs(j - 2))\n                return\n            idx += 1\n\nJKkVu()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

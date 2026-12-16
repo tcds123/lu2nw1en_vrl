@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s = data[0].strip()\n    t = data[1].strip()\n    n = len(s)\n    \n    # Build mapping: for each position, what key is pressed -> what character appears\n    # If key x is pressed and character y appears, then either x==y (correct) or x and y are swapped\n    # So we need: for all positions, s[i] and t[i] are either equal or form a swap pair\n    \n    # Collect all required pairs (s[i], t[i]) where s[i] != t[i]\n    # Also verify consistency: if s[i] != t[i], then everywhere s[i] appears, t[i] must appear,\n    # and everywhere t[i] appears, s[i] must appear (since they're swapped)\n    \n    # Actually simpler: build the implied mapping from each key to what it produces\n    # key_to_output[x] = y means pressing x produces y\n    # If x == y, key is correct. If x != y, x and y must be swapped (so y produces x too)\n    \n    key_to_output = {}\n    for i in range(n):\n        x = s[i]\n        y = t[i]\n        if x in key_to_output:\n            if key_to_output[x] != y:\n                print(-1)\n                return\n        else:\n            key_to_output[x] = y\n    \n    # Now verify: for every x with key_to_output[x] = y where x != y,\n    # we need key_to_output[y] = x (they're swapped)\n    # Also no key can be involved in more than one pair\n    \n    pairs = []\n    visited = set()\n    \n    for x in list(key_to_output.keys()):\n        if x in visited:\n            continue\n        y = key_to_output[x]\n        if x == y:\n            # key is correct, no pair needed\n            visited.add(x)\n            continue\n        # x != y, need y to map back to x\n        if y not in key_to_output:\n            print(-1)\n            return\n        if key_to_output[y] != x:\n            print(-1)\n            return\n        # Valid swap pair\n        pairs.append((x, y))\n        visited.add(x)\n        visited.add(y)\n    \n    print(len(pairs))\n    for a, b in pairs:\n        print(f\"{a} {b}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

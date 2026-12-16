@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "For each kilometer $i$ (1-indexed), it contributes $a_j$ where $j$ is the distance from the last rest site (or start). The key insight: for kilometer $i$ to have difficulty $a_j$ (where $j \\le i$), the point $i-j$ must be a rest site (or $j=i$ meaning no rest since start), and points $i-j+1, \\ldots, i-1$ must NOT be rest sites. This gives $2^{n-1-(j-1)} = 2^{n-j}$ valid configurations (the $j-1$ points after the rest are forced absent, remaining $n-1-(j-1)$ points are free). So the total contribution is $\\sum_{j=1}^{i} a_j \\cdot 2^{n-j}$. Summing over all $i$: $\\sum_{j=1}^{n} a_j \\cdot 2^{n-j} \\cdot (n-j+1)$.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    MOD = 998244353\n    pow2 = [1] * (n + 1)\n    for i in range(1, n + 1):\n        pow2[i] = pow2[i-1] * 2 % MOD\n    ans = 0\n    for j in range(1, n + 1):\n        ans = (ans + a[j-1] * pow2[n-j] % MOD * (n - j + 1)) % MOD\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n87\n--- want ---\n60"
+  }
+]

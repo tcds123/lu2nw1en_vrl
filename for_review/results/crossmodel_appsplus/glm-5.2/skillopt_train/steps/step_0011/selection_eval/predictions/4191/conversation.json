@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "For each shark, compute the probability that their flower count is divisible by p. For each edge (i, i+1) and (n, 1), the probability that the product is divisible by p is `p_i + p_j - p_i*p_j`. Each such edge contributes 2000 to the expected total (1000 to each of the two sharks).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    p = int(data[1])\n    idx = 2\n    probs = []\n    for _ in range(n):\n        l = int(data[idx]); r = int(data[idx+1]); idx += 2\n        cnt = r // p - (l - 1) // p\n        probs.append(cnt / (r - l + 1))\n    ans = 0.0\n    for i in range(n):\n        pi = probs[i]\n        pj = probs[(i + 1) % n]\n        ans += 2000.0 * (pi + pj - pi * pj)\n    print(f\"{ans:.10f}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30000.0000000000\n--- want ---\n30000.0"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    b = list(map(int, data[1 + n:1 + 2 * n]))\n    a.sort(reverse=True)\n    b.sort(reverse=True)\n    i = 0\n    j = 0\n    turn = 0  # 0 for A, 1 for B\n    score_a = 0\n    score_b = 0\n    while i < n or j < n:\n        if turn == 0:\n            if i < n and (j >= n or a[i] >= b[j]):\n                score_a += a[i]\n                i += 1\n            else:\n                j += 1\n        else:\n            if j < n and (i >= n or b[j] >= a[i]):\n                score_b += b[j]\n                j += 1\n            else:\n                i += 1\n        turn ^= 1\n    sys.stdout.write(str(score_a - score_b))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

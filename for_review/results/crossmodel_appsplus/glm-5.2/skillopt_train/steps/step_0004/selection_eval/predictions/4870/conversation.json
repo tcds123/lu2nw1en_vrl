@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nCHARS = \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\"\n\ndef char_to_val(c):\n    if '0' <= c <= '9':\n        return ord(c) - ord('0')\n    if 'A' <= c <= 'Z':\n        return ord(c) - ord('A') + 10\n    return ord(c) - ord('a') + 36\n\ndef val_to_char(v):\n    return CHARS[v]\n\ndef is_polydivisible(s, b):\n    val = 0\n    for i, ch in enumerate(s):\n        val = val * b + char_to_val(ch)\n        if val % (i + 1) != 0:\n            return False\n    return True\n\ndef get_polydivisible(n, b):\n    results = [0]\n    if n == 0:\n        return \"0\"\n    queue = []\n    for d in range(1, b):\n        if d % 1 == 0:\n            queue.append((d, 1))\n    idx = 0\n    while idx < len(queue):\n        val, length = queue[idx]\n        idx += 1\n        results.append(val)\n        if len(results) > n:\n            break\n        next_len = length + 1\n        for d in range(b):\n            new_val = val * b + d\n            if new_val % next_len == 0:\n                queue.append((new_val, next_len))\n    target = results[n]\n    if target == 0:\n        return \"0\"\n    digits = []\n    while target > 0:\n        digits.append(val_to_char(target % b))\n        target //= b\n    return ''.join(reversed(digits))\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    out = []\n    i = 0\n    while i < len(data):\n        cmd = data[i]\n        if cmd == \"is\":\n            s = data[i+1]\n            b = int(data[i+2])\n            out.append(\"true\" if is_polydivisible(s, b) else \"false\")\n            i += 3\n        elif cmd == \"get\":\n            n = int(data[i+1])\n            b = int(data[i+2])\n            out.append(get_polydivisible(n, b))\n            i += 3\n        else:\n            i += 1\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nmain()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n\n--- want ---\n[True]"
+  }
+]

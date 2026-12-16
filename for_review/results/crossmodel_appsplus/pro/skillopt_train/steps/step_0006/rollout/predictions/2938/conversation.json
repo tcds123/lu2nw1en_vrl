@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    \n    # We need to find non-overlapping \"AB\" and \"BA\"\n    # We'll try two orders: AB then BA, and BA then AB\n    \n    # Try AB first, then BA\n    found_ab_first = False\n    pos_ab = -1\n    for i in range(n - 1):\n        if s[i] == 'A' and s[i+1] == 'B':\n            pos_ab = i\n            found_ab_first = True\n            break\n    \n    if found_ab_first:\n        # Look for BA after position pos_ab + 1\n        for i in range(pos_ab + 2, n - 1):\n            if s[i] == 'B' and s[i+1] == 'A':\n                print(\"YES\")\n                return\n    \n    # Try BA first, then AB\n    found_ba_first = False\n    pos_ba = -1\n    for i in range(n - 1):\n        if s[i] == 'B' and s[i+1] == 'A':\n            pos_ba = i\n            found_ba_first = True\n            break\n    \n    if found_ba_first:\n        # Look for AB after position pos_ba + 1\n        for i in range(pos_ba + 2, n - 1):\n            if s[i] == 'A' and s[i+1] == 'B':\n                print(\"YES\")\n                return\n    \n    print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

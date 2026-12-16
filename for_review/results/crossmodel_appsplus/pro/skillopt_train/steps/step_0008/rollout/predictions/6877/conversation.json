@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    K = int(data[1])\n    S = data[2].strip()\n    \n    # Initial number of happy people\n    happy = 0\n    for i in range(N - 1):\n        if S[i] == S[i + 1]:\n            happy += 1\n    \n    # Each operation can increase happiness by at most 2.\n    # The maximum possible happiness is N - 1 (every adjacent pair same)\n    # So we can add up to min(2*K, (N-1) - happy)\n    # But we must also consider that sometimes an operation might not give exactly 2\n    # However, it's always possible to achieve the bound.\n    # The greedy approach: initially we can flip any segment. Each segment flip can fix at most\n    # two boundaries (the ones next to unchanged parts). So total gain limited by 2*K.\n    # Also, total happiness cannot exceed N-1.\n    \n    max_happy = min(N - 1, happy + 2 * K)\n    print(max_happy)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

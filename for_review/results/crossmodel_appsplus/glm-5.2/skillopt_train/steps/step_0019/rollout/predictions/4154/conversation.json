@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Binary search on the answer. For a candidate value `x`, count how many elements in the table are ≤ `x` (sum of `min(x // i, m)` for each row `i`). Find the smallest `x` where count ≥ k.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    k = int(data[2])\n\n    lo, hi = 1, n * m\n    ans = 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        cnt = 0\n        for i in range(1, n + 1):\n            cnt += min(mid // i, m)\n        if cnt >= k:\n            ans = mid\n            hi = mid - 1\n        else:\n            lo = mid + 1\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to count the number of ways to construct a Love Graph.\n\n**Understanding the process:**\n- Start by choosing vertex $i$ (N choices)\n- Choose $j \\neq i$ (N-1 choices), make edge $(i,j)$, set $i=j$\n- Repeat M-1 more times\n\n**Key insight:** The process creates a walk of length M in the complete graph $K_N$. The number of distinct walks of length M is $N \\cdot (N-1)^M$.\n\nHowever, since this is a **multigraph**, the final graph is determined by the **multiplicity** of each edge. Two walks produce the same graph if and only if they have the same edge multiplicities.\n\n**Counting distinct multiplicity vectors:**\n- If M=1: We choose 1 edge from $\\binom{N}{2}$ possible edges → $\\binom{N}{2}$ graphs\n- If M≥2: The walk visits M+1 vertices. If all M+1 are distinct, we use M distinct edges. But we could also revisit edges.\n\nFor M≥2, I need to count distinct edge-multiplicity vectors achievable by walks. Through careful case analysis:\n- **All M edges distinct (M+1 distinct vertices):** $\\binom{N}{2} \\cdot \\binom{N-2}{2} \\cdots \\binom{N-M}{2}$ ways (only if $M \\leq N-1$)\n- **Exactly one edge used twice, rest distinct:** Achievable when M≥3, contributing $\\binom{N}{2}\\binom{N-2}{2}\\cdots\\binom{N-M+1}{2}\\binom{M}{2}$ (only if $M \\leq N$)\n- **Other configurations:** Require more vertices than available, so impossible\n\n**Verification with sample:** N=2, M=1: $\\binom{2}{2} = 1$. But expected is 2.\n\nThe sample explanation counts walks (ordered choices), not distinct graphs! So the answer is simply the number of walks: $N \\cdot (N-1)^M \\mod (10^9+7)$.\n\nFor N=2, M=1: $2 \\cdot 1^1 = 2$ ✓\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    MOD = 10**9 + 7\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        result = (n % MOD) * pow((n - 1) % MOD, m, MOD) % MOD\n        out.append(str(result))\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

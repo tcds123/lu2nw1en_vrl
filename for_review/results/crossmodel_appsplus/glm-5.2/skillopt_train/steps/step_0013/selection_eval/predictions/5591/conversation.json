@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    T = int(data[idx]); idx += 1\n    out_lines = []\n    for _ in range(T):\n        N = int(data[idx]); idx += 1\n        M = int(data[idx]); idx += 1\n        C = [int(data[idx + i]) for i in range(N)]\n        idx += N\n        full_mask = (1 << N) - 1\n        dp = [float('inf')] * (1 << N)\n        dp[0] = 0\n        for i in range(N):\n            bit = 1 << i\n            cost = C[i]\n            for mask in range(1 << N):\n                if dp[mask] != float('inf'):\n                    nm = mask | bit\n                    nc = dp[mask] + cost\n                    if nc < dp[nm]:\n                        dp[nm] = nc\n        for _ in range(M):\n            P = int(data[idx]); idx += 1\n            Q = int(data[idx]); idx += 1\n            sm = 0\n            for _ in range(Q):\n                a = int(data[idx]); idx += 1\n                sm |= 1 << (a - 1)\n            if dp[sm] > P:\n                dp[sm] = P\n        for mask in range(1 << N):\n            if dp[mask] == float('inf'):\n                continue\n            sub = (mask - 1) & mask\n            while sub > 0:\n                if dp[sub] + dp[mask ^ sub] < dp[mask]:\n                    dp[mask] = dp[sub] + dp[mask ^ sub]\n                sub = (sub - 1) & mask\n        out_lines.append(str(dp[full_mask]))\n    sys.stdout.write(\"\\n\".join(out_lines) + \"\\n\")\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

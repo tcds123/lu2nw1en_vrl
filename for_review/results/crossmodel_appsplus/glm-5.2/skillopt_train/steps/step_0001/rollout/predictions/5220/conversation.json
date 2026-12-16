@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a = [int(data[i]) for i in range(6)]\n    n = int(data[6])\n    b = [int(data[7 + i]) for i in range(n)]\n\n    pairs = []\n    for note in b:\n        for ai in a:\n            pairs.append((note - ai, note))\n\n    pairs.sort()\n\n    INF = float('inf')\n    ans = INF\n    best = INF\n    j = 0\n    m = len(pairs)\n\n    for i in range(m):\n        if i > 0 and pairs[i][1] == pairs[i - 1][1]:\n            continue\n        if j < i:\n            j = i\n        while j < m and best != 0:\n            if pairs[j][1] < best:\n                best = pairs[j][1]\n                if best == 0:\n                    break\n            j += 1\n        if best == 0:\n            ans = 0\n            break\n        if best != INF:\n            diff = pairs[i][0] - pairs[j - 1][0]\n            if diff < ans:\n                ans = diff\n        best -= 1\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n-955065410\n--- want ---\n804109112"
+  }
+]

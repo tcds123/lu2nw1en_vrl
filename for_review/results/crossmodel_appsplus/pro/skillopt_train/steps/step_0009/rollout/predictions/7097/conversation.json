@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1] if len(data) > 1 else ''\n    \n    # Decoding: count consecutive '1's before each '0'\n    digits = []\n    count = 0\n    i = 0\n    while i < n:\n        if s[i] == '1':\n            count += 1\n        else:  # s[i] == '0'\n            digits.append(count)\n            count = 0\n        i += 1\n    # The last digit (there's no trailing '0')\n    digits.append(count)\n    \n    # Build the number from digits\n    number = 0\n    for d in digits:\n        number = number * 10 + d\n    print(number)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

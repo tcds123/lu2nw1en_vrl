@@ -1,0 +1,41 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 4,
+      "description": "Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 3, 4, 5)."
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 2,
+      "description": "Program crashes due to runtime error, likely from incorrect input parsing or logic (trajectories 2, 6)."
+    },
+    {
+      "failure_type": "output_format_error",
+      "count": 2,
+      "description": "Floating-point output precision does not match expected format (trajectories 7, 8)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch suffers from three main issues. First, algorithm logic errors where the agent fails to verify its approach against examples or handle edge cases (e.g., n=0 in trajectory 5). Second, runtime crashes from incorrect input parsing of LeetCode-style string arguments (trajectory 2). Third, floating-point output precision mismatches where the agent truncates output or uses insufficient decimal places (trajectories 7, 8). The edits address these by adding explicit verification of edge cases against examples, clarifying string input parsing for LeetCode problems, and enforcing full-precision floating-point output.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Common errors: (1) Oversimplified greedy that ignores a constraint (e.g., assuming max degree equals max antimatching without checking if all edges share a common vertex). (2) Incorrect split point assumption (e.g., assuming `t = s + s'` splits at `len(t)//2` when `s'` is derived by removing specific characters from `s`, so the split point depends on the count of those characters). (3) Wrong direction priority for lexicographic minimization (e.g., trying 'D' before 'L' when 'D' < 'L' alphabetically but 'L' should be tried first if it leads to a valid path). When a greedy or closed-form approach fails on any example, immediately switch to a more robust method (DP, simulation, or brute-force if the search space is small).",
+        "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Common errors: (1) Oversimplified greedy that ignores a constraint (e.g., assuming max degree equals max antimatching without checking if all edges share a common vertex). (2) Incorrect split point assumption (e.g., assuming `t = s + s'` splits at `len(t)//2` when `s'` is derived by removing specific characters from `s`, so the split point depends on the count of those characters). (3) Wrong direction priority for lexicographic minimization (e.g., trying 'D' before 'L' when 'D' < 'L' alphabetically but 'L' should be tried first if it leads to a valid path). (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method (DP, simulation, or brute-force if the search space is small)."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+        "content": "- **LeetCode-style single string argument with quotes**: When a LeetCode problem takes a single string argument (e.g., `digits: str`) and the example input shows it with quotes (e.g., `Input: \"23\"`), the stdin may contain the string WITH surrounding quotes (e.g., `\"23\"`). After reading the line, strip whitespace and then strip surrounding quotes: `s = sys.stdin.readline().strip().strip('\"')`. Do NOT assume the quotes are absent from stdin."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+        "content": "- **Floating-Point Precision (Full Output)**: When the problem specifies a precision tolerance (e.g., `10^{-6}`) but does NOT specify the exact number of decimal places to print, output the FULL float precision using `print(result)` or `print(repr(result))` to avoid truncation. Do NOT use `f\"{result:.10f}\"` or similar fixed-precision formatting unless the problem explicitly requires a specific number of decimal places (e.g., \"print with 10 decimal places\"). Fixed-precision formatting truncates digits and causes mismatches when the checker expects more digits. If the problem DOES specify exact decimal places (e.g., sample output shows `45.0000000000`), match that exact format."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

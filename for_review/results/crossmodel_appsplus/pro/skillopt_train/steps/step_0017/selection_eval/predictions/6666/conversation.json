@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    for _ in range(t):\n        x = int(data[idx]); y = int(data[idx+1]); idx += 2\n        diff = x - y\n        # If diff == 1, we cannot represent it as p * k with prime p and k>=1.\n        # Because prime p >=2, so p*k >=2 when k>=1.\n        if diff == 1:\n            out_lines.append(\"NO\")\n        else:\n            # For any diff >=2 we can always choose p = diff (if diff is prime) or p = any prime factor of diff,\n            # but more directly: Choose p = diff, subtract once. The only problem is that diff itself must be prime\n            # if we subtract once. But we can choose p = 2 and subtract diff/2 times if diff is even.\n            # If diff is odd and diff > 1, diff = 1*p? Actually if diff is odd and composite, we can pick any prime factor.\n            # However, note the problem says we choose ONE prime p and subtract it ANY NUMBER of times.\n            # For any integer D >= 2, there exists some prime p and integer k >= 1 such that D = p * k.\n            # Simply take p = any prime divisor of D, k = D/p. The only integer >=2 with no prime divisor is...\n            # But all integers >= 2 have at least one prime factor (themselves if prime, or a proper factor).\n            # So any diff >= 2 works.  Wait: diff=1 is the only impossible case because 1 has no prime divisors.\n            # But wait: Could p > diff? No, we subtract p from x. If we subtract p once, we need x - p = y => p = diff.\n            # If we subtract p multiple times, say k times, we need x - k*p = y => k*p = diff.\n            # So we need diff to be representable as k*p with k>=1, p prime.\n            # Any diff >= 2 has at least one prime factor p, and k = diff/p is positive integer.\n            # So YES for diff >= 2.\n            out_lines.append(\"YES\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

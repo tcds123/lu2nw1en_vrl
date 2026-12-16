@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    alarms = []\n    for i in range(n):\n        time_str = data[i + 1]\n        hh, mm = map(int, time_str.split(':'))\n        alarms.append(hh * 60 + mm)\n    \n    alarms.sort()\n    \n    max_sleep = 0\n    \n    for i in range(1, n):\n        sleep_time = alarms[i] - alarms[i-1] - 1\n        if sleep_time > max_sleep:\n            max_sleep = sleep_time\n    \n    # Check the overnight gap\n    overnight_sleep = (24 * 60 - alarms[-1] - 1) + alarms[0]\n    if overnight_sleep > max_sleep:\n        max_sleep = overnight_sleep\n    \n    # Handle n == 1 as special case, though the loop and overnight calculation handles it:\n    # For n=1, alarms[0] is the only alarm.\n    # overnight_sleep = (1440 - alarms[0] - 1) + alarms[0] = 1439 = 23:59\n    # So it works fine.\n    \n    hh = max_sleep // 60\n    mm = max_sleep % 60\n    print(f\"{hh:02d}:{mm:02d}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

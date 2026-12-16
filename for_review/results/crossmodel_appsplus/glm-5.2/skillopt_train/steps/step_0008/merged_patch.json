@@ -1,0 +1,103 @@
+{
+  "reasoning": "Merged 4 failure-driven edits (HIGH priority) and 10 success-driven edits (lower priority). Failure edits target input parsing, output formatting, and algorithm verification—these take priority. Success edits cover distinct algorithmic patterns (2D prefix sums, GCD divisors, bit enumeration, sliding window, etc.) not addressed by failure edits, so all are preserved. No conflicts detected between the two groups. No edits target the protected SLOW_UPDATE section.",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "- **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `[\"c3\", \"d4\"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.",
+      "content": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+      "content": "- **Multi-argument LeetCode-style inputs**: When a LeetCode problem has multiple arguments (e.g., `n`, `preferences`, `pairs`), the stdin format is often a flat sequence of space-separated tokens. Infer the token layout from the function signature and examples: read scalar arguments first, then read arrays/matrices using the known dimensions. For example, `unhappyFriends(n, preferences, pairs)` → read `n`, then `n` rows of `n-1` integers, then `n/2` pairs of 2 integers. If the format is ambiguous, try the most natural flat-token layout first and trace through the examples to confirm.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `[\"ana\"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.",
+      "content": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).",
+      "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Common errors: (1) Oversimplified greedy that ignores a constraint (e.g., assuming max degree equals max antimatching without checking if all edges share a common vertex). (2) Incorrect split point assumption (e.g., assuming `t = s + s'` splits at `len(t)//2` when `s'` is derived by removing specific characters from `s`, so the split point depends on the count of those characters). (3) Wrong direction priority for lexicographic minimization (e.g., trying 'D' before 'L' when 'D' < 'L' alphabetically but 'L' should be tried first if it leads to a valid path). When a greedy or closed-form approach fails on any example, immediately switch to a more robust method (DP, simulation, or brute-force if the search space is small).",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Space-Optimized 1D DP (Knapsack Style)",
+      "content": "### 2D Prefix Sums for Grid Range Queries\nWhen counting objects (e.g., domino placements, empty cells) within rectangular subregions of a grid, precompute a 2D prefix sum array for O(1) per query. Build `P[i][j] = grid[i][j] + P[i-1][j] + P[i][j-1] - P[i-1][j-1]`, then query rectangle `[r1..r2] x [c1..c2]` as `P[r2][c2] - P[r1-1][c2] - P[r2][c1-1] + P[r1-1][c1-1]`. For objects spanning two cells (e.g., dominoes), mark the anchor cell and adjust query bounds (e.g., horizontal dominoes anchored at left cell: query columns `c1` to `c2-1`).\n```python\nP = [[0]*(w+1) for _ in range(h+1)]\nfor i in range(1, h+1):\n    for j in range(1, w+1):\n        P[i][j] = grid[i-1][j-1] + P[i-1][j] + P[i][j-1] - P[i-1][j-1]\n# query [r1..r2] x [c1..c2]:\nans = P[r2][c2] - P[r1-1][c2] - P[r2][c1-1] + P[r1-1][c1-1]\n```\n",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Huge Number Modular Arithmetic",
+      "content": "### GCD of Differences for Common Modular Divisors\nWhen finding all K > 1 such that `arr[i] % K` is the same for all i, the condition is equivalent to K dividing all pairwise differences. Compute the GCD of all consecutive differences (after sorting), then enumerate all divisors of that GCD that are > 1:\n```python\narr.sort()\ng = 0\nfor i in range(len(arr) - 1):\n    g = math.gcd(g, arr[i+1] - arr[i])\n# all divisors of g that are > 1 are valid K values\ndivs = set()\nd = 1\nwhile d * d <= g:\n    if g % d == 0:\n        if d > 1: divs.add(d)\n        if g // d > 1: divs.add(g // d)\n    d += 1\nresult = sorted(divs)\n```\n",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.",
+      "content": "- **Frequency-bounded pairing**: When pairing items with the constraint that paired items must differ in some attribute (e.g., height), the answer is `max(ceil(n/2), max_frequency)`. If the most common value appears more than half the time, excess items must be handled individually.",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Phase-Tracking State Machine",
+      "content": "### Greedy Bit Enumeration with Prefix Sums\nWhen maximizing a weighted subset sum subject to a bitmask upper bound (x ≤ m), iterate from MSB to LSB. At each '1' bit of m, try setting that bit to 0 (which allows ALL lower bits to be 1 freely) and compute the candidate using a prefix sum of weights. Then keep the bit at 1 and continue. Also consider x = m itself at the end:\n```python\npref = [0] * (n + 1)\nfor i in range(n): pref[i+1] = pref[i] + a[i]\nans = 0; suffix = 0\nfor i in range(n-1, -1, -1):\n    if s[i] == '1':\n        cand = pref[i] + suffix  # bit i = 0, all lower bits = 1\n        ans = max(ans, cand)\n        suffix += a[i]  # bit i = 1, continue\nans = max(ans, suffix)  # x = m itself\n```\nThis is O(n) and avoids enumerating all 2^n subsets.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Greedy Bit Enumeration with Prefix Sums",
+      "content": "### Boolean Occupancy Array for Small Bounded Ranges\nWhen checking overlap between shifted interval sets over a small range (e.g., times 0–2000), mark one set's coverage in a boolean array, then for each shift offset check if any shifted interval from the other set overlaps a marked position:\n```python\noccupied = [False] * (max_time + 1)\nfor a, b in intervals_A:\n    for t in range(a, b + 1): occupied[t] = True\ncount = 0\nfor shift in range(l, r + 1):\n    if any(occupied[c + shift] for c, d in intervals_B for t in range(c, d+1)):\n        count += 1\n```\nThis is simpler and often faster than interval intersection logic when ranges are small (≤ few thousand).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Boolean Occupancy Array for Small Bounded Ranges",
+      "content": "### Single-Pass Prefix Counting for Equal Partitions\nWhen counting ways to split an array into k equal-sum contiguous parts, compute total sum and check divisibility. Then single-pass: track running prefix sum, count how many times prefix equals `target = total/k`, and when prefix equals `2*target`, add the current count to the answer. Only iterate to `n-1` (the last element must be in the final part):\n```python\ntotal = sum(a)\nif total % 3 != 0: print(0); return\ntarget = total // 3\ncnt = ans = 0\nfor i in range(n - 1):\n    prefix += a[i]\n    if prefix == 2 * target: ans += cnt\n    if prefix == target: cnt += 1\nprint(ans)\n```\nThis avoids O(n²) nested loops or storing all split positions.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Phase-Tracking State Machine",
+      "content": "### Backward Reachability + Forward Greedy for Lexicographically Smallest Path\nWhen finding the lexicographically smallest walk/path on a graph with a small, fixed set of states (e.g., ≤ 10 vertices), use a two-phase approach:\n1. **Backward reachability**: Compute `reachable[i]` = set of states from which the suffix `S[i:]` can be completed. Process right-to-left: `reachable[n] = all states`; `reachable[i] = {v : label(v) == S[i] and exists neighbor u in reachable[i+1]}`.\n2. **Forward greedy construction**: Start from the smallest state in `reachable[0]`. At each step, pick the smallest neighbor with the correct label that is in `reachable[i+1]`.\nThis guarantees the lexicographically smallest valid sequence in O(|S| * |states| * max_degree) time.\n```python\nreachable = [set() for _ in range(n + 1)]\nreachable[n] = set(range(num_states))\nfor i in range(n - 1, -1, -1):\n    for v in states_with_label[S[i]]:\n        if any(u in reachable[i + 1] for u in adj[v]):\n            reachable[i].add(v)\n# Forward: greedily pick smallest valid neighbor\n```",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Backward Reachability + Forward Greedy for Lexicographically Smallest Path",
+      "content": "### Sliding Window for Fixed-Length Subarray Optimization\nWhen finding the optimal (min/max sum) contiguous subarray of fixed length k, use a sliding window with incremental sum updates instead of recomputing the sum for each position:\n```python\ncurrent_sum = sum(arr[:k])\nmin_sum = current_sum\nbest_start = 0\nfor i in range(1, n - k + 1):\n    current_sum = current_sum - arr[i - 1] + arr[i + k - 1]\n    if current_sum < min_sum:\n        min_sum = current_sum\n        best_start = i\n```\nThis runs in O(n) instead of O(n*k). Initialize with the first window, then slide by subtracting the departing element and adding the arriving element.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "3. For each group with more than one member, compute the optimal assignment (e.g., keep the most frequent existing value, change the rest) and sum the costs.",
+      "content": "4. **Classify components by edge count**: After grouping, compare each component's edge count to its vertex count. A component with `edges == vertices - 1` is a tree; `edges >= vertices` means it contains a cycle. This classification determines per-component outcomes (e.g., trees contribute 1 to the answer, cyclic components contribute 0).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Combinatorial Counting via Category Products",
+      "content": "### O(√N) Divisor Sum via Hyperbola Method\nWhen computing `sum_{k=1}^{N} floor(N/k)` (or similar divisor-sum quantities) for large N (up to 10^9), use the hyperbola method to group equal quotients:\n```python\ns = 0\nk = 1\nwhile k <= n:\n    q = n // k\n    if q == 0:\n        break\n    m = n // q  # largest k' with same quotient q\n    s += q * (m - k + 1)\n    k = m + 1\n```\nThis runs in O(√N) instead of O(N). The key insight: `floor(N/k)` takes only O(√N) distinct values, and for each value q, the range of k producing that value is `[k, N//q]`.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

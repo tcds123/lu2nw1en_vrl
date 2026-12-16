@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        R = int(next(it))\n        C = int(next(it))\n        stable = True\n        # For a cell (r,c) in 0-indexed, number of adjacent cells:\n        # corners have 2, edges (non-corner) 3, interior 4.\n        # We can compute on the fly.\n        for r in range(R):\n            for c in range(C):\n                val = int(next(it))\n                if stable:\n                    # count adjacent cells\n                    adj = 4\n                    if r == 0:\n                        adj -= 1\n                    if r == R - 1:\n                        adj -= 1\n                    if c == 0:\n                        adj -= 1\n                    if c == C - 1:\n                        adj -= 1\n                    if adj <= val:  # unstable condition: adj > val is required for stable\n                        stable = False\n        out_lines.append(\"Stable\" if stable else \"Unstable\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

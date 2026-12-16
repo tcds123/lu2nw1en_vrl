@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    k = int(data[2])\n    a = list(map(int, data[3:3 + n]))\n\n    # Sort indices by value descending; ties broken by index ascending.\n    order = sorted(range(n), key=lambda i: (-a[i], i))\n    # The top m*k elements are the ones we want to \"capture\" as beauties.\n    top = set(order[:m * k])\n    # Sort the captured indices to find cut points in order.\n    top_sorted = sorted(top)\n\n    # The maximum sum is the sum of the top m*k values.\n    total = sum(a[i] for i in top_sorted)\n\n    # Cut points: after the (j*m)-th captured element for j = 1..k-1.\n    cuts = [top_sorted[j * m - 1] + 1 for j in range(1, k)]\n\n    out = [str(total), ' '.join(map(str, cuts))]\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n12\n1 5\n--- want ---\n12\n4 5"
+  }
+]

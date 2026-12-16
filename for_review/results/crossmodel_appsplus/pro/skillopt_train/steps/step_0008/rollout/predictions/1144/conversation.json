@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nclass Solution:\n    def numberToWords(self, num: int) -> str:\n        if num == 0:\n            return \"Zero\"\n        \n        ones = [\"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\", \"Eight\", \"Nine\",\n                \"Ten\", \"Eleven\", \"Twelve\", \"Thirteen\", \"Fourteen\", \"Fifteen\", \"Sixteen\",\n                \"Seventeen\", \"Eighteen\", \"Nineteen\"]\n        tens = [\"\", \"\", \"Twenty\", \"Thirty\", \"Forty\", \"Fifty\", \"Sixty\", \"Seventy\", \"Eighty\", \"Ninety\"]\n        thousands = [\"\", \"Thousand\", \"Million\", \"Billion\"]\n        \n        def helper(n: int) -> str:\n            if n == 0:\n                return \"\"\n            elif n < 20:\n                return ones[n] + \" \"\n            elif n < 100:\n                return tens[n // 10] + \" \" + helper(n % 10)\n            else:\n                return ones[n // 100] + \" Hundred \" + helper(n % 100)\n        \n        res = \"\"\n        for i, unit in enumerate(thousands):\n            if num % 1000 != 0:\n                res = helper(num % 1000) + unit + \" \" + res\n            num //= 1000\n        \n        return res.strip()\n\n\ndef main():\n    import sys\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    num = int(data[0])\n    sol = Solution()\n    result = sol.numberToWords(num)\n    # Output with quotes as shown in examples\n    print(f'\"{result}\"')\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

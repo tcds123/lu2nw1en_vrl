@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    x1 = int(data[idx]); idx += 1\n    y1 = int(data[idx]); idx += 1\n    x2 = int(data[idx]); idx += 1\n    y2 = int(data[idx]); idx += 1\n\n    d1 = []\n    d2 = []\n    for _ in range(n):\n        xi = int(data[idx]); idx += 1\n        yi = int(data[idx]); idx += 1\n        d1.append((xi - x1) * (xi - x1) + (yi - y1) * (yi - y1))\n        d2.append((xi - x2) * (xi - x2) + (yi - y2) * (yi - y2))\n\n    # Sort flowers by distance to fountain 1 descending.\n    # For each split point, flowers[0..i] are covered by fountain 1 (r1 = d1_sorted[i]),\n    # and flowers[i+1..n-1] must be covered by fountain 2 (r2 = max d2 among them).\n    order = sorted(range(n), key=lambda i: d1[i], reverse=True)\n\n    # r2_max[i] = max d2 among order[0..i-1], i.e. flowers NOT covered by fountain 1\n    # when the first i flowers (in sorted desc order) are assigned to fountain 1.\n    r2_max = [0] * (n + 1)\n    for i in range(n):\n        r2_max[i + 1] = max(r2_max[i], d2[order[i]])\n\n    best = r2_max[n]  # all flowers covered by fountain 2, r1 = 0\n\n    for i in range(n):\n        r1 = d1[order[i]]\n        r2 = r2_max[i]  # max d2 among order[0..i-1]\n        val = r1 + r2\n        if val < best:\n            best = val\n\n    sys.stdout.write(str(best) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    d = int(next(it))\n    \n    affected = [False] * (n + 1)\n    for _ in range(m):\n        v = int(next(it))\n        affected[v] = True\n        \n    adj = [[] for _ in range(n + 1)]\n    for _ in range(n - 1):\n        u = int(next(it))\n        v = int(next(it))\n        adj[u].append(v)\n        adj[v].append(u)\n        \n    # BFS to find farthest affected nodes and distances\n    from collections import deque\n    \n    # first bfs from any affected node to find end A\n    start = next((i for i in range(1, n+1) if affected[i]), 1)\n    q = deque([start])\n    dist = [-1] * (n + 1)\n    dist[start] = 0\n    while q:\n        u = q.popleft()\n        for v in adj[u]:\n            if dist[v] == -1:\n                dist[v] = dist[u] + 1\n                q.append(v)\n                \n    A = start\n    for i in range(1, n+1):\n        if affected[i] and dist[i] > dist[A]:\n            A = i\n            \n    # bfs from A to compute distA\n    q = deque([A])\n    distA = [-1] * (n + 1)\n    distA[A] = 0\n    while q:\n        u = q.popleft()\n        for v in adj[u]:\n            if distA[v] == -1:\n                distA[v] = distA[u] + 1\n                q.append(v)\n                \n    # find B (farthest affected from A)\n    B = A\n    for i in range(1, n+1):\n        if affected[i] and distA[i] > distA[B]:\n            B = i\n            \n    # bfs from B\n    q = deque([B])\n    distB = [-1] * (n + 1)\n    distB[B] = 0\n    while q:\n        u = q.popleft()\n        for v in adj[u]:\n            if distB[v] == -1:\n                distB[v] = distB[u] + 1\n                q.append(v)\n                \n    ans = 0\n    for i in range(1, n+1):\n        if distA[i] <= d and distB[i] <= d:\n            ans += 1\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

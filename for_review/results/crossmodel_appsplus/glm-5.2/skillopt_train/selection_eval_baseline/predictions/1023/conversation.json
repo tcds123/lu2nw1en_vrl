@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve() -> None:\n    s = sys.stdin.readline().rstrip('\\n')\n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n\n    ans = 1\n    i = 0\n    n = len(s)\n    while i < n:\n        if s[i] == 'f':\n            j = i\n            while j < n and s[j] == 'f':\n                j += 1\n            cnt = j - i\n            if cnt > 1:\n                # number of ways to partition cnt f's into c's and f's\n                # is Fibonacci(cnt+1)\n                a, b = 1, 2\n                for _ in range(2, cnt + 1):\n                    a, b = b, (a + b) % MOD\n                ans = (ans * b) % MOD\n            i = j\n        elif s[i] == 'g':\n            j = i\n            while j < n and s[j] == 'g':\n                j += 1\n            cnt = j - i\n            if cnt > 1:\n                a, b = 1, 2\n                for _ in range(2, cnt + 1):\n                    a, b = b, (a + b) % MOD\n                ans = (ans * b) % MOD\n            i = j\n        else:\n            i += 1\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "batch_size": 6,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 4,
+      "description": "Core algorithm logic incorrect: wrong formula (Gray code), wrong simulation (server queue), wrong greedy (robbers), wrong tree traversal (expected path length)"
+    },
+    {
+      "failure_type": "output_format_error",
+      "count": 1,
+      "description": "Integer output formatted with decimal places when expected output is a plain integer"
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 1,
+      "description": "Program crashes (nonzero return code), likely due to incorrect algorithm or unhandled edge case"
+    }
+  ],
+  "patch": {
+    "reasoning": "The most common pattern is algorithm logic errors where the agent commits to a formula or approach without verifying against ALL examples. Trajectory 5 used Gray code without checking n=3 (Gray gives 2, correct is 2, but n=6 gives 5 not 4). Trajectory 1 had a broken tree traversal. Trajectory 4 had a queue simulation bug. The existing skill already has extensive verification guidance, but the agent still skips it. I'll add a concise, forceful reminder about formula verification and also address the integer-vs-float output issue from trajectory 2.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+        "content": "- **Integer vs Float Output**: When the expected output is a plain integer (e.g., `72090`, not `72090.0000`), print it as an integer: `print(int(ans))` or `print(ans)`. Only apply float formatting (`{:.4f}`) when the problem explicitly requires decimal output or the answer can be non-integer. If the problem says \"output to within X decimal digits\" but the answer is mathematically an integer, printing the integer is usually accepted — but match the example format exactly."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+        "content": "- **Verify Formulas Against ALL Examples (Critical)**: When you derive a closed-form formula (e.g., Gray code, modular arithmetic, combinatorial identity), you MUST manually compute the formula output for EVERY provided example and compare to the expected output. If even ONE example does not match, the formula is WRONG — do not submit it. Switch to a brute-force or simulation approach. This is the single most common failure: guessing a mathematical shortcut that works for some examples but not all."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

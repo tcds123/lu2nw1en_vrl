@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    seen = set()\n    for _ in range(n):\n        a = int(next(it)); b = int(next(it)); c = int(next(it))\n        # sort to make the set unique: max=maths, mid=science, min=english\n        arr = [a, b, c]\n        arr.sort()\n        seen.add((arr[0], arr[1], arr[2]))\n    print(len(seen))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+  }
+]

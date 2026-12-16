@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k = int(data[0])\n    # Generate Fibonacci numbers up to k\n    fib = [1, 1]\n    while fib[-1] < k:\n        fib.append(fib[-1] + fib[-2])\n    # Greedy: pick the largest Fibonacci number not exceeding remaining k\n    count = 0\n    idx = len(fib) - 1\n    while k > 0:\n        if fib[idx] <= k:\n            k -= fib[idx]\n            count += 1\n        else:\n            idx -= 1\n    print(count)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

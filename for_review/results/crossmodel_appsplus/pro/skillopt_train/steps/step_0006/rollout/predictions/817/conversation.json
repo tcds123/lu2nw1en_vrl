@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    # Read matrix A\n    A = [[0] * m for _ in range(n)]\n    for i in range(n):\n        for j in range(m):\n            A[i][j] = int(next(it))\n    \n    # Read matrix B\n    B = [[0] * m for _ in range(n)]\n    for i in range(n):\n        for j in range(m):\n            B[i][j] = int(next(it))\n    \n    # Create the difference matrix (A xor B)\n    diff = [[0] * m for _ in range(n)]\n    for i in range(n):\n        for j in range(m):\n            if A[i][j] != B[i][j]:\n                diff[i][j] = 1\n    \n    # Check each row parity\n    for i in range(n):\n        row_sum = sum(diff[i]) % 2\n        if row_sum != 0:\n            print(\"No\")\n            return\n    \n    # Check each column parity\n    for j in range(m):\n        col_sum = 0\n        for i in range(n):\n            col_sum += diff[i][j]\n        if col_sum % 2 != 0:\n            print(\"No\")\n            return\n    \n    print(\"Yes\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

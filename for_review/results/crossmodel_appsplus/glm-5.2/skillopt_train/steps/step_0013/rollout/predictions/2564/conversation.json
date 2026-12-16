@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        s = data[i]\n        # Digits of different parity can be swapped freely (bubble sort),\n        # so we can sort odd digits among themselves and even digits among themselves.\n        odds = []\n        evens = []\n        for ch in s:\n            d = ord(ch) - 48\n            if d & 1:\n                odds.append(ch)\n            else:\n                evens.append(ch)\n        # Merge the two sorted (preserved relative order) lists in sorted order\n        res = []\n        oi = 0\n        ei = 0\n        no = len(odds)\n        ne = len(evens)\n        while oi < no and ei < ne:\n            if odds[oi] <= evens[ei]:\n                res.append(odds[oi])\n                oi += 1\n            else:\n                res.append(evens[ei])\n                ei += 1\n        while oi < no:\n            res.append(odds[oi])\n            oi += 1\n        while ei < ne:\n            res.append(evens[ei])\n            ei += 1\n        out.append(''.join(res))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

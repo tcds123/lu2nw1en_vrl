@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Processing from right to left to enforce lexicographic ordering constraints when modifying prefixes/suffixes",
+    "Sorting items first and then greedy with cumulative time (earliest finish / smallest service time)",
+    "Simulation on a fixed-size board by copying the array and applying full rounds + remainder",
+    "Counting elements smaller than a pivot to determine position after sorting a subsegment"
+  ],
+  "patch": {
+    "reasoning": "These four patterns appear across successful trajectories and are not yet captured in the skill. (1) Right-to-left processing for lexicographic constraints is a recurring DP/greedy template that generalizes to any problem where a sequence must be made non-decreasing by truncating later elements. (2) Sorting + cumulative-time greedy is a classic scheduling pattern for minimizing disappointment/wait counts. (3) The copying+simulation pattern for fixed-size boards shows how to efficiently apply full rounds with arithmetic instead of iteration. (4) The 'count elements smaller than pivot' technique avoids explicit sorting in subsegment-retrieval problems. Adding these will help agents recognize and reuse these patterns.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Right-to-Left Lexicographic Truncation\n- When you need to make a sequence of strings lexicographically non-decreasing by truncating suffixes (or prefixes), process from the last element to the first. For each pair, compare character-by-character to determine the longest common prefix, then truncate the earlier string to that length.\n- Processing backwards ensures that once a string is truncated to satisfy its successor, earlier strings only need to compare with the (already-fixed) truncated version, avoiding cascading updates."
+      },
+      {
+        "op": "append",
+        "content": "## Sorting + Cumulative Scheduling\n- For problems where the goal is to maximize the count of tasks that finish before their deadline (or minimize disappointed customers), sort by service time / deadline, then iterate with a cumulative `time` variable. If `time <= deadline`, include the task and add its duration to `time`; otherwise skip it.\n- This greedy choice (shortest job first) is optimal for maximizing the number of satisfied customers when each has a single deadline equal to its service time."
+      },
+      {
+        "op": "append",
+        "content": "## Fixed-Size Array Simulation via Copy + Arithmetic\n- When simulating operations on a small fixed-size array (e.g., 14 holes) for every starting position, copy the array and use integer division and modulo to distribute stones: `full_rounds = stones // size`, `remainder = stones % size`. Add `full_rounds` to every cell, then distribute the remainder one-by-one starting from the next position. This avoids iterating over each stone individually when `stones` can be large (up to 10^9)."
+      },
+      {
+        "op": "append",
+        "content": "## Position Preservation Under Subsegment Sorting\n- To determine if the element at position `x` remains unchanged after sorting a subsegment `[l, r]`, count how many elements in `[l, r]` are strictly less than `A[x]`. If `l + count == x`, the element's final position matches the original; otherwise it moves. This avoids explicit sorting and works in O(r-l) per query, which is acceptable when total queries and segment sizes are moderate."
+      }
+    ]
+  },
+  "source_type": "success"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    t = sys.stdin.readline().strip()\n    \n    if len(s) != len(t):\n        print(-1)\n        return\n        \n    n = len(s)\n    swap = {}\n    used = set()\n    pairs = []\n    \n    for i in range(n):\n        c1, c2 = s[i], t[i]\n        if c1 == c2:\n            continue\n        # If either char is already in a conflicting swap, impossible\n        if c1 in swap and swap[c1] != c2:\n            print(-1)\n            return\n        if c2 in swap and swap[c2] != c1:\n            print(-1)\n            return\n        # If already a symmetric pair recorded, skip (only record once)\n        if c1 in swap and swap[c1] == c2:\n            continue\n        # Record the pair\n        swap[c1] = c2\n        swap[c2] = c1\n        pairs.append((c1, c2))\n        \n    # Now verify that applying these swaps actually transforms s to t\n    trans = str.maketrans({a: b for a, b in pairs} | {b: a for a, b in pairs})\n    if s.translate(trans) == t:\n        # Check no duplicate letters used in more than one pair\n        # Since we built swap dict without conflicts, and pairs are symmetric,\n        # we just need to ensure each letter appears in at most one pair.\n        seen = set()\n        for a, b in pairs:\n            if a in seen or b in seen:\n                print(-1)\n                return\n            seen.add(a)\n            seen.add(b)\n        \n        print(len(pairs))\n        for a, b in pairs:\n            print(a, b)\n    else:\n        print(-1)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

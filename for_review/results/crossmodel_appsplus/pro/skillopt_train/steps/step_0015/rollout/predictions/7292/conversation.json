@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # Special case n == 2\n    if n == 2:\n        print(1)\n        return\n    \n    # The minimum spanning tree weight for the complete graph with edge weight u xor v\n    # is known to be: sum_{i=1}^{n-1} (i & -i)\n    # A closed form exists: if n = 2^k, answer = n * k // 2\n    # More generally, we can compute the answer by iterating over bits.\n    # But n up to 1e12, so O(log n) is fine.\n    \n    # We can compute sum_{i=1}^{n-1} lsb(i)\n    # lsb(i) = i & -i\n    # This sum can be computed as:\n    # For each power of two p = 2^k, the count of numbers <= limit where lsb = p\n    # is ceil((limit - p + 1) / (2*p))? Actually, the pattern of lsb:\n    # odd numbers have lsb=1. Every second number has lsb=2. Every 4th number has lsb=4, etc.\n    # So count of numbers in [1, limit] with lsb = 2^k is:\n    # (limit // (2^k)) - (limit // (2^{k+1}))\n    # Because among numbers up to limit, exactly limit // p are multiples of p.\n    # For lsb = p, the number must be multiple of p but not multiple of 2p.\n    # So count = limit // p - limit // (2p)\n    # Then sum contribution = count * p\n    \n    limit = n - 1\n    ans = 0\n    p = 1\n    while p <= limit:\n        cnt = limit // p - limit // (2 * p)\n        ans += cnt * p\n        p <<= 1\n        \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nB91_ALPHABET = (\n    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'\n    'abcdefghijklmnopqrstuvwxyz'\n    '0123456789'\n    '!#$%&()*+,./:;<=>?@[]^_`{|}~\"'\n)\n\nDEC = {c: i for i, c in enumerate(B91_ALPHABET)}\n\n\ndef b91decode(strng):\n    b = 0\n    n = 0\n    v = -1\n    out = bytearray()\n    for ch in strng:\n        c = DEC[ch]\n        if v < 0:\n            v = c\n        else:\n            v += c * 91\n            b |= v << n\n            n += 13 if (v & 8191) > 88 else 14\n            while n > 7:\n                out.append(b & 255)\n                b >>= 8\n                n -= 8\n            v = -1\n    if v != -1:\n        out.append((b | v << n) & 255)\n    return out.decode('latin-1')\n\n\ndef b91encode(strng):\n    data = strng.encode('latin-1')\n    b = 0\n    n = 0\n    out = []\n    for byte in data:\n        b |= byte << n\n        n += 8\n        if n > 13:\n            v = b & 8191\n            if v > 88:\n                b >>= 13\n                n -= 13\n            else:\n                v = b & 16383\n                b >>= 14\n                n -= 14\n            out.append(B91_ALPHABET[v % 91])\n            out.append(B91_ALPHABET[v // 91])\n    if n:\n        out.append(B91_ALPHABET[b % 91])\n        if n > 7 or b > 90:\n            out.append(B91_ALPHABET[b // 91])\n    return ''.join(out)\n\n\ndef solve():\n    data = sys.stdin.read()\n    if not data:\n        return\n    lines = data.splitlines()\n    out = []\n    for line in lines:\n        line = line.rstrip('\\n')\n        if not line:\n            out.append('')\n            continue\n        if line.startswith('b91decode:'):\n            s = line[len('b91decode:'):]\n            out.append(b91decode(s))\n        elif line.startswith('b91encode:'):\n            s = line[len('b91encode:'):]\n            out.append(b91encode(s))\n        else:\n            out.append(b91encode(line))\n    sys.stdout.write('\\n'.join(out))\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n#UBw&3@6eSAN[E3dKE`E)wMoiQ\n--- want ---\n['\"Hello World!\"']"
+  }
+]

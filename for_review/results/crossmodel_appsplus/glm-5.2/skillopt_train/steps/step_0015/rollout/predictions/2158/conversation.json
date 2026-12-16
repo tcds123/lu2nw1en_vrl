@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    if n >= 0:\n        print(n)\n        return\n    s = str(-n)\n    best = -10**18\n    for i in range(len(s) - 1):\n        cand = int(s[:i] + s[i+1:])\n        best = max(best, cand)\n    print(-best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n-82168727\n--- want ---\n-81216872"
+  }
+]

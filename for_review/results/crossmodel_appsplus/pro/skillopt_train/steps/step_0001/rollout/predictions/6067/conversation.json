@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    line = sys.stdin.readline().strip()\n    if not line:\n        return\n    parts = line.split()\n    if len(parts) != 5:\n        return\n    c = list(map(int, parts))\n    \n    total = sum(c)\n    # total = 5 * b (since only coin passing, total conserved)\n    # b must be positive integer and total must be divisible by 5\n    if total <= 0 or total % 5 != 0:\n        print(-1)\n        return\n    b = total // 5\n    # b must be non-zero positive, but if total > 0 and divisible by 5, b > 0 already\n    # Since total >= 0 and b positive, total >= 1, but we need total > 0 checked above.\n    # The only extra check is that it's possible to reach the end state, but coin passing with conservation\n    # means any distribution with same sum is reachable? Not exactly, but the problem doesn't add extra constraints.\n    # The note shows that for given sum divisible by 5, there exists a sequence.\n    # So just output b.\n    print(b)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

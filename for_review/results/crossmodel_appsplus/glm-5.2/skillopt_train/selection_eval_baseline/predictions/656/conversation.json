@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    k = int(data[2])\n    a = list(map(int, data[3:3 + n]))\n\n    # Pair each value with its original index and sort by value descending\n    pairs = sorted([(a[i], i) for i in range(n)], key=lambda x: -x[0])\n\n    # The optimal sum is the sum of the top m*k values\n    top_sum = sum(pairs[i][0] for i in range(m * k))\n\n    # The partition boundaries are the indices of the top m*k values, sorted\n    top_indices = sorted(pairs[i][1] for i in range(m * k))\n\n    # We need k-1 boundaries. The j-th boundary (1-indexed) is the (j*m)-th smallest top index\n    boundaries = [str(top_indices[j * m - 1] + 1) for j in range(1, k)]\n\n    print(top_sum)\n    print(\" \".join(boundaries))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n12\n1 5\n--- want ---\n12\n4 5"
+  }
+]

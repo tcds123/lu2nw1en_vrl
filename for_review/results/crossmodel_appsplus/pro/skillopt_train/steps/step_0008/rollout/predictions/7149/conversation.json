@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    \n    total = sum(a)\n    if total % 3 != 0:\n        print(0)\n        return\n    \n    target = total // 3\n    \n    # prefix sums\n    pref = 0\n    # count of positions where prefix sum == target (from 1 to n-2)\n    cnt = 0\n    ans = 0\n    \n    # We need i and j such that:\n    # sum[1..i-1] = sum[i..j] = sum[j+1..n] = target\n    # This means prefix sum at i-1 equals target, and prefix sum at j equals 2*target.\n    # Also i <= j, i >= 2, j <= n-1.\n    # So we traverse possible split points for the second part end (j).\n    # For each j, we count how many i-1 positions (<= j-1) have prefix sum == target.\n    # i-1 ranges from 1 to j-1, so we can accumulate count as we iterate.\n    \n    for k in range(n - 1):  # k is index of element before potential j (0-indexed)\n        pref += a[k]\n        # If pref equals 2*target, and k >= 1 (meaning j >= 2, so j <= n-1), \n        # then we can use any previous i-1 point with pref == target.\n        if pref == 2 * target and k >= 1:\n            ans += cnt\n        # If pref equals target, this position can serve as i-1 for future j\n        if pref == target:\n            cnt += 1\n            \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

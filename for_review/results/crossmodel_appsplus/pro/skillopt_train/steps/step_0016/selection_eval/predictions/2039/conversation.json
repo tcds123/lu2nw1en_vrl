@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    it = iter(data)\n    q = int(next(it))\n    out_lines = []\n    for _ in range(q):\n        n = int(next(it))\n        a = [int(next(it)) for _ in range(n)]\n        \n        # We'll use a stack to simulate the process and maintain hashes of prefix stacks\n        # Use rolling hash with two moduli to avoid collisions\n        MOD1 = 10**9 + 7\n        MOD2 = 10**9 + 9\n        BASE = 957489  # some base > max value n (n<=3e5)\n        \n        # Powers of BASE\n        pow1 = [1] * (n + 1)\n        pow2 = [1] * (n + 1)\n        for i in range(1, n + 1):\n            pow1[i] = (pow1[i-1] * BASE) % MOD1\n            pow2[i] = (pow2[i-1] * BASE) % MOD2\n        \n        # Hash of empty stack\n        H1 = H2 = 0\n        # Dictionary mapping (H1, H2) -> count of occurrences of this hash among prefix stacks\n        # Start with empty stack\n        cnt = {}\n        cnt[(H1, H2)] = 1\n        \n        # Stack for actual elements to update hash dynamically\n        stack = []\n        ans = 0\n        \n        for x in a:\n            if not stack or stack[-1] != x:\n                stack.append(x)\n                # Update hash\n                H1 = (H1 + x * pow1[len(stack)]) % MOD1\n                H2 = (H2 + x * pow2[len(stack)]) % MOD2\n            else:\n                # pop: remove the top element's contribution\n                top = stack.pop()\n                # Subtract its hashed value\n                H1 = (H1 - top * pow1[len(stack)+1]) % MOD1\n                H2 = (H2 - top * pow2[len(stack)+1]) % MOD2\n            \n            key = (H1, H2)\n            # Number of previous prefixes with same stack state = number of subarrays ending here that are exterminable\n            ans += cnt.get(key, 0)\n            cnt[key] = cnt.get(key, 0) + 1\n        \n        out_lines.append(str(ans))\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

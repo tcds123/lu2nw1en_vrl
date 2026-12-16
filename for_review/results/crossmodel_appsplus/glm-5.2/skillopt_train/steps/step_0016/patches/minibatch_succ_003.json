@@ -1,0 +1,29 @@
+{
+  "batch_size": 4,
+  "success_patterns": [
+    "Batch-round simulation: when a cyclic process repeats over a shrinking set of affordable items, compute sum of remaining items, do integer division for full rounds, then one partial pass — repeat until set is empty",
+    "Weighted contribution formula: sum over all pairs (i<j) of (x_j - x_i) equals sum_k x_k * (2k - n + 1), computed in O(n) with modular arithmetic",
+    "Counter-based multiset cancellation: use collections.Counter to cancel common letters between two strings by taking min(count1[ch], count2[ch]) per character"
+  ],
+  "patch": {
+    "reasoning": "These three patterns appear across the batch and represent generalizable algorithmic shortcuts not yet covered in the skill. The batch-round simulation is a distinct optimization pattern for cyclic processes with shrinking item sets. The weighted contribution formula is a reusable O(n) trick for pairwise difference sums. Counter-based cancellation is a clean pattern for multiset comparison problems.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Simulation with Cycle Detection",
+        "content": "\n### Batch-Round Simulation with Shrinking Item Set\nWhen a cyclic process (e.g., visiting booths in a circle) repeats over items but some items become unaffordable/unusable each round, avoid simulating every individual step. Instead, each iteration: (1) filter to only usable items, (2) compute their sum, (3) use integer division to skip full rounds at once (`rounds = T // s`), (4) do one partial pass for the remainder. Repeat until no items remain. This converges in O(n log n) because each iteration either removes an item or completes multiple rounds:\n```python\nwhile T > 0:\n    a = [x for x in a if x <= T]\n    if not a: break\n    s = sum(a)\n    rounds = T // s\n    result += rounds * len(a)\n    T -= rounds * s\n    for x in a:  # partial pass for remainder\n        if T >= x:\n            T -= x; result += 1\n```"
+      },
+      {
+        "op": "insert_after",
+        "target": "### Telescoping Sum Simplification",
+        "content": "\n### Weighted Contribution Formula for Pairwise Sums\nWhen computing the sum of all pairwise differences `sum_{i<j} (x_j - x_i)` over a sorted array of n elements, use the closed-form: `sum_k x_k * (2k - n + 1)` for k=0..n-1. Each element x_k is added k times (as the larger in k pairs) and subtracted (n-1-k) times (as the smaller). This converts an O(n²) enumeration into O(n). Apply modular arithmetic at each step when the result is needed mod M:\n```python\ns = 0\nfor k in range(n):\n    s = (s + x[k] * (2*k - n + 1)) % MOD\n```"
+      },
+      {
+        "op": "insert_after",
+        "target": "### Greedy Matching by Complementary Signatures",
+        "content": "\n### Counter-Based Multiset Cancellation\nWhen comparing two multisets (e.g., canceling common letters between two strings), use `collections.Counter` and cancel by taking `min(count1[ch], count2[ch])` for each character. The remaining count is `sum(count1.values()) + sum(count2.values()) - 2 * sum(min(count1[ch], count2[ch]) for ch in common)`. This correctly handles duplicate characters where only matching pairs cancel:\n```python\nfrom collections import Counter\nc1, c2 = Counter(s1), Counter(s2)\ncommon = sum(min(c1[ch], c2[ch]) for ch in c1 if ch in c2)\nremaining = len(s1) + len(s2) - 2 * common\n```"
+      }
+    ]
+  },
+  "source_type": "success"
+}

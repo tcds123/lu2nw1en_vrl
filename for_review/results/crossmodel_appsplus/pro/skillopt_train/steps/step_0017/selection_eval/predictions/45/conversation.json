@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    \n    # factorize b\n    prime_powers = {}\n    temp = b\n    p = 2\n    while p * p <= temp:\n        if temp % p == 0:\n            cnt = 0\n            while temp % p == 0:\n                temp //= p\n                cnt += 1\n            prime_powers[p] = cnt\n        p += 1 if p == 2 else 2  # after 2, test odd numbers\n    if temp > 1:\n        prime_powers[temp] = 1\n    \n    ans = 10**30\n    for p, e in prime_powers.items():\n        # compute exponent of p in n!\n        exp = 0\n        power = p\n        while power <= n:\n            exp += n // power\n            # avoid overflow: power * p might exceed n, break if so\n            if power > n // p:\n                break\n            power *= p\n        ans = min(ans, exp // e)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

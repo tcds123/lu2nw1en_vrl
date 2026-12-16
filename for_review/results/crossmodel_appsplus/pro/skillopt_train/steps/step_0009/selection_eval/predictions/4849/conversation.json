@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    target = int(next(it))\n    startFuel = int(next(it))\n    n = int(next(it))\n    stations = []\n    for _ in range(n):\n        pos = int(next(it))\n        fuel = int(next(it))\n        stations.append([pos, fuel])\n    \n    # Max-heap to store gas amounts we've passed but haven't refueled from\n    pq = []\n    # Current fuel in the tank\n    cur_fuel = startFuel\n    # Number of stops\n    stops = 0\n    # Previous position\n    prev = 0\n    \n    for pos, fuel in stations:\n        # Distance we need to travel to reach this station\n        dist = pos - prev\n        cur_fuel -= dist\n        # Use all previously passed stations with the most fuel if we're out of fuel\n        while pq and cur_fuel < 0:\n            # Refuel from the station with the most gas (use negative values to simulate max-heap)\n            cur_fuel += -heapq.heappop(pq)\n            stops += 1\n        # If we still can't reach this station, return -1\n        if cur_fuel < 0:\n            print(-1)\n            return\n        # Add this station's gas to the heap\n        heapq.heappush(pq, -fuel)\n        prev = pos\n    \n    # Now handle the remaining distance to the target\n    dist = target - prev\n    cur_fuel -= dist\n    while pq and cur_fuel < 0:\n        cur_fuel += -heapq.heappop(pq)\n        stops += 1\n    \n    if cur_fuel < 0:\n        print(-1)\n    else:\n        print(stops)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

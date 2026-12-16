@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    pts = []\n    idx = 0\n    for _ in range(3):\n        x = int(data[idx]); y = int(data[idx+1])\n        pts.append((x, y))\n        idx += 2\n    \n    xs = [p[0] for p in pts]\n    ys = [p[1] for p in pts]\n    \n    if len(set(xs)) == 1 or len(set(ys)) == 1:\n        print(1)\n        return\n    \n    for i in range(3):\n        for j in range(3):\n            if i == j:\n                continue\n            k = 3 - i - j\n            xi, yi = pts[i]\n            xj, yj = pts[j]\n            xk, yk = pts[k]\n            if xi == xj:\n                if (yk <= min(yi, yj) or yk >= max(yi, yj)) and (xk <= min(xs) or xk >= max(xs)):\n                    print(2)\n                    return\n            if yi == yj:\n                if (xk <= min(xi, xj) or xk >= max(xi, xj)) and (yk <= min(ys) or yk >= max(ys)):\n                    print(2)\n                    return\n    \n    print(3)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

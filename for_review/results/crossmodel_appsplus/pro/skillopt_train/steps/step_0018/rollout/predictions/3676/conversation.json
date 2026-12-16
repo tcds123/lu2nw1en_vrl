@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport bisect\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n\n    if n == 1:\n        print(\"3\")\n        return\n\n    INF = 10**9\n    # compute LIS length and dp[i] = length of LIS ending at i\n    dp_L = [0] * n\n    lis_tail = []  # stores smallest tail values\n    lis_pos = []   # stores corresponding positions in 'a' (indices)\n\n    for i, val in enumerate(a):\n        pos = bisect.bisect_left(lis_tail, val)\n        if pos == len(lis_tail):\n            lis_tail.append(val)\n            lis_pos.append(i)\n        else:\n            lis_tail[pos] = val\n            lis_pos[pos] = i\n        dp_L[i] = pos + 1\n\n    L = len(lis_tail)  # length of LIS\n\n    # compute dp_R[i] = length of longest decreasing subsequence starting at i (when reversed),\n    # i.e., length of LIS in reversed array considering > relation.\n    dp_R = [0] * n\n    # For LIS in reverse, we want strictly decreasing original sequence\n    # which translates to strictly increasing in negative values\n    rev_tail = []\n    rev_pos = []\n    for i in range(n - 1, -1, -1):\n        val = -a[i]\n        pos = bisect.bisect_left(rev_tail, val)\n        if pos == len(rev_tail):\n            rev_tail.append(val)\n            rev_pos.append(i)\n        else:\n            rev_tail[pos] = val\n            rev_pos[pos] = i\n        dp_R[i] = pos + 1\n\n    # Count how many times each length (1..L) appears in dp_L that is also part of a full LIS\n    cnt_len = [0] * (L + 1)\n    for i in range(n):\n        if dp_L[i] + dp_R[i] - 1 == L:\n            cnt_len[dp_L[i]] += 1\n\n    ans_chars = []\n    for i in range(n):\n        if dp_L[i] + dp_R[i] - 1 < L:\n            ans_chars.append('1')\n        elif cnt_len[dp_L[i]] == 1:\n            ans_chars.append('3')\n        else:\n            ans_chars.append('2')\n\n    sys.stdout.write(''.join(ans_chars) + '\\n')\n\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

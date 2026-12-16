@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to find the smallest repetition-free number (digits 1-9, each at most once, no 0) that is bigger than N.\n\n**Approach:** Since repetition-free numbers use digits 1-9 at most once, there are at most 9! = 362880 such numbers. I can generate all of them, sort them, and find the smallest one greater than N using binary search.\n\n**Algorithm:**\n1. Generate all repetition-free numbers using DFS/backtracking (digits 1-9, each used once)\n2. Sort the list\n3. Use binary search to find the smallest number > N\n4. If none exists, output 0\n\n**Verification with examples:**\n- N=99: Numbers include 1,2,...,9,12,13,...,98,123,... The smallest > 99 is 123 ✓\n- N=881: The smallest repetition-free number > 881 is 891 ✓\n- N=133: The smallest > 133 is 134 ✓\n\nThe total count is sum of 9Pk for k=1..9 = 9 + 72 + 504 + 3024 + 15120 + 60480 + 181440 + 362880 + 362880 = 986409 numbers, which is manageable.\n\n```python\nimport sys\nfrom bisect import bisect_right\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    \n    # Generate all repetition-free numbers\n    numbers = []\n    used = [False] * 10  # index 1-9\n    \n    def dfs(current):\n        if current > 0:\n            numbers.append(current)\n        for d in range(1, 10):\n            if not used[d]:\n                used[d] = True\n                dfs(current * 10 + d)\n                used[d] = False\n    \n    dfs(0)\n    numbers.sort()\n    \n    # Find smallest number > N\n    idx = bisect_right(numbers, N)\n    if idx < len(numbers):\n        print(numbers[idx])\n    else:\n        print(0)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import defaultdict\nimport heapq\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    \n    g = [[] for _ in range(n)]\n    for _ in range(m):\n        u = int(next(it)) - 1\n        v = int(next(it)) - 1\n        l = int(next(it))\n        g[u].append((v, l))\n        g[v].append((u, l))\n    \n    is_storage = [False] * n\n    if k > 0:\n        for _ in range(k):\n            a = int(next(it)) - 1\n            is_storage[a] = True\n    \n    # Dijkstra from all storages\n    INF = 10**18\n    dist = [INF] * n\n    pq = []\n    for i in range(n):\n        if is_storage[i]:\n            dist[i] = 0\n            heapq.heappush(pq, (0, i))\n    \n    while pq:\n        d, u = heapq.heappop(pq)\n        if d != dist[u]:\n            continue\n        for v, w in g[u]:\n            nd = d + w\n            if nd < dist[v]:\n                dist[v] = nd\n                heapq.heappush(pq, (nd, v))\n    \n    ans = INF\n    for i in range(n):\n        if not is_storage[i] and dist[i] < ans:\n            ans = dist[i]\n    \n    if ans == INF:\n        print(-1)\n    else:\n        print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

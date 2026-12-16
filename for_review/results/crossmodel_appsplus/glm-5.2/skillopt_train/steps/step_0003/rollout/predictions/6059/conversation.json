@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    S = data[0]\n    n = len(S)\n    ans = [0] * n\n\n    i = 0\n    while i < n:\n        if S[i] == 'R':\n            j = i\n            while j < n and S[j] == 'R':\n                j += 1\n            # R-block from i to j-1, followed by L-block starting at j\n            length = j - i\n            if length % 2 == 0:\n                ans[j - 1] += length // 2\n                ans[j] += length // 2\n            else:\n                ans[j - 1] += length // 2 + 1\n                ans[j] += length // 2\n            i = j\n        else:\n            i += 1\n\n    i = n - 1\n    while i >= 0:\n        if S[i] == 'L':\n            j = i\n            while j >= 0 and S[j] == 'L':\n                j -= 1\n            # L-block from j+1 to i, preceded by R-block ending at j\n            length = i - j\n            if length % 2 == 0:\n                ans[j + 1] += length // 2\n                ans[j] += length // 2\n            else:\n                ans[j + 1] += length // 2 + 1\n                ans[j] += length // 2\n            i = j\n        else:\n            i -= 1\n\n    sys.stdout.write(' '.join(map(str, ans)))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

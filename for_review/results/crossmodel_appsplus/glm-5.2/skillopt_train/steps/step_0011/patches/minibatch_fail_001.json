@@ -1,0 +1,36 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "output_format_inference_error",
+      "count": 4,
+      "description": "LeetCode-style problems expect bracketed repr output (e.g., [True], [3], ['\"bab\"']) but agent prints raw value"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 3,
+      "description": "Core algorithm logic incorrect: wrong greedy, wrong formula, or incomplete reasoning"
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 1,
+      "description": "Program crashes (nonzero returncode) likely due to incorrect input parsing or logic"
+    }
+  ],
+  "patch": {
+    "reasoning": "The most prevalent failure (4/8) is output format: LeetCode-style problems expect bracketed repr output but the agent prints raw values. The skill already covers this, but the guidance is buried and not forceful enough. I will consolidate and strengthen the existing output format rules into a single, prominent, high-priority checklist item. The second pattern (3/8) is algorithm logic errors where the agent's formula or greedy approach is wrong but it doesn't switch to a robust method. The existing Algorithm Verification section is long and has been rejected in previous steps. I will add a concise, actionable rule about implementing a brute-force baseline first to catch logic errors early.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `[\"ana\"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.\n\n- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.\n- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.",
+        "content": "- **LeetCode-style Output Format (CRITICAL)**: When a problem provides a LeetCode-style scaffold (e.g., `class Solution`), the expected output format is almost always the Python `repr()` of the return value, wrapped in brackets. Before writing output, check the expected output in the examples:\n  - **Single integer**: If expected output is `[3]` or `[9]`, output `print(f'[{result}]')`, NOT `print(result)`.\n  - **Boolean**: If expected output is `[True]` or `[False]`, output `print(f'[{result}]')` (Python capitalized). If expected is `true`/`false` (lowercase), output `print('true' if result else 'false')`.\n  - **String**: If expected output is `[\"bab\"]` or `['x']`, output `print('[' + repr(result) + ']')`.\n  - **List of integers**: If expected output is `[1,2,3]`, output `print('[' + ','.join(map(str, result)) + ']')`.\n  - **List of strings**: If expected output is `[\"ana\",\"bx\"]`, output `print('[' + ','.join(repr(s) for s in result) + ']')`.\n  - **Default rule**: If the problem has a `class Solution` scaffold and the expected output has brackets, ALWAYS wrap your output in brackets matching the `repr()` format. When in doubt, use `print(repr(result))`."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+        "content": "- **Implement Brute-Force Baseline First**: When the problem has small constraints or a straightforward brute-force solution (even if too slow for full marks), implement and test it FIRST before attempting an optimized approach. This verifies your understanding of the problem and provides a reference to check your optimized solution against. A working brute-force solution that passes small cases is better than an unfinished optimized solution that crashes or produces wrong answers.\n- **Time-Box Your Reasoning**: If you have spent significant reasoning exploring multiple approaches without converging on a solution, STOP and implement the simplest correct approach you can think of, even if it is O(n^2) or brute-force. A correct but slow solution that passes small test cases is strictly better than an incomplete or crashing solution."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

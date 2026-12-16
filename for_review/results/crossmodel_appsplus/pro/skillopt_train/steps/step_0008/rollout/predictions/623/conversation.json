@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    for i in range(1, t + 1):\n        n = int(data[i])\n        # Total pairs = n*n\n        # Favorable pairs: sum_{b=1}^{n} floor(n/b)\n        # This sum = 2 * sum_{i=1}^{floor(sqrt(n))} floor(n/i) - floor(sqrt(n))^2\n        # But we can compute it directly.\n        # Since n up to 1e9, we need O(sqrt(n)) per test case. T up to 103, 103*sqrt(1e9) ~ 3.2e6 ok.\n        \n        # Count favorable pairs where GCD(A,B) = B, i.e., B divides A.\n        # For each B, A can be B, 2B, ..., up to n. Number of multiples = floor(n/B).\n        # So favorable = sum_{b=1}^{n} floor(n / b).\n        \n        favorable = 0\n        # Use the standard floor sum trick\n        m = int(math.isqrt(n))\n        for i in range(1, m + 1):\n            favorable += n // i\n        favorable = 2 * favorable - m * m\n        \n        total = n * n\n        g = math.gcd(favorable, total)\n        # irreducible fraction\n        num = favorable // g\n        den = total // g\n        out_lines.append(f\"{num}/{den}\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

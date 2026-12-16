@@ -1,0 +1,19 @@
+{
+  "batch_size": 4,
+  "success_patterns": [
+    "Use iterative parsing with fallback (sys.stdin.read().split() then manual iteration or token-by-token processing) instead of calling sys.stdin.readline() directly when input format flexibility is needed (e.g., multiple test cases or variable-length rows).",
+    "Implement a two‑pass strategy: first read all tokens into a list, then parse sequentially using an iterator or index. This decouples parsing from control flow and simplifies handling of optional input structure.",
+    "Compute required metrics incrementally (e.g., count evens, accumulate sums) while parsing input in a single pass to reduce memory and clarify logic.",
+    "Always output results exactly as specified, using formatted strings (f-strings or '%.2f') and ensuring correct ordering/separators, especially when multiple lines of output are required for multi‑test‑case problems."
+  ],
+  "patch": {
+    "reasoning": "All four trajectories read input using a consistent pattern: sys.stdin.read().split() to grab all tokens, then process them sequentially with an index or iterator. This handles multi‑test‑case, row‑based, and space‑separated inputs uniformly and avoids line‑by‑line complexity. The batch also shows precise output formatting (f‑strings, rounding, concatenation) and a preference for incremental computation. These patterns are not yet covered in the skill.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Input Parsing Patterns\n- Prefer reading all tokens at once with `sys.stdin.read().split()` over line‑by‑line reading; this simplifies handling of test‑case blocks, variable‑length rows, and mixed numeric input.\n- Use an index variable or an explicit iterator over the token list to consume inputs in order, which decouples parsing logic from control flow and makes the code easier to adapt to different problem formats.\n- When the problem guarantees at least one element (e.g., N ≥ 1), you may still include an early exit for empty input to avoid index errors in corner cases.\n\n## Output Formatting\n- Always match the required output format exactly: number of values, order, separators, and precision (use `f\"{value:.2f}\"` for floating‑point to two decimals).\n- For multi‑test‑case problems, build a list of output lines and join them with newlines at the end; this avoids interleaving prints and keeps the output stream clean.\n\n## Incremental Computation\n- Where possible, compute counts, sums, or other aggregates in the same loop that parses input to avoid extra passes over the data."
+      }
+    ]
+  },
+  "source_type": "success"
+}

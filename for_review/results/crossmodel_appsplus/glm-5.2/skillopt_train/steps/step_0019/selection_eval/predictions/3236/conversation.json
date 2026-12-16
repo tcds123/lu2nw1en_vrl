@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight is to work backwards: the last bus must be taken on or before day D, so the latest day for it is the largest multiple of X_N that is ≤ D. Then each previous bus must be taken on or before that day, so we take the largest multiple of X_i that is ≤ the deadline from the next bus. This greedy approach maximizes the start day.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    T = int(data[idx]); idx += 1\n    out = []\n    for _ in range(T):\n        N = int(data[idx]); idx += 1\n        D = int(data[idx]); idx += 1\n        X = []\n        for _ in range(N):\n            X.append(int(data[idx])); idx += 1\n        deadline = D\n        for i in range(N - 1, -1, -1):\n            # latest multiple of X[i] that is <= deadline\n            deadline = (deadline // X[i]) * X[i]\n        out.append(str(deadline))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

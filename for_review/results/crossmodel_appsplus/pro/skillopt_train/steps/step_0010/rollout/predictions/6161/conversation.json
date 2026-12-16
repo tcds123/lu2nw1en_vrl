@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx])\n        idx += 1\n        \n        # Determine the winner\n        if n == 1:\n            out.append(\"FastestFinger\")\n        elif n == 2:\n            out.append(\"Ashishgup\")\n        elif n % 2 == 1:\n            # odd > 1: Ashishgup can divide by n itself, leaving 1, and win\n            out.append(\"Ashishgup\")\n        else:\n            # n is even and > 2\n            # Check if n is a power of 2\n            if (n & (n - 1)) == 0:\n                out.append(\"FastestFinger\")\n            else:\n                # n is even, not a power of 2\n                # If n is divisible by 4, Ashishgup can divide by some odd divisor to leave an odd > 1\n                if n % 4 == 0:\n                    out.append(\"Ashishgup\")\n                else:\n                    # n = 2 * odd, where odd > 1\n                    # Check if odd is prime\n                    odd_part = n // 2\n                    # Quick primality check for odd_part\n                    is_prime = True\n                    if odd_part == 1:\n                        is_prime = False\n                    else:\n                        # Check divisors up to sqrt(odd_part)\n                        i = 3\n                        while i * i <= odd_part:\n                            if odd_part % i == 0:\n                                is_prime = False\n                                break\n                            i += 2\n                    if is_prime:\n                        out.append(\"FastestFinger\")\n                    else:\n                        out.append(\"Ashishgup\")\n    \n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

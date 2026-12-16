@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\n\ndef baseNeg2(N: int) -> str:\n    \"\"\"Return base -2 representation of N.\"\"\"\n    if N == 0:\n        return \"0\"\n    res = []\n    while N != 0:\n        # remainder must be non-negative\n        remainder = N % 2\n        res.append(str(remainder))\n        # Update N for next iteration: (N - remainder) // -2\n        N = (N - remainder) // -2\n    # The bits are produced least-significant first\n    return ''.join(reversed(res))\n\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    for token in data:\n        N = int(token)\n        print(f'\"{baseNeg2(N)}\"')\n\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

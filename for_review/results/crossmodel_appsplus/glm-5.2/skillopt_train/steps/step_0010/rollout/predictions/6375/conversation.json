@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        A = list(map(int, data[idx:idx + n])); idx += n\n        known = 1\n        day = 0\n        while known < n:\n            day += 1\n            cap = 0\n            for i in range(known):\n                cap += A[i]\n            new_known = known + cap\n            if new_known <= known:\n                break\n            known = new_known\n        out.append(str(day))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

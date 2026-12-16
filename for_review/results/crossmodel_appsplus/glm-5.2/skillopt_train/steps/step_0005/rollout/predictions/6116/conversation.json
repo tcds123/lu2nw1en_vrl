@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    T = int(data[idx]); idx += 1\n    out = []\n    for _ in range(T):\n        xe = int(data[idx]); ye = int(data[idx+1]); dire = data[idx+2]; idx += 3\n        n = int(data[idx]); idx += 1\n        asteroids = []\n        for _ in range(n):\n            xa = int(data[idx]); ya = int(data[idx+1]); dira = data[idx+2]; idx += 3\n            asteroids.append((xa, ya, dira))\n        \n        if dire == 'U':\n            evx, evy = 0, 1\n        elif dire == 'D':\n            evx, evy = 0, -1\n        elif dire == 'R':\n            evx, evy = 1, 0\n        else:  # 'L'\n            evx, evy = -1, 0\n        \n        best = None\n        for xa, ya, dira in asteroids:\n            if dira == 'U':\n                avx, avy = 0, 1\n            elif dira == 'D':\n                avx, avy = 0, -1\n            elif dira == 'R':\n                avx, avy = 1, 0\n            else:  # 'L'\n                avx, avy = -1, 0\n            \n            dx = avx - evx\n            dy = avy - evy\n            rx = xa - xe\n            ry = ya - ye\n            \n            if dx == 0 and dy == 0:\n                continue\n            \n            if dx == 0:\n                if rx != 0:\n                    continue\n                t = ry / dy\n            elif dy == 0:\n                if ry != 0:\n                    continue\n                t = rx / dx\n            else:\n                if rx * dy != ry * dx:\n                    continue\n                t = rx / dx\n            \n            if t > 0:\n                if best is None or t < best:\n                    best = t\n        \n        if best is None:\n            out.append(\"SAFE\")\n        else:\n            out.append(f\"{best:.1f}\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nSAFE\nSAFE\nSAFE\n--- want ---\n2.0\nSAFE\n1.5"
+  }
+]

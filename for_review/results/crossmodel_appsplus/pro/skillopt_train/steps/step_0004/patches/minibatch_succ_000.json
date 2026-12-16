@@ -1,0 +1,30 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Deriving a simple mathematical condition (equation, divisibility, invariant) directly from the problem statement before writing any loops, reducing the solution to O(1) per test case (Trajectories 2, 5, 6).",
+    "Using a closed-form combinatorial formula involving K*(K-1)//2 to count cross-segment interactions when a base pattern is repeated K times (Trajectory 5).",
+    "Applying the `cut the circle, maximize prefix-sum frequency` insight to reduce a flow/min-operations problem to O(n) with a Counter (Trajectory 6).",
+    "Brute-force enumeration over a small search space (n≤7, 6^n assignments) combined with maximum bipartite matching for a packing/assignment problem (Trajectory 7).",
+    "Using `product` from itertools for exhaustive generation of small-domain assignments (Trajectory 7).",
+    "Backward iteration over possible scores reusing a check function, with modifications by a fixed step size (Trajectory 4)."
+  ],
+  "patch": {
+    "reasoning": "Across trajectories, a strong pattern is simplifying problems mathematically before coding: reducing to an equation, a combinatorial count, or an invariant. This is already partially covered in the 'Problem Simplification' and 'Incremental Computation' sections, but the batch also shows specific techniques like using K*(K-1)/2 for repeated-segment cross counts, the cut-the-circle prefix-sum frequency trick, and small-domain exhaustive search with matching. These are sufficiently general to add as concrete examples or patterns. I will add a dedicated sub-section under Efficiency Patterns for combinatorial cross-segment counting and small-domain brute force with matching, as these appear in multiple trajectories and are not explicitly covered. I will also reinforce the 'derive a simple equation first' pattern under Problem Simplification with specific examples.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Combinatorial Counting for Repeated Patterns\n- When a base string/array S is repeated K times and you need to count subsequences or pairs (e.g., \"ab\"), compute intra-segment counts per copy and inter-segment cross counts using `cnt_a * cnt_b * (K*(K-1)//2)` instead of iterating over the full K-length concatenation.\n- This avoids O(N*K) time and works for any pattern where cross interactions are independent of position within a segment.\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## Small-Domain Exhaustive Search with Matching\n- When n ≤ 7 and each vertex can take one of ≤6 values, use `itertools.product` to generate all assignments, then build a bipartite graph between edges and allowed domino types and run a DFS-based maximum matching (Kuhn). The total assignments are 6^n ≤ 279936, making this feasible.\n- This pattern applies to any problem where you can assign small-range values to vertices and check compatibility via a matching/assignment algorithm.\n"
+      },
+      {
+        "op": "replace",
+        "target": "## Problem Simplification\n- Before coding, rewrite the objective mathematically to isolate the true decision variables. E.g., \"minimize |points gained - points lost| over all target characters\" becomes `min_{k in [97,122]} |n*k - sum(ord(s[i]))|`, which is computed in O(n + |alphabet|) instead of O(n * |alphabet|).",
+        "content": "## Problem Simplification\n- Before coding, rewrite the objective mathematically to isolate the true decision variables. E.g., \"minimize |points gained - points lost| over all target characters\" becomes `min_{k in [97,122]} |n*k - sum(ord(s[i]))|`, which is computed in O(n + |alphabet|) instead of O(n * |alphabet|).\n- For converging objects (rabbits, pointers), derive the meeting condition as a simple equation (e.g., `t*(a+b) == y-x`) and check divisibility rather than simulating steps.\n- For flow/min-operations on a circle with zero total sum, use the prefix-sum frequency trick: the minimum number of non-zero transfers equals `n - max_freq` where `max_freq` is the maximum frequency of any prefix sum (including 0). This is O(n).\n"
+      }
+    ]
+  },
+  "source_type": "success"
+}

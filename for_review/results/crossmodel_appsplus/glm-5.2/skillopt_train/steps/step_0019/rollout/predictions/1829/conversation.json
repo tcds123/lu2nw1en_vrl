@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef next_smaller(n):\n    s = list(str(n))\n    length = len(s)\n    i = length - 2\n    while i >= 0 and s[i] <= s[i + 1]:\n        i -= 1\n    if i < 0:\n        return -1\n    j = length - 1\n    while s[j] >= s[i]:\n        j -= 1\n    s[i], s[j] = s[j], s[i]\n    s[i + 1:] = reversed(s[i + 1:])\n    if s[0] == '0':\n        return -1\n    result = int(''.join(s))\n    return result if result < n else -1\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    out = []\n    for token in data:\n        n = int(token)\n        out.append(str(next_smaller(n)))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

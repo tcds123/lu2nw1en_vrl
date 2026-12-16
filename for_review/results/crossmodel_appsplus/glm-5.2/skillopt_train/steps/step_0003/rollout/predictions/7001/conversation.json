@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        k_str = data[idx]; idx += 1\n        # K is huge (up to 10^100000), but we only need K mod 2 and K mod N\n        # K >= 2 guaranteed\n        k_mod_n = 0\n        for ch in k_str:\n            k_mod_n = (k_mod_n * 10 + (ord(ch) - 48)) % n\n        k_parity = (ord(k_str[-1]) - 48) & 1\n        # r = K mod N, with 0 <= r < N\n        r = k_mod_n\n        # q = K // N (we only need its parity)\n        q_parity = k_parity ^ (1 if r & 1 else 0)\n        # Number of ones in the optimal A: q + (1 if r>0 else 0)\n        ones = q_parity + (1 if r > 0 else 0)\n        # Number of zeros in the optimal A: N - ones\n        zeros = n - ones\n        # Maximum S2 = 2 * min(ones, zeros)\n        ans = 2 * min(ones, zeros)\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

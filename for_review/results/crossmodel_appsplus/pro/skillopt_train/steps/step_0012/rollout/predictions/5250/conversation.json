@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    odd_count = sum(1 for x in a if x % 2 == 1)\n    even_count = n - odd_count\n    \n    # A large bouquet requires at least 2 bouquets with odd total sum.\n    # We can pair odd with odd (sum even -> not allowed), odd with even (odd), even with even (even).\n    # To get odd sum, we need to pair one odd with one even.\n    # So maximum number of large bouquets = min(odd_count, even_count)\n    # But we can also combine multiple bouquets: any collection has odd sum if it contains an odd number of odd numbers.\n    # However, maximizing number of large bouquets means we want as many disjoint pairs/groups as possible.\n    # Optimal strategy: pair each odd with an even -> each such pair uses 1 odd and 1 even and gives 1 large bouquet.\n    # If we have leftover odds after all evens are used, we can group them in triplets (odd+odd+odd = odd) but each triplet uses 3 odds and yields 1 large bouquet.\n    # If we have leftover evens, they cannot form odd sum no matter how many we combine (sum of evens is even). So they are useless.\n    \n    ans = min(odd_count, even_count)\n    odd_count -= ans\n    even_count -= ans\n    \n    # leftover odds can be grouped in triplets\n    ans += odd_count // 3\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

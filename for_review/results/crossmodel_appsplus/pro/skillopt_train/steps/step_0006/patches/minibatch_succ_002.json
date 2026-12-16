@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Using a bipartite/parity coloring pattern (e.g., (i+j)%2) to assign alternating labels satisfying adjacency constraints without backtracking.",
+    "Processing constraints from two opposite directions (top-left to bottom-right and bottom-right to top-left) to compute tight lower and upper bounds for each cell, then assigning the max possible value to maximize sum.",
+    "Computing DP for largest square of identical characters where dp[i][j] = min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]) + 1, then using precomputed max_K per character to answer many queries in O(1) each.",
+    "Transforming a counting problem with large ranges (N ≤ 10^18) into inclusion–exclusion using min operations and modular arithmetic, handling disjoint invalid cases (all-equal, two-equal) with closed formulas.",
+    "Checking feasibility by confirming non-zero violations first (immediate -1), then using relaxation-like passes to tighten bounds — a generic pattern for constraint propagation on grids."
+  ],
+  "patch": {
+    "reasoning": "The batch reveals several patterns not yet in the skill: bipartite/parity coloring for implicit constraints, two-directional constraint propagation for max-sum filling, largest-square DP for batch queries, and large-range counting via inclusion–exclusion with mins and mod. The most broadly applicable across multiple tasks are the parity coloring, the two-pass bound tightening, and the inclusion–exclusion counting pattern. The square DP already fits under 'Efficiency Patterns' but is worth a concrete example. We add three edits that capture these generalizable techniques.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Parity-Based Assignments\n- When adjacent cells/positions must have different labels (e.g., colors, characters) and constraints are only local adjacency, color by parity of (row+col) or index. This automatically satisfies all adjacency constraints without search or backtracking."
+      },
+      {
+        "op": "append",
+        "target": "## Efficiency Patterns",
+        "content": "- For grid problems requiring filling zeros with maximum possible values under monotonic constraints, perform two passes: one from top-left to compute lower bounds (`max(left+1, top+1)`), and one from bottom-right to compute upper bounds (`min(right-1, bottom-1)`). If lower ≤ upper for every cell, assign the upper bound to maximize the sum."
+      },
+      {
+        "op": "append",
+        "target": "## Modular Arithmetic",
+        "content": "- For counting ordered tuples with distinctness constraints over large ranges (up to 10^18), use inclusion–exclusion with `min` and modular arithmetic: `total = ∏ (N_i % MOD)`, subtract all-equal (`min(N1,N2,N3) % MOD`) and cases with exactly two equal (e.g., `min(N1,N2)*N3 - min(N1,N2,N3)` % MOD), which avoids iteration."
+      },
+      {
+        "op": "append",
+        "target": "## Efficiency Patterns",
+        "content": "- To answer many queries about existence of a K×K submatrix with all identical characters, precompute `dp[i][j]` = side length of largest homogeneous square ending at (i,j) using `dp[i][j] = min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]) + 1` if neighbors match. Track the global max for each character; each query reduces to comparing K against this max."
+      }
+    ]
+  },
+  "source_type": "success"
+}

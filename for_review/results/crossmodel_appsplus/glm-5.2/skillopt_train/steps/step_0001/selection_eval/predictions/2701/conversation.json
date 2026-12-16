@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if len(data) < 2:\n        return\n    s = data[0]\n    t = data[1]\n    n = len(s)\n\n    # If a character maps to two different characters, impossible.\n    mapping = {}\n    for i in range(n):\n        c = s[i]\n        d = t[i]\n        if c in mapping:\n            if mapping[c] != d:\n                print(-1)\n                return\n        else:\n            mapping[c] = d\n\n    # Build symmetric swap pairs.\n    pairs = []\n    used = set()\n    for c in mapping:\n        if c in used:\n            continue\n        d = mapping[c]\n        if c == d:\n            used.add(c)\n            continue\n        # c != d\n        if d in mapping and mapping[d] == c:\n            pairs.append((c, d))\n            used.add(c)\n            used.add(d)\n        else:\n            # Asymmetric mapping: impossible to fix with swaps.\n            print(-1)\n            return\n\n    print(len(pairs))\n    for a, b in pairs:\n        print(a, b)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

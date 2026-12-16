@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem:\n\n- A \"unique string\" contains no 'c' or 'k' (if it does, output 0)\n- In the original string, 'c' becomes \"ff\" and 'k' becomes \"gg\"\n- So given a unique string, we need to count how many original strings could produce it\n- Each \"ff\" in the string could be either \"ff\" (two f's) or \"c\" (one c)\n- Each \"gg\" in the string could be either \"gg\" (two g's) or \"k\" (one k)\n- These are independent choices, but consecutive f's or g's can't overlap\n\nFor a run of n consecutive f's, the number of ways to partition it into \"f\" and \"ff\" blocks is Fibonacci(n+1). Same for g's. The answer is the product of these for all maximal runs of f's and g's.\n\nLet me verify with examples:\n- \"fff\": run of 3 f's → Fib(4) = 3 ✓\n- \"ggdffn\": runs \"gg\"(2), \"ff\"(2) → Fib(3)*Fib(3) = 2*2 = 4 ✓\n- \"thing\": no f/g runs of length ≥ 2 → 1 ✓\n- \"cat\": contains 'c' → 0 ✓\n\n```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    MOD = 10**9 + 7\n    \n    # If contains 'c' or 'k', not a unique string\n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n    \n    # Precompute Fibonacci up to len(s)+1\n    n = len(s)\n    fib = [0] * (n + 2)\n    fib[0] = 1\n    fib[1] = 1\n    for i in range(2, n + 2):\n        fib[i] = (fib[i-1] + fib[i-2]) % MOD\n    \n    result = 1\n    i = 0\n    while i < n:\n        if s[i] == 'f' or s[i] == 'g':\n            j = i\n            while j < n and s[j] == s[i]:\n                j += 1\n            run_len = j - i\n            # Number of ways to partition run of run_len into 1s and 2s\n            result = (result * fib[run_len]) % MOD\n            i = j\n        else:\n            i += 1\n    \n    print(result)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

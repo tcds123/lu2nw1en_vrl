@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The number of trailing zeros of $n!$ in base $b$ equals the minimum over all prime factors $p$ of $b$ of $\\lfloor \\text{count of } p \\text{ in } n! \\, / \\, \\text{count of } p \\text{ in } b \\rfloor$.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n\n    # Factorize b\n    factors = {}\n    temp = b\n    d = 2\n    while d * d <= temp:\n        if temp % d == 0:\n            cnt = 0\n            while temp % d == 0:\n                temp //= d\n                cnt += 1\n            factors[d] = cnt\n        d += 1\n    if temp > 1:\n        factors[temp] = 1\n\n    ans = None\n    for p, e in factors.items():\n        # Count p in n!\n        cnt = 0\n        power = p\n        while power <= n:\n            cnt += n // power\n            if power > n // p:\n                break\n            power *= p\n        val = cnt // e\n        if ans is None or val < ans:\n            ans = val\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

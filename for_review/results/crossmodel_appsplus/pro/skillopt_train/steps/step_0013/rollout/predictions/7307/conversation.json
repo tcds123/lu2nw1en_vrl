@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    M = int(next(it))\n    a = [int(next(it)) for _ in range(N)]\n    \n    # We want X such that for all i, X = a_i * (p_i + 0.5) for some integer p_i >= 0.\n    # Equivalently, X = a_i / 2 * (2p_i + 1). So X must be an odd multiple of a_i / 2.\n    # Let half_i = a_i // 2 (integer since a_i even). Then X must be an odd multiple of half_i.\n    # So half_i divides X, and X / half_i is odd.\n    \n    # We need X in [1, M] satisfying this for all i.\n    # Let half = [a_i // 2 for a_i in a]\n    \n    # Condition: X is a common multiple of all half_i, and for each i, X / half_i is odd.\n    # Since X / half_i is integer, X must be a multiple of L = lcm(half_1, ..., half_N).\n    # Let X = L * t, with t integer >= 1.\n    # For each i, we require (L * t) / half_i is odd.\n    # Since half_i divides L, let c_i = L // half_i. Then condition: c_i * t is odd -> both c_i and t must be odd.\n    # Thus we require that c_i is odd for all i. If any c_i is even, then whatever t is, c_i * t will be even,\n    # so it's impossible to satisfy the condition. In that case answer = 0.\n    # If all c_i are odd, then we further need t odd (because c_i odd * t odd = odd, c_i odd * t even = even).\n    # So X = L * t where t is odd and X <= M.\n    # Number of odd t such that L * t <= M: t <= M // L, t is odd positive integer.\n    # The count is floor((K + 1) // 2) where K = M // L.\n    # (Because 1..K inclusive contains ceil(K/2) odd numbers = (K+1)//2.)\n    \n    L = 1\n    for x in a:\n        half = x // 2\n        g = math.gcd(L, half)\n        L = L // g * half\n        if L > M:\n            # L exceeded M, no X possible\n            print(0)\n            return\n    \n    # Check condition: for each i, c_i = L // (a_i // 2) must be odd\n    for x in a:\n        half = x // 2\n        if (L // half) % 2 == 0:\n            print(0)\n            return\n    \n    K = M // L\n    ans = (K + 1) // 2\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

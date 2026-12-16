@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        a = int(data[idx]); b = int(data[idx+1]); c = int(data[idx+2]); d = int(data[idx+3])\n        idx += 4\n        x = int(data[idx]); y = int(data[idx+1]); x1 = int(data[idx+2]); y1 = int(data[idx+3]); x2 = int(data[idx+4]); y2 = int(data[idx+5])\n        idx += 6\n\n        dx = b - a\n        dy = d - c\n        fx = x + dx\n        fy = y + dy\n\n        if x1 <= fx <= x2 and y1 <= fy <= y2:\n            if (a > 0 or b > 0) and x1 == x2:\n                out.append(\"No\")\n            elif (c > 0 or d > 0) and y1 == y2:\n                out.append(\"No\")\n            else:\n                out.append(\"Yes\")\n        else:\n            out.append(\"No\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

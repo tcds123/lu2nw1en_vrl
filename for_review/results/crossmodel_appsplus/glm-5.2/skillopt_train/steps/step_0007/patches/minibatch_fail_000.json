@@ -1,0 +1,36 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "output_format_inference_error",
+      "count": 2,
+      "description": "LeetCode-style problems expect bracketed repr output (e.g., [1]) but agent prints raw value (e.g., 1)"
+    },
+    {
+      "failure_type": "input_parsing_error",
+      "count": 2,
+      "description": "LeetCode-style problems with single string/array argument parsed incorrectly (assumed dimensions or wrong format)"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 4,
+      "description": "Core algorithm logic incorrect: wrong formula, wrong state tracking, or incorrect greedy assumption"
+    }
+  ],
+  "patch": {
+    "reasoning": "The most fixable common patterns are: (1) LeetCode single-string inputs being misparsed as having dimensions, and (2) LeetCode integer-return problems needing bracketed output. The algorithm errors are too task-specific to patch generically without risking harm.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `[\"c3\", \"d4\"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.",
+        "content": "- **LeetCode single-string input**: When a LeetCode problem takes a single string argument (e.g., `S: str`), the stdin is typically the raw string on one line. Read it with `sys.stdin.readline().strip()` or `sys.stdin.read().strip()`. Do NOT use `.split()` which would break strings containing spaces or parse individual characters as separate tokens.\n- **LeetCode single-array input**: When a LeetCode problem takes a single array argument (e.g., `strs: List[str]`), the stdin may be a JSON-like list (e.g., `[\"aba\",\"cdc\",\"eae\"]`) or plain values. Try `json.loads` on the raw line first; if that fails, fall back to splitting. Do NOT assume a count prefix unless the examples show one.\n- **LeetCode two-array input**: When a LeetCode problem takes two array arguments (e.g., `nums1: List[int], nums2: List[int]`), the stdin typically has both arrays on separate lines. Read line-by-line and parse each line as a JSON list or space-separated values. Do NOT assume length prefixes unless explicitly shown in examples."
+      },
+      {
+        "op": "replace",
+        "target": "- **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `[\"ana\"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.",
+        "content": "- **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `[\"ana\"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.\n- **LeetCode integer return**: When a LeetCode problem returns a single integer and the expected output shows `[1]` (bracketed), output `print('[' + str(result) + ']')`. When the expected output is just the number (e.g., `1`), output `print(result)`. Always check the expected output format in the examples to determine whether brackets are needed."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

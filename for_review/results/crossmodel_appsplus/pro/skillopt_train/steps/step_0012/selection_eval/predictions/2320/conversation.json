@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    # Find positions of G and T\n    g_pos = s.index('G')\n    t_pos = s.index('T')\n    # Ensure we always go from left to right to simplify\n    start = min(g_pos, t_pos)\n    end = max(g_pos, t_pos)\n    # Check if distance is multiple of k\n    if (end - start) % k != 0:\n        print(\"NO\")\n        return\n    # Check all intermediate positions\n    for pos in range(start + k, end, k):\n        if s[pos] == '#':\n            print(\"NO\")\n            return\n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

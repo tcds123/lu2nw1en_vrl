@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    max_reach = 0\n    # Since it's guaranteed that a_i are non-decreasing,\n    # we can process them in order.\n    possible = False\n    for _ in range(n):\n        a = int(next(it))\n        b = int(next(it))\n        if a <= max_reach:\n            if b > max_reach:\n                max_reach = b\n        if max_reach >= m:\n            possible = True\n            break\n    if max_reach >= m:\n        possible = True\n    print(\"YES\" if possible else \"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

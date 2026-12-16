@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    for _ in range(t):\n        x = int(data[idx]); y = int(data[idx+1]); idx += 2\n        diff = x - y\n        # The operation is: choose a prime p and subtract it any number of times.\n        # This means we can subtract k * p for any integer k >= 1, with a fixed prime p.\n        # So we need diff = k * p for some prime p and integer k >= 1.\n        # That is equivalent to: diff must be composite (or prime) but not 1?\n        # Wait: if k=1 and p is prime, diff can be prime. \n        # If diff=1, then we need 1 = k * p, impossible since p >= 2.\n        # For any diff >= 2, we can set p = diff if diff is prime, or p = any prime divisor of diff.\n        # Since diff >= 2 always has a prime divisor?\n        # Actually, any integer >= 2 has at least one prime divisor (itself if prime, or a smaller prime factor if composite).\n        # So if diff >= 2, answer YES; if diff == 1, NO.\n        # But wait: diff=0? Guaranteed x > y, so diff >= 1.\n        if diff == 1:\n            out_lines.append(\"NO\")\n        else:\n            out_lines.append(\"YES\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

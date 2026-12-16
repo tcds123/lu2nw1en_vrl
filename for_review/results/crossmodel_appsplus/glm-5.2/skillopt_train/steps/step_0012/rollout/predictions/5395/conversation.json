@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    A = [int(x) for x in data[1:1+n]]\n    B = [int(x) for x in data[1+n:1+2*n]]\n    \n    INF = float('inf')\n    keep = 0\n    swap = 1\n    \n    for i in range(1, n):\n        new_keep = INF\n        new_swap = INF\n        if A[i-1] < A[i] and B[i-1] < B[i]:\n            new_keep = min(new_keep, keep)\n            new_swap = min(new_swap, swap + 1)\n        if A[i-1] < B[i] and B[i-1] < A[i]:\n            new_keep = min(new_keep, swap)\n            new_swap = min(new_swap, keep + 1)\n        keep, swap = new_keep, new_swap\n    \n    ans = min(keep, swap)\n    sys.stdout.write(str(ans) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

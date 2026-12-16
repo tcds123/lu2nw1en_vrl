@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "This is the classic **Frobenius / Coin Problem**.\n\n**Key facts:**\n- If `gcd(zombies) > 1`, only multiples of the gcd are representable → infinitely many unrepresentable → return `-1`.\n- If `1` is in the list, every number is representable → return `0`.\n- Otherwise (gcd = 1), the largest non-representable number is finite (Frobenius number). Use the standard DP: `reachable[0] = True`, and for each coin `c`, mark `reachable[v] = reachable[v] | reachable[v-c]` for `v` from `c` to `limit`. The limit `c_max * c_min` is a safe upper bound for the Frobenius number when gcd=1. Return the largest unreachable value.\n\n```python\nimport sys\nfrom math import gcd\nfrom functools import reduce\n\ndef survivor(zombies):\n    if not zombies:\n        return -1\n    g = reduce(gcd, zombies)\n    if g != 1:\n        return -1\n    if 1 in zombies:\n        return 0\n    limit = max(zombies) * min(zombies)\n    reachable = [False] * (limit + 1)\n    reachable[0] = True\n    for c in zombies:\n        for v in range(c, limit + 1):\n            if reachable[v - c]:\n                reachable[v] = True\n    for v in range(limit, -1, -1):\n        if not reachable[v]:\n            return v\n    return 0\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    # Parse a Python-style list or space-separated numbers\n    data = data.strip()\n    if data.startswith('['):\n        # Remove brackets and parse\n        inner = data[1:-1] if data.endswith(']') else data[1:]\n        tokens = inner.replace(',', ' ').split()\n    else:\n        tokens = data.replace(',', ' ').split()\n    zombies = [int(x) for x in tokens if x.strip()]\n    print(survivor(zombies))\n\nmain()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

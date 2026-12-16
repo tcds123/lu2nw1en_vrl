@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    b = int(next(it))\n    t = [0] * n\n    d = [0] * n\n    for i in range(n):\n        t[i] = int(next(it))\n        d[i] = int(next(it))\n    \n    ans = [-1] * n\n    q = deque()\n    free_time = 0\n    i = 0\n    while i < n:\n        if not q:\n            free_time = t[i] + d[i]\n            ans[i] = free_time\n            i += 1\n            while i < n and t[i] < free_time:\n                if len(q) < b:\n                    q.append(i)\n                else:\n                    ans[i] = -1\n                i += 1\n        else:\n            j = q.popleft()\n            free_time = free_time + d[j]\n            ans[j] = free_time\n            while i < n and t[i] < free_time:\n                if len(q) < b:\n                    q.append(i)\n                else:\n                    ans[i] = -1\n                i += 1\n    \n    sys.stdout.write(' '.join(map(str, ans)) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3 6 300 600 30000 -1\n--- want ---\n3 6 300 600 30000 60000"
+  }
+]

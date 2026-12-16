@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    A = list(map(int, data))\n    n = len(A)\n    if n <= 2:\n        print(n)\n        return\n    \n    # dp[i][j] = length of longest arithmetic subsequence ending at indices i and j\n    dp = [[2] * n for _ in range(n)]\n    best = 2\n    \n    # For each j, use a dictionary to find the best predecessor i\n    # val2idx maps value -> index of rightmost occurrence before j\n    val2idx = {}\n    \n    for j in range(n):\n        for i in range(j):\n            # We want to find k < i such that A[k] = 2*A[i] - A[j]\n            target = 2 * A[i] - A[j]\n            k = val2idx.get(target, -1)\n            if k != -1:\n                dp[i][j] = dp[k][i] + 1\n            else:\n                dp[i][j] = 2\n            if dp[i][j] > best:\n                best = dp[i][j]\n        # Update val2idx with current index j (rightmost occurrence)\n        val2idx[A[j]] = j\n    \n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

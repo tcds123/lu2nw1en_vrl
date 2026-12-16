@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Let me analyze this problem.\n\nWe have n sticks. Each turn, a player removes exactly k sticks from left or right. Sasha goes first. Game ends when fewer than k sticks remain. Sasha wins if he makes strictly more moves than Lena.\n\nThe key insight: each move removes exactly k sticks. The total number of moves is `floor(n/k)`. \n\n- If `floor(n/k)` is odd, Sasha makes one more move than Lena → Sasha wins.\n- If `floor(n/k)` is even, they make equal moves → Sasha doesn't win.\n\nLet me verify with examples:\n- n=1, k=1: floor(1/1)=1, odd → YES ✓\n- n=10, k=4: floor(10/4)=2, even → NO ✓\n\nThe answer is simply whether `n // k` is odd.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    moves = n // k\n    if moves % 2 == 1:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

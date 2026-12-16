@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    p = data[0]\n    \n    # max_len[c] = length of the longest valid substring in p ending with character c\n    max_len = [0] * 26\n    \n    length = 0\n    for i, ch in enumerate(p):\n        idx = ord(ch) - 97\n        if i > 0:\n            prev_idx = ord(p[i-1]) - 97\n            if (prev_idx + 1) % 26 == idx:\n                length += 1\n            else:\n                length = 1\n        else:\n            length = 1\n        \n        if length > max_len[idx]:\n            max_len[idx] = length\n    \n    # The number of unique valid substrings is the sum of max_len[c] for all c.\n    # Any valid substring ending in c of length L <= max_len[c] is present in p,\n    # and all such substrings are distinct because they have different (end_char, length) pairs.\n    print(sum(max_len))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

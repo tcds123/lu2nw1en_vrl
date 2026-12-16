@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        d = int(next(it))\n        x = [int(next(it)) for _ in range(n)]\n        # Process buses in order from first to last\n        # We want the latest possible start day\n        # Work backwards: given arrival day d, we find\n        # the latest day to take each bus\n        curr_day = d\n        for xi in reversed(x):\n            # latest day ≤ curr_day that is a multiple of xi\n            curr_day = (curr_day // xi) * xi\n        out.append(str(curr_day))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

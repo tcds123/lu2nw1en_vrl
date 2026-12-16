@@ -1,0 +1,36 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "output_format_inference_error",
+      "count": 3,
+      "description": "LeetCode-style problems expect bracketed repr output (e.g., ['\"result\"'] or [6]) but agent prints raw value or empty output"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 3,
+      "description": "Core algorithm logic incorrect: wrong greedy, wrong formula, or incomplete reasoning"
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 2,
+      "description": "Program crashes due to runtime error, likely from incorrect input parsing or logic"
+    }
+  ],
+  "patch": {
+    "reasoning": "The most prevalent pattern across this batch is output format inference errors on LeetCode-style problems (trajectories 3, 4, 7). The agent prints raw values (e.g., `6`, `PAHNAPLSIIGYIR`) or empty output instead of the expected bracketed repr format (e.g., `[6]`, `['\"PAHNAPLSIIGYIR\"']`). The existing skill covers single-value and boolean bracketed output but does not explicitly cover string return values or the general rule that ALL LeetCode-style problems with `class Solution` scaffolds expect bracketed repr output. The second pattern is algorithm logic errors where the agent commits to a greedy/formula approach without verifying against all examples (trajectories 2, 5, 8). The existing Algorithm Verification section is detailed but could be strengthened with a directive to implement brute-force first when feasible. I will add a concise rule for string return values and a general default rule, plus a directive to implement brute-force baseline first.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.",
+        "content": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.\n- **String return value LeetCode output**: When a LeetCode problem returns a string (e.g., `def convert(self, s: str, ...) -> str`) and the expected output shows `['\"PAHNAPLSIIGYIR\"']` or `['x']`, you MUST output the bracketed repr format: `print('[' + repr(result) + ']')`. Do NOT print the raw string. The expected format wraps the string in Python `repr()` (with quotes) inside square brackets.\n- **General LeetCode output rule**: If the problem has a `class Solution` scaffold, the expected output is almost always the Python `repr()` of the return value, wrapped in brackets. When in doubt, use `print(repr(result))` or match the exact bracketed format shown in the examples."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+        "content": "- **Implement Brute-Force Baseline First**: When the problem has small constraints or a straightforward brute-force solution (even if too slow for full marks), implement and test it FIRST before attempting an optimized approach. This verifies your understanding of the problem and provides a reference to check your optimized solution against. A working brute-force solution that passes small cases is better than an unfinished optimized solution that crashes.\n- **Time-Box Your Reasoning**: If you have spent significant reasoning exploring multiple approaches without converging on a solution, STOP and implement the simplest correct approach you can think of, even if it is O(n^2) or brute-force. A correct but slow solution that passes small test cases is strictly better than an incomplete or crashing solution."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

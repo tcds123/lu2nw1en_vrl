@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = int(data[1])\n    \n    max_time = 0\n    idx = 2\n    for _ in range(n):\n        f = int(data[idx])\n        t = int(data[idx+1])\n        idx += 2\n        # time to reach this floor from top floor s is (s - f)\n        # if current_time < t, we must wait until t, so time becomes t\n        # then from that floor f we go down to 0, which takes f seconds\n        # total time for this passenger = max(s - f, t) + f\n        # but we care about the overall time - we can think sequentially:\n        # we start at time 0 at floor s, process passengers in some order.\n        # Since elevator only moves down, optimal to pick passengers in decreasing floor order.\n        # So we can simulate: keep current_time, current_floor = s.\n        # For a passenger at floor f arriving at t: time to reach f = current_time + (current_floor - f)\n        # arrival_at_f = max(time_to_reach_f, t)\n        # current_time = arrival_at_f\n        # current_floor = f\n        pass\n    \n    # Actually we can just compute the final time by processing all passengers sorted by floor descending.\n    passengers = []\n    idx = 2\n    for _ in range(n):\n        f = int(data[idx])\n        t = int(data[idx+1])\n        idx += 2\n        passengers.append((f, t))\n    \n    # sort by floor descending\n    passengers.sort(key=lambda x: x[0], reverse=True)\n    \n    cur_time = 0\n    cur_floor = s\n    \n    for f, t in passengers:\n        # move down to floor f\n        cur_time += cur_floor - f\n        # wait if needed\n        if cur_time < t:\n            cur_time = t\n        cur_floor = f\n    \n    # finally go down to floor 0\n    cur_time += cur_floor  # cur_floor - 0 = cur_floor\n    \n    print(cur_time)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "step": 4,
+  "action": "accept_new_best",
+  "n_total": 40,
+  "n_fail": 24,
+  "failure_patterns": [
+    {
+      "pattern": "algorithm_logic_error: Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 2, 5, 6, 7).",
+      "count": 19,
+      "task_ids": [
+        "1",
+        "1230",
+        "1583",
+        "1606",
+        "1858",
+        "2035",
+        "2191",
+        "2591",
+        "2593",
+        "2905",
+        "3748",
+        "3924",
+        "4301",
+        "4801",
+        "509",
+        "5703",
+        "6074",
+        "7071",
+        "83"
+      ]
+    },
+    {
+      "pattern": "output_format_inference_error: Output format mismatches expected LeetCode-style format, e.g., printing 'false' instead of '[True]' (trajectory 4).",
+      "count": 4,
+      "task_ids": [
+        "1103",
+        "142",
+        "261",
+        "4717"
+      ]
+    },
+    {
+      "pattern": "runtime_error: Program crashes due to runtime error, likely from incorrect input parsing or logic (trajectories 3, 8).",
+      "count": 1,
+      "task_ids": [
+        "4651"
+      ]
+    }
+  ]
+}

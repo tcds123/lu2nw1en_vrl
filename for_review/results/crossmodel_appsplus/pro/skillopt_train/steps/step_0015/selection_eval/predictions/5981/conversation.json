@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    row_used = [False] * (n + 1)\n    col_used = [False] * (n + 1)\n    rows_with_rooks = 0\n    cols_with_rooks = 0\n    \n    out = []\n    # total cells = n * n\n    for _ in range(m):\n        x = int(next(it))\n        y = int(next(it))\n        \n        if not row_used[x]:\n            row_used[x] = True\n            rows_with_rooks += 1\n        if not col_used[y]:\n            col_used[y] = True\n            cols_with_rooks += 1\n        \n        # attacked rows: rows_with_rooks, each covers n cells\n        # attacked cols: cols_with_rooks, each covers n cells\n        # but intersection (rows_with_rooks * cols_with_rooks) counted twice\n        attacked = rows_with_rooks * n + cols_with_rooks * n - rows_with_rooks * cols_with_rooks\n        safe = n * n - attacked\n        out.append(str(safe))\n    \n    sys.stdout.write(' '.join(out))\n\nif __name__ == '__main__':\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

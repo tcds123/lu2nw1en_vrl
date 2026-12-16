@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef numSplits(s: str) -> int:\n    n = len(s)\n    # Prefix distinct counts\n    prefix = [0] * n\n    seen = set()\n    for i in range(n):\n        seen.add(s[i])\n        prefix[i] = len(seen)\n    \n    # Suffix distinct counts\n    suffix = [0] * n\n    seen.clear()\n    for i in range(n - 1, -1, -1):\n        seen.add(s[i])\n        suffix[i] = len(seen)\n    \n    # Count good splits - split between i and i+1 (i from 0 to n-2)\n    good = 0\n    for i in range(n - 1):\n        if prefix[i] == suffix[i + 1]:\n            good += 1\n    return good\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    # Strip quotes if present (some test environments may pass string with quotes)\n    if len(s) >= 2 and s[0] == '\"' and s[-1] == '\"':\n        s = s[1:-1]\n    elif len(s) >= 2 and s[0] == \"'\" and s[-1] == \"'\":\n        s = s[1:-1]\n    result = numSplits(s)\n    print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n--- want ---\n[2]"
+  }
+]

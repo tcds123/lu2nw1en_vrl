@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    # The pattern for each K:\n    # For each starting digit d from 1 to K:\n    #   print digits from d to d+K-1 (concatenated as a string)\n    # The sample shows:\n    # K=1 -> \"2\"\n    # K=2 -> \"23\", \"34\"\n    # K=3 -> \"234\", \"345\", \"456\"\n    # K=4 -> \"2345\", \"3456\", \"4567\", \"5678\"\n    # Observation: first digit = d+1? Let's check:\n    # For K=1, d=1 -> digits \"2\"  (1+1=2)\n    # For K=2, d=1 -> \"23\" (2,3); d=2 -> \"34\" (3,4)\n    # For K=3, d=1 -> \"234\"; d=2 -> \"345\"; d=3 -> \"456\"\n    # So pattern: for i in range(1, K+1): number formed by digits from i+1 to i+K\n    # i+1 because the first number is 2 when K=1: i=1 => i+1=2\n    for _ in range(t):\n        k = int(data[idx])\n        idx += 1\n        for i in range(1, k + 1):\n            line = ''.join(str(d) for d in range(i + 1, i + k + 1))\n            out_lines.append(line)\n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

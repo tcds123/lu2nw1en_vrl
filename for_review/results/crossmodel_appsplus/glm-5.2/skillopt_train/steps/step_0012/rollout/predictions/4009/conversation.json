@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport bisect\n\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    D = int(next(it))\n    A = int(next(it))\n    monsters = []\n    for _ in range(N):\n        x = int(next(it))\n        h = int(next(it))\n        monsters.append((x, h))\n    monsters.sort()\n    X = [m[0] for m in monsters]\n    H = [m[1] for m in monsters]\n\n    ans = 0\n    acc = 0\n    events = [0] * (N + 1)\n    for i in range(N):\n        acc += events[i]\n        x = X[i]\n        h = H[i]\n        rem = h - acc\n        if rem <= 0:\n            continue\n        cnt = (rem + A - 1) // A\n        ans += cnt\n        acc += cnt * A\n        r = x + 2 * D\n        j = bisect.bisect_right(X, r)\n        events[j] -= cnt * A\n\n    sys.stdout.write(str(ans) + \"\\n\")\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

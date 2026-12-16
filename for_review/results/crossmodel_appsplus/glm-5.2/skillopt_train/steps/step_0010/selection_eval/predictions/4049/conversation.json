@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = int(data[1])\n    ans = 0\n    idx = 2\n    for _ in range(n):\n        f = int(data[idx]); idx += 1\n        t = int(data[idx]); idx += 1\n        # Time to reach floor 0 if we are at floor f at time t is t + f.\n        # The elevator starts at floor s at time 0 and can only move down,\n        # so it can always reach floor f by time t (since t >= 1 and s >= f).\n        # The overall answer is the maximum of t + f over all passengers.\n        if t + f > ans:\n            ans = t + f\n    # The elevator must also descend from floor s to floor 0, taking s seconds.\n    if s > ans:\n        ans = s\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

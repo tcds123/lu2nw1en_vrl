@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    K = int(next(it))\n    \n    MOD = 1000000007\n    \n    if N == 1:\n        print(K % MOD)\n        return\n    \n    adj = [[] for _ in range(N + 1)]\n    for _ in range(N - 1):\n        a = int(next(it))\n        b = int(next(it))\n        adj[a].append(b)\n        adj[b].append(a)\n    \n    parent = [0] * (N + 1)\n    order = []\n    stack = [1]\n    parent[1] = -1\n    while stack:\n        u = stack.pop()\n        order.append(u)\n        for v in adj[u]:\n            if parent[v] == 0:\n                parent[v] = u\n                stack.append(v)\n    \n    ans = K % MOD\n    for u in order:\n        cnt = 0\n        for v in adj[u]:\n            if v != parent[u]:\n                cnt += 1\n        if u == 1:\n            if K - 1 < cnt:\n                print(0)\n                return\n            for i in range(cnt):\n                ans = ans * ((K - 1 - i) % MOD) % MOD\n        else:\n            if K - 2 < cnt:\n                print(0)\n                return\n            for i in range(cnt):\n                ans = ans * ((K - 2 - i) % MOD) % MOD\n    \n    print(ans % MOD)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    a = int(data[0])\n    b = int(data[1])\n    \n    path = [b]\n    current = b\n    while current > a:\n        if current % 2 == 0:\n            current //= 2\n            path.append(current)\n        elif current % 10 == 1:\n            current //= 10\n            path.append(current)\n        else:\n            break\n    \n    if current == a:\n        path.reverse()\n        print(\"YES\")\n        print(len(path))\n        print(\" \".join(map(str, path)))\n    else:\n        print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

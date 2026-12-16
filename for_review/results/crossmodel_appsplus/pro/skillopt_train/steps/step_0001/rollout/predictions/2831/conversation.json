@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    \n    # We need number of (i, j) with 1 <= i, j <= n such that i^2 + j^2 ≡ 0 (mod m)\n    # Precompute remainder counts for squares modulo m\n    cnt = [0] * m\n    for i in range(1, m + 1):\n        # Since i^2 mod m is periodic with period m, each full block of size m\n        # has one of each remainder 0..m-1 for i.\n        rem = (i * i) % m\n        cnt[rem] += 1\n    \n    full_blocks = n // m\n    rem_rows = n % m\n    \n    total_cnt = [0] * m\n    # from full blocks\n    for r in range(m):\n        total_cnt[r] = cnt[r] * full_blocks\n    \n    # from remaining rows\n    for i in range(1, rem_rows + 1):\n        r = (i * i) % m\n        total_cnt[r] += 1\n    \n    ans = 0\n    for r in range(m):\n        complement = (-r) % m\n        ans += total_cnt[r] * total_cnt[complement]\n    \n    # ans counts (i,j) pairs where i and j range over actual row numbers\n    # This counts both (i,j) and (j,i) as distinct, which matches the problem's\n    # cell counting: the field has n^2 cells, each is a distinct set.\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

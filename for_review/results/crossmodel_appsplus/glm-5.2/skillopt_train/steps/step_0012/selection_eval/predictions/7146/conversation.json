@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    text = sys.stdin.read()\n    if not text:\n        print(0)\n        return\n    \n    n = len(text)\n    total = n\n    \n    # Split text into words (contiguous sequences of lowercase letters)\n    words = []\n    i = 0\n    while i < n:\n        if 'a' <= text[i] <= 'z':\n            j = i\n            while j < n and 'a' <= text[j] <= 'z':\n                j += 1\n            words.append(text[i:j])\n            i = j\n        else:\n            i += 1\n    \n    # Build trie of all words seen so far\n    # children: dict mapping char -> node index\n    # cnt: number of words passing through this node\n    # word_end: number of words ending exactly at this node\n    children = [{}]\n    cnt = [0]\n    word_end = [0]\n    \n    for w in words:\n        node = 0\n        cnt[0] += 1\n        for ch in w:\n            if ch not in children[node]:\n                children[node][ch] = len(children)\n                children.append({})\n                cnt.append(0)\n                word_end.append(0)\n            node = children[node][ch]\n            cnt[node] += 1\n        word_end[node] += 1\n        \n        # Now compute savings for this word\n        # Walk down the trie following w, find the deepest node where cnt==1\n        node = 0\n        last_single = 0\n        for ch in w:\n            node = children[node][ch]\n            if cnt[node] == 1:\n                last_single = node\n                break\n        \n        if last_single == 0:\n            # No node with cnt==1, no savings\n            continue\n        \n        # Count characters from last_single to the end of w\n        node = last_single\n        saved = 0\n        for ch in w:\n            if node == 0 or ch not in children[node]:\n                break\n            node = children[node][ch]\n            saved += 1\n            if word_end[node] > 0:\n                # Can autocomplete to a word ending here\n                break\n        \n        total -= saved\n    \n    print(total)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n74\n--- want ---\n76"
+  }
+]

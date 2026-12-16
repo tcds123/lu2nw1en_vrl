@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    # We build the target reversed string\n    rev = s[::-1]\n    \n    # For each character 'a'..'z', we need to keep queues of positions in original string\n    from collections import deque\n    pos = {c: deque() for c in 'abcdefghijklmnopqrstuvwxyz'}\n    for i, ch in enumerate(s):\n        pos[ch].append(i)\n    \n    # Build permutation array p where p[j] = original index of character that should go to position j in reversed string\n    p = [0] * n\n    for j, ch in enumerate(rev):\n        p[j] = pos[ch].popleft()\n    \n    # Count inversions in p using Fenwick tree\n    # Fenwick tree for frequencies of indices 0..n-1\n    # We process from n-1 down to 0\n    MAX_N = n + 2\n    bit = [0] * (MAX_N)\n    \n    def bit_add(idx: int, val: int) -> None:\n        idx += 1  # 1-based indexing\n        while idx < MAX_N:\n            bit[idx] += val\n            idx += idx & -idx\n    \n    def bit_sum(idx: int) -> int:\n        # sum of elements with index <= idx (original index)\n        idx += 1\n        s = 0\n        while idx > 0:\n            s += bit[idx]\n            idx -= idx & -idx\n        return s\n    \n    inversions = 0\n    # Process from right to left: for each element, count how many already seen elements are less than it\n    for i in range(n - 1, -1, -1):\n        val = p[i]\n        # Number of elements already seen that are less than val\n        inversions += bit_sum(val - 1) if val > 0 else 0\n        bit_add(val, 1)\n    \n    print(inversions)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

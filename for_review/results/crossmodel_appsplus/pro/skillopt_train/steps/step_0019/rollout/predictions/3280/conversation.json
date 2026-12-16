@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\nfrom typing import List\n\ndef count_triplets(arr1: List[int], arr2: List[int]) -> int:\n    \"\"\"\n    Count triplets (i, j, k) where arr1[i]^2 == arr2[j] * arr2[k]\n    with 0 <= j < k < len(arr2).\n    \"\"\"\n    ans = 0\n    # Count frequencies in arr2\n    freq = Counter(arr2)\n    \n    for x in arr1:\n        target = x * x\n        # Process keys to avoid duplicate counting\n        keys = list(freq.keys())\n        for j, v1 in enumerate(keys):\n            c1 = freq[v1]\n            # Check if the product matches target\n            if target % v1 == 0:\n                v2 = target // v1\n                if v2 in freq:\n                    if v1 < v2:\n                        ans += c1 * freq[v2]\n                    elif v1 == v2:\n                        # Choose 2 from c1\n                        ans += c1 * (c1 - 1) // 2\n    return ans\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    \n    it = iter(data)\n    # Read nums1\n    n1 = int(next(it))\n    nums1 = [int(next(it)) for _ in range(n1)]\n    # Read nums2\n    n2 = int(next(it))\n    nums2 = [int(next(it)) for _ in range(n2)]\n    \n    total = count_triplets(nums1, nums2) + count_triplets(nums2, nums1)\n    sys.stdout.write(str(total))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

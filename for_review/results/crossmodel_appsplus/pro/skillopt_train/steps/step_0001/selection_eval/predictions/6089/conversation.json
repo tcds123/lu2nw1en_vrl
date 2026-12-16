@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        B = [int(next(it)) for _ in range(N)]\n        # Check feasibility: B must be non-decreasing in the sense of bitwise inclusion\n        # i.e., B[i] must be a superset of B[i-1] bits (B[i-1] | B[i] == B[i])\n        feasible = True\n        for i in range(1, N):\n            if (B[i-1] | B[i]) != B[i]:\n                feasible = False\n                break\n        if not feasible:\n            out_lines.append(\"0\")\n            continue\n        \n        # For each position i, the number of choices for A[i] given B[i] and B[i-1]\n        # B[i] = B[i-1] | A[i]\n        # Let X = B[i-1], Y = B[i]. We need Y = X | A[i].\n        # The bits that are 1 in Y but 0 in X MUST be 1 in A[i] (forced ones).\n        # The bits that are 0 in Y MUST be 0 in A[i] (forced zeros).\n        # The bits that are 1 in both X and Y can be either 0 or 1 in A[i] (free bits).\n        # So number of choices = 2^(popcount(X & Y)).\n        # But wait: For i=1, B[0] = A[0], so there's exactly 1 choice for A[0] (since B[0] is given).\n        # Actually, B[1] = A[1] | B[0], so A[1] can vary. Let's start with i=0: A[0] fixed to B[0].\n        ans = 1\n        prev = 0\n        for i in range(N):\n            cur = B[i]\n            if i == 0:\n                # A[0] is forced to be B[0]\n                pass\n            else:\n                # free bits are those set in both prev and cur\n                free = prev & cur\n                # count bits\n                cnt = free.bit_count()\n                ans = (ans * pow(2, cnt, MOD)) % MOD\n            prev = cur\n        out_lines.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

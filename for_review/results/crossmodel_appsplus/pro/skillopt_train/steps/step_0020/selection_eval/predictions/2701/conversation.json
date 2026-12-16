@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0].strip()\n    t = data[1].strip()\n    \n    n = len(s)\n    if n != len(t):\n        print(-1)\n        return\n    \n    # mapping for wrong positions\n    mapping = {}\n    impossible = False\n    for i in range(n):\n        a = s[i]\n        b = t[i]\n        if a == b:\n            continue\n        if a in mapping:\n            if mapping[a] != b:\n                impossible = True\n                break\n        else:\n            mapping[a] = b\n        \n        if b in mapping:\n            if mapping[b] != a:\n                impossible = True\n                break\n        else:\n            mapping[b] = a\n    \n    if impossible:\n        print(-1)\n        return\n    \n    # Check that the mapping is consistent: transpositions only.\n    # Also check that for any pair, mapping[a] = b and mapping[b] = a.\n    # And if mapping[a] = b, then a != b (already guaranteed by condition a==b skip)\n    pairs = []\n    visited = set()\n    for a, b in mapping.items():\n        if a in visited:\n            continue\n        if b not in mapping or mapping[b] != a:\n            print(-1)\n            return\n        if a < b:\n            pairs.append((a, b))\n        else:\n            pairs.append((b, a))\n        visited.add(a)\n        visited.add(b)\n    \n    # Remove duplicates (should not happen due to checks)\n    unique_pairs = []\n    seen = set()\n    for a, b in pairs:\n        if (a, b) not in seen and (b, a) not in seen:\n            unique_pairs.append((a, b))\n            seen.add((a, b))\n    \n    print(len(unique_pairs))\n    for a, b in unique_pairs:\n        print(f\"{a} {b}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\na b\n--- want ---\n-1"
+  }
+]

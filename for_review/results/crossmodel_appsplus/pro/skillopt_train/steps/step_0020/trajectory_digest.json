@@ -1,0 +1,47 @@
+{
+  "step": 20,
+  "action": "reject",
+  "n_total": 25,
+  "n_fail": 13,
+  "failure_patterns": [
+    {
+      "pattern": "IncompleteTrajectory: 3 trajectories died with nonzero returncode=1: output overflowed with massive natural-language reasoning and was truncated mid-code.",
+      "count": 8,
+      "task_ids": [
+        "1083",
+        "1895",
+        "2123",
+        "2313",
+        "3656",
+        "5511",
+        "6299",
+        "7315"
+      ]
+    },
+    {
+      "pattern": "FormatMismatch: 2 trajectories printed output in wrong format: Traj 3 printed uppercase 'NO' instead of 'No'; Traj 5 printed integers '2' instead of floats '2.0'.",
+      "count": 5,
+      "task_ids": [
+        "1339",
+        "3001",
+        "3069",
+        "6750",
+        "714"
+      ]
+    }
+  ],
+  "score_before": 0.5353535353535354,
+  "score_after": 0.494949494949495,
+  "rejected_edits": [
+    {
+      "op": "insert_after",
+      "content": "\n## Pre-Output Type & Case Scrutiny\n- Inspect the problem's sample output to determine the EXACT required Python type and casing:\n  * If the sample shows floats like `2.0`, `0.125`, convert your result to float and print with `print(f'{ans:.10f}'.rstrip('0').rstrip('.'))`. Do NOT print an integer when a float is expected.\n  * If the sample shows strings with mixed case like `Yes`, `No`, `YES`, `NO`, `True`, `False`, match the casing character-for-character. Never output uppercase when the sample uses title-case, and vice versa.\n- After writing your `print` statement, mentally compare your output casing and type to the sample. Fix any discrepancy before closing the code block.\n",
+      "target": "## Before You Write ANY Output"
+    },
+    {
+      "op": "append",
+      "content": "## Segment Tree with Level-Dependent Operations\n- When building a segment tree where the operation alternates per level (e.g., OR then XOR then OR...), compute the depth of a node using its index: `depth = n + 1 - idx.bit_length()` where leaves have index in `[size, 2*size-1]` and `size = 1 << n`.\n- Use this depth to decide the merge operation: `if depth % 2 == 1: tree[i] = left | right else: tree[i] = left ^ right`. This avoids level-by-level loops and works for point updates by propagating up from the leaf while recomputing with the same depth rule.",
+      "target": ""
+    }
+  ]
+}

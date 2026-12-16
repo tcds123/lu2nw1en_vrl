@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    T = int(data[idx]); idx += 1\n    out = []\n    for _ in range(T):\n        x = int(data[idx]); idx += 1\n        Q = int(data[idx]); idx += 1\n        for _ in range(Q):\n            typ = int(data[idx]); idx += 1\n            if typ == 1:\n                i = int(data[idx]); idx += 1\n                if (x >> i) & 1:\n                    out.append(\"ON\")\n                else:\n                    out.append(\"OFF\")\n            elif typ == 2:\n                i = int(data[idx]); idx += 1\n                x |= (1 << i)\n            elif typ == 3:\n                i = int(data[idx]); idx += 1\n                x &= ~(1 << i)\n            else:\n                p = int(data[idx]); idx += 1\n                q = int(data[idx]); idx += 1\n                bp = (x >> p) & 1\n                bq = (x >> q) & 1\n                if bp != bq:\n                    x ^= (1 << p)\n                    x ^= (1 << q)\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

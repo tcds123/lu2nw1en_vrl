@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    x1, y1 = int(next(it)), int(next(it))\n    x2, y2 = int(next(it)), int(next(it))\n    x3, y3 = int(next(it)), int(next(it))\n\n    # If any two points share the same x or same y,\n    # and the third point lies on the line connecting them\n    # (either vertically or horizontally aligned appropriately)\n    # then fewer segments are possible.\n\n    # Check if all three x's are the same or all three y's are the same\n    if x1 == x2 == x3 or y1 == y2 == y3:\n        print(1)\n        return\n\n    # Check pairs + third alignment for 2-segment solutions\n    # Pair (x1,y1)-(x2,y2) share x or y\n    if x1 == x2:\n        if y3 <= min(y1, y2) or y3 >= max(y1, y2):\n            print(2)\n            return\n    if y1 == y2:\n        if x3 <= min(x1, x2) or x3 >= max(x1, x2):\n            print(2)\n            return\n    # Pair (x1,y1)-(x3,y3)\n    if x1 == x3:\n        if y2 <= min(y1, y3) or y2 >= max(y1, y3):\n            print(2)\n            return\n    if y1 == y3:\n        if x2 <= min(x1, x3) or x2 >= max(x1, x3):\n            print(2)\n            return\n    # Pair (x2,y2)-(x3,y3)\n    if x2 == x3:\n        if y1 <= min(y2, y3) or y1 >= max(y2, y3):\n            print(2)\n            return\n    if y2 == y3:\n        if x1 <= min(x2, x3) or x1 >= max(x2, x3):\n            print(2)\n            return\n\n    # Otherwise need 3 segments\n    print(3)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

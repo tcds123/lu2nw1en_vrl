@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndata = sys.stdin.read().split()\nif not data:\n    print(0)\n    sys.exit()\n\nrows = len(data)\ncols = len(data[0])\ngrid = [list(row) for row in data]\n\ndef numIslands(grid: List[List[str]]) -> int:\n    if not grid:\n        return 0\n    m, n = len(grid), len(grid[0])\n    islands = 0\n    \n    def dfs(r: int, c: int) -> None:\n        if r < 0 or c < 0 or r >= m or c >= n or grid[r][c] == '0':\n            return\n        grid[r][c] = '0'\n        dfs(r + 1, c)\n        dfs(r - 1, c)\n        dfs(r, c + 1)\n        dfs(r, c - 1)\n    \n    for i in range(m):\n        for j in range(n):\n            if grid[i][j] == '1':\n                islands += 1\n                dfs(i, j)\n    return islands\n\nprint(numIslands(grid))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

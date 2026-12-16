@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    v = int(data[1])\n    \n    dist = n - 1\n    if v >= dist:\n        # Can reach city n directly from city 1; buy all fuel at city 1 (cheapest)\n        # Cost = dist liters * 1 dollar/liter\n        ans = dist\n    else:\n        # Fill v liters at city 1 (cost v), then buy 1 liter at each city 2..(dist-v+1)\n        # City 2 costs 2, city 3 costs 3, ..., city (dist-v+1) costs (dist-v+1)\n        ans = v\n        last_city = dist - v + 1\n        ans += (2 + last_city) * (last_city - 1) // 2\n    \n    sys.stdout.write(str(ans) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

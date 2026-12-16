@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to find the maximum sum contiguous submatrix in a 2D matrix and output that submatrix.\n\nThe approach:\n1. Use Kadane's algorithm extended to 2D - for each pair of rows (top, bottom), compute column sums and find the maximum subarray\n2. Track the boundaries of the maximum sum submatrix\n3. Output the submatrix with tab-separated values\n\nKey insight: For each pair of row boundaries (r1, r2), compress columns by summing rows r1 to r2, then apply 1D Kadane to find the best column range. Track the maximum overall.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    m = int(data[idx]); idx += 1\n    n = int(data[idx]); idx += 1\n    \n    if m == 0 or n == 0:\n        return\n    \n    matrix = []\n    for i in range(m):\n        row = []\n        for j in range(n):\n            row.append(int(data[idx])); idx += 1\n        matrix.append(row)\n    \n    max_sum = float('-inf')\n    best_r1 = best_r2 = best_c1 = best_c2 = 0\n    \n    for r1 in range(m):\n        col_sum = [0] * n\n        for r2 in range(r1, m):\n            for c in range(n):\n                col_sum[c] += matrix[r2][c]\n            \n            # Kadane on col_sum\n            cur_sum = 0\n            cur_start = 0\n            for c in range(n):\n                if cur_sum + col_sum[c] > col_sum[c]:\n                    cur_sum = cur_sum + col_sum[c]\n                else:\n                    cur_sum = col_sum[c]\n                    cur_start = c\n                \n                if cur_sum > max_sum:\n                    max_sum = cur_sum\n                    best_r1 = r1\n                    best_r2 = r2\n                    best_c1 = cur_start\n                    best_c2 = c\n    \n    out_lines = []\n    for i in range(best_r1, best_r2 + 1):\n        row_vals = [str(matrix[i][j]) for j in range(best_c1, best_c2 + 1)]\n        out_lines.append('\\t'.join(row_vals))\n    \n    sys.stdout.write('\\n'.join(out_lines) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n9\t2\n-4\t1\n-1\t8\n--- want ---\n9 2\n-4 1\n-1 8"
+  }
+]

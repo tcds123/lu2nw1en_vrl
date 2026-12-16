@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n\n    if x == y:\n        print(\"=\")\n        return\n\n    # Compare x^y vs y^x by comparing y*ln(x) vs x*ln(y).\n    # Use Decimal for sufficient precision with large inputs.\n    from decimal import Decimal, getcontext\n    getcontext().prec = 60\n\n    dx = Decimal(x)\n    dy = Decimal(y)\n\n    # ln(x) = 2 * atanh((x-1)/(x+1))\n    # ln(y) = 2 * atanh((y-1)/(y+1))\n    # Compare y*ln(x) vs x*ln(y)  <=>  ln(x)/x vs ln(y)/y\n    # We compute ln(x)/x and ln(y)/y.\n\n    def ln_over_n(n):\n        dn = Decimal(n)\n        # atanh((n-1)/(n+1))\n        t = (dn - 1) / (dn + 1)\n        t2 = t * t\n        s = Decimal(0)\n        term = t\n        k = 1\n        # Series: atanh(t) = t + t^3/3 + t^5/5 + ...\n        # For n up to 1e9, t is very close to 1, so convergence is slow.\n        # Use argument halving: ln(n) = m*ln(2) + ln(n / 2^m)\n        # where n/2^m is in [1,2), so t is in [0, 1/3), fast convergence.\n        m = 0\n        nn = dn\n        while nn > 2:\n            nn /= 2\n            m += 1\n        t = (nn - 1) / (nn + 1)\n        t2 = t * t\n        s = Decimal(0)\n        term = t\n        k = 1\n        while True:\n            delta = term / k\n            s += delta\n            if abs(delta) < Decimal(\"1e-50\"):\n                break\n            term *= t2\n            k += 2\n        ln_nn = 2 * s\n        ln_2 = Decimal(2).ln()\n        ln_n = m * ln_2 + ln_nn\n        return ln_n / dn\n\n    val_x = ln_over_n(x)\n    val_y = ln_over_n(y)\n\n    if abs(val_x - val_y) < Decimal(\"1e-30\"):\n        print(\"=\")\n    elif val_x < val_y:\n        print(\"<\")\n    else:\n        print(\">\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

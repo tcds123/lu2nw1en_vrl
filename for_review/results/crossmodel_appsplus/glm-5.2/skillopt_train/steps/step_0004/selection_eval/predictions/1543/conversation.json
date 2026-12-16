@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The internal angles of a polygon with $N$ sides sum to $(N-2) \\times 180^\\circ$. The angles are in arithmetic progression with the first angle $A$ and common difference $d$. The $K$-th angle is $A + (K-1)d$. Using the sum formula for the arithmetic progression, we can solve for $d$ and then for the $K$-th angle, simplifying the resulting fraction.\n\n```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); a = int(data[idx+1]); k = int(data[idx+2])\n        idx += 3\n        \n        # Sum of internal angles = (n-2)*180\n        # Angles: a, a+d, a+2d, ..., a+(n-1)d\n        # Sum = n*a + d * n*(n-1)/2 = (n-2)*180\n        # d = [2*((n-2)*180 - n*a)] / [n*(n-1)]\n        # K-th angle = a + (k-1)*d\n        # = a + (k-1) * 2 * ((n-2)*180 - n*a) / (n*(n-1))\n        # = [a * n*(n-1) + 2*(k-1)*((n-2)*180 - n*a)] / [n*(n-1)]\n        \n        num = a * n * (n - 1) + 2 * (k - 1) * ((n - 2) * 180 - n * a)\n        den = n * (n - 1)\n        \n        g = math.gcd(abs(num), abs(den))\n        num //= g\n        den //= g\n        \n        out.append(f\"{num} {den}\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    # We want the longest subarray where all elements can be made equal modulo k\n    # with at most m operations (each operation changes a_i by +/- 1).\n    # Changing a_i by +/- 1 changes a_i mod k. To make a_i ≡ r (mod k),\n    # we need to add/subtract until it hits a number congruent to r.\n    # The minimal number of operations for a single element a_i to become ≡ r (mod k)\n    # is the distance to the nearest integer with remainder r.\n    # Since k <= 7, we can try all possible target remainders r in [0, k-1].\n    # For a fixed r, create an array cost_r[i] = min operations to make a_i ≡ r (mod k).\n    # Then the problem reduces to: longest subarray where sum of costs <= m.\n    # This is a sliding window (two-pointer) problem because costs are non-negative.\n\n    ans = 0\n    # Precompute base remainders to avoid repeated modulo\n    rems = [x % k for x in a]\n\n    for r in range(k):\n        # Build cost array for this remainder\n        cost = [0] * n\n        for i in range(n):\n            cur = rems[i]\n            # distance upward to r\n            if cur <= r:\n                d1 = r - cur\n            else:\n                d1 = (r + k) - cur\n            # distance downward to r\n            if cur >= r:\n                d2 = cur - r\n            else:\n                d2 = cur + (k - r)\n            # the smaller of the two is the minimal operations needed\n            cost[i] = d1 if d1 < d2 else d2\n\n        # Sliding window to find max length with sum <= m\n        left = 0\n        curr_sum = 0\n        for right in range(n):\n            curr_sum += cost[right]\n            while curr_sum > m and left <= right:\n                curr_sum -= cost[left]\n                left += 1\n            length = right - left + 1\n            if length > ans:\n                ans = length\n\n    print(ans)\n\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

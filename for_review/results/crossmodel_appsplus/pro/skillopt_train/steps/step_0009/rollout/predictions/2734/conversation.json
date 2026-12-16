@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); m = int(data[idx+1])\n        idx += 2\n        # A Hamiltonian path with Manhattan distance 1 between start and end\n        # exists iff exactly one of N or M is 1, OR (N == 1 and M == 1) is False, \n        # but more precisely: The path covers all cells exactly once and start and end\n        # are adjacent. This is possible iff the grid is not 1x1, and it is either 1xM or Nx1,\n        # OR both dimensions are even? Let's check known result:\n        # For an N x M grid, Hamiltonian path with adjacent endpoints exists iff\n        # (N == 1 and M == 1) : No, because start and end must be adjacent but only one cell.\n        # (N == 1 and M > 1) : Yes, straight line works.\n        # (M == 1 and N > 1) : Yes, straight line works.\n        # Both N and M even: Yes (constructible).\n        # One even, one odd: Yes? Actually standard Hamiltonian path on grid graph with adjacent ends\n        # exists iff not (both N and M are odd) except 1x1.\n        # 1x1: No, because no two distinct cells. Others: if both odd, impossible due to parity/coloring.\n        if n == 1 and m == 1:\n            out_lines.append(\"No\")\n        elif (n % 2 == 1) and (m % 2 == 1):\n            out_lines.append(\"No\")\n        else:\n            out_lines.append(\"Yes\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

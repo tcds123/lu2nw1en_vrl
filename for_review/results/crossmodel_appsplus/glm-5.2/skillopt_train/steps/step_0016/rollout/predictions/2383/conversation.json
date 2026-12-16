@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    p = int(data[0])\n    q = int(data[1])\n\n    # Reduce p and q by their greatest common divisor.\n    # After reduction, m = number of horizontal extensions,\n    # n = number of vertical extensions.\n    a, b = p, q\n    while b:\n        a, b = b, a % b\n    m = p // a\n    n = q // a\n\n    if m % 2 == 0:\n        # Even number of horizontal extensions -> receptor 2\n        ans = 2\n    elif n % 2 == 0:\n        # Odd horizontal, even vertical -> receptor 0\n        ans = 0\n    else:\n        # Both odd -> receptor 1\n        ans = 1\n\n    sys.stdout.write(str(ans) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

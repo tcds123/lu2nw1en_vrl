@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "This is the classic **Frobenius / Coin Problem**. Key facts:\n\n1. If `gcd(zombies) > 1`, only multiples of the gcd are representable → infinitely many unrepresentable → return `-1`.\n2. If `1` is in the list, every number is representable → return `0`.\n3. Otherwise, the largest non-representable number (Frobenius number) is finite. Use the **shortest-path / DP** method: `min_coin[i]` = minimum total \"coins\" to form value `i`. A value `i` is representable iff `min_coin[i] <= i`. We only need to search up to `max(zombies)^2` (a safe upper bound for the Frobenius number). Use Dijkstra over residues modulo the smallest coin for efficiency.\n\n```python\nimport sys\nfrom math import gcd\nfrom functools import reduce\nfrom heapq import heappush, heappop\n\ndef survivor(zombies):\n    if not zombies:\n        return 0\n    nums = [z for z in zombies if z > 0]\n    if not nums:\n        return 0\n    if 1 in nums:\n        return 0\n    g = reduce(gcd, nums)\n    if g != 1:\n        return -1\n    # Frobenius number is finite; find largest non-representable\n    # Use Dijkstra over residues mod smallest coin\n    a = min(nums)\n    INF = float('inf')\n    dist = [INF] * a\n    dist[0] = 0\n    pq = [(0, 0)]\n    while pq:\n        d, r = heappop(pq)\n        if d > dist[r]:\n            continue\n        for c in nums:\n            nr = (r + c) % a\n            nd = d + c\n            if nd < dist[nr]:\n                dist[nr] = nd\n                heappush(pq, (nd, nr))\n    # Largest non-representable = max(dist[r] - a) over all r\n    best = 0\n    for r in range(a):\n        val = dist[r] - a\n        if val > best:\n            best = val\n    return best\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    zombies = [int(x) for x in data]\n    print(survivor(zombies))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

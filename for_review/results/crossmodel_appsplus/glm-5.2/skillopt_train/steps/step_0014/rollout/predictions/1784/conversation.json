@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    MOD = 10**9 + 7\n\n    # Factorize n\n    factors = []\n    temp = n\n    d = 2\n    while d * d <= temp:\n        if temp % d == 0:\n            cnt = 0\n            while temp % d == 0:\n                temp //= d\n                cnt += 1\n            factors.append((d, cnt))\n        d += 1\n    if temp > 1:\n        factors.append((temp, 1))\n\n    inv = [0] * (max(k, 1) + 1)\n    if k >= 1:\n        inv[1] = 1\n        for i in range(2, k + 1):\n            inv[i] = (MOD - (MOD // i) * inv[MOD % i]) % MOD\n\n    ans = 1\n    for p, a in factors:\n        # dp[j] = expected exponent of p after current steps\n        dp = [0] * (a + 1)\n        dp[a] = 1\n        for _ in range(k):\n            new_dp = [0] * (a + 1)\n            for j in range(a + 1):\n                if dp[j]:\n                    # divisor exponent can be 0..j, each with prob 1/(j+1)\n                    prob = dp[j] * inv[j + 1] % MOD\n                    for t in range(j + 1):\n                        new_dp[t] = (new_dp[t] + prob) % MOD\n            dp = new_dp\n        # expected contribution of this prime\n        exp = 0\n        pw = 1\n        for j in range(a + 1):\n            exp = (exp + dp[j] * pw) % MOD\n            pw = pw * p % MOD\n        ans = ans * exp % MOD\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

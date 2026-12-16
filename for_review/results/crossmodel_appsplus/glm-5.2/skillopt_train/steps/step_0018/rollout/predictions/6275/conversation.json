@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Key insight: A binary string of even length needs all characters paired (even count of 0s and 1s). A string of odd length needs exactly one unpaired character. Since we can freely swap characters across all strings, the total number of unpaired characters equals the total count of 0s mod 2 plus total count of 1s mod 2. Each odd-length string consumes one unpaired character. So the answer is n if the number of odd-length strings ≤ total unpaired characters, otherwise n minus the excess (which must be even, so we lose pairs of odd strings).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    idx = 0\n    Q = int(data[idx]); idx += 1\n    out = []\n    for _ in range(Q):\n        n = int(data[idx]); idx += 1\n        odd_count = 0\n        total_zeros = 0\n        total_ones = 0\n        for i in range(n):\n            s = data[idx]; idx += 1\n            L = len(s)\n            if L % 2 == 1:\n                odd_count += 1\n            zeros = s.count('0')\n            ones = L - zeros\n            total_zeros += zeros\n            total_ones += ones\n        unpaired = (total_zeros % 2) + (total_ones % 2)\n        if odd_count <= unpaired:\n            out.append(str(n))\n        else:\n            out.append(str(n - (odd_count - unpaired)))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n33"
+  }
+]

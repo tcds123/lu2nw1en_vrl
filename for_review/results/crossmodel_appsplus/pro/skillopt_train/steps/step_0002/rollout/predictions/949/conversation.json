@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    index = 1\n    for _ in range(t):\n        s = data[index]\n        index += 1\n        n = len(s)\n        \n        # We want to transform the string to all same character c.\n        # For each position, difference = ord(c) - ord(s[i]).\n        # If positive, we lose that amount; if negative, we gain its absolute value.\n        # Total points = sum(ord(c) - ord(s[i])) = n*ord(c) - sum(ord(s[i]))\n        # We want to minimize the absolute value of this total points.\n        # Since sum(ord(s[i])) is fixed, we optimize over integer ord(c) in [97, 122].\n        # The total points as a function of c is linear, and we minimize |n*k - S| over k in [97,122]\n        # where S = sum of ord(s[i]). The minimum absolute value is min over valid k of |n*k - S|.\n        \n        S = 0\n        for ch in s:\n            S += ord(ch)\n        \n        best = float('inf')\n        for k in range(97, 123):  # ord('a') to ord('z')\n            val = n * k - S\n            if val < 0:\n                val = -val\n            if val < best:\n                best = val\n        out_lines.append(str(best))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

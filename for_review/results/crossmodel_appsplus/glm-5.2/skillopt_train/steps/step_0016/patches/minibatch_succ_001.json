@@ -1,0 +1,29 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Functional graph cycle detection: when each element maps to another element in a bounded range, the resulting functional graph always has a cycle, and that cycle can be used to find a zero-sum or self-referential subset via telescoping",
+    "Divisor enumeration via sqrt: to find the largest/smallest divisor of N satisfying a constraint, iterate i from 1 to sqrt(N), checking both i and N/i as candidate divisors",
+    "Sliding window minimum with monotonic deque: for DP where dp[j] depends on min(dp[i]) over a sliding window [j-k, j-1], maintain a monotonic deque per category to achieve O(n) total"
+  ],
+  "patch": {
+    "reasoning": "These three patterns appear across multiple successful trajectories and represent generalizable algorithmic techniques not yet covered in the skill document. The functional graph approach (trajectory 3) is a powerful technique for problems with bounded-range mappings. Divisor enumeration (trajectory 2) is a fundamental number theory technique. Sliding window minimum DP (trajectory 4) is a key optimization for constrained-jump problems.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Simulation with Cycle Detection",
+        "content": "### Functional Graph Cycle for Zero-Sum Subsets\nWhen each element `i` maps to another element in a bounded range (e.g., `f(i) = i - a[i]` where constraints guarantee `1 ≤ f(i) ≤ n`), the resulting functional graph always contains a cycle. A cycle `i₁ → i₂ → ... → i_k → i₁` means `a[i₁] + ... + a[i_k]` telescopes to zero. Use visited-state tracking (0=unvisited, 1=visiting, 2=done) to find cycles in O(n):\n```python\nvisited = [0] * (n + 1)\nfor start in range(1, n + 1):\n    if visited[start]: continue\n    path = []\n    cur = start\n    while visited[cur] == 0:\n        visited[cur] = 1\n        path.append(cur)\n        cur = cur - a[cur]  # or whatever the mapping is\n    if visited[cur] == 1:  # found cycle\n        cycle_start = cur\n        # extract cycle nodes\n        break\n    for node in path:\n        visited[node] = 2\n```\nThis applies to any problem where a bounded-range self-mapping exists and a zero-sum or self-consistent subset is needed."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Functional Graph Cycle for Zero-Sum Subsets",
+        "content": "### Divisor Enumeration via Square Root\nTo find the largest (or smallest) divisor of N satisfying a constraint, iterate `i` from 1 to `√N`. For each `i` that divides N, check both `i` and `N//i` as candidates. This finds all divisors in O(√N) time:\n```python\nbest = 1\ni = 1\nwhile i * i <= n:\n    if n % i == 0:\n        d1, d2 = i, n // i\n        if d1 <= limit and d1 > best:\n            best = d1\n        if d2 <= limit and d2 > best:\n            best = d2\n    i += 1\n```\nCommon applications: maximize GCD of a distribution (largest divisor ≤ N/S where S = minimum sum), find smallest prime factor, or check if a number is prime."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Divisor Enumeration via Square Root",
+        "content": "### Sliding Window Minimum DP with Monotonic Deque\nWhen `dp[j]` depends on `min(dp[i])` over a sliding window `[j-k, j-1]` (possibly with a category constraint like same parity), use a monotonic deque per category. The deque stores indices with non-decreasing `dp` values; the front always holds the minimum:\n```python\nfrom collections import deque\nwin = [deque(), deque()]  # one per category (e.g., parity 0 and 1)\nfor j in range(n):\n    cat = category[j]\n    dq = win[cat]\n    # Remove indices outside window [j-k, j-1]\n    while dq and dq[0] < j - k:\n        dq.popleft()\n    if j < k:  # base case: first jump can reach any cell in [0, k-1]\n        dp[j] = 1\n    elif dq:\n        dp[j] = dp[dq[0]] + 1\n    else:\n        dp[j] = INF  # unreachable\n    # Insert j into deque, maintaining monotonic increasing by dp value\n    if dp[j] != INF:\n        while dq and dp[dq[-1]] >= dp[j]:\n            dq.pop()\n        dq.append(j)\n```\nThis achieves O(n) total for problems with bounded-range transitions (e.g., jump games with step limit ≤ K)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

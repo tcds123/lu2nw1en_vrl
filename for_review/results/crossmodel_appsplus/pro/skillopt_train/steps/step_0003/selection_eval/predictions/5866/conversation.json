@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    X = int(data[1])\n    D = int(data[2])\n    \n    if D == 0:\n        if X == 0:\n            print(1)\n        else:\n            print(N + 1)\n        return\n    \n    if D < 0:\n        X = -X\n        D = -D\n        \n    from collections import defaultdict\n    \n    groups = defaultdict(list)\n    for i in range(N + 1):\n        s = (X * i) // D\n        r = (X * i) % D\n        groups[r].append((i, s))\n        \n    total = 0\n    for r, items in groups.items():\n        items.sort(key=lambda t: t[1])\n        cur_sum = 0\n        prev_rnk = None\n        for i, s in items:\n            cur_low = s + i * (i - 1) // 2\n            cur_high = s + i * (2 * N - i - 1) // 2\n            if prev_rnk is not None:\n                if cur_low <= prev_high:\n                    if cur_high > prev_high:\n                        cur_sum += cur_high - prev_high\n                else:\n                    cur_sum += cur_high - cur_low + 1\n            else:\n                cur_sum += cur_high - cur_low + 1\n            prev_rnk, prev_high = s, cur_high\n        total += cur_sum\n        \n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

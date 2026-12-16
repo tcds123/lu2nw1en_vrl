@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    cards = list(map(int, data[1:1+n]))\n    \n    sereja_score = 0\n    dima_score = 0\n    \n    left = 0\n    right = n - 1\n    turn = 0  # 0 for Sereja, 1 for Dima\n    \n    while left <= right:\n        if cards[left] > cards[right]:\n            chosen = cards[left]\n            left += 1\n        else:\n            chosen = cards[right]\n            right -= 1\n            \n        if turn == 0:\n            sereja_score += chosen\n        else:\n            dima_score += chosen\n            \n        turn ^= 1  # switch turn\n    \n    print(f\"{sereja_score} {dima_score}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef uniquePaths(m: int, n: int) -> int:\n    # Total number of moves needed is (m-1) downs and (n-1) rights = m+n-2 moves\n    # We need to choose positions for (m-1) downs among (m+n-2) total moves\n    # Or equivalently, choose (n-1) rights among (m+n-2) moves\n    # This is C(m+n-2, m-1)\n    if m == 1 or n == 1:\n        return 1\n    \n    # We'll compute C(total, k) where total = m+n-2 and k = min(m-1, n-1)\n    total = m + n - 2\n    k = min(m - 1, n - 1)\n    \n    # Compute C(total, k) iteratively to avoid huge intermediate numbers\n    # C(total, k) = total! / (k! * (total-k)!)\n    result = 1\n    for i in range(1, k + 1):\n        result = result * (total - k + i) // i\n    \n    return result\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    \n    # The problem statement says we need to read m and n\n    # Typically they might be given as two integers on one line or separate lines\n    # We'll parse all integers found\n    it = iter(data)\n    try:\n        m = int(next(it))\n        n = int(next(it))\n    except StopIteration:\n        return\n    \n    ans = uniquePaths(m, n)\n    print(ans)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef ePxIW():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    A = float(data[0])\n    B = float(data[1])\n    C = data[2]\n    \n    if C == '+':\n        res = A + B\n    elif C == '-':\n        res = A - B\n    elif C == '*':\n        res = A * B\n    elif C == '/':\n        res = A / B\n    else:\n        return\n    \n    if C in ('+', '-', '*') and float(res).is_integer():\n        print(int(res))\n    else:\n        print(res)\n\nePxIW()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

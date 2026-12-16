@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        a = [int(next(it)) for _ in range(n)]\n        # dp[i][j] = expected total sweetness Alice gets from subarray a[i..j]\n        # when it is Alice's turn to play on this subarray.\n        dp = [[0.0] * n for _ in range(n)]\n        for length in range(1, n + 1):\n            for i in range(0, n - length + 1):\n                j = i + length - 1\n                if length == 1:\n                    dp[i][j] = float(a[i])\n                else:\n                    # Alice picks left (prob 1/2): gets a[i] + Bob's-turn value of a[i+1..j]\n                    # Alice picks right (prob 1/2): gets a[j] + Bob's-turn value of a[i..j-1]\n                    # Bob's-turn value of a subarray = (sum of subarray) - (Alice's-turn value of subarray)\n                    total = sum(a[i:j+1])\n                    left = a[i] + (total - a[i]) - dp[i+1][j]\n                    right = a[j] + (total - a[j]) - dp[i][j-1]\n                    dp[i][j] = (left + right) / 2.0\n        out.append(\"{:.15f}\".format(dp[0][n-1]))\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1.500000000000000\n4.000000000000000\n--- want ---\n1.5\n4.0"
+  }
+]

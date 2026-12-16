@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    s = data.strip()\n    # Convert to list of ints\n    digits = [int(c) for c in s]\n    n = len(digits)\n    # Try to increment from the given number\n    # We'll simulate the next valid number\n    # Strategy: increase the number, then fill smallest possible valid digits to the right\n    # We need to handle up to 9 digits, digits 1-9 only\n    \n    # Edge case: if length > 9, answer is 0 (but constraint says at most 9)\n    if n > 9:\n        print(0)\n        return\n    \n    # Try to find the answer by backtracking/construction\n    # Start from current number, attempt to increment digit by digit\n    \n    # Convert to integer for easy increment\n    num = int(s)\n    # We can iterate from num+1 upwards, but upper bound might be high? Max 9-digit repetition-free is 987654321, about 1e9.\n    # Iterating could be up to ~1e6 steps worst-case, acceptable in Python? 1e6 loops fine. But worst-case might be more?\n    # Actually there are only 9! = 362880 nine-digit numbers, plus shorter ones. Total is sum_{k=1 to 9} P(9,k) = 986409.\n    # So the next one is at most that many steps away. 986409 iterations is fine.\n    # So we can just increment and check.\n    \n    # Precompute all repetition-free numbers? Or just loop.\n    # But N can be up to 987654321, so if N is 987654321, there is no bigger, return 0.\n    # We'll loop from num+1 to 987654321 (inclusive)\n    \n    upper_bound = 987654321\n    for candidate in range(num + 1, upper_bound + 1):\n        cand_str = str(candidate)\n        # Check if contains '0' -> invalid\n        if '0' in cand_str:\n            continue\n        # Check if all digits distinct\n        if len(set(cand_str)) == len(cand_str):\n            print(candidate)\n            return\n    \n    # No bigger found\n    print(0)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "reasoning": "Failure-driven patches take priority. They already cover output formatting, string quoting, code completeness, and recursion limit expansion. Some success patches overlap; I keep the failure versions where they exist (e.g., code completeness block replacement, output format fidelity). I retain non-conflicting success insights: Delayed Constraint Validation, Rolling Hash, Problem Simplification, Early Termination, Guard Clauses, pow() for modular exponent, Enumerating Bounded Variables, Offline Queries with Fenwick Tree, Fixed-Prefix Input, Sequential Invariants, and the combined append for Subsequence Matching, Cycle Detection, and Exponent Grouping. No SLOW_UPDATE markers present. Support counts carried forward; source_type set appropriately. [optimizer-ranked: selected 4/16 edits]",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n\n## Output Format Fidelity\n- if the expected output is a list (e.g., `[0]`, `[1, 2, 3]`), print exactly that list representation using `print(your_list)` (Python's list display). Do not print a bare integer or space-separated numbers.\n- For problems with multiple test cases, ensure outputs are separated by newlines or spaces exactly as specified.\n- When in doubt, mimic the sample output format precisely.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Output Formatting for String Results\n- When the problem states that the result must be a string (e.g., ``\"210\"``), output the string representation including quotes by using `print(f'\"{result}\"')` or `print('\"' + result + '\"')`. Do not output the bare value.",
+      "support_count": 6,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Problem Simplification\n- Before coding, rewrite the objective mathematically to isolate the true decision variables. E.g., \"minimize |points gained - points lost| over all target characters\" becomes `min_{k in [97,122]} |n*k - sum(ord(s[i]))|`, which is computed in O(n + |alphabet|) instead of O(n * |alphabet|).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Edge Cases via Guard Clauses\n- Handle degenerate cases (e.g., profit impossible, insufficient operations, already at target) at the very beginning with simple `if` guards and immediate output/return. This keeps the main algorithm focused on the non-trivial case and prevents off-by-one errors slipping into the general logic.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "I ranked edits by systematic impact first, then complementarity, generality, and actionability. The highest-priority edits address output formatting fidelity (4) and string quoting (1), which are systematic failures that ruin correctness across many problems. Next, the problem simplification edit (7) provides a broadly applicable mathematical reframing technique with high leverage. Finally, the edge-case guard clause edit (9) is a general, high-impact defensive coding pattern that prevents errors across many problem types. Edits like 2 and 3 are important but duplicate existing instruction tone. The deep recursion edit (0) is too narrow. Other specific patterns (rolling hash, Fenwick tree, etc.) are low-budget because they target rare problem types.",
+    "selected_indices": [
+      4,
+      1,
+      7,
+      9
+    ]
+  }
+}

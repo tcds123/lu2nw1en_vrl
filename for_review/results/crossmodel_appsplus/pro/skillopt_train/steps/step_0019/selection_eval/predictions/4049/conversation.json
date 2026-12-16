@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    s = int(next(it))\n    \n    # We just need to track the maximum time we arrive at floor 0\n    ans = 0\n    for _ in range(n):\n        f = int(next(it))\n        t = int(next(it))\n        # Time we leave this floor = max(time we arrive at floor f, t)\n        # Time we arrive at floor f = s - f (since start at s, 1 sec per floor down)\n        arrival_time = s - f\n        leave_time = max(arrival_time, t)\n        total_time = leave_time + f  # plus f seconds to go from f to 0\n        if total_time > ans:\n            ans = total_time\n    \n    # If no passengers, we just go from s to 0 which takes s seconds.\n    if n == 0:\n        ans = s\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

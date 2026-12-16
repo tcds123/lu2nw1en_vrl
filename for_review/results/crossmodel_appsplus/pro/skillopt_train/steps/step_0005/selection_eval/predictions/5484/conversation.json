@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n    \n    if x == y:\n        print('=')\n        return\n    \n    # Compare x^y and y^x.\n    # For x=1, y>1: 1^y = 1, y^1 = y > 1 => '<'\n    if x == 1:\n        print('<')\n        return\n    if y == 1:\n        print('>')\n        return\n    \n    # For x=2, y=3: 2^3=8 < 3^2=9\n    # For x=2, y=4: 2^4=16 = 4^2=16\n    # For x=2, y>4: 2^y > y^2 (true for y>=5)\n    # For x=3, y=2: 3^2=9 > 2^3=8\n    # For x=3, y>3: 3^y > y^3 (true for y>=4, but check 3^3 equal)\n    # The function f(t)=ln(t)/t is decreasing for t>e.\n    # So x^y < y^x iff x < y for x,y > e, but careful with small values.\n    \n    # Known cases:\n    # 2^3 = 8 < 9 = 3^2\n    # 2^4 = 16 = 16 = 4^2\n    # For x=2, y>4: 2^y > y^2\n    if x == 2 and y == 3:\n        print('<')\n        return\n    if x == 3 and y == 2:\n        print('>')\n        return\n    if x == 2 and y == 4:\n        print('=')\n        return\n    if x == 4 and y == 2:\n        print('=')\n        return\n    \n    # For remaining where both >=3 (except 4) or one is 2 with large the other\n    # Use log comparison: x^y < y^x <=> y*log(x) < x*log(y)\n    # Instead of floats, cross-multiplying with known rational approximations? \n    # Since numbers up to 1e9, log with double precision is enough.\n    import math\n    left = y * math.log(x)\n    right = x * math.log(y)\n    if left < right:\n        print('<')\n    elif left > right:\n        print('>')\n    else:\n        print('=')\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

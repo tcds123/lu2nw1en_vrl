@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import defaultdict\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    nums = [int(data[i]) for i in range(1, n + 1)]\n    S = int(data[n + 1])\n    \n    dp = defaultdict(int)\n    dp[0] = 1\n    for num in nums:\n        ndp = defaultdict(int)\n        for s, cnt in dp.items():\n            ndp[s + num] += cnt\n            ndp[s - num] += cnt\n        dp = ndp\n    \n    sys.stdout.write(str(dp.get(S, 0)) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

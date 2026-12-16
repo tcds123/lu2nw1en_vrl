@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    \n    # Factorize b into prime factors: p^e\n    factors = {}\n    temp = b\n    for p in range(2, int(math.isqrt(b)) + 1):\n        if p * p > temp:\n            break\n        if temp % p == 0:\n            cnt = 0\n            while temp % p == 0:\n                temp //= p\n                cnt += 1\n            factors[p] = cnt\n    if temp > 1:\n        factors[temp] = factors.get(temp, 0) + 1\n\n    ans = float('inf')\n    # For each prime factor p^e of b, find exponent of p in n!\n    for p, e in factors.items():\n        cnt = 0\n        power = p\n        while power <= n:\n            cnt += n // power\n            power *= p\n        ans = min(ans, cnt // e)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

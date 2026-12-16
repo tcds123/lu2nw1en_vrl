@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    q = int(data[idx]); idx += 1\n    out = []\n    for _ in range(q):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        grid = []\n        for i in range(n):\n            grid.append(data[idx]); idx += 1\n        row_white = [0] * n\n        col_white = [0] * m\n        for i in range(n):\n            row = grid[i]\n            rw = 0\n            for j in range(m):\n                if row[j] == 46:  # '.'\n                    rw += 1\n            row_white[i] = rw\n        for j in range(m):\n            cw = 0\n            for i in range(n):\n                if grid[i][j] == 46:\n                    cw += 1\n            col_white[j] = cw\n        best = n + m\n        for i in range(n):\n            rw = row_white[i]\n            for j in range(m):\n                cw = col_white[j]\n                cost = rw + cw\n                if grid[i][j] == 46:  # '.'\n                    cost -= 1\n                if cost < best:\n                    best = cost\n        out.append(str(best))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

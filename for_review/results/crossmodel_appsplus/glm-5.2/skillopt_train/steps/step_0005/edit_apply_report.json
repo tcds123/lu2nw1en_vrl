@@ -1,0 +1,30 @@
+[
+  {
+    "op": "insert_after",
+    "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexit",
+    "content_preview": "- **Runtime Safety**: Ensure the program does not crash on any valid input. Common crash causes: (1) Index out of bounds when parsing input (check `len(data)` before indexing). (2) Division by zero. (",
+    "status": "applied_insert_after",
+    "index": 1
+  },
+  {
+    "op": "replace",
+    "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-bre",
+    "content_preview": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by hand, computing the expected output step-by-step. If your formula or ",
+    "status": "applied_replace",
+    "index": 2
+  },
+  {
+    "op": "insert_after",
+    "target": "- **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append \"\\n\" to the final output. When using `print()`, the newline is automatic.",
+    "content_preview": "- **Floating-Point Precision**: When the problem specifies a precision tolerance (e.g., `10^{-6}`), output with sufficient decimal places. Use `print(f\"{result:.10f}\")` or `print(\"{:.10f}\".format(resu",
+    "status": "applied_insert_after_fallback_append",
+    "index": 3
+  },
+  {
+    "op": "insert_after",
+    "target": "### Deferred State Updates for Grouped Transitions",
+    "content_preview": "### Lazy Global Offset for Mixed Bulk/Point Operations\nWhen operations include both \"add to all elements\" and \"set single element\", avoid O(n) per bulk operation by tracking a running global offset. S",
+    "status": "applied_insert_after",
+    "index": 4
+  }
+]

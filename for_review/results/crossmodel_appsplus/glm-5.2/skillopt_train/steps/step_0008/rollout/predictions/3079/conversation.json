@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = data[0]\n    n = len(t)\n    count_a = t.count('a')\n    m = n - count_a\n    if m == 0:\n        sys.stdout.write(t + \"\\n\")\n        return\n    if n % 2 != 0:\n        sys.stdout.write(\":(\\n\")\n        return\n    half = n // 2\n    s = t[:half]\n    s_prime = t[half:]\n    expected = ''.join(ch for ch in s if ch != 'a')\n    if expected == s_prime:\n        sys.stdout.write(s + \"\\n\")\n    else:\n        sys.stdout.write(\":(\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n:(\n--- want ---\nabbaacd"
+  }
+]

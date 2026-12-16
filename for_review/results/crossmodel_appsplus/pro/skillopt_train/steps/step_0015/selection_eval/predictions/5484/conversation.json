@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n\n    # Special small cases\n    if x == y:\n        print('=')\n        return\n\n    # Handle 1s because log(1) = 0 leads to special cases\n    if x == 1:\n        print('<' if y > 1 else '>')\n        return\n    if y == 1:\n        print('>' if x > 1 else '<')\n        return\n\n    # Compare x^y and y^x using logs to avoid overflow\n    # x^y < y^x  <=>  y * log(x) < x * log(y)\n    left = y * math.log(x)\n    right = x * math.log(y)\n    if abs(left - right) < 1e-12:\n        # If extremely close, determine by cross-multiplication if possible or stick with log\n        # For integers up to 1e9, equality only when x == y\n        # But just in case of floating errors:\n        if x == y:\n            print('=')\n        else:\n            # Only known equal pairs are (2,4) and (4,2) because 2^4 = 4^2 = 16\n            if (x == 2 and y == 4) or (x == 4 and y == 2):\n                print('=')\n            else:\n                # Not equal, trust the approximate log result\n                if left < right:\n                    print('<')\n                else:\n                    print('>')\n    elif left < right:\n        print('<')\n    else:\n        print('>')\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

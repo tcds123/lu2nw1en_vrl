@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1].strip()\n    \n    # We want to reverse the string s.\n    # The reversed target is t = s[::-1].\n    # We need the minimum adjacent swaps to transform s into t.\n    # This is equivalent to counting inversions after mapping each character\n    # in s to positions in t in a stable way.\n    \n    t = s[::-1]\n    \n    # Build queues of indices for each character in t\n    from collections import defaultdict, deque\n    pos = defaultdict(deque)\n    for i, ch in enumerate(t):\n        pos[ch].append(i)\n    \n    # Build the array a: for each character in s (from left to right),\n    # take the next available position from the target's queues.\n    a = []\n    for ch in s:\n        a.append(pos[ch].popleft())\n    \n    # Now a is a permutation of 0..n-1.\n    # Minimum swaps to reach identity is number of inversions in a.\n    # Use Fenwick tree (Binary Indexed Tree) to count inversions.\n    class BIT:\n        def __init__(self, size):\n            self.n = size\n            self.tree = [0] * (size + 1)\n        def add(self, i, delta):\n            i += 1\n            while i <= self.n:\n                self.tree[i] += delta\n                i += i & -i\n        def sum(self, i):\n            # sum of [0..i]\n            i += 1\n            s = 0\n            while i > 0:\n                s += self.tree[i]\n                i -= i & -i\n            return s\n    \n    bit = BIT(n)\n    inv = 0\n    for val in reversed(a):\n        inv += bit.sum(val - 1) if val > 0 else 0\n        bit.add(val, 1)\n    \n    print(inv)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

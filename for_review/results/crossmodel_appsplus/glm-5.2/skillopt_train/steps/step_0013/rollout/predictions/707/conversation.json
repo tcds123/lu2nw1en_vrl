@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    b = [int(next(it)) for _ in range(n)]\n    \n    # For each item, cost if bought now is a[i], cost if bought later is b[i].\n    # We must buy at least k items now. To minimize total cost, we prefer buying\n    # now when a[i] <= b[i] (saves money or equal). For items where a[i] > b[i],\n    # we buy now only if forced to meet the quota k.\n    # The \"penalty\" for buying now instead of later is a[i] - b[i].\n    # We want to pick at least k items to buy now minimizing sum of a[i] for now-items\n    # plus sum of b[i] for later-items.\n    # Equivalently: total = sum(b) + sum over now-items of (a[i] - b[i]).\n    # We must choose at least k items to be now-items minimizing the extra cost.\n    # Items with a[i] <= b[i] have non-positive penalty, so we always pick them.\n    # If fewer than k such items, we must pick additional items with smallest positive penalty.\n    \n    total_b = sum(b)\n    penalties = [a[i] - b[i] for i in range(n)]\n    \n    # Items we definitely buy now (penalty <= 0)\n    now_items = [p for p in penalties if p <= 0]\n    extra = [p for p in penalties if p > 0]\n    \n    if len(now_items) >= k:\n        # We already have at least k items with non-positive penalty\n        # Buy all non-positive penalty items now, rest later\n        extra_cost = sum(now_items)\n    else:\n        # Need to pick (k - len(now_items)) more items from positive penalties\n        extra.sort()\n        need = k - len(now_items)\n        extra_cost = sum(now_items) + sum(extra[:need])\n    \n    ans = total_b + extra_cost\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

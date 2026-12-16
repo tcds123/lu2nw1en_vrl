@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight: to get the lexicographically smallest permutation where `label[v] < label[u]` for each edge `v→u`, we assign labels from `n` down to `1`. We assign the largest available label to the vertex with the largest index among those with no outgoing edges to unlabeled vertices. This is equivalent to processing in reverse topological order using a max-heap on vertex indices.\n\nFor each edge `v→u`, `label[v] < label[u]`, so `u` must be labeled before `v`. We build a reverse graph (edges `u→v`), track out-degree of each vertex in the original graph, and use a max-heap of vertices with out-degree 0. We pop the largest vertex, assign it the current largest label, decrement out-degrees of its predecessors, and push any that reach 0.\n\n```python\nimport sys\nimport heapq\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    m = int(data[idx]); idx += 1\n    \n    rev_adj = [[] for _ in range(n + 1)]\n    outdeg = [0] * (n + 1)\n    \n    for _ in range(m):\n        v = int(data[idx]); idx += 1\n        u = int(data[idx]); idx += 1\n        # edge v -> u, so u must be labeled before v\n        rev_adj[u].append(v)\n        outdeg[v] += 1\n    \n    # Max-heap (use negatives) of vertices with out-degree 0\n    heap = []\n    for i in range(1, n + 1):\n        if outdeg[i] == 0:\n            heapq.heappush(heap, -i)\n    \n    label = [0] * (n + 1)\n    cur = n\n    \n    while heap:\n        u = -heapq.heappop(heap)\n        label[u] = cur\n        cur -= 1\n        for v in rev_adj[u]:\n            outdeg[v] -= 1\n            if outdeg[v] == 0:\n                heapq.heappush(heap, -v)\n    \n    out = ' '.join(str(label[i]) for i in range(1, n + 1))\n    sys.stdout.write(out + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

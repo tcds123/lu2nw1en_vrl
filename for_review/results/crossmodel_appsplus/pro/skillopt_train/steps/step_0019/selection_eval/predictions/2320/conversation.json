@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    pos_G = s.index('G')\n    pos_T = s.index('T')\n    \n    if pos_G > pos_T:\n        pos_G, pos_T = pos_T, pos_G\n    \n    diff = pos_T - pos_G\n    if diff % k != 0:\n        print(\"NO\")\n        return\n    \n    for i in range(pos_G + k, pos_T, k):\n        if s[i] == '#':\n            print(\"NO\")\n            return\n    \n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

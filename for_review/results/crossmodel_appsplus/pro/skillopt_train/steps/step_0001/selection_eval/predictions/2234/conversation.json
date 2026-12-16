@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nclass Solution:\n    def countNumbersWithUniqueDigits(self, n: int) -> int:\n        if n == 0:\n            return 1\n        \n        # For n >= 1, we calculate the numbers with unique digits\n        # Numbers with 0 digits: just 0 (1 number)\n        # For k digits (1 <= k <= n), count = 9 * 9 * 8 * ... * (9 - k + 2)\n        # because first digit can't be 0 (9 choices), \n        # second can be 0 but not the first (9 choices), etc.\n        \n        total = 1  # for 0\n        for k in range(1, n + 1):\n            if k == 1:\n                # 1-digit numbers: 0-9 (10 numbers)\n                # But we already counted 0, so add 9 for 1-9\n                total += 9\n            else:\n                # k-digit numbers with unique digits\n                count = 9\n                available = 9\n                for i in range(k - 1):\n                    count *= available\n                    available -= 1\n                total += count\n        \n        return total\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    for token in data:\n        n = int(token)\n        sol = Solution()\n        result = sol.countNumbersWithUniqueDigits(n)\n        print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

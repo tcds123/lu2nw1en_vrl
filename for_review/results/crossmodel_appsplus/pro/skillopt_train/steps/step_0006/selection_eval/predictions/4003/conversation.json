@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def PredictTheWinner(self, nums: List[int]) -> bool:\n        n = len(nums)\n        # dp[i][j] = max net advantage player can get from subarray [i..j]\n        # (score of current player - score of other player)\n        # We use a 1D DP optimized from 2D to O(n^2) time, O(n) space\n        dp = [0] * n\n        \n        # Base case: subarray of length 1\n        for i in range(n):\n            dp[i] = nums[i]\n        \n        # length from 2 to n\n        for length in range(2, n + 1):\n            new_dp = [0] * n\n            for i in range(0, n - length + 1):\n                j = i + length - 1\n                # If pick left, advantage = nums[i] - dp[i+1][j] (where dp[i+1][j] is opponent's advantage from remaining)\n                # If pick right, advantage = nums[j] - dp[i][j-1]\n                new_dp[i] = max(nums[i] - dp[i+1], nums[j] - dp[i])\n            dp = new_dp\n        \n        # If net advantage >= 0, player 1 wins\n        return dp[0] >= 0\n    \nif __name__ == \"__main__\":\n    # Read input in the format \"[1,5,2]\" with possible spaces/newlines\n    data = sys.stdin.read().strip()\n    # Remove brackets and split by commas\n    if data.startswith('[') and data.endswith(']'):\n        data = data[1:-1]\n    parts = data.split(',')\n    nums = []\n    for part in parts:\n        part = part.strip()\n        if part:\n            nums.append(int(part))\n    \n    sol = Solution()\n    result = sol.PredictTheWinner(nums)\n    # Output should be \"True\" or \"False\"\n    print(str(result))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

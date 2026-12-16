@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    if not data:\n        return\n    first = data[0].split()\n    if len(first) < 3:\n        return\n    n = int(first[0])\n    m = int(first[1])\n    k = int(first[2])\n    \n    grid = []\n    sx = sy = -1\n    for i in range(n):\n        line = data[i + 1] if i + 1 < len(data) else ''\n        row = line[:m]\n        if len(row) < m:\n            row = row + '.' * (m - len(row))\n        grid.append(row)\n        for j in range(m):\n            if row[j] == 'X':\n                sx, sy = i, j\n    \n    dist = [[-1] * m for _ in range(n)]\n    dist[sx][sy] = 0\n    q = deque()\n    q.append((sx, sy))\n    dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]\n    while q:\n        x, y = q.popleft()\n        d0 = dist[x][y]\n        for dx, dy in dirs:\n            nx, ny = x + dx, y + dy\n            if 0 <= nx < n and 0 <= ny < m and grid[nx][ny] != '*' and dist[nx][ny] == -1:\n                dist[nx][ny] = d0 + 1\n                q.append((nx, ny))\n    \n    if k % 2 == 1:\n        sys.stdout.write(\"IMPOSSIBLE\\n\")\n        return\n    \n    res = []\n    x, y = sx, sy\n    for _ in range(k):\n        moved = False\n        for dx, dy, ch in [(1, 0, 'D'), (-1, 0, 'U'), (0, -1, 'L'), (0, 1, 'R')]:\n            nx, ny = x + dx, y + dy\n            if 0 <= nx < n and 0 <= ny < m and grid[nx][ny] != '*' and dist[nx][ny] <= k - len(res) - 1:\n                res.append(ch)\n                x, y = nx, ny\n                moved = True\n                break\n        if not moved:\n            sys.stdout.write(\"IMPOSSIBLE\\n\")\n            return\n    \n    sys.stdout.write(''.join(res) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nDDUDUDUDUDUU\n--- want ---\nDDRLRLRLRLUU"
+  }
+]

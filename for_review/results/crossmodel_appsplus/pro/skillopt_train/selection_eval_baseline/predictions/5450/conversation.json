@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nsys.setrecursionlimit(300000)\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    d = int(next(it))\n    \n    affected = [False] * (n + 1)\n    for _ in range(m):\n        p = int(next(it))\n        affected[p] = True\n    \n    adj = [[] for _ in range(n + 1)]\n    for _ in range(n - 1):\n        a = int(next(it))\n        b = int(next(it))\n        adj[a].append(b)\n        adj[b].append(a)\n    \n    # First DFS: find farthest affected node from an arbitrary affected node\n    # and compute distances from that node.\n    # Let's pick node 1 as arbitrary start, but we need to find an affected node first.\n    start = 1\n    for i in range(1, n + 1):\n        if affected[i]:\n            start = i\n            break\n    \n    # Distance array for first DFS\n    dist1 = [0] * (n + 1)\n    \n    def dfs(u, p, dist_arr):\n        for v in adj[u]:\n            if v != p:\n                dist_arr[v] = dist_arr[u] + 1\n                dfs(v, u, dist_arr)\n    \n    dfs(start, 0, dist1)\n    \n    # Find node A: farthest affected from start\n    nodeA = start\n    max_dist = -1\n    for i in range(1, n + 1):\n        if affected[i] and dist1[i] > max_dist:\n            max_dist = dist1[i]\n            nodeA = i\n    \n    # Second DFS from A\n    distA = [0] * (n + 1)\n    dfs(nodeA, 0, distA)\n    \n    # Find node B: farthest affected from A\n    nodeB = nodeA\n    max_dist = -1\n    for i in range(1, n + 1):\n        if affected[i] and distA[i] > max_dist:\n            max_dist = distA[i]\n            nodeB = i\n    \n    # Third DFS from B\n    distB = [0] * (n + 1)\n    dfs(nodeB, 0, distB)\n    \n    # Count valid nodes\n    ans = 0\n    for i in range(1, n + 1):\n        if distA[i] <= d and distB[i] <= d:\n            ans += 1\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

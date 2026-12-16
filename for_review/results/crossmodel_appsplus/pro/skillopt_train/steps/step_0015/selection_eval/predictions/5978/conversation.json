@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    arr = [int(next(it)) for _ in range(n)]\n\n    # The game is essentially: we move through the array once.\n    # The maximum element will always win once it reaches position 0.\n    # If we haven't reached max and a smaller number wins k times, that smaller is the answer.\n    max_val = max(arr)\n    if k >= n - 1:\n        print(max_val)\n        return\n\n    current_winner = arr[0]\n    win_count = 0\n\n    for i in range(1, n):\n        if current_winner > arr[i]:\n            win_count += 1\n        else:\n            current_winner = arr[i]\n            win_count = 1\n        if win_count == k or current_winner == max_val:\n            print(current_winner)\n            return\n\n    print(max_val)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

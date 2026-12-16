@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    pts = [(int(data[i]), int(data[i+1])) for i in range(0, 6, 2)]\n    xs = [p[0] for p in pts]\n    ys = [p[1] for p in pts]\n    minx, maxx = min(xs), max(xs)\n    miny, maxy = min(ys), max(ys)\n\n    # Count points strictly inside the bounding box\n    inside = 0\n    for x, y in pts:\n        if minx < x < maxx and miny < y < maxy:\n            inside += 1\n\n    if inside == 0:\n        # Check if all three points are collinear and axis-aligned\n        if xs[0] == xs[1] == xs[2] or ys[0] == ys[1] == ys[2]:\n            print(1)\n        else:\n            print(2)\n    elif inside == 1:\n        print(3)\n    else:\n        # Two points strictly inside is impossible with 3 distinct points\n        print(2)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n--- want ---\n3"
+  }
+]

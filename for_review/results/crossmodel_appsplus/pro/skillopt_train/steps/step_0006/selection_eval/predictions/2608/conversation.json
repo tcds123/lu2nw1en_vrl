@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n    # number of distinct books = (n+1)*26 - number of duplicate books\n    # duplicate books occur when inserting a character that equals the one\n    # already on its left (or right). Each adjacent equal pair reduces the\n    # distinct count by 1.\n    distinct = (n + 1) * 26 - n\n    sys.stdout.write(str(distinct) + \"\\n\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

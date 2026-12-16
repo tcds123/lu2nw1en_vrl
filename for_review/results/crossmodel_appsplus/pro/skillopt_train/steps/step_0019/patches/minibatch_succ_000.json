@@ -1,0 +1,21 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "For problems where the answer depends on removing one element and computing the result from the rest (e.g., counting pairs from N-1 balls after removing the k-th), precompute global aggregates (total pairs, freq array) and derive each answer by subtracting the contribution of the removed element and adding back the contribution of the remaining same-value elements, in O(1) per query after O(n) preprocessing.",
+    "For problems asking the minimum distance between consecutive occurrences of a value on a circular array, collect all indices per value, sort them, and take the minimum of adjacent differences plus the wrap-around difference (first + N - last). Memoize answers per queried value in a dictionary to handle repeated queries efficiently."
+  ],
+  "patch": {
+    "reasoning": "Two patterns appear across the successful trajectories that are not yet explicitly encoded in the skill. (1) The 'exclude one element and recompute aggregate' pattern appears in Trajectory 2 (yPcgD) and is a common competitive-programming motif for 'for each k, compute something from the other N-1 elements' problems. (2) The 'minimum circular distance between value occurrences' pattern appears in Trajectory 5 (nABzx) and generalizes to any problem where we need to find the closest pair of same-valued items on a circle. Both patterns are reusable, O(n) preprocessing tricks that the skill currently lacks.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Exclude-One Aggregate Queries\n- When problems ask \"for each k, compute property P on the set of N-1 elements excluding the k-th element,\" precompute the global aggregate (e.g., total pairs, total sum, global frequency array). Then for each k, derive the answer by subtracting the contribution of the excluded element and adding back the recalculated contribution of the remaining same-value elements. For example, if total pairs = sum f*(f-1)/2 over all frequencies f, then for element with frequency f, answer = total - f*(f-1)/2 + (f-1)*(f-2)/2. This gives O(1) per query after O(n) preprocessing."
+      },
+      {
+        "op": "append",
+        "content": "\n## Minimum Circular Distance Between Equal Values\n- When a circular array has duplicate values and you need the minimum clockwise/counterclockwise distance between two occurrences of the same value, collect indices per value using a dictionary of lists, then for each value sort its indices and take min of (adjacent differences) and (first + N - last) as the wrap-around distance. Memoize answers per value in a dict to handle repeated queries efficiently."
+      }
+    ]
+  },
+  "source_type": "success"
+}

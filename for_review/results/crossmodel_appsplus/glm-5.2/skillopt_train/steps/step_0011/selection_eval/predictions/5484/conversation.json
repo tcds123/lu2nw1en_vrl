@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "To compare $x^y$ and $y^x$, take logs: compare $y \\ln x$ vs $x \\ln y$. Handle special cases where $x$ or $y$ equals 1, and the equal case $x = y$.\n\n```python\nimport sys\nfrom math import log\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n    if x == y:\n        print(\"=\")\n        return\n    # Compare y*ln(x) vs x*ln(y)\n    lhs = y * log(x)\n    rhs = x * log(y)\n    if lhs < rhs:\n        print(\"<\")\n    elif lhs > rhs:\n        print(\">\")\n    else:\n        print(\"=\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

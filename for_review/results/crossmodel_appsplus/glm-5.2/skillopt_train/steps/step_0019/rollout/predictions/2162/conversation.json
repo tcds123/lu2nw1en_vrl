@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to count substrings where the length equals the decimal value of the binary substring.\n\nKey insight: For a substring starting at position `l` and ending at position `r`, the length is `r - l + 1`. The binary value of the substring must equal this length. Since the binary value grows exponentially with the number of 1-bits, and the length grows linearly, the substring can be at most ~18 characters long (since 2^18 > 2*10^5).\n\nFor each position, I only need to check substrings starting from the next '1' (leading zeros don't change the value but increase length, so they only help if the value is already large enough). Actually, I should check all substrings starting from each position, but limit the length to ~20 since beyond that the binary value exceeds any possible length.\n\nFor each starting position `l`, I iterate through subsequent positions, computing the binary value incrementally. If the value equals the current length, I count it. If the value exceeds the maximum possible length (n - l + 1), I stop early.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        s = data[i]\n        n = len(s)\n        count = 0\n        for l in range(n):\n            val = 0\n            max_len = n - l\n            for r in range(l, n):\n                val = val * 2 + (1 if s[r] == '1' else 0)\n                length = r - l + 1\n                if val == length:\n                    count += 1\n                if val > max_len:\n                    break\n        out.append(str(count))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

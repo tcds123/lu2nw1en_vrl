@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        B = [int(next(it)) for _ in range(n)]\n        # check validity and count ways\n        ways = 1\n        prev_or = 0\n        for i in range(n):\n            b = B[i]\n            # b must have all bits of prev_or (prev_or is subset of b)\n            if (prev_or & ~b) != 0:\n                ways = 0\n                break\n            # For each bit that is 1 in b but 0 in prev_or,\n            # A[i] must have that bit as 1. So those bits are fixed.\n            # For bits that are 1 in prev_or, A[i] can be 0 or 1,\n            # because OR with those bits already set remains set.\n            # Count such free bits: popcount of prev_or.\n            free_bits = bin(prev_or).count('1')\n            ways = (ways * pow(2, free_bits, MOD)) % MOD\n            prev_or = b\n        out_lines.append(str(ways))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

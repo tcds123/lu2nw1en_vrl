@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    t = int(data[0].strip())\n    idx = 1\n    out = []\n    for _ in range(t):\n        while idx < len(data) and data[idx].strip() == '':\n            idx += 1\n        n, m = map(int, data[idx].split())\n        idx += 1\n        grid = []\n        for i in range(n):\n            grid.append(data[idx].rstrip('\\n'))\n            idx += 1\n        \n        # For each cell (i,j), the required direction is R if j < m, else D.\n        # The last row must be all R (except the counter), and the last column must be all D (except the counter).\n        # Cells not in the last row or last column can be either R or D, so they never need changing.\n        changes = 0\n        # Last row: cells (n, j) for j = 1..m-1 must be R\n        for j in range(m - 1):\n            if grid[n - 1][j] != 'R':\n                changes += 1\n        # Last column: cells (i, m) for i = 1..n-1 must be D\n        for i in range(n - 1):\n            if grid[i][m - 1] != 'D':\n                changes += 1\n        out.append(str(changes))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

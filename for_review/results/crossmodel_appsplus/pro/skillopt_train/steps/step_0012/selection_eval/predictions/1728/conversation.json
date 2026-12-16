@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out_lines = []\n    for _ in range(t):\n        if idx >= len(data):\n            break\n        s = data[idx]\n        idx += 1\n        \n        # Determine the set of unique characters in s\n        uniq = set(s)\n        m = len(uniq)\n        n = len(s)\n        \n        # Find shortest substring that contains all m distinct characters\n        # sliding window\n        need = {ch: 0 for ch in uniq}\n        for ch in uniq:\n            need[ch] = 1\n        \n        have = 0\n        window = {}\n        l = 0\n        best_l = 0\n        best_r = n  # infinity for min length\n        \n        for r, ch in enumerate(s):\n            window[ch] = window.get(ch, 0) + 1\n            if window[ch] == need[ch]:\n                have += 1\n            while have == m and l <= r:\n                # valid window\n                if (r - l) < (best_r - best_l):\n                    best_l, best_r = l, r\n                left_char = s[l]\n                window[left_char] -= 1\n                if window[left_char] < need[left_char]:\n                    have -= 1\n                l += 1\n        \n        shortest = s[best_l:best_r+1]\n        \n        # Map each distinct character in shortest to its alphabetical rank\n        # Character set of shortest (subset of uniq)\n        sorted_chars = sorted(set(shortest))\n        rank = {ch: str(i+1) for i, ch in enumerate(sorted_chars)}\n        num_str = ''.join(rank[ch] for ch in shortest)\n        out_lines.append(num_str)\n    \n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1234567\n43232315\n12\n21\n2341\n1\n--- want ---\n1234678\n2118418418122\n1015\n21\n46193\n20"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    vowels = {1, 5, 9, 15, 21}  # a, e, i, o, u\n    out = []\n    for i in range(1, t + 1):\n        s = data[i]\n        cost = 0\n        for ch in s:\n            pos = ord(ch) - ord('a') + 1\n            if pos not in vowels:\n                # find nearest vowel\n                best = 100\n                for v in vowels:\n                    diff = abs(pos - v)\n                    if diff < best:\n                        best = diff\n                cost += best\n        out.append(str(cost))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

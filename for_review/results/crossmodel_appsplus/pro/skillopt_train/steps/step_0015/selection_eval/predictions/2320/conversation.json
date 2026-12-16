@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    line = data[2]\n    \n    g_idx = line.index('G')\n    t_idx = line.index('T')\n    \n    if (t_idx - g_idx) % k != 0:\n        print(\"NO\")\n        return\n    \n    step = k if g_idx < t_idx else -k\n    for pos in range(g_idx, t_idx + step, step):\n        if line[pos] == '#':\n            print(\"NO\")\n            return\n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

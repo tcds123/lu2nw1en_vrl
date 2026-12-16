@@ -1,0 +1,36 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "incomplete_code_submission",
+      "count": 3,
+      "description": "Agent runs out of output budget mid-code, producing truncated Python that crashes with SyntaxError (trajectories 4, 7, 8)."
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 4,
+      "description": "Core algorithm logic incorrect: wrong formula, wrong greedy assumption, or incomplete reasoning (trajectories 1, 2, 5, 6)."
+    },
+    {
+      "failure_type": "input_format_inference_error",
+      "count": 1,
+      "description": "LeetCode-style multi-argument input parsed incorrectly, causing runtime crash (trajectory 7)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The most critical failure is incomplete code submission (3/8) where the agent spends too long reasoning and the code block gets truncated. The existing 'Time-Box Your Reasoning' tip is insufficient. A stronger, more actionable rule is needed: keep reasoning under 100 words, write code immediately, and prefer a short brute-force over a long optimized solution. The second pattern is algorithm logic errors (4/8) where the agent commits to a greedy/formula approach without fully verifying it against all examples. The third pattern is LeetCode multi-argument input parsing (1/8) where the agent assumes a length prefix that doesn't exist.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Time-Box Your Reasoning — Write Code Early**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing NO code and scoring zero. Keep reasoning concise (under ~150 words). If the problem is complex, state the key insight in 1-2 sentences and immediately write a working solution — even if it is brute-force or O(n^2). A correct but slow solution that passes small cases is strictly better than an incomplete solution that never gets written. Do NOT derive step-by-step proofs in your response.",
+        "content": "- **Time-Box Your Reasoning — Write Code Early (CRITICAL)**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing TRUNCATED code that crashes with SyntaxError and scores ZERO. Keep reasoning under 100 words. State the key insight in 1-2 sentences and IMMEDIATELY write a working solution. Prefer a short brute-force or O(n^2) solution over a long optimized one — a correct but slow solution that passes small cases is strictly better than truncated code. Do NOT derive step-by-step proofs or explore multiple approaches in your response."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+        "content": "- **LeetCode-style multi-argument inputs**: When a LeetCode problem takes multiple arguments (e.g., `n: int, edges: List[List[int]], succProb: List[float], start: int, end: int`), the stdin format is NOT standardized. Infer the format from the examples carefully. Common patterns: all integers on one line, or arrays on separate lines. Do NOT assume a length prefix for arrays unless the examples explicitly show one. If the input contains floats, use `float()` for parsing. When the problem provides a `class Solution` scaffold with complex arguments, the stdin may serialize arrays as JSON-like lists or as space-separated values — check the examples."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

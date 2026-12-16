@@ -1,0 +1,77 @@
+{
+  "reasoning": "Merging failure-priority patches with success patches. Failure patches (Group 1) take priority: kept all 5 failure edits (Simulation, DP Init, DSU Activation, Anti-Bloat, Pre-Output Type Check) with their higher support counts. Success patches (Group 2) deduplicated against failure content: the 'Anti-Bloat Code Block Rule' already covers code-only output, and 'Mandatory Pre-Output Type Check' covers output format fidelity, so success patches on these topics are dropped. Preserved successful patterns not addressed by failures: empty-input guard, sliding window, two-pointer, GCD DP, case analysis for k-segments, constraint-based DSU+toposort, and factorial number system. These represent distinct, cross-problem techniques not in the current skill. Protected section markers not present, so no restrictions applied. Success edits carry their trajectory-based support counts; failure edits retain merged counts.",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n## Simulation and Time Advancement\n- When simulating time steps and sending messages, if messages are sent at the beginning of a second and arrivals happen during that same second, ensure the current time `t` correctly reflects the send order. Specifically, a message sent at second `t` means the sending is completed at `t`, so the next available send is at `t+1`. Advance `time` only after processing both arrival and sending for the current second to avoid off-by-one errors in last-sent time.\n- Always test simulation logic with examples where tasks arrive at non-consecutive times to verify that idle time advances correctly.\n",
+      "source_type": "failure",
+      "support_count": 7
+    },
+    {
+      "op": "append",
+      "content": "\n## DP Initialization for Min/Max Problems\n- When computing minimum/maximum values via DP, initialize `min` states to `INF = 10**9` (or larger) and `max` states to `-INF`. Clearly separate invalid states from valid zero-valued states. Before using a DP value, check it is not the sentinel to avoid propagating invalid states and getting wrong answers (e.g., reporting a smaller min than possible because INF + 1 was used).\n",
+      "source_type": "failure",
+      "support_count": 7
+    },
+    {
+      "op": "append",
+      "content": "\n## DSU / Active-Point Activation Traps\n- When processing thresholds in decreasing order and activating positions that satisfy conditions (e.g., `max_run >= x`), ensure that positions are activated for the correct threshold. If a position only becomes valid when `max_run == x`, it must be activated AFTER the DP for threshold `x` has been computed, not before. Off-by-one in activation order can cause a position to be incorrectly used for threshold `x` when its `max_run` is exactly `x-1`, leading to over-counting.\n- Double-check the loop direction: usually process `x` from n down to 1, and activate entries with value exactly `x` before computing `ans[x]` (or after depending on condition).\n",
+      "source_type": "failure",
+      "support_count": 7
+    },
+    {
+      "op": "append",
+      "content": "\n## Anti-Bloat Code Block Rule\n- Your code block must contain ONLY executable Python code. Internal comments must be minimal: at most one short phrase per non-trivial line, and NEVER full sentences, explanations, or ASCII-art. Any natural-language commentary, roleplay, apologies, or rambling inside the block is FORBIDDEN and must be DELETED immediately. If you cannot fit the solution, remove ALL comments before removing code. A block bloated with prose will be truncated and fail instantly.\n",
+      "source_type": "failure",
+      "support_count": 7
+    },
+    {
+      "op": "append",
+      "content": "\n## Mandatory Pre-Output Type Check\n- Immediately before writing the final print statement, inspect the problem's sample output to determine the EXACT Python type and format required. Ask yourself: \"Is the expected output a list (e.g., `[0]`, `[True]`), a bare integer, a float, a string with quotes, etc.?\"\n- If the sample output is a list, you MUST build a Python list and print it with `print(your_list)`. NEVER print a bare value.\n- If the sample output is a boolean-like list (`[True]`/`[False]`), similarly print a Python list containing a boolean.\n- If the output requires multiple lines of values per test case, ensure the order and separation match the sample exactly.\n- After writing your code, mentally trace the printed output for the given sample and compare it character-by-character against the expected output. If they differ, fix your print statement BEFORE finalizing.\n",
+      "source_type": "failure",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "- After splitting all tokens, guard against empty input with `if not data: return`. When indexing into the token list, use length checks to safely retrieve optional fields (e.g., `s = data[idx] if len(data) > idx else \"\"`) to avoid IndexError on missing lines.",
+      "source_type": "success",
+      "support_count": 1
+    },
+    {
+      "op": "append",
+      "content": "\n## Sliding Window over Binary Array\n- When maximizing sum with a fixed-length window that converts zeros to ones, precompute the base sum (original ones), then slide a window of length `k`: maintain `current_extra` by adding `a[i]` if `t[i]==0`, subtracting `a[i-k]` if `t[i-k]==0` when `i >= k`, and track the maximum `current_extra`. Answer = `base + max_extra`.\n",
+      "source_type": "success",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "\n## Two-Pointer for Substring with Limited Changes\n- For finding the longest substring of a binary string that can be made uniform by changing at most `k` characters, use two pointers per target character:\n  - Increment `right`, count mismatches (`changes += 1` if `s[right] != target`).\n  - While `changes > k`, shrink from `left`: if `s[left] != target`, `changes -= 1`; then `left += 1`.\n  - Update `best = max(best, right - left + 1)`.\n  - Take the max over both target characters ('a', 'b').\n  - This runs in O(n) and generalizes to any alphabet with a frequency map.\n",
+      "source_type": "success",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "\n## GCD DP (Reachability under GCD Combination)\n- When the objective is to achieve gcd=1 from a set of numbers each with a cost, maintain a dictionary `dp: {g: min_cost}`.\n  - For each new item with value `len` and cost `cost`:\n    - Create `new_dp = dict(dp)`.\n    - `new_dp[len] = min(new_dp.get(len, inf), cost)` (start a new set).\n    - For each existing `(g, price)` in `dp`, compute `new_g = math.gcd(g, len)`, `new_price = price + cost`, and update `new_dp[new_g] = min(new_dp.get(new_g, inf), new_price)`.\n    - Replace `dp = new_dp`.\n  - If `1 in dp`, answer is `dp[1]`, else `-1`.\n  - The number of distinct GCD values is at most the number of divisors of the largest number, keeping operations manageable.\n",
+      "source_type": "success",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "\n## Case Analysis for Segment Splitting\n- For problems asking to split an array into exactly k segments and maximize some function of the segments, analyze small k separately:\n  - **k = 1:** The answer is a property of the whole array (e.g., minimum, maximum, sum).\n  - **k = 2:** Check all possible split points via prefix/suffix arrays (e.g., prefix minima and suffix minima) in O(n).\n  - **k ≥ 3:** You can often isolate the best single element (max or min) by placing it alone in a segment, making the answer simply that extreme value.",
+      "source_type": "success",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "\n## Constraint-Based Ordering via DSU + Topological Sort\n- When a problem involves assigning integer values to items under strict (<, >) and equality (=) constraints among two groups (e.g., dishes from two days), unify equal elements with Union-Find, then build a directed graph among group representatives and run topological sort to detect cycles and compute minimal consistent values (base 1, increment along edges).\n- After assigning to representatives, verify all original constraints hold; contradiction → output \"No\".",
+      "source_type": "success",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "\n## Factorial Number System for Permutation Tracking\n- When applying \"next permutation\" many times and answering range-sum queries on an initially identity permutation, represent the state as an integer `steps` (total number of next-permutation calls).\n  - Only the last `K = min(n, 20)` elements change (since 20! ≈ 2.4e18 > max feasible steps).\n  - The prefix `[1..n-K]` stays identity; its sum over `[l, r]` is `(l+r)*(r-l+1)//2`.\n  - To get the current suffix for query `[l, r]` overlapping the suffix:\n    - Build `available = list(range(n-K+1, n+1))`.\n    - For pos from K down to 1, compute `idx = steps // fact[pos-1]`, `steps %= fact[pos-1]`, pop `available[idx]` and append to suffix.\n    - Map original indices to suffix (0-based) and sum the needed range.\n  - Type-2 query simply adds `x` to `steps`. O(K) per query.\n",
+      "source_type": "success",
+      "support_count": 8
+    }
+  ]
+}

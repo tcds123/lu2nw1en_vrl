@@ -1,0 +1,16 @@
+[
+  {
+    "op": "insert_after",
+    "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin",
+    "content_preview": "- **LeetCode-style array inputs (NO length prefix)**: When a LeetCode problem takes a single array argument (e.g., `nums: List[int]`), the stdin contains ONLY the array elements as space-separated int",
+    "status": "applied_insert_after",
+    "index": 1
+  },
+  {
+    "op": "replace",
+    "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed",
+    "content_preview": "- **Single-value LeetCode output (CRITICAL — most common error)**: When a problem has a `class Solution` scaffold, the expected output is almost ALWAYS the Python `repr()` of the return value, wrapped",
+    "status": "applied_replace",
+    "index": 2
+  }
+]

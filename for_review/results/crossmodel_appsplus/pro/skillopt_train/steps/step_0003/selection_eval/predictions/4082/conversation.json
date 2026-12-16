@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nsys.setrecursionlimit(1 << 30)\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1].decode('ascii')\n    \n    # We need the minimum number of adjacent swaps to turn s into its reverse.\n    # This is equivalent to computing the number of inversions between s and rev(s)\n    # when we map each character in rev(s) to the correct instance in s.\n    # We process s from left to right, maintain queues of indices for each character.\n    # Then we build an array a of length n, where a[i] is the original index in s\n    # of the character that should end up at position i in the target string (reverse).\n    # The minimum swaps = number of inversions in a.\n    \n    # Queues for each character (0..25)\n    from collections import deque\n    q = [deque() for _ in range(26)]\n    for i, ch in enumerate(s):\n        q[ord(ch) - 97].append(i)\n    \n    target = s[::-1]\n    a = [0] * n\n    for i, ch in enumerate(target):\n        a[i] = q[ord(ch) - 97].popleft()\n    \n    # Fenwick tree (BIT) to count inversions\n    # Because indices are 0..n-1, we shift by 1 for BIT.\n    bit = [0] * (n + 2)\n    \n    def add(idx, val):\n        idx += 1  # 1-based\n        while idx <= n:\n            bit[idx] += val\n            idx += idx & -idx\n    \n    def query(idx):\n        # sum [0..idx]\n        idx += 1\n        s = 0\n        while idx > 0:\n            s += bit[idx]\n            idx -= idx & -idx\n        return s\n    \n    inv = 0\n    # Count inversions: number of elements already seen that are greater than current.\n    # We process from the end to start or start to end.\n    # Standard: process left to right, count how many previously added are > a[i].\n    # Since we add indices (0..n-1), we can count total added - query(a[i]).\n    for i in range(n):\n        # number of already added indices <= a[i]\n        le = query(a[i])\n        # total added so far = i\n        inv += i - le\n        add(a[i], 1)\n    \n    print(inv)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

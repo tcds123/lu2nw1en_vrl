@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if len(data) < 2:\n        return\n    s = data[0]\n    t = data[1]\n    \n    n = len(s)\n    mapping = {}\n    used = set()\n    possible = True\n    \n    for a, b in zip(s, t):\n        if a in mapping:\n            if mapping[a] != b:\n                possible = False\n                break\n        else:\n            mapping[a] = b\n            if a != b:\n                used.add(a)\n                used.add(b)\n    \n    if not possible:\n        print(-1)\n        return\n        \n    pairs = []\n    seen = set()\n    \n    for a in used:\n        if a in seen:\n            continue\n        b = mapping.get(a, a)\n        if a == b:\n            continue\n        if mapping.get(b, b) != a:\n            possible = False\n            break\n        pairs.append((a, b))\n        seen.add(a)\n        seen.add(b)\n    \n    if not possible:\n        print(-1)\n        return\n        \n    print(len(pairs))\n    for a, b in pairs:\n        print(a, b)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

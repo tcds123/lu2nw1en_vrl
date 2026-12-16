@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    m = int(data[idx]); idx += 1\n    teleports = []\n    for _ in range(n):\n        a = int(data[idx]); idx += 1\n        b = int(data[idx]); idx += 1\n        teleports.append((a, b))\n    \n    # Greedy: track the farthest reachable point using teleports only.\n    # Start at point 0. We can use any teleport whose location is within\n    # our current reachable range to extend our reach.\n    reach = 0\n    i = 0\n    while i < n:\n        if teleports[i][0] <= reach:\n            if teleports[i][1] > reach:\n                reach = teleports[i][1]\n            i += 1\n        else:\n            break\n    \n    if reach >= m:\n        sys.stdout.write(\"YES\\n\")\n    else:\n        sys.stdout.write(\"NO\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

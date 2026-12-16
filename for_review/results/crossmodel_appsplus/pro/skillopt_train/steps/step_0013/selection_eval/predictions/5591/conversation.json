@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        M = int(next(it))\n        C = [0] * N\n        for i in range(N):\n            C[i] = int(next(it))\n        # best[mask] = min cost to get exactly meals in mask using a single set\n        # We'll compute best[mask] as INF, then update from sets\n        INF = 10**18\n        best = [INF] * (1 << N)\n        # base: buying individually\n        for i in range(N):\n            best[1 << i] = min(best[1 << i], C[i])\n        for _ in range(M):\n            P = int(next(it))\n            Q = int(next(it))\n            mask = 0\n            for __ in range(Q):\n                meal = int(next(it)) - 1\n                mask |= (1 << meal)\n            if P < best[mask]:\n                best[mask] = P\n        # dp[mask] = min cost to cover mask\n        dp = [INF] * (1 << N)\n        dp[0] = 0\n        for mask in range(1 << N):\n            if dp[mask] == INF:\n                continue\n            # sub = complement\n            remaining = ((1 << N) - 1) ^ mask\n            sub = remaining\n            while sub:\n                if best[sub] != INF:\n                    new_mask = mask | sub\n                    if dp[mask] + best[sub] < dp[new_mask]:\n                        dp[new_mask] = dp[mask] + best[sub]\n                sub = (sub - 1) & remaining\n        out_lines.append(str(dp[(1 << N) - 1]))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    w = int(data[0])\n    h = int(data[1])\n    u1 = int(data[2])\n    d1 = int(data[3])\n    u2 = int(data[4])\n    d2 = int(data[5])\n\n    stones = {}\n    stones[d1] = u1\n    stones[d2] = u2\n\n    cur = h\n    while cur > 0:\n        w += cur\n        if cur in stones:\n            w -= stones[cur]\n            if w < 0:\n                w = 0\n        cur -= 1\n\n    print(w)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

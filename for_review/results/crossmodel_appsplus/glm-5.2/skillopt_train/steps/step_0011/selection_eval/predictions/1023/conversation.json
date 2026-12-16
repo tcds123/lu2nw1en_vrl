@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem: 'c' → \"ff\" and 'k' → \"gg\". Given a string without 'c' or 'k', count how many original strings could produce it.\n\nKey insight: \"ff\" can come from 'c' or \"ff\", and \"gg\" can come from 'k' or \"gg\". These are independent. For a run of consecutive 'f's of length L, the number of ways to partition into \"ff\" blocks (each becoming 'c') and single 'f's is the Fibonacci-like recurrence: dp[i] = dp[i-1] + dp[i-2] (single f, or ff→c). Same for 'g' runs.\n\n```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        print(0)\n        return\n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n    \n    MOD = 10**9 + 7\n    n = len(s)\n    \n    # Precompute Fibonacci-like: ways[i] = number of ways to partition i consecutive same chars\n    # ways[0] = 1, ways[1] = 1, ways[i] = ways[i-1] + ways[i-2]\n    ways = [0] * (n + 2)\n    ways[0] = 1\n    ways[1] = 1\n    for i in range(2, n + 1):\n        ways[i] = (ways[i-1] + ways[i-2]) % MOD\n    \n    result = 1\n    i = 0\n    while i < n:\n        ch = s[i]\n        if ch in ('f', 'g'):\n            j = i\n            while j < n and s[j] == ch:\n                j += 1\n            length = j - i\n            result = (result * ways[length]) % MOD\n            i = j\n        else:\n            i += 1\n    \n    print(result)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

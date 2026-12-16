@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        cnt = [0] * 64\n        for i in range(m):\n            v = int(data[idx]); idx += 1\n            cnt[v.bit_length() - 1] += 1\n        ans = 0\n        for b in range(63):\n            if (n >> b) & 1:\n                if cnt[b] > 0:\n                    cnt[b] -= 1\n                else:\n                    j = b\n                    while j < 63 and cnt[j] == 0:\n                        j += 1\n                    if j == 63:\n                        ans = -1\n                        break\n                    cnt[j] -= 1\n                    for k in range(j - 1, b - 1, -1):\n                        cnt[k] += 1\n                    ans += j - b\n            if b < 62:\n                cnt[b + 1] += cnt[b] // 2\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

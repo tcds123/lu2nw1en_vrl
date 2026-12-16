@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nfrom typing import List\nimport sys\n\nclass Solution:\n    def spiralOrder(self, matrix: List[List[int]]) -> List[int]:\n        if not matrix:\n            return []\n        result = []\n        top, bottom = 0, len(matrix) - 1\n        left, right = 0, len(matrix[0]) - 1\n        \n        while top <= bottom and left <= right:\n            # Traverse right\n            for j in range(left, right + 1):\n                result.append(matrix[top][j])\n            top += 1\n            \n            # Traverse down\n            for i in range(top, bottom + 1):\n                result.append(matrix[i][right])\n            right -= 1\n            \n            if top <= bottom:\n                # Traverse left\n                for j in range(right, left - 1, -1):\n                    result.append(matrix[bottom][j])\n                bottom -= 1\n            \n            if left <= right:\n                # Traverse up\n                for i in range(bottom, top - 1, -1):\n                    result.append(matrix[i][left])\n                left += 1\n        \n        return result\n\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    \n    # Parse the input. The input is expected to be a string representation of a list of lists.\n    # Use eval() to parse it as a Python literal since the problem provides matrix in that format.\n    # However, eval is safe here only if we trust the input (competitive programming environment).\n    # Alternative: use ast.literal_eval, but we'll use eval for simplicity as per typical competitive setup.\n    import ast\n    try:\n        matrix = ast.literal_eval(data)\n    except:\n        # Fallback to eval if ast fails (though ast should work)\n        matrix = eval(data)\n    \n    sol = Solution()\n    output = sol.spiralOrder(matrix)\n    print(output)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]\n--- want ---\n[[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]]"
+  }
+]

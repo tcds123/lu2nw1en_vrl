@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    x1 = int(next(it))\n    y1 = int(next(it))\n    x2 = int(next(it))\n    y2 = int(next(it))\n    \n    # Precompute squared distances for each flower\n    dist1 = []\n    dist2 = []\n    for _ in range(n):\n        x = int(next(it))\n        y = int(next(it))\n        d1 = (x - x1)*(x - x1) + (y - y1)*(y - y1)\n        d2 = (x - x2)*(x - x2) + (y - y2)*(y - y2)\n        dist1.append(d1)\n        dist2.append(d2)\n    \n    # Sort flowers by distance to first fountain\n    flowers = sorted(zip(dist1, dist2), key=lambda p: p[0])\n    \n    # ans = min over i (r1^2 = flowers[i][0], r2^2 = max(flowers[i+1:][1]))\n    # If we pick r1^2 = flowers[i][0], then flowers[0..i] are covered by fountain 1.\n    # Flowers i+1..n-1 must be covered by fountain 2, so r2^2 = max of their dist2.\n    # Precompute suffix max of dist2\n    suffix_max = [0] * (n + 1)\n    # suffix_max[i] = max(dist2 for flowers j >= i)\n    suffix_max[n] = 0\n    for i in range(n-1, -1, -1):\n        suffix_max[i] = max(suffix_max[i+1], flowers[i][1])\n    \n    # Also consider covering all flowers by only fountain 2 (r1=0) -> ans = max(all dist2)\n    ans = suffix_max[0]  # r1=0 case\n    \n    # Consider covering first i+1 flowers by fountain 1, rest by fountain 2\n    for i in range(n):\n        r1_sq = flowers[i][0]\n        r2_sq = suffix_max[i+1]\n        ans = min(ans, r1_sq + r2_sq)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

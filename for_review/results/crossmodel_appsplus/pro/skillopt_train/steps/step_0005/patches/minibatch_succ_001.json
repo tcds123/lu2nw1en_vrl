@@ -1,0 +1,19 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "All successful trajectories open with an `import sys` and a single `solve()` function that reads `sys.stdin.read().split()`, iterates via `iter(data)` or index, writes output via `sys.stdout.write('\\n'.join(out))` or `print` at the end.",
+    "Every trajectory wraps the solve call in `if __name__ == \"__main__\": solve()` — this is consistent across all 8 examples.",
+    "Several trajectories (e.g., 5850, 1762, 6473, 5403) compute the answer incrementally in a single pass while parsing input, without building large intermediate lists unless necessary.",
+    "Trajectories 5850 (tree DP) and 1762 (averaging argument) both explicitly analyze the problem mathematically before writing code — deriving a closed-form or simplified invariant that eliminates brute-force search."
+  ],
+  "patch": {
+    "reasoning": "All successful trajectories follow a nearly identical structural skeleton: import sys, read-all-tokens, iterator-based parsing, single solve function, and a main guard. This pattern is universal across the batch but NOT yet explicitly encoded in the current skill. Encoding it as a top-level structure rule will reduce variability and truncation risk. Additionally, the batch reinforces the practice of mathematically simplifying the problem before coding, which is already mentioned but could be strengthened with a concrete 'reduce to invariant' step.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Program Structure\n- Always start with `import sys`.\n- Define a `solve()` function that reads all tokens via `sys.stdin.read().split()`, processes test cases with an iterator or index, and writes all output at the end via `sys.stdout.write` or `print`.\n- Guard the call with `if __name__ == \"__main__\": solve()` at the bottom.\n- Keep the main logic inside `solve()`; do not scatter top-level I/O calls outside it. This ensures the program is self-contained and avoids accidental truncation of top-level code."
+      }
+    ]
+  },
+  "source_type": "success"
+}

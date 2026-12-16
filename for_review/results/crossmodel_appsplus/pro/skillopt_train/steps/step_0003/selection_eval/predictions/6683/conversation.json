@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 998244353\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n = data[0]\n    a = data[1:1 + n]\n    \n    # Precompute powers of 2 up to n\n    pow2 = [1] * (n + 1)\n    for i in range(1, n + 1):\n        pow2[i] = (pow2[i-1] * 2) % MOD\n    \n    ans = 0\n    # Contribution from a_1\n    coeff1 = (pow2[n-1] + (n-1) * pow2[n-2]) % MOD\n    ans = (ans + a[0] * coeff1) % MOD\n    \n    # Contribution from a_k for 2 <= k <= n\n    for k in range(2, n + 1):\n        idx = k - 1  # 0-based index for a_{k}\n        coeff = (pow2[n - k] + (n - k) * pow2[n - k - 1]) % MOD\n        ans = (ans + a[idx] * coeff) % MOD\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

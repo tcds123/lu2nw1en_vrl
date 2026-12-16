@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    c = int(next(it))\n    \n    # There are exactly n timestamps given\n    words = 1  # at least the first word will be on the screen initially after typing it\n    prev = int(next(it))\n    for _ in range(n - 1):\n        cur = int(next(it))\n        if cur - prev <= c:\n            words += 1\n        else:\n            words = 1\n        prev = cur\n        \n    print(words)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "batch_size": 5,
+  "success_patterns": [
+    "2D prefix sum for sub-rectangle queries: precompute a 2D prefix sum array to answer sub-rectangle sum queries in O(1), enabling efficient iteration over all possible sub-rectangles/squares.",
+    "Iterative tree traversal with explicit stack: build a parent array and traversal order using an explicit stack instead of recursion, avoiding Python recursion limit issues for large trees.",
+    "Precompute per-subset merged data for small category counts: when the number of categories is very small (≤6), precompute merged/combined data for all 2^k subsets upfront, so each query is O(1) lookup.",
+    "Modular intermediate values in hierarchical/tree computations: when computing values up a tree where each node combines children, use children's modded values (not raw sums) to determine properties at each level."
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and represent reusable techniques not yet covered in the skill. 2D prefix sums and iterative tree traversal are broadly applicable infrastructure patterns. The subset precomputation pattern generalizes the existing bitmask DP section to query-answering scenarios. The modular intermediate values pattern addresses a subtle but common error class in hierarchical computations.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Binary Search on Answer with Greedy Feasibility",
+        "content": "### 2D Prefix Sum for Sub-rectangle Queries\nWhen answering queries about sub-rectangle sums (or iterating over all possible sub-rectangles/squares), precompute a 2D prefix sum array for O(1) range-sum queries:\n```python\n# Build: pref[i][j] = sum of grid[0..i-1][0..j-1]\npref = [[0]*(M+1) for _ in range(N+1)]\nfor i in range(1, N+1):\n    for j in range(1, M+1):\n        pref[i][j] = pref[i-1][j] + pref[i][j-1] - pref[i-1][j-1] + grid[i-1][j-1]\n# Query sum of sub-rectangle (r1,c1) to (r2,c2) inclusive:\n# s = pref[r2+1][c2+1] - pref[r1][c2+1] - pref[r2+1][c1] + pref[r1][c1]\n```\nThis enables iterating over all O(N²·M²) sub-rectangles with O(1) sum per rectangle, or O(N·M·min(N,M)) for all squares."
+      },
+      {
+        "op": "insert_after",
+        "target": "### 2D Prefix Sum for Sub-rectangle Queries",
+        "content": "### Iterative Tree Traversal (Avoid Recursion)\nFor tree problems on large trees (n up to 2·10⁵), use an explicit stack for DFS to build a parent array and traversal order, avoiding Python's recursion limit:\n```python\nparent = [0] * (n + 1)\norder = []\nstack = [root]\nparent[root] = -1\nwhile stack:\n    u = stack.pop()\n    order.append(u)\n    for v in adj[u]:\n        if parent[v] == 0:\n            parent[v] = u\n            stack.append(v)\n# Process bottom-up: for u in reversed(order)\n# Process top-down: for u in order\n```\nThis produces a valid topological order for tree DP without recursion."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Bitmask Subset DP for Small Category Counts",
+        "content": "### Precompute Per-Subset Merged Data for Small Category Counts\nWhen the number of distinct categories is very small (≤ ~6) and queries ask about arbitrary subsets of categories, precompute merged/combined data for ALL 2^k subsets upfront. Each element appears in 2^(k-1) subsets, so total precomputation is O(n · 2^(k-1)), which is tractable. Each query then becomes an O(1) bitmask lookup:\n```python\n# Group elements by category, sort each group\ncat_data = [[] for _ in range(k)]\n# ... populate and sort each cat_data[i] ...\n# Precompute merged sorted list for each subset mask\nsubset_merged = [None] * (1 << k)\nfor mask in range(1 << k):\n    merged = list(heapq.merge(*[cat_data[i] for i in range(k) if mask & (1<<i)], reverse=True))\n    subset_merged[mask] = merged\n# Query: build mask from query categories, lookup subset_merged[mask]\n```\nThis converts O(n) per-query work into O(1) after O(n · 2^(k-1)) precomputation."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.",
+        "content": "- **Modular Intermediate Values in Hierarchical Computations**: When computing values up a tree or through hierarchical reduction (e.g., pairwise sum mod 10 at each level), properties at higher levels (e.g., whether a sum ≥ 10) depend on the **modded values** of children, not the raw sums. Always use the reduced/modded intermediate values when checking conditions at each level. Using raw sums instead of modded values is a common source of incorrect results."
+      }
+    ]
+  },
+  "source_type": "success"
+}

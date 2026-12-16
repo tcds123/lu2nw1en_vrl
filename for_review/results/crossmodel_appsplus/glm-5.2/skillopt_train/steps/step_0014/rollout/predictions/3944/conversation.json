@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    C = int(next(it))\n    \n    events = []\n    \n    for _ in range(N):\n        s = int(next(it))\n        t = int(next(it))\n        c = int(next(it))\n        # Start of recording: blocks from s - 0.5\n        # End of recording: blocks until t\n        # Use 2*s - 1 for start (represents s - 0.5)\n        # Use 2*t for end (represents t)\n        events.append((2 * s - 1, 1))   # +1 recorder needed\n        events.append((2 * t, -1))      # -1 recorder freed\n    \n    # Sort events: at the same time, process -1 (free) before +1 (need)\n    events.sort(key=lambda x: (x[0], x[1]))\n    \n    current = 0\n    answer = 0\n    for _, delta in events:\n        current += delta\n        if current > answer:\n            answer = current\n    \n    print(answer)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

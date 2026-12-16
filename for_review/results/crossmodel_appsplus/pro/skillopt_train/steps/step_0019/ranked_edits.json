@@ -1,0 +1,26 @@
+{
+  "reasoning": "Failure-driven patches take priority. The failure merge already contains comprehensive edits covering output format verification, token-budget emergency stop, and robust token consumption. Reviewing the success-driven patches: Exponential Growth Pruning, Binary Search on Sorted Enumeration, Exclude-One Aggregate Queries, and Minimum Circular Distance are all distinct algorithmic patterns not addressed by any failure edits. No duplicates or conflicts exist with the failure content. All are purely algorithmic optimizations that complement the existing skill without overlap. The failure-group edits were merged at level 1 and carry total support across their contributing trajectories. The success-group edits also merged at level 1 with their respective support counts. Since no PROTECTED sections exist, all edits are safe to merge. Final output includes all failure edits plus all success edits. [optimizer-ranked: selected 2/7 edits]",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n## Binary Search on Sorted Enumeration\n- When the task is to find the k-th element in a structured set of values (e.g., multiplication table, sorted pairs), binary search over the possible value range and count how many elements are ≤ mid.\n- The counting step often exploits monotonicity per row/column: for an n×m multiplication table, `count(i) = min(mid // i, m)` for row i. Summing across rows gives O(n log(n·m)) total.\n- Reduce search dimension by enforcing n ≤ m to minimize the counting loop iterations.",
+      "support_count": 8,
+      "source_type": "success",
+      "merge_level": 1
+    },
+    {
+      "op": "append",
+      "content": "\n## Exclude-One Aggregate Queries\n- When problems ask \"for each k, compute property P on the set of N-1 elements excluding the k-th element,\" precompute the global aggregate (e.g., total pairs, total sum, global frequency array). Then for each k, derive the answer by subtracting the contribution of the excluded element and adding back the recalculated contribution of the remaining same-value elements. For example, if total pairs = sum f*(f-1)/2 over all frequencies f, then for element with frequency f, answer = total - f*(f-1)/2 + (f-1)*(f-2)/2. This gives O(1) per query after O(n) preprocessing.",
+      "support_count": 8,
+      "source_type": "success",
+      "merge_level": 1
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit [4] has the highest support (8) and addresses a very common competitive programming task (finding k-th element in structured sorted sets) with clear, actionable, and general guidance, giving it high systematic impact and complementarity. Edit [5] also has strong support (8) and provides a powerful O(1) query pattern for exclude-one problems, which are widespread, general, and not currently covered in the skill document. Edit [1] is a safety net, but its systematic impact is limited to token-limit emergencies. Edits [0], [2], [3], and [6] are more specific or niche. Thus [4] and [5] rank highest.",
+    "selected_indices": [
+      4,
+      5
+    ]
+  }
+}

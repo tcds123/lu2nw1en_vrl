@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    teleports = []\n    idx = 2\n    for _ in range(n):\n        a = int(data[idx])\n        b = int(data[idx + 1])\n        teleports.append((a, b))\n        idx += 2\n\n    # Pig starts at point 0 and can only use teleports.\n    # A teleport at a with limit b can be used from any reachable point in [a, b]\n    # to move to any point in [a, b].\n    # We need to determine if point m is reachable.\n\n    # Greedy interval expansion: maintain the rightmost reachable point.\n    # Since teleports are sorted by location (a_i >= a_{i-1}),\n    # we can process them in order and extend our reach.\n\n    reach = 0\n    for a, b in teleports:\n        if a <= reach:\n            if b > reach:\n                reach = b\n        # If a > reach, this teleport is currently unreachable.\n        # Since teleports are sorted by a, later ones have a >= this a > reach,\n        # so they are also unreachable unless reach extends.\n        # But reach can only extend from reachable teleports, so we can stop early.\n        else:\n            break\n\n    if reach >= m:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

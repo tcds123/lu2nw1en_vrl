@@ -1,0 +1,25 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "When a problem involves a quantity that can only decrease (e.g., GCD along a path, running minimum), track distinct (value, count) pairs instead of the full sequence — the list stays small (O(log max) for GCD) and each step merges adjacent equal values.",
+    "When a problem allows rearranging elements freely for each query, reduce each query to checking whether the required counts of each element type are available in the global multiset, rather than processing the specific subarray.",
+    "When a problem statement's formula contradicts its examples (e.g., stated volume 2^i-1 but examples show powers of 2), trust the examples and verify your interpretation against ALL examples before coding.",
+    "When a problem involves a tree with n up to 10^5, use iterative DFS with an explicit stack (with processed/unprocessed flags) instead of recursion to avoid Python's recursion limit."
+  ],
+  "patch": {
+    "reasoning": "These 8 successful trajectories share several patterns not yet covered in the skill. The GCD-path compression (trajectory 1) is a broadly applicable technique for tree/path problems with monotonically decreasing quantities. The 'rearrange freely' reduction (trajectory 8) generalizes to many query problems. The 'trust examples over formula' pattern (trajectory 4) addresses a recurring failure mode. The iterative tree DFS (trajectory 6) is critical for Python specifically.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Telescoping Sum Simplification",
+        "content": "\n### Compressed State Tracking for Monotonically Decreasing Quantities\nWhen a quantity can only decrease as you extend a path (e.g., GCD along a tree path, running minimum), track distinct (value, count) pairs instead of the full sequence. For GCD specifically, the list has at most O(log max_value) entries since each change at least halves the value. At each step, compute the new value with the current element, merge adjacent equal values, and sum contributions:\n```python\n# glist: list of (gcd_value, count) from parent\nnew_list = []\nfor g, c in glist:\n    ng = gcd(g, xv)\n    if new_list and new_list[-1][0] == ng:\n        new_list[-1] = (ng, new_list[-1][1] + c)\n    else:\n        new_list.append((ng, c))\n# Add current element alone\nif new_list and new_list[-1][0] == xv:\n    new_list[-1] = (xv, new_list[-1][1] + 1)\nelse:\n    new_list.append((xv, 1))\n# Contribution = sum(g * c for g, c in new_list)\n```\nThis converts O(n * depth) to O(n * log(max_value)) for tree path GCD problems."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.",
+        "content": "\n- **Trust examples over problem formulas**: When a problem statement's mathematical formula contradicts its worked examples (e.g., stated volume `2^i - 1` but examples show powers of 2), trust the EXAMPLES. Verify your interpretation against ALL provided examples before coding. The examples are generated from the reference solution and reflect the actual intended behavior.\n- **Rearrangeable subarray queries**: When a problem allows rearranging elements freely for each query on a subarray, the answer often depends only on global counts of each element type, not the specific subarray contents. For each query, check whether the required counts of each type are available in the global multiset (e.g., for sum=0 with ±1 values: need even length, at least `len/2` of each sign).\n- **Iterative tree traversal for large n**: For tree problems with n up to 10^5, use iterative DFS with an explicit stack instead of recursion to avoid Python's recursion limit (default ~1000). Use a (node, processed) flag pattern: push (node, False) first, then on pop if not processed, push (node, True) followed by children; if processed, compute bottom-up results."
+      }
+    ]
+  },
+  "source_type": "success"
+}

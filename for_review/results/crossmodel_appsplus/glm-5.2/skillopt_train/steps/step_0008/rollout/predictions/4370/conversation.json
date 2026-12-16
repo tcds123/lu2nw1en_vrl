@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    version1 = data[0]\n    version2 = data[1]\n    \n    v1_parts = list(map(int, version1.split('.')))\n    v2_parts = list(map(int, version2.split('.')))\n    \n    max_len = max(len(v1_parts), len(v2_parts))\n    \n    v1_parts.extend([0] * (max_len - len(v1_parts)))\n    v2_parts.extend([0] * (max_len - len(v2_parts)))\n    \n    result = 0\n    for i in range(max_len):\n        if v1_parts[i] < v2_parts[i]:\n            result = -1\n            break\n        elif v1_parts[i] > v2_parts[i]:\n            result = 1\n            break\n            \n    sys.stdout.write(str(result) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

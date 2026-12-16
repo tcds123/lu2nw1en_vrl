@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1] if len(data) > 1 else \"\"\n    \n    first_occurrence = {0: 0}\n    balance = 0\n    max_len = 0\n    \n    for i, ch in enumerate(s, start=1):\n        if ch == '0':\n            balance += 1\n        else:\n            balance -= 1\n        \n        if balance in first_occurrence:\n            length = i - first_occurrence[balance]\n            if length > max_len:\n                max_len = length\n        else:\n            first_occurrence[balance] = i\n    \n    print(max_len)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

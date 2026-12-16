@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    A, B, C, N = map(int, data[:4])\n    only_bug = A - C\n    only_beaver = B - C\n    if only_bug < 0 or only_beaver < 0:\n        print(-1)\n        return\n    total_passed = only_bug + only_beaver + C\n    if total_passed >= N:\n        print(-1)\n        return\n    failed = N - total_passed\n    if failed <= 0:\n        print(-1)\n        return\n    print(failed)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

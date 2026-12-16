@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    w = int(data[0])\n    m = int(data[1])\n\n    if w == 2:\n        # For binary, any weight can be represented on a balance scale\n        print(\"YES\")\n        return\n\n    # Process the mass m in base w, but allow digits w-1, 0, 1\n    # The idea: try to represent m in balanced base w.\n    # We repeatedly divide m by w, adjusting the remainder to be -1, 0, or 1.\n    possible = True\n    while m > 0:\n        rem = m % w\n        if rem == 0:\n            m //= w\n        elif rem == 1:\n            m //= w\n        elif rem == w - 1:\n            # We use a weight of w^i on the opposite pan, which means we add 1 to the next digit\n            m = m // w + 1\n        else:\n            possible = False\n            break\n    print(\"YES\" if possible else \"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

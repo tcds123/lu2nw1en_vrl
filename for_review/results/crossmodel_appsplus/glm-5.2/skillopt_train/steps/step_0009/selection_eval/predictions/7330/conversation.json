@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    N = int(data[idx]); idx += 1\n    Q = int(data[idx]); idx += 1\n    K = int(data[idx]); idx += 1\n\n    cw = []\n    ccw = []\n    for _ in range(N):\n        d = int(data[idx]); idx += 1\n        x = int(data[idx]); idx += 1\n        if d == 1:\n            cw.append(x)\n        else:\n            ccw.append(x)\n\n    cw.sort()\n    ccw.sort()\n\n    # Precompute prefix sums of ccw positions\n    m = len(ccw)\n    pref = [0] * (m + 1)\n    for i in range(m):\n        pref[i + 1] = pref[i] + ccw[i]\n\n    out = []\n    for _ in range(Q):\n        T = int(data[idx]); idx += 1\n        if T == 0:\n            out.append(\"0\")\n            continue\n\n        # Number of full periods\n        full = T // K\n        rem = T % K\n\n        # Base count: each cw-ccw pair crashes once per full period\n        ans = full * len(cw) * len(ccw)\n\n        # Additional crashes in the remaining rem seconds\n        # cw at x crashes with ccw at y if (y - x) mod K <= rem\n        for x in cw:\n            # Find ccw positions y in [x, x + rem] (mod K)\n            lo = x\n            hi = x + rem\n            if hi < K:\n                # Simple range [lo, hi]\n                left = bisect_left(ccw, lo)\n                right = bisect_right(ccw, hi)\n                ans += right - left\n            else:\n                # Wraps around: [x, K-1] and [0, hi - K]\n                # First part: [x, K-1]\n                left1 = bisect_left(ccw, x)\n                right1 = m  # all remaining from x to end\n                ans += right1 - left1\n                # Second part: [0, hi - K]\n                hi2 = hi - K\n                right2 = bisect_right(ccw, hi2)\n                ans += right2  # from 0 to right2\n\n        out.append(str(ans))\n\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nfrom bisect import bisect_left, bisect_right\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n6\n56\n--- want ---\n4\n10\n110"
+  }
+]

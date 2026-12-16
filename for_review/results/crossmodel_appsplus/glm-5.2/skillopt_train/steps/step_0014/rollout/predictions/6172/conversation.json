@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        print(0)\n        return\n    \n    n = len(s)\n    if n == 1:\n        print(0)\n        return\n    \n    left_distinct = [0] * n\n    seen = set()\n    for i, ch in enumerate(s):\n        seen.add(ch)\n        left_distinct[i] = len(seen)\n    \n    right_distinct = [0] * n\n    seen = set()\n    for i in range(n - 1, -1, -1):\n        seen.add(s[i])\n        right_distinct[i] = len(seen)\n    \n    ans = 0\n    for i in range(n - 1):\n        if left_distinct[i] == right_distinct[i + 1]:\n            ans += 1\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n--- want ---\n[2]"
+  }
+]

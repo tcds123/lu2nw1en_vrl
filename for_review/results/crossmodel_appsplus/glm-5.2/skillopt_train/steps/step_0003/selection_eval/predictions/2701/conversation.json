@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if len(data) < 2:\n        return\n    s = data[0]\n    t = data[1]\n    n = len(s)\n    \n    # Build mapping: for each position, s[i] -> t[i]\n    # If s[i] maps to multiple different t[i], impossible\n    mapping = {}\n    for i in range(n):\n        if s[i] in mapping:\n            if mapping[s[i]] != t[i]:\n                print(-1)\n                return\n        else:\n            mapping[s[i]] = t[i]\n    \n    # Check consistency: if a -> b and b -> a' with a' != a, impossible\n    # Also if a -> b and b -> a, that's a valid swap pair\n    # If a -> a, no swap needed\n    # If a -> b and b -> a, swap a and b\n    # If a -> b but b -> c (c != a), then after swapping a<->b, b becomes a but should be c... impossible\n    \n    pairs = []\n    seen = set()\n    \n    for a in mapping:\n        if a in seen:\n            continue\n        b = mapping[a]\n        if a == b:\n            seen.add(a)\n            continue\n        # a -> b, need b -> a for valid swap\n        if b not in mapping:\n            print(-1)\n            return\n        if mapping[b] != a:\n            print(-1)\n            return\n        # Valid pair\n        pairs.append((a, b))\n        seen.add(a)\n        seen.add(b)\n    \n    print(len(pairs))\n    for x, y in pairs:\n        print(f\"{x} {y}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

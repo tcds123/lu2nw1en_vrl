@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    k = int(data[1])\n    n = len(s)\n    if k > n:\n        print(\"false\")\n        return\n    freq = [0] * 26\n    for ch in s:\n        freq[ord(ch) - 97] += 1\n    odd_count = sum(1 for f in freq if f % 2 == 1)\n    if odd_count <= k:\n        print(\"true\")\n    else:\n        print(\"false\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

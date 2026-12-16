@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The problem asks for the count of unique \"lucky numbers\" (consisting only of digits 7 and 8) with length at most `n`.\n\nFor each length `k` (where `1 ≤ k ≤ n`), there are exactly `2^k` possible lucky numbers (each of the `k` positions can be either 7 or 8).\n\nThe total count is the sum:\n$$ \\sum_{k=1}^{n} 2^k = 2^1 + 2^2 + \\dots + 2^n = 2^{n+1} - 2 $$\n\nFor `n = 2`: $2^3 - 2 = 8 - 2 = 6$, which matches the example.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    ans = (1 << (n + 1)) - 2\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

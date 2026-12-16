@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve() -> None:\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    cnt = [0] * 26\n    for ch in s:\n        cnt[ord(ch) - 97] += 1\n\n    # find minimal changes: pair odd frequencies\n    odds = [i for i in range(26) if cnt[i] % 2 == 1]\n    # match smallest odd with largest odd to make them even\n    # we can decrease larger one and increase smaller one\n    l, r = 0, len(odds) - 1\n    while l < r:\n        cnt[odds[l]] += 1\n        cnt[odds[r]] -= 1\n        l += 1\n        r -= 1\n\n    # build half\n    half = []\n    mid = ''\n    mid_set = False\n    for i in range(26):\n        half.append(chr(i + 97) * (cnt[i] // 2))\n        if cnt[i] % 2 == 1 and not mid_set:\n            mid = chr(i + 97)\n            mid_set = True\n\n    left = ''.join(half)\n    palindrome = left + mid + left[::-1]\n    sys.stdout.write(palindrome)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

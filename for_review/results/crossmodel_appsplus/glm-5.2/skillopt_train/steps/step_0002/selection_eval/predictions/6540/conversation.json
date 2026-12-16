@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to figure out the maximum number of roses exchanged.\n\n**Understanding the problem:**\n- B boys and G girls\n- Exchange happens between a boy and girl if at least one hasn't received a rose from anyone else\n- Each pair can exchange only once\n- Each exchange = 2 roses (both give to each other)\n\n**Key insight:** If I have B boys and G girls, and I want to maximize exchanges where at least one participant is \"fresh\" (hasn't received a rose yet):\n\n- If B ≤ G: Each boy can pair with a fresh girl. That's B exchanges. But then I have G-B fresh girls left. Each fresh girl can pair with any boy (boys are no longer fresh, but girls are). That's G-B more exchanges. Total = B + (G-B) = G exchanges.\n\n- If G < B: By symmetry, total = B exchanges.\n\nSo total exchanges = max(B, G), and total roses = 2 × max(B, G).\n\n**Verification with sample:** B=2, G=3 → max(2,3)=3 exchanges → 6 roses. But expected output is 8.\n\nLet me reconsider. Maybe the answer is 2×B×G / something, or perhaps it's 2×(B+G-1)?\n\nFor B=2, G=3: 2×(2+3-1) = 2×4 = 8. ✓\n\n**Revised insight:** The maximum number of exchanges where at least one endpoint is fresh forms a tree-like structure. With B+G people, a tree has B+G-1 edges. Each edge = 1 exchange = 2 roses. So total roses = 2×(B+G-1).\n\nThis makes sense: we can build a spanning tree where each new node connects to an existing one, ensuring at least one endpoint is always fresh when the edge is added.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        b = int(data[idx]); g = int(data[idx+1]); idx += 2\n        out.append(str(2 * (b + g - 1)))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

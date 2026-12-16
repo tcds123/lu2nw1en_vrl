@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    S = sys.stdin.readline().strip()\n    n = len(S)\n    # Convert to int array where 1 means '1', 0 means '0'\n    a = [1 if c == '1' else 0 for c in S]\n\n    # We will try to find the maximum K such that all elements can be turned to 0.\n    # The operation is: choose a segment of length >= K and flip all bits in it.\n    # This is equivalent to: we can apply a difference array of flips, with the restriction\n    # that we can only increment/decrement the difference array at positions separated by at least K.\n    # Equivalently, we need to check if we can make all elements 0.\n    # A known solution: work from left to right, greedily flipping when encountering a 1.\n    # To check if a given K works, we simulate using a difference array (or sliding window sum) in O(n).\n    # Then we binary search on K.\n\n    def can(K: int) -> bool:\n        # diff array to record flips; actually we only need a running sum.\n        # Use an array 'flip' to mark where flips end.\n        flips = [0] * (n + 1)\n        cur = 0\n        for i in range(n):\n            cur += flips[i]\n            # current value after flips mod 2\n            val = a[i] ^ (cur & 1)\n            if val == 1:\n                # need to start a flip here\n                if i + K > n:\n                    # not enough room to flip\n                    return False\n                cur += 1\n                flips[i + K] -= 1\n        return True\n\n    # Binary search for max K\n    lo, hi = 1, n\n    ans = 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if can(mid):\n            ans = mid\n            lo = mid + 1\n        else:\n            hi = mid - 1\n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n8"
+  }
+]

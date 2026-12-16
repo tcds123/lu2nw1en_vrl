@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    p = int(next(it))\n    q = int(next(it))\n    l = int(next(it))\n    r = int(next(it))\n    \n    z_intervals = []\n    for _ in range(p):\n        a = int(next(it))\n        b = int(next(it))\n        z_intervals.append((a, b))\n    \n    x_intervals = []\n    for _ in range(q):\n        c = int(next(it))\n        d = int(next(it))\n        x_intervals.append((c, d))\n    \n    # We need to count t in [l, r] such that some Z-interval [a, b] and some X-interval [c+t, d+t] overlap.\n    # Overlap condition: max(a, c+t) <= min(b, d+t).\n    # Equivalently: a <= d+t and c+t <= b  =>  t >= a - d  and  t <= b - c.\n    # So for a given Z and X, the valid t are integers in [max(l, a - d), min(r, b - c)] provided that max <= min.\n    # Since constraints are small (p,q<=50, r<=1000), we can just iterate t from l to r and check if any pair overlaps.\n    # Or find all t intervals for each pair and mark in a boolean array [0..1000] (r<=1000).\n    \n    max_time = r\n    possible = [False] * (max_time + 1)\n    \n    for a, b in z_intervals:\n        for c, d in x_intervals:\n            left = max(l, a - d)\n            right = min(r, b - c)\n            if left <= right:\n                for t in range(left, right + 1):\n                    possible[t] = True\n    \n    ans = sum(possible[l:r+1])\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

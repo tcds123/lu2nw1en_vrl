@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0].strip()\n    # If the input number has more than 9 digits, there is no repetition-free number bigger than it\n    # since repetition-free numbers can have at most 9 digits.\n    if len(s) > 9:\n        print(0)\n        return\n\n    n = int(s)\n    # Minimal possible length for the answer: same length as N, except when N has 9 digits\n    # and no answer of length 9 exists? Actually maximum repetition-free is 987654321.\n    # Let's just search from n+1 upward, but we can be smarter.\n    # Brute force from n+1 up to 987654321, but that might be too long if n is close to max.\n    # However, maximum digits is 9, max number to check is ~1e9, worst-case might be TLE.\n    # Instead, generate all repetition-free numbers and find the smallest > n.\n    # All such numbers are permutations of subsets of digits 1..9.\n    # There are sum_{k=1}^{9} P(9, k) = 9! * sum(1/(9-k)!) <= 9! * e ≈ 986409. That's small.\n    nums = []\n    digits = \"123456789\"\n\n    def backtrack(path):\n        if path:\n            nums.append(int(\"\".join(path)))\n        if len(path) == 9:\n            return\n        for d in digits:\n            if d not in path:\n                path.append(d)\n                backtrack(path)\n                path.pop()\n\n    backtrack([])\n    nums.sort()\n    for x in nums:\n        if x > n:\n            print(x)\n            return\n    print(0)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

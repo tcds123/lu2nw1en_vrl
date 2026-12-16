@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    if n == 1:\n        print(1)\n        return\n    \n    adj = [[] for _ in range(n + 1)]\n    for _ in range(n - 1):\n        u = int(next(it))\n        v = int(next(it))\n        adj[u].append(v)\n        adj[v].append(u)\n    \n    parent = [0] * (n + 1)\n    order = []\n    stack = [1]\n    parent[1] = -1\n    while stack:\n        u = stack.pop()\n        order.append(u)\n        for v in adj[u]:\n            if parent[v] == 0:\n                parent[v] = u\n                stack.append(v)\n    \n    total = n * (n + 1) * (n + 2) // 6\n    for u in range(2, n + 1):\n        p = parent[u]\n        if p < u:\n            a = p\n            b = u - 1\n        else:\n            a = u\n            b = p - 1\n        if a >= 1 and b >= a:\n            total -= a * (n - b)\n    \n    print(total)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

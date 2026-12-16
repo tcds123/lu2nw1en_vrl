@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    S = data[0]\n    balance = 0\n    additions = 0\n    for ch in S:\n        if ch == '(':\n            balance += 1\n        else:\n            if balance > 0:\n                balance -= 1\n            else:\n                additions += 1\n    additions += balance\n    sys.stdout.write(str(additions) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n7\n--- want ---\n[1]"
+  }
+]

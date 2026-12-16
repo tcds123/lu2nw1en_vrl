@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        s = data[i]\n        total = 0\n        for ch in s:\n            total += ord(ch)\n        n = len(s)\n        # For target character c, cost = |total - n*ord(c)|\n        # Minimum over c in a..z\n        avg = total / n\n        lo = int(avg)\n        hi = lo + 1\n        best = None\n        for c in (lo, hi):\n            if 97 <= c <= 122:\n                val = abs(total - n * c)\n                if best is None or val < best:\n                    best = val\n        if best is None:\n            # avg below 'a' or above 'z'\n            if avg < 97:\n                best = abs(total - n * 97)\n            else:\n                best = abs(total - n * 122)\n        out.append(str(best))\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

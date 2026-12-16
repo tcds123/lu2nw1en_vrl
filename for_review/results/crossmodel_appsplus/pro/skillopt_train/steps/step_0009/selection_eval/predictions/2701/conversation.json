@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    t = data[1]\n    n = len(s)\n    mapping = {}\n    possible = True\n    for i in range(n):\n        a, b = s[i], t[i]\n        if a in mapping:\n            if mapping[a] != b:\n                possible = False\n                break\n        else:\n            mapping[a] = b\n        if b in mapping:\n            if mapping[b] != a:\n                possible = False\n                break\n        else:\n            mapping[b] = a\n    if not possible:\n        print(-1)\n        return\n    ans = []\n    used = set()\n    for a, b in mapping.items():\n        if a != b and a not in used:\n            ans.append((a, b))\n            used.add(a)\n            used.add(b)\n    print(len(ans))\n    for a, b in ans:\n        print(a, b)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

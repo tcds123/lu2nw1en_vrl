@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "To compare $x^y$ and $y^x$, we can compare their logarithms: $y \\ln x$ vs $x \\ln y$. This avoids computing the actual (huge) values. Special cases: if $x = y$, they're equal; if either is 1, $1^y = 1$ and $y^1 = y$, so compare accordingly.\n\n```python\nimport sys\nfrom math import log\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n    \n    if x == y:\n        print(\"=\")\n        return\n    \n    # Compare y*ln(x) vs x*ln(y)\n    lhs = y * log(x)\n    rhs = x * log(y)\n    \n    # Use a small epsilon to handle floating point issues\n    eps = 1e-12\n    diff = lhs - rhs\n    if abs(diff) < eps:\n        print(\"=\")\n    elif diff > 0:\n        print(\">\")\n    else:\n        print(\"<\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

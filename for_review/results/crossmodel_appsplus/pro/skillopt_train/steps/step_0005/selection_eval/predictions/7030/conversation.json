@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n_str = data[0].strip()\n    L = len(n_str)\n    # If L > 9, impossible (but constraints say at most 9)\n    # If L == 10, impossible (0 cannot be used, 10 digits needed means repetition)\n    # Actually max 9 digits allowed, no zero.\n    # If length > 9, no answer possible -> 0\n    if L > 9:\n        print(0)\n        return\n\n    # Check if input itself has zero or repeated digits\n    # We can skip because we just need next bigger\n\n    N = int(n_str)\n\n    # Generate all repetition-free numbers up to 987654321\n    # Total count: 9 + 9*8 + 9*8*7 + ... + 9! = 986409? But small enough\n    # Precompute all candidates sorted, then binary search.\n    # Build by length 1 to 9, using digits '1'-'9' without repetition.\n    candidates = []\n    digits = [str(i) for i in range(1, 10)]\n    from itertools import permutations\n\n    for length in range(1, 10):\n        for p in permutations(digits, length):\n            num = int(''.join(p))\n            candidates.append(num)\n\n    candidates.sort()\n    # Binary search for first > N\n    import bisect\n    idx = bisect.bisect_right(candidates, N)\n    if idx < len(candidates):\n        print(candidates[idx])\n    else:\n        print(0)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

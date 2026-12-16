@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    a = int(data[0])\n    b = int(data[1])\n    c = int(data[2])\n    d = int(data[3])\n    \n    def points(p, t):\n        return max(3 * p / 10, p - p / 250 * t)\n    \n    misha = points(a, c)\n    vasya = points(b, d)\n    \n    if misha > vasya:\n        print(\"Misha\")\n    elif vasya > misha:\n        print(\"Vasya\")\n    else:\n        print(\"Tie\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    count = [0] * 26\n    for ch in s:\n        count[ord(ch) - 97] += 1\n\n    # Make counts even for all but at most one character\n    # by changing the largest characters with odd count to the smallest characters with odd count\n    odds = []\n    for i in range(26):\n        if count[i] % 2 == 1:\n            odds.append(i)\n    \n    # Pair the largest odd indices with the smallest odd indices\n    l = 0\n    r = len(odds) - 1\n    while l < r:\n        # decrement count of larger, increment count of smaller\n        count[odds[r]] -= 1\n        count[odds[l]] += 1\n        l += 1\n        r -= 1\n    \n    # Build first half and determine middle character\n    first_half = []\n    middle = ''\n    for i in range(26):\n        first_half.append(chr(i + 97) * (count[i] // 2))\n        if count[i] % 2 == 1:\n            middle = chr(i + 97)\n    \n    first_half = ''.join(first_half)\n    # First half is already lexicographically smallest possible given the counts\n    # because we constructed it in increasing order\n    second_half = first_half[::-1]\n    print(first_half + middle + second_half)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

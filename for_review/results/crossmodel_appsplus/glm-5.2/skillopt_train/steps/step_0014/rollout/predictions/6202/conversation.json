@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    m = int(data[idx]); idx += 1\n    total = n + m\n    x = [0] * total\n    for i in range(total):\n        x[i] = int(data[idx]); idx += 1\n    t = [0] * total\n    for i in range(total):\n        t[i] = int(data[idx]); idx += 1\n\n    # Collect taxi driver positions and their original indices\n    drivers = []\n    for i in range(total):\n        if t[i] == 1:\n            drivers.append((x[i], i))\n\n    ans = [0] * m\n\n    # Assign riders to the left of the first driver\n    first_pos, first_idx = drivers[0]\n    for i in range(first_idx):\n        if t[i] == 0:\n            ans[0] += 1\n\n    # Assign riders between consecutive drivers\n    for k in range(1, m):\n        prev_pos, prev_idx = drivers[k - 1]\n        curr_pos, curr_idx = drivers[k]\n        mid = (prev_pos + curr_pos) // 2\n        # Riders with position <= mid go to previous driver (smaller coordinate wins ties)\n        for i in range(prev_idx + 1, curr_idx):\n            if t[i] == 0:\n                if x[i] <= mid:\n                    ans[k - 1] += 1\n                else:\n                    ans[k] += 1\n\n    # Assign riders to the right of the last driver\n    last_pos, last_idx = drivers[m - 1]\n    for i in range(last_idx + 1, total):\n        if t[i] == 0:\n            ans[m - 1] += 1\n\n    sys.stdout.write(' '.join(map(str, ans)) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

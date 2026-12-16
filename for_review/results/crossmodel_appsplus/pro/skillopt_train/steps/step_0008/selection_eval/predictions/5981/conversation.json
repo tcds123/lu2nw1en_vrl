@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    rows_free = n\n    cols_free = n\n    row_used = [False] * (n + 1)\n    col_used = [False] * (n + 1)\n    \n    out = []\n    for _ in range(m):\n        x = int(next(it))\n        y = int(next(it))\n        if not row_used[x]:\n            row_used[x] = True\n            rows_free -= 1\n        if not col_used[y]:\n            col_used[y] = True\n            cols_free -= 1\n        # Number of cells not under attack = rows_free * cols_free\n        out.append(str(rows_free * cols_free))\n    \n    sys.stdout.write(' '.join(out))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

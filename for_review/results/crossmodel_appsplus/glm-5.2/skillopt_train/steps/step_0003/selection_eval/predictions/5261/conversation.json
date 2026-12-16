@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k, n1, n2, n3, t1, t2, t3 = map(int, data)\n\n    # Min-heap of (time_when_machine_becomes_free) for each stage\n    wash_heap = [0] * n1\n    dry_heap = [0] * n2\n    fold_heap = [0] * n3\n    heapq.heapify(wash_heap)\n    heapq.heapify(dry_heap)\n    heapq.heapify(fold_heap)\n\n    for _ in range(k):\n        # Wash stage\n        wash_start = heapq.heappop(wash_heap)\n        wash_end = wash_start + t1\n\n        # Dry stage: must wait for a dryer to be free AND for wash to finish\n        dry_start = max(heapq.heappop(dry_heap), wash_end)\n        dry_end = dry_start + t2\n\n        # Fold stage: must wait for a folder to be free AND for dry to finish\n        fold_start = max(heapq.heappop(fold_heap), dry_end)\n        fold_end = fold_start + t3\n\n        # Push back the updated free times\n        heapq.heappush(wash_heap, wash_start + t1)\n        heapq.heappush(dry_heap, dry_start + t2)\n        heapq.heappush(fold_heap, fold_start + t3)\n\n    # The answer is the maximum fold_end, which equals the max value in fold_heap\n    print(max(fold_heap))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

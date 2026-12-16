@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); k = int(data[idx+1]); idx += 2\n        # Minimal sum of k distinct positive odd integers: sum of first k odd numbers = k^2\n        min_sum = k * k\n        # Check parity: sum of k odd numbers has same parity as k (since odd+odd=even, etc.)\n        # Actually, sum of k odd numbers: each odd is 2a+1, sum = 2*(sum a) + k, so parity = parity of k.\n        # n must have same parity as k and be at least min_sum.\n        if n >= min_sum and (n % 2) == (k % 2):\n            out.append(\"YES\")\n        else:\n            out.append(\"NO\")\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

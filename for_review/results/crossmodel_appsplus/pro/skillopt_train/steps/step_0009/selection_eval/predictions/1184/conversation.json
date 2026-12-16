@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    x1 = int(next(it))\n    y1 = int(next(it))\n    x2 = int(next(it))\n    y2 = int(next(it))\n    \n    flowers = []\n    for _ in range(n):\n        fx = int(next(it))\n        fy = int(next(it))\n        d1 = (fx - x1)**2 + (fy - y1)**2\n        d2 = (fx - x2)**2 + (fy - y2)**2\n        flowers.append((d1, d2))\n    \n    # Sort flowers by distance to first fountain (descending)\n    flowers.sort(key=lambda x: x[0], reverse=True)\n    \n    INF = 10**30\n    # Initially, r2 must cover all flowers that r1 does not cover\n    max_r2 = 0\n    ans = flowers[0][0]  # Case: r2 = 0, r1 covers all\n    for i in range(n):\n        # i-th flower is the first that is NOT covered by r1\n        # So r1^2 = flowers[i][0] if i+1 < n else 0\n        cur_r1 = flowers[i+1][0] if i + 1 < n else 0\n        # Update max_r2 with current flower's d2\n        if flowers[i][1] > max_r2:\n            max_r2 = flowers[i][1]\n        # total cost\n        total = cur_r1 + max_r2\n        if total < ans:\n            ans = total\n    # Also consider case where r1 = 0, r2 covers all\n    all_r2 = max(d2 for _, d2 in flowers)\n    if all_r2 < ans:\n        ans = all_r2\n        \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

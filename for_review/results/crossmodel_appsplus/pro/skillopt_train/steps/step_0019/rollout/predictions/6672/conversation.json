@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    # read m_i values\n    m = list(map(int, data[1:1+n]))\n    \n    s = sum(m)\n    # base load per server\n    base = s // n\n    rem = s % n  # number of servers that will have base+1 tasks\n    \n    # compute total excess above base for server with load > base\n    # but careful: only count excess up to base+1 if it's one of the first 'rem' servers\n    # Actually to balance, we only need to move tasks from those that have more than target to those that have less.\n    # target for i-th server (in any order) is base if among last n-rem, else base+1\n    # Minimum seconds = sum over servers of max(0, m_i - target_i)\n    # Because we can match excess with deficit without extra steps.\n    \n    # sort loads descending, assign higher targets to servers with larger loads to minimize moves.\n    # So sort m descending, assign base+1 to first rem, base to rest.\n    m.sort(reverse=True)\n    \n    ans = 0\n    for i in range(rem):\n        if m[i] > base + 1:\n            ans += m[i] - (base + 1)\n    for i in range(rem, n):\n        if m[i] > base:\n            ans += m[i] - base\n            \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    for i in range(n):\n        colors = set()\n        if s[i] != '.':\n            colors.add(s[i])\n        if i > 0 and s[i - 1] != '.':\n            colors.add(s[i - 1])\n        if i + 1 < n and s[i + 1] != '.':\n            colors.add(s[i + 1])\n        if len(colors) == 3:\n            print(\"Yes\")\n            return\n    print(\"No\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

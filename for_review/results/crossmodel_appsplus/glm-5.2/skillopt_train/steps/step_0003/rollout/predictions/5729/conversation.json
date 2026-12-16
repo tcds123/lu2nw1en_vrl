@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef findMedianSortedArrays(nums1, nums2):\n    if len(nums1) > len(nums2):\n        nums1, nums2 = nums2, nums1\n    \n    m, n = len(nums1), len(nums2)\n    total = m + n\n    half = total // 2\n    \n    lo, hi = 0, m\n    while lo <= hi:\n        i = (lo + hi) // 2\n        j = half - i\n        \n        A_left = nums1[i - 1] if i > 0 else float('-inf')\n        A_right = nums1[i] if i < m else float('inf')\n        B_left = nums2[j - 1] if j > 0 else float('-inf')\n        B_right = nums2[j] if j < n else float('inf')\n        \n        if A_left <= B_right and B_left <= A_right:\n            if total % 2 == 1:\n                return float(min(A_right, B_right))\n            else:\n                return (max(A_left, B_left) + min(A_right, B_right)) / 2.0\n        elif A_left > B_right:\n            hi = i - 1\n        else:\n            lo = i + 1\n    \n    return 0.0\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    \n    idx = 0\n    m = int(data[idx]); idx += 1\n    nums1 = [int(data[idx + k]) for k in range(m)]\n    idx += m\n    \n    n = int(data[idx]); idx += 1\n    nums2 = [int(data[idx + k]) for k in range(n)]\n    idx += n\n    \n    result = findMedianSortedArrays(nums1, nums2)\n    if result == int(result):\n        sys.stdout.write(str(float(int(result))))\n    else:\n        sys.stdout.write(str(result))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

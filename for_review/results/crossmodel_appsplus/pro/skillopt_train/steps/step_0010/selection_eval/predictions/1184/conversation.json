@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    x1 = int(next(it))\n    y1 = int(next(it))\n    x2 = int(next(it))\n    y2 = int(next(it))\n\n    flowers = []\n    for _ in range(n):\n        xi = int(next(it))\n        yi = int(next(it))\n        d1 = (xi - x1) * (xi - x1) + (yi - y1) * (yi - y1)\n        d2 = (xi - x2) * (xi - x2) + (yi - y2) * (yi - y2)\n        flowers.append((d1, d2))\n\n    # sort by distance to fountain 1 decreasing\n    flowers.sort(key=lambda x: x[0], reverse=True)\n    \n    INF = 10**30\n    ans = INF\n    max_d2 = 0  # max d2 for flowers not covered by fountain 1\n    \n    # consider taking r1^2 as the d1 for the first k flowers\n    # and r2^2 as the max d2 of the remaining flowers\n    for i in range(n):\n        r1_sq = flowers[i][0]\n        ans = min(ans, r1_sq + max_d2)\n        max_d2 = max(max_d2, flowers[i][1])\n    \n    # case where all flowers are covered by fountain 2 (r1=0)\n    ans = min(ans, max_d2)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

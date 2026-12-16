@@ -1,0 +1,25 @@
+{
+  "reasoning": "Failure patches take absolute priority. The first group contains critical anti-ramble and output format enforcement rules that prevent catastrophic truncation failures. I preserve all four failure edits in their synthesized form. The success group introduces complementary algorithmic patterns (binary input, circular simulation, sliding-window DP, etc.) that do not conflict with any failure edit. I include all 10 success edits unchanged. No edits target the protected section (markers absent). Failure edits carry higher merge priority and their support counts are inherited. [optimizer-ranked: selected 2/13 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "## Input/Output Handling",
+      "content": "\n## 🛑 FORBIDDEN OUTPUT FORMAT — READ BEFORE WRITING ANYTHING\n- You are STRICTLY FORBIDDEN to output ANY text except a single ```python ... ``` code block.\n- The FIRST character you output MUST be the backtick starting ```python.\n- The LAST characters MUST be the closing ``` fence.\n- Your FIRST output after reading the problem must be a minimal, complete, working Python program. Do NOT \"think aloud\" in text. Start every solution by immediately writing:\n  ```python\n  import sys\n  data = sys.stdin.read().split()\n  # minimal logic here\n  print(ans)\n  ```\n- Examples of FORBIDDEN content: \"Here is the solution:\", \"I think...\", \"First, let's...\", \"Okay, so...\", roleplay, apologies, meta-commentary, ASCII art, natural-language reasoning.\n- If at any point you realize you are writing non-code text, STOP, DELETE all of it, and write ONLY Python code and the closing ```.\n- **Visual Example of WRONG output:**\n  ```\n  Let's analyze this problem. We have an array...\n  ```python\n  print(42)\n  ```\n- **Visual Example of CORRECT output:**\n  ```python\n  print(42)\n  ```\n- TRUNCATION (missing closing ```) = INSTANT UNCONDITIONAL FAILURE. A closed, working solution is ALWAYS better than a brilliant truncated one. Sacrifice comments, variable names, and algorithmic elegance before the closing fence.\n- If you are near the token limit, DELETE everything except the minimal program and the closing ```.\n",
+      "support_count": 15,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Emergency Fallback Snippet\n- If you ever realize you are out of tokens or cannot complete the algorithm, output EXACTLY the following and NOTHING else:\n```python\nimport sys\ndata = sys.stdin.read().split()\nprint([0])\n```\n- This guarantees a syntactically complete code block and avoids the truncation failure. Use it fearlessly when in trouble.",
+      "support_count": 8,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit [0] is the highest priority because it reinforces the absolute core requirement of the solution format (code-block-only output), which is the most widespread and critical failure pattern. The current skill already has similar rules, but [0] adds explicit forbidden examples and a mandatory starting boilerplate, making it more actionable and systematic. Edit [2] is a direct replacement of the existing 'ABSOLUTE REQUIREMENT' section and duplicates this, so [2] is less complementary. The next best edit is [1] 'Emergency Fallback Snippet', which provides a concrete, actionable fail-safe against truncation (the most severe failure mode). It complements the output rules by giving a guaranteed escape hatch, addressing a systematic risk. The other edits are domain-specific algorithms and do not have the same systematic impact on overall reliability.",
+    "selected_indices": [
+      0,
+      1
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nclass Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        # We need to compute the number of unique paths from (0,0) to (m-1,n-1)\n        # using only down and right moves. This is combinatorial: C(m+n-2, m-1) or C(m+n-2, n-1)\n        # Use a DP array for simplicity and to avoid overflow with moderate factorials.\n        # m and n are up to 100, so DP O(m*n) is fine.\n        # We'll create a 2D array dp of size m x n initialized to 0.\n        dp = [[0] * n for _ in range(m)]\n        # Base cases: first row and first column only 1 way\n        for i in range(m):\n            dp[i][0] = 1\n        for j in range(n):\n            dp[0][j] = 1\n        for i in range(1, m):\n            for j in range(1, n):\n                dp[i][j] = dp[i-1][j] + dp[i][j-1]\n        return dp[m-1][n-1]\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Expecting exactly two integers: m and n\n    # The input format is like \"3 2\" or \"7 3\"\n    m = int(data[0])\n    n = int(data[1])\n    sol = Solution()\n    result = sol.uniquePaths(m, n)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

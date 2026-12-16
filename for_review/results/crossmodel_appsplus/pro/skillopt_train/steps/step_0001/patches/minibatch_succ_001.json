@@ -1,0 +1,19 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Before solving, mentally analyze the problem structure to extract key invariants or necessary/sufficient conditions (e.g., 'XOR=SUM ⇒ no overlapping bits', 'swap condition ⇒ c[i]==b[i] or a[i]==c[i]', 'reversal parity flip = pairs mod 2'). This often simplifies the implementation drastically.",
+    "Adopt a problem decomposition pattern: handle cost-0 transitions (e.g., walks) cheaply and cost-k transitions separately, often leading to a 0-1 BFS or Dijkstra structure rather than naive BFS/DFS.",
+    "Explicitly consider and test edge cases: small n (n=0, n=1), perfect squares, prime checks for constraints, and parity-based simplifications. These appear across multiple disparate problem types."
+  ],
+  "patch": {
+    "reasoning": "Across 8 trajectories, we see three recurring high-level patterns that are not explicitly covered in the current skill (which mostly lists practical coding guidelines). (1) Agents first perform a problem-specific invariant analysis that simplifies the algorithm (Traj 2,3,7,8). Encoding a reminder to always look for invariants/conditions would generalize well. (2) Several agents use 0-1 BFS or specialized queue handling for weighted edges (Traj 5). The current skill says 'prefer correct over clever' but doesn't suggest algorithmic patterns for cost-weighted transitions. (3) Multiple agents include explicit edge-case handling (Traj 2,4,5,6,7) – e.g., small arrays, perfect squares, parity. While the skill mentions 'handle the full input range including edge cases', it doesn't give concrete advice on how to systematically check them. Adding these three patterns as reinforcing subsections under guidelines will improve agent robustness without adding new top-level sections.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- Prefer correct over clever: an O(n log n) solution that passes beats an O(n) solution with a bug.",
+        "content": "- Before coding, analyze the problem for invariants or necessary/sufficient conditions that can simplify the logic (e.g., XOR–sum relationships, parity of change, independent subproblems).\n- For problems with multiple move types or step costs, consider whether a 0-1 BFS or Dijkstra is needed instead of plain BFS/DFS (cost-0 edges require deque-based processing).\n- Systematically list edge cases before writing the main logic: minimal n, n=1, perfect squares, parity flips, and modulo boundaries. Verify your algorithm handles them correctly."
+      }
+    ]
+  },
+  "source_type": "success"
+}

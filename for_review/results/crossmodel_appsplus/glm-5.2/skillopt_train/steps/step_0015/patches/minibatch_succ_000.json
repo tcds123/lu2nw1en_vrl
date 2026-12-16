@@ -1,0 +1,25 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Sliding window with two pointers for minimum subarray covering all distinct categories",
+    "Feasibility interval tracking for time-constrained reachability problems",
+    "BFS on small grids with obstacle avoidance for shortest path",
+    "Combinatorial counting at threshold boundary using math.comb"
+  ],
+  "patch": {
+    "reasoning": "Two algorithmic patterns appear across multiple successful trajectories and are not yet covered in the skill document. The sliding window two-pointer technique (trajectory 6) is a broadly applicable O(n) pattern for minimum-length subarray problems. The feasibility interval tracking pattern (trajectory 5) generalizes to any problem where a controllable variable must stay within per-step constraints over time. Both are common competitive programming patterns worth encoding.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Binary Search on Answer with Greedy Feasibility",
+        "content": "### Sliding Window with Two Pointers for Minimum Subarray\nWhen finding the minimum-length contiguous subarray that satisfies a coverage or constraint condition (e.g., contains all distinct characters/elements), use a two-pointer sliding window. Expand the right pointer to include elements, then shrink from the left while the condition still holds, tracking the minimum length:\n```python\ncnt = defaultdict(int)\nhave = 0\ntotal = len(set(s))\nbest = n\nleft = 0\nfor right in range(n):\n    if cnt[s[right]] == 0: have += 1\n    cnt[s[right]] += 1\n    while have == total:\n        best = min(best, right - left + 1)\n        cnt[s[left]] -= 1\n        if cnt[s[left]] == 0: have -= 1\n        left += 1\n```\nThis is O(n) and avoids O(n²) enumeration of all subarrays."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Sliding Window with Two Pointers for Minimum Subarray",
+        "content": "### Feasibility Interval Tracking for Time-Constrained Reachability\nWhen a controllable variable (e.g., temperature, position) changes by at most ±1 per time step and must fall within a per-step constraint [l_i, h_i], track the feasible range [lo, hi] of values at each step. Between events dt time steps apart, the range expands by dt in both directions: `lo -= dt; hi += dt`. Then intersect with the constraint: `lo = max(lo, l_i); hi = min(hi, h_i)`. If `lo > hi` at any step, the sequence is infeasible:\n```python\nlo = hi = initial_value\nprev_t = 0\nfor t, l, h in events:\n    dt = t - prev_t\n    lo -= dt; hi += dt\n    lo = max(lo, l); hi = min(hi, h)\n    if lo > hi: return False\n    prev_t = t\nreturn True\n```\nThis converts a seemingly complex simulation into O(n) interval arithmetic."
+      }
+    ]
+  },
+  "source_type": "success"
+}

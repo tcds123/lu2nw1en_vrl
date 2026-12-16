@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    a = [0] * n\n    for i in range(n):\n        a[i] = int(data[idx]); idx += 1\n    m = int(data[idx]); idx += 1\n    queries = []\n    for j in range(m):\n        k = int(data[idx]); idx += 1\n        pos = int(data[idx]); idx += 1\n        queries.append((k, pos, j))\n\n    # Sort indices by value descending, then by original index ascending.\n    # This gives the priority order in which elements are added to the optimal set.\n    order = sorted(range(n), key=lambda i: (-a[i], i))\n\n    # Sort queries by k ascending. As k grows, we add the next element in `order`.\n    queries.sort(key=lambda q: q[0])\n\n    # Fenwick tree to maintain the sorted positions of selected elements.\n    # We need to find the pos-th smallest selected index.\n    tree = [0] * (n + 1)\n    def update(i, delta):\n        while i <= n:\n            tree[i] += delta\n            i += i & (-i)\n    def query(i):\n        s = 0\n        while i > 0:\n            s += tree[i]\n            i -= i & (-i)\n        return s\n    def kth(k):\n        # find smallest index idx such that prefix sum >= k\n        pos = 0\n        r = 1\n        while r * 2 <= n:\n            r *= 2\n        while r > 0:\n            if pos + r <= n and tree[pos + r] < k:\n                pos += r\n                k -= tree[pos]\n            r //= 2\n        return pos + 1\n\n    ans = [0] * m\n    qi = 0\n    for k_val in range(1, n + 1):\n        # Add the k_val-th element in priority order (1-indexed: k_val-1)\n        idx_to_add = order[k_val - 1]\n        # Fenwick is 1-indexed\n        update(idx_to_add + 1, 1)\n        # Answer all queries with this k\n        while qi < m and queries[qi][0] == k_val:\n            _, pos, orig = queries[qi]\n            # pos-th smallest selected index (1-indexed in Fenwick)\n            fen_idx = kth(pos)\n            ans[orig] = a[fen_idx - 1]\n            qi += 1\n\n    out = '\\n'.join(map(str, ans))\n    sys.stdout.write(out)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nclass Solution:\n    def reorderedPowerOf2(self, N: int) -> bool:\n        target = sorted(str(N))\n        power = 1\n        for _ in range(31):\n            if sorted(str(power)) == target:\n                return True\n            power *= 2\n        return False\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    sol = Solution()\n    result = sol.reorderedPowerOf2(n)\n    sys.stdout.write(\"true\" if result else \"false\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        N = int(data[idx]); K = int(data[idx+1]); x = int(data[idx+2]); y = int(data[idx+3])\n        idx += 4\n        \n        d1 = x - y\n        d2 = x + y - N\n        \n        if d1 == 0 or d2 == 0:\n            out.append(f\"{N} {N}\")\n            continue\n        \n        pts = []\n        if d1 > 0:\n            pts.append((N, N - d1))\n        else:\n            pts.append((-d1, 0))\n        \n        if d2 > 0:\n            pts.append((N - d2, N))\n        else:\n            pts.append((0, -d2))\n        \n        if d1 > 0:\n            pts.append((d1, 0))\n        else:\n            pts.append((N, N + d1))\n        \n        if d2 > 0:\n            pts.append((0, N - d2))\n        else:\n            pts.append((N + d2, N))\n        \n        m = K % 4\n        if m == 0:\n            out.append(f\"{pts[3][0]} {pts[3][1]}\")\n        else:\n            out.append(f\"{pts[m-1][0]} {pts[m-1][1]}\")\n    \n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n5 5\n0 1\n--- want ---\n5 5\n3 5"
+  }
+]

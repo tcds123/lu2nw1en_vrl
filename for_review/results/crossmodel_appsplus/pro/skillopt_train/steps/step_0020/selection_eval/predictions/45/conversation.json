@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    \n    # factorize b\n    factors = {}\n    temp = b\n    p = 2\n    while p * p <= temp:\n        if temp % p == 0:\n            cnt = 0\n            while temp % p == 0:\n                temp //= p\n                cnt += 1\n            factors[p] = cnt\n        p += 1 if p == 2 else 2  # small optimization: check 2, then odd numbers\n    if temp > 1:\n        factors[temp] = factors.get(temp, 0) + 1\n    \n    ans = None\n    for prime, exp in factors.items():\n        # count how many times prime divides n!\n        cnt = 0\n        power = prime\n        while power <= n:\n            cnt += n // power\n            power *= prime\n        # trailing zeros = min(cnt // exp) over all primes\n        possible = cnt // exp\n        if ans is None or possible < ans:\n            ans = possible\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

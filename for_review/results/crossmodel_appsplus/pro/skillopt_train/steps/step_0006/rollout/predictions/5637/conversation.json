@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    grid = [list(next(it).strip()) for _ in range(n)]\n    \n    # Pattern: color based on (i+j) parity\n    for i in range(n):\n        for j in range(m):\n            if grid[i][j] == '.':\n                if (i + j) % 2 == 0:\n                    grid[i][j] = 'B'\n                else:\n                    grid[i][j] = 'W'\n    \n    out_lines = [''.join(row) for row in grid]\n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

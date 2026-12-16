@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n\n    # Each move removes exactly k sticks.\n    # Total moves possible = floor(n / k)\n    total_moves = n // k\n\n    # Sasha moves first, so Sasha gets moves at positions 1, 3, 5, ...\n    # Number of moves Sasha makes = ceil(total_moves / 2)\n    # Number of moves Lena makes = floor(total_moves / 2)\n    sasha_moves = (total_moves + 1) // 2\n    lena_moves = total_moves // 2\n\n    if sasha_moves > lena_moves:\n        sys.stdout.write(\"YES\")\n    else:\n        sys.stdout.write(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

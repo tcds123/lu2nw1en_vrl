@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.read().strip()\n    n = len(s)\n    alphabet = 26\n    ways = (n + 1) * alphabet  # inserting any of 26 letters in any of n+1 positions\n    # duplicates appear only when inserting the same existing character\n    # next to the same character, reducing distinct count by 1 per adjacent pair\n    duplicates = n  # one duplicate for each existing character's adjacent same slot\n    # But exact formula: distinct = (n+1)*26 - n\n    result = (n + 1) * 26 - n\n    print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    sys.exit()\nn = int(data[0])\nk = int(data[1])\ns = data[2]\n\ng = s.find('G')\nt = s.find('T')\n\nif g > t:\n    g, t = t, g  # ensure g < t, we can always consider left-to-right by symmetry\n\n# Check if they are spaced by multiples of k\nif (t - g) % k != 0:\n    print(\"NO\")\nelse:\n    # Verify no '#' blocks the path\n    reachable = True\n    for i in range(g, t + 1, k):\n        if s[i] == '#':\n            reachable = False\n            break\n    print(\"YES\" if reachable else \"NO\")\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

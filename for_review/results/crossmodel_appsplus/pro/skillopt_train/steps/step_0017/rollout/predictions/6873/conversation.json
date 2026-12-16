@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom itertools import permutations\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    # g is 5x5, 0-indexed internally; students are 1..5\n    g = []\n    idx = 0\n    for i in range(5):\n        row = data[idx:idx+5]\n        g.append(row)\n        idx += 5\n    \n    # Precompute all pairwise sums: h[i][j] = g[i][j] + g[j][i]\n    h = [[0]*5 for _ in range(5)]\n    for i in range(5):\n        for j in range(5):\n            h[i][j] = g[i][j] + g[j][i]\n    \n    best = 0\n    # Simulate the process for every permutation of [0,1,2,3,4]\n    for perm in permutations(range(5)):\n        total = 0\n        # We have a queue that starts with 5 people.\n        # We simulate the process by repeatedly removing the front and computing the talks\n        # We'll represent the line as a list, truncating from left as people enter shower.\n        line = list(perm)\n        while len(line) > 0:\n            # current line is line[0], line[1], ..., line[-1]\n            # pairs: (0,1), (2,3), etc.\n            for i in range(0, len(line)-1, 2):\n                a = line[i]\n                b = line[i+1]\n                total += h[a][b]\n            # first person leaves (enters shower)\n            line.pop(0)\n        if total > best:\n            best = total\n    \n    print(best)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k, n1, n2, n3, t1, t2, t3 = map(int, data)\n\n    wash = [0] * n1\n    dry = [0] * n2\n    fold = [0] * n3\n\n    heapq.heapify(wash)\n    heapq.heapify(dry)\n    heapq.heapify(fold)\n\n    for _ in range(k):\n        w_start = heapq.heappop(wash)\n        d_start = heapq.heappop(dry)\n        f_start = heapq.heappop(fold)\n\n        start = max(w_start, d_start - t1, f_start - t1 - t2)\n        end = start + t1 + t2 + t3\n\n        heapq.heappush(wash, start + t1)\n        heapq.heappush(dry, start + t1 + t2)\n        heapq.heappush(fold, end)\n\n    print(max(fold))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

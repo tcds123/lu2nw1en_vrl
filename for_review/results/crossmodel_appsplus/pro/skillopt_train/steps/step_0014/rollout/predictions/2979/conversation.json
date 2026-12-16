@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 1000000007\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    on = [int(next(it)) for _ in range(m)]\n    on.sort()\n    \n    # Precompute factorials and inverse factorials modulo MOD\n    MAX = n + 5\n    fact = [1] * (MAX)\n    inv_fact = [1] * (MAX)\n    for i in range(1, MAX):\n        fact[i] = fact[i-1] * i % MOD\n    inv_fact[MAX-1] = pow(fact[MAX-1], MOD-2, MOD)\n    for i in range(MAX-2, -1, -1):\n        inv_fact[i] = inv_fact[i+1] * (i+1) % MOD\n        \n    def nCr(n_, r_):\n        if r_ < 0 or r_ > n_:\n            return 0\n        return fact[n_] * inv_fact[r_] % MOD * inv_fact[n_-r_] % MOD\n    \n    # Precompute powers of 2\n    pow2 = [1] * (n + 5)\n    for i in range(1, n + 5):\n        pow2[i] = (pow2[i-1] * 2) % MOD\n    \n    # Segments of OFF lights between ON lights\n    segments = []\n    # left side (before first ON)\n    if on[0] > 1:\n        segments.append(('left', on[0] - 1))\n    # middle segments\n    for i in range(m - 1):\n        length = on[i+1] - on[i] - 1\n        if length > 0:\n            segments.append(('middle', length))\n    # right side (after last ON)\n    if on[-1] < n:\n        segments.append(('right', n - on[-1]))\n    \n    total_off = sum(length for _, length in segments)\n    \n    ways = 1\n    remaining = total_off\n    # The number of ways to interleave the segments is multinomial:\n    # We choose positions for each segment in the sequence of turning on lights.\n    # For middle segments, there is an extra 2^(length-1) factor because \n    # the two ends can be turned on in any order (but must grow from both sides).\n    for seg_type, length in segments:\n        ways = ways * nCr(remaining, length) % MOD\n        if seg_type == 'middle':\n            ways = ways * pow2[length - 1] % MOD\n        remaining -= length\n    \n    print(ways % MOD)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

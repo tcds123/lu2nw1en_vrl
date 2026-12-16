@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    p = int(data[2])\n    s = data[3]\n    ops = data[4] if len(data) > 4 else \"\"\n\n    left = [0] * (n + 2)\n    right = [0] * (n + 2)\n    for i in range(1, n + 1):\n        left[i] = i - 1\n        right[i] = i + 1\n    left[1] = 0\n    right[n] = 0\n\n    match = [0] * (n + 1)\n    stack = []\n    for i in range(1, n + 1):\n        if s[i - 1] == '(':\n            stack.append(i)\n        else:\n            j = stack.pop()\n            match[i] = j\n            match[j] = i\n\n    cur = p\n    for op in ops:\n        if op == 'L':\n            cur = left[cur]\n        elif op == 'R':\n            cur = right[cur]\n        else:\n            l = match[cur]\n            r = match[cur]\n            if l > r:\n                l, r = r, l\n\n            ll = left[l]\n            rr = right[r]\n\n            if rr != 0:\n                cur = rr\n            else:\n                cur = ll\n\n            if ll != 0:\n                right[ll] = rr\n            if rr != 0:\n                left[rr] = ll\n\n    res = []\n    i = 1\n    while i <= n:\n        if left[i] != 0 or right[i] != 0 or i == cur:\n            res.append(s[i - 1])\n        i = right[i]\n    sys.stdout.write(\"\".join(res))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: timeout"
+  }
+]

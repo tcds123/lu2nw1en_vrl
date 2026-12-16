@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    m = int(data[idx]); idx += 1\n    a = [0] * (n + 2)\n    for i in range(1, n + 1):\n        a[i] = int(data[idx]); idx += 1\n    \n    # up[i] = max j such that a[i..j] is non-decreasing\n    up = [0] * (n + 2)\n    up[n] = n\n    for i in range(n - 1, 0, -1):\n        if a[i] <= a[i + 1]:\n            up[i] = up[i + 1]\n        else:\n            up[i] = i\n    \n    # down[i] = max j such that a[i..j] is non-increasing\n    down = [0] * (n + 2)\n    down[n] = n\n    for i in range(n - 1, 0, -1):\n        if a[i] >= a[i + 1]:\n            down[i] = down[i + 1]\n        else:\n            down[i] = i\n    \n    out = []\n    for _ in range(m):\n        l = int(data[idx]); idx += 1\n        r = int(data[idx]); idx += 1\n        if up[l] >= r or down[l] >= r:\n            out.append(\"Yes\")\n        else:\n            peak = up[l]\n            if peak + 1 <= n and down[peak + 1] >= r:\n                out.append(\"Yes\")\n            else:\n                out.append(\"No\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

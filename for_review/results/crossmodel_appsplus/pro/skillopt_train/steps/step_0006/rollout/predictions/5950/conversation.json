@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    xs = []\n    ys = []\n    for _ in range(n):\n        xs.append(int(next(it)))\n        ys.append(int(next(it)))\n    \n    # unique x and y coordinates that have at least one alarm\n    unique_x = set(xs)\n    unique_y = set(ys)\n    \n    # When we choose horizontal segments, each segment covers all points on that y.\n    # Number of horizontal segments needed = number of distinct y coordinates with at least one point.\n    # When we choose vertical, number = number of distinct x coordinates with at least one point.\n    ans = min(len(unique_x), len(unique_y))\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

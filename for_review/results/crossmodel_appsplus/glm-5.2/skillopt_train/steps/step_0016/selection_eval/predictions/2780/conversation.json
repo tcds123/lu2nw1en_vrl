@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Key insight: After one operation, the array becomes `d - a[i]`. After two operations, it becomes `d2 - (d - a[i]) = a[i] + (d2 - d)` where `d2 = d - min(a)`. The pattern stabilizes: odd operations give one result, even operations give another. So we only need to simulate at most 2 operations.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        k = int(data[idx]); idx += 1\n        a = [int(data[idx + i]) for i in range(n)]\n        idx += n\n        \n        d = max(a)\n        a1 = [d - x for x in a]\n        if k == 1:\n            out.append(' '.join(map(str, a1)))\n        else:\n            d2 = max(a1)\n            a2 = [d2 - x for x in a1]\n            if k % 2 == 0:\n                out.append(' '.join(map(str, a2)))\n            else:\n                out.append(' '.join(map(str, a1)))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

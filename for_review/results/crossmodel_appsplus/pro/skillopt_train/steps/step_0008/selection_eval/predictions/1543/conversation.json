@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        a = int(next(it))\n        k = int(next(it))\n        # sum of interior angles = (n-2)*180\n        total = (n - 2) * 180\n        # The angles are in arithmetic progression.\n        # Let the first angle be A = a, and let common difference be d.\n        # The angles are: A, A+d, A+2d, ..., A+(n-1)d\n        # Sum = n*A + d * (n-1)*n/2 = total\n        # d = (total - n*A) * 2 / (n*(n-1))\n        num = (total - n * a) * 2\n        den = n * (n - 1)\n        # The K-th angle (1-indexed) is A + (K-1)*d\n        # angle = a + (k-1) * (num/den)\n        # angle = (a*den + (k-1)*num) / den\n        X = a * den + (k - 1) * num\n        Y = den\n        g = math.gcd(X, Y) if hasattr(math, 'gcd') else math.gcd(X, Y)\n        # Python 3.5+ has math.gcd? math.gcd was added in 3.5, math.gcd is an alias of math.gcd in 3.9\n        # Actually math.gcd is available in Python 3.9, math.gcd is math.gcd in 3.5?\n        # Safe: use math.gcd for clarity\n        g = math.gcd(X, Y) if hasattr(math, 'gcd') else math.gcd(X, Y)\n        # For all recent Python, math.gcd exists\n        # But to be absolutely safe:\n        try:\n            g = math.gcd(X, Y)\n        except AttributeError:\n            # fallback for old Python:\n            g = math.gcd(X, Y)\n        # Really just use math.gcd\n        X //= g\n        Y //= g\n        out_lines.append(f\"{X} {Y}\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

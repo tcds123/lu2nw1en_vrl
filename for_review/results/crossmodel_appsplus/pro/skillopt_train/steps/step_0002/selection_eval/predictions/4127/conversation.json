@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    # For each remainder r in [0, k-1], we consider the array of costs to change\n    # an element to have remainder r.\n    # The cost to change a_i to have remainder r is:\n    #   cost = min( (r - (a_i % k) + k) % k, ((a_i % k) - r + k) % k )\n    # Actually we can just iterate over possible target remainder.\n    # But a simpler observation: we can add or subtract 1.\n    # So changing a_i to any remainder takes at most k-1 steps.\n    # We can precompute the cost to change each a_i to each remainder r.\n\n    # We want to find max length subarray such that we can make all elements\n    # have same remainder with total cost <= m.\n    # This is a classic sliding window with monotonic cost.\n\n    ans = 0\n    cost_to_rem = [[0]*k for _ in range(n)]\n    for i in range(n):\n        rem = a[i] % k\n        for r in range(k):\n            diff = abs(r - rem)\n            cost_to_rem[i][r] = min(diff, k - diff)\n\n    # For each remainder, run sliding window.\n    for r in range(k):\n        left = 0\n        curr_cost = 0\n        for right in range(n):\n            curr_cost += cost_to_rem[right][r]\n            while curr_cost > m and left <= right:\n                curr_cost -= cost_to_rem[left][r]\n                left += 1\n            ans = max(ans, right - left + 1)\n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

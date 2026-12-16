@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    n = int(sys.stdin.read().strip())\n    # For each length i (1 <= i <= n), there are 2^i lucky numbers\n    # Total = sum_{i=1}^n 2^i = 2^{n+1} - 2\n    # For n=55, answer fits in Python's big ints\n    total = (1 << (n + 1)) - 2\n    print(total)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

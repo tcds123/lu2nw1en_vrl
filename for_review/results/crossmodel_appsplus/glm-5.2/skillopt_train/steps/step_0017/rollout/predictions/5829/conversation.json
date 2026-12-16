@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = len(data) // 3\n    startTime = [int(data[i]) for i in range(n)]\n    endTime = [int(data[n + i]) for i in range(n)]\n    profit = [int(data[2 * n + i]) for i in range(n)]\n    \n    jobs = sorted(zip(startTime, endTime, profit), key=lambda x: x[1])\n    ends = [j[1] for j in jobs]\n    \n    dp = [0] * n\n    dp[0] = jobs[0][2]\n    \n    import bisect\n    for i in range(1, n):\n        s, e, p = jobs[i]\n        # find last job with end <= s\n        idx = bisect.bisect_right(ends, s, 0, i) - 1\n        take = p + (dp[idx] if idx >= 0 else 0)\n        skip = dp[i - 1]\n        dp[i] = take if take > skip else skip\n    \n    print(dp[-1])\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

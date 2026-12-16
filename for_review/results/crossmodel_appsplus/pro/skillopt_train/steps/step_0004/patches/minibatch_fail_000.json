@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 6,
+      "description": "Trajectories ended with nonzero returncode=1, indicating truncated output, incomplete code block, or commentary before/after the required Python fence."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 2,
+      "description": "Trajectory produced output 'false' instead of '[True]' (wrong type/format), and another produced 'yes/yes' instead of 'no/yes' (wrong logic/format)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The dominant failure is incomplete output: 6/8 trajectories returned nonzero exit codes, meaning the agent's final response was truncated or syntactically invalid. This occurs because the agent spends tokens on lengthy reasoning or commentary before the code block and runs out of output space, cutting off part of the program or the closing fence. The skill already has some output-length guidance but it's buried and not forceful enough. We need a harsh, hard-to-miss rule at the very top that the ONLY deliverable is the fenced code block, and all other text must be discarded if token budget is constrained. Additionally, one format mismatch printed lowercase 'false' instead of '[True]'—the skill covers output format but the agent still makes type errors. We add a pre-output check rule to examine the sample output's Python type. Finally, we add a small rule about ensuring token-consumption alignment for multi-test cases (seen in trajectory 4's aborted code).",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "## Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code.",
+        "content": "## Output\n- Your ONLY deliverable is a single ```python ... ``` code block containing the full, correct, self-contained Python program. No text before the opening fence, no text after the closing fence. No explanations, no markdown prose, no partial thoughts. If you approach your output token limit, aggressively delete EVERYTHING except the code block. A truncated code block fails instantly; missing commentary costs nothing. The closing ``` must be the very last characters of your response."
+      },
+      {
+        "op": "append",
+        "content": "## Output Type Verification\n- Before finalising your program, examine the sample output in the problem statement. Determine the exact Python type/format: is it a bare integer, a list (e.g., `[0]`, `[1, 2, 3]`), a string with quotes (`\"210\"`), or Boolean capitalized (`True`/`False`)?\n- Print exactly that type. If a list is expected even for a single element, print `[x]`. If quoted strings are expected, print quotes. If the sample capitalises booleans, do the same.\n- Trace your code logically against the given examples; confirm the printed output matches character-for-character (including brackets, commas, and case) before generating the final code block."
+      },
+      {
+        "op": "insert_after",
+        "target": "## Input/Output Handling",
+        "content": "## CRITICAL: Token Budget and Output Truncation\n- The ONLY thing that matters is the final ```python ... ``` block. If your response is going to be long, stop reasoning immediately and output only the code block. A program that runs beats a beautiful explanation that was cut off. Never let the closing ``` be omitted."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

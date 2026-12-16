@@ -1,0 +1,34 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Using sys.stdin.buffer.read() instead of sys.stdin.read() for speed on large inputs",
+    "Splitting problem into two independent subproblems (forward/backward) and solving them separately with the same logic",
+    "Using dictionary/set for O(1) mutual lookups to verify bidirectional relationships",
+    "Using math.isqrt for precise integer square root to avoid floating-point errors in quadratic solutions",
+    "Greedy matching by longest substring at current position when dictionary is all substrings of a string",
+    "Using 2D DP for longest common prefix (LCP) queries on two strings to enable O(1) substring matching",
+    "Using precomputation of all answers for maximum N across test cases, then answering queries via prefix sums"
+  ],
+  "patch": {
+    "reasoning": "Several patterns appear across multiple trajectories that are not currently in the skill: (1) using sys.stdin.buffer.read() for speed (Trajectory 1), (2) bidirectional dictionary lookups to verify mutual relationships (Trajectory 8), (3) splitting into two independent subproblems with same algorithm (Trajectories 1 and 7), (4) greedy longest-match substring covering (Trajectory 7). These are generalizable and worth encoding. The other patterns like LCP DP and math.isqrt are more specific but combining them under existing sections strengthens the skill. Budget L=4, so I will propose 4 edits focusing on the most broadly applicable patterns.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Faster I/O\n- For very large inputs where speed matters, use `data = sys.stdin.buffer.read().split()` instead of `sys.stdin.read().split()`. This reads bytes and splits on whitespace, avoiding Unicode decoding overhead. Use `it = iter(data)` and `int(next(it))` as usual."
+      },
+      {
+        "op": "append",
+        "content": "## Bidirectional Hash Lookup\n- When checking mutual relationships between pairs (e.g., \"does A point to B and B point back to A?\"), store mappings in a dict from key→value. For each pair (k, v), check if `v in dict` and `dict[v] == k`. This gives O(1) verification without nested loops."
+      },
+      {
+        "op": "append",
+        "content": "## Symmetric Subproblems\n- Some problems can be split into two symmetric cases (e.g., forward and reverse). Solve one case, then apply the same logic to transformed data (reversed, negated, swapped indices). This halves the code and reduces bugs."
+      },
+      {
+        "op": "append",
+        "content": "## Greedy String Coverage via Dictionary of All Substrings\n- When you must cover a target string with pieces that are any substring (or reversed substring) of a source string, and you have unlimited supply, greedy by taking the longest match at the current position is optimal. Precompute LCP (longest common prefix) arrays via DP to query match lengths in O(1) per position."
+      }
+    ]
+  },
+  "source_type": "success"
+}

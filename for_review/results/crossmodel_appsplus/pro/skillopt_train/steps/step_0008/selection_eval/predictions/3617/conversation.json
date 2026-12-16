@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef longestValidParentheses(s: str) -> int:\n    \"\"\"\n    Find the length of the longest valid parentheses substring.\n    Uses O(n) time and O(n) space with a stack.\n    \"\"\"\n    stack = [-1]  # Base index before the start\n    max_len = 0\n    \n    for i, char in enumerate(s):\n        if char == '(':\n            stack.append(i)\n        else:  # char == ')'\n            stack.pop()\n            if not stack:\n                stack.append(i)\n            else:\n                current_len = i - stack[-1]\n                max_len = max(max_len, current_len)\n    \n    return max_len\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        print(0)\n        return\n    s = data.strip('\"').strip(\"'\")\n    result = longestValidParentheses(s)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n[2]"
+  }
+]

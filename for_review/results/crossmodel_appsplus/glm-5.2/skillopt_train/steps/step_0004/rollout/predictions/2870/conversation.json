@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    p = int(data[0])\n    x = int(data[1])\n    y = int(data[2])\n\n    def gives_tshirt(s):\n        i = (s // 50) % 475\n        for _ in range(25):\n            i = (i * 96 + 42) % 475\n            if 26 + i == p:\n                return True\n        return False\n\n    # Try all possible numbers of successful hacks (0 to 475)\n    for hacks in range(476):\n        # Try all possible numbers of unsuccessful hacks (0 to 475)\n        for unhacks in range(476):\n            s = x + 100 * hacks - 50 * unhacks\n            if s >= y and gives_tshirt(s):\n                print(hacks)\n                return\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef uniquePaths(m: int, n: int) -> int:\n    # We need to make (m-1) down moves and (n-1) right moves.\n    # Total moves = (m-1) + (n-1) = m + n - 2.\n    # The number of unique paths is the number of ways to choose (m-1) down moves\n    # (or (n-1) right moves) out of the total moves.\n    # This is C(m+n-2, m-1) or C(m+n-2, n-1).\n    \n    # To minimize the number of multiplications, we can compute C(N, k) where k is the smaller of (m-1) and (n-1).\n    N = m + n - 2\n    k = min(m - 1, n - 1)\n    \n    if k < 0:\n        return 0\n    if k == 0:\n        return 1\n        \n    # Compute C(N, k) iteratively to avoid large intermediate factorials and float precision issues.\n    # C(N, k) = (N * (N-1) * ... * (N-k+1)) / (k * (k-1) * ... * 1)\n    res = 1\n    for i in range(1, k + 1):\n        res = res * (N - k + i) // i\n        \n    return res\n\ndef main():\n    # Read all tokens from standard input\n    input_data = sys.stdin.read().split()\n    if not input_data:\n        return\n        \n    # Parse m and n\n    m = int(input_data[0])\n    n = int(input_data[1])\n    \n    # Compute and print the result\n    print(uniquePaths(m, n))\n\nif __name__ == '__main__':\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

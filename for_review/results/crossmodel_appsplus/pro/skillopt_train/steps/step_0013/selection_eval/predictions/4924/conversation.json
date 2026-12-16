@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n    n = len(s)\n    cnt = Counter(s)\n    # build half of the palindrome\n    half = []\n    # find characters with odd count\n    odd_chars = [ch for ch, c in cnt.items() if c % 2 == 1]\n    # we will change some odd chars to make counts even except possibly one\n    # To minimize changes, we pair up odd-count characters:\n    # change the larger odd-count character into the smaller one\n    # This reduces total odd count by 2 per change.\n    odd_chars.sort()\n    i = 0\n    j = len(odd_chars) - 1\n    while i < j:\n        # change odd_chars[j] to odd_chars[i]\n        # effect: cnt[odd_chars[i]] += 1, cnt[odd_chars[j]] -= 1\n        # now both counts become even\n        cnt[odd_chars[i]] += 1\n        cnt[odd_chars[j]] -= 1\n        i += 1\n        j -= 1\n    # now at most one character has odd count\n    middle = ''\n    for ch in sorted(cnt.keys()):\n        c = cnt[ch]\n        if c % 2 == 1:\n            middle = ch\n            break\n    # build half string\n    half_chars = []\n    for ch in sorted(cnt.keys()):\n        c = cnt[ch]\n        if c % 2 == 1:\n            # put all except one (the middle)\n            pairs = (c - 1) // 2\n        else:\n            pairs = c // 2\n        half_chars.append(ch * pairs)\n    half_str = ''.join(half_chars)\n    # palindrome = half + middle + reverse(half)\n    result = half_str + middle + half_str[::-1]\n    print(result)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

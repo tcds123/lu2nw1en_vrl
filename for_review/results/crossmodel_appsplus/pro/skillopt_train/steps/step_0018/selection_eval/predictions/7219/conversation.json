@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef ePxIW():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    A = float(data[0])\n    B = float(data[1])\n    C = data[2]\n    \n    if C == '+':\n        result = A + B\n    elif C == '-':\n        result = A - B\n    elif C == '*':\n        result = A * B\n    elif C == '/':\n        result = A / B\n    \n    if result == int(result):\n        print(int(result))\n    else:\n        print(result)\n\nif __name__ == \"__main__\":\n    ePxIW()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.5\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n4.0"
+  }
+]

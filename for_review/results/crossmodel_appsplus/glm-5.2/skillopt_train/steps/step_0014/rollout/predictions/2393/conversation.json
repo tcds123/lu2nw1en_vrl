@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = data[0].strip()\n    k = len(n)\n    # Count of lucky numbers with fewer digits: 2^1 + 2^2 + ... + 2^(k-1) = 2^k - 2\n    ans = (1 << k) - 2\n    # For numbers with exactly k digits, treat 4 as 0 and 7 as 1, forming a binary number\n    for ch in n:\n        if ch == '4':\n            ans += 0\n        else:  # ch == '7'\n            ans += 1\n        ans <<= 1\n    ans >>= 1  # undo the last shift\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n8094\n--- want ---\n157"
+  }
+]

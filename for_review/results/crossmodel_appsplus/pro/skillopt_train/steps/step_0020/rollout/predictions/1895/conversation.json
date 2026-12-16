@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def numOfMinutes(self, n: int, headID: int, manager: List[int], informTime: List[int]) -> int:\n        # Build adjacency list for subordinates\n        subordinates = [[] for _ in range(n)]\n        for i in range(n):\n            if manager[i] != -1:\n                subordinates[manager[i]].append(i)\n        \n        # DFS to find maximum time\n        def dfs(node: int) -> int:\n            if not subordinates[node]:\n                return 0\n            max_time = 0\n            for sub in subordinates[node]:\n                max_time = max(max_time, dfs(sub))\n            return informTime[node] + max_time\n        \n        return dfs(headID)\n\nif __name__ == \"__main__\":\n    # Read all input\n    data = sys.stdin.read().strip().split()\n    if not data:\n        # Default example for testing\n        n = 1\n        headID = 0\n        manager = [-1]\n        informTime = [0]\n    else:\n        # Parse input: n, headID, then manager array, then informTime array\n        n = int(data[0])\n        headID = int(data[1])\n        # Next n numbers are manager array\n        manager = [int(x) for x in data[2:2+n]]\n        # Next n numbers are informTime array\n        informTime = [int(x) for x in data[2+n:2+2*n]]\n    \n    sol = Solution()\n    result = sol.numOfMinutes(n, headID, manager, informTime)\n    print(result)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

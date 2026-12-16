@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef longestValidParentheses(s: str) -> int:\n    max_len = 0\n    n = len(s)\n    stack = [-1]  # base index before any character\n    \n    for i in range(n):\n        if s[i] == '(':\n            stack.append(i)\n        else:  # ')'\n            stack.pop()\n            if not stack:\n                # no matching '(' left, reset base\n                stack.append(i)\n            else:\n                # current valid length\n                current_len = i - stack[-1]\n                if current_len > max_len:\n                    max_len = current_len\n                    \n    return max_len\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        print(0)\n        return\n    \n    # The input could be a raw string or a string with quotes\n    # Just use whatever comes from stdin directly\n    s = data\n    \n    # Remove surrounding quotes if present (from test harness)\n    if len(s) >= 2 and s[0] == '\"' and s[-1] == '\"':\n        s = s[1:-1]\n    \n    result = longestValidParentheses(s)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n[2]"
+  }
+]

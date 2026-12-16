@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x, y, z, t1, t2, t3 = map(int, data[:6])\n    \n    # Time by stairs\n    stairs_time = abs(x - y) * t1\n    \n    # Time by elevator\n    # Travel of elevator from z to x (doors closed)\n    elevator_travel_to_masha = abs(z - x) * t2\n    # Open doors (1), Close doors (1), travel to y, open doors (1)\n    elevator_time = elevator_travel_to_masha + t3 + t3 + abs(x - y) * t2 + t3\n    \n    if elevator_time <= stairs_time:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

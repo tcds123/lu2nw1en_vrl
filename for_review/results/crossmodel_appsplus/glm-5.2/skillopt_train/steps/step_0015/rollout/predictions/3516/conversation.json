@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    idx = 1\n    grid = []\n    for i in range(n):\n        row = list(map(int, data[idx:idx + n]))\n        idx += n\n        grid.append(row)\n    \n    row_max = [max(row) for row in grid]\n    col_max = [max(grid[i][j] for i in range(n)) for j in range(n)]\n    \n    total = 0\n    for i in range(n):\n        for j in range(n):\n            total += min(row_max[i], col_max[j]) - grid[i][j]\n    \n    print(total)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

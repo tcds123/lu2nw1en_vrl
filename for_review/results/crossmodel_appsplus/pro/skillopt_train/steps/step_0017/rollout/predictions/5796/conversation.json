@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    seen = set()\n    out_lines = []\n    idx = 1\n    for _ in range(n):\n        if idx >= len(data):\n            break\n        name = data[idx]\n        idx += 1\n        if name in seen:\n            out_lines.append(\"NO\")\n        else:\n            out_lines.append(\"YES\")\n            seen.add(name)\n    # According to sample, output \"NO\" for first occurrence? Wait.\n    # Re-read problem: \"output YES if there exists j < i such that s_i = s_j, otherwise NO\"\n    # So first time we see a name, output NO, subsequent times YES.\n    # But my code above does the opposite. Let's check samples.\n    # Sample 1:\n    # 6\n    # tom   -> first time -> NO\n    # lucius-> first time -> NO\n    # ginny -> first time -> NO\n    # harry -> first time -> NO\n    # ginny -> seen before -> YES\n    # harry -> seen before -> YES\n    # My code above would output YES for first occurrence because it's not in seen.\n    # That's wrong. I need to fix.\n    # Correct logic:\n    # if name in seen: output YES else output NO\n    pass\n\n# Rewrite correctly inside the main block\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    seen = set()\n    out = []\n    idx = 1\n    for _ in range(n):\n        name = data[idx]\n        idx += 1\n        if name in seen:\n            out.append(\"YES\")\n        else:\n            out.append(\"NO\")\n            seen.add(name)\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

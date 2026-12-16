@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    \n    # Adjacency list for the tree\n    g = [[] for _ in range(n)]\n    for _ in range(n - 1):\n        u = int(next(it)) - 1\n        v = int(next(it)) - 1\n        g[u].append(v)\n        g[v].append(u)\n    \n    # We need to compute for every pair (L, R) the number of connected components\n    # in the subgraph induced by vertices [L, R] (0-indexed: L-1 .. R-1).\n    # Formula: components = (R - L + 1) - number_of_edges_inside\n    # An edge (u,v) is inside if L <= min(u,v)+1 and max(u,v)+1 <= R.\n    # So contribution of edge to sum over all intervals is: \n    # For a fixed edge between a and b (a < b), it is present in interval [L,R] iff L <= a+1 and R >= b+1.\n    # Number of such intervals = (a+1) * (n - b)  (1-indexed L,R).\n    # sum_{L,R} f(L,R) = sum_{L,R} (R-L+1) - sum_{edges} (a+1)*(n-b)\n    # sum_{L,R} (R-L+1) = number of intervals * average length?\n    # Actually sum_{L=1..N} sum_{R=L..N} (R-L+1) = sum_{len=1..N} len * (N - len + 1)\n    # = sum_{k=1}^N k * (N - k + 1) = (N+1)*sum k - sum k^2 = (N+1)*N(N+1)/2 - N(N+1)(2N+1)/6\n    # But we'll just compute directly with loops (O(N)) it's fine.\n    \n    total_pairs = 0\n    for length in range(1, n + 1):\n        total_pairs += length * (n - length + 1)\n    \n    # Subtract edge contributions\n    for u in range(n):\n        for v in g[u]:\n            if u < v:  # process each edge once\n                a = u\n                b = v\n                if a > b:\n                    a, b = b, a\n                # 1-indexed vertices: a+1, b+1\n                left_options = a + 1\n                right_options = n - b\n                total_pairs -= left_options * right_options\n    \n    print(total_pairs)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

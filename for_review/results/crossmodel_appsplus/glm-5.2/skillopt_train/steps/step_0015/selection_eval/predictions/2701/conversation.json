@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    s = data[0].strip()\n    t = data[1].strip()\n    n = len(s)\n\n    # Build mapping: for each position, s[i] should map to t[i]\n    # If keyboard has swaps, then typing key x produces key y where y is what's at x's position\n    # So mapping[x] = y means pressing x gives y\n    mapping = {}\n    rev = {}\n    for i in range(n):\n        a, b = s[i], t[i]\n        if a in mapping:\n            if mapping[a] != b:\n                print(-1)\n                return\n        else:\n            mapping[a] = b\n        if b in rev:\n            if rev[b] != a:\n                print(-1)\n                return\n        else:\n            rev[b] = a\n\n    # Now find pairs: a and b are swapped if mapping[a] == b and mapping[b] == a and a != b\n    # Fixed keys: mapping[a] == a\n    # If mapping[a] = b but mapping[b] != a, then it's not a simple swap -> invalid\n    visited = set()\n    pairs = []\n    for a in mapping:\n        if a in visited:\n            continue\n        b = mapping[a]\n        if a == b:\n            visited.add(a)\n            continue\n        # a != b\n        if b not in mapping:\n            print(-1)\n            return\n        if mapping[b] != a:\n            print(-1)\n            return\n        # valid swap pair\n        pairs.append((a, b))\n        visited.add(a)\n        visited.add(b)\n\n    print(len(pairs))\n    for x, y in pairs:\n        print(f\"{x} {y}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

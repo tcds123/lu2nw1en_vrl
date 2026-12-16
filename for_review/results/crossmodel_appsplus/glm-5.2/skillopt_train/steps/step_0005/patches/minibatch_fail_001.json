@@ -1,0 +1,31 @@
+{
+  "batch_size": 4,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 3,
+      "description": "Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 2, 3)."
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 1,
+      "description": "Program crashes due to runtime error, likely from incomplete implementation (trajectory 4)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch exhibits a recurring pattern of algorithm logic errors where the agent commits to an initial approach without rigorously verifying it against the provided examples. In trajectory 1, the collision logic fails to correctly solve the system of equations; in trajectory 2, the greedy logic fails to account for the constraint that each of the Y flavours must have at least 1 gram; in trajectory 3, the DP transition incorrectly assumes inserting element i at position p adds |i - (p+1)| to the oddness, ignoring that existing elements shift. These are fundamental logic errors that tracing the examples would have caught. The existing skill mentions 'Algorithm Verification' but it is not preventing these errors. I will strengthen this by adding a mandatory 'Manual Trace Protocol' that forces the agent to explicitly write out the expected vs. actual output for each example before finalizing the code, and by adding a specific note about verifying DP transition logic against small cases.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).",
+        "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).\n- **Manual Trace Protocol (Mandatory)**: Before finalizing your code block, you MUST perform a manual trace for EACH provided example:\n  1. Write down the expected output exactly as given.\n  2. Step through your core algorithm logic by hand for that specific input.\n  3. Write down the output your algorithm produces.\n  4. If step 2 and step 3 do not match, your algorithm is WRONG. Do not submit. Fix the core logic and re-trace until they match.\n  5. Pay special attention to constraints mentioned in the problem (e.g., 'each flavour must be used' implies a minimum quantity of 1 per item, not just selecting the cheapest)."
+      },
+      {
+        "op": "replace",
+        "target": "- **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.",
+        "content": "- **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.\n- **DP Transition Correctness**: When using a DP based on inserting elements into a sequence (e.g., building permutations by insertion), carefully verify how the insertion affects the contribution of BOTH the new element AND all existing elements. For example, if element `i` is inserted at position `p` in a permutation of `1..i-1`, the oddness contribution is NOT simply `|i - (p+1)|` because the positions of elements after `p` shift by 1, changing their `|index - value|` contributions. You must account for all shifts. Trace the transition on a tiny case (e.g., n=2 or n=3) to confirm the recurrence matches the brute-force definition."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

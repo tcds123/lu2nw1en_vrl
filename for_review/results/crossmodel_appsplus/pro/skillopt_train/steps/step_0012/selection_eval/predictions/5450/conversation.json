@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nsys.setrecursionlimit(200000)\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    d = int(next(it))\n    affected = [int(next(it)) for _ in range(m)]\n    \n    g = [[] for _ in range(n)]\n    for _ in range(n - 1):\n        u = int(next(it)) - 1\n        v = int(next(it)) - 1\n        g[u].append(v)\n        g[v].append(u)\n    \n    # farthest from any affected node\n    # two bfs passes\n    dist = [-1] * n\n    q = affected\n    for v in q:\n        v -= 1\n        dist[v] = 0\n    q = [v for v in range(n) if dist[v] == 0]\n    \n    # bfs from all affected\n    from collections import deque\n    dq = deque(q)\n    farthest = q[0] if q else 0\n    while dq:\n        u = dq.popleft()\n        for w in g[u]:\n            if dist[w] == -1:\n                dist[w] = dist[u] + 1\n                dq.append(w)\n                if dist[w] > dist[farthest]:\n                    farthest = w\n    \n    # from farthest\n    dist1 = [-1] * n\n    dist1[farthest] = 0\n    dq = deque([farthest])\n    end1 = farthest\n    while dq:\n        u = dq.popleft()\n        for w in g[u]:\n            if dist1[w] == -1:\n                dist1[w] = dist1[u] + 1\n                dq.append(w)\n                if dist1[w] > dist1[end1]:\n                    end1 = w\n    \n    # from end1\n    dist2 = [-1] * n\n    dist2[end1] = 0\n    dq = deque([end1])\n    while dq:\n        u = dq.popleft()\n        for w in g[u]:\n            if dist2[w] == -1:\n                dist2[w] = dist2[u] + 1\n                dq.append(w)\n    \n    ans = sum(1 for i in range(n) if dist1[i] <= d and dist2[i] <= d)\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n1"
+  }
+]

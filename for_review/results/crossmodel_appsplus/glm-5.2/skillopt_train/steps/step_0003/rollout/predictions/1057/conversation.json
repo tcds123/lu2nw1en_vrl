@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    \n    it = iter(data)\n    try:\n        m = int(next(it))\n    except StopIteration:\n        return\n    \n    nums = []\n    for _ in range(m):\n        nums.append(int(next(it)))\n    \n    n = int(next(it))\n    \n    miss = 1\n    patches = 0\n    i = 0\n    length = len(nums)\n    \n    while miss <= n:\n        if i < length and nums[i] <= miss:\n            miss += nums[i]\n            i += 1\n        else:\n            miss += miss\n            patches += 1\n    \n    sys.stdout.write(str(patches))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

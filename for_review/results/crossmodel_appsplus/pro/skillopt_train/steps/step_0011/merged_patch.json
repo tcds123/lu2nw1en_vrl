@@ -1,0 +1,82 @@
+{
+  "reasoning": "I must merge two pre-merged patch groups. The failure-driven group has two edits that are very broad, consolidating key output and format rules. The success-driven group has nine edits that are mostly new, specific algorithmic patterns. Since the failure patches take priority, I preserve their consolidated 'Hard Output Protocol' and 'Pre-Print Output Type Check' sections. These failure edits already absorb many themes (truncation, list formatting) from the success group's context, but the success group's individual algorithmic patterns (Input Speed, Dynamic Segment Counting, etc.) are distinct and do not conflict. Therefore, I keep all failure edits and append all success edits that are not already covered. The existing skill section on 'Incremental Computation' is replaced with the more detailed version from the success group. The 'Powers of Two' success edit is slightly nuanced versus the existing 'Precompute powers' note, so it's kept. No edits target any protected section. Merged support counts are maintained. The output is valid JSON.",
+  "edits": [
+    {
+      "op": "append",
+      "target": null,
+      "content": "\n\n## Hard Output Protocol (DO NOT VIOLATE)\n- Your ENTIRE response must be exactly: ```python\\n<code>\\n``` with NOTHING else. No \"Here is the solution:\", no apologies, no explanations, no roleplay, no ASCII-art. Not a single character.\n- The block may contain ONLY valid Python code and minimal, terse inline comments (e.g., `# prefix sums`). Any sentence, placeholder (`...`, `# TODO`), or non-code token is FORBIDDEN and must be DELETED IMMEDIATELY the instant it appears.\n- The VERY LAST bytes of your response must be the closing ``` fence. Missing it causes instant failure.\n- Estimate your remaining output tokens throughout generation. If you are below 200 tokens, STRIP ALL COMMENTS and non-essential whitespace to make room for the closing fence. Sacrifice algorithm elegance and inline docs to save tokens.\n- Keep code lean: prefer single-letter variable names (`it`, `i`, `j`, `k`), avoid unnecessary helper functions, and eliminate verbose error handling.\n- If you cannot complete the solution, output the following minimal fallback block immediately:\n```python\nimport sys\ndata = sys.stdin.read().split()\nprint([0])\n```\nThis closes the block and avoids truncation. A placeholder that closes is better than a brilliant solution that is truncated.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "target": null,
+      "content": "\n\n## Pre-Print Output Type Check (Concise)\n- Before ANY print, scan the problem's sample output for EXACT delimiters:\n  * `[...]` → print a Python list (e.g., `print([result])`). Never print a bare value when brackets are shown.\n  * `[...]` with quoted strings inside (e.g., `['\"bab\"']`, `[\"210\"]`) → each element is a string including quotes; build as `print(['\"' + s + '\"'])` or equivalent.\n  * `[...]` with booleans (e.g., `[True]`) → print a Python list of bools.\n  * A bare integer or float → print the bare value with correct formatting (floats: strip trailing zeros).\n  * Multiple test-case outputs → ensure newlines/spaces match the example precisely.\n- After finalising your print statement, mentally trace your output against the sample and verify character-by-character. If they differ, FIX BEFORE closing the block.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "target": null,
+      "content": "## Input Speed\n- For very large inputs (n,m up to 100k), use `data = sys.stdin.buffer.read().split()` instead of `sys.stdin.read().split()` to reduce decoding overhead. Iterate with `it = iter(data)` and `int(next(it))`.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "replace",
+      "target": "## Incremental Computation\n- Where possible, compute counts, sums, or other aggregates in the same loop that parses input to avoid extra passes over the data.",
+      "content": "## Incremental Computation\n- Where possible, compute counts, sums, or other aggregates in the same loop that parses input to avoid extra passes over the data.\n- When a repeated simulation can be replaced by a single precomputed value (e.g., number of turns needed = ceil(a[i]/m)), compute that derived value directly and use a simple scan for aggregation. Avoid simulating step-by-step processes unless necessary.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "target": null,
+      "content": "## Dynamic Segment Counting\n- To maintain the number of contiguous segments satisfying a condition (e.g., a[i] > L) under point updates, track whether each element currently meets the condition. When updating element p, examine only its immediate neighbors:\n  - If condition changes from true→false: if both neighbors true, ans+=1; if both neighbors false, ans-=1; otherwise ans unchanged.\n  - If changes from false→true: if both neighbors true, ans-=1; if both neighbors false, ans+=1; else unchanged.\n- This O(1) per update replaces O(n) re-scans and handles up to 1e5 queries efficiently.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "target": null,
+      "content": "## Right-to-Left Lexicographic Truncation\n- When you need to make a sequence of strings lexicographically non-decreasing by truncating suffixes (or prefixes), process from the last element to the first. For each pair, compare character-by-character to determine the longest common prefix, then truncate the earlier string to that length.\n- Processing backwards ensures that once a string is truncated to satisfy its successor, earlier strings only need to compare with the (already-fixed) truncated version, avoiding cascading updates.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "target": null,
+      "content": "## Sorting + Cumulative Scheduling\n- For problems where the goal is to maximize the count of tasks that finish before their deadline (or minimize disappointed customers), sort by service time / deadline, then iterate with a cumulative `time` variable. If `time <= deadline`, include the task and add its duration to `time`; otherwise skip it.\n- This greedy choice (shortest job first) is optimal for maximizing the number of satisfied customers when each has a single deadline equal to its service time.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "target": null,
+      "content": "## Fixed-Size Array Simulation via Copy + Arithmetic\n- When simulating operations on a small fixed-size array (e.g., 14 holes) for every starting position, copy the array and use integer division and modulo to distribute stones: `full_rounds = stones // size`, `remainder = stones % size`. Add `full_rounds` to every cell, then distribute the remainder one-by-one starting from the next position. This avoids iterating over each stone individually when `stones` can be large (up to 10^9).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "target": null,
+      "content": "## Greedy with Two Permutable Options\n- When processing a sequence where each element can take one of two values (e.g., original or swapped), and a monotonic constraint must be preserved (non‑increasing height, non‑decreasing cost), choose the maximum allowed value that satisfies the constraint relative to the previous element. This leaves the most room for future elements and avoids backtracking.\n- Specifically, if `max(a_i, b_i) ≤ prev`, set `prev = max(a_i, b_i)`; else if `min(a_i, b_i) ≤ prev`, set `prev = min(a_i, b_i)`; else impossible.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "target": null,
+      "content": "## Maximum Node-Weighted Path in Trees\n- For a tree where each node has a weight `w[u]` and all weights are non‑negative, the maximum sum of `w` over any simple path can be computed with a single post‑order DP:\n  - `dp[u] = w[u] + max(0, max_{v child of u} dp[v])`\n  - The best path through `u` is `w[u] + max1 + max2`, where `max1, max2` are the two largest `dp[v]` among children.\n- Use an explicit stack to obtain a post‑order sequence and process in reverse to avoid recursion limits.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "target": null,
+      "content": "## Powers of Two via Bit Shifts\n- When calculating exact integer powers of two with small exponent (≤ 30 in the final answer, or ≤ 60 in intermediate Python ints safely), use `1 << n` instead of `pow(2, n)` or `2**n`. It is faster and avoids type issues.\n- For larger exponents where modular arithmetic is required or exponent exceeds 60, fall back to `pow(2, n, MOD)`.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

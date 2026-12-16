@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    k = int(next(it))\n    out_lines = []\n    for _ in range(k):\n        n = int(next(it))\n        freqs = [0] * (n + 2)  # a_i <= n\n        for _ in range(n):\n            a = int(next(it))\n            freqs[a] += 1\n        # try square side s from n down to 1\n        ans = 0\n        for s in range(n, 0, -1):\n            # count how many planks have length >= s\n            cnt = 0\n            # We can precompute suffix sum, but n<=1000, O(n^2) per test case is fine\n            # Actually k<=10, n<=1000, overall ~10^7 operations, acceptable\n            # But we can do it with a quick loop\n            for length in range(s, n + 1):\n                cnt += freqs[length]\n            if cnt >= s:\n                ans = s\n                break\n        out_lines.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

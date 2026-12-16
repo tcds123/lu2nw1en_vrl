@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    k = int(data[0])\n    \n    # loop counts per digit\n    # digit: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9\n    loops = [1, 0, 0, 0, 1, 0, 1, 0, 2, 0]\n    \n    # if k is 0, we cannot output positive integer (positive means >= 1)\n    if k == 0:\n        print(-1)\n        return\n    \n    # We can always construct a number with k loops using digits 8 (2 loops) and 0/4/6 (1 loop)\n    # The only impossibility is when k is too large given the max length?\n    # Max number of digits allowed: since n <= 10^18, at most 18 digits.\n    # Max loops per digit = 2 (from 8). So max loops in 18 digits = 36.\n    # But k can be up to 10^6, which is impossible.\n    if k > 36:\n        print(-1)\n        return\n    \n    # Build number greedily\n    # We want to build a number up to 10^18, so max digits = 18\n    # If k is odd, we need at least one digit with 1 loop (0,4,6). \n    # We must ensure the first digit is not 0.\n    res = []\n    # use 8 as much as possible, then 4 (or 6) if odd remainder.\n    # Since 8 gives 2 loops, we can take as many 8's as k//2.\n    # If k is odd, one 4 or 6 for 1 loop.\n    \n    cnt_8 = k // 2\n    rem = k % 2\n    \n    # We must ensure number is positive and doesn't exceed 10^18.\n    # Max digits 18.\n    # For k up to 36, cnt_8 up to 18, which fits if k even.\n    # If k odd, max cnt_8 = 17, plus one digit of 4 or 6 => total 18 digits.\n    # So it fits.\n    \n    # Build list of digits\n    digits = []\n    for _ in range(cnt_8):\n        digits.append('8')\n    if rem == 1:\n        # prefer 4 or 6, but 0 would give leading zero if it's the only digit.\n        # Since n must be positive, if we only have a single digit and it's 0, invalid.\n        # So use 4.\n        digits.append('4')\n    \n    # Join digits\n    if not digits:\n        print(-1)\n        return\n    \n    n_str = ''.join(digits)\n    n = int(n_str)\n    if n > 10**18:\n        print(-1)\n        return\n    print(n_str)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

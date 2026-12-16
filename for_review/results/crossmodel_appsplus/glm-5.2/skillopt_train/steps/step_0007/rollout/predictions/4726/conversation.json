@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = int(data[1])\n    b = int(data[2])\n    c = int(data[3])\n    \n    r = n % 4\n    if r == 0:\n        print(0)\n        return\n    \n    # We need to buy k copybooks such that (r + k) % 4 == 0.\n    # k can be 4 - r, 8 - r, 12 - r, ... (i.e., (4 - r) + 4*m for m >= 0).\n    # Since buying 4 copybooks optimally costs at most 4*c (four packs of 3 = 12 copybooks >= 4),\n    # we never need to buy more than 4 extra copybooks beyond the minimum (4 - r).\n    # So we only need to check k in {4 - r, 8 - r, 12 - r}.\n    \n    best = float('inf')\n    for extra in range(3):\n        k = (4 - r) + 4 * extra\n        # Minimum cost to buy exactly k copybooks using packs of 1, 2, 3\n        # Since k <= 11, we can brute force the number of 3-packs and 2-packs.\n        cost_k = float('inf')\n        max3 = k // 3\n        for x3 in range(max3 + 1):\n            rem3 = k - 3 * x3\n            max2 = rem3 // 2\n            for x2 in range(max2 + 1):\n                rem2 = rem3 - 2 * x2\n                x1 = rem2\n                cost = x1 * a + x2 * b + x3 * c\n                if cost < cost_k:\n                    cost_k = cost\n        if cost_k < best:\n            best = cost_k\n    \n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

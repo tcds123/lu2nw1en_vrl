@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "A rainbow array has length $2(a_1+a_2+a_3+a_4+a_5+a_6)+a_7$. For $N=13$, $a_7=1$ and all others $1$ gives $12+1=13$. For $N=14$, $a_7=2$ and all others $1$ gives $12+2=14$. For $N=15$, $a_7=3$ and all others $1$ gives $12+3=15$, but also $a_7=1$ with one of the six pairs having $a_i=2$ gives $14+1=15$: $6+1=7$ ways. This matches the formula: if $N=12+7k+r$ with $0\\le r<7$, answer is $\\binom{k+6-r}{6}$.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n    \n    if N < 13:\n        print(0)\n        return\n    \n    k = (N - 13) // 7\n    r = (N - 13) % 7\n    \n    # answer = C(k + 6 - r, 6)\n    n = k + 6 - r\n    if n < 6:\n        print(0)\n        return\n    \n    ans = 1\n    for i in range(6):\n        ans = ans * (n - i) // (i + 1)\n    \n    print(ans % MOD)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n1.0"
+  }
+]

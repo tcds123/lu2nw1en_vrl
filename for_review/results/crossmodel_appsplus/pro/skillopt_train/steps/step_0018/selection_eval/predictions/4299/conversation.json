@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef who_is_winner(pieces_position_list):\n    rows, cols = 6, 7\n    col_map = {'A': 0, 'B': 1, 'C': 2, 'D': 3, 'E': 4, 'F': 5, 'G': 6}\n    # board rows from bottom (0) to top (5)\n    board = [[None] * cols for _ in range(rows)]\n    height = [0] * cols  # next empty row index in each column\n\n    directions = [(0, 1), (1, 0), (1, 1), (1, -1)]  # horizontal, vertical, diag down-right, diag down-left\n\n    def check_win(r, c, color):\n        for dr, dc in directions:\n            count = 1\n            # positive direction\n            nr, nc = r + dr, c + dc\n            while 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] == color:\n                count += 1\n                nr += dr\n                nc += dc\n            # negative direction\n            nr, nc = r - dr, c - dc\n            while 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] == color:\n                count += 1\n                nr -= dr\n                nc -= dc\n            if count >= 4:\n                return True\n        return False\n\n    for move in pieces_position_list:\n        col_letter, color = move.split('_')\n        c = col_map[col_letter]\n        r = height[c]\n        if r >= rows:\n            continue  # column full, though game should stop before this\n        board[r][c] = color\n        height[c] += 1\n        if check_win(r, c, color):\n            return color\n    return \"Draw\"\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().strip()\n    if not data:\n        print(\"Draw\")\n    else:\n        # Input can be a Python-style list string or lines of moves\n        # Try to parse as list literal first\n        if data.startswith('['):\n            try:\n                import ast\n                moves = ast.literal_eval(data)\n            except:\n                # fallback: treat as lines\n                moves = [line.strip() for line in data.splitlines() if line.strip()]\n        else:\n            moves = [line.strip() for line in data.splitlines() if line.strip()]\n        result = who_is_winner(moves)\n        print(result)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

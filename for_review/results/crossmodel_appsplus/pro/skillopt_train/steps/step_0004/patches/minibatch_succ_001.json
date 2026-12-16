@@ -1,0 +1,27 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Linear scanning for positions of a special delimiter (#) and then processing consecutive triples to satisfy 'no other delimiter in between' condition.",
+    "Computation of maximum frequency of a single character within a substring of a string for subsequence-based W-string length.",
+    "Using prefix sums of transformed values (r_k - 100) to convert sum > 100 * len condition into pref[r] > pref[l].",
+    "Divide-and-conquer on maximum element with sparse table to count pairs (l,r) satisfying p_l + p_r = max in segment."
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and are not explicitly covered in the current skill. Adding them will help generalize solutions for problems involving delimiter-based constraints, maximum-frequency in substrings, prefix transformations for threshold conditions, and segment-max-based counting.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n\n## Positional Delimiter Constraints\n- When a problem requires selecting exactly K special delimiter characters (e.g., '#') with no other delimiter between them in the original sequence, enumerate consecutive K-tuples of delimiter positions. This automatically satisfies the 'no intervening delimiter' condition.\n\n## Maximum Frequency in Substring\n- For subsequence problems where each segment of the result must consist of a single character type, precompute the maximum frequency of any single character within any query interval. This can be done on the fly for small constraints or with prefix sums per character for larger ones."
+      },
+      {
+        "op": "append",
+        "content": "\n\n## Threshold Conditions via Prefix Transformation\n- When a condition depends on sum over a subarray exceeding a multiple of its length (e.g., sum > C * len), transform each element a[i] to (a[i] - C) and build a prefix array. The condition reduces to finding indices where pref[r] > pref[l]. This converts a two-variable constraint into a simple inequality on prefix values."
+      },
+      {
+        "op": "append",
+        "content": "\n\n## Segment-Max-Based Counting with Divide and Conquer\n- For problems counting pairs (l,r) where p[l] + p[r] = max in segment, use divide-and-conquer: find the index of the global maximum in the current segment via sparse table/segment tree, then iterate over the smaller side while looking up the needed partner via position array. Recurse on left and right subsegments. Total complexity O(n log n) due to smaller-half iteration."
+      }
+    ]
+  },
+  "source_type": "success"
+}

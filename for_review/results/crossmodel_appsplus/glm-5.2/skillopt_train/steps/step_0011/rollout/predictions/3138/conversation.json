@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a = [int(x) for x in data[:14]]\n    best = 0\n    for i in range(14):\n        stones = a[i]\n        if stones == 0:\n            continue\n        b = a[:]\n        b[i] = 0\n        q, r = divmod(stones, 14)\n        if q:\n            for j in range(14):\n                b[j] += q\n        for j in range(1, r + 1):\n            b[(i + j) % 14] += 1\n        score = sum(v for v in b if v % 2 == 0)\n        if score > best:\n            best = score\n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

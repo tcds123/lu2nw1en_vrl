@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # Input format: two strings per test case (we assume exactly one test case as per the problem description)\n    s1 = data[0]\n    s2 = data[1]\n    \n    # Convert strings to sorted lists of characters\n    a = sorted(s1)\n    b = sorted(s2)\n    n = len(a)\n    \n    # Check if a can break b: a[i] >= b[i] for all i\n    ok = True\n    for i in range(n):\n        if a[i] < b[i]:\n            ok = False\n            break\n    if ok:\n        print(\"true\")\n        return\n        \n    # Check if b can break a\n    ok = True\n    for i in range(n):\n        if b[i] < a[i]:\n            ok = False\n            break\n    if ok:\n        print(\"true\")\n        return\n        \n    print(\"false\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    pts = []\n    for i in range(n):\n        x = int(data[1 + 2 * i])\n        y = int(data[2 + 2 * i])\n        pts.append((x, y))\n    \n    MOD = 998244353\n    \n    pts.sort()\n    p2 = [1] * (n + 1)\n    for i in range(1, n + 1):\n        p2[i] = (p2[i - 1] * 2) % MOD\n    \n    ans = 0\n    for i in range(n):\n        ans = (ans + p2[n - 1]) % MOD\n    \n    for i in range(n):\n        ans = (ans - p2[n - 1] + MOD) % MOD\n        ans = (ans + p2[i] * p2[n - 1 - i]) % MOD\n    \n    for i in range(n):\n        ans = (ans - p2[n - 1] + MOD) % MOD\n        ans = (ans + p2[i] * p2[n - 1 - i]) % MOD\n    \n    pts.sort(key=lambda p: p[1])\n    for i in range(n):\n        ans = (ans - p2[n - 1] + MOD) % MOD\n        ans = (ans + p2[i] * p2[n - 1 - i]) % MOD\n    \n    for i in range(n):\n        ans = (ans - p2[n - 1] + MOD) % MOD\n        ans = (ans + p2[i] * p2[n - 1 - i]) % MOD\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n5120\n--- want ---\n7222"
+  }
+]

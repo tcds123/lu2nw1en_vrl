@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        B = list(map(int, data[idx:idx+n])); idx += n\n        \n        # Precompute popcount for 0..2^16-1\n        # We'll compute popcount for up to 2^30 using two 15-bit halves\n        # Actually let's just precompute for 0..2^16-1 and split into two 16-bit halves\n        pop = bytearray(1 << 16)\n        for i in range(1, 1 << 16):\n            pop[i] = pop[i >> 1] + (i & 1)\n        \n        def popcount(x):\n            return pop[x & 0xFFFF] + pop[x >> 16]\n        \n        valid = True\n        ans = 1\n        for i in range(n):\n            if i == 0:\n                # A_1 must equal B_1\n                continue\n            prev = B[i-1]\n            cur = B[i]\n            if (cur & prev) != prev:\n                valid = False\n                break\n            # new bits = cur & ~prev\n            new_bits = cur & (~prev)\n            k = popcount(new_bits)\n            # each new bit can be in A_i or not, so 2^k choices\n            ans = (ans * pow(2, k, MOD)) % MOD\n        \n        if not valid:\n            out.append(\"0\")\n        else:\n            out.append(str(ans))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n4\n--- want ---\n2\n64"
+  }
+]

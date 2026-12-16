@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    # Total possible insertions: (n+1) positions * 26 letters\n    total = (n + 1) * 26\n    # Subtract duplicates: for each pair of adjacent equal characters,\n    # inserting that same character between them creates a duplicate.\n    duplicates = 0\n    for i in range(n - 1):\n        if s[i] == s[i + 1]:\n            duplicates += 1\n    print(total - duplicates)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n78\n--- want ---\n76"
+  }
+]

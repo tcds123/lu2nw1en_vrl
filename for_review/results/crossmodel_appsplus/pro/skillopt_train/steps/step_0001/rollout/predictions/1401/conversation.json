@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    # Remove consecutive duplicates to simplify\n    compressed = []\n    for ch in s:\n        if not compressed or compressed[-1] != ch:\n            compressed.append(ch)\n    m = len(compressed)\n    \n    # dp[i][j] = min operations to delete compressed[i:j+1]\n    dp = [[0] * m for _ in range(m)]\n    \n    for i in range(m):\n        dp[i][i] = 1\n    \n    for length in range(2, m + 1):\n        for i in range(m - length + 1):\n            j = i + length - 1\n            # Case 1: delete first character separately\n            dp[i][j] = 1 + dp[i+1][j]\n            \n            # Case 2: try to match compressed[i] with some k > i\n            for k in range(i+1, j+1):\n                if compressed[i] == compressed[k]:\n                    # The cost to delete segment i..k together with some later parts\n                    # We can think of merging dp[i+1][k-1] + dp[k][j]\n                    # But careful: If we match i and k, we can delete them together in one operation\n                    # if everything between them is deleted first.\n                    # So cost = dp[i+1][k-1] + dp[k][j]\n                    # But if i+1 > k-1, dp[i+1][k-1] = 0\n                    left_cost = dp[i+1][k-1] if i+1 <= k-1 else 0\n                    candidate = left_cost + dp[k][j]\n                    if candidate < dp[i][j]:\n                        dp[i][j] = candidate\n    \n    print(dp[0][m-1])\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

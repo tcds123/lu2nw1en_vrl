@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        cnt = {}\n        for i in range(m):\n            a = int(data[idx]); idx += 1\n            p = a.bit_length() - 1\n            cnt[p] = cnt.get(p, 0) + 1\n        ans = 0\n        for b in range(61):\n            if n & (1 << b):\n                need = 1\n                for s in range(b, -1, -1):\n                    if s in cnt:\n                        take = min(cnt[s], need >> (b - s))\n                        need -= take << (b - s)\n                        cnt[s] -= take\n                        if cnt[s] == 0:\n                            del cnt[s]\n                        if need == 0:\n                            break\n                if need > 0:\n                    for s in range(b + 1, 61):\n                        if s in cnt:\n                            cnt[s] -= 1\n                            if cnt[s] == 0:\n                                del cnt[s]\n                            for ss in range(s - 1, b - 1, -1):\n                                ans += 1\n                                cnt[ss] = cnt.get(ss, 0) + 1\n                            cnt[b] = cnt.get(b, 0) + 1\n                            need = 0\n                            break\n                    if need > 0:\n                        ans = -1\n                        break\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n-1\n1\n--- want ---\n2\n-1\n0"
+  }
+]

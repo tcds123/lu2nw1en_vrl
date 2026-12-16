@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # For lengths 1 through n, each digit can be 7 or 8\n    # So for length k, there are 2^k numbers.\n    # Total = 2^1 + 2^2 + ... + 2^n = 2*(2^n - 1) = 2^(n+1) - 2\n    total = (1 << (n + 1)) - 2\n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

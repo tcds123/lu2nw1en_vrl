@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\nfrom typing import List\n\ndef minRefuelStops(target: int, startFuel: int, stations: List[List[int]]) -> int:\n    # If we can reach the target with initial fuel, no stops needed\n    if startFuel >= target:\n        return 0\n    \n    # Add target as a \"station\" with 0 fuel to simplify logic\n    stations.append([target, 0])\n    \n    fuel = startFuel\n    prev_pos = 0\n    stops = 0\n    # Max heap to store passed stations' fuel amounts\n    heap = []\n    \n    for pos, fuel_at_station in stations:\n        # Fuel consumed to reach this station\n        fuel -= (pos - prev_pos)\n        \n        # While we don't have enough fuel to reach this station,\n        # refuel from stations we've passed (largest fuel first)\n        while fuel < 0 and heap:\n            fuel += -heapq.heappop(heap)\n            stops += 1\n        \n        # If we still can't reach, it's impossible\n        if fuel < 0:\n            return -1\n        \n        # Add this station's fuel to the heap (we may refuel here later)\n        heapq.heappush(heap, -fuel_at_station)\n        prev_pos = pos\n    \n    return stops\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    \n    idx = 0\n    t = int(data[idx]); idx += 1\n    \n    for _ in range(t):\n        target = int(data[idx]); idx += 1\n        startFuel = int(data[idx]); idx += 1\n        n = int(data[idx]); idx += 1\n        \n        stations = []\n        for _ in range(n):\n            pos = int(data[idx]); idx += 1\n            fuel = int(data[idx]); idx += 1\n            stations.append([pos, fuel])\n        \n        result = minRefuelStops(target, startFuel, stations)\n        sys.stdout.write(str(result) + '\\n')\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

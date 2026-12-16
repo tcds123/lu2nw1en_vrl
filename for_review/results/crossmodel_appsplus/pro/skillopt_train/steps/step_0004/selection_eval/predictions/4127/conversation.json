@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = list(sys.stdin.buffer.read().split())\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    # dp[i][r][c] - max length of subarray ending at i, with remainder r, using exactly c operations.\n    # We'll keep only previous row to save memory.\n    # Initialize previous row with -inf for all r and c, except for the first element.\n    INF_NEG = -10**9\n    prev = [[INF_NEG] * (m + 1) for _ in range(k)]\n    \n    first_mod = a[0] % k\n    # For the first element, cost to change to remainder r\n    for r in range(k):\n        diff = (r - first_mod) % k\n        # The change needed to make a[0] have remainder r is the minimum of diff and k - diff\n        cost = min(diff, k - diff)\n        if cost <= m:\n            prev[r][cost] = 1\n    \n    ans = 1  # at least one element\n    for i in range(1, n):\n        cur = [[INF_NEG] * (m + 1) for _ in range(k)]\n        cur_mod = a[i] % k\n        for r in range(k):\n            # cost to change a[i] to remainder r\n            diff = (r - cur_mod) % k\n            cost = min(diff, k - diff)\n            if cost > m:\n                continue\n            # Option 1: start new subarray at i\n            cur[r][cost] = max(cur[r][cost], 1)\n            # Option 2: extend subarrays from i-1\n            for used in range(m - cost + 1):\n                if prev[r][used] != INF_NEG:\n                    cur[r][used + cost] = max(cur[r][used + cost], prev[r][used] + 1)\n        # update answer\n        for r in range(k):\n            for c in range(m + 1):\n                if cur[r][c] > ans:\n                    ans = cur[r][c]\n        prev = cur\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

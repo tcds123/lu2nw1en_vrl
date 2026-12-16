@@ -1,0 +1,90 @@
+{
+  "reasoning": "Applying merge rules: Failure patches (Group 1) take absolute priority and handle truncation/output-format issues. Success patches (Group 2) are kept only if they don't conflict or duplicate Group 1 edits. All Group 1 edits are carried forward. For Group 2, I am keeping all 10 success edits as they address distinct algorithmic/pattern topics not mentioned in Group 1 and do not conflict with the output-formatting strictness added by Group 1. I am preserving the support_count and source_type for each edit.",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n## Final Code Block Sanity Checklist\n- Before sending your response, verify the code block has a proper opening fence ````python` and a closing fence ```` ` on its own line at the end.\n- Check that there is NO text (not even a newline) after the closing fence.\n- Run your program in your head and confirm it reaches a `print(...)` or `sys.stdout.write(...)` statement that delivers the final answer. If the program can exit without printing, fix it.\n- If you cannot finish the code block, delete all preceding commentary immediately to free tokens for the closing fence and final statements.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Output Type Verification\n- Before finalising your solution, inspect the sample output given in the problem. Determine the exact Python type required: integer, float, string with quotes, list, etc.\n- If the expected output is a list (e.g., `[0]`, `[ [1, 2], [3, 4] ]`), you MUST print a Python list using `print(your_list)` or `print(result)`. Do NOT print a bare integer or string, even if the list contains a single element.\n- Trace your code on the sample input and compare your printed output character-by-character with the sample output. Correct any mismatch before finalising.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "### Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code.\n- When printing numbers, especially floating-point, avoid unnecessary trailing zeros (e.g., print the result as 166.0, not 166.0000000000). Match the sample output format exactly.",
+      "content": "### Output — ABSOLUTE REQUIREMENT\n- Your ENTIRE response must be EXACTLY one ````python ... ```` code block. No text before ````python`, no text after ```` `.\n- The block must contain ONLY valid, complete Python code. No markdown, no natural-language commentary, no partial thoughts. The closing ```` ` must be the final characters of your response.\n- If you are running out of output tokens, DELETE ALL non-code text IMMEDIATELY to ensure the code block is complete and correctly closed.\n- When printing numbers, especially floating-point, avoid unnecessary trailing zeros (e.g., print as 166.0, not 166.0000000000). Match the sample output format exactly.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Self-Correction Protocol for Truncation\n- If your code block is getting long, stop generating commentary and immediately write the remaining code lines.\n- The last three lines of your response must be: a valid Python statement (e.g., `print(ans)` or `sys.stdout.write(out)`), a newline, and the closing ```` ` fence.\n- Never write `# TODO` or `...` (ellipsis) in the code; always provide complete, runnable code.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "## Stack-Based Pair Cancellation\n- When a game allows removing two identical adjacent elements, use a stack: push each character; if it matches the stack top, pop and increment a move counter. The parity of total moves determines the winner (first wins if odd, else second). This greedy cancellation also finds the maximum number of removals when order doesn't affect the count.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Divisor Iteration for Construction Problems\n- When constructing a sequence with a target sum and maximizing GCD (or similar divisor constraints), iterate over all divisors of n up to sqrt(n). For each divisor `d`, also consider its pair `n//d`. Check feasibility conditions (e.g., minimum sum) and keep the best valid divisor.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Sum of K Distinct Odd Integers\n- The minimum sum of k distinct positive odd integers is k^2. Additionally, the sum of k odd integers has parity equal to parity of k. So n can be expressed iff `n >= k^2` and `n % 2 == k % 2`.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Two-Pointer Greedy from Both Ends\n- For games where players repeatedly take the larger of the leftmost or rightmost element in an array, simulate with two pointers `l = 0`, `r = n-1`. Compare `arr[l]` and `arr[r]`, take the larger, and move the corresponding pointer inward. Toggle player after each move. This runs in O(n).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Subsequence Matching via Target String\n- When verifying if a sequence of words with a fixed wrapper (e.g., `<3word<3...`) exists as a **subsequence** in a noisy message, explicitly build the full expected pattern string and then perform a single linear scan through the message, advancing a pointer on matches. This avoids error-prone regex or piecemeal logic.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Incremental Threshold Precomputation for Max-Weight Queries\n- For problems that count structures (walks, paths, subgraphs) where the **cost is defined as the maximum edge weight** and queries ask \"how many when cost = X?\", precompute the answer for all possible thresholds by adding edges in order of increasing weight. At each step, update a connectivity/count structure and record `total_leq[T]`. Then answer each X with `total_leq[X] - total_leq[X-1]`.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Circular Forbidden Intervals\n- When counting the number of cyclic shifts that avoid placing certain marked indices within the first half (or any contiguous segment), derive a forbidden interval for each marked index: `[ (i - half + 1) mod n , i ]`. Collect all intervals, split wrap-around intervals into two, sort by left endpoint, and merge overlapping or adjacent intervals. The number of valid shifts is `n - sum(merged_interval_lengths)`.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Precomputation of Lookup Tables\n- When a function is called many times (e.g., largest prime factor for every X1) or a value is needed modulo m for many different exponents, precompute the results into an array at the start of `solve()`. Example: precompute SPF (smallest prime factor) up to `MAX = 10**6` via a modified sieve; or precompute `pow10[i] = (pow10[i-1] * 10) % m` to answer shifted-number queries in O(1).\n- Precomputing factorials up to the maximum constraint and caching them in a list avoids repeated multiplication.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Checkerboard Parity for Local Constraints\n- For grid problems where adjacent cells cannot share the same value and you are allowed to increment each cell by at most 1, consider the parity of `(i + j)`. If a cell's current value has the same parity as `(i + j)`, leave it; otherwise increment it by 1. This guarantees that orthogonal neighbours always have different parity and therefore different values. The technique works whenever the operation is `+0` or `+1` and the goal is to break ties.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Binary Search on the Answer\n- When the problem asks for the maximum (or minimum) `X` that satisfies a monotonic condition, frame a predicate `can(X)` that returns `True` if achieving `X` is feasible and `False` otherwise. Binary search `X` over a safe range (e.g., `0` to `10**13`). For maximization, use the pattern:\n  ```python\n  low, high = 0, some_upper_bound\n  while low < high:\n      mid = (low + high + 1) // 2\n      if can(mid):\n          low = mid\n      else:\n          high = mid - 1\n  print(low)\n  ```\n- This is especially useful when the cost/value depends on accumulated resources or budgets (e.g., make `X` hamburgers with `r` rubles).",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem: 'c' → \"ff\" and 'k' → \"gg\" are the only conversions. A unique string contains neither 'c' nor 'k'. We need to count how many original strings could produce the given string.\n\nKey insight: Only consecutive runs of 'f' or 'g' matter. Each \"ff\" could have come from 'c' or stayed as \"ff\". Each \"gg\" could have come from 'k' or stayed as \"gg\". For a run of length L, the number of ways to tile it with dominoes (length 2) and monominoes (length 1) is the Fibonacci-like recurrence: ways(L) = ways(L-1) + ways(L-2), with ways(0)=1, ways(1)=1.\n\nThis is exactly Fibonacci: ways(L) = Fib(L+1).\n\n```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    MOD = 10**9 + 7\n    \n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n    \n    # Count ways to tile runs of 'f' and 'g' with pieces of length 1 or 2\n    # ways(L) = Fibonacci(L+1)\n    n = len(s)\n    if n == 0:\n        print(1)\n        return\n    \n    # Precompute Fibonacci up to n+1\n    fib = [0] * (n + 2)\n    fib[0] = 1\n    if n + 1 >= 1:\n        fib[1] = 1\n    for i in range(2, n + 2):\n        fib[i] = (fib[i-1] + fib[i-2]) % MOD\n    \n    result = 1\n    i = 0\n    while i < n:\n        if s[i] in 'fg':\n            j = i\n            while j < n and s[j] == s[i]:\n                j += 1\n            length = j - i\n            result = (result * fib[length]) % MOD\n            i = j\n        else:\n            i += 1\n    \n    print(result)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

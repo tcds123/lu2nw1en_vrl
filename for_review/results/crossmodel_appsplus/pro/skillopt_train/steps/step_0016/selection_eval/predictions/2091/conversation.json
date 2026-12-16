@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    total = sum(a)\n    max_a = max(a)\n    \n    # total sum must be even (each operation subtracts 2)\n    if total % 2 != 0:\n        print(\"NO\")\n        return\n    \n    # largest element must not exceed total/2,\n    # otherwise we would have to pair it with itself\n    if max_a > total // 2:\n        print(\"NO\")\n        return\n    \n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n\n    # A rainbow array has the form:\n    # a1 ones, a2 twos, ..., a7 sevens, a6 sixes, ..., a1 ones\n    # Total length = 2*(a1+a2+a3+a4+a5+a6) + a7\n    # Let S = a1+a2+a3+a4+a5+a6. Then N = 2*S + a7.\n    # Each ai >= 1, so S >= 6 and a7 >= 1.\n    # For a fixed S, the number of solutions to a1+...+a6 = S with each >= 1\n    # is C(S-1, 5). a7 is then determined as N - 2*S, which must be >= 1.\n    # So we need 2*S <= N-1, i.e., S <= (N-1)//2, and S >= 6.\n\n    ans = 0\n    max_S = (N - 1) // 2\n    if max_S >= 6:\n        S = max_S\n        # Compute C(S-1, 5) mod MOD\n        # S-1 >= 5, so this is valid\n        num = 1\n        for i in range(5):\n            num = num * (S - 1 - i) % MOD\n        den = 1\n        for i in range(1, 6):\n            den = den * i % MOD\n        # Fermat's little theorem for inverse\n        inv_den = pow(den, MOD - 2, MOD)\n        ans = num * inv_den % MOD\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n1.0"
+  }
+]

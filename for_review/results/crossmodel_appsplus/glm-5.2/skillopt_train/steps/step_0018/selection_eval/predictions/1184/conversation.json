@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Key insight: For each flower, compute squared distances to both fountains. Sort flowers by distance to fountain 1. For each split point, all flowers up to index i are covered by fountain 1 (radius = max d1 among them), and the rest by fountain 2 (radius = max d2 among remaining). Precompute suffix max of d2, then iterate all split points in O(n log n).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    x1 = int(data[idx]); idx += 1\n    y1 = int(data[idx]); idx += 1\n    x2 = int(data[idx]); idx += 1\n    y2 = int(data[idx]); idx += 1\n    \n    d1_list = []\n    d2_list = []\n    for i in range(n):\n        xi = int(data[idx]); idx += 1\n        yi = int(data[idx]); idx += 1\n        dx1 = xi - x1\n        dy1 = yi - y1\n        dx2 = xi - x2\n        dy2 = yi - y2\n        d1_list.append(dx1*dx1 + dy1*dy1)\n        d2_list.append(dx2*dx2 + dy2*dy2)\n    \n    # Sort flowers by distance to fountain 1\n    flowers = sorted(zip(d1_list, d2_list), key=lambda x: x[0])\n    \n    # Suffix max of d2: suffix_max[i] = max d2 for flowers[i:]\n    suffix_max = [0] * (n + 1)\n    suffix_max[n] = 0\n    for i in range(n - 1, -1, -1):\n        suffix_max[i] = max(suffix_max[i + 1], flowers[i][1])\n    \n    # Case: all flowers covered by fountain 2\n    ans = suffix_max[0]\n    \n    # Case: flowers[0..i] covered by fountain 1, rest by fountain 2\n    max_d1 = 0\n    for i in range(n):\n        max_d1 = max(max_d1, flowers[i][0])\n        r2_sq = suffix_max[i + 1]\n        total = max_d1 + r2_sq\n        if total < ans:\n            ans = total\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

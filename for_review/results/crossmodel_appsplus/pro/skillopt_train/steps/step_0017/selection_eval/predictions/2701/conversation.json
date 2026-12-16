@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    t = data[1]\n\n    # Quick check: characters must have the same multiset\n    if sorted(s) != sorted(t):\n        print(-1)\n        return\n\n    # Build swap requirements\n    mapping = {}\n    swaps = []\n    used = [False] * 26\n\n    for a, b in zip(s, t):\n        if a == b:\n            continue\n        if a > b:\n            a, b = b, a\n        # now a < b, we need a pair (a, b)\n        if a not in mapping:\n            mapping[a] = b\n        elif mapping[a] != b:\n            # conflicting requirement\n            print(-1)\n            return\n\n    # Verify consistency: if a maps to b, then b must map to a, and no other mappings.\n    mapped_pairs = set()\n    for a, b in mapping.items():\n        if b in mapping and mapping[b] != a:\n            print(-1)\n            return\n        # Ensure no other mapping involves b except the reverse\n        if b < a:\n            # handled in previous check\n            pass\n        if (b, a) not in mapped_pairs and (a, b) not in mapped_pairs:\n            mapped_pairs.add((a, b))\n\n    # Now all required pairs are consistent.\n    # Output the pairs.\n    print(len(mapped_pairs))\n    for a, b in mapped_pairs:\n        print(a, b)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\na b\n--- want ---\n-1"
+  }
+]

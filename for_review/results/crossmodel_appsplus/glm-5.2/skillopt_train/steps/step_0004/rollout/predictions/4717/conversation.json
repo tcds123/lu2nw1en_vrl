@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = []\n    b = []\n    c = []\n    idx = 1\n    for i in range(n):\n        ai = int(data[idx]); bi = int(data[idx+1]); ci = int(data[idx+2])\n        idx += 3\n        a.append(ai)\n        b.append(bi)\n        c.append(ci)\n    \n    # Sort by (b + c) descending, tie-break by b descending\n    order = sorted(range(n), key=lambda i: (-(b[i] + c[i]), -b[i]))\n    \n    total_a = 0\n    best = 0\n    for i in order:\n        total_a += a[i]\n        finish = total_a + b[i] + c[i]\n        if finish > best:\n            best = finish\n    \n    sys.stdout.write(str(best) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

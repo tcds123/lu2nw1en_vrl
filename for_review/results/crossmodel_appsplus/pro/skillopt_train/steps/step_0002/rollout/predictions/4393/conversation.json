@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    A, B, C, D = map(int, data[:4])\n    \n    ans = 0\n    # We need x in [A, B], y in [B, C], z in [C, D] with x + y > z.\n    # Equivalent: fix x and y? Too slow if constraints are large (up to 5e5).\n    # Better: consider pairs (x, y) and condition z < x + y.\n    # For each possible sum s = x + y, we need count of z in [C, D] with z < s.\n    # Also x in [A, B], y in [B, C].\n    # Sum s ranges from A+B to B+C.\n    # Let f(s) = number of pairs (x, y) with x in [A, B], y in [B, C], x+y = s.\n    # Then ans = sum_{s} f(s) * number of z in [C, D] with z < s.\n    \n    max_sum = B + C\n    # We'll compute f via convolution-like counting but since ranges are contiguous, we can derive it directly.\n    # x range length = B - A + 1, y range length = C - B + 1.\n    # For a fixed s, the number of valid x such that y = s - x is in [B, C] is:\n    # x must be in [max(A, s - C), min(B, s - B)].\n    # So f(s) = max(0, min(B, s - B) - max(A, s - C) + 1).\n    \n    # We'll iterate s from A+B to B+C, but that could be up to 1e6, which is acceptable.\n    ans = 0\n    for s in range(A + B, B + C + 1):\n        low = max(A, s - C)\n        high = min(B, s - B)\n        if low <= high:\n            cnt_xy = high - low + 1\n            # z must be < s, and in [C, D]\n            # maximum allowed z = min(D, s - 1)\n            # minimum z = C\n            max_z = min(D, s - 1)\n            if max_z >= C:\n                cnt_z = max_z - C + 1\n                ans += cnt_xy * cnt_z\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

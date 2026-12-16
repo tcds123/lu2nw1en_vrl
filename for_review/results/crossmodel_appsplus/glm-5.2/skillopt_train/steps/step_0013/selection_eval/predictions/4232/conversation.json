@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(x) for x in data[2:2+k]]\n    \n    # Available seat blocks by size\n    c4 = n          # blocks of size 4: {1,2,3,4} or {5,6,7,8}\n    c3 = 2 * n      # blocks of size 3: {1,2,3}, {2,3,4}, {5,6,7}, {6,7,8}\n    c2 = 3 * n      # blocks of size 2: {1,2},{3,4},{5,6},{7,8}\n    c1 = 4 * n      # blocks of size 1: {1},{4},{5},{8}\n    \n    # Sort groups descending so large groups are placed first\n    a.sort(reverse=True)\n    \n    for s in a:\n        if s >= 4:\n            full = s // 4\n            use = min(full, c4)\n            c4 -= use\n            s -= 4 * use\n            if s >= 4:\n                # Not enough size-4 blocks, fail\n                print(\"NO\")\n                return\n        \n        if s >= 3:\n            full = s // 3\n            use = min(full, c3)\n            c3 -= use\n            s -= 3 * use\n            if s >= 3:\n                print(\"NO\")\n                return\n        \n        if s >= 2:\n            full = s // 2\n            use = min(full, c2)\n            c2 -= use\n            s -= 2 * use\n            if s >= 2:\n                print(\"NO\")\n                return\n        \n        if s >= 1:\n            use = min(s, c1)\n            c1 -= use\n            s -= use\n            if s >= 1:\n                print(\"NO\")\n                return\n    \n    print(\"YES\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

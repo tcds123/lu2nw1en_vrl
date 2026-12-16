@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n    # Total possible positions to insert one of 26 letters: (n+1) * 26\n    total = (n + 1) * 26\n    # Subtract duplicates: each original character s[i] appears in n+1 positions\n    # but inserting the same character immediately before or after it creates the\n    # same string. For each character in s, we overcount by 1 (the position right\n    # before it yields the same as the position right before the previous\n    # occurrence? Actually, the duplicate occurs when we insert the same letter\n    # as an existing one in a position adjacent to it. More precisely, for each\n    # index i, inserting s[i] at position i yields the same string as inserting\n    # s[i] at position i+1. So there are exactly n duplicates.\n    duplicates = n\n    ans = total - duplicates\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

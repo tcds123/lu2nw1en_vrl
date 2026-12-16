@@ -1,0 +1,75 @@
+{
+  "reasoning": "Failure patches take priority. All 5 failure-driven edits target distinct text regions (LeetCode input parsing, output format, single-value output, boolean output, trailing whitespace) and are preserved verbatim. All 5 success-driven edits introduce new algorithmic patterns (Global Total Minus Per-Element Contribution, Sorted Alternating Interleave Feasibility, Binary Search on Answer with Counting Feasibility, Event-Based Sweep Line, Reverse BFS/Running Offset/Diff Array/Group by Structural Invariant) not addressed by any failure edit, so they are included. No deduplication needed as the two groups cover completely disjoint topics. No edits target the SLOW_UPDATE protected section.",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+      "content": "- **LeetCode-style array inputs (NO length prefix)**: When a LeetCode problem takes a single array argument (e.g., `nums: List[int]`), the stdin contains ONLY the array elements as space-separated integers, with NO length prefix. Read all tokens: `nums = list(map(int, sys.stdin.read().split()))`. Do NOT treat `data[0]` as the array length.\n- **LeetCode-style grid/matrix inputs (NO dimension prefix)**: When a LeetCode problem takes a 2D grid (e.g., `dungeon: List[List[int]]`), the stdin contains grid rows as space-separated integers, one row per line, WITHOUT `m` and `n` on the first line. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line: `grid = [list(map(int, line.split())) for line in lines if line.strip()]`. Do NOT assume dimensions are given. For a grid + list input (e.g., `graph` + `initial`), the grid rows come first, then the list on the last line.\n- **LeetCode-style multi-array inputs**: When a LeetCode problem takes multiple array arguments (e.g., `nums1: List[int], nums2: List[int]`), the stdin typically contains each array on a separate line. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line as a separate array. Do NOT assume length prefixes precede each array.\n- **LeetCode-style array + scalar inputs**: When a LeetCode problem takes an array and a scalar (e.g., `nums: List[int], p: int`), the stdin contains the array elements followed by the scalar, with NO length prefix. Read all tokens: `data = sys.stdin.read().split()`, then `arr = list(map(int, data[:-1]))` and `scalar = int(data[-1])`.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+      "content": "- **Output Separator**: Do NOT assume the output separator matches the input separator. If the input uses tabs, the expected output may use spaces. Always check the sample output to determine the exact separator (spaces, tabs, commas, etc.) and match it precisely.\n- **Float vs Integer Output**: When the expected output shows values with `.0` suffix (e.g., `1.0 1.0` or `2.0 3.0 4.0`), you MUST output floats, not integers. Use `print(' '.join(f'{x:.1f}' for x in result))` or `print(f'{result:.1f}')` to match. Conversely, if the expected output is plain integers (e.g., `1 1`), do NOT add `.0`. Always match the example format exactly — check whether the expected output has decimal points.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.",
+      "content": "- **Single-value LeetCode output (CRITICAL — most common error)**: When a problem has a `class Solution` scaffold, the expected output is almost ALWAYS the Python `repr()` of the return value, wrapped in brackets. Before writing output, CHECK the expected output in the examples: if it shows `[9]`, `[0]`, `[1]`, `[False]`, `[True]`, you MUST output `print(f'[{result}]')` for integers/booleans, NOT `print(result)`. For a string return: `print('[' + repr(result) + ']')`. This is the #1 most common output format error — when in doubt with a LeetCode scaffold, ALWAYS wrap in brackets.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.",
+      "content": "- **Boolean Output**: When a problem expects a boolean result, match the exact format shown in the examples. LeetCode-style problems with `class Solution` scaffold almost ALWAYS expect bracketed Python repr: `[True]` or `[False]` (capitalized). Use `print(f'[{result}]')` which produces `[True]`/`[False]`. If the expected output shows lowercase `true`/`false` (no brackets), use `print('true' if result else 'false')`. Check the expected output carefully — if it has brackets, include them.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append \"\\n\" to the final output. When using `print()`, the newline is automatic.",
+      "content": "- **No Trailing Whitespace on Lines**: Do NOT append trailing spaces or tabs to output lines unless the expected output explicitly shows them. When joining values with a separator, ensure no extra separator or whitespace is added at the end of each line. For example, use `' '.join(vals)` not `' '.join(vals) + ' '`.",
+      "support_count": 1,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Telescoping Sum Simplification",
+      "content": "\n### Global Total Minus Per-Element Contribution\nWhen asked to compute an answer for each element after removing it (e.g., count pairs among all other elements), compute the global total once, then subtract the removed element's contribution. For counting equal-value pairs: `total = sum(c*(c-1)//2 for c in counts)`, and removing one element of value `v` with count `c` gives `total - (c-1)`. This is O(n) instead of O(n^2) per element:\n```python\nfrom collections import Counter\ncnt = Counter(a)\ntotal = sum(v * (v - 1) // 2 for v in cnt.values())\nfor x in a:\n    ans = total - (cnt[x] - 1)  # removing x reduces its group's pairs by (c-1)\n```",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Phase-Tracking State Machine",
+      "content": "\n### Sorted Alternating Interleave Feasibility\nWhen two groups must be interleaved in non-decreasing order with no same-group adjacency (e.g., boys/girls by height), sort both arrays and check both possible starting patterns. For pattern starting with group A: verify `A[i] <= B[i]` for all i, and `B[i] <= A[i+1]` for all i < n-1. If either pattern works, the answer is YES:\n```python\nb.sort(); g.sort()\nok1 = all(b[i] <= g[i] for i in range(n)) and all(g[i] <= b[i+1] for i in range(n-1))\nok2 = all(g[i] <= b[i] for i in range(n)) and all(b[i] <= g[i+1] for i in range(n-1))\nans = \"YES\" if (ok1 or ok2) else \"NO\"\n```",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Binary Search on Answer with Greedy Feasibility",
+      "content": "### Binary Search on Answer with Counting Feasibility\nWhen asked to find the k-th smallest/largest element in an implicit sorted structure (e.g., multiplication table where element[i][j] = i*j), binary search on the answer value. For each candidate `x`, count how many elements are ≤ `x` in O(n) by summing per-row contributions:\n```python\nlo, hi = 1, n * m\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    cnt = sum(min(mid // i, m) for i in range(1, n + 1))\n    if cnt >= k:\n        ans = mid; hi = mid - 1\n    else:\n        lo = mid + 1\n```\nThis converts an O(n*m) enumeration into O(n log(n*m)). The feasibility function counts elements ≤ `x` without generating them.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Binary Search on Answer with Counting Feasibility",
+      "content": "### Event-Based Sweep Line for Interval Counting\nWhen finding the point in time with the maximum number of overlapping intervals (e.g., birth/death years), convert each interval [b, d) into two events: (b, +1) and (d, -1). Sort events by time, then sweep while accumulating a running count. Track the maximum count and the earliest time it occurs:\n```python\nevents = []\nfor b, d in intervals:\n    events.append((b, 1))   # interval starts\n    events.append((d, -1))  # interval ends (exclusive)\nevents.sort()\ncurrent = 0\nbest_count = -1\nbest_year = 0\ni = 0\nwhile i < len(events):\n    year = events[i][0]\n    while i < len(events) and events[i][0] == year:\n        current += events[i][1]\n        i += 1\n    if current > best_count:\n        best_count = current\n        best_year = year\n```\nThis is O(n log n) and handles the tie-breaking (minimum year) naturally by processing all events at the same timestamp together before checking the maximum.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Simulation with Cycle Detection",
+      "content": "\n### Reverse BFS for Irreversible Operations\nWhen forward operations are irreversible or have high branching factor (e.g., multiply by 2, subtract 1), but reverse operations are deterministic and cheap (e.g., divide by 2 if even, add 1), BFS from the **target** back to the **source** is often more efficient. Each state has at most 2 reverse transitions instead of 2 forward ones, and the search space is bounded by the target value:\n```python\nfrom collections import deque\ndist = {target: 0}\ndq = deque([target])\nwhile dq:\n    cur = dq.popleft()\n    if cur == source:\n        return dist[cur]\n    # reverse op 1: cur came from cur + 1\n    if cur + 1 not in dist: dist[cur + 1] = dist[cur] + 1; dq.append(cur + 1)\n    # reverse op 2: cur came from cur * 2 (only if even)\n    if cur % 2 == 0 and cur // 2 not in dist:\n        dist[cur // 2] = dist[cur] + 1; dq.append(cur // 2)\n```\nThis works when the reverse operation uniquely determines the predecessor.\n\n### Running Offset for Repeated Minimum Subtraction\nWhen repeatedly subtracting the minimum non-zero element from all elements (e.g., \"find min, subtract from all, repeat\"), sort the array once and track a cumulative offset. Each step's output is `sorted[i] - offset` for the next unprocessed element. Elements already ≤ offset are zero and skipped:\n```python\na.sort()\noffset = 0\ni = 0\nfor _ in range(k):\n    while i < n and a[i] - offset <= 0:\n        i += 1\n    if i < n:\n        val = a[i] - offset\n        print(val)\n        offset += val\n    else:\n        print(0)\n```\nThis is O(n log n + k) instead of O(n*k).\n\n### Diff Array + Contiguous Block for Single-Range-Add Feasibility\nWhen checking if at most one range-add operation can transform array `a` into `b`, compute `diff[i] = b[i] - a[i]`. The operation is feasible iff: (1) no `diff[i] < 0` (can't subtract), and (2) the positive elements form at most one contiguous block (single range). Count block transitions in a single pass:\n```python\ndiff = [b[i] - a[i] for i in range(n)]\nif any(d < 0 for d in diff):\n    return False\nblocks = 0\nin_block = False\nfor d in diff:\n    if d > 0:\n        if not in_block:\n            in_block = True\n            blocks += 1\n    else:\n        in_block = False\nreturn blocks <= 1\n```\n\n### Group by Structural Invariant for Grid/Path Problems\nWhen a problem involves paths or positions in a grid, identify a structural invariant (e.g., `row + col = k` for anti-diagonals, `y - x = s` for diagonals) that groups cells into equivalence classes. All cells in the same group share a property (e.g., same path position, same special value), reducing the problem to per-group decisions:\n```python\nfrom collections import defaultdict\ngroups = defaultdict(list)\nfor r in range(n):\n    for c in range(m):\n        groups[r + c].append(matrix[r][c])  # group by anti-diagonal\n# Now process each group independently\n```",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

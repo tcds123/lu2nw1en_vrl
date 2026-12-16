@@ -1,0 +1,34 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Recognizing when an iterative process can be collapsed into a mathematical formula (e.g., the position of last laddu = largest power of 2 ≤ K, or max arithmetic mean = longest segment of max element).",
+    "Simulating day-by-day expansion with accumulated capacity, using a while loop and prefix sums to track the total capacity of newly informed people.",
+    "Using brute-force over small search spaces (permutations of 3 elements) when constraints are tiny, rather than deriving complex logic.",
+    "Pairing smallest with largest in a sorted array to form equal-sum pairs (greedy pairing).",
+    "Employing DP with small state space (pos, current run length, seen flag) to check existence of exact-k property when n ≤ 100.",
+    "Case analysis on k (1, 2, ≥3) to simplify min-max segment problems: k=1 gives min of whole array; k=2 requires checking splits with prefix/suffix minima; k≥3 lets you isolate the max element.",
+    "Using bit_length to find the highest power of two ≤ n."
+  ],
+  "patch": {
+    "reasoning": "The batch demonstrates two powerful, recurrent patterns not yet in the skill: (1) problems where simulating an iterative process (odd-position elimination, rumor spreading) can be replaced by a direct formula or a single pass with prefix sums/accumulators, avoiding complex step-by-step simulation; (2) a case-analysis approach for segment-splitting problems where the answer depends only on small values of k (k=1,2,≥3), which dramatically simplifies the logic. These patterns appear in multiple trajectories and generalize to many competitive programming tasks.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Iterative Reduction to Formula\n- For processes that repeatedly select odd/even-indexed elements, find the invariant: the last remaining element's original position is the largest power of two ≤ n, computed as `1 << (n.bit_length() - 1)`.\n- For rumor-spreading or expansion simulations, maintain `known` count and total `capacity` of currently informed people. On each day, tell `min(remaining, capacity)` new people, then add the capacities of those newly informed using prefix sums or a running pointer. This avoids expensive queue-based day-by-day simulation.\n- When a process can be modeled as accumulating contributions over days/turns, prefer mathematical formulas or prefix aggregates over step-by-step loops with complex state."
+      },
+      {
+        "op": "append",
+        "content": "\n## Case Analysis for Segment Splitting\n- For problems asking to split an array into exactly k segments and maximize some function of the segments, analyze small k separately:\n  - **k = 1:** The answer is a property of the whole array (e.g., minimum, maximum, sum).\n  - **k = 2:** Check all possible split points via prefix/suffix arrays (e.g., prefix minima and suffix minima) in O(n).\n  - **k ≥ 3:** You can often isolate the best single element (max or min) by placing it alone in a segment, making the answer simply that extreme value."
+      },
+      {
+        "op": "append",
+        "content": "\n## Greedy Pairing in Sorted Arrays\n- To pair 2n positive integers into n pairs with equal sums, sort the array and pair the smallest with the largest, then the second-smallest with the second-largest, etc. This greedy strategy works whenever a valid pairing exists and the total sum is divisible by n."
+      },
+      {
+        "op": "append",
+        "content": "\n## Exact-k Property via Small DP\n- When n ≤ 100 and you need to assign unknown ('?') values to satisfy a constraint on the maximum consecutive run of a certain type, use DP with state = (current run length up to k, whether a run of exactly k has been seen). This checks reachability of the exact-k condition without complex case analysis."
+      }
+    ]
+  },
+  "source_type": "success"
+}

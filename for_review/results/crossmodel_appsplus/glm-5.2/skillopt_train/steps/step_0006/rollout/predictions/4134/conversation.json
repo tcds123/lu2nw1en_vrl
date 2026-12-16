@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n\n    # Parse into integer part and fractional part\n    if '.' in s:\n        int_part, frac_part = s.split('.', 1)\n    else:\n        int_part, frac_part = s, ''\n\n    # Remove leading zeros from integer part\n    int_stripped = int_part.lstrip('0')\n    # Remove trailing zeros from fractional part\n    frac_stripped = frac_part.rstrip('0')\n\n    # Combine all significant digits\n    if int_stripped:\n        digits = int_stripped + frac_stripped\n        exp = len(int_stripped) - 1\n    elif frac_stripped:\n        # Number is 0.something, find first non-zero digit\n        first_non_zero = 0\n        for ch in frac_part:\n            if ch != '0':\n                break\n            first_non_zero += 1\n        digits = frac_stripped\n        exp = -(first_non_zero + 1)\n    else:\n        # Number is zero\n        print('0')\n        return\n\n    # Remove trailing zeros from combined digits (e.g., from int part like \"100\" -> \"1\")\n    digits = digits.rstrip('0')\n\n    # Build mantissa a\n    if len(digits) == 1:\n        a = digits\n    else:\n        a = digits[0] + '.' + digits[1:]\n\n    # Build output\n    if exp == 0:\n        print(a)\n    else:\n        print(f\"{a}E{exp}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,89 @@
+{
+  "reasoning": "Failure-driven patches take priority. All 6 failure edits are preserved as-is. Success-driven patches cover distinct algorithmic patterns (Stack-Based Pattern Removal, Extremal Dominance, Running Remainder, 2D Prefix Sum, Iterative Tree Traversal, Precompute Per-Subset Merged Data, Modular Intermediate Values) not addressed by failure edits, so all 7 are included. One conflict: both groups insert after the 'Validate Recursive Formulas' target. The failure edit (Verify Greedy Selection Criteria, Verify Search Optimality, Verify Formula Against Examples) takes priority and is inserted first. The success edit (Modular Intermediate Values) is appended after the failure content to preserve both insights. Support counts and source types are carried forward.",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+      "content": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision. **Match the expected output type**: if the expected output shows `2.0` (float format), output `float(result)` or `f'{result}.0'` to match, even if the answer is mathematically an integer. If the expected output shows `2` (integer), output `int(result)`. Check ALL example outputs to determine whether integer or float format is expected.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.",
+      "content": "- **String return value LeetCode output**: When a LeetCode problem returns a string (e.g., `-> str`) and the expected output shows `[\"Radiant\"]` or `[\"x\"]`, you MUST output the bracketed repr format: `print('[' + repr(result) + ']')`. Do NOT print the raw string. The expected format wraps the string in Python `repr()` (with quotes) inside square brackets.",
+      "support_count": 1,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+      "content": "- **LeetCode-style array inputs (JSON format)**: When a LeetCode problem takes a single array argument (e.g., `arr: List[int]`), the stdin may contain a JSON-style array like `[3,3,3,3,5,5,5,2,2,7]`. Use `json.loads()` to parse it safely: `import json; arr = json.loads(sys.stdin.read().strip())`. Do NOT use `split()` and `int()` directly — this will crash on the bracket characters `[` and `]`. If the input is space-separated integers without brackets, fall back to `list(map(int, sys.stdin.read().split()))`.",
+      "support_count": 1,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.",
+      "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. (6) Greedy simulation that collects items in a single sweep per direction without reconsidering — when items unlock after collecting others, a single pass may miss newly-available items; re-scan or use BFS. (7) Digit-enumeration logic with off-by-one in prefix matching — carefully handle the case where the number itself qualifies vs. only smaller numbers qualify. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.\n- **Input Parsing Verification (Mandatory)**: Before writing code, verify your input parsing against ALL provided examples. For LeetCode-style problems with `arr: List[int], k: int`, the stdin is typically the array elements followed by k on a separate line — NO length prefix. Parse as `arr = list(map(int, data[:-1])), k = int(data[-1])`. Do NOT assume `data[0]` is the array length unless the problem explicitly states dimensions are given. Trace through: if example shows `Input: arr = [1,2], k = 3`, then stdin is `1 2\\n3` (3 tokens), NOT `2 1 2 3` (4 tokens with length prefix).",
+      "support_count": 3,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.",
+      "content": "- **Verify Greedy Selection Criteria**: When using a greedy approach with priority queues or sorted selection, verify that the selection key matches the problem's requirement exactly. A common error is selecting by the wrong attribute (e.g., sorting by row index when the problem requires sorting by seat width, or using a min-heap when a max-heap is needed). Before coding, write down: \"the greedy selects the element with the [smallest/largest] [attribute]\" and confirm this matches the problem statement word-for-word.\n- **Verify Search Optimality**: When using BFS or DFS to find a path, confirm the search explores states in an order that guarantees the optimal (e.g., shortest) path is found first. Standard BFS on unweighted graphs finds shortest paths, but if the state space includes a parameter that changes non-uniformly (e.g., step size varies), BFS may find *a* path but not the *minimum-step* path. If the problem asks for minimum steps, verify each transition has equal cost or use Dijkstra/weighted BFS. Also verify that the search terminates correctly and does not prune states that could lead to a better solution.\n- **Verify Formula Against Examples Before Submitting**: When deriving a mathematical formula (e.g., for GCD-based problems), test it against ALL provided examples by computing the result step-by-step. If the formula gives a different answer for ANY example, it is wrong. Do not assume the formula is correct just because it seems mathematically elegant — re-derive from the problem's definition. For example, if the problem says \"1 unit of power converts Z to 2Z\" (i.e., k units converts Z to (k+1)*Z), the power to reach a common value L from X is (L/X - 1) + (L/Y - 1), not (X+Y)/gcd(X,Y).\n- **Modular Intermediate Values in Hierarchical Computations**: When computing values up a tree or through hierarchical reduction (e.g., pairwise sum mod 10 at each level), properties at higher levels (e.g., whether a sum ≥ 10) depend on the **modded values** of children, not the raw sums. Always use the reduced/modded intermediate values when checking conditions at each level. Using raw sums instead of modded values is a common source of incorrect results.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+      "content": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.\n- **Mandatory Example Trace Before Code**: Before writing ANY code, compute the expected output for EACH provided example by hand using your proposed algorithm. If your hand-computed result does not match the example output, your algorithm is WRONG. Do NOT write code for a wrong algorithm — fix the algorithm first. If you cannot derive a correct formula from first principles, implement a brute-force or simulation approach that is guaranteed correct, even if slower.\n- **Brute-Force Fallback**: If a closed-form or greedy approach fails on ANY example, immediately switch to a brute-force, DP, or simulation approach. A correct but slower solution is strictly better than a fast wrong one. Do not spend excessive time trying to fix a broken formula.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Phase-Tracking State Machine",
+      "content": "### Stack-Based Pattern Removal\nWhen a problem requires repeatedly removing a fixed-length substring or pattern from a string (e.g., remove all \"abc\" substrings, re-scanning after each removal), use a single-pass stack instead of repeated string scanning. After pushing each character, check if the top of the stack matches the target pattern; if so, pop those elements:\n```python\nstack = []\nfor ch in s:\n    stack.append(ch)\n    if len(stack) >= 3 and stack[-3] == 'a' and stack[-2] == 'b' and stack[-1] == 'c':\n        stack.pop(); stack.pop(); stack.pop()\nresult = ''.join(stack)\n```\nThis is O(n) and handles nested/cascading removals correctly in a single pass.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Stack-Based Pattern Removal",
+      "content": "### Extremal Dominance in Games\nIn competitive games where each player holds a set of items and the player with the larger item wins each round (items are reusable), the player holding the global maximum item always wins. Since the maximum item can be replayed every turn and never lost, that player captures all opponent items eventually. The answer reduces to comparing who holds `max(all_items)` — no game simulation needed.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Extremal Dominance in Games",
+      "content": "### Running Remainder for Sequential Capacity Problems\nWhen items are placed into fixed-capacity containers (e.g., pages, buckets) across multiple groups/days, and leftover capacity carries over, track only the running remainder instead of simulating each container:\n```python\nrem = 0\nfor x in items:\n    total = rem + x\n    turns = total // capacity\n    rem = total % capacity\n    out.append(turns)\n```\nThis computes per-group overflow (page turns, bucket fills) in O(n) without tracking individual containers.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Binary Search on Answer with Greedy Feasibility",
+      "content": "### 2D Prefix Sum for Sub-rectangle Queries\nWhen answering queries about sub-rectangle sums (or iterating over all possible sub-rectangles/squares), precompute a 2D prefix sum array for O(1) range-sum queries:\n```python\n# Build: pref[i][j] = sum of grid[0..i-1][0..j-1]\npref = [[0]*(M+1) for _ in range(N+1)]\nfor i in range(1, N+1):\n    for j in range(1, M+1):\n        pref[i][j] = pref[i-1][j] + pref[i][j-1] - pref[i-1][j-1] + grid[i-1][j-1]\n# Query sum of sub-rectangle (r1,c1) to (r2,c2) inclusive:\n# s = pref[r2+1][c2+1] - pref[r1][c2+1] - pref[r2+1][c1] + pref[r1][c1]\n```\nThis enables iterating over all O(N²·M²) sub-rectangles with O(1) sum per rectangle, or O(N·M·min(N,M)) for all squares.",
+      "support_count": 5,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### 2D Prefix Sum for Sub-rectangle Queries",
+      "content": "### Iterative Tree Traversal (Avoid Recursion)\nFor tree problems on large trees (n up to 2·10⁵), use an explicit stack for DFS to build a parent array and traversal order, avoiding Python's recursion limit:\n```python\nparent = [0] * (n + 1)\norder = []\nstack = [root]\nparent[root] = -1\nwhile stack:\n    u = stack.pop()\n    order.append(u)\n    for v in adj[u]:\n        if parent[v] == 0:\n            parent[v] = u\n            stack.append(v)\n# Process bottom-up: for u in reversed(order)\n# Process top-down: for u in order\n```\nThis produces a valid topological order for tree DP without recursion.",
+      "support_count": 5,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Bitmask Subset DP for Small Category Counts",
+      "content": "### Precompute Per-Subset Merged Data for Small Category Counts\nWhen the number of distinct categories is very small (≤ ~6) and queries ask about arbitrary subsets of categories, precompute merged/combined data for ALL 2^k subsets upfront. Each element appears in 2^(k-1) subsets, so total precomputation is O(n · 2^(k-1)), which is tractable. Each query then becomes an O(1) bitmask lookup:\n```python\n# Group elements by category, sort each group\ncat_data = [[] for _ in range(k)]\n# ... populate and sort each cat_data[i] ...\n# Precompute merged sorted list for each subset mask\nsubset_merged = [None] * (1 << k)\nfor mask in range(1 << k):\n    merged = list(heapq.merge(*[cat_data[i] for i in range(k) if mask & (1<<i)], reverse=True))\n    subset_merged[mask] = merged\n# Query: build mask from query categories, lookup subset_merged[mask]\n```\nThis converts O(n) per-query work into O(1) after O(n · 2^(k-1)) precomputation.",
+      "support_count": 5,
+      "source_type": "success"
+    }
+  ]
+}

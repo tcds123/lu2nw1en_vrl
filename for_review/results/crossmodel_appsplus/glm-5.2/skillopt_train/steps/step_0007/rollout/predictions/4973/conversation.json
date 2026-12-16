@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    M = int(next(it))\n    K = int(next(it))\n    \n    base = 0\n    diff = [0] * (M + 2)\n    \n    for _ in range(K):\n        x1 = int(next(it))\n        y1 = int(next(it))\n        x2 = int(next(it))\n        y2 = int(next(it))\n        \n        dx = abs(x1 - x2)\n        dy = abs(y1 - y2)\n        base += 2 * dx + 2 * dy\n        \n        lo = min(y1, y2)\n        hi = max(y1, y2)\n        \n        if lo == hi:\n            diff[lo] += dy\n        else:\n            diff[lo] += dy\n            diff[hi] += dy\n            diff[lo + 1] -= dy\n            diff[hi] -= dy\n    \n    best = 0\n    cur = 0\n    for h in range(1, M + 1):\n        cur += diff[h]\n        if cur > best:\n            best = cur\n    \n    print(base - best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n22\n--- want ---\n16"
+  }
+]

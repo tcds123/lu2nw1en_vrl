@@ -1,0 +1,31 @@
+{
+  "reasoning": "Merging failure-priority patches with success patches. Failure patches (Group 1) take priority: kept all 5 failure edits (Simulation, DP Init, DSU Activation, Anti-Bloat, Pre-Output Type Check) with their higher support counts. Success patches (Group 2) deduplicated against failure content: the 'Anti-Bloat Code Block Rule' already covers code-only output, and 'Mandatory Pre-Output Type Check' covers output format fidelity, so success patches on these topics are dropped. Preserved successful patterns not addressed by failures: empty-input guard, sliding window, two-pointer, GCD DP, case analysis for k-segments, constraint-based DSU+toposort, and factorial number system. These represent distinct, cross-problem techniques not in the current skill. Protected section markers not present, so no restrictions applied. Success edits carry their trajectory-based support counts; failure edits retain merged counts. [optimizer-ranked: selected 3/12 edits]",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n## Mandatory Pre-Output Type Check\n- Immediately before writing the final print statement, inspect the problem's sample output to determine the EXACT Python type and format required. Ask yourself: \"Is the expected output a list (e.g., `[0]`, `[True]`), a bare integer, a float, a string with quotes, etc.?\"\n- If the sample output is a list, you MUST build a Python list and print it with `print(your_list)`. NEVER print a bare value.\n- If the sample output is a boolean-like list (`[True]`/`[False]`), similarly print a Python list containing a boolean.\n- If the output requires multiple lines of values per test case, ensure the order and separation match the sample exactly.\n- After writing your code, mentally trace the printed output for the given sample and compare it character-by-character against the expected output. If they differ, fix your print statement BEFORE finalizing.\n",
+      "source_type": "failure",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "\n## Anti-Bloat Code Block Rule\n- Your code block must contain ONLY executable Python code. Internal comments must be minimal: at most one short phrase per non-trivial line, and NEVER full sentences, explanations, or ASCII-art. Any natural-language commentary, roleplay, apologies, or rambling inside the block is FORBIDDEN and must be DELETED immediately. If you cannot fit the solution, remove ALL comments before removing code. A block bloated with prose will be truncated and fail instantly.\n",
+      "source_type": "failure",
+      "support_count": 7
+    },
+    {
+      "op": "append",
+      "content": "\n## DP Initialization for Min/Max Problems\n- When computing minimum/maximum values via DP, initialize `min` states to `INF = 10**9` (or larger) and `max` states to `-INF`. Clearly separate invalid states from valid zero-valued states. Before using a DP value, check it is not the sentinel to avoid propagating invalid states and getting wrong answers (e.g., reporting a smaller min than possible because INF + 1 was used).\n",
+      "source_type": "failure",
+      "support_count": 7
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "The budget is 3. I prioritized edits with the highest systematic impact and complementarity. Edit [4] (Mandatory Pre-Output Type Check) addresses a widespread, recurring failure pattern across many problems (outputting bare int instead of list, etc.) and is highly actionable, so it ranks first. Edit [3] (Anti-Bloat Code Block Rule) is crucial for the strict output format required by the skill's absolute rule, preventing instant failure from bloated code blocks. Edit [1] (DP Initialization) addresses a general, recurring bug in DP problems (invalid state propagation) with clear guidance, making it the third choice. Other edits like [0], [2], [6], [7], [8], [9], [10], [11] are more tied to specific problem types and less general. Edit [5] has low support and addresses an edge case rather than a widespread pattern.",
+    "selected_indices": [
+      4,
+      3,
+      1
+    ]
+  }
+}

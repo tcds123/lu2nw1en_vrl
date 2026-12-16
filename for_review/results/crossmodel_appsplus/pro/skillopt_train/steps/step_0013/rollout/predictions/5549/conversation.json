@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    out = []\n    rem = 0  # names remaining on the current page before today's writing\n    \n    for _ in range(n):\n        a = int(next(it))\n        total = a + rem\n        pages = total // m\n        out.append(str(pages))\n        rem = total % m\n        \n    sys.stdout.write(' '.join(out))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Deriving a simple O(1) or O(n) mathematical/structural insight instead of simulating complex state (e.g., (n+1)//2 for stick pairing, checking only endpoints for airport cost, tracking running minimum for car speeds).",
+    "Handling boundary values (0, 15, n=1) explicitly before applying general logic to avoid ambiguity or crashes.",
+    "Using union-find (DSU) with path compression and size tracking for connectivity problems, then subtracting direct friends and same-component blocks from component size.",
+    "Using ceiling division via (a + 1) // 2 instead of math.ceil(a / 2) to avoid float precision issues and improve performance."
+  ],
+  "patch": {
+    "reasoning": "Across these 8 successful trajectories, the most broadly applicable pattern is recognizing when a seemingly complex problem reduces to a simple mathematical or structural insight (trajectories 1, 4, 6, 7). This avoids over-engineering and reduces bug surface area. The second pattern—explicit boundary-value handling before general logic—appears in trajectories 1, 7, and 8 and prevents both crashes and ambiguous outputs. These two patterns are not currently covered in the skill document and generalize across many competitive programming problems.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Deferred State Updates for Grouped Transitions",
+        "content": "\n### Look for Mathematical or Structural Simplifications\nBefore implementing a complex simulation, check whether the problem reduces to a simple formula or single-pass observation. Many problems that appear to require DP, graph search, or step-by-step simulation have an O(1) or O(n) closed-form insight:\n- **Pairing/counting**: If items can be combined freely, the answer is often `⌈n/2⌉` or `(n+1)//2`.\n- **Connectivity**: If movement within a group is free, the cost may depend only on whether start and end are in the same group (e.g., check only the two endpoints' labels).\n- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.\nWhen you find such a simplification, verify it against ALL provided examples before committing to it.\n\n### Handle Boundary Values Before General Logic\nWhen a sequence has natural boundaries (e.g., 0 and 15 in a moon cycle, n=1 with no predecessor), check these boundary cases explicitly at the top of your logic before applying the general rule. This prevents both crashes (e.g., indexing `a[-2]` when `n==1`) and ambiguous outputs (e.g., at value 0 the only direction is up; at maximum the only direction is down)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

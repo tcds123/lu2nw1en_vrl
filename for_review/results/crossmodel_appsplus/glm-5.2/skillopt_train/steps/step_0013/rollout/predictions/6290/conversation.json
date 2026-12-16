@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    arr = list(map(int, data))\n    n = len(arr)\n    target = n // 2\n    freq = sorted(Counter(arr).values(), reverse=True)\n    removed = 0\n    count = 0\n    for f in freq:\n        removed += f\n        count += 1\n        if removed >= target:\n            break\n    print(count)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

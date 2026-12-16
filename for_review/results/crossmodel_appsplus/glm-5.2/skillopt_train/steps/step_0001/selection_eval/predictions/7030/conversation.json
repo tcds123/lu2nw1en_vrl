@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n\n    def is_rep_free(x):\n        s = str(x)\n        if '0' in s:\n            return False\n        return len(s) == len(set(s))\n\n    # The largest repetition-free number is 987654321.\n    # If N >= 987654321, no larger repetition-free number exists.\n    if n >= 987654321:\n        sys.stdout.write(\"0\")\n        return\n\n    # Incrementally search. The gap to the next repetition-free number\n    # is small for all valid inputs, so this is efficient.\n    x = n + 1\n    while not is_rep_free(x):\n        x += 1\n\n    sys.stdout.write(str(x))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

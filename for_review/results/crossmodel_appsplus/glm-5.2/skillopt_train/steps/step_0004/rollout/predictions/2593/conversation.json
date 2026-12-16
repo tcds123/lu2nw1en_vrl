@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The expected number of hearts in a random rectangle equals the sum over each heart of the probability that the rectangle contains that heart. By linearity of expectation, this is `K * p` where `p` is the probability a single fixed cell is covered.\n\nFor a cell at position `(r, c)` (1-indexed), the number of rectangles containing it is `r * (N - r + 1) * c * (M - c + 1)`. The total number of rectangles is `N*(N+1)/2 * M*(M+1)/2`. The probability is the ratio, which simplifies to:\n\n`p = (2*r - r*(r+1)/(N+1)) / N * (2*c - c*(c+1)/(M+1)) / M`\n\nSumming this over all K hearts gives the expected value.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    T = int(data[idx]); idx += 1\n    out = []\n    for _ in range(T):\n        N = int(data[idx]); idx += 1\n        M = int(data[idx]); idx += 1\n        K = int(data[idx]); idx += 1\n        total = 0.0\n        N1 = N + 1\n        M1 = M + 1\n        for _ in range(K):\n            v = int(data[idx]); idx += 1\n            r = (v - 1) // M + 1\n            c = (v - 1) % M + 1\n            # probability cell (r,c) is in a random rectangle\n            pf = (2.0 * r - r * (r + 1) / N1) / N\n            qf = (2.0 * c - c * (c + 1) / M1) / M\n            total += pf * qf\n        out.append(repr(total))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1.1111111111111112\n--- want ---\n0.8888888888888888"
+  }
+]

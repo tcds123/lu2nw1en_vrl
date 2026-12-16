@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    if n < 4:\n        print(\"NO\")\n        return\n\n    # Case 1: \"AB\" appears before \"BA\"\n    found = False\n    i = 0\n    while i + 1 < n and not found:\n        if s[i] == 'A' and s[i + 1] == 'B':\n            j = i + 2\n            while j + 1 < n:\n                if s[j] == 'B' and s[j + 1] == 'A':\n                    found = True\n                    break\n                j += 1\n        i += 1\n    if found:\n        print(\"YES\")\n        return\n\n    # Case 2: \"BA\" appears before \"AB\"\n    i = 0\n    while i + 1 < n:\n        if s[i] == 'B' and s[i + 1] == 'A':\n            j = i + 2\n            while j + 1 < n:\n                if s[j] == 'A' and s[j + 1] == 'B':\n                    print(\"YES\")\n                    return\n                j += 1\n        i += 1\n\n    print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    MOD = 10**9 + 7\n    \n    # Track the last two occurrence indices for each character\n    prev = [-1] * 26\n    prev2 = [-1] * 26\n    \n    ans = 0\n    \n    for i, ch in enumerate(s):\n        idx = ord(ch) - ord('A')\n        # Number of substrings ending at i where s[i] is unique:\n        # left boundary in (prev2[idx], prev[idx]]\n        # right boundary in [i, next) where next is the next occurrence (unknown yet, so effectively i is the last)\n        # Contribution = (prev[idx] - prev2[idx]) * (i - prev[idx])\n        ans = (ans + (prev[idx] - prev2[idx]) * (i - prev[idx])) % MOD\n        prev2[idx] = prev[idx]\n        prev[idx] = i\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

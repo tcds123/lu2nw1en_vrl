@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n\n    total = sum(a)\n    target = total // n\n\n    # The optimal strategy: process boxes left to right.\n    # Maintain the running \"excess/deficit\".\n    moves = 0\n    bal = 0\n    for val in a:\n        # how much we need to move into or out of this box to reach target\n        diff = val - target\n        bal += diff\n        # the absolute value of the current imbalance must be moved\n        # across the boundary between current box and the next one\n        moves += abs(bal)\n\n    print(moves)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

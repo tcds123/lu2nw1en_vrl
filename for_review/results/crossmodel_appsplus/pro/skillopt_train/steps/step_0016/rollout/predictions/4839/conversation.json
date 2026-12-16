@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    A = [int(next(it)) for _ in range(n)]\n    m = int(next(it))\n    B = [int(next(it)) for _ in range(m)]\n    \n    setA = set(A)\n    setB = set(B)\n    \n    for a in A:\n        for b in B:\n            s = a + b\n            if s not in setA and s not in setB:\n                print(f\"{a} {b}\")\n                return\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n80 129\n--- want ---\n191 183"
+  }
+]

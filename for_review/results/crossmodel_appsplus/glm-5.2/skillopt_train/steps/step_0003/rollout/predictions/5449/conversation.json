@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    \n    n = int(data[0])\n    grid = []\n    idx = 1\n    for i in range(n):\n        row = []\n        for j in range(n):\n            row.append(int(data[idx]))\n            idx += 1\n        grid.append(row)\n    \n    q = deque()\n    dist = [[-1] * n for _ in range(n)]\n    \n    for i in range(n):\n        for j in range(n):\n            if grid[i][j] == 1:\n                q.append((i, j))\n                dist[i][j] = 0\n                \n    if not q or len(q) == n * n:\n        print(-1)\n        return\n        \n    max_dist = 0\n    directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]\n    \n    while q:\n        x, y = q.popleft()\n        for dx, dy in directions:\n            nx, ny = x + dx, y + dy\n            if 0 <= nx < n and 0 <= ny < n and dist[nx][ny] == -1:\n                dist[nx][ny] = dist[x][y] + 1\n                if dist[nx][ny] > max_dist:\n                    max_dist = dist[nx][ny]\n                q.append((nx, ny))\n                \n    print(max_dist)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

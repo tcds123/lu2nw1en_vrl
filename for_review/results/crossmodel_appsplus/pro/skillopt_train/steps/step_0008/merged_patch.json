@@ -1,0 +1,43 @@
+{
+  "reasoning": "Failure-driven patches take absolute priority as per merge guidelines. Group 1 contains critical fixes for anti-ramble behavior and output format compliance that directly address failure modes. All three edits from Group 1 are preserved intact. Group 2 contains success-driven reinforcement patterns that are complementary and non-overlapping with the failure-driven content (no duplicates found). Two Group 2 edits (Early Feasibility Guards, Greedy Construction with Remaining-Steps Check) overlap conceptually with existing skill content in 'Edge Cases via Guard Clauses' and could cause redundancy, so they are excluded. The remaining three Group 2 edits (Split-Point Accumulator, GCD and Divisor Patterns, Sum of Floors in √n) add novel, non-conflicting patterns and are included. No protected section markers are present in the current skill.",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "## Input/Output Handling",
+      "content": "\n## CRITICAL: Anti-Ramble and Code-Only Rule\n- Your response must contain ZERO non-code characters outside the ```python ... ``` fence. No introductions, no conclusions, no roleplay, no thoughts, no markdown headers. Only the code block.\n- If you notice yourself beginning to write any text before the code block, STOP and DELETE it all. The opening backticks ```python must be the first thing you emit.\n- This rule overrides all other considerations: incomplete code with full fences is acceptable; complete code with extra commentary before/after is a FAILURE.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "### Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code.\n- When printing numbers, especially floating-point, avoid unnecessary trailing zeros (e.g., print the result as 166.0, not 166.0000000000). Match the sample output format exactly.",
+      "content": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- For floating-point results, strip superfluous trailing zeros: use `print(f'{result:.10f}'.rstrip('0').rstrip('.'))` or `print(str(result).rstrip('0').rstrip('.'))` to avoid printing `2100.0000000000` when `2100.0` is expected.\n- For integer results, ensure you output exactly the expected Python type. If the sample output shows a list (e.g., `[9]`, `[0]`), you MUST print a list, not a bare integer. Use `print([result])` if a single-element list is needed. Verify against the sample output character-by-character.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Before You Write ANY Output\n- Inspect the problem's sample output to determine the required type and format: integer, float, list, string with quotes, etc.\n- If the output is a list: build your answer as a Python list and print it with `print(your_list)`. Never `print(your_int)`.\n- If the output is a float: format it without trailing zeros using `print(f'{value:.10f}'.rstrip('0').rstrip('.'))` or equivalent.\n- If the output is a string with surrounding quotes: print with quotes exactly as shown.\n- After finishing your code, mentally trace the printed output for the sample inputs and confirm it matches the sample output character-for-character, including brackets, commas, and spacing.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Split-Point Accumulator\n- For counting ways to split an array into three contiguous parts with equal sum = `target`, track prefix sums while iterating:\n  - Maintain `cnt` = number of positions where prefix sum equals `target`.\n  - When prefix sum equals `2*target` and we are not at the very last element, add `cnt` to the answer.\n- This runs in O(n) and naturally enforces the order `i <= j` without nested loops.",
+      "support_count": 5,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## GCD and Divisor Patterns\n- For problems where you need K > 1 such that all `arr[i] % K` are equal, observe that this is equivalent to `K` dividing all differences `|arr[i] - arr[0]|`. Compute `g = gcd` of all differences, then iterate up to `√g` to collect all divisors > 1.\n- When checking if any element divides all others, compute the overall `gcd`, then test whether that `gcd` or any divisor of it appears in the array (using a set for O(1) lookup). If `gcd` itself is present, output it; otherwise enumerate divisors of `gcd` up to `√gcd`.",
+      "support_count": 5,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Sum of Floors in √n\n- For sums of the form `∑_{b=1}^{n} ⌊n/b⌋`, use the integer-square-root trick: let `m = ⌊√n⌋`, compute `s = ∑_{i=1}^{m} ⌊n/i⌋`, then `total = 2·s - m²`. This reduces O(n) to O(√n) and is useful for counting ordered pairs `(A,B)` where `B|A`, or similar divisor-counting queries.",
+      "support_count": 4,
+      "source_type": "success"
+    }
+  ]
+}

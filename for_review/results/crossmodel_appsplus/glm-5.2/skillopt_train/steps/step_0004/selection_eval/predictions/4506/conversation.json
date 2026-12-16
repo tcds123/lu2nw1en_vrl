@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    idx = 0\n    if idx < len(data):\n        t = int(data[idx].strip())\n        idx += 1\n    else:\n        return\n    \n    out = []\n    target = \"spoon\"\n    for _ in range(t):\n        while idx < len(data) and data[idx].strip() == '':\n            idx += 1\n        if idx >= len(data):\n            break\n        r, c = map(int, data[idx].split())\n        idx += 1\n        \n        grid = []\n        for i in range(r):\n            while idx < len(data) and data[idx].strip() == '' and len(data[idx]) == 0:\n                idx += 1\n            if idx < len(data):\n                grid.append(data[idx].lower())\n                idx += 1\n            else:\n                grid.append('')\n        \n        found = False\n        for row in grid:\n            if target in row:\n                found = True\n                break\n        \n        if not found:\n            for col in range(c):\n                col_str = ''.join(grid[row][col] for row in range(r) if col < len(grid[row]))\n                if target in col_str:\n                    found = True\n                    break\n        \n        if found:\n            out.append(\"There is a spoon!\")\n        else:\n            out.append(\"There is indeed no spoon!\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

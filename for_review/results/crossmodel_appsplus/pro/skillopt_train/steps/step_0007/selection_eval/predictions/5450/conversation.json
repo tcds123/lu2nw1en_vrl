@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    d = int(next(it))\n    \n    affected = [False] * (n + 1)\n    for _ in range(m):\n        p = int(next(it))\n        affected[p] = True\n    \n    g = [[] for _ in range(n + 1)]\n    for _ in range(n - 1):\n        a = int(next(it))\n        b = int(next(it))\n        g[a].append(b)\n        g[b].append(a)\n    \n    # First BFS: find the farthest affected node from an arbitrary affected node (or node 1 if none, though m>=1)\n    # Actually m>=1 by constraints.\n    start = -1\n    for i in range(1, n+1):\n        if affected[i]:\n            start = i\n            break\n    \n    # BFS to get distances and farthest node\n    from collections import deque\n    \n    def bfs(s):\n        dist = [-1] * (n + 1)\n        dist[s] = 0\n        q = deque([s])\n        farthest_node = s\n        while q:\n            u = q.popleft()\n            for v in g[u]:\n                if dist[v] == -1:\n                    dist[v] = dist[u] + 1\n                    q.append(v)\n                    if dist[v] > dist[farthest_node]:\n                        farthest_node = v\n        return dist, farthest_node\n    \n    dist1, A = bfs(start)\n    distA, B = bfs(A)  # farthest from A\n    distB, _ = bfs(B)   # distances from B\n    \n    ans = 0\n    for v in range(1, n+1):\n        if distA[v] <= d and distB[v] <= d:\n            ans += 1\n    \n    sys.stdout.write(str(ans))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        s = data[idx]\n        idx += 1\n        res = 0\n        cur = 0\n        min_prefix = 0\n        n = len(s)\n        for i in range(n):\n            if s[i] == '+':\n                cur += 1\n            else:\n                cur -= 1\n            if cur < min_prefix:\n                min_prefix = cur\n                res += i + 1\n        res += n\n        out.append(str(res))\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

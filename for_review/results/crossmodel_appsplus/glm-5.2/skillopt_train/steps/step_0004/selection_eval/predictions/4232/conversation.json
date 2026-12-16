@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(x) for x in data[2:2+k]]\n    \n    # Available seat blocks by size\n    c4 = n   # blocks of size 4 (seats 3-6)\n    c2 = 2*n # blocks of size 2 (seats 1-2 and 7-8)\n    c1 = 0   # single seats (leftover from size-4 blocks)\n    \n    for s in a:\n        # Use size-4 blocks first\n        take4 = min(s // 4, c4)\n        c4 -= take4\n        rem = s - take4 * 4\n        \n        # Try to use size-2 blocks\n        take2 = min(rem // 2, c2)\n        c2 -= take2\n        rem -= take2 * 2\n        \n        # Use single seats\n        if rem > 0:\n            if c1 >= rem:\n                c1 -= rem\n                rem = 0\n            elif c1 + c2 >= rem:\n                # Use all singles, then one size-2 block becomes a single\n                rem -= c1\n                c1 = 0\n                c2 -= 1\n                c1 += 1  # leftover single from the split size-2 block\n                rem = 0\n            else:\n                print(\"NO\")\n                return\n        \n        # Any used size-4 block with <4 soldiers creates leftover singles\n        if take4 > 0:\n            c1 += take4  # each contributes 1 leftover single\n    \n    print(\"YES\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nYES\n--- want ---\nNO"
+  }
+]

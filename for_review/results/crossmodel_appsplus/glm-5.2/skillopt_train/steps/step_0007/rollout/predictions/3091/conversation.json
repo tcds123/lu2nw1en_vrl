@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    if not data:\n        return\n    first = data[0].split()\n    n = int(first[0])\n    m = int(first[1])\n    grid = []\n    for i in range(1, n + 1):\n        row = data[i].strip()\n        grid.append(row)\n    \n    black = []\n    for i in range(n):\n        for j in range(m):\n            if grid[i][j] == 'B':\n                black.append((i, j))\n    \n    k = len(black)\n    if k <= 2:\n        print(\"YES\")\n        return\n    \n    for s in range(k):\n        for t in range(s + 1, k):\n            si, sj = black[s]\n            ti, tj = black[t]\n            di = 1 if ti > si else (-1 if ti < si else 0)\n            dj = 1 if tj > sj else (-1 if tj < sj else 0)\n            \n            # Path 1: horizontal first, then vertical\n            ok1 = True\n            cj = sj\n            while cj != tj:\n                cj += dj\n                if grid[si][cj] != 'B':\n                    ok1 = False\n                    break\n            if ok1:\n                ci = si\n                while ci != ti:\n                    ci += di\n                    if grid[ci][tj] != 'B':\n                        ok1 = False\n                        break\n            \n            # Path 2: vertical first, then horizontal\n            ok2 = True\n            ci = si\n            while ci != ti:\n                ci += di\n                if grid[ci][sj] != 'B':\n                    ok2 = False\n                    break\n            if ok2:\n                cj = sj\n                while cj != tj:\n                    cj += dj\n                    if grid[ti][cj] != 'B':\n                        ok2 = False\n                        break\n            \n            if not ok1 and not ok2:\n                print(\"NO\")\n                return\n    \n    print(\"YES\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

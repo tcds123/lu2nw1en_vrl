@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    idx = 0\n    while idx < len(data) and data[idx].strip() == '':\n        idx += 1\n    if idx >= len(data):\n        return\n    n = int(data[idx].strip())\n    idx += 1\n    \n    map1 = []\n    for i in range(n):\n        map1.append(data[idx].strip())\n        idx += 1\n    \n    map2 = []\n    for i in range(n):\n        map2.append(data[idx].strip())\n        idx += 1\n    \n    # Generate all 8 symmetries of map1\n    # Rotations: 0, 90, 180, 270 degrees clockwise\n    # Plus flips of each\n    \n    def rotate90(m):\n        # Rotate 90 degrees clockwise: new[i][j] = old[n-1-j][i]\n        return [''.join(m[n-1-j][i] for j in range(n)) for i in range(n)]\n    \n    def flip_vertical(m):\n        # Flip along vertical axis (reverse each row)\n        return [row[::-1] for row in m]\n    \n    def flip_horizontal(m):\n        # Flip along horizontal axis (reverse row order)\n        return m[::-1]\n    \n    symmetries = []\n    current = map1\n    for _ in range(4):\n        symmetries.append(current)\n        symmetries.append(flip_vertical(current))\n        symmetries.append(flip_horizontal(current))\n        current = rotate90(current)\n    \n    for sym in symmetries:\n        if sym == map2:\n            print(\"Yes\")\n            return\n    \n    print(\"No\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

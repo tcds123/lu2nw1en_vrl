@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom math import gcd\n\ndef survivor(zombies):\n    if not zombies:\n        return 0\n    # if all numbers share gcd > 1, infinite unrepresentable\n    g = zombies[0]\n    for z in zombies[1:]:\n        g = gcd(g, z)\n    if g != 1:\n        return -1\n    # Chicken McNugget theorem for 2 numbers\n    if len(zombies) == 2:\n        a, b = sorted(zombies)\n        return a * b - a - b\n    # general case: bounded by max coin * next_min? use DP up to large bound\n    max_z = max(zombies)\n    # upper bound: max_z * max_z (safe for up to 1000 value)\n    limit = max_z * max_z\n    dp = [False] * (limit + 1)\n    dp[0] = True\n    for z in zombies:\n        for i in range(z, limit + 1):\n            dp[i] = dp[i] or dp[i - z]\n    for i in range(limit, -1, -1):\n        if not dp[i]:\n            return i\n    return 0\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().strip()\n    if not data:\n        print(0)\n    else:\n        import ast\n        lst = ast.literal_eval(data)\n        print(survivor(lst))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n-1\n--- want ---\n[-1]"
+  }
+]

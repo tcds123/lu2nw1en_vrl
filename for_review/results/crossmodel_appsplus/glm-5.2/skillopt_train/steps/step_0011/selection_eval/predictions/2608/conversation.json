@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "For a string of length $n$, inserting one of 26 letters at one of $n+1$ positions gives $26(n+1)$ total strings. Some are duplicates: inserting letter $c$ right before an existing $c$ produces the same string as inserting $c$ right after that existing $c$. For each adjacent pair of equal characters, this creates one duplicate. So the answer is $26(n+1) - \\text{count of } s[i]=s[i+1]$.\n\n```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    total = 26 * (n + 1)\n    dup = 0\n    for i in range(n - 1):\n        if s[i] == s[i + 1]:\n            dup += 1\n    print(total - dup)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n78\n--- want ---\n76"
+  }
+]

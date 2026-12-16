@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n    MOD = 1000000007\n\n    # dp[i][state] where state encodes (current cell content, bomb to the right)\n    # 0: '0' with no bomb right\n    # 1: '1' with no bomb right\n    # 2: '2' with no bomb right\n    # 3: '*' (bomb) with no bomb right\n    # 4: '1' with bomb right\n    # 5: '2' with bomb right\n    # 6: '*' with bomb right\n    dp = [0] * 7\n\n    for i in range(n):\n        c = s[i]\n        ndp = [0] * 7\n\n        # Place '0': left must have no bomb, current has no bomb, no bomb right\n        if c in '0?':\n            ndp[0] = (dp[0] + dp[1]) % MOD\n\n        # Place '1' with no bomb right: left has no bomb, current has no bomb, bomb right\n        if c in '1?':\n            ndp[4] = (dp[0] + dp[1]) % MOD\n\n        # Place '2' with no bomb right: left has bomb, current has no bomb, bomb right\n        if c in '2?':\n            ndp[5] = (dp[3] + dp[6]) % MOD\n\n        # Place '*' with no bomb right: left has no bomb, current is bomb, no bomb right\n        if c in '*?':\n            ndp[1] = (dp[0] + dp[1]) % MOD\n\n        # Place '*' with bomb right: left has bomb, current is bomb, bomb right\n        if c in '*?':\n            ndp[6] = (dp[3] + dp[6]) % MOD\n\n        dp = ndp\n\n    ans = (dp[0] + dp[1] + dp[3]) % MOD\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n2"
+  }
+]

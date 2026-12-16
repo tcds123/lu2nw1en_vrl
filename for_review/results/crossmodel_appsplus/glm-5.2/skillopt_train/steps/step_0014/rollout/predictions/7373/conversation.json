@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    a.sort()\n    \n    if n == 3:\n        if a[2] < a[0] + a[1]:\n            sys.stdout.write(\"YES\\n\")\n            sys.stdout.write(f\"{a[2]} {a[0]} {a[1]}\\n\")\n        else:\n            sys.stdout.write(\"NO\\n\")\n        return\n    \n    if a[-1] < a[-2] + a[-3]:\n        sys.stdout.write(\"YES\\n\")\n        res = [0] * n\n        mid = n // 2\n        for i in range(mid):\n            res[2 * i] = a[i]\n        for i in range(mid, n):\n            res[2 * (i - mid) + 1] = a[i]\n        sys.stdout.write(\" \".join(map(str, res)) + \"\\n\")\n    else:\n        sys.stdout.write(\"NO\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef checkValidString(s: str) -> bool:\n    lo = hi = 0\n    for ch in s:\n        if ch == '(':\n            lo += 1\n            hi += 1\n        elif ch == ')':\n            lo -= 1\n            hi -= 1\n        else:  # '*'\n            lo -= 1\n            hi += 1\n        if hi < 0:\n            return False\n        if lo < 0:\n            lo = 0\n    return lo == 0\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().strip()\n    # The input might be given with quotes or not; strip quotes if present\n    if data.startswith('\"') and data.endswith('\"'):\n        data = data[1:-1]\n    result = checkValidString(data)\n    print(result)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nTrue\n--- want ---\n[True]"
+  }
+]

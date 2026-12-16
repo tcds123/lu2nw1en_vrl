@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def getWinner(self, arr: List[int], k: int) -> int:\n        n = len(arr)\n        if k >= n:\n            return max(arr)\n        current = arr[0]\n        wins = 0\n        for i in range(1, n):\n            if current > arr[i]:\n                wins += 1\n            else:\n                current = arr[i]\n                wins = 1\n            if wins == k:\n                return current\n        return current\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().split()\n    if not data:\n        exit()\n    # The input format is variable; we could have multiple test cases.\n    # The problem statement shows examples with just one array and k.\n    # We'll read tokens: first token is array length? Actually, the problem doesn't give input format.\n    # The typical LeetCode environment passes the list and k directly, but here we read from stdin.\n    # We'll assume the input consists of the elements of arr followed by k.\n    # Example: \"2 1 3 5 4 6 7 2\" for the first example (arr then k).\n    # However, the problem doesn't specify how input is given. We'll parse as all integers, last one is k.\n    # This matches common competitive programming style for such problems.\n    try:\n        *arr_vals, k = map(int, data)\n    except ValueError:\n        # maybe there's no data\n        exit()\n    sol = Solution()\n    result = sol.getWinner(arr_vals, k)\n    print(result)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n\n--- want ---\n[5]"
+  }
+]

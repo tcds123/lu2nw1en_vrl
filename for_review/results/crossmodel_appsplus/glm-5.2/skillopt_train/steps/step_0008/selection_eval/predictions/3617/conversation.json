@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    s = sys.stdin.readline().strip()\n    \n    max_len = 0\n    left = right = 0\n    \n    for ch in s:\n        if ch == '(':\n            left += 1\n        else:\n            right += 1\n        \n        if left == right:\n            max_len = max(max_len, 2 * right)\n        elif right > left:\n            left = right = 0\n    \n    left = right = 0\n    for ch in reversed(s):\n        if ch == '(':\n            left += 1\n        else:\n            right += 1\n        \n        if left == right:\n            max_len = max(max_len, 2 * left)\n        elif left > right:\n            left = right = 0\n            \n    print(max_len)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n[2]"
+  }
+]

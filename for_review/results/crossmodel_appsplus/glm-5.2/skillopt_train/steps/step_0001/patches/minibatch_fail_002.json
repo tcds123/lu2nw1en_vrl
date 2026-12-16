@@ -1,0 +1,30 @@
+{
+  "batch_size": 3,
+  "failure_summary": [
+    {
+      "failure_type": "RuntimeError",
+      "count": 1,
+      "description": "heapq.heappop on empty heap causes crash when algorithm logic is flawed."
+    },
+    {
+      "failure_type": "LogicError",
+      "count": 1,
+      "description": "DP recurrence for A[d]-A[c]+A[b]-A[a] incorrectly tracks min/max intermediate states, yielding wrong maximum."
+    },
+    {
+      "failure_type": "LogicError",
+      "count": 1,
+      "description": "Mathematical derivation for ambiguous pairs formula is incorrect, producing wrong counts for large cases."
+    }
+  ],
+  "patch": {
+    "reasoning": "All three trajectories show agents confidently producing complex algorithms without verifying correctness against the provided sample tests. If they had mentally traced or explicitly tested their code against the examples, they would have caught the runtime error (Trajectory 1) and the output mismatches (Trajectories 2 and 3). Adding a strict verification step to the skill will force agents to validate their logic before finalizing, preventing these systematic failures.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Pre-Submission Verification\nBefore finalizing your solution, you MUST mentally trace or explicitly test your code against ALL provided sample inputs and outputs. \n- If your code produces a runtime error or incorrect output on the sample test cases, you MUST fix the algorithm before submitting.\n- Do not assume complex greedy or dynamic programming recurrences are correct without verifying the intermediate state transitions.\n- Do not assume mathematical formulas are correct without checking them against the sample cases."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

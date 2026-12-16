@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    \n    for _ in range(t):\n        n = int(next(it))\n        m = int(next(it))\n        \n        counts = [0] * 64\n        total_sum = 0\n        \n        for _ in range(m):\n            val = int(next(it))\n            total_sum += val\n            # Store count of each power of two\n            p = 0\n            while val > 1:\n                val >>= 1\n                p += 1\n            counts[p] += 1\n        \n        if total_sum < n:\n            out.append(\"-1\")\n            continue\n        \n        divisions = 0\n        # Process bits of n from lowest to highest\n        # We need to satisfy the required bit count at each position\n        for i in range(63):\n            bit = (n >> i) & 1\n            if bit:\n                if counts[i] > 0:\n                    counts[i] -= 1\n                else:\n                    # Find next available larger box\n                    j = i + 1\n                    while j < 64 and counts[j] == 0:\n                        j += 1\n                    if j == 64:\n                        divisions = -1\n                        break\n                    # Divide that box down to size 2^i\n                    while j > i:\n                        counts[j] -= 1\n                        counts[j-1] += 2\n                        j -= 1\n                        divisions += 1\n                    counts[i] -= 1\n            \n            if divisions == -1:\n                break\n            \n            # Combine remaining boxes of current size into larger ones (carry over)\n            if i + 1 < 64:\n                counts[i+1] += counts[i] // 2\n        \n        out.append(str(divisions))\n    \n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

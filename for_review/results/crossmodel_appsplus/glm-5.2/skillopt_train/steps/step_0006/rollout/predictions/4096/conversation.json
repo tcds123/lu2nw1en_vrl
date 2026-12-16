@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n    \n    zeros = 0\n    ones = 0\n    result = []\n    found2 = False\n    \n    for ch in s:\n        if ch == '2':\n            found2 = True\n            result.append('2')\n        elif ch == '0':\n            if found2:\n                result.append('0')\n            else:\n                zeros += 1\n        else:  # ch == '1'\n            ones += 1\n    \n    prefix = '0' * zeros + '1' * ones\n    output = prefix + ''.join(result)\n    sys.stdout.write(output + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

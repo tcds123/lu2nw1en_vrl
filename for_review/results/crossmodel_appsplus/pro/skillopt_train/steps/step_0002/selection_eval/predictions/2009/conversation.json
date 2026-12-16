@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nclass Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        # m columns, n rows\n        # dp[i][j] = number of unique paths to reach (i, j)\n        # Since we only need previous row, we can use 1D DP\n        dp = [1] * m\n        for _ in range(1, n):\n            for j in range(1, m):\n                dp[j] += dp[j - 1]\n        return dp[-1]\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Expect two integers: m and n\n    m = int(data[0])\n    n = int(data[1])\n    sol = Solution()\n    print(sol.uniquePaths(m, n))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

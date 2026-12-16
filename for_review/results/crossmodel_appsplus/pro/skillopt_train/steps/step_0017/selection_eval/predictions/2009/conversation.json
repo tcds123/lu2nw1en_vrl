@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # The input can be multiple test cases. Problem statement doesn't specify\n    # number of test cases. Assuming line-by-line pairs (m, n) until EOF.\n    it = iter(data)\n    outputs = []\n    for m_str, n_str in zip(it, it):\n        m = int(m_str)\n        n = int(n_str)\n        # Number of unique paths = C(m+n-2, m-1) = C(m+n-2, n-1)\n        # Use math.comb for exact integer (Python 3.8+)\n        ans = math.comb(m + n - 2, m - 1)\n        outputs.append(str(ans))\n    # If there is exactly one test case, just print the answer.\n    # If multiple, print each on a new line. The problem's sample shows\n    # single outputs per input, but to be safe we'll print each on its own line.\n    sys.stdout.write(\"\\n\".join(outputs))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

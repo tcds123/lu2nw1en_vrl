@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nfrom typing import List\nimport sys\n\nclass Solution:\n    def generateParenthesis(self, n: int) -> List[str]:\n        result = []\n        \n        def backtrack(current: str, open_count: int, close_count: int):\n            # Base case: if we've used all n pairs\n            if len(current) == 2 * n:\n                result.append(current)\n                return\n            \n            # We can add an opening parenthesis if we haven't used all n\n            if open_count < n:\n                backtrack(current + '(', open_count + 1, close_count)\n            \n            # We can add a closing parenthesis if there's an unmatched opening one\n            if close_count < open_count:\n                backtrack(current + ')', open_count, close_count + 1)\n        \n        backtrack('', 0, 0)\n        return result\n\nif __name__ == \"__main__\":\n    # Read all input, expecting a single integer n\n    data = sys.stdin.read().strip().split()\n    if data:\n        n = int(data[0])\n        sol = Solution()\n        ans = sol.generateParenthesis(n)\n        print(ans)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

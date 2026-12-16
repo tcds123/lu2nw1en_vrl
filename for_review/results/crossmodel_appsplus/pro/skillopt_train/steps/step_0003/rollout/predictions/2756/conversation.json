@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 1_000_000_007\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    K = int(next(it))\n    A = [int(next(it)) for _ in range(N)]\n\n    # Count frequencies of each value in A\n    freq = {}\n    for x in A:\n        freq[x] = freq.get(x, 0) + 1\n\n    # dp[c] = number of ways to form a good subsequence of size c\n    # using distinct numbers (each number can be chosen at most once,\n    # and we have freq[x] choices for the copy if we include it)\n    dp = [0] * (K + 1)\n    dp[0] = 1  # empty subsequence\n\n    for cnt in freq.values():\n        # We can either not take this number or take exactly one of its cnt copies.\n        # So we have 1 (don't take) + cnt (take one) = cnt + 1 choices.\n        # Update dp in reverse to avoid using the same number multiple times.\n        for c in range(min(K, len(dp) - 1), 0, -1):\n            dp[c] = (dp[c] + dp[c - 1] * cnt) % MOD\n\n    ans = sum(dp[:K + 1]) % MOD\n    sys.stdout.write(str(ans))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

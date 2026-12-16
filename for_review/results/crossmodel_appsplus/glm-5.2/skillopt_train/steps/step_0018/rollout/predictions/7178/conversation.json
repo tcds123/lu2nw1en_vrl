@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "For each note, we need to find integers x, y with 1 ≤ x, y ≤ a_i and x + y = b_i, maximizing x·y. Since x·y = x·(b_i - x), this is maximized when x is as close to b_i/2 as possible. The valid range for x is [max(1, b_i - a_i), min(a_i, b_i - 1)]. If this range is empty, skip (joy -1). Otherwise pick x closest to b_i/2 within the range.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    b = list(map(int, data[1+n:1+2*n]))\n    \n    total = 0\n    for i in range(n):\n        ai = a[i]\n        bi = b[i]\n        lo = max(1, bi - ai)\n        hi = min(ai, bi - 1)\n        if lo > hi:\n            total -= 1\n            continue\n        # maximize x*(bi-x), x in [lo, hi], parabola peak at bi/2\n        half = bi / 2.0\n        # candidates closest to half\n        c1 = lo\n        c2 = hi\n        # pick best among lo, hi, and floor/ceil of half if in range\n        best = -1\n        for c in (c1, c2):\n            val = c * (bi - c)\n            if val > best:\n                best = val\n        mid = bi // 2\n        if lo <= mid <= hi:\n            val = mid * (bi - mid)\n            if val > best:\n                best = val\n        mid2 = (bi + 1) // 2\n        if lo <= mid2 <= hi:\n            val = mid2 * (bi - mid2)\n            if val > best:\n                best = val\n        total += best\n    \n    print(total)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Let me analyze this problem.\n\nWe need to find if there exists a prime $p$ such that $x - k \\cdot p = y$ for some non-negative integer $k$, where $k \\geq 1$ (we must subtract at least once since $x > y$).\n\nThis means $x - y = k \\cdot p$ where $k \\geq 1$ and $p$ is prime.\n\nLet $d = x - y$. We need $d = k \\cdot p$ for some $k \\geq 1$ and prime $p$.\n\n**Case 1: $d = 1$**\nWe need $1 = k \\cdot p$. Since $k \\geq 1$ and $p \\geq 2$, the only option is $k = 1, p = 1$, but 1 is not prime. So answer is NO.\n\n**Case 2: $d = 2$**\nWe need $2 = k \\cdot p$. Options: $k = 1, p = 2$ (prime!). So YES.\n\n**Case 3: $d \\geq 3$**\n- If $d$ is even: $d = 2 \\cdot (d/2)$, so $k = d/2 \\geq 1$ and $p = 2$ (prime). YES.\n- If $d$ is odd and $d \\geq 3$: $d = 1 \\cdot d$, so $k = 1$ and $p = d$. Since $d \\geq 3$ is odd, $d$ is an odd number $\\geq 3$. But we need $d$ to be prime. If $d$ is not prime, can we factor it differently? $d = k \\cdot p$ with $p$ prime. If $d$ is composite, it has a prime factor $p$, so $d = (d/p) \\cdot p$ with $k = d/p \\geq 1$. YES.\n\nSo for $d \\geq 3$, the answer is always YES (either $d$ is even → use $p=2$, or $d$ is odd and $\\geq 3$ → $d$ has a prime factor since $d \\geq 3$).\n\n**Summary:**\n- $d = 1$: NO\n- $d = 2$: YES\n- $d \\geq 3$: YES\n\nSo the answer is NO only when $d = 1$, i.e., $x - y = 1$.\n\nLet me verify with examples:\n- $100 - 98 = 2$: YES ✓\n- $42 - 32 = 10$: YES ✓\n- $10^{18} - 1$: YES ✓\n- $41 - 40 = 1$: NO ✓\n\nAll match!\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        x = int(data[2 * i - 1])\n        y = int(data[2 * i])\n        d = x - y\n        if d == 1:\n            out.append(\"NO\")\n        else:\n            out.append(\"YES\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

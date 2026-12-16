@@ -1,0 +1,23 @@
+[
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Input/Output Handling\n### Input\n- Use `sys.stdin.read().split()` to consume all tokens at once, then iterate with an index or `iter`. Do **not** mix `sys.stdin.read()` with `input()` or `sys.stdin.",
+    "status": "applied_append",
+    "index": 1
+  },
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Incremental Computation\n- Where possible, compute counts, sums, or other aggregates in the same loop that parses input to avoid extra passes over the data.\n\n## Recursion and Deep Search\n- For deep ",
+    "status": "applied_append",
+    "index": 2
+  },
+  {
+    "op": "insert_after",
+    "target": "- Prefer correct over clever: an O(n log n) solution that passes beats an O(n) solution with a bug.",
+    "content_preview": "- Before coding, analyze the problem for invariants or necessary/sufficient conditions that can simplify the logic (e.g., XOR–sum relationships, parity of change, independent subproblems).\n- For probl",
+    "status": "applied_insert_after_fallback_append",
+    "index": 3
+  }
+]

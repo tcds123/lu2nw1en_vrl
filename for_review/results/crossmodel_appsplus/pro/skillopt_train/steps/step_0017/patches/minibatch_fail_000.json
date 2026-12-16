@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "FormatMismatch",
+      "count": 4,
+      "description": "Float printed with trailing zeros (0.125000000000 vs 0.125, 72090.0000 vs 72090) or wrong type printed (bare true/false instead of [True])"
+    },
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 3,
+      "description": "Agent output truncated mid-code or syntactically incomplete causing nonzero returncode=1"
+    },
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 1,
+      "description": "Wrong DP logic for pie distribution game producing incorrect sums"
+    }
+  ],
+  "patch": {
+    "reasoning": "Floats are printed with fixed-width formatting producing trailing zeros the judge rejects (count=2). A boolean result is printed bare instead of wrapped in a list (count=1). The skill already mentions stripping trailing zeros for floats and printing lists, but agents ignore it. Strengthening the output section with more explicit anti-zero warnings and an explicit Boolean-in-list rule addresses 3 of the top issues. The algorithmic error in the pie game is a rare DP misunderstanding; not a common pattern worth patching. The incomplete trajectories (3) are a persistent problem but have been resistant to many prior anti-ramble patches; adding more text may provide diminishing returns, so I use only 1 edit for output format consolidation.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- For floating-point results, strip superfluous trailing zeros: use `print(f'{result:.10f}'.rstrip('0').rstrip('.'))` or `print(str(result).rstrip('0').rstrip('.'))` to avoid printing `2100.0000000000` when `2100.0` is expected.\n- For integer results, ensure you output exactly the expected Python type. If the sample output shows a list (e.g., `[9]`, `[0]`), you MUST print a list, not a bare integer. Use `print([result])` if a single-element list is needed. Verify against the sample output character-by-character.",
+        "content": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- **Float output**: NEVER use a fixed‑decimal‑place format (e.g., `f\"{val:.4f}\"`, `f\"{val:.12f}\"`) because it appends trailing zeros that fail exact‑match judges. Instead ALWAYS use `print(f'{val:.10f}'.rstrip('0').rstrip('.'))` or `print(str(val).rstrip('0').rstrip('.'))`. Examples: `0.125` not `0.125000000000`; `72090` not `72090.0000`.\n- **List output required by sample**: If the problem’s sample output shows any list (e.g., `[9]`, `[0]`, `[True]`, `[1,2]`, `[[1]]`), you MUST print a Python list. Never print a bare value. For a boolean result that must be returned as a list, use `print([True])` or `print([False])` — never `print(true)` or `print(false)`.\n- **Exact character match**: After writing your `print` statement, mentally compare your output to the sample character‑for‑character (brackets, commas, quotes, casing). Fix any difference BEFORE closing the block."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

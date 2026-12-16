@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        a = [int(data[idx + i]) for i in range(m)]\n        idx += m\n        \n        # Count boxes by power of 2\n        cnt = {}\n        for x in a:\n            p = x.bit_length() - 1\n            cnt[p] = cnt.get(p, 0) + 1\n        \n        ans = 0\n        i = 0\n        while i < 60:\n            if (n >> i) & 1:\n                # Need a box of size 2^i\n                if cnt.get(i, 0) > 0:\n                    cnt[i] -= 1\n                else:\n                    # Find next available larger box and split down\n                    j = i + 1\n                    while j < 60 and cnt.get(j, 0) == 0:\n                        j += 1\n                    if j >= 60:\n                        ans = -1\n                        break\n                    # Split box at j down to i\n                    cnt[j] -= 1\n                    for k in range(j - 1, i - 1, -1):\n                        cnt[k] = cnt.get(k, 0) + 1\n                        ans += 1\n                    cnt[i] -= 1  # use the one we just created at i\n            # Carry remaining boxes at i to i+1\n            if cnt.get(i, 0) > 0:\n                c = cnt[i]\n                cnt[i + 1] = cnt.get(i + 1, 0) + c // 2\n            i += 1\n        \n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Key insight: A swap moves a '1' leftward (to a smaller index) and a '0' rightward. So each '1' in S can only move left. For each position, the number of '1's in P's prefix must not exceed the number of '1's in S's prefix (can't create '1's to the right). Also total counts must match.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        s = data[idx]; idx += 1\n        p = data[idx]; idx += 1\n        if s.count('1') != p.count('1'):\n            out.append(\"No\")\n            continue\n        ok = True\n        cs = 0\n        cp = 0\n        for i in range(n):\n            if s[i] == '1':\n                cs += 1\n            if p[i] == '1':\n                cp += 1\n            if cp > cs:\n                ok = False\n                break\n        out.append(\"Yes\" if ok else \"No\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    l = [int(next(it)) for _ in range(n)]\n    c = [int(next(it)) for _ in range(n)]\n    \n    # We need a set of lengths whose gcd is 1. \n    # We can compress all reachable gcd values. Use dp: dp[g] = min cost to achieve gcd = g.\n    dp = {}\n    for i in range(n):\n        length = l[i]\n        cost = c[i]\n        # Update existing dp states with this new card\n        # We need to combine with current dp without overwriting in the same loop\n        new_dp = dict(dp)\n        # Option: start a new set with just this card\n        g0 = length\n        new_dp[g0] = min(new_dp.get(g0, float('inf')), cost)\n        for g, price in dp.items():\n            new_g = math.gcd(g, length)\n            new_price = price + cost\n            if new_g not in new_dp or new_price < new_dp[new_g]:\n                new_dp[new_g] = new_price\n        dp = new_dp\n    \n    if 1 in dp:\n        print(dp[1])\n    else:\n        print(-1)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1] if len(data) > 1 else \"\"\n    \n    ans = 1\n    last_dir = None\n    \n    for ch in s:\n        if last_dir is None:\n            last_dir = ch\n        elif ch == last_dir:\n            pass\n        elif (ch == 'L' and last_dir == 'R') or (ch == 'R' and last_dir == 'L') or \\\n             (ch == 'U' and last_dir == 'D') or (ch == 'D' and last_dir == 'U'):\n            ans += 1\n            last_dir = ch\n        else:\n            last_dir = ch\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

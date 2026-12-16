@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    \n    # Factorize b into primes and their powers\n    factors = []\n    temp = b\n    p = 2\n    while p * p <= temp:\n        if temp % p == 0:\n            cnt = 0\n            while temp % p == 0:\n                temp //= p\n                cnt += 1\n            factors.append((p, cnt))\n        p += 1 if p == 2 else 2  # check 2 then odd numbers\n    if temp > 1:\n        factors.append((temp, 1))\n    \n    ans = float('inf')\n    for prime, power in factors:\n        # Count how many times prime divides n!\n        count = 0\n        cur = prime\n        while cur <= n:\n            count += n // cur\n            # Prevent overflow in Python is not an issue, but cur could exceed n for large n\n            if cur > n // prime:\n                break\n            cur *= prime\n        ans = min(ans, count // power)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

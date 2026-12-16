@@ -1,0 +1,29 @@
+{
+  "batch_size": 4,
+  "success_patterns": [
+    "2D prefix sums for O(1) rectangle range queries on grids",
+    "GCD of consecutive differences to find common modular divisors",
+    "Frequency-based greedy pairing: answer = max(ceil(n/2), max_freq)"
+  ],
+  "patch": {
+    "reasoning": "Three distinct algorithmic patterns appear across the batch that are not yet covered in the skill. 2D prefix sums are a fundamental technique for grid range queries. GCD-of-differences is a key number theory trick. Frequency-based pairing is a common greedy simplification. All three are broadly applicable and were successfully used in these trajectories.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Space-Optimized 1D DP (Knapsack Style)",
+        "content": "### 2D Prefix Sums for Grid Range Queries\nWhen counting objects (e.g., domino placements, empty cells) within rectangular subregions of a grid, precompute a 2D prefix sum array for O(1) per query. Build `P[i][j] = grid[i][j] + P[i-1][j] + P[i][j-1] - P[i-1][j-1]`, then query rectangle `[r1..r2] x [c1..c2]` as `P[r2][c2] - P[r1-1][c2] - P[r2][c1-1] + P[r1-1][c1-1]`. For objects spanning two cells (e.g., dominoes), mark the anchor cell and adjust query bounds (e.g., horizontal dominoes anchored at left cell: query columns `c1` to `c2-1`).\n```python\nP = [[0]*(w+1) for _ in range(h+1)]\nfor i in range(1, h+1):\n    for j in range(1, w+1):\n        P[i][j] = grid[i-1][j-1] + P[i-1][j] + P[i][j-1] - P[i-1][j-1]\n# query [r1..r2] x [c1..c2]:\nans = P[r2][c2] - P[r1-1][c2] - P[r2][c1-1] + P[r1-1][c1-1]\n```\n"
+      },
+      {
+        "op": "insert_after",
+        "target": "### Huge Number Modular Arithmetic",
+        "content": "### GCD of Differences for Common Modular Divisors\nWhen finding all K > 1 such that `arr[i] % K` is the same for all i, the condition is equivalent to K dividing all pairwise differences. Compute the GCD of all consecutive differences (after sorting), then enumerate all divisors of that GCD that are > 1:\n```python\narr.sort()\ng = 0\nfor i in range(len(arr) - 1):\n    g = math.gcd(g, arr[i+1] - arr[i])\n# all divisors of g that are > 1 are valid K values\ndivs = set()\nd = 1\nwhile d * d <= g:\n    if g % d == 0:\n        if d > 1: divs.add(d)\n        if g // d > 1: divs.add(g // d)\n    d += 1\nresult = sorted(divs)\n```\n"
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.",
+        "content": "- **Frequency-bounded pairing**: When pairing items with the constraint that paired items must differ in some attribute (e.g., height), the answer is `max(ceil(n/2), max_frequency)`. If the most common value appears more than half the time, excess items must be handled individually."
+      }
+    ]
+  },
+  "source_type": "success"
+}

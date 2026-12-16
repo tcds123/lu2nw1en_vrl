@@ -1,0 +1,26 @@
+{
+  "reasoning": "Failure patches take priority. All 4 failure edits are preserved: (1) LeetCode multi-array input parsing (support_count 8), (2) Integer vs Float + Float Precision output formatting (support_count 8), (3) Expanded Algorithm Verification with error cases 6-8 (support_count 8), (4) Dedicated Verify Formulas Against ALL Examples bullet (support_count 6). Success patches are preserved where they cover patterns NOT addressed by failure edits: Floor Division, Sliding Window, Compressed State Tracking, Sort+Single-Pass, Sieve-Like Marking, Count-Based Categorical, Game Theory DP, Enumerate Decision Variable, Group-by-Key, Prefix-Sum Range DP, Count-by-Distance, Trust Examples, Rearrangeable Subarray, Iterative Tree Traversal. No overlaps between failure and success edits. No SLOW_UPDATE markers present. [optimizer-ranked: selected 2/7 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+      "content": "- **LeetCode-style multi-array inputs**: When a LeetCode problem takes multiple array arguments (e.g., `startTime: List[int], endTime: List[int], profit: List[int]`), the stdin typically contains each array on a separate line as space-separated integers, with NO length prefix. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line: `arr1 = list(map(int, lines[0].split()))`, `arr2 = list(map(int, lines[1].split()))`, etc. Do NOT assume `data[0]` is the array length — it is the first element. A common crash is reading all tokens with `.split()` and then guessing how to split them into arrays, which misparses multi-line inputs.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+      "content": "- **Integer vs Float Output**: When the expected output is a plain integer (e.g., `72090`, not `72090.0000`), print it as an integer: `print(int(ans))` or `print(ans)`. Only apply float formatting (`{:.4f}`) when the problem explicitly requires decimal output or the answer can be non-integer. If the problem says \"output to within X decimal digits\" but the answer is mathematically an integer, printing the integer is usually accepted — but match the example format exactly.\n- **Float Precision Matching**: When the problem specifies a precision tolerance (e.g., `10^{-9}`) and the examples show a specific number of decimal places (e.g., `0.125`, `1.000000000000`), match the example format exactly. If the example shows 12 decimal places, use `f\"{result:.12f}\"`. If the example shows fewer places (e.g., `0.125`), use `print(result)` or match the exact format. Do NOT print more decimal places than the expected output shows when the checker does exact string comparison.",
+      "support_count": 8,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit 0 addresses a systematic, recurring failure pattern: misparsing multi-array LeetCode-style inputs by using `.split()` on the entire input and guessing array boundaries. This is a frequent crash source across many problems. It fills a gap in the existing parsing section (which covers strings but not multi-array inputs) and provides concrete, actionable guidance. Edit 1 addresses another widespread issue: incorrect integer vs. float output formatting and precision matching. This is a common failure across many problem types and complements the existing output format guidance with specific, actionable rules. Edits 2 and 3 are lower priority because they add specific error cases to an already comprehensive verification checklist (diminishing returns). Edits 4, 5, and 6 add useful but more niche algorithmic patterns that are less systematically impactful.",
+    "selected_indices": [
+      0,
+      1
+    ]
+  }
+}

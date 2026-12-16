@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    \n    # A Rainbow Array has structure:\n    # a1 ones, a2 twos, a3 threes, a4 fours, a5 fives, a6 sixes, a7 sevens,\n    # then a6 sixes, a5 fives, a4 fours, a3 threes, a2 twos, a1 ones.\n    # Total length N = 2*(a1 + a2 + a3 + a4 + a5 + a6) + a7\n    # So a7 = N - 2*(a1+a2+a3+a4+a5+a6)\n    # All ai >= 1.\n    # So a7 >= 1 => N - 2*(a1+a2+a3+a4+a5+a6) >= 1\n    # => a1+a2+a3+a4+a5+a6 <= (N-1)//2\n    # Also a1+a2+a3+a4+a5+a6 >= 6 (since each at least 1)\n    # Let S = a1+a2+a3+a4+a5+a6. Then S is between 6 and floor((N-1)/2) inclusive.\n    # For each such S, number of positive integer solutions to a1+...+a6 = S is C(S-1, 5).\n    # We sum C(S-1, 5) over S from 6 to max_S = (N-1)//2.\n    \n    if N < 13:\n        print(0)\n        return\n    \n    max_S = (N - 1) // 2\n    if max_S < 6:\n        print(0)\n        return\n    \n    # Precompute factorials up to max_S\n    fact = [1] * (max_S + 1)\n    for i in range(1, max_S + 1):\n        fact[i] = (fact[i-1] * i) % MOD\n    inv_fact = [1] * (max_S + 1)\n    inv_fact[max_S] = pow(fact[max_S], MOD-2, MOD)\n    for i in range(max_S, 0, -1):\n        inv_fact[i-1] = (inv_fact[i] * i) % MOD\n    \n    ans = 0\n    for S in range(6, max_S + 1):\n        # C(S-1, 5)\n        term = fact[S-1] * inv_fact[5] % MOD * inv_fact[S-6] % MOD\n        ans = (ans + term) % MOD\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n1.0"
+  }
+]

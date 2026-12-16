@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    a, b, c, d = map(int, data[0:4])\n    \n    score_m = max(3 * a // 10, a - (a // 250) * c)\n    score_v = max(3 * b // 10, b - (b // 250) * d)\n    \n    if score_m > score_v:\n        print(\"Misha\")\n    elif score_v > score_m:\n        print(\"Vasya\")\n    else:\n        print(\"Tie\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

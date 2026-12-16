@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    idx = 0\n    T = int(data[idx].strip())\n    idx += 1\n    out = []\n    for _ in range(T):\n        while idx < len(data) and data[idx].strip() == '':\n            idx += 1\n        S = data[idx].strip()\n        idx += 1\n        while idx < len(data) and data[idx].strip() == '':\n            idx += 1\n        N = int(data[idx].strip())\n        idx += 1\n        words = []\n        for _ in range(N):\n            while idx < len(data) and data[idx].strip() == '':\n                idx += 1\n            words.append(data[idx].strip())\n            idx += 1\n        \n        # Remove words that are not substrings of S (they can never be used)\n        valid_words = [w for w in words if w in S]\n        # Remove duplicates\n        valid_words = list(set(valid_words))\n        \n        n = len(S)\n        # memo[l][r] = Grundy number for substring S[l:r]\n        memo = [[-1] * (n + 1) for _ in range(n + 1)]\n        \n        def grundy(l, r):\n            if l >= r:\n                return 0\n            if memo[l][r] != -1:\n                return memo[l][r]\n            seen = set()\n            for w in valid_words:\n                wl = len(w)\n                if wl > r - l:\n                    continue\n                # Find all occurrences of w in S[l:r]\n                start = 0\n                while True:\n                    pos = S.find(w, l + start, r)\n                    if pos == -1:\n                        break\n                    # Erase w at [pos, pos+wl)\n                    g = grundy(l, pos) ^ grundy(pos + wl, r)\n                    seen.add(g)\n                    start = pos - l + 1\n            # Compute mex\n            g = 0\n            while g in seen:\n                g += 1\n            memo[l][r] = g\n            return g\n        \n        total_g = grundy(0, n)\n        if total_g != 0:\n            out.append(\"Teddy\")\n        else:\n            out.append(\"Tracy\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = [int(x) for x in data[1:1 + n]]\n    \n    stack = []\n    max_depth = 0\n    max_paren = 0\n    max_brack = 0\n    \n    for i, x in enumerate(a):\n        if x == 1 or x == 3:\n            if stack:\n                top_type, top_start, top_depth = stack[-1]\n                if top_type != x:\n                    new_depth = top_depth + 1\n                else:\n                    new_depth = top_depth\n            else:\n                new_depth = 1\n            stack.append((x, i, new_depth))\n            if new_depth > max_depth:\n                max_depth = new_depth\n        else:\n            top_type, top_start, top_depth = stack.pop()\n            length = i - top_start + 1\n            if top_type == 1:\n                if length > max_paren:\n                    max_paren = length\n            else:\n                if length > max_brack:\n                    max_brack = length\n    \n    print(f\"{max_depth} {max_paren} {max_brack}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

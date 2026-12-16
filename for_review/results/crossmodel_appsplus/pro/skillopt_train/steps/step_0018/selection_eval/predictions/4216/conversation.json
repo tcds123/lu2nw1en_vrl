@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    # Complement operation: we can toggle any element to its complement.\n    # We want to maximize total number of segments with non-zero XOR.\n    # Total segments = n*(n+1)//2.\n    # Minimize segments with XOR == 0.\n    \n    # Let prefix XOR array p[i+1] = a_1 ^ ... ^ a_i.\n    # Segment [l, r] has XOR 0 iff p[r] == p[l-1].\n    # So number of zero-XOR segments = sum over x of (cnt_x choose 2).\n    \n    # For each position, we can choose original value or complement.\n    # The complement of a_i is (2^k - 1) ^ a_i.\n    # Let mask = 2^k - 1.\n    \n    mask = (1 << k) - 1\n    \n    # We process prefix XOR incrementally, maintaining frequency of each prefix.\n    # For each position i, we decide whether to flip a_i.\n    # To minimize zero segments, we greedily choose the prefix value that leads to fewer collisions.\n    \n    from collections import defaultdict\n    freq = defaultdict(int)\n    freq[0] = 1\n    cur = 0\n    \n    for val in a:\n        # prefix if we take val\n        nxt1 = cur ^ val\n        # prefix if we take complement\n        nxt2 = cur ^ val ^ mask\n        \n        # We want to choose the option that results in lower frequency count so far.\n        if freq[nxt1] <= freq[nxt2]:\n            cur = nxt1\n        else:\n            cur = nxt2\n        freq[cur] += 1\n    \n    total_segments = n * (n + 1) // 2\n    zero_segments = 0\n    for v in freq.values():\n        zero_segments += v * (v - 1) // 2\n        \n    ans = total_segments - zero_segments\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

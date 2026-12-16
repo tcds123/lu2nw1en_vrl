@@ -1,0 +1,20 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Bounded search around sqrt(n) when a small auxiliary function constrains the solution space",
+    "Two-phase graph reduction: compute all-pairs shortest paths, then derive a secondary graph and run a second all-pairs pass",
+    "Greedy simulation with invariant tracking (e.g., 'covered' frontier) to validate or construct a sequence incrementally",
+    "Precomputing next-occurrence tables for efficient subsequence matching across repeated copies of a string"
+  ],
+  "patch": {
+    "reasoning": "Across these 8 successful trajectories, several generalizable algorithmic strategies appear that are not yet covered in the skill. The most broadly applicable is bounded search around sqrt(n) when a small auxiliary function (like digit sum) constrains the solution space—this appears in trajectory 7 and generalizes to many number-theory problems. The two-phase graph pattern (trajectories 6) is also common in competitive programming. Greedy invariant tracking (trajectory 5) and next-occurrence precomputation (trajectory 1) are useful but more niche. I'll add the two most broadly applicable patterns.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Deferred State Updates for Grouped Transitions",
+        "content": "\n### Bounded Search Around √n\nWhen a problem involves an equation like `x² + f(x)·x = n` where `f(x)` is a small auxiliary function (e.g., digit sum, at most `9·18 = 162` for 64-bit integers), the solution `x` must lie within a narrow window around `√n`. Instead of scanning all candidates up to `n`, compute `r = int(n**0.5)` and search only `[r - margin, r + margin]` where `margin` bounds the maximum contribution of `f(x)`:\n```python\nr = int(n ** 0.5)\nfor x in range(max(1, r - 200), r + 201):\n    if x * x + digit_sum(x) * x == n:\n        ans = x\n        break\n```\nThis turns an O(n) search into O(√n) or even O(1) relative to the margin.\n\n### Two-Phase All-Pairs Graph Reduction\nWhen a problem asks for minimum *hops* (or refuels, transfers) rather than minimum distance, solve it in two phases: (1) compute all-pairs shortest distances (e.g., Floyd-Warshall or Dijkstra from every node), then (2) build a secondary graph where an edge exists iff the shortest distance ≤ threshold, and run all-pairs shortest paths again on that graph to count hops:\n```python\n# Phase 1: all-pairs shortest distance\ndist = floyd_warshall(N, edges)\n# Phase 2: hops graph — edge if dist[i][j] <= L\nhops = [[INF]*(N+1) for _ in range(N+1)]\nfor i in range(1, N+1):\n    for j in range(1, N+1):\n        if i != j and dist[i][j] <= L:\n            hops[i][j] = 1\n# Run Floyd-Warshall again on hops graph\nhops = floyd_warshall_from_matrix(hops)\n```\nThis pattern applies to fuel/constraint problems, K-edge shortest paths, and layered graph reductions.\n\n### Greedy Invariant Tracking for Sequence Validation\nWhen validating whether a sequence could have been constructed under incremental rules, track a single invariant (e.g., the maximum value \"covered\" so far) and check each element against it. If the element is within the covered range, accept it; if it extends the frontier by exactly one, update the invariant; otherwise, report the error position:\n```python\ncovered = 0\nfor i in range(1, n):\n    v = a[i]\n    if v <= covered:\n        pass  # already reachable\n    elif v == covered + 1:\n        covered = v  # extends frontier\n    else:\n        print(i + 1)  # mistake at step i+1\n        return\n```\nThis avoids simulation of all possible construction paths by proving a necessary and sufficient condition on the invariant."
+      }
+    ]
+  },
+  "source_type": "success"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    V = [int(x) for x in data[2:2+n]]\n    B = [int(x) for x in data[2+n:2+2*n]]\n    \n    # dp[i][j] = max sum of well-bracketed subsequence using positions in [i, j)\n    dp = [[0] * (n + 1) for _ in range(n + 1)]\n    \n    for length in range(2, n + 1):\n        for i in range(n - length + 1):\n            j = i + length\n            best = dp[i + 1][j]  # skip position i\n            \n            b_i = B[i]\n            # If position i is an opening bracket, try matching it with some closing bracket at position m\n            if 1 <= b_i <= k:\n                for m in range(i + 1, j):\n                    if B[m] == b_i + k:\n                        val = dp[i + 1][m] + dp[m + 1][j]\n                        if V[i] + V[m] > 0:\n                            val += V[i] + V[m]\n                        if val > best:\n                            best = val\n            \n            dp[i][j] = best\n    \n    print(dp[0][n])\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

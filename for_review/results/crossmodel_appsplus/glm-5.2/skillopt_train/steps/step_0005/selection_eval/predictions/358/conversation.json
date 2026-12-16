@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = data[1:1 + n]\n    \n    from collections import Counter\n    cnt = Counter()\n    \n    for s in a:\n        x = int(s)\n        c = 0\n        while x:\n            c += x & 1\n            x >>= 1\n        cnt[c] += 1\n    \n    ans = 0\n    for v in cnt.values():\n        ans += v * (v - 1) // 2\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

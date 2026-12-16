@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def PredictTheWinner(self, nums: List[int]) -> bool:\n        n = len(nums)\n        # dp[i][j] = the maximum net score (player1 - player2) player1 can get\n        # when playing on subarray nums[i..j] (inclusive)\n        dp = [[0] * n for _ in range(n)]\n        \n        for i in range(n):\n            dp[i][i] = nums[i]\n        \n        for length in range(2, n + 1):\n            for i in range(n - length + 1):\n                j = i + length - 1\n                # Player1 picks nums[i] -> player2 gets dp[i+1][j] on nums[i+1..j]\n                # Player1 picks nums[j] -> player2 gets dp[i][j-1] on nums[i..j-1]\n                pick_left = nums[i] - dp[i+1][j]\n                pick_right = nums[j] - dp[i][j-1]\n                dp[i][j] = max(pick_left, pick_right)\n        \n        return dp[0][n-1] >= 0\n\ndef main():\n    data = sys.stdin.read().strip()\n    # The input could be like:\n    # 1,5,2\n    # or [1,5,2]\n    # We need to parse it into a list of ints\n    if not data:\n        return\n    \n    # Remove brackets if present and split by commas\n    data = data.strip('[]')\n    parts = data.split(',')\n    nums = []\n    for part in parts:\n        part = part.strip()\n        if part:\n            nums.append(int(part))\n    \n    sol = Solution()\n    result = sol.PredictTheWinner(nums)\n    # Output should be True or False matching Python's boolean representation\n    print(str(result))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nFalse\n--- want ---\n[False]"
+  }
+]

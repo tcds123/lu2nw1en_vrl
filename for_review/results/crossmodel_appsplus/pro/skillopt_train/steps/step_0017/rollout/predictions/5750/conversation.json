@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    start = data[0]\n    end = data[1]\n    n = int(data[2]) % 4  # only the remainder modulo 4 matters\n\n    # Order in clockwise direction\n    cw_order = ['^', '>', 'v', '<']\n    # Counter-clockwise is the reverse\n    ccw_order = ['^', '<', 'v', '>']\n\n    # Find starting index in both orders\n    idx_cw = cw_order.index(start)\n    idx_ccw = ccw_order.index(start)\n\n    # Compute where we land after n steps in each direction\n    cw_end = cw_order[(idx_cw + n) % 4]\n    ccw_end = ccw_order[(idx_ccw + n) % 4]\n\n    cw_match = (cw_end == end)\n    ccw_match = (ccw_end == end)\n\n    if cw_match and ccw_match:\n        print(\"undefined\")\n    elif cw_match:\n        print(\"cw\")\n    else:\n        print(\"ccw\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

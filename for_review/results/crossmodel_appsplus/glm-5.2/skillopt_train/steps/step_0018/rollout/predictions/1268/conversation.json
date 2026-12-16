@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "This is a 3D prefix sum inversion. Given B[i][j][k] = sum of A[0..i][0..j][0..k], we recover A using inclusion-exclusion:\nA[i][j][k] = B[i][j][k] - B[i-1][j][k] - B[i][j-1][k] - B[i][j][k-1] + B[i-1][j-1][k] + B[i-1][j][k-1] + B[i][j-1][k-1] - B[i-1][j-1][k-1], treating out-of-bounds as 0.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out_lines = []\n    for _ in range(t):\n        X = int(data[idx]); Y = int(data[idx+1]); Z = int(data[idx+2]); idx += 3\n        B = [[[0]*Z for _ in range(Y)] for _ in range(X)]\n        for i in range(X):\n            for j in range(Y):\n                for k in range(Z):\n                    B[i][j][k] = int(data[idx]); idx += 1\n        A = [[[0]*Z for _ in range(Y)] for _ in range(X)]\n        for i in range(X):\n            for j in range(Y):\n                for k in range(Z):\n                    v = B[i][j][k]\n                    if i > 0: v -= B[i-1][j][k]\n                    if j > 0: v -= B[i][j-1][k]\n                    if k > 0: v -= B[i][j][k-1]\n                    if i > 0 and j > 0: v += B[i-1][j-1][k]\n                    if i > 0 and k > 0: v += B[i-1][j][k-1]\n                    if j > 0 and k > 0: v += B[i][j-1][k-1]\n                    if i > 0 and j > 0 and k > 0: v -= B[i-1][j-1][k-1]\n                    A[i][j][k] = v\n        for i in range(X):\n            for j in range(Y):\n                out_lines.append(' '.join(str(A[i][j][k]) for k in range(Z)))\n    sys.stdout.write('\\n'.join(out_lines) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

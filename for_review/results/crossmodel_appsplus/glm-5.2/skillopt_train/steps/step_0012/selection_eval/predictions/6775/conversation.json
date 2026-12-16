@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    \n    # Filter out empty lines to robustly handle trailing newlines\n    grid = [line for line in data if line.strip() != '']\n    \n    if not grid:\n        return\n        \n    n = len(grid)\n    m = len(grid[0])\n    \n    count = 0\n    for i in range(n):\n        for j in range(m):\n            if grid[i][j] == '1':\n                count += 1\n                # BFS to mark the entire island as visited\n                queue = [(i, j)]\n                grid[i] = grid[i][:j] + '0' + grid[i][j+1:]\n                \n                for x, y in queue:\n                    # Check 4 neighbors\n                    for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:\n                        nx, ny = x + dx, y + dy\n                        if 0 <= nx < n and 0 <= ny < m and grid[nx][ny] == '1':\n                            grid[nx] = grid[nx][:ny] + '0' + grid[nx][ny+1:]\n                            queue.append((nx, ny))\n                            \n    print(count)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n9\n--- want ---\n[0]"
+  }
+]

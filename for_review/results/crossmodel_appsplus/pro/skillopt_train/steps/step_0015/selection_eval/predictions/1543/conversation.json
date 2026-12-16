@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    t = data[0]\n    idx = 1\n    out_lines = []\n    for _ in range(t):\n        N = data[idx]; A = data[idx+1]; K = data[idx+2]\n        idx += 3\n        # Sum of interior angles = (N-2)*180\n        # Angles in AP: a, a+d, a+2d, ..., a+(N-1)d\n        # Sum = N/2 * (2a + (N-1)d) = (N-2)*180\n        # 2a + (N-1)d = 2*(N-2)*180 / N\n        # d = (2*(N-2)*180 / N - 2*a) / (N-1)\n        # K-th angle = a + (K-1)*d\n        # Let's work with fractions to avoid floating point.\n        # 2a: numerator 2*A, denominator 1\n        # (N-2)*180: numerator (N-2)*180, denominator 1\n        # sum_fraction = 2*(N-2)*180 / N => numerator = 2*(N-2)*180, denominator = N\n        # (N-1)*d = sum_fraction - 2a => numerator = (2*(N-2)*180*1 - 2*A*N) / N\n        # => d = above / (N-1) => numerator = 2*(N-2)*180 - 2*A*N, denominator = N*(N-1)\n        num_d = 2 * (N - 2) * 180 - 2 * A * N\n        den_d = N * (N - 1)\n        # Simplify d fraction\n        g = math.gcd(num_d, den_d) if hasattr(math, 'gcd') else math.gcd(num_d, den_d)\n        # Python 3.5+ math.gcd exists; later math.gcd deprecated in favor of math.gcd but math.gcd is present.\n        # Use math.gcd for safety (works in 3.5+)\n        g = math.gcd(num_d, den_d)\n        num_d //= g\n        den_d //= g\n        # K-th angle = A + (K-1)*d = A + (K-1)*num_d/den_d\n        # numerator = A*den_d + (K-1)*num_d, denominator = den_d\n        num = A * den_d + (K - 1) * num_d\n        den = den_d\n        g = math.gcd(num, den)\n        num //= g\n        den //= g\n        out_lines.append(f\"{num} {den}\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

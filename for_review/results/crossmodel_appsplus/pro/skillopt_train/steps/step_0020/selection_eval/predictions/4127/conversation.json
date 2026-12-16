@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) % k for _ in range(n)]\n    \n    # dp[l][r] will not work for size, n up to 2e5, k <= 7\n    # For each index i, we want to know how many operations to change a[i] to a target remainder t.\n    # cost(i, t) = (a[i] - t) mod k, but we can add or subtract 1 each operation.\n    # Actually changing value by ±1 changes remainder by ±1 mod k.\n    # Distance on a circle of size k: min((t - a[i]) % k, (a[i] - t) % k)\n    # Because we can go forward or backward.\n    \n    # We need maximum len subarray such that with total cost <= m we can make all equal remainder.\n    # For a fixed target remainder t (0..k-1), we have array cost_t[i].\n    # Then problem reduces to: max length of subarray with sum <= m.\n    # Because k <= 7, we can do this 7 times and take max length.\n    \n    ans = 0\n    for t in range(k):\n        # build prefix sums\n        pref = [0] * (n + 1)\n        for i in range(n):\n            diff = (t - a[i]) % k\n            # min steps on circle\n            cost = min(diff, k - diff)\n            pref[i+1] = pref[i] + cost\n        \n        # two pointers to find max window with sum <= m\n        l = 0\n        for r in range(1, n+1):\n            while pref[r] - pref[l] > m:\n                l += 1\n            if r - l > ans:\n                ans = r - l\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

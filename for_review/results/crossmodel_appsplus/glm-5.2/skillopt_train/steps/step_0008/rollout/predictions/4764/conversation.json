@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n\n    # Count trailing zeros (v2) for each number\n    v2 = []\n    for x in a:\n        c = 0\n        while (x & 1) == 0:\n            c += 1\n            x >>= 1\n        v2.append(c)\n\n    # Group numbers by their v2 value\n    groups = {}\n    for i, c in enumerate(v2):\n        if c not in groups:\n            groups[c] = []\n        groups[c].append(a[i])\n\n    best_v = -1\n    best_group = None\n    for c, lst in groups.items():\n        if c > best_v:\n            best_v = c\n            best_group = lst\n\n    out = [str(len(best_group)), ' '.join(map(str, best_group))]\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n32\n6 10 18 258 514 1026 4741374 8220406 14324390 17172794 17931398 33354714 34796238 38926670 39901570 71292026 72512934 77319030 95372470 102081830 114152702 120215390 133853238 134659386 159128594 165647058 219356350 225884742 236147130 240926050 251729234 263751314\n--"
+  }
+]

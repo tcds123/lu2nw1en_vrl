@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef count_trailing_zeros(n: int, b: int) -> int:\n    # Factorize b\n    prime_powers = []\n    temp = b\n    p = 2\n    while p * p <= temp:\n        if temp % p == 0:\n            cnt = 0\n            while temp % p == 0:\n                temp //= p\n                cnt += 1\n            prime_powers.append((p, cnt))\n        p += 1 if p == 2 else 2  # after 2, check only odd numbers\n    if temp > 1:\n        prime_powers.append((temp, 1))\n    \n    ans = float('inf')\n    for p, e in prime_powers:\n        # count p in n!\n        cnt = 0\n        power = p\n        while power <= n:\n            cnt += n // power\n            power *= p\n        ans = min(ans, cnt // e)\n    return ans\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    print(count_trailing_zeros(n, b))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

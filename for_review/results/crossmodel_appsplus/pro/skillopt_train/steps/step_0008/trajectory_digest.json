@@ -1,0 +1,36 @@
+{
+  "step": 8,
+  "action": "accept_new_best",
+  "n_total": 40,
+  "n_fail": 16,
+  "failure_patterns": [
+    {
+      "pattern": "IncompleteTrajectory: Trajectories terminated with nonzero returncode=1; code blocks truncated, corrupted by non-code rambling, or syntactically incomplete.",
+      "count": 10,
+      "task_ids": [
+        "10",
+        "1144",
+        "2437",
+        "4370",
+        "4683",
+        "4764",
+        "5554",
+        "7379",
+        "768",
+        "851"
+      ]
+    },
+    {
+      "pattern": "FormatMismatch: Trajectories printed a bare value (integer 9, float 2100.0000000000) when the expected output was a bracketed list ([9]) or a float with no trailing zeros (2100.0).",
+      "count": 6,
+      "task_ids": [
+        "1430",
+        "3197",
+        "5629",
+        "5726",
+        "6722",
+        "7019"
+      ]
+    }
+  ]
+}

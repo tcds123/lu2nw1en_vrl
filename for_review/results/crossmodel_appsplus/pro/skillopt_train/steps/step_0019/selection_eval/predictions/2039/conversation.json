@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import defaultdict\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    it = iter(data)\n    q = next(it)\n    out_lines = []\n\n    for _ in range(q):\n        n = next(it)\n        a = [next(it) for _ in range(n)]\n        \n        # Use hashing for stack states.\n        # We'll store (val, idx) pairs to distinguish equal values\n        # but typical trick: use a hash function over stack content or\n        # use rolling hash. Simpler: maintain stack of values and use a\n        # dictionary mapping stack tuple (as str/bytes) to count.\n        # Not efficient for large n. Instead use XOR hashing:\n        # assign random 64-bit numbers to each value and XOR them.\n        # This yields the same hash for matching subarray cancellations.\n        # But careful: collisions possible; we use large 64-bit random numbers.\n        import random\n        \n        # Assign random 64-bit to each possible value up to n (since a_i <= n)\n        # We'll do per query to be safe.\n        vals = [0] * (n + 1)\n        for i in range(1, n + 1):\n            vals[i] = random.getrandbits(64)\n        \n        # Stack hash state\n        stack = []\n        cur_hash = 0\n        # Map from hash to number of occurrences of this hash before current index\n        # We treat empty stack hash as 0\n        cnt = defaultdict(int)\n        cnt[0] = 1  # before any element\n        \n        answer = 0\n        for x in a:\n            h = vals[x]\n            if stack and stack[-1][0] == x:\n                # cancel\n                cur_hash ^= h\n                stack.pop()\n            else:\n                cur_hash ^= h\n                stack.append((x, h))\n            # increment answer by number of previous positions with same hash\n            answer += cnt[cur_hash]\n            cnt[cur_hash] += 1\n        \n        out_lines.append(str(answer))\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

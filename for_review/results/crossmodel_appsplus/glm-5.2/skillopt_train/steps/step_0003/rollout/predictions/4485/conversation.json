@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    b = [int(next(it)) for _ in range(n)]\n\n    INF = float('inf')\n    dp = [INF] * (k + 1)\n    dp[0] = 0\n\n    for i in range(n):\n        cost = a[i] + b[i]\n        new_dp = dp[:]\n        for j in range(k):\n            if dp[j] != INF:\n                val = dp[j] + cost\n                if val < new_dp[j + 1]:\n                    new_dp[j + 1] = val\n        dp = new_dp\n\n    pq = []\n    for i in range(n):\n        pq.append((b[i], i))\n    pq.sort()\n\n    best = [INF] * (k + 1)\n    best[0] = 0\n    cnt = 0\n    s = 0\n    for j in range(1, k + 1):\n        if cnt < n:\n            val, idx = pq[cnt]\n            cnt += 1\n            s += val\n        best[j] = s\n\n    ans = INF\n    for j in range(k + 1):\n        if dp[j] != INF and best[k - j] != INF:\n            total = dp[j] + best[k - j]\n            if total < ans:\n                ans = total\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n223\n--- want ---\n472"
+  }
+]

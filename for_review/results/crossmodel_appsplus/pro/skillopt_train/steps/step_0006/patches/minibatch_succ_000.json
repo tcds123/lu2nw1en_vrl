@@ -1,0 +1,18 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Divisor-sum / harmonic lemma iteration for counting triples with x*y+z=n (Trajectory 8)",
+    "Binary search on the answer (days) when a check function is monotonic (Trajectory 1)",
+    "Maximum improvement by tracking running minimum and max diff in a single left-to-right pass (Trajectory 6)",
+    "Run-length encoding: identify contiguous runs, examine left/right neighbors to compute effect of removing one genre (Trajectory 3)",
+    "GCD of entire array to find a common divisor > 1, then smallest prime factor extraction (Trajectory 5)",
+    "Greedy flip to enforce max consecutive equal characters (Trajectory 4)",
+    "Multi-test output buffering with sys.stdout.write('\\n'.join(out_lines)) (Trajectories 2, 3, 4, 5, 6)",
+    "Precompute frequency requirements for a target word, then compute meals = min over required letters of total[ch] // need[ch] (Trajectory 2)"
+  ],
+  "patch": {
+    "reasoning": "All patterns are already covered by existing skill sections or are too specific to individual tasks. The harmonic lemma iteration, binary search on answer, max diff tracking via running min, run-length merging effects, GCD and smallest prime factor, greedy flip, output buffering, and min-ratio over required characters are either present in 'Efficiency Patterns', 'Incremental Computation', or 'Output Format Fidelity' sections, or are standard algorithmic techniques that do not warrant new general guidance. No new broadly applicable pattern emerged across multiple trajectories that isn't already addressed.",
+    "edits": []
+  },
+  "source_type": "success"
+}

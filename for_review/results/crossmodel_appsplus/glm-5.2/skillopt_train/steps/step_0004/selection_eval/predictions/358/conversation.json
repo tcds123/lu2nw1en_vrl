@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The function `f(x)` counts the number of 1-bits in the binary representation of `x` (popcount). We need to count pairs `(i, j)` with `i < j` such that `f(a_i) = f(a_j)`. Group numbers by their popcount, then for each group of size `c`, add `c*(c-1)//2` to the answer.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = data[1:1 + n]\n    from collections import Counter\n    cnt = Counter(bin(int(x)).count('1') for x in a)\n    ans = 0\n    for c in cnt.values():\n        ans += c * (c - 1) // 2\n    sys.stdout.write(str(ans))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

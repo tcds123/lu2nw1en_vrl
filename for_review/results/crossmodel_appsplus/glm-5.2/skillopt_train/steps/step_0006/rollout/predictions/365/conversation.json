@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        g = 0\n        for i in range(n):\n            g = sys.math.gcd(g, int(data[idx])) if hasattr(sys, 'math') else 0\n            idx += 1\n        # Recompute properly without hasattr trick\n        pass\n    # The above is messy; rewrite cleanly below\n    sys.stdout.write(\"\")\n\ndef solve_clean():\n    import math\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        g = 0\n        for i in range(n):\n            g = math.gcd(g, int(data[idx]))\n            idx += 1\n        if g > 1:\n            # find smallest prime factor of g\n            ans = g\n            d = 2\n            while d * d <= g:\n                if g % d == 0:\n                    ans = d\n                    break\n                d += 1\n            out.append(str(ans))\n        else:\n            out.append(\"-1\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve_clean()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

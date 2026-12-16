@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    cardPoints = list(map(int, data[1:1 + n]))\n    k = int(data[1 + n])\n\n    total = sum(cardPoints)\n    if k >= n:\n        print(total)\n        return\n\n    window_size = n - k\n    window_sum = sum(cardPoints[:window_size])\n    min_window_sum = window_sum\n\n    for i in range(window_size, n):\n        window_sum += cardPoints[i] - cardPoints[i - window_size]\n        if window_sum < min_window_sum:\n            min_window_sum = window_sum\n\n    print(total - min_window_sum)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

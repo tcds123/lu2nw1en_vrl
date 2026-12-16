@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    s = int(next(it))\n    \n    # Just track the latest time Genos must start from floor that he eventually has to serve.\n    # The elevator starts at top floor s at time 0.\n    # For each passenger, the required time to reach 0 is:\n    #   time_when_able_to_depart = max(t, time_elevator_reaches_floor)\n    #   then time_when_able_to_depart + floor\n    # We can process all passengers and take the maximum of this value.\n    ans = 0\n    for _ in range(n):\n        f = int(next(it))\n        t = int(next(it))\n        # elevator reaches floor f at time (s - f)\n        arrive_at_floor = s - f\n        depart = max(t, arrive_at_floor)\n        finish = depart + f\n        if finish > ans:\n            ans = finish\n    \n    # The total time is the maximum finish time among all passengers.\n    # This accounts for the elevator needing to go all the way down to 0 after the last passenger.\n    # Actually, the elevator ends at floor 0, and the last movement is included in the finish calculation.\n    sys.stdout.write(str(ans))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

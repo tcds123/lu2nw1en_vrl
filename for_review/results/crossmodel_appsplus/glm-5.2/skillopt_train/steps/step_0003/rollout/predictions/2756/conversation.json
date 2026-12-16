@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    K = int(next(it))\n    A = [int(next(it)) for _ in range(N)]\n\n    MOD = 1_000_000_007\n\n    from collections import Counter\n    cnt = Counter(A)\n    distinct = sorted(cnt.keys())\n    m = len(distinct)\n\n    # dp[i][j] = number of ways using first i distinct primes, choosing exactly j of them\n    # We want sum over j=0..min(K, m) of dp[m][j]\n    # dp[i][j] = dp[i-1][j] + dp[i-1][j-1] * cnt[distinct[i-1]]\n    # Space optimization: 1D array\n    dp = [0] * (m + 1)\n    dp[0] = 1\n    for p in distinct:\n        c = cnt[p]\n        # iterate j from current max down to 1\n        # current max distinct count so far increases by 1 each step\n        # We'll just iterate j from m down to 1; dp[j-1] is from previous i since we go descending\n        for j in range(m, 0, -1):\n            dp[j] = (dp[j] + dp[j-1] * c) % MOD\n\n    limit = min(K, m)\n    ans = 0\n    for j in range(limit + 1):\n        ans = (ans + dp[j]) % MOD\n\n    sys.stdout.write(str(ans))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

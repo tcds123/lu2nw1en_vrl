@@ -1,0 +1,1417 @@
+{
+  "package_version": "2026-12-15",
+  "generated_at": "2026-12-16T00:00:00+0800",
+  "description": "Unified experiment index for the Skill self-evolution review package. Every experiment links to result files with sha256 hashes. Numbers from result files where present; from docs/weekly_report_20261215.md for runs whose primary archive is not in the package (noted in key_result.note).",
+  "protocol_legend": {
+    "test106": "LiveMath independent test set (106 items, k=3) — DO NOT mix with select71",
+    "select71": "LiveMath selection set (71 items, includes 18 training items) — DO NOT mix with test106",
+    "test2765": "APPS-Plus code test set (~2765 items)",
+    "verdict": "significant = CI lower > 0; not_sig = CI crosses 0"
+  },
+  "experiments": [
+    {
+      "exp_id": "livemath-s0-baseline-v32",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "S0 baseline",
+      "algorithm_version": "—",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3",
+      "skill_hash": "68571cb2a6",
+      "result_files": [
+        {
+          "path": "results/livemath_v32/common_paired/SUMMARY.json",
+          "sha256": "e82073bc82ac79b1877a10a8adcb844b7f50a158c206919d6f0ca4f6b75a05c0"
+        },
+        {
+          "path": "results/livemath_v32/common_paired/budget_ledger.json",
+          "sha256": "7730fb798346e8da0c3ac0522b70d2a056926edc796ea9640968859a14a53465"
+        },
+        {
+          "path": "results/livemath_v32/common_paired/s0_common_k3.json",
+          "sha256": "da9d1a33b9aaf3b750407c3e8a0a200dc0053d39594836bd4ef92486cc675681"
+        }
+      ],
+      "key_result": {
+        "pass_rate": 0.368,
+        "delta_pp": 0.0,
+        "verdict": "baseline",
+        "note": "S0 test106 pass ~0.368 (weekly_report); common_paired s0 k3_mean=0.3396"
+      },
+      "budget": {
+        "calls": "n/a (baseline)"
+      },
+      "status": "completed",
+      "conclusion": "Fixed baseline S0 68571cb2a6 (1017 chars)"
+    },
+    {
+      "exp_id": "livemath-g1-v32-test106",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Evolver G1 (987b015dfc)",
+      "algorithm_version": "Run E v2 facet_tree (skill_evolver_math_e.py / runf_lib)",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3, paired vs S0 68571cb2a6",
+      "skill_hash": "987b015dfc",
+      "result_files": [
+        {
+          "path": "results/livemath_v32/midL2_eval_G1/G1_L2_results.json",
+          "sha256": "8c4965b8ef79aa49b6b9caf76e143bd0702d237ebd78ec5f096837ab056b666f"
+        }
+      ],
+      "key_result": {
+        "pass_rate": 0.3805,
+        "delta_pp": 3.14,
+        "ci_lower": -2.52,
+        "verdict": "not_sig",
+        "nature": "正式(升)"
+      },
+      "budget": {
+        "calls": "see midL2 budget_ledger"
+      },
+      "status": "completed",
+      "conclusion": "G1 (987b015dfc): Δ +3.14pp vs S0 (not_sig)"
+    },
+    {
+      "exp_id": "livemath-g3-v32-test106",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Evolver G3 (d60bba73bf)",
+      "algorithm_version": "Run E v2 facet_tree (skill_evolver_math_e.py / runf_lib)",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3, paired vs S0 68571cb2a6",
+      "skill_hash": "d60bba73bf",
+      "result_files": [
+        {
+          "path": "results/livemath_v32/midL2_eval_G3/G3_L2_results.json",
+          "sha256": "14017d4cc867ad18f2b4ca5a58ce9ca7c62d6bfe3a0e95dbf8872fae5c4f427c"
+        }
+      ],
+      "key_result": {
+        "pass_rate": 0.3994,
+        "delta_pp": 5.66,
+        "ci_lower": 0.63,
+        "verdict": "significant",
+        "nature": "正式"
+      },
+      "budget": {
+        "calls": "see midL2 budget_ledger"
+      },
+      "status": "completed",
+      "conclusion": "G3 (d60bba73bf): Δ +5.66pp vs S0 (significant)"
+    },
+    {
+      "exp_id": "livemath-g4-v32-test106",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Evolver G4 (cbab480ae4)",
+      "algorithm_version": "Run E v2 facet_tree (skill_evolver_math_e.py / runf_lib)",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3, paired vs S0 68571cb2a6",
+      "skill_hash": "cbab480ae4",
+      "result_files": [
+        {
+          "path": "paper_results/livemath_skill_evolution/results/G4_L2_results.json",
+          "sha256": "f9ab58a929f1f8cea73031da21bc9137ebb1c500a04de4c3bc545380035c8d78"
+        }
+      ],
+      "key_result": {
+        "pass_rate": 0.3522,
+        "delta_pp": 0.94,
+        "ci_lower": -4.4,
+        "verdict": "not_sig",
+        "nature": "正式(终点, 退化)"
+      },
+      "budget": {
+        "calls": "see midL2 budget_ledger"
+      },
+      "status": "completed",
+      "conclusion": "G4 (cbab480ae4): Δ +0.94pp vs S0 (not_sig)"
+    },
+    {
+      "exp_id": "livemath-leaf1-v32-test106",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Evolver LEAF1 (89c7e17765)",
+      "algorithm_version": "Run E v2 facet_tree (skill_evolver_math_e.py / runf_lib)",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3, paired vs S0 68571cb2a6",
+      "skill_hash": "89c7e17765",
+      "result_files": [
+        {
+          "path": "results/livemath_v32/midL2_eval_LEAF1/LEAF1_TP_iter1_L2_results.json",
+          "sha256": "9b3578a4af38d0961b31fa897e538e9d25a9abe7d9f37d35594e8b820a90e769"
+        }
+      ],
+      "key_result": {
+        "pass_rate": 0.4025,
+        "delta_pp": 5.66,
+        "ci_lower": 0.31,
+        "verdict": "significant",
+        "nature": "叶晋升(回顾测)"
+      },
+      "budget": {
+        "calls": "see midL2 budget_ledger"
+      },
+      "status": "completed",
+      "conclusion": "LEAF1 (89c7e17765): Δ +5.66pp vs S0 (significant)"
+    },
+    {
+      "exp_id": "livemath-leaf2-v32-test106",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Evolver LEAF2 (0c05cbd8a8)",
+      "algorithm_version": "Run E v2 facet_tree (skill_evolver_math_e.py / runf_lib)",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3, paired vs S0 68571cb2a6",
+      "skill_hash": "0c05cbd8a8",
+      "result_files": [
+        {
+          "path": "results/livemath_v32/midL2_eval_LEAF2/LEAF2_TP_iter2_L2_results.json",
+          "sha256": "b50a9597b58f6302008913da91cfdbe38ef7e9b79ae33d6ce1710ba86119ac1b"
+        }
+      ],
+      "key_result": {
+        "pass_rate": 0.3962,
+        "delta_pp": 8.18,
+        "ci_lower": 3.46,
+        "verdict": "significant",
+        "nature": "叶晋升(回顾择优)"
+      },
+      "budget": {
+        "calls": "see midL2 budget_ledger"
+      },
+      "status": "completed",
+      "conclusion": "LEAF2 (0c05cbd8a8): Δ +8.18pp vs S0 (significant)"
+    },
+    {
+      "exp_id": "livemath-run-a-v32-test106",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Evolver Run A",
+      "algorithm_version": "Run E v2 facet_tree",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3, paired vs S0 68571cb2a6",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/livemath_v32/common_paired/SUMMARY.json",
+          "sha256": "e82073bc82ac79b1877a10a8adcb844b7f50a158c206919d6f0ca4f6b75a05c0"
+        }
+      ],
+      "key_result": {
+        "delta_pp": 3.77,
+        "ci_lower": -1.57,
+        "verdict": "not_sig",
+        "note": "primary run archive not in package; numbers from weekly_report_20261215.md"
+      },
+      "budget": {
+        "calls": 15640
+      },
+      "status": "completed",
+      "conclusion": "Run A: Δ +3.77pp vs S0 (not_sig)"
+    },
+    {
+      "exp_id": "livemath-run-b-v32-test106",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Evolver Run B",
+      "algorithm_version": "Run E v2 facet_tree",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3, paired vs S0 68571cb2a6",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/livemath_v32/common_paired/SUMMARY.json",
+          "sha256": "e82073bc82ac79b1877a10a8adcb844b7f50a158c206919d6f0ca4f6b75a05c0"
+        }
+      ],
+      "key_result": {
+        "delta_pp": 6.6,
+        "ci_lower": 1.26,
+        "verdict": "significant",
+        "note": "primary run archive not in package; numbers from weekly_report_20261215.md"
+      },
+      "budget": {
+        "calls": 38347
+      },
+      "status": "completed",
+      "conclusion": "Run B: Δ +6.6pp vs S0 (significant)"
+    },
+    {
+      "exp_id": "livemath-run-d-v32-test106",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Evolver Run D",
+      "algorithm_version": "Run E v2 facet_tree",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3, paired vs S0 68571cb2a6",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/livemath_v32/common_paired/SUMMARY.json",
+          "sha256": "e82073bc82ac79b1877a10a8adcb844b7f50a158c206919d6f0ca4f6b75a05c0"
+        }
+      ],
+      "key_result": {
+        "delta_pp": 2.52,
+        "ci_lower": -2.2,
+        "verdict": "not_sig",
+        "note": "primary run archive not in package; numbers from weekly_report_20261215.md"
+      },
+      "budget": {
+        "calls": 39333
+      },
+      "status": "completed",
+      "conclusion": "Run D: Δ +2.52pp vs S0 (not_sig)"
+    },
+    {
+      "exp_id": "livemath-run-e-original-v32-test106",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Evolver Run E original",
+      "algorithm_version": "Run E original (skill_evolver_math.py single-chain patch)",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3, paired vs S0 68571cb2a6",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/livemath_v32/common_paired/SUMMARY.json",
+          "sha256": "e82073bc82ac79b1877a10a8adcb844b7f50a158c206919d6f0ca4f6b75a05c0"
+        }
+      ],
+      "key_result": {
+        "delta_pp": 6.92,
+        "ci_lower": 0.94,
+        "verdict": "significant",
+        "note": "primary run archive not in package; numbers from weekly_report_20261215.md"
+      },
+      "budget": {
+        "calls": 44917
+      },
+      "status": "completed",
+      "conclusion": "Run E original: Δ +6.92pp vs S0 (significant)"
+    },
+    {
+      "exp_id": "livemath-skillopt-p0d-v32-test106",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "SkillOpt P0-D",
+      "algorithm_version": "SkillOpt (baselines/skillopt, greedy net-improvement)",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3, paired vs S0 68571cb2a6",
+      "skill_hash": "785ad8170f2a",
+      "result_files": [
+        {
+          "path": "results/livemath_v32/midL2_eval_SUMMARY.json",
+          "sha256": "14064d5f32d5dd198711b030f7967b8be6430669264020ac4002ce51f7fc5c34"
+        }
+      ],
+      "key_result": {
+        "pass_rate": 0.4214,
+        "delta_pp": 7.23,
+        "ci_lower": 0.63,
+        "verdict": "significant",
+        "note": "highest point estimate on LiveMath; skill hash per ledger 94031ea359d (cand_md5) vs file md5 785ad8170f2a"
+      },
+      "budget": {
+        "calls": 1725
+      },
+      "status": "completed",
+      "conclusion": "SkillOpt P0-D: Δ +7.23pp — the strongest LiveMath result; Evolver does not exceed it"
+    },
+    {
+      "exp_id": "livemath-runF-v32-select71",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Run F (persistent Evolution Tree + Unified Select)",
+      "algorithm_version": "Run F (runf_lib/skill_evolver_math_f.py, fork from LEAF2)",
+      "dataset": "LiveMath select71",
+      "eval_protocol": "select71, k=3, NOT test106",
+      "skill_hash": "0c05cbd8a8",
+      "result_files": [
+        {
+          "path": "results/runF_evolution_tree/formal_run/run_20261209_153855/archive_final.json",
+          "sha256": "8b26a6c3537795d304becba71461c73527a8418e6a7bd75ce7da0717b5c7ab77"
+        },
+        {
+          "path": "results/runF_evolution_tree/formal_run/run_20261209_153855/archive_iter1.json",
+          "sha256": "1fb66bb542ff5941b9c151263369055eb475134aa65a272d2222d29e2ac06a82"
+        },
+        {
+          "path": "results/runF_evolution_tree/formal_run/run_20261209_153855/archive_iter2.json",
+          "sha256": "4747123ecc97cc7c459f29bc1dca8db4afbc79a46199aa9a87c32decc81f8fd5"
+        },
+        {
+          "path": "results/runF_evolution_tree/formal_run/run_20261209_153855/budget_ledger.json",
+          "sha256": "dcfc8f2dae1e89cd7b3999314eb5124c2c21126d2359d53b93873828325aad6e"
+        },
+        {
+          "path": "results/runF_evolution_tree/formal_run/run_20261209_153855/evolver_log.json",
+          "sha256": "8f2b71e2b8e9cdd22eb18e8fdd1aa5ccc937e88aca5a53f59067fcb93b169ad7"
+        },
+        {
+          "path": "results/runF_evolution_tree/formal_run/run_20261209_153855/gate_trace.jsonl",
+          "sha256": "7f313f014bde10bafb56ca117703500d88037aed8a53a3db7de7799301e6a57a"
+        },
+        {
+          "path": "results/runF_evolution_tree/formal_run/run_20261209_153855/tree_iter1.json",
+          "sha256": "e2d53be262a1dd5aeb3d28768e6e3e363d5898940c67df5cb4f4140f5de8623c"
+        },
+        {
+          "path": "results/runF_evolution_tree/formal_run/run_20261209_153855/tree_iter2.json",
+          "sha256": "e2d53be262a1dd5aeb3d28768e6e3e363d5898940c67df5cb4f4140f5de8623c"
+        },
+        {
+          "path": "results/runF_evolution_tree/select_results.json",
+          "sha256": "5496d00699fb6f46a97ee8a2961b48c78c8cf105558671db88d167f83670d0af"
+        },
+        {
+          "path": "results/runF_evolution_tree/evolution_tree.jsonl",
+          "sha256": "3138eb45283fd1381df648f4b5d625c5ab7d41d1ef1b788426d76f77d2b2ce7c"
+        },
+        {
+          "path": "results/runF_evolution_tree/evolution_tree.mmd",
+          "sha256": "99ff8072398799212e39042e43c7dd00467c1458b32a94cc6e12aec8604f3e21"
+        },
+        {
+          "path": "results/runF_evolution_tree/historic_l2_diagnostics.json",
+          "sha256": "6f38c0b8fae7dc8f6660292cdc64ad0f21ffdadb0f25b1cbe2bf25e42407e352"
+        },
+        {
+          "path": "results/runF_evolution_tree/restore_summary.json",
+          "sha256": "7d691c0868d8404898bc849733bc6b0d5632c1d3b2be83ea42ad4e42198157fc"
+        },
+        {
+          "path": "results/runF_evolution_tree/select_results.json",
+          "sha256": "5496d00699fb6f46a97ee8a2961b48c78c8cf105558671db88d167f83670d0af"
+        }
+      ],
+      "key_result": {
+        "pass_rate": 0.3192,
+        "delta_vs_S0_select71": 0.0939,
+        "verdict": "0 promotions",
+        "note": "12 candidates all KEEP-PARENT; Best=Last Global=LEAF2; test106_used=false"
+      },
+      "budget": {
+        "calls": 10662,
+        "wall_h": 6.68
+      },
+      "status": "completed",
+      "conclusion": "12/12 KEEP-PARENT, 0 promotions; persistent tree V1-V7 acceptance PASS"
+    },
+    {
+      "exp_id": "livemath-runE-v3-warm-v32",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Run E v3 warm (restart from G4)",
+      "algorithm_version": "Run E v3 (skill_evolver_math_e.py)",
+      "dataset": "LiveMath select71",
+      "eval_protocol": "select71, k=3",
+      "skill_hash": "cbab480ae4",
+      "result_files": [
+        {
+          "path": "results/livemath_v32/runE_v3_warm/run_data/manifest.json",
+          "sha256": "7e65d2a38edaf1a985a80b177d8cd879b3d12efcd65c48ac3b00a3c9a41a5f1c"
+        },
+        {
+          "path": "results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/archive_iter1.json",
+          "sha256": "c7f4969379ae0f46a73e4f663fd744be69bf685e2433afee4e501ac0aa72f7c4"
+        },
+        {
+          "path": "results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/archive_iter2.json",
+          "sha256": "f4d88cc226d2abb4f558f1412c815c774ac538c8f5f9c564e3a1e3ade7b0f3cc"
+        },
+        {
+          "path": "results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/budget_ledger.json",
+          "sha256": "198c7e817d3feab4456bced745f79ab9db5e9bd5462e6b346b1057eba08f5bae"
+        },
+        {
+          "path": "results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/evolver_log.json",
+          "sha256": "6de01ad56f24bf77da8ee2f04faa2baeb66aba12d8afa3b7bc29602e40bf85d3"
+        },
+        {
+          "path": "results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/gate_trace.jsonl",
+          "sha256": "50e261b043280978565a26c5bfea7e0de9b2bcae1ec174c6549f9c39297ebf84"
+        },
+        {
+          "path": "results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/s0_cache.json",
+          "sha256": "087f8c9f9a85e3f9410d86f674204c8a71524b8ad8b3d1b256fa0bc1d4ced9e8"
+        },
+        {
+          "path": "results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/tree_iter1.json",
+          "sha256": "db510cef41b80f936015d0563d4172e7843bcc5dbcd76e692d633f1c5f3e5fdf"
+        },
+        {
+          "path": "results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/tree_iter2.json",
+          "sha256": "045bf285154aefe3875128054edaa08531d51b0dca3b635a4511aa027acf4270"
+        }
+      ],
+      "key_result": {
+        "verdict": "0 promotions",
+        "note": "49 candidates, 0 promotions; statistical resolution insufficient"
+      },
+      "budget": {
+        "calls": 40250
+      },
+      "status": "completed",
+      "conclusion": "Restart from G4: 49 candidates, 0 promotions"
+    },
+    {
+      "exp_id": "livemath-common-paired-fairness",
+      "line": "math/livemath",
+      "model": "deepseek-v3.2",
+      "method": "Shared-baseline paired re-eval",
+      "algorithm_version": "—",
+      "dataset": "LiveMath test106",
+      "eval_protocol": "test106, k=3, same-batch S0 re-eval",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/livemath_v32/common_paired/SUMMARY.json",
+          "sha256": "e82073bc82ac79b1877a10a8adcb844b7f50a158c206919d6f0ca4f6b75a05c0"
+        },
+        {
+          "path": "results/livemath_v32/common_paired/budget_ledger.json",
+          "sha256": "7730fb798346e8da0c3ac0522b70d2a056926edc796ea9640968859a14a53465"
+        },
+        {
+          "path": "results/livemath_v32/common_paired/s0_common_k3.json",
+          "sha256": "da9d1a33b9aaf3b750407c3e8a0a200dc0053d39594836bd4ef92486cc675681"
+        }
+      ],
+      "key_result": {
+        "verdict": "LEAF2/G1/G3/G4 pairwise CI all cross 0",
+        "note": "Under fair comparison LEAF2 not distinguishable from G1/G3; challenges 'LEAF2 best'"
+      },
+      "budget": {
+        "calls": "n/a (re-eval)"
+      },
+      "status": "completed",
+      "conclusion": "Fair shared-baseline: LEAF2/G1/G3/G4 statistically indistinguishable at k=3"
+    },
+    {
+      "exp_id": "appsplus-flash-evolver-arm1",
+      "line": "code/appsplus",
+      "model": "deepseek-v4-flash",
+      "method": "Evolver Arm1 (facet_tree, 3 iters)",
+      "algorithm_version": "Run E v2 facet_tree (skill_evolver_math_e.py)",
+      "dataset": "APPS-Plus test 2765",
+      "eval_protocol": "test, paired vs S0",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/flash/appsplus_evolver_flash_tf_run_log.json",
+          "sha256": "9affc24d6aa8a959cbe6da45927605581645d0b81c9237b963b4c54ed285dec6"
+        }
+      ],
+      "key_result": {
+        "delta_pp": 2.68,
+        "p": 0.0008,
+        "verdict": "significant",
+        "note": "3 iters accepted (val Δ 0.047→0.060); the only significant positive Evolver result on APPS-Plus full test"
+      },
+      "budget": {
+        "calls": "see tf_run_log"
+      },
+      "status": "completed",
+      "conclusion": "Flash Evolver Arm1: +2.68pp (p=8e-4) — significant positive on APPS-Plus"
+    },
+    {
+      "exp_id": "appsplus-flash-skillopt",
+      "line": "code/appsplus",
+      "model": "deepseek-v4-flash",
+      "method": "SkillOpt (LLM text rewrite, greedy)",
+      "algorithm_version": "SkillOpt (baselines/skillopt)",
+      "dataset": "APPS-Plus capped n=300",
+      "eval_protocol": "capped, paired vs S0",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/flash/appsplus_skillopt_flash/summary.json",
+          "sha256": "fe45f58117424ec6b5320b1edcf9c5ee99124235019e81d24f0280f9a036f643"
+        },
+        {
+          "path": "results/crossmodel_appsplus/flash/appsplus_skillopt_flash/s0_baseline_summary.json",
+          "sha256": "98d0761f0c5f223c79df909047c3009a8bd10f0f9471fd66c57f2746f701faf4"
+        },
+        {
+          "path": "results/crossmodel_appsplus/flash/appsplus_skillopt_flash/test_eval_best_summary.json",
+          "sha256": "2219fc03dc6269be3ecda31ef9463ae618ce8799c5a4fd427b1c7b0fc0ad3197"
+        }
+      ],
+      "key_result": {
+        "delta_pp": 1.0,
+        "p": 0.72,
+        "verdict": "not_sig",
+        "note": "n=300 capped"
+      },
+      "budget": {
+        "calls": "see summary"
+      },
+      "status": "completed",
+      "conclusion": "Flash SkillOpt: +1.0pp (n=300, n.s.) — essentially noise"
+    },
+    {
+      "exp_id": "appsplus-flash-static-s0-2765",
+      "line": "code/appsplus",
+      "model": "deepseek-v4-flash",
+      "method": "Static S0 + SkillOpt eval",
+      "algorithm_version": "—",
+      "dataset": "APPS-Plus test 2765",
+      "eval_protocol": "test, hard_rate",
+      "skill_hash": "68571cb2a6",
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/flash/appsplus_static_s0_2765/run_summary.json",
+          "sha256": "0856717185b0fc043266e955d249f75a8caf5243bd5b97b4b3ec11ee27401489"
+        },
+        {
+          "path": "results/crossmodel_appsplus/flash/appsplus_static_s0_2765/protocol.json",
+          "sha256": "8feb4a3e4b19ec36fc09e9b7b580942a859ef1638fe2d7f359f5781c42c2bbf7"
+        }
+      ],
+      "key_result": {
+        "s0_hard_rate": 0.7244,
+        "skillopt_hard_rate": 0.7074,
+        "verdict": "static protocol"
+      },
+      "budget": {
+        "calls": 0,
+        "prompt_tokens": 3505103,
+        "completion_tokens": 4120104
+      },
+      "status": "completed",
+      "conclusion": "Flash static S0 2765: hard_rate 0.7244"
+    },
+    {
+      "exp_id": "appsplus-pro-s0-test2765",
+      "line": "code/appsplus",
+      "model": "deepseek-v4-pro",
+      "method": "S0 baseline",
+      "algorithm_version": "—",
+      "dataset": "APPS-Plus test 2765",
+      "eval_protocol": "test, thinking-off, 16K, hard_rate paired",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/test_s0_cache.json",
+          "sha256": "0c69e1b70aaf79bad2bc76304ffb47055ee8fbf6efc490e22a3a3a22e7c53d2e"
+        }
+      ],
+      "key_result": {
+        "hard_rate": 0.7972,
+        "verdict": "see paired",
+        "note": "Pro S0 baseline (test_s0_cache)"
+      },
+      "budget": {
+        "calls": "see summary"
+      },
+      "status": "completed",
+      "conclusion": "Pro S0 baseline (test_s0_cache)"
+    },
+    {
+      "exp_id": "appsplus-pro-evolved-test2765",
+      "line": "code/appsplus",
+      "model": "deepseek-v4-pro",
+      "method": "Evolver evolved",
+      "algorithm_version": "Run E v2 (skill_evolver_math.py non-E)",
+      "dataset": "APPS-Plus test 2765",
+      "eval_protocol": "test, thinking-off, 16K, hard_rate paired",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_evolved_test_cache.json",
+          "sha256": "624e8abdece0865c1b86939f2df5f00d89988c74408edcd16fe7f3be606b42b4"
+        },
+        {
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/arm_evolved_test_cache.json",
+          "sha256": "f0feb6b56943ec670092ca0865a8028f35868395d410b63c548cd86b840bcad1"
+        }
+      ],
+      "key_result": {
+        "hard_rate": 0.8051,
+        "verdict": "see paired",
+        "note": "Pro Evolver iter3"
+      },
+      "budget": {
+        "calls": "see summary"
+      },
+      "status": "completed",
+      "conclusion": "Pro Evolver iter3"
+    },
+    {
+      "exp_id": "appsplus-pro-skillopt-test2765",
+      "line": "code/appsplus",
+      "model": "deepseek-v4-pro",
+      "method": "SkillOpt",
+      "algorithm_version": "SkillOpt",
+      "dataset": "APPS-Plus test 2765",
+      "eval_protocol": "test, thinking-off, 16K, hard_rate paired",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_skillopt_test_summary.json",
+          "sha256": "88d35bb1bc79f5ffd9fb12e048c518ceedce7129d4fb04e719200c2dcdd700a3"
+        },
+        {
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_skillopt_test_cache.json",
+          "sha256": "5b2b933f4f897e3544bc8d463b9aefda17ea8d68b34ed500751a90cd1a3b210a"
+        },
+        {
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/arm_skillopt_test_cache.json",
+          "sha256": "9f104b67d10bf1c9b193eef356a518840ccd687c373f411d5ce3cabc01954b26"
+        }
+      ],
+      "key_result": {
+        "hard_rate": 0.7751,
+        "verdict": "see paired",
+        "note": "Pro SkillOpt"
+      },
+      "budget": {
+        "calls": "see summary"
+      },
+      "status": "completed",
+      "conclusion": "Pro SkillOpt"
+    },
+    {
+      "exp_id": "appsplus-pro-paired-corrected",
+      "line": "code/appsplus",
+      "model": "deepseek-v4-pro",
+      "method": "Paired comparison (corrected 12-14)",
+      "algorithm_version": "—",
+      "dataset": "APPS-Plus test ~2689 common-valid",
+      "eval_protocol": "McNemar exact + bootstrap 5000, seed42",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/rq3c_paired_report.json",
+          "sha256": "06a6bd1488d1a4c48269aebc1ac1c391337a04dcf4174089f8969c691c80432f"
+        },
+        {
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/rq3c_missing_sensitivity.json",
+          "sha256": "221dd58c35eb90ad5bd5fc00888222f5ab1d2f1a41396654c011c708b2419a48"
+        }
+      ],
+      "key_result": {
+        "evolver_vs_skillopt": {
+          "delta_pp": 2.79,
+          "ci": [
+            1.38,
+            4.2
+          ],
+          "p": 0.00015,
+          "verdict": "strong"
+        },
+        "evolver_vs_s0": {
+          "delta_pp": 0.79,
+          "ci": [
+            -0.52,
+            2.13
+          ],
+          "p": 0.28,
+          "verdict": "n.s."
+        },
+        "skillopt_vs_s0": {
+          "delta_pp": -1.82,
+          "ci": [
+            -3.27,
+            -0.37
+          ],
+          "p": 0.0146,
+          "verdict": "significant↓"
+        },
+        "ordering": "Evolver(0.805) ≈ S0(0.797) > SkillOpt(0.777)"
+      },
+      "budget": {
+        "calls": 0
+      },
+      "status": "completed",
+      "conclusion": "Pro: Evolver significant > SkillOpt (+2.79pp); Evolver only ties S0; SkillOpt significantly < S0"
+    },
+    {
+      "exp_id": "appsplus-glm-s0-test2765",
+      "line": "code/appsplus",
+      "model": "glm-5.2",
+      "method": "S0 baseline",
+      "algorithm_version": "—",
+      "dataset": "APPS-Plus test 2765",
+      "eval_protocol": "test, thinking-off, 16K, stream, hard_rate paired",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/glm-5.2/test_s0_summary.json",
+          "sha256": "4ab763e4dc4687bc07d436474efe27806855399cc8dbbc66668b26cc2babdc08"
+        },
+        {
+          "path": "results/crossmodel_appsplus/glm-5.2/test_s0_cache.json",
+          "sha256": "d9a57c021d13dd4a46a0a7f729dea4eb6b4dd9e7e30add9857b4fa0145be725e"
+        }
+      ],
+      "key_result": {
+        "hard_rate": 0.5957,
+        "verdict": "see paired",
+        "note": "GLM S0 baseline"
+      },
+      "budget": {
+        "calls": "see summary"
+      },
+      "status": "completed",
+      "conclusion": "GLM S0 baseline"
+    },
+    {
+      "exp_id": "appsplus-glm-soft-test2765",
+      "line": "code/appsplus",
+      "model": "glm-5.2",
+      "method": "Soft",
+      "algorithm_version": "Evolver routed/soft trajectory",
+      "dataset": "APPS-Plus test 2765",
+      "eval_protocol": "test, thinking-off, 16K, stream, hard_rate paired",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/glm-5.2/soft_test_cache.json",
+          "sha256": "22f724219725bd99ba20d2996807f2bc1ca7f71f119f58aaee940a9d03f2b39a"
+        },
+        {
+          "path": "results/crossmodel_appsplus/glm-5.2/soft/arm_skillopt_test_summary.json",
+          "sha256": "3d366a02d89f3e0e30f399b0e6b599f0b17f63fff7bff7448d388640155f4665"
+        }
+      ],
+      "key_result": {
+        "hard_rate": 0.5931,
+        "verdict": "see paired",
+        "note": "GLM Soft arm (MISLABELED as SkillOpt in early reports)"
+      },
+      "budget": {
+        "calls": "see summary"
+      },
+      "status": "completed",
+      "conclusion": "GLM Soft arm hard_rate 0.5931 (1640/2765). Historical file formal_test_20261211/arm_skillopt_test_cache.json is THIS arm (mislabeled as SkillOpt); relocated to soft_test_cache.json."
+    },
+    {
+      "exp_id": "appsplus-glm-routed-test2765",
+      "line": "code/appsplus",
+      "model": "glm-5.2",
+      "method": "Routed",
+      "algorithm_version": "Evolver routed/soft trajectory",
+      "dataset": "APPS-Plus test 2765",
+      "eval_protocol": "test, thinking-off, 16K, stream, hard_rate paired",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/glm-5.2/routed/arm_skillopt_test_summary.json",
+          "sha256": "80dfb0338e174125f28a02b23e813a861134d514fedbd4353f0604f170ab1b8a"
+        },
+        {
+          "path": "results/crossmodel_appsplus/glm-5.2/routed/arm_skillopt_test_cache.json",
+          "sha256": "2879a614ed89ca55e76499003f0c9720e4a720a86f8aaaae1ffe1c42750fcdc6"
+        }
+      ],
+      "key_result": {
+        "hard_rate": 0.6429,
+        "verdict": "see paired",
+        "note": "GLM Routed arm"
+      },
+      "budget": {
+        "calls": "see summary"
+      },
+      "status": "completed",
+      "conclusion": "GLM Routed arm"
+    },
+    {
+      "exp_id": "appsplus-glm-skillopt-true-test2765",
+      "line": "code/appsplus",
+      "model": "glm-5.2",
+      "method": "SkillOpt (true, rq3_test_20261207)",
+      "algorithm_version": "SkillOpt (baselines/skillopt)",
+      "dataset": "APPS-Plus test 2765",
+      "eval_protocol": "test, paired",
+      "skill_hash": "4c28dfd6",
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/glm-5.2/skillopt_test/arm_skillopt_test_cache.json",
+          "sha256": "a4f2ff65f9f34fee9020572754326bff64357840f4e29ce3689f052b5718a8c6"
+        },
+        {
+          "path": "results/crossmodel_appsplus/glm-5.2/skillopt_test/arm_skillopt_test_summary.json",
+          "sha256": "dabb0db213ddfdb2106b462f407a4e9decb6d889c6e33f9582892053a0c7c6c6"
+        },
+        {
+          "path": "results/crossmodel_appsplus/glm-5.2/skillopt_test/rq3c_paired_skillopt_vs_s0_FINAL.json",
+          "sha256": "d0114a88b383d7405c39de62d2a6b0679194725b40fcb6ad5fc18be6b52f315f"
+        }
+      ],
+      "key_result": {
+        "hard_rate": 0.6864,
+        "vs_s0_delta_pp": 8.83,
+        "ci": [
+          7.12,
+          10.54
+        ],
+        "p": 6.6e-24,
+        "verdict": "strong",
+        "note": "skill 17598 bytes md5 4c28dfd6; the TRUE GLM SkillOpt (not the soft arm mislabeled)"
+      },
+      "budget": {
+        "calls": "see rq3_test_20261207"
+      },
+      "status": "completed",
+      "conclusion": "GLM true SkillOpt: +8.83pp vs S0 (p=6.6e-24) — strongest GLM result"
+    },
+    {
+      "exp_id": "appsplus-glm-paired-corrected",
+      "line": "code/appsplus",
+      "model": "glm-5.2",
+      "method": "Paired comparison (corrected 12-15)",
+      "algorithm_version": "—",
+      "dataset": "APPS-Plus test ~2752 common-valid",
+      "eval_protocol": "McNemar exact + bootstrap 5000, seed42",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/crossmodel_appsplus/glm-5.2/glm_all_pairs.json",
+          "sha256": "a973ad54c7c828a3d23d941d0d526ae4fbc702fcb7c63ea1c4159bdb373a65d4"
+        }
+      ],
+      "key_result": {
+        "routed_vs_s0": {
+          "delta_pp": 4.67,
+          "ci": [
+            3.04,
+            6.37
+          ],
+          "p": 4.6e-08,
+          "verdict": "strong"
+        },
+        "routed_vs_skillopt_true": {
+          "delta_pp": -4.22,
+          "ci": [
+            -5.93,
+            -2.51
+          ],
+          "p": 1.7e-06,
+          "verdict": "strong (routed LOWER)"
+        },
+        "soft_vs_s0": {
+          "delta_pp": -0.25,
+          "ci": [
+            -1.88,
+            1.37
+          ],
+          "p": 0.8,
+          "verdict": "n.s."
+        },
+        "ordering": "SkillOpt(0.686) > Routed(0.645) > S0(0.596) ≈ Soft(0.593)",
+        "retraction": "'routed > SkillOpt' RETRACTED — root cause: Soft arm mislabeled as SkillOpt",
+        "provenance": "Regenerated offline by verify/make_glm_paired.py from packaged per-item caches; SkillOpt-vs-S0 cross-checked vs skillopt_test/rq3c_paired_skillopt_vs_s0_FINAL.json (independent producer)."
+      },
+      "budget": {
+        "calls": 0
+      },
+      "status": "completed",
+      "conclusion": "GLM corrected: SkillOpt > Routed > S0 ≈ Soft. 'routed>SkillOpt' retracted (Soft mislabel)."
+    },
+    {
+      "exp_id": "aime26-heldout-evolver",
+      "line": "math/aime",
+      "model": "deepseek-v3.2",
+      "method": "Evolver best_skill (e00ed96a)",
+      "algorithm_version": "skill_evolver_aime_v2.py",
+      "dataset": "AIME26 (30 题, eval_k=8, 3 seeds)",
+      "eval_protocol": "held-out, multi-seed vs S0",
+      "skill_hash": "e00ed96a",
+      "result_files": [
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/aime25_eval.json",
+          "sha256": "c50610ef03b6e742f4b615340116a27bfb9094f2bc3829b6bbe2a152560d1c45"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/REPORT.md",
+          "sha256": "d53ff29aaebf46ad830b26c6c4cc96c12c46fe4a547b04984561c5ef532ded9e"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/aime25_eval.json",
+          "sha256": "c50610ef03b6e742f4b615340116a27bfb9094f2bc3829b6bbe2a152560d1c45"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/flip_matrix.json",
+          "sha256": "ca9cc366c9a59b4ffcec4fe8ca1686f46d167d7ad3716ec81157c3aa0102d0ab"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_best_skill_evolved_e00ed96a_seed1.json",
+          "sha256": "099ebde62caf51705eb3bcb1e7c1cda86eb05969a7cb7868402e679d62d8ac66"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_best_skill_evolved_e00ed96a_seed1_detail.json",
+          "sha256": "1575c0a3f4e3d87147f275ab34534b326ab486f0c8fb593173e24cfd36c60d04"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_best_skill_evolved_e00ed96a_seed2.json",
+          "sha256": "bf52457067d43334c2bee466dcb0d959016e7a5d3c4d6b98c75b44d49c56fd30"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_best_skill_evolved_e00ed96a_seed2_detail.json",
+          "sha256": "13d842667ac878b475f54f3a4e1ace565fa1ed0e7d9c20d7e7bc5297dae6b931"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_best_skill_evolved_e00ed96a_seed3.json",
+          "sha256": "150e1931b372773a90e2a955ef572f834c7659f1c4c25b5ffe61e7c1cd3a1609"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_best_skill_evolved_e00ed96a_seed3_detail.json",
+          "sha256": "fa15b7ea16d9b48b189fdbb40039a93139b2e226c5474d36afe9be59a1fd68f6"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_s0_c11d7dc0_seed1.json",
+          "sha256": "7a96478ee2316b08f22366f02df73e0f798bbf8df9ed315bd90af9c3b1a58ad1"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_s0_c11d7dc0_seed1_detail.json",
+          "sha256": "8200178e794a1143a452458b802ee9eec279966c44a8e8d5de0ad87069f3a78a"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_s0_c11d7dc0_seed2.json",
+          "sha256": "9391bff759606a34d9fdc99c174c7f5f87017dd05510b2fcd954fea006363e43"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_s0_c11d7dc0_seed2_detail.json",
+          "sha256": "c095c843c9819e4eedf5eae6c5b13a5c99fdf80db4ccd805e835d4fd450140f9"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_s0_c11d7dc0_seed3.json",
+          "sha256": "a83594a8243802ea71b3f43049cf25ae761d858b18ca3a302d88225219754d27"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/analysis/per_s0_c11d7dc0_seed3_detail.json",
+          "sha256": "5cb082e41c4e0aa289c85c1eec4db657cca2edecb6620fd3564bccb70d7f4627"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_best_skill_evolved_e00ed96a_seed1.json",
+          "sha256": "099ebde62caf51705eb3bcb1e7c1cda86eb05969a7cb7868402e679d62d8ac66"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_best_skill_evolved_e00ed96a_seed1_detail.json",
+          "sha256": "1575c0a3f4e3d87147f275ab34534b326ab486f0c8fb593173e24cfd36c60d04"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_best_skill_evolved_e00ed96a_seed2.json",
+          "sha256": "bf52457067d43334c2bee466dcb0d959016e7a5d3c4d6b98c75b44d49c56fd30"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_best_skill_evolved_e00ed96a_seed2_detail.json",
+          "sha256": "13d842667ac878b475f54f3a4e1ace565fa1ed0e7d9c20d7e7bc5297dae6b931"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_best_skill_evolved_e00ed96a_seed3.json",
+          "sha256": "150e1931b372773a90e2a955ef572f834c7659f1c4c25b5ffe61e7c1cd3a1609"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_best_skill_evolved_e00ed96a_seed3_detail.json",
+          "sha256": "fa15b7ea16d9b48b189fdbb40039a93139b2e226c5474d36afe9be59a1fd68f6"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_s0_c11d7dc0_seed1.json",
+          "sha256": "7a96478ee2316b08f22366f02df73e0f798bbf8df9ed315bd90af9c3b1a58ad1"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_s0_c11d7dc0_seed1_detail.json",
+          "sha256": "8200178e794a1143a452458b802ee9eec279966c44a8e8d5de0ad87069f3a78a"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_s0_c11d7dc0_seed2.json",
+          "sha256": "9391bff759606a34d9fdc99c174c7f5f87017dd05510b2fcd954fea006363e43"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_s0_c11d7dc0_seed2_detail.json",
+          "sha256": "c095c843c9819e4eedf5eae6c5b13a5c99fdf80db4ccd805e835d4fd450140f9"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_s0_c11d7dc0_seed3.json",
+          "sha256": "a83594a8243802ea71b3f43049cf25ae761d858b18ca3a302d88225219754d27"
+        },
+        {
+          "path": "results/aime/aime26_heldout/run_20261123_092345/per_s0_c11d7dc0_seed3_detail.json",
+          "sha256": "5cb082e41c4e0aa289c85c1eec4db657cca2edecb6620fd3564bccb70d7f4627"
+        }
+      ],
+      "key_result": {
+        "s0_mean_pass": 0.6847,
+        "evolved_mean_pass": 0.7111,
+        "delta_pp": 2.6,
+        "per_seed_delta": [
+          2.9,
+          3.3,
+          1.7
+        ],
+        "verdict": "per-seed CI not cross 0",
+        "rescue": 5,
+        "regress": 1
+      },
+      "budget": {
+        "calls": 720,
+        "eval_k": 8,
+        "seeds": 3
+      },
+      "status": "completed",
+      "conclusion": "AIME26 held-out: Evolver +2.6pp (per-seed CI>0); rescue 5 / regress 1"
+    },
+    {
+      "exp_id": "aime25-heldout-evolver",
+      "line": "math/aime",
+      "model": "deepseek-v3.2",
+      "method": "Evolver best_skill",
+      "algorithm_version": "skill_evolver_aime_v2.py",
+      "dataset": "AIME25 (30 题, eval_k=8, 3 seeds)",
+      "eval_protocol": "held-out, multi-seed vs S0",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/aime25_eval.json",
+          "sha256": "bb35d6a020373aae2c7d212e3ef0651f6edba8c17d20e1e68e050eb23b0e0fd1"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/REPORT.md",
+          "sha256": "fb49a9f6df321e08f15b42e9e175ee03ca18126a759b3456dc9d0ea8c3e69e03"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/aime25_eval.json",
+          "sha256": "bb35d6a020373aae2c7d212e3ef0651f6edba8c17d20e1e68e050eb23b0e0fd1"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/flip_matrix.json",
+          "sha256": "4e0964c7ebd0b14752fcdc57da2f5522907f37ae97568fce93eb8f18582c4970"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_best_skill_evolved_e00ed96a_seed1.json",
+          "sha256": "545ff0f416561ac5fd6dc71f43edf9bb6c794b28000f906d7f6fb42472a4e7af"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_best_skill_evolved_e00ed96a_seed1_detail.json",
+          "sha256": "593f017165710425970ecc2358e804a8fb4726cadfa2d3bea5fe7a3b9b371484"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_best_skill_evolved_e00ed96a_seed2.json",
+          "sha256": "f5fefcc13a9a2e1e756334550a9d008ed2ff997bbf936a13dde1f053975be99c"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_best_skill_evolved_e00ed96a_seed2_detail.json",
+          "sha256": "960e1ea6999556aeb232411547da170265f76641a8c46ac35b29449822c392c3"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_best_skill_evolved_e00ed96a_seed3.json",
+          "sha256": "ca5d52102fb5e72baea5563ef69c666fe2f7bf2d308d789f43e74970de70d1c2"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_best_skill_evolved_e00ed96a_seed3_detail.json",
+          "sha256": "87100ad92f00b33552f0ceed7cfd17bd374828395d9797b06db0089602324813"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_s0_c11d7dc0_seed1.json",
+          "sha256": "8b7065bab6299336a0ac92c512c3cd52619d754459754364eaa5068fa575bba9"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_s0_c11d7dc0_seed1_detail.json",
+          "sha256": "d81823f4de01503cb758f9758d7425da36979c62c1419de812c5c44a3620879f"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_s0_c11d7dc0_seed2.json",
+          "sha256": "06fee64ea5a87c97a14314f551e4a5b3907fd3d23f2a19000667c94db7067159"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_s0_c11d7dc0_seed2_detail.json",
+          "sha256": "d8a712955a03488f54ab2804f96d7385bea4d59d61cd79c1d66d5fb7ff24fc5e"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_s0_c11d7dc0_seed3.json",
+          "sha256": "ca57024a4cfdcccc7d1b9001d68f7c8acbd29380c12efcd5eb87b4744f9b3e8f"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/per_s0_c11d7dc0_seed3_detail.json",
+          "sha256": "3bce169a8a43f5e69c6c1c8c018e25993284aa71d3a163790717aa56eb9647a7"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/analysis/token_rate.json",
+          "sha256": "aac034363603f56eb97d03f099fc0f2c7d249d6816342ea949ad2747c457558a"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_best_skill_evolved_e00ed96a_seed1.json",
+          "sha256": "545ff0f416561ac5fd6dc71f43edf9bb6c794b28000f906d7f6fb42472a4e7af"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_best_skill_evolved_e00ed96a_seed1_detail.json",
+          "sha256": "593f017165710425970ecc2358e804a8fb4726cadfa2d3bea5fe7a3b9b371484"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_best_skill_evolved_e00ed96a_seed2.json",
+          "sha256": "f5fefcc13a9a2e1e756334550a9d008ed2ff997bbf936a13dde1f053975be99c"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_best_skill_evolved_e00ed96a_seed2_detail.json",
+          "sha256": "960e1ea6999556aeb232411547da170265f76641a8c46ac35b29449822c392c3"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_best_skill_evolved_e00ed96a_seed3.json",
+          "sha256": "ca5d52102fb5e72baea5563ef69c666fe2f7bf2d308d789f43e74970de70d1c2"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_best_skill_evolved_e00ed96a_seed3_detail.json",
+          "sha256": "87100ad92f00b33552f0ceed7cfd17bd374828395d9797b06db0089602324813"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_s0_c11d7dc0_seed1.json",
+          "sha256": "8b7065bab6299336a0ac92c512c3cd52619d754459754364eaa5068fa575bba9"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_s0_c11d7dc0_seed1_detail.json",
+          "sha256": "d81823f4de01503cb758f9758d7425da36979c62c1419de812c5c44a3620879f"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_s0_c11d7dc0_seed2.json",
+          "sha256": "06fee64ea5a87c97a14314f551e4a5b3907fd3d23f2a19000667c94db7067159"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_s0_c11d7dc0_seed2_detail.json",
+          "sha256": "d8a712955a03488f54ab2804f96d7385bea4d59d61cd79c1d66d5fb7ff24fc5e"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_s0_c11d7dc0_seed3.json",
+          "sha256": "ca57024a4cfdcccc7d1b9001d68f7c8acbd29380c12efcd5eb87b4744f9b3e8f"
+        },
+        {
+          "path": "results/aime/aime25_heldout/run_20261120_101748/per_s0_c11d7dc0_seed3_detail.json",
+          "sha256": "3bce169a8a43f5e69c6c1c8c018e25993284aa71d3a163790717aa56eb9647a7"
+        }
+      ],
+      "key_result": {
+        "s0_mean_pass": 0.5933,
+        "evolved_mean_pass": 0.6133,
+        "delta_pp": 1.9,
+        "per_seed_delta": [
+          0.0,
+          0.8,
+          5.0
+        ],
+        "verdict": "weak (seed1 Δ=0)",
+        "rescue": 3,
+        "regress": 3
+      },
+      "budget": {
+        "calls": 720,
+        "eval_k": 8,
+        "seeds": 3
+      },
+      "status": "completed",
+      "conclusion": "AIME25 held-out: Evolver +1.9pp (weak; seed1 Δ=0); rescue 3 / regress 3"
+    },
+    {
+      "exp_id": "aime-token-budget-ablation",
+      "line": "math/aime",
+      "model": "deepseek-v3.2",
+      "method": "Token budget ablation (cap 8192 vs 16384)",
+      "algorithm_version": "—",
+      "dataset": "AIME",
+      "eval_protocol": "cap comparison",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/aime/token_budget_ablation_aime/2026-11-23_09-52/aime24_partial.json",
+          "sha256": "3ab4d299f5be3493b7751c362a7db82c43138195468df9e7c81c4a2240022654"
+        },
+        {
+          "path": "results/aime/token_budget_ablation_aime/2026-11-23_09-52/aime26_cap16384_detail.json",
+          "sha256": "3f67e8b9f054b202c00e07ccf1011d833f32bbda5042480a340906f31312efa5"
+        },
+        {
+          "path": "results/aime/token_budget_ablation_aime/2026-11-23_09-52/aime26_cap8192_detail.json",
+          "sha256": "95f5e0c414b46dd970ff81d6332dcfa15629e0e579836640a56222f4238ca4dc"
+        },
+        {
+          "path": "results/aime/token_budget_ablation_aime/2026-11-23_09-52/token_budget_ablation.json",
+          "sha256": "4e351220f9066984f2f80f9c49c2b2cf76f3734a32b56a0f0ad00bce253a9580"
+        }
+      ],
+      "key_result": {
+        "verdict": "cap=8192 vs 16384 not significant; cap=8192 reasonable default"
+      },
+      "budget": {
+        "calls": "n/a"
+      },
+      "status": "completed",
+      "conclusion": "Token budget: cap=8192 is reasonable default (no significant diff vs 16384)"
+    },
+    {
+      "exp_id": "thinking-flash-s0-k5-select71",
+      "line": "thinking",
+      "model": "deepseek-v4-flash",
+      "method": "Flash Thinking S0 (thinking.type=enabled, 32K)",
+      "algorithm_version": "—",
+      "dataset": "LiveMath select71 × k5",
+      "eval_protocol": "select71, k=5, 32K, thinking on",
+      "skill_hash": "68571cb2a6",
+      "result_files": [
+        {
+          "path": "results/thinking_3arm/flash_s0_k5_summary.json",
+          "sha256": "33d63be721e61e18e30b328530690b0e2bed36255f25194ab25a900033da8c8c"
+        },
+        {
+          "path": "results/thinking_3arm/flash_s0_k5_cache.json",
+          "sha256": "d0894e079c9363bf73570298f580ab33dc91fd670d53a3f86426b1b3e677dcd1"
+        },
+        {
+          "path": "results/thinking_3arm/flash_s0_k5_select71.jsonl",
+          "sha256": "a18ef20d931cd8f7b67c43d94c35ec233b711e3a372693ba356ab5461c7ce5e6"
+        }
+      ],
+      "key_result": {
+        "mean_pass_rate": 0.2366,
+        "items_any_pass": 26,
+        "truncated_tasks": 26,
+        "wall_s": 9109,
+        "verdict": "S0 verified (after field fix)"
+      },
+      "budget": {
+        "calls": 355,
+        "completion_tokens": 7222411
+      },
+      "status": "completed",
+      "conclusion": "Flash Thinking S0 (post-fix): 0.2366 pass; 26/71 truncated"
+    },
+    {
+      "exp_id": "thinking-v32-gate-6q",
+      "line": "thinking",
+      "model": "deepseek-v3.2",
+      "method": "V3.2 Thinking gate (reasoning_effort=high, 32K)",
+      "algorithm_version": "—",
+      "dataset": "LiveMath 6-probe",
+      "eval_protocol": "6 题, 32K, reasoning_effort=high",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "results/thinking_3arm/v32_thinking_gate_6q.jsonl",
+          "sha256": "98c198e6580015ba07f9f9043cb9dc0366407fbe8e8378f644daef5c21c9144f"
+        },
+        {
+          "path": "results/thinking_3arm/v32_rest_13q.jsonl",
+          "sha256": "a8edbe9b72ff526cef110375afb0f0d457a0c318e296e969b3116b5757fac2a6"
+        }
+      ],
+      "key_result": {
+        "verdict": "5 stop / 1 length, 2/6 correct",
+        "note": "V3.2 Thinking usable (reasoning_effort)"
+      },
+      "budget": {
+        "calls": 6
+      },
+      "status": "completed",
+      "conclusion": "V3.2 Thinking: usable (reasoning_effort=high); 2/6 correct, 1 length-truncated"
+    },
+    {
+      "exp_id": "thinking-glm-nb-s0-65q",
+      "line": "thinking",
+      "model": "glm-5.2",
+      "method": "GLM NB S0 (no field, backend raw)",
+      "algorithm_version": "—",
+      "dataset": "LiveMath 65 题",
+      "eval_protocol": "65 题, 16K, no thinking field",
+      "skill_hash": "68571cb2a6",
+      "result_files": [
+        {
+          "path": "running_experiments/glm_nb_s0/s0_results.jsonl",
+          "sha256": "283f8914366d51ccd13f5a8a5595f2aa4838da091d782b336fb8d325bf06e7a6"
+        }
+      ],
+      "key_result": {
+        "pass_rate": 0.169,
+        "verdict": "completed 65/65"
+      },
+      "budget": {
+        "calls": 65
+      },
+      "status": "completed",
+      "conclusion": "GLM NB S0 (no field): pass 0.169"
+    },
+    {
+      "exp_id": "running-v32-s0-arm",
+      "line": "thinking",
+      "model": "deepseek-v3.2",
+      "method": "V3.2 S0 arm (select71, k=1, 32K, reasoning_effort=high)",
+      "algorithm_version": "—",
+      "dataset": "LiveMath select71",
+      "eval_protocol": "select71, k=1, 32K, reasoning_effort=high",
+      "skill_hash": "68571cb2a6",
+      "result_files": [
+        {
+          "path": "running_experiments/v32_s0_arm_partial/manifest.json",
+          "sha256": "ca197c323e5d5900c9d807c372c749edf9553ac973e656aa4a03f3ed08a34bf4"
+        },
+        {
+          "path": "running_experiments/v32_s0_arm_partial/requests_count.txt",
+          "sha256": "c2f45088e708122ddc515f220fae36b031cab2d3895b4367b7677311251ae8d6"
+        },
+        {
+          "path": "running_experiments/PROCESS_SNAPSHOT.txt",
+          "sha256": "8a5a57001f961585e1ae49181b0f4fff21bb0169e3cb442f923c2d96c039756e"
+        }
+      ],
+      "key_result": {
+        "status": "completed",
+        "note": "65/65 qids answered offline (1 dup row → 66 lines); finish=stop 50 / length 16; hard pass 15/65≈0.231; ct_total 1,321,066. Output is in original repo outputs/overnight_thinking_20261215/s0/s0_results.jsonl (mtime 12-15 15:34), NOT in this package. Package keeps only the 12-15 partial snapshot."
+      },
+      "budget": {
+        "calls": 65,
+        "completion_tokens": 1321066
+      },
+      "status": "completed_not_in_package",
+      "conclusion": "V3.2 S0 arm COMPLETED (offline, outside package) by 2026-12-15 15:34; snapshot files here are a 12-15 running-state partial. 16/65 truncated; hard pass 0.231."
+    },
+    {
+      "exp_id": "running-glm-nb-v2full",
+      "line": "math/livemath",
+      "model": "glm-5.2",
+      "method": "GLM NB v2-full evolver",
+      "algorithm_version": "runf_lib",
+      "dataset": "LiveMath select71",
+      "eval_protocol": "select71, k=3",
+      "skill_hash": null,
+      "result_files": [
+        {
+          "path": "running_experiments/PROCESS_SNAPSHOT.txt",
+          "sha256": "8a5a57001f961585e1ae49181b0f4fff21bb0169e3cb442f923c2d96c039756e"
+        }
+      ],
+      "key_result": {
+        "status": "abandoned",
+        "note": "iter1 only (4 candidates, vsG TREE-BEST +0.230 CI+0.131 in gate_trace of crashed formal run). No live process as of 12-16 10:03 snapshot; user decided not to rerun (thinking line superseded)."
+      },
+      "budget": {
+        "calls": 11450
+      },
+      "status": "abandoned",
+      "conclusion": "GLM NB v2-full: ABANDONED at iter1 (user decision). Not a completed three-arm result."
+    }
+  ],
+  "skill_hashes": {
+    "68571cb2a6": "S0 baseline (1017 chars) — fixed reference for all LiveMath runs | blob sha256=7bcaad7dc6b2bc74...",
+    "987b015dfc": "G1 (Iter1 OC global, +3.14) | blob sha256=537a07e47bc2ec3d...",
+    "d60bba73bf": "G3 (Iter1 HY global, +5.66 sig) | blob sha256=6bc704e4e56b652d...",
+    "cbab480ae4": "G4 (Iter2 OC global endpoint, +0.94 degraded) | blob sha256=07b01919de54411f...",
+    "89c7e17765": "LEAF1 (Iter1 TP leaf, +5.66 sig) | blob sha256=faf618b5061738f6...",
+    "0c05cbd8a8": "LEAF2 (Iter2 TP leaf, +8.18 sig) — Run F fork origin | blob sha256=45f063587256fc39...",
+    "e00ed96a": "AIME Evolver best_skill",
+    "785ad8170f2a": "SkillOpt P0-D (LiveMath, file md5 785ad8170f2a5bbd8be9202bf162b1c0, 7333 bytes) — packaged at skills/skillopt_p0d_785ad8170f2a.md | sha256=16358451871e753c... ; ledger 94031ea359d is non-reproducible cand_md5, do NOT substitute",
+    "4c28dfd6": "GLM true SkillOpt (17598 bytes)"
+  },
+  "retractions": [
+    "GLM 'routed > SkillOpt significant' RETRACTED (2026-12-15): Soft arm was mislabeled as SkillOpt. True ordering: SkillOpt(0.686) > Routed(0.645) > S0 ≈ Soft.",
+    "Flash 'Thinking full-truncation = model reasoning too long' PARTIALLY RETRACTED: root cause is field-name bug (thinking.type vs enable_thinking) + non-streaming, not model behavior.",
+    "'LEAF2 is the best of all methods' NOT SUPPORTED: Run B/E/SkillOpt all >= LEAF2; LEAF2 is only best among v2 mid-skills, and indistinguishable from G1/G3 under shared baseline."
+  ],
+  "skill_files": [
+    {
+      "path": "skills/skillopt_p0d_785ad8170f2a.md",
+      "sha256": "16358451871e753cf4294275d47b641bd79e851b362cb9682c5640f40c2356a2",
+      "note": "SkillOpt P0-D whole skill (copied from skillopt/outputs/p0d_native_rerun_20261130/best_skill.md, md5 785ad8170f2a)"
+    }
+  ]
+}

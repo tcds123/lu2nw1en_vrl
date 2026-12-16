@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        N = int(next(it))\n        A = int(next(it))\n        K = int(next(it))\n        # Sum of interior angles of an N-gon = (N-2)*180\n        # Angles are in arithmetic progression.\n        # Let the first angle be A (smallest), and common difference d.\n        # Sum of N terms = N/2 * (2A + (N-1)*d) = (N-2)*180\n        # So N*(2A + (N-1)*d) = 2*(N-2)*180 = 360*(N-2)\n        # 2A + (N-1)*d = 360*(N-2)/N\n        # d = (360*(N-2)/N - 2A) / (N-1)\n        #   = (360*(N-2) - 2A*N) / (N*(N-1))\n        # K-th angle = A + (K-1)*d\n        #            = A + (K-1) * (360*(N-2) - 2A*N) / (N*(N-1))\n        # Write as fraction X/Y\n        # Let denominator Y = N * (N-1)\n        # X = A * Y + (K-1) * (360*(N-2) - 2A*N)\n        # Simplify by gcd\n        num = A * N * (N - 1) + (K - 1) * (360 * (N - 2) - 2 * A * N)\n        den = N * (N - 1)\n        g = math.gcd(num, den)\n        num //= g\n        den //= g\n        out_lines.append(f\"{num} {den}\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

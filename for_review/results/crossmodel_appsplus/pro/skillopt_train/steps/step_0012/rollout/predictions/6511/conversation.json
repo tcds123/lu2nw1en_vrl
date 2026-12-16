@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    l = int(data[0])\n    r = int(data[1])\n    n = r - l + 1\n    # n is even because r-l is odd => r-l+1 is even\n    # We can simply pair consecutive numbers (i, i+1) starting from l\n    # Consecutive integers are always coprime\n    out_lines = [\"YES\"]\n    for i in range(l, r, 2):\n        out_lines.append(f\"{i} {i+1}\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

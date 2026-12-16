@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    # We'll use a stack to simulate the process efficiently\n    stack_val = []\n    stack_cnt = []\n    for _ in range(n):\n        x = int(next(it))\n        while True:\n            if stack_val and stack_val[-1] == x:\n                # merge: pop one occurrence, x becomes x+1\n                stack_cnt[-1] -= 1\n                if stack_cnt[-1] == 0:\n                    stack_val.pop()\n                    stack_cnt.pop()\n                x += 1\n                # after merging, we check again if this new x matches the previous\n            else:\n                break\n        # Now push x\n        if stack_val and stack_val[-1] == x:\n            stack_cnt[-1] += 1\n        else:\n            stack_val.append(x)\n            stack_cnt.append(1)\n    \n    # Build the final sequence\n    out = []\n    for val, cnt in zip(stack_val, stack_cnt):\n        out.extend([val] * cnt)\n    \n    # Output\n    sys.stdout.write(str(len(out)) + '\\n')\n    sys.stdout.write(' '.join(map(str, out)) + '\\n')\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

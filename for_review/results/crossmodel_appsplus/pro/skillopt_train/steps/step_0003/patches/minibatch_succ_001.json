@@ -1,0 +1,23 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Reversing segment identification: locate first/last mismatch indices and reverse that segment to test if it matches the identity permutation.",
+    "Multi test-case processing with early exit: when a future case is already decided, still consume remaining input tokens for that case to maintain correct iterator position.",
+    "State machine via loop phases (increase → constant → decrease) to validate monotonic sequence properties in a single pass.",
+    "Ceiling integer division using (a + 1) // 2 for positive integers to avoid floating-point math."
+  ],
+  "patch": {
+    "reasoning": "The batch reveals recurring patterns around processing multi-test-case input, using loop phases as state machines, identifying and reversing subarray mismatches, and implementing ceiling division with integer arithmetic. The current skill already covers input/output, incremental computation, guard clauses for edge cases, and output format fidelity. However, the multi-case early-exit token consumption pattern and the phase-based state machine pattern are not explicitly covered and appear in successful trajectories, making them worth encoding.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n\n## Multi Test-Case Input Iteration\n- When using an iterator over all tokens for multiple test cases, if a case is determined early (e.g., defeat is confirmed), still consume all remaining tokens for that case from the iterator to keep the iterator at the correct position for the next test case. This prevents misalignment without needing to break the loop structure."
+      },
+      {
+        "op": "append",
+        "content": "\n\n## State Machine via Loop Phases\n- For problems requiring validation of a sequence shape (increasing, constant, then decreasing), use a pointer/index that advances through consecutive phases in a single while loop. Check each phase's condition (e.g., strictly less, equal, strictly greater) sequentially and verify the pointer reaches the end. This avoids complex flags and multiple passes."
+      }
+    ]
+  },
+  "source_type": "success"
+}

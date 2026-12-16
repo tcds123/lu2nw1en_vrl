@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    hh = int(next(it))\n    mm = int(next(it))\n    H = int(next(it))\n    D = int(next(it))\n    C = int(next(it))\n    N = int(next(it))\n    \n    # Time of waking in minutes from 00:00\n    wake_minutes = hh * 60 + mm\n    \n    # Time until 20:00 in minutes\n    target = 20 * 60  # 1200 minutes\n    wait = max(0, target - wake_minutes)\n    \n    # Cost without discount (price per bun = C)\n    buns_now = (H + N - 1) // N\n    cost_now = buns_now * C\n    \n    # Hunger after waiting 'wait' minutes\n    hunger_later = H + D * wait\n    buns_later = (hunger_later + N - 1) // N\n    \n    # Discounted price per bun = C * 0.8\n    discounted_price = C * 0.8\n    cost_later = buns_later * discounted_price\n    \n    ans = min(cost_now, cost_later)\n    \n    # Print with 4 decimal places as in examples (but trailing zeros are OK, problem allows 10^-4 error)\n    # The examples show exactly 4 decimal places. \n    # We'll print with 4 decimals, which is fine.\n    print(f\"{ans:.4f}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n72090.0000\n--- want ---\n72090"
+  }
+]

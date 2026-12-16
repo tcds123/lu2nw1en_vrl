@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef is_subsequence(s: str, t: str) -> bool:\n    i = 0\n    n = len(s)\n    if n == 0:\n        return True\n    for ch in t:\n        if i < n and ch == s[i]:\n            i += 1\n            if i == n:\n                return True\n    return i == n\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # Input format: first two tokens are s and t.\n    # The problem description implies standard LeetCode-style input\n    # where s and t are given as two strings, possibly on separate lines.\n    # We'll read exactly two strings.\n    # If there are more tokens (e.g., multiple test cases), ignore them for now,\n    # but typically it's just one pair.\n    if len(data) >= 2:\n        s = data[0]\n        t = data[1]\n        result = is_subsequence(s, t)\n        # Output true/false in lowercase as shown in examples\n        print(str(result).lower())\n    else:\n        # edge case: no input, nothing to do\n        pass\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nfalse\n--- want ---\n[True]"
+  }
+]

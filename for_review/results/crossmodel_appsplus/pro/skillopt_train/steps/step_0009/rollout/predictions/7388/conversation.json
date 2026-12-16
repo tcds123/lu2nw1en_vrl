@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    \n    # Count pearls\n    p = s.count('o')\n    \n    # If no pearls or one pearl, trivially YES\n    if p <= 1:\n        print(\"YES\")\n        return\n    \n    # Count links\n    L = n - p\n    \n    # The total number of links must be divisible by the number of pearls\n    if L % p != 0:\n        print(\"NO\")\n    else:\n        print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

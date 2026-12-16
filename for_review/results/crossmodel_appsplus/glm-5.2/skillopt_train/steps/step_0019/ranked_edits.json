@@ -1,0 +1,26 @@
+{
+  "reasoning": "Failure patches take priority. All 5 failure-driven edits target distinct text regions (LeetCode input parsing, output format, single-value output, boolean output, trailing whitespace) and are preserved verbatim. All 5 success-driven edits introduce new algorithmic patterns (Global Total Minus Per-Element Contribution, Sorted Alternating Interleave Feasibility, Binary Search on Answer with Counting Feasibility, Event-Based Sweep Line, Reverse BFS/Running Offset/Diff Array/Group by Structural Invariant) not addressed by any failure edit, so they are included. No deduplication needed as the two groups cover completely disjoint topics. No edits target the SLOW_UPDATE protected section. [optimizer-ranked: selected 2/10 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+      "content": "- **LeetCode-style array inputs (NO length prefix)**: When a LeetCode problem takes a single array argument (e.g., `nums: List[int]`), the stdin contains ONLY the array elements as space-separated integers, with NO length prefix. Read all tokens: `nums = list(map(int, sys.stdin.read().split()))`. Do NOT treat `data[0]` as the array length.\n- **LeetCode-style grid/matrix inputs (NO dimension prefix)**: When a LeetCode problem takes a 2D grid (e.g., `dungeon: List[List[int]]`), the stdin contains grid rows as space-separated integers, one row per line, WITHOUT `m` and `n` on the first line. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line: `grid = [list(map(int, line.split())) for line in lines if line.strip()]`. Do NOT assume dimensions are given. For a grid + list input (e.g., `graph` + `initial`), the grid rows come first, then the list on the last line.\n- **LeetCode-style multi-array inputs**: When a LeetCode problem takes multiple array arguments (e.g., `nums1: List[int], nums2: List[int]`), the stdin typically contains each array on a separate line. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line as a separate array. Do NOT assume length prefixes precede each array.\n- **LeetCode-style array + scalar inputs**: When a LeetCode problem takes an array and a scalar (e.g., `nums: List[int], p: int`), the stdin contains the array elements followed by the scalar, with NO length prefix. Read all tokens: `data = sys.stdin.read().split()`, then `arr = list(map(int, data[:-1]))` and `scalar = int(data[-1])`.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.",
+      "content": "- **Single-value LeetCode output (CRITICAL — most common error)**: When a problem has a `class Solution` scaffold, the expected output is almost ALWAYS the Python `repr()` of the return value, wrapped in brackets. Before writing output, CHECK the expected output in the examples: if it shows `[9]`, `[0]`, `[1]`, `[False]`, `[True]`, you MUST output `print(f'[{result}]')` for integers/booleans, NOT `print(result)`. For a string return: `print('[' + repr(result) + ']')`. This is the #1 most common output format error — when in doubt with a LeetCode scaffold, ALWAYS wrap in brackets.",
+      "support_count": 2,
+      "source_type": "failure"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit 0 addresses a widespread, recurring failure pattern: incorrectly assuming length/dimension prefixes for LeetCode-style array and grid inputs. This is a systematic issue that affects many problems and fills a critical gap in the current skill, which only covers string arguments. Edit 2 elevates the single-value LeetCode output rule to a critical, high-priority warning, addressing the most common output formatting error. Both edits provide concrete, actionable guidance and target systematic failure patterns across many tasks.",
+    "selected_indices": [
+      0,
+      2
+    ]
+  }
+}

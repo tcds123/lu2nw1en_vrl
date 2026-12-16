@@ -1,0 +1,55 @@
+{
+  "protocol_doc": "docs/phase3b_static_baseline_2765_protocol.md",
+  "nature": "post-revelation baseline supplement (NOT pre-registered confirmatory experiment)",
+  "started_at": "2026-11-20T11:04:17",
+  "n_items": 2765,
+  "item_ids_sha256": "d52d3bf897e46d16e4e43c996cbb41096b4df95fd57ae84b2c7a3f89f7100013",
+  "file_sha256": {
+    "test_items": "a3e1509bb4b8421f3e542f94a9c0da118af7d81b625e51648127256ff5c1e71c",
+    "s0_skill": "40c8886cc6889c009f1dcfb0f163b497659bf1ce50a79debbbc7a917d671f4d2",
+    "skillopt_skill": "a4f8518ca49e6d0df6d6db6320924d448ff416515d3dca41e06a82aa8ef79bea",
+    "optimizer": "9954199332b8f69da8dc5e171d70d5c9548278dca3955c8987e16de43a27539b",
+    "optimizer_resolved": "9954199332b8f69da8dc5e171d70d5c9548278dca3955c8987e16de43a27539b",
+    "qwen_backend_resolved": "c4cdfe689965f516991ab81a24859668e36c6127198b5618e3b7b73d3fae5649",
+    "arm1_independent": "49804ada0b20552a192b56fee2065b110f1e18cc889f0b746575d7a18fdf83eb",
+    "arm3_independent": "3a9605e9cce8153da82c96fd121284d7e2670325603ef5a5b13e61cde188d323"
+  },
+  "model_call": {
+    "backend": "qwen_chat",
+    "base_url": "https://aimpapi.midea.com/t-aigc/llm-openai-api",
+    "deployment": "deepseek-v4-flash",
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "payload_token_key": "max_tokens",
+    "stream": false,
+    "enable_thinking": false,
+    "timeout_s": 300.0,
+    "max_rpm": "20",
+    "burst": "2",
+    "trunc_retry": null,
+    "retries": 5,
+    "max_completion_tokens_arg": 16384,
+    "workers": 8,
+    "system_prompt_builder": "_build_system(skill_content)",
+    "user_prompt_builder": "_build_user(item)",
+    "evaluator": "_evaluate_d5 (D5)"
+  },
+  "skills": {
+    "s0": {
+      "path": "/data/zhuldz/skillopt/skillopt/envs/appsplus/skills/initial.md",
+      "sha256": "40c8886cc6889c009f1dcfb0f163b497659bf1ce50a79debbbc7a917d671f4d2",
+      "chars": 1797,
+      "stage": "phase3b_s0"
+    },
+    "skillopt": {
+      "path": "/data/zhuldz/lunwen/rl/train/verl1/outputs/crossmodel_baseline/appsplus-skillopt-flash-20261111-v2/train/best_skill.md",
+      "sha256": "a4f8518ca49e6d0df6d6db6320924d448ff416515d3dca41e06a82aa8ef79bea",
+      "chars": 2986,
+      "stage": "phase3b_skillopt"
+    }
+  },
+  "schedule": {
+    "chunk": 100,
+    "ticket_order": "[s0 id_i, skillopt id_i] alternating, 8 workers, 20 RPM"
+  }
+}

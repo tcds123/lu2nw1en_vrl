@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight: to cut a square of side `s`, we need at least `s` planks each with height ≥ `s`. So we count how many planks have each height, then for each candidate `s`, check if the count of planks with height ≥ `s` is at least `s`. The maximum such `s` is the answer.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    k = int(data[idx]); idx += 1\n    out = []\n    for _ in range(k):\n        n = int(data[idx]); idx += 1\n        a = [int(data[idx + i]) for i in range(n)]\n        idx += n\n        a.sort(reverse=True)\n        best = 0\n        for i in range(n):\n            side = min(a[i], i + 1)\n            if side > best:\n                best = side\n        out.append(str(best))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

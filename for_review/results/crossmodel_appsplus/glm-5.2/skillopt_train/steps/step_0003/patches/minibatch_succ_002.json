@@ -1,0 +1,20 @@
+{
+  "batch_size": 7,
+  "success_patterns": [
+    "Negative-cycle detection in Bellman-Ford: run N-1 relaxation rounds for shortest path, then run one extra round; if any edge still relaxes and the affected vertex is on a path from source to target, the answer is unbounded (-1).",
+    "Union-Find with path compression and grouping: use union-find to merge connected components, then iterate over groups to compute per-group statistics (e.g., most frequent color) for greedy optimization.",
+    "Huge number modular arithmetic: when K can have up to 10^5 digits, process it as a string to compute K mod N and K's parity digit-by-digit, avoiding big integer conversion overhead.",
+    "Greedy matching by complementary signatures: classify items by a numeric signature (e.g., unmatched open/close count) and match items with complementary signatures (k with -k) greedily."
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and represent reusable algorithmic strategies not yet covered in the skill. The Bellman-Ford negative cycle detection (trajectory 1) and union-find grouping (trajectory 2) are classic techniques. Huge number handling (trajectory 6) and greedy complementary matching (trajectory 4) are domain-specific but broadly applicable patterns.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Deferred State Updates for Grouped Transitions",
+        "content": "\n### Negative-Cycle Detection (Bellman-Ford)\nWhen finding longest/shortest paths on graphs with possibly negative edge weights and you need to detect if the answer is unbounded:\n1. Run N-1 rounds of edge relaxation to compute shortest/longest paths.\n2. Run one additional round; if any edge still relaxes, a negative (or positive) cycle exists.\n3. To determine if the cycle affects the answer, check whether the relaxed vertex is on a path from source to target (compute reachability from source and reverse-reachability from target, then intersect).\n4. If a cycle vertex lies on a source-to-target path, output the unbounded sentinel (e.g., `-1`); otherwise, use the computed distance.\n\n### Union-Find with Group Statistics\nWhen items are linked by constraints (e.g., \"must be same color\") and you need per-group optimization:\n1. Use union-find with path compression to merge linked items into components.\n2. After all unions, group items by their root.\n3. For each group with more than one member, compute the optimal assignment (e.g., keep the most frequent existing value, change the rest) and sum the costs.\n```python\nparent = list(range(n + 1))\ndef find(x):\n    while parent[x] != x:\n        parent[x] = parent[parent[x]]\n        x = parent[x]\n    return x\n# union, then group by find(i), then compute per-group stats\n```\n\n### Huge Number Modular Arithmetic\nWhen an input number K can have up to 10^5+ digits (too large for standard integer parsing), process it as a string:\n- **K mod N**: iterate digit-by-digit: `k_mod = (k_mod * 10 + int(ch)) % N`\n- **K parity**: check the last digit: `k_parity = int(k_str[-1]) & 1`\n- Derive quotient parity from dividend parity and remainder parity: `q_parity = k_parity ^ (r & 1)`\n\n### Greedy Matching by Complementary Signatures\nWhen pairing items such that their combination satisfies a constraint (e.g., two bracket sequences concatenate to a valid sequence):\n1. Reduce each item to a numeric signature (e.g., unmatched open count or unmatched close count).\n2. Discard items that can never participate in a valid pair (both open and close unmatched).\n3. Count items by signature using a dictionary.\n4. Match items with signature `k` against items with complementary signature `k` (or `-k`), taking `min(count_k, count_complement)`.\n5. Self-complementary items (signature 0) pair among themselves: `count_0 // 2`."
+      }
+    ]
+  },
+  "source_type": "success"
+}

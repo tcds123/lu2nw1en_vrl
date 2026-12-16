@@ -1,0 +1,24 @@
+{
+  "batch_size": 4,
+  "success_patterns": [
+    "Compute a global aggregate (e.g., total pairs) once, then derive per-element answers by subtracting that element's contribution from the global total — O(n) instead of O(n^2).",
+    "For 'count elements of S matching set J' problems, convert J to a set and scan S once with a generator sum.",
+    "For alternating-interleaving feasibility (e.g., boys/girls by height), sort both arrays and check both possible starting patterns in a single pass each."
+  ],
+  "patch": {
+    "reasoning": "All 4 trajectories succeeded using patterns not explicitly covered in the skill. The 'global total minus per-element contribution' pattern (Trajectory 1) is a broadly applicable O(n) technique for per-element queries. The set-membership counting pattern (Trajectory 3) and the sorted-alternating-interleave check (Trajectory 4) are also generalizable. I'll add the two most broadly applicable ones.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Telescoping Sum Simplification",
+        "content": "\n### Global Total Minus Per-Element Contribution\nWhen asked to compute an answer for each element after removing it (e.g., count pairs among all other elements), compute the global total once, then subtract the removed element's contribution. For counting equal-value pairs: `total = sum(c*(c-1)//2 for c in counts)`, and removing one element of value `v` with count `c` gives `total - (c-1)`. This is O(n) instead of O(n^2) per element:\n```python\nfrom collections import Counter\ncnt = Counter(a)\ntotal = sum(v * (v - 1) // 2 for v in cnt.values())\nfor x in a:\n    ans = total - (cnt[x] - 1)  # removing x reduces its group's pairs by (c-1)\n```"
+      },
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "\n### Sorted Alternating Interleave Feasibility\nWhen two groups must be interleaved in non-decreasing order with no same-group adjacency (e.g., boys/girls by height), sort both arrays and check both possible starting patterns. For pattern starting with group A: verify `A[i] <= B[i]` for all i, and `B[i] <= A[i+1]` for all i < n-1. If either pattern works, the answer is YES:\n```python\nb.sort(); g.sort()\nok1 = all(b[i] <= g[i] for i in range(n)) and all(g[i] <= b[i+1] for i in range(n-1))\nok2 = all(g[i] <= b[i] for i in range(n)) and all(b[i] <= g[i+1] for i in range(n-1))\nans = \"YES\" if (ok1 or ok2) else \"NO\"\n```"
+      }
+    ]
+  },
+  "source_type": "success"
+}

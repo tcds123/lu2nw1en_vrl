@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    k = int(data[2])\n    \n    # Ensure n is the smaller dimension for efficiency\n    if n > m:\n        n, m = m, n\n    \n    # Binary search for the answer\n    lo, hi = 1, n * m\n    while lo < hi:\n        mid = (lo + hi) // 2\n        # Count numbers <= mid in the multiplication table\n        count = 0\n        for i in range(1, n + 1):\n            count += min(mid // i, m)\n        if count < k:\n            lo = mid + 1\n        else:\n            hi = mid\n    print(lo)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

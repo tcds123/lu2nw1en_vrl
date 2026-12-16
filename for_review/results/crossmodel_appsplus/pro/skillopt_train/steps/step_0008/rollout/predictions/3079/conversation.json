@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = data[0]\n    n = len(t)\n    \n    # Count total 'a's in t\n    total_a = t.count('a')\n    # The rest are non-a characters\n    non_a_total = n - total_a\n    \n    # If the number of non-a characters is odd, no solution is possible\n    if non_a_total % 2 != 0:\n        print(\":(\")\n        return\n    \n    # s' is the second half of non-a characters\n    # The length of s' is non_a_total / 2\n    half = non_a_total // 2\n    \n    # Build the string s' from t: we need to find the first half non-a characters\n    # The prefix that contains exactly half non-a characters will form s,\n    # and the suffix starting right after that prefix must be exactly s'.\n    # But s' must match the sequence of non-a characters in s.\n    \n    # Let's find the prefix that contains exactly half non-a characters.\n    cnt = 0\n    idx = -1\n    for i, ch in enumerate(t):\n        if ch != 'a':\n            cnt += 1\n            if cnt == half:\n                idx = i\n                break\n    \n    # If we didn't find enough non-a characters (should not happen due to parity check earlier)\n    if idx == -1:\n        print(\":(\")\n        return\n    \n    # Now, s is from 0 to idx, and the expected s' is from idx+1 to n-1\n    s1_end = idx + 1  # length of s\n    s2_start = idx + 1\n    \n    # The candidate s' is t[s2_start:]\n    # But we need to verify that s' exactly matches the non-a characters of s,\n    # AND that s' contains no 'a' (by definition, s' has all 'a's removed).\n    \n    # Check that t[s2_start:] contains no 'a'\n    if 'a' in t[s2_start:]:\n        print(\":(\")\n        return\n    \n    # Now extract the non-a sequence from s (t[0:s1_end]) and compare with t[s2_start:]\n    s_part = t[:s1_end]\n    s_prime_expected = ''.join(ch for ch in s_part if ch != 'a')\n    \n    if s_prime_expected == t[s2_start:]:\n        print(s_part)\n    else:\n        print(\":(\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

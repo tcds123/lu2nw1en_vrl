@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n    if n % 2 != 0:\n        print(\"Impossible\")\n        return\n\n    # pairing rules: opening brackets can be matched with closing brackets of the same type or different type?\n    # We can replace any bracket by another of the same type.\n    # So opening brackets can only stay opening, closing only closing.\n    # The stack will store the opening brackets we encounter.\n    # When we see a closing bracket, we must match it with the most recent unmatched opening bracket.\n    # If the stack is empty, it's impossible.\n    # If the opening bracket is of different kind, we need 1 replacement.\n    \n    opening = {'<', '{', '[', '('}\n    closing = {\">\", '}', ']', ')'}\n    \n    # map opening to its corresponding closing (for no-replacement case)\n    matching = {'<': '>', '{': '}', '[': ']', '(': ')'}\n    \n    stack = []\n    replacements = 0\n    \n    for ch in s:\n        if ch in opening:\n            stack.append(ch)\n        else:\n            # ch is closing bracket\n            if not stack:\n                print(\"Impossible\")\n                return\n            top = stack.pop()\n            if matching[top] != ch:\n                replacements += 1\n            # if same, no replacement needed\n    \n    if stack:\n        print(\"Impossible\")\n    else:\n        print(replacements)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

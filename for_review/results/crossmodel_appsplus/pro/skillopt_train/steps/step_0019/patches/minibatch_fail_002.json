@@ -1,0 +1,29 @@
+{
+  "batch_size": 7,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 4,
+      "description": "Trajectories died with nonzero returncode=1: code blocks were truncated, syntactically incomplete, or contained massive natural-language reasoning inside the fence that overflowed the output token limit."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 3,
+      "description": "Output format did not match expected: printed tab-separated values instead of space-separated (Traj 5), printed bare integers instead of floats with .0 (Traj 6), printed [1]2 instead of [12] due to wrong list construction (Traj 4)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The minibatch is dominated by two failure classes: (1) truncated/incomplete code blocks (4/7), often due to excessive non-code commentary inside the fence, and (2) format mismatches caused by not inspecting the sample output's exact delimiters, whitespace, and numeric formatting. The skill already has many anti-truncation rules, so we reinforce the most critical one concisely. For formatting, we add a specific pre-output check that covers whitespace (tabs vs spaces), floating-point formatting (.0), and list output formatting edge cases that the current skill does not address precisely enough.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Pre-Output Format Verification (execute before every print)\n- Examine the problem's sample output character-by-character and note:\n  * The EXACT separator between values on the same line: space `' '` vs tab `'\\t'` vs no separator. Use the exact same separator in your output.\n  * If sample shows floats with a `.0` for integer values (e.g., `1.0`), you must output floats, not integers. Use `val = int(x)` only if sample shows bare integers.\n  * If sample shows a list (e.g., `[12]`), build a Python list of the correct elements and print that list. Never concatenate a bracket string manually (`'['+str(x)+']'`). Use `print([x])` for single elements.\n  * For list output containing integers like `[12]`, ensure `print([12])` outputs exactly `[12]`, not `[1]2` – no manual string construction.\n- After writing your print statement, mentally compare your output to the sample character-for-character, including spaces, brackets, and decimal points. Fix any difference before closing the block.\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## Minimal Code Block Completion Rule\n- If your solution is incomplete or you're near the output token limit, IMMEDIATELY stop writing commentary and output a minimal, syntactically complete Python block. The closing ``` fence must be the FINAL bytes. Delete all non-code text to make room.\n- For multi-test-case problems, verify you have consumed all input tokens for the current test case before breaking/returning early, to avoid iterator misalignment.\n"
+      }
+    ]
+  },
+  "source_type": "failure"
+}

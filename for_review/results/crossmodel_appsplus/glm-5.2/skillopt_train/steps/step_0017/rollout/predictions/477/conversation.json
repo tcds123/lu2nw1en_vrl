@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    hh = int(data[0])\n    mm = int(data[1])\n    H = int(data[2])\n    D = int(data[3])\n    C = int(data[4])\n    N = int(data[5])\n\n    def buns_needed(hunger):\n        return (hunger + N - 1) // N\n\n    # Option 1: buy right now at full price\n    cost_now = buns_needed(H) * C\n\n    # Option 2: wait until 20:00 for 20% discount\n    # minutes from now to 20:00\n    cur_min = hh * 60 + mm\n    target_min = 20 * 60\n    if cur_min < target_min:\n        wait = target_min - cur_min\n        hunger_then = H + wait * D\n        cost_then = buns_needed(hunger_then) * C * 0.8\n    else:\n        # already at or after 20:00, discount applies now\n        cost_then = buns_needed(H) * C * 0.8\n\n    ans = min(cost_now, cost_then)\n    sys.stdout.write(\"{:.4f}\\n\".format(ans))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n72090.0000\n--- want ---\n72090"
+  }
+]

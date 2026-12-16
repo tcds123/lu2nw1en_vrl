@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = [int(x) for x in data[1:1 + n]]\n    best = 0\n    for i in range(n + 1):\n        cnt = 0\n        for j in range(i):\n            if s[j] == 0:\n                cnt += 1\n        for j in range(i, n):\n            if s[j] == 1:\n                cnt += 1\n        if cnt > best:\n            best = cnt\n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

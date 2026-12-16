@@ -1,0 +1,30 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "When a problem involves a sequence of operations (e.g., swaps, replacements) applied to a small alphabet or fixed set of categories, maintain a direct mapping array and update it per operation, then apply the final mapping in a single pass, rather than simulating each operation on the full data.",
+    "When counting items in a range [0, N] with a specific bit pattern, use cycle arithmetic: compute full cycles (each of size 2^(b+1)) and a partial remainder, rather than iterating through all values.",
+    "When a problem asks for the maximum value with a certain digit property (e.g., max digit sum) not exceeding x, generate candidates by decrementing each digit position and filling the rest with 9s, then compare by the target property and numerical value.",
+    "When a problem involves divisibility constraints (e.g., min element divides all others), count valid combinations by iterating over the base value and using combinatorial selection (C(multiples, k-1)) with floor-division grouping for efficiency."
+  ],
+  "patch": {
+    "reasoning": "These patterns represent generalizable algorithmic shortcuts that appeared across multiple successful trajectories. The mapping-array pattern (T2) is a broadly applicable technique for batch operations on small domains. The candidate-generation pattern (T5) generalizes to many 'maximize property under constraint' problems. The divisibility-counting pattern (T6) combines number-theoretic insight with combinatorial counting and efficiency grouping. These are not covered by existing skill sections.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Greedy Matching by Complementary Signatures",
+        "content": "### Mapping Array for Batch Operations on Small Domains\nWhen a sequence of operations (e.g., swaps, replacements) is applied to elements from a small fixed domain (e.g., lowercase letters, digits 0-9), maintain a direct mapping array and update it per operation, then apply the final mapping in a single pass over the data. This avoids O(n*m) repeated scanning of the full dataset:\n```python\nmapping = {chr(ord('a') + i): chr(ord('a') + i) for i in range(26)}\nfor x, y in operations:\n    for c in mapping:\n        if mapping[c] == x: mapping[c] = y\n        elif mapping[c] == y: mapping[c] = x\nresult = ''.join(mapping[c] for c in data_string)\n```\nThis is O(domain_size * num_operations + data_size) instead of O(num_operations * data_size)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Mapping Array for Batch Operations on Small Domains",
+        "content": "### Candidate Generation for Digit-Property Optimization\nWhen asked for the maximum value ≤ x with an optimal digit property (e.g., maximum digit sum), generate candidates by decrementing each digit position and filling the suffix with 9s, then compare by the target property (and by numerical value for ties):\n```python\nbest = x; best_sum = sum(int(c) for c in x)\nfor i in range(len(x)):\n    if x[i] == '0': continue\n    candidate = x[:i] + str(int(x[i]) - 1) + '9' * (len(x) - i - 1)\n    candidate = candidate.lstrip('0') or '0'\n    s = sum(int(c) for c in candidate)\n    if s > best_sum or (s == best_sum and candidate > best):\n        best, best_sum = candidate, s\n```\nThis generates O(len(x)) candidates instead of searching the entire range."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Candidate Generation for Digit-Property Optimization",
+        "content": "### Divisibility-Constraint Counting with Floor-Division Grouping\nWhen counting combinations where a divisibility constraint applies (e.g., the minimum element must divide all others), iterate over the base value m, count its multiples in range, and use C(multiples, k-1). For efficiency with large n, group consecutive m values that share the same floor(n/m) quotient:\n```python\nm = 1\nwhile m <= n:\n    q = n // m\n    m_end = n // q  # last m with same quotient\n    count = m_end - m + 1\n    ans = (ans + count * comb(q - 1, k - 1)) % MOD\n    m = m_end + 1\n```\nThis reduces O(n) iterations to O(√n) groups while computing the same sum."
+      }
+    ]
+  },
+  "source_type": "success"
+}

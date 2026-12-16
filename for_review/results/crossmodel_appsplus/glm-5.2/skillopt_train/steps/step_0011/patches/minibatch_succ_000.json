@@ -1,0 +1,26 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Algebraic factorization to reduce search space: rewrite equations as product of terms (e.g., r-1 = x*k) and iterate only up to sqrt to find valid factor pairs with parity/constraint checks",
+    "Reverse-order greedy for lexicographic constraints: process elements from last to first, truncating each to satisfy constraint with next element, since later elements are already finalized",
+    "LIS (Longest Non-Decreasing Subsequence) for minimum-move redistribution: when items must be reassigned to ordered groups with minimum changes, answer = n - LNDS_length of current group assignments sorted by item index",
+    "Incremental group-count maintenance for point updates: track number of maximal contiguous segments satisfying a predicate; when a single element transitions, adjust count by checking only its immediate neighbors (+1 if isolated, -1 if merging two groups, 0 if extending one)",
+    "Block-by-block processing by digit length: when cost depends on number of digits, process all numbers with the same digit count as a block using arithmetic series, avoiding per-element iteration"
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and represent generalizable algorithmic techniques not yet covered in the skill document. The algebraic factorization pattern (traj 1) and block-by-block processing (traj 6) are mathematical simplifications. The reverse-order greedy (traj 4) and incremental group-count (traj 7) are structural techniques. The LIS-for-redistribution pattern (traj 3) is a classic reduction. All are broadly applicable beyond their specific tasks.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Telescoping Sum Simplification",
+        "content": "### Algebraic Factorization to Reduce Search Space\nWhen an equation H(x,y)=r must be solved for integer pairs, factorize the expression into a product of terms. For example, `x²+2xy+x+1 = x(2y+x+1)+1`, so `r-1 = x*k` where `k=2y+x+1`. Iterate `x` only up to `√(r-1)`, check if `(r-1)%x==0`, then verify the co-factor `k` satisfies remaining constraints (e.g., `k-x` must be odd and >1 for valid y). This reduces O(r) search to O(√r).\n\n### Block-by-Block Processing by Digit Length\nWhen a cost function depends on the number of digits (e.g., `S(n)·k` where `S(n)` = digit count), process all numbers with the same digit count as a single block using arithmetic. For digit length `d`, the block spans `[cur, 10^d - 1]` with `cost_per = d*k`. If the entire block is affordable, subtract its total cost and move to the next block; otherwise take `w // cost_per` elements and stop. This avoids per-element iteration when ranges can be huge (up to 10^16)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "### Reverse-Order Greedy for Sequential Constraints\nWhen each element in a sequence must satisfy a constraint with its successor (e.g., lexicographic ordering where elements can only be truncated), process from the **last element backward**. The last element is already optimal (no successor to constrain it). For each preceding element, truncate it to the longest prefix that satisfies the constraint with the already-finalized next element. This greedy works because each element only needs to be ≤ its successor, and truncating more than necessary is never beneficial.\n```python\nfor i in range(n - 2, -1, -1):\n    a, b = s[i], s[i + 1]\n    # find first differing position j\n    if j < len(a) and j < len(b) and a[j] > b[j]:\n        s[i] = a[:j]  # truncate to prefix\n    elif j == len(b):  # b is prefix of a, a > b\n        s[i] = a[:j]\n```\n\n### LIS for Minimum-Move Redistribution\nWhen items must be reassigned to ordered groups (e.g., prefix→middle→suffix) with minimum moves, map each item to its target group index, sort by item's natural key, and find the Longest Non-Decreasing Subsequence (LNDS) of group indices. Answer = `n - LNDS_length`. Items already in a valid relative order stay; the rest move. Use patience sorting with `bisect_right` for O(n log n).\n```python\nfrom bisect import bisect_right\ntails = []\nfor p in group_indices_sorted_by_key:\n    pos = bisect_right(tails, p)\n    if pos == len(tails): tails.append(p)\n    else: tails[pos] = p\nans = n - len(tails)\n```\n\n### Incremental Group-Count for Point Updates\nWhen tracking the number of maximal contiguous segments satisfying a predicate (e.g., `a[i] > threshold`), and single-point updates occur, adjust the count by checking only the updated element's immediate neighbors:\n- Element transitions from **not-satisfying → satisfying**: if both neighbors satisfy, two groups merge (count -= 1); if neither satisfies, new group (count += 1); if one satisfies, extending existing group (count unchanged).\n- Element transitions from **satisfying → not-satisfying**: reverse logic.\nThis makes each update O(1) instead of re-scanning the array."
+      }
+    ]
+  },
+  "source_type": "success"
+}

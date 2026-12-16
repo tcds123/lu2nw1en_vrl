@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out_lines = []\n    for _ in range(t):\n        n = int(data[idx]); m = int(data[idx+1]); idx += 2\n        grid = []\n        for i in range(n):\n            row = data[idx]\n            idx += 1\n            grid.append(row)\n        \n        # Count changes needed:\n        # For cells in the last column (except (n,m)): if direction is R, must change to D\n        # For cells in the last row (except (n,m)): if direction is D, must change to R\n        changes = 0\n        # last column: column index m-1, rows 0..n-2\n        for i in range(n - 1):\n            if grid[i][m - 1] == 'R':\n                changes += 1\n        # last row: row index n-1, columns 0..m-2\n        for j in range(m - 1):\n            if grid[n - 1][j] == 'D':\n                changes += 1\n        out_lines.append(str(changes))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

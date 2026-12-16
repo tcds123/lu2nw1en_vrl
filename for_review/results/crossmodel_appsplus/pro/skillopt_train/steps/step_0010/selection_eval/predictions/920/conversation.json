@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport bisect\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # First token is s, second token is t\n    s = data[0]\n    t = data[1]\n    \n    # Preprocess t for the follow-up (many S) scenario:\n    # pos[i] for i in 0..25 lists increasing indices where that char appears in t\n    pos = [[] for _ in range(26)]\n    for idx, ch in enumerate(t):\n        pos[ord(ch) - 97].append(idx)\n    \n    # Check if s is subsequence\n    cur = -1  # index in t we have matched up to (exclusive)\n    for ch in s:\n        occ = pos[ord(ch) - 97]\n        # Find smallest index > cur\n        nxt = bisect.bisect_right(occ, cur)\n        if nxt == len(occ):\n            print(\"false\")\n            return\n        cur = occ[nxt]\n    print(\"true\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

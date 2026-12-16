@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "This is the classic **Frobenius / Coin Problem**.\n\n**Key facts:**\n- If `gcd(zombies) > 1`, only multiples of the gcd can be formed, so infinitely many numbers are unrepresentable → return `-1`.\n- If `gcd == 1`, the largest non-representable number (Frobenius number) is finite. For two coprime numbers `a, b` it's `a*b - a - b`, but for the general case we use the **Chicken McNugget DP**: compute all representable numbers up to `max(zombies)^2` (a safe upper bound when gcd=1), then find the largest gap.\n\n**Algorithm:**\n1. Remove duplicates and sort.\n2. Compute gcd of all numbers. If `gcd != 1`, return `-1`.\n3. DP up to `m^2` where `m = max(zombies)`: `reachable[x] = True` if `x` can be formed.\n4. Return the largest `x` that is not reachable, or `0` if all are reachable (e.g., if `1` is in the list).\n\n```python\nimport sys\nfrom math import gcd\nfrom functools import reduce\n\ndef survivor(zombies):\n    zombies = sorted(set(zombies))\n    if not zombies:\n        return 0\n    g = reduce(gcd, zombies)\n    if g != 1:\n        return -1\n    m = zombies[-1]\n    limit = m * m\n    reachable = [False] * (limit + 1)\n    reachable[0] = True\n    for z in zombies:\n        for x in range(z, limit + 1):\n            if reachable[x - z]:\n                reachable[x] = True\n    for x in range(limit, -1, -1):\n        if not reachable[x]:\n            return x\n    return 0\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    # Try to parse as JSON-style list first, otherwise space/comma separated\n    s = data.strip()\n    if s.startswith('['):\n        import json\n        zombies = json.loads(s)\n    else:\n        # Handle comma or space/newline separated\n        tokens = s.replace(',', ' ').split()\n        zombies = [int(t) for t in tokens]\n    print(survivor(zombies))\n\nmain()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

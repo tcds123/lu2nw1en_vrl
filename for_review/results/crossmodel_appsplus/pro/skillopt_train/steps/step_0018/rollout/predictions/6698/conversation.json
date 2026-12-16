@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    for i in range(1, t + 1):\n        n = int(data[i])\n        # Explanation:\n        # We have a set of M vectors in {0,1}^n. We want the smallest M such that\n        # any set of M vectors contains n vectors that are mutually orthogonal \n        # (i.e., the positions of 1s are disjoint). This is equivalent to asking \n        # for the smallest M such that any family of M subsets of [n] contains \n        # n pairwise disjoint subsets. By the result of this specific problem,\n        # the answer is n + 1 for n >= 4.\n        m = n + 1\n        out_lines.append(str(m))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

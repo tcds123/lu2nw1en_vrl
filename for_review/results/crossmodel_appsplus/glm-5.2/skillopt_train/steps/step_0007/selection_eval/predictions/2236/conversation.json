@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    idx = 0\n    t = int(data[idx].strip())\n    idx += 1\n    out = []\n    for _ in range(t):\n        while idx < len(data) and data[idx].strip() == '':\n            idx += 1\n        n, m = map(int, data[idx].split())\n        idx += 1\n        grid = []\n        for i in range(n):\n            grid.append(data[idx].strip())\n            idx += 1\n        ans = 0\n        for j in range(m - 1):\n            if grid[n - 1][j] != 'R':\n                ans += 1\n        for i in range(n - 1):\n            if grid[i][m - 1] != 'D':\n                ans += 1\n        out.append(str(ans))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

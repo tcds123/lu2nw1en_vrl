@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    ans = 0\n    # We need to count triples (x, y, z) of positive integers such that x*y + z = n.\n    # This means z = n - x*y, and we need z >= 1, so x*y <= n - 1.\n    # For each x from 1 to n-1, y can be from 1 to floor((n-1)/x).\n    # So number of pairs (x, y) is sum_{x=1}^{n-1} floor((n-1)/x).\n    # We need to do it efficiently for n up to 10^6.\n    limit = n - 1\n    x = 1\n    while x <= limit:\n        q = limit // x\n        # Find the largest x_end such that limit // x_end == q\n        x_end = limit // q\n        ans += (x_end - x + 1) * q\n        x = x_end + 1\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

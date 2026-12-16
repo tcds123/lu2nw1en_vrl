@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Sliding window / prefix sum for fixed-length subarray optimization: compute base contribution separately, then slide a window over only the delta elements to find the best window in O(n).",
+    "GCD-based reachability with dictionary DP: when combining items where the objective depends on GCD (or similar monoid), use a dict mapping achievable states to min cost, pruning items that can't improve the current best.",
+    "Modular combinatorics with precomputed factorials and inverse factorials: precompute fact[] and inv_fact[] via Fermat's little theorem for O(1) C(n,k) queries under a prime modulus.",
+    "Game theory parity/factor analysis: for turn-based games on numbers, classify by structural properties (odd/even, power of 2, factorization) rather than simulating, and verify the classification against all examples."
+  ],
+  "patch": {
+    "reasoning": "These 8 successful trajectories share several algorithmic patterns not yet covered in the skill. The sliding window pattern (trajectory 7) is a broadly applicable technique for fixed-length subarray optimization. The GCD-DP pattern (trajectory 3) generalizes to any problem where combining items produces a monoid-like state. The modular combinatorics pattern (trajectories 5, 6) is a standard building block for competitive programming. The game theory classification pattern (trajectory 8) is a common shortcut for game problems. All are generalizable beyond their specific tasks.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Binary Search on Answer with Greedy Feasibility",
+        "content": "### Sliding Window for Fixed-Length Subarray Optimization\nWhen maximizing the sum of a fixed-length window (e.g., \"choose k consecutive elements\"), compute the base contribution (elements already counted) separately, then slide a window over only the *additional* elements gained by the operation. This avoids recomputing the full sum each time:\n```python\nbase = sum(a[i] for i in range(n) if t[i] == 1)  # already-awake theorems\nextra = sum(a[i] for i in range(k) if t[i] == 0)  # window of asleep theorems\nbest = extra\nfor i in range(1, n - k + 1):\n    if t[i - 1] == 0: extra -= a[i - 1]       # remove outgoing\n    if t[i + k - 1] == 0: extra += a[i + k - 1]  # add incoming\n    best = max(best, extra)\nans = base + best\n```\nThis is O(n) instead of O(n*k)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Sliding Window for Fixed-Length Subarray Optimization",
+        "content": "### GCD-Based Reachability with Dictionary DP\nWhen combining items where the objective depends on a monoid-like state (e.g., GCD of chosen items must equal 1), use a dictionary mapping achievable states to minimum cost. Iterate over items, and for each, compute new states by combining with all existing states. Prune items whose cost already exceeds the current best answer:\n```python\ndp = {}  # state -> min cost\nans = float('inf')\nfor item, cost in sorted_items:\n    if cost >= ans: break  # prune\n    new_dp = {item: cost}  # start new subset with this item\n    for g, cg in dp.items():\n        ng = gcd(g, item)\n        new_dp[ng] = min(new_dp.get(ng, inf), cg + cost)\n    for g, cg in new_dp.items():\n        if g == 1: ans = min(ans, cg)\n        else: dp[g] = min(dp.get(g, inf), cg)\n```\nThe number of distinct GCD states is bounded by the number of divisors, making this efficient even for large values."
+      },
+      {
+        "op": "insert_after",
+        "target": "### GCD-Based Reachability with Dictionary DP",
+        "content": "### Modular Combinatorics with Precomputed Factorials\nWhen a problem requires C(n, k) mod p (p prime) for many queries or a loop over k, precompute factorials and inverse factorials in O(n) using Fermat's little theorem (`pow(fact[n], p-2, p)`), then answer each C(n, k) in O(1):\n```python\nMOD = 10**9 + 7\nfact = [1] * (n + 1)\nfor i in range(1, n + 1): fact[i] = fact[i-1] * i % MOD\ninv_fact = [1] * (n + 1)\ninv_fact[n] = pow(fact[n], MOD - 2, MOD)\nfor i in range(n, 0, -1): inv_fact[i-1] = inv_fact[i] * i % MOD\ndef C(n, k):\n    if k < 0 or k > n: return 0\n    return fact[n] * inv_fact[k] % MOD * inv_fact[n-k] % MOD\n```\nThis is essential for problems involving counting arrangements, ballot numbers, or Catalan-like quantities under a prime modulus."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Modular Combinatorics with Precomputed Factorials",
+        "content": "### Game Theory Classification by Structural Properties\nFor turn-based games on numbers (divide, subtract, etc.), classify positions by structural properties rather than simulating all moves. Common classifications:\n- **n=1**: terminal (current player loses).\n- **Odd n > 1**: first player can often divide by n itself to reach 1 (winning).\n- **Even n**: factor out powers of 2; if n is a power of 2, the only move is subtract 1 (giving odd, which may be winning for opponent). If n = 2^k * m (m odd ≥ 3), the first player can divide by m to reach 2^k (a losing position for opponent if k ≥ 2).\n- **n = 2 * odd**: dividing by the odd part gives 2, which may be winning for opponent.\nAlways verify the classification against ALL provided examples before committing, as game-theoretic analysis is error-prone."
+      }
+    ]
+  },
+  "source_type": "success"
+}

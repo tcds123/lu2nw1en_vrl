@@ -1,0 +1,41 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 5,
+      "description": "Core algorithm logic is fundamentally incorrect: wrong formula, wrong greedy assumption, or incorrect problem modeling (trajectories 1, 5, 6, 7, 8)."
+    },
+    {
+      "failure_type": "output_format_inference_error",
+      "count": 1,
+      "description": "LeetCode-style problem expects bracketed repr output (e.g., ['\"Radiant\"']) but agent prints raw value (trajectory 2)."
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 2,
+      "description": "Program crashes with nonzero return code, likely due to incorrect input parsing for LeetCode-style array inputs (trajectories 3, 4)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch shows three systematic patterns. (1) Algorithm logic errors dominate: agents guess formulas from examples without deriving from first principles, and when the formula fails on examples, they submit it anyway instead of switching to a robust method. Strengthening the verification checklist to mandate a brute-force fallback and explicit example-tracing before code submission addresses this. (2) LeetCode output format: the agent prints raw strings instead of bracketed repr for string-returning LeetCode problems. The existing skill covers single-value and boolean but lacks a clear string-return rule. (3) Runtime crashes on LeetCode array inputs: the agent reads all tokens as the array but the test harness likely passes a JSON-style array (e.g., `[3,3,3,3,5,5,5,2,2,7]`), causing `int()` to crash on brackets. Adding a robust JSON-array parsing pattern fixes this.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+        "content": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.\n- **Mandatory Example Trace Before Code**: Before writing ANY code, compute the expected output for EACH provided example by hand using your proposed algorithm. If your hand-computed result does not match the example output, your algorithm is WRONG. Do NOT write code for a wrong algorithm — fix the algorithm first. If you cannot derive a correct formula from first principles, implement a brute-force or simulation approach that is guaranteed correct, even if slower.\n- **Brute-Force Fallback**: If a closed-form or greedy approach fails on ANY example, immediately switch to a brute-force, DP, or simulation approach. A correct but slower solution is strictly better than a fast wrong one. Do not spend excessive time trying to fix a broken formula."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.",
+        "content": "- **String return value LeetCode output**: When a LeetCode problem returns a string (e.g., `-> str`) and the expected output shows `['\"Radiant\"']` or `['x']`, you MUST output the bracketed repr format: `print('[' + repr(result) + ']')`. Do NOT print the raw string. The expected format wraps the string in Python `repr()` (with quotes) inside square brackets."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+        "content": "- **LeetCode-style array inputs (JSON format)**: When a LeetCode problem takes a single array argument (e.g., `arr: List[int]`), the stdin may contain a JSON-style array like `[3,3,3,3,5,5,5,2,2,7]`. Use `json.loads()` to parse it safely: `import json; arr = json.loads(sys.stdin.read().strip())`. Do NOT use `split()` and `int()` directly — this will crash on the bracket characters `[` and `]`. If the input is space-separated integers without brackets, fall back to `list(map(int, sys.stdin.read().split()))`."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

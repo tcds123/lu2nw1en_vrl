@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    a = [int(next(it)) for _ in range(m)]\n    \n    from collections import Counter\n    freq = Counter(a)\n    \n    # binary search on days\n    lo, hi = 0, m // n\n    ans = 0\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if mid == 0:\n            ans = 0\n            lo = 1\n            continue\n        \n        total_people = 0\n        for count in freq.values():\n            total_people += count // mid\n            if total_people >= n:\n                break\n        if total_people >= n:\n            ans = mid\n            lo = mid + 1\n        else:\n            hi = mid - 1\n            \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

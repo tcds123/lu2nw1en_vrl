@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\nMAXN = 4000\n\n# Precompute binomial coefficients C[n][k] for 0 <= n, k <= 4000\nC = [[0] * (MAXN + 1) for _ in range(MAXN + 1)]\nfor n in range(MAXN + 1):\n    C[n][0] = C[n][n] = 1\n    for k in range(1, n):\n        C[n][k] = (C[n-1][k-1] + C[n-1][k]) % MOD\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        N = int(next(it))\n        Q = int(next(it))\n        # Process all Q queries for this test case\n        for __ in range(Q):\n            I = int(next(it))\n            K = int(next(it))\n            # We need subsets of {1..N} where element I is at position K (1-indexed) in the sorted subset.\n            # Elements before I: choose K-1 elements from {1,2,...,I-1}\n            # Elements after I: choose any subset from {I+1,...,N}\n            if K - 1 <= I - 1 and I - 1 >= 0:\n                ways_before = C[I - 1][K - 1]\n            else:\n                ways_before = 0\n            \n            if ways_before == 0:\n                out_lines.append(\"0\")\n            else:\n                ways_after = pow(2, N - I, MOD)  # number of subsets of elements after I\n                ans = (ways_before * ways_after) % MOD\n                out_lines.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n2\n2\n--- want ---\n0\n2.0\n2.0"
+  }
+]

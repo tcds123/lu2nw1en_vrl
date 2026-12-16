@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = [int(x) for x in data[1:1 + n]]\n    \n    collected = [False] * (n + 1)\n    collected[1] = True\n    have = 1\n    pos = 1\n    direction = 1\n    changes = 0\n    remaining = n - 1\n    \n    while remaining > 0:\n        moved = False\n        if direction == 1:\n            for i in range(pos + 1, n + 1):\n                if not collected[i] and have >= a[i - 1]:\n                    collected[i] = True\n                    have += 1\n                    remaining -= 1\n                    pos = i\n                    moved = True\n        else:\n            for i in range(pos - 1, 0, -1):\n                if not collected[i] and have >= a[i - 1]:\n                    collected[i] = True\n                    have += 1\n                    remaining -= 1\n                    pos = i\n                    moved = True\n        \n        if remaining == 0:\n            break\n        \n        if moved:\n            continue\n        \n        direction *= -1\n        changes += 1\n    \n    print(changes)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n39\n--- want ---\n75"
+  }
+]

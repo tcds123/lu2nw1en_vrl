@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 5,
+      "description": "Five trajectories exited with nonzero return code, indicating the agent output was truncated (e.g., incomplete code block or commentary) before the full solution could be extracted/run."
+    },
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 1,
+      "description": "Clock-angle calculation returns wrong winner (prints '1' instead of '3' for first test case)."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 2,
+      "description": "Program printed a bare integer or literal instead of the required list representation ([3] vs -1, [3] vs 3?). One printed value when list expected."
+    }
+  ],
+  "patch": {
+    "reasoning": "Two patterns dominate: (A) 5/8 trajectories fail with nonzero return codes because the agent output is truncated — the code block is cut off or includes prose/commentary beyond the block limits. The current skill says to 'produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program … no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code.' However, it does not explicitly forbid putting anything AFTER the final ```. Agents are still producing trailing commentary or incomplete code that leads to truncation. We must strengthen the gate. (B) 2 trajectories have output-format mismatches (list vs integer), indicating the existing rule about printing lists is insufficient. We should add a pre-submission checklist item that mandates the agent to double-check the output format type (list/int/string/float) from the sample output and match it exactly. The algorithmic error in trajectory 6 is a one-off logic bug, not systematic across the batch, so we do not target it. The clock-angle failure (T6) is a single-algorithm bug, not a batch pattern — not addressed. We will add an 'Output Sanity Check' step and tighten the truncation rule.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Output",
+        "content": "\n- **Truncation prevention**: The output must be EXACTLY one fenced code block (```python ... ```). Do NOT write ANY text before the opening fence or after the closing fence. If the model's length limit is reached, drop any remaining prose, NOT code. The closing ``` must be the final characters of your response."
+      },
+      {
+        "op": "append",
+        "content": "\n\n## Pre-Submission Output Verification\n- Before finalising, inspect the sample output given in the problem. Determine the exact Python class/type of the expected output: integer, float, string with quotes, list, tuple, etc.\n- If the expected output is a list (e.g., `[3]`, `[0, 1]`), you MUST print a Python list using `print(your_list)`. Do NOT print a bare integer, even if the list contains a single element.\n- If the expected output is a string with surrounding quotes (e.g., `\"210\"`), print with quotes. If it's a plain integer/float, print it with correct formatting.\n- After writing your code, trace the printed output for the given examples and confirm they match character-for-character (including brackets and commas) before finalising."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

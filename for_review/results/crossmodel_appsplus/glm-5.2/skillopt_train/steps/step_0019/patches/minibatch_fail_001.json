@@ -1,0 +1,36 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "input_format_inference_error",
+      "count": 4,
+      "description": "LeetCode-style problems with array/grid/multi-array inputs parsed incorrectly: agent assumes length prefix or wrong token layout, causing runtime crashes (trajectories 1, 2, 3, 6)"
+    },
+    {
+      "failure_type": "output_format_inference_error",
+      "count": 2,
+      "description": "LeetCode-style boolean output printed as 'true'/'false' instead of bracketed '[True]'/'[False]' (trajectory 7); float output format mismatch (trajectory 5)"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 2,
+      "description": "Core algorithm logic incorrect: wrong simulation candidate enumeration (trajectory 4); wrong star polygon formula (trajectory 8)"
+    }
+  ],
+  "patch": {
+    "reasoning": "The dominant failure pattern is input format inference for LeetCode-style problems: agents assume length prefixes or dimension prefixes that don't exist in the actual stdin, causing crashes. The second pattern is output format: LeetCode boolean problems expect bracketed Python repr format. These are the highest-impact, most generalizable fixes. The algorithm errors in trajectories 4 and 8 are problem-specific and less amenable to general skill patches.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+        "content": "- **LeetCode-style array inputs (NO length prefix)**: When a LeetCode problem takes a single array argument (e.g., `nums: List[int]`), the stdin contains ONLY the array elements as space-separated integers, with NO length prefix. Read all tokens: `nums = list(map(int, sys.stdin.read().split()))`. Do NOT treat `data[0]` as the array length.\n- **LeetCode-style grid/matrix inputs (NO dimension prefix)**: When a LeetCode problem takes a 2D grid (e.g., `dungeon: List[List[int]]`), the stdin contains grid rows as space-separated integers, one row per line, WITHOUT `m` and `n` on the first line. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line: `grid = [list(map(int, line.split())) for line in lines if line.strip()]`. Do NOT assume dimensions are given.\n- **LeetCode-style multi-array inputs**: When a LeetCode problem takes multiple array arguments (e.g., `nums1: List[int], nums2: List[int]`), the stdin typically contains each array on a separate line. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line as a separate array. Do NOT assume length prefixes precede each array.\n- **LeetCode-style array + scalar inputs**: When a LeetCode problem takes an array and a scalar (e.g., `nums: List[int], p: int`), the stdin contains the array elements followed by the scalar, with NO length prefix. Read all tokens: `data = sys.stdin.read().split()`, then `arr = list(map(int, data[:-1]))` and `scalar = int(data[-1])`."
+      },
+      {
+        "op": "replace",
+        "target": "- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.",
+        "content": "- **Boolean Output**: When a problem expects a boolean result, match the exact format shown in the examples. LeetCode-style problems with `class Solution` scaffold almost ALWAYS expect bracketed Python repr: `[True]` or `[False]` (capitalized). Use `print(f'[{result}]')` which produces `[True]`/`[False]`. If the expected output shows lowercase `true`/`false` (no brackets), use `print('true' if result else 'false')`. Check the expected output carefully — if it has brackets, include them."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:]))\n    a.sort()\n    total = sum(a)\n    # target length of each leg\n    target = total // n\n    left = 0\n    right = 2 * n - 1\n    out_lines = []\n    while left < right:\n        # Each leg must sum to target. Since array is sorted, the smallest\n        # should pair with some number to make target. The natural greedy\n        # pairing smallest with largest works if total sum is correct and\n        # a solution exists. It's known that for a sorted array, if a solution\n        # exists, the greedy pairing a[left] + a[right] works.\n        out_lines.append(f\"{a[left]} {a[right]}\")\n        left += 1\n        right -= 1\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

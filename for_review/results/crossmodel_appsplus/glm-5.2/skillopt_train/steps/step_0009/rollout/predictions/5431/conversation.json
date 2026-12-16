@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    x = int(data[1])\n    out = []\n    for i in range(2, 2 + t):\n        n = int(data[i])\n        if n < 0:\n            out.append(\"no\")\n            continue\n        s = int(math.isqrt(n))\n        diff = n - s * s\n        if diff <= 0.01 * x * n:\n            out.append(\"yes\")\n        else:\n            out.append(\"no\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

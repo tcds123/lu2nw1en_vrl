@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    x1 = int(next(it))\n    y1 = int(next(it))\n    x2 = int(next(it))\n    y2 = int(next(it))\n\n    flowers = []\n    for _ in range(n):\n        x = int(next(it))\n        y = int(next(it))\n        d1_sq = (x - x1)**2 + (y - y1)**2\n        d2_sq = (x - x2)**2 + (y - y2)**2\n        flowers.append((d1_sq, d2_sq))\n\n    # Sort by distance squared to fountain 1, descending\n    flowers.sort(key=lambda p: p[0], reverse=True)\n\n    # We'll iterate: take the first i flowers to be covered by fountain 1,\n    # the rest (with smaller d1_sq) by fountain 2.\n    # We need to keep track of the max d2_sq among the flowers not covered by fountain 1.\n    ans = float('inf')\n    max_d2 = 0\n\n    for d1_sq, d2_sq in flowers:\n        # Current flower is covered by fountain 1 => so its d1_sq is r1^2 for current prefix\n        # The remaining flowers (already processed) must be covered by fountain 2,\n        # their max d2_sq so far is max_d2.\n        ans = min(ans, d1_sq + max_d2)\n        max_d2 = max(max_d2, d2_sq)\n\n    # Case where all flowers are covered by fountain 2 only\n    ans = min(ans, max_d2)\n\n    # Also consider the reverse: sort by d2_sq descending to make sure we check\n    # the symmetric case (order of fountains doesn't matter because we consider both roles eventually)\n    # Actually the first loop covers all splits where fountain 1 covers some prefix\n    # and fountain 2 covers the suffix. To also cover splits where fountain 2 covers\n    # a prefix, we can do the symmetric pass.\n    flowers.sort(key=lambda p: p[1], reverse=True)\n    max_d1 = 0\n    for d1_sq, d2_sq in flowers:\n        ans = min(ans, d2_sq + max_d1)\n        max_d1 = max(max_d1, d1_sq)\n    ans = min(ans, max_d1)\n\n    print(ans)\n\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

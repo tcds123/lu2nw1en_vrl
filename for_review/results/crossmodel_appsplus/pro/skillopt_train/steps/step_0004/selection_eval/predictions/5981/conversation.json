@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    # We need to maintain which rows and columns are occupied.\n    # Initially all rows and columns are free.\n    # occupied_rows = set()\n    # occupied_cols = set()\n    # But we can also keep a boolean array of size n+1 for O(1) check.\n    # However n up to 100k, arrays are fine.\n    row_occupied = [False] * (n + 1)\n    col_occupied = [False] * (n + 1)\n    \n    free_rows = n\n    free_cols = n\n    \n    out_lines = []\n    for _ in range(m):\n        x = int(next(it))\n        y = int(next(it))\n        \n        # If row x is not occupied before, mark it and decrease free rows.\n        if not row_occupied[x]:\n            row_occupied[x] = True\n            free_rows -= 1\n        # If column y is not occupied before, mark it and decrease free cols.\n        if not col_occupied[y]:\n            col_occupied[y] = True\n            free_cols -= 1\n            \n        # Number of unattacked cells = free_rows * free_cols\n        # because any cell whose row is not occupied AND column is not occupied is unattacked.\n        # If a row or column is occupied, all its cells are attacked.\n        unattacked = free_rows * free_cols\n        out_lines.append(str(unattacked))\n    \n    sys.stdout.write(\" \".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

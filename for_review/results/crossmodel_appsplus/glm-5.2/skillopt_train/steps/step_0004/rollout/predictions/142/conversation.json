@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    m = int(data[0])\n    n = int(data[1])\n    grid = []\n    idx = 2\n    for i in range(m):\n        row = list(data[idx])\n        idx += 1\n        grid.append(row)\n    \n    visited = [[False] * n for _ in range(m)]\n    dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]\n    \n    for i in range(m):\n        for j in range(n):\n            if not visited[i][j]:\n                stack = [(i, j, -1)]\n                visited[i][j] = True\n                while stack:\n                    r, c, p = stack.pop()\n                    for d, (dr, dc) in enumerate(dirs):\n                        nr, nc = r + dr, c + dc\n                        if 0 <= nr < m and 0 <= nc < n and grid[nr][nc] == grid[r][c]:\n                            if not visited[nr][nc]:\n                                visited[nr][nc] = True\n                                stack.append((nr, nc, d))\n                            else:\n                                if d != p:\n                                    print(\"true\")\n                                    return\n    print(\"false\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

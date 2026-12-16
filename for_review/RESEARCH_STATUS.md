@@ -1,0 +1,213 @@
+# RESEARCH_STATUS.md — 科研问题状态总表
+
+> 以科研问题（非时间流水）组织。每项回答：假设→设计动机→证据→可成立结论→替代解释→下一步。
+> 证据标注：[已证实事实] / [描述性证据] / [合理假设] / [已被反驳] / [尚待验证]
+
+---
+
+## 研究目标
+
+**核心问题**：如何在不做模型参数梯度更新的前提下，通过优化上下文空间（prompt/skill）引导推理模型行为？
+
+**方法**：evolver 产出 skill → skill 作为 system prompt 被推理模型消费 → 评测打分（pass rate + bootstrap CI）→ 反馈驱动下一轮进化。两条线：
+- **数学线**（LiveMath/AIME）：DeepSeek-V3.2，facet 树进化，test106/select71 口径
+- **代码线**（APPS-Plus）：Flash/Pro/GLM，SkillOpt 式整段重写 + Net/Soft/Routed 门控，test2765 口径
+
+---
+
+## RQ1：Skill 自进化能否显著优于固定 S₀？
+
+**假设**：通过失败驱动的候选生成 + 配对门控，进化出的 skill 能在独立测试集上显著优于原始 S₀。
+
+**证据**：
+| 线 | 实验 | Δ vs S₀ | CI | 状态 |
+|---|---|---|---|---|
+| 数学 | Run B | +6.60pp | +1.26 | [已证实] 显著 |
+| 数学 | Run E 原版 | +6.92pp | +0.94 | [已证实] 显著（预算超限1752次） |
+| 数学 | LEAF2 | +8.18pp | +3.46 | [已证实] 显著（⚠️回顾择优） |
+| 数学 | G₃ | +5.66pp | +0.63 | [已证实] 显著 |
+| 代码 | Flash Evolver Arm1 | +2.68pp | — | [已证实] 显著 p=8e-4 |
+| 代码 | GLM SkillOpt | +8.83pp | +7.12 | [已证实] 显著 |
+| 代码 | GLM Routed | +4.67pp | +3.01 | [已证实] 显著 p=4.6e-8（但 < 真SkillOpt，注①） |
+| 代码 | Pro Evolver | +0.79pp | −0.52 | [描述性] 不显著（仅持平S₀） |
+
+**可成立结论**：在数学线（V3.2）和代码线（Flash/GLM）上，skill 自进化能显著优于 S₀。Pro 上仅持平。
+
+**替代解释**：
+- [合理假设] 数学界显著结果可能部分来自 k=3 采样噪声；共享基线配对显示 LEAF2/G₁/G₃ 两两 CI 跨 0，无法区分 → 单个 skill 的"最优"地位不稳固。
+- [合理假设] GLM SkillOpt 的 +8.83pp 可能主要来自整段重写引入的新内容，而非"进化"过程本身。
+
+**下一步**：补共享基线配对（decoupled eval，选评集剔除训练题）支撑数学线各 skill 的两两比较。
+
+---
+
+> **注①（2026-12-16，GLM 真臂口径澄清）**：GLM 四臂配对（`glm_all_pairs.json`，各以其 n_common 复算）：
+> - 真 SkillOpt vs S₀ = **+8.83pp**（n2752，独立报告 `rq3c_paired_skillopt_vs_s0_FINAL.json`）
+> - Routed vs S₀ = **+4.67pp**（n2761，p=4.6e-8）✅ 相对 S₀ 显著
+> - Routed vs 真 SkillOpt = **−4.22pp**（n2748，p=1.7e-6）→ 真 SkillOpt 显著更好
+> - Soft vs S₀ = −0.25pp（n2765，n.s.）
+> - 排序：真SkillOpt(.686) > Routed(.645) > S₀(.596) ≈ Soft(.593)。
+> 历史 "Routed +4.67 vs SkillOpt +8.83" 写法把两条不同基线（都对 S₀）并列，易误读为同一配对；已在此拆分。**旧结论"Routed > SkillOpt 显著"已撤销**（曾把 Soft 臂误标为 SkillOpt）。
+
+## RQ2：Evolver 优于 SkillOpt 吗？
+
+**假设**：facet 树 + 配对 CI 门控 + 持久化树的 Evolver 应优于简单的整段重写 + 贪心接受的 SkillOpt。
+
+**证据**：
+| 线 | 比较 | 结果 | 状态 |
+|---|---|---|---|
+| 数学 | Run E +6.92 vs SkillOpt +7.23 | Evolver 略低 | [已证实] 无优势 |
+| 代码-Pro | Evolver +2.79 vs SkillOpt | Evolver 显著胜 | [已证实] p=1.5e-4 |
+| 代码-GLM | Routed(.645) vs 真SkillOpt(.686) −4.22 | SkillOpt 显著胜 | [已证实] p=1.7e-6 |
+| 代码-Pro | SkillOpt −1.82 vs S₀ | SkillOpt 显著低于 S₀ | [已证实] p=0.015 |
+
+**可成立结论**：**没有充分证据证明 Evolver 整体优于 SkillOpt。** Pro 上 Evolver 胜 SkillOpt，但 GLM 上 SkillOpt 远胜 Routed。SkillOpt 在 Pro 上甚至显著低于 S₀（逐题硬口径，共同有效对 n=2688，回归 218 > 救回 169；由 `verify/verify_offline.py` 从包内 `deepseek-v4-pro/.../_recover_20261214/` 复算）。结论因模型而异，无跨模型一致性。
+
+**替代解释**：
+- [合理假设] Evolver 的复杂机制（facet树/多参考/CI门控）在 n=71 下因统计分辨率不足而无法剪枝（12/12 KEEP-PARENT），而 SkillOpt 的贪心接受（无 CI 要求）更容易累积小改进 → 复杂度反而成为负担。
+- [合理假设] Pro 上 Evolver 胜 SkillOpt 可能因为 Pro 基线高（0.797），SkillOpt 的整段重写在强模型上引入更多回归；而非 Evolver 算法本身更优。
+
+**下一步**：Arm-Orig-lite 受控对照（单链 patch + 当前 G 参考 + 慢更新，关闭 expand/overlay/crossover），验证"单链累积 vs 分轴并行"假设 H。
+
+---
+
+## RQ3：门控口径（Net/Soft/Routed）如何影响进化轨迹？
+
+**假设**：不同的晋升判据（hard net vs soft mean delta vs routed S₀-fail 救回）会导致不同的候选被接受，进而产生不同进化轨迹。
+
+**证据**（Pro 三臂同候选对照，`pro-gate-causal-arm-20261209.md`）：
+| 臂 | iter1 判定 | iter2 判定 | 机制 |
+|---|---|---|---|
+| A_net（rescue−regress） | 拒（net=−3） | 晋升（net=+2） | 全量评测，回归可观测 |
+| A_soft（mean delta） | 拒（−0.0135） | 晋升（+0.0035） | 全有效对均值 |
+| A_routed（S₀-fail 救回） | **接受**（+0.0679） | 晋升（+0.0684） | S₀-pass 复用cache，**回归不可见** |
+
+**可成立结论**：[已证实] Routed 门控对回归**结构性盲目**——S₀-pass 题复用 cache 不调候选，故候选在这些题上的回归永远不可见。这使 Routed 恒更宽松（iter1 独晋升 net/soft 都拒的候选）。代码确认于 `tf_skill_optimizer_appsplus.py` L1030/L1055。
+
+**替代解释**：
+- [合理假设] Routed 的 +4.67pp（GLM）收益可能**主要来自不计算回归**而非真实救回提升。若计入 S₀-pass 上的回归，净收益可能大幅缩水。
+- [尚待验证] A_resguard（rescue regression guard，Wilson 上界保护）在当前候选集合中无独立收益证据——P2 机制桶运行中。
+
+**下一步**：在同一候选上同时报告 Net/Routed/Soft 三口径，量化 Routed 的"虚假收益"幅度。
+
+---
+
+## RQ4：全局晋升是否损害泛化？（叶 vs 全局）
+
+**假设**：全局贪心晋升（G 链累积）可能过拟合 val，导致 test 退化；叶级技能更保守、泛化更好。
+
+**证据**：
+| 节点 | 身份 | test106 Δ | 说明 |
+|---|---|---|---|
+| G₃ | 全局（Iter1 HY） | +5.66 | 显著 |
+| G₄ | 全局终点（Iter2 OC） | +0.94 | 退化（G₃→G₄ 跌4.7pp） |
+| LEAF2 | 叶（Iter2 TP，从未成全局G） | +8.18 | 显著（回顾择优） |
+
+[描述性证据] 唯一一次 OC 全局编辑让 non-meta 从 +2.22 跌到 −5.56。
+
+**可成立结论**：[描述性证据] 观察到全局晋升可损害泛化，叶级技能未进入全局累积反而保留更高点估计。**但** [已被反驳部分] 共享基线配对（`common_paired/SUMMARY.json`）显示 LEAF2/G₁/G₃/G₄ 两两 CI 全跨 0 → "LEAF2 最好"在公平比较下**无法统计区分**，"叶优于全局"作为统计结论证据不足。
+
+**替代解释**：
+- [合理假设] G₄ 退化可能因 g_lock bug（gate delta 相对陈旧 incumbent 而非干净 G₃→G₄），而非全局晋升本身的缺陷。
+- [合理假设] LEAF2 +8.18 是回顾择优（从多个叶中选最好的），存在选择偏差。
+
+**下一步**：decoupled eval（`select_exclude_train` 在 run_f.py 中实际未传 → 选评集含18训练题，需修复后重测）。
+
+---
+
+## RQ5：复杂机制（expand/overlay/crossover/树）是否不可替代？
+
+**假设**：多算子（expand 新增模块 / overlay 拼接 / crossover 交叉 / 持久化树）比单链 patch 提供更大搜索空间，应贡献额外收益。
+
+**证据**（数学线本周期，`livemath_original_vs_redesign_20261209.md`）：
+| 机制 | 本周期采纳次数 | 贡献 |
+|---|---|---|
+| facet_edit (patch) | 47 evaluated, 0 promoted | 唯一被评估的算子 |
+| expand | 0 采纳（ci<0） | 0 |
+| overlay | 0 采纳（noop） | 0 |
+| crossover | 0 次（donor val_ci>0 在 n=71 结构性封死） | 0 |
+| 持久化树 | V1-V7 PASS | [工程验证] 无性能贡献 |
+| Unified Select | Run F 1次 | 选出 LEAF2（=起点，无改进） |
+
+**可成立结论**：[已证实] 在 LiveMath n=71 本周期，expand/overlay/crossover **一次都没被采纳**。crossover 因 donor 需 val_ci>0 在 n=71/k=3 下天然封死（即便真效应0.05也约95%候选ci≤0）。+6.92pp 的 Original Evolver **也不靠 crossover**（它同样没触发）。复杂机制非收益来源。
+
+**替代解释**：
+- [合理假设] 收益可能全部来自"在累积 G 上做局部补丁"这一单链路径（Original/SkillOpt 同构），而非任何复杂机制。
+
+**下一步**：Arm-Orig-lite（关闭 expand/overlay/crossover，只保留 patch + 慢更新）受控对照。
+
+---
+
+## RQ6：计算成本与收益是否匹配？
+
+**证据**：
+| 实验 | Calls | Δ vs S₀ | 成本效益 |
+|---|---|---|---|
+| SkillOpt P0-D | 1,725 | +7.23pp | 最高效 |
+| Run F | 10,662 | 0（12/12 KEEP） | 纯开销 |
+| Run E 原版 | 44,917 | +6.92pp | 6.5 calls/pp |
+| Run E v3 (Redesign) | 40,250 | +0.94pp | 269 calls/pp |
+| GLM SkillOpt | (训练) | +8.83pp | 高效 |
+| GLM Routed | (训练) | +4.67pp | 中（< 真SkillOpt，注①） |
+
+**可成立结论**：[已证实] Redesign（v3，40,250 calls，+0.94pp）的成本效益比 Original（44,917 calls，+6.92pp）差 **39倍**。SkillOpt（1,725 calls，+7.23pp）是最高效的。Evolver 的多候选×多轴在候选少时单候选成本高（856 calls/候选 vs Original 单链），大量开销花在 0 采纳的 expand/overlay/diag 上。
+
+**下一步**：预算分配应从"多轴并行多候选"转向"单链少候选 + 慢更新"。
+
+---
+
+## RQ7：Thinking 可用性的真实根因？
+
+**假设（旧，已撤销）**：Flash Thinking 全截断 = 模型对定理题的推理长度需求 >> 有限预算。
+
+**证据**：
+- [已证实] Flash 旧写法 `chat_template_kwargs.thinking` / `enable_thinking` 被网关**静默忽略**（实测同题3/3全截断32K）。
+- [已证实] 正确开关 `thinking.type: enabled` + 强制流式 → Flash Thinking 真实流出、可结束、可评分（202512:25 stop, ct=8927, EM=1）。
+- [已证实] GLM `enable_thinking` 同样被忽略；真实开关 `thinking.type`。
+- [已证实] V3.2 `reasoning_effort=high` 能在真实题作答（14题10/14完成）。
+- [描述性证据] 最难题 202602:41 即使 32K 仍 length 截断（reasoning 12.6万字符）。
+
+**可成立结论**：[已证实] "Thinking 不可用"是**字段写法 bug + 非流式**的伪影，非模型行为。修好后 V3.2/Flash 均可用。最难题仍可能超预算，但这是预算问题非通道问题。
+
+**替代解释**：
+- [尚待验证] effort=5 是否真正进入最终渲染（客户端不可见，需部署方核验）。
+- [尚待验证] Solver 条件下的 chat template / reasoning parser / stop-EOS 是否与 Optimizer 不同。
+
+**下一步**：V3.2 Thinking 三臂正式实验（S₀/Evolver/SkillOpt，运行中）。
+
+---
+
+## RQ8：跨模型一致性？
+
+**证据**：
+| 模型 | Evolver vs S₀ | SkillOpt vs S₀ | Evolver vs SkillOpt |
+|---|---|---|---|
+| Flash | +2.68pp (显著) | −1.70pp (显著↓, 全量2765 p=3.3e-8) | Evolver 胜 (+4.38) |
+| Pro | +0.79pp (n.s.) | −1.82pp (显著↓) | Evolver 胜 (+2.79) |
+| GLM | SkillOpt vs S₀ +8.83pp (显著) | — | Routed −4.22 (SkillOpt胜) |
+
+**可成立结论**：[已证实] **无跨模型一致性**。Flash/Pro 上 Evolver ≥ SkillOpt；GLM 上 SkillOpt >> Routed。SkillOpt 在 Pro 上显著有害，在 GLM 上显著有益。方法效果高度依赖模型，无法给出统一结论。
+
+**替代解释**：
+- [合理假设] 模型越强（Pro 0.797），整段重写（SkillOpt）引入的回归越多；Evolver 的保守 patch 在强模型上更安全。
+- [合理假设] GLM 上 SkillOpt 的巨大收益可能因 GLM 对 system prompt 格式敏感，整段重写恰好命中有效格式。
+
+**下一步**：分析各模型上救回/回归的题类分布，定位"为什么 GLM 受益而 Pro 受害"。
+
+---
+
+## 总结：当前能 claim 什么，不能 claim 什么
+
+**能 claim**：
+1. Skill 自进化在数学线（V3.2）和代码线（Flash/GLM）能显著优于 S₀ [强证据]
+2. Routed 门控对回归结构性盲目 [已证实，代码确认]
+3. Thinking 不可用是字段 bug [已证实]
+4. 复杂机制（expand/overlay/crossover）在本周期无贡献 [已证实]
+5. 全局晋升可损害泛化（观察），但"叶优于全局"统计证据不足 [描述性]
+
+**不能 claim**：
+1. ❌ Evolver 优于 SkillOpt（跨模型方向不一致）
+2. ❌ "LEAF2 是最优 skill"（共享基线无法区分）
+3. ❌ 复杂机制（树/多算子）有性能贡献（仅工程验证）
+4. ❌ Thinking 根因完全确定（部署侧参数生效待验）
+5. ❌ 方法有跨模型一致性

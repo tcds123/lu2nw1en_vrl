@@ -1,0 +1,76 @@
+{
+  "step": 1,
+  "epoch": 1,
+  "step_in_epoch": 0,
+  "timing": {
+    "rollout_s": 384.6,
+    "reflect_s": 38.0,
+    "aggregate_s": 93.8,
+    "select_s": 0.0,
+    "update_s": 0.0,
+    "evaluate_s": 694.7
+  },
+  "tokens": {
+    "analyst": {
+      "calls": 6,
+      "prompt_tokens": 90456,
+      "completion_tokens": 2913
+    },
+    "merge": {
+      "calls": 3,
+      "prompt_tokens": 4452,
+      "completion_tokens": 2407
+    },
+    "rollout": {
+      "calls": 139,
+      "prompt_tokens": 172764,
+      "completion_tokens": 171048
+    }
+  },
+  "rollout_hard": 0.7,
+  "rollout_soft": 0.7,
+  "rollout_n": 40,
+  "accumulation_batches": [
+    {
+      "batch_idx": 0,
+      "batch_seed": 1043,
+      "n_envs": 40,
+      "hard": 0.7,
+      "soft": 0.7,
+      "n_failure_patches": 2,
+      "n_success_patches": 4
+    }
+  ],
+  "n_patches": 6,
+  "n_failure_patches": 2,
+  "n_success_patches": 4,
+  "n_edits_merged": 3,
+  "n_edits_ranked": 3,
+  "edit_budget": 4,
+  "lr_control_mode": "fixed",
+  "support_counts": [
+    2,
+    8,
+    8
+  ],
+  "candidate_hash": "df0ddbe497e8388d",
+  "candidate_skill_len": 2738,
+  "edit_apply_summary": {
+    "total": 3,
+    "applied": 3,
+    "skipped": 0,
+    "errors": 0
+  },
+  "selection_hard": 0.5050505050505051,
+  "selection_soft": 0.5269360269360269,
+  "gate_metric": "hard",
+  "candidate_gate_score": 0.5050505050505051,
+  "action": "accept_new_best",
+  "current_score": 0.5050505050505051,
+  "best_score": 0.5050505050505051,
+  "best_step": 1,
+  "current_origin": "step_0001",
+  "best_origin": "step_0001",
+  "skill_len": 2738,
+  "wall_time_s": 1211.2
+}

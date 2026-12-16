@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        N = int(data[idx]); M = int(data[idx+1])\n        Z = int(data[idx+2]); L = int(data[idx+3])\n        R = int(data[idx+4]); B = int(data[idx+5])\n        idx += 6\n        \n        total_seats = N * M\n        \n        if M == 1:\n            ans = min(total_seats, Z + L + R + min(B, N))\n            out.append(str(ans))\n            continue\n        \n        if M == 2:\n            cap_B = N\n            use_B = min(B, cap_B)\n            rem = total_seats - use_B\n            use_L = min(L, rem)\n            rem -= use_L\n            use_R = min(R, rem)\n            rem -= use_R\n            use_Z = min(Z, rem)\n            ans = use_B + use_L + use_R + use_Z\n            out.append(str(ans))\n            continue\n        \n        # M >= 3\n        cap_B = N * ((M + 1) // 2)\n        use_B = min(B, cap_B)\n        rem = total_seats - use_B\n        use_L = min(L, rem)\n        rem -= use_L\n        use_R = min(R, rem)\n        rem -= use_R\n        use_Z = min(Z, rem)\n        ans = use_B + use_L + use_R + use_Z\n        out.append(str(ans))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n9\n--- want ---\n4\n8.0"
+  }
+]

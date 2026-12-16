@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    names = []\n    for _ in range(n):\n        f = data[idx]; idx += 1\n        s = data[idx]; idx += 1\n        lo, hi = (f, s) if f < s else (s, f)\n        names.append((lo, hi))\n    p = [int(data[idx + i]) - 1 for i in range(n)]\n    idx += n\n\n    prev = \"\"\n    ok = True\n    for i in range(n):\n        person = p[i]\n        lo, hi = names[person]\n        if lo > prev:\n            prev = lo\n        elif hi > prev:\n            prev = hi\n        else:\n            ok = False\n            break\n\n    sys.stdout.write(\"YES\\n\" if ok else \"NO\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Let me analyze this problem.\n\nLet $x_i$ be the integer on scarf $i$. We know $a_i = x_1 \\oplus x_2 \\oplus \\cdots \\oplus x_{i-1} \\oplus x_{i+1} \\oplus \\cdots \\oplus x_N$.\n\nLet $S = x_1 \\oplus x_2 \\oplus \\cdots \\oplus x_N$. Then $a_i = S \\oplus x_i$, so $x_i = S \\oplus a_i$.\n\nTo find $S$: XOR all $a_i$ together. Since $N$ is even, each $x_j$ appears in exactly $N-1$ (odd) of the $a_i$ values, so $\\bigoplus a_i = S$.\n\nThen $x_i = S \\oplus a_i$.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    S = 0\n    for v in a:\n        S ^= v\n    result = [S ^ v for v in a]\n    sys.stdout.write(' '.join(map(str, result)) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

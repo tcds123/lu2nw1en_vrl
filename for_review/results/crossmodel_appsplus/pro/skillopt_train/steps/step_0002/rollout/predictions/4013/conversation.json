@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    k, n, s, p = map(int, data)\n    # sheets needed per person\n    sheets_per_person = (n + s - 1) // s\n    # total sheets needed\n    total_sheets = k * sheets_per_person\n    # packs needed\n    packs = (total_sheets + p - 1) // p\n    print(packs)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

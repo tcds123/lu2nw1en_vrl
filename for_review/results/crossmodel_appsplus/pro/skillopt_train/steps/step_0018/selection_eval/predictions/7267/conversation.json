@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def maxDistance(self, position: List[int], m: int) -> int:\n        position.sort()\n        n = len(position)\n        lo = 1\n        hi = position[-1] - position[0]\n        ans = 0\n        \n        while lo <= hi:\n            mid = (lo + hi) // 2\n            # check if we can place m balls with min dist >= mid\n            last = position[0]\n            placed = 1\n            for i in range(1, n):\n                if position[i] - last >= mid:\n                    placed += 1\n                    last = position[i]\n                    if placed == m:\n                        break\n            if placed >= m:\n                ans = mid\n                lo = mid + 1\n            else:\n                hi = mid - 1\n        return ans\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().split()\n    if not data:\n        print(0)\n        sys.exit()\n    # first token is m\n    idx = 0\n    m = int(data[idx]); idx += 1\n    # second token is n\n    n = int(data[idx]); idx += 1\n    position = []\n    for _ in range(n):\n        position.append(int(data[idx])); idx += 1\n    sol = Solution()\n    ans = sol.maxDistance(position, m)\n    print(ans)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

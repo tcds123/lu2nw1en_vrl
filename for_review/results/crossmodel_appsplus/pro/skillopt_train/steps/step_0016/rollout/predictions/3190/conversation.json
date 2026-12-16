@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    idx = 1\n    total = 0\n    for _ in range(n):\n        x1 = int(data[idx])\n        y1 = int(data[idx + 1])\n        x2 = int(data[idx + 2])\n        y2 = int(data[idx + 3])\n        idx += 4\n        # number of cells in this rectangle\n        cells = (x2 - x1 + 1) * (y2 - y1 + 1)\n        total += cells\n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

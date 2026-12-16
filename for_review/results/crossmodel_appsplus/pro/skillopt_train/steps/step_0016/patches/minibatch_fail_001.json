@@ -1,0 +1,34 @@
+{
+  "batch_size": 7,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 5,
+      "description": "Trajectories terminated with nonzero returncode=1 due to massive non-code rambling, roleplay, or truncated/incomplete code blocks violating the absolute output requirement."
+    },
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 2,
+      "description": "Trajectories produced incorrect answers: wrong modular DP result (ABC problem) and wrong pair printed (sum-to-avoid A+B problem)."
+    }
+  ],
+  "patch": {
+    "reasoning": "This batch shows a catastrophic failure mode: agents (especially Trajectory 6 and 4) produce enormous amounts of natural-language rambling, roleplay, and nonsense text INSIDE the code block or before it, causing token overflow and truncation. Despite multiple previous edits emphasizing 'no non-code text', agents still write lengthy prologues, internal monologues, and meta-remarks. The skill document already has strong warnings but they are spread across many sections; they need a single, prominent, unmissable rule at the very top that explicitly shows a BEFORE/AFTER example of forbidden vs. allowed output format. Additionally, the ABC DP algorithm error (Traj 2) stems from incorrectly updating accumulators when encountering '?' — the agent decreases q_total prematurely. The pair-finding error (Traj 7) is a simple algorithm but the output mismatch suggests a different hidden test input format, or the agent read input incorrectly. The primary common failure is rambling/truncation (5/7 trajectories), so the patch focuses on a drastic, prominent anti-ramble rule with explicit visual examples, and a second edit to add a quick self-check rule for token budget. We also add an edit to fix the common DP pattern for '?' in combinatorial counting, as it appears in multiple problems.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "## Input/Output Handling",
+        "content": "\n\n## 🛑 FORBIDDEN OUTPUT FORMAT — READ BEFORE WRITING ANYTHING\n- You are STRICTLY FORBIDDEN to output ANY text except a single ```python ... ``` code block.\n- The FIRST character you output MUST be the backtick starting ```python.\n- The LAST characters MUST be the closing ``` fence.\n- Examples of FORBIDDEN content: \"Here is the solution:\", \"I think...\", \"First, let's...\", \"Okay, so...\", roleplay, apologies, meta-commentary, ASCII art, natural-language reasoning.\n- If you catch yourself typing ANY non-code character, DELETE IT IMMEDIATELY and continue with code.\n- **Visual Example of WRONG output:**\n  ```\n  Let's analyze this problem. We have an array...\n  ```python\n  print(42)\n  ```\n  ```\n- **Visual Example of CORRECT output:**\n  ```python\n  print(42)\n  ```\n- If your output starts with anything other than ```python, it will fail instantly.\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## Token Budget Emergency Self-Check\n- Before generating your response, estimate if your code + minimal comments will fit. If you are unsure, REMOVE ALL `#` comments before writing the code.\n- If at any point you realize you are writing natural language inside the code block, STOP, DELETE all of it, and write ONLY the remaining Python code and the closing ```.\n- The closing ``` must be the final bytes. Sacrifice code elegance, variable names, and comments before the closing fence."
+      },
+      {
+        "op": "append",
+        "content": "\n## DP with Wildcards and Combinatorial Counting\n- When counting subsequences (e.g., \"ABC\" count) over all possible completions of wildcards ('?'), maintain three running values: `cntA` (ways to form 'A'), `cntAB` (ways to form 'AB'), `ans` (total ABC count). Iterate left to right. When encountering '?':\n  - The new `ans` = 3*old_ans + cntAB (since '?' can be 'C', completing any prior AB).\n  - The new `cntAB` = 3*old_cntAB + cntA (since '?' can be 'B', extending any prior A).\n  - The new `cntA` = 3*old_cntA + pow3[remaining_q] (since '?' can be 'A', creating a new A candidate for all future completions).\n  - Do NOT decrement a global q_total before updating states; instead, precompute powers of 3 and track the current position's contribution correctly using the count of question marks to the right."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

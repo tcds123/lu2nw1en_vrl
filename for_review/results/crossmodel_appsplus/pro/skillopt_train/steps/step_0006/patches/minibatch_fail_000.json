@@ -1,0 +1,39 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 4,
+      "description": "4 trajectories exited with nonzero returncode, indicating truncated or syntactically incomplete code."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 2,
+      "description": "2 trajectories printed a bare integer/float when the expected output was a list (got 4, want [4]; got 4, want [4] — same pattern)."
+    },
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 2,
+      "description": "2 trajectories produced significantly wrong outputs due to algorithmic mistakes (printed 2 instead of 13; printed 1000000000 instead of 5)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch has 4 truncated/error trajectories (50%) and 2 format mismatches where the agent printed a bare integer instead of a list. The current skill already covers output format fidelity for lists but the agents still fail. Strengthening the output spec to force agents to check expected output format before printing, and re-emphasizing that the response must be exactly the Python code block with no truncation. Adding a concrete pre-submission verification step and a rule to drop all non-code tokens if output is tight should address the common truncation and format patterns.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "### Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code.\n- When printing numbers, especially floating-point, avoid unnecessary trailing zeros (e.g., print the result as 166.0, not 166.0000000000). Match the sample output format exactly.",
+        "content": "### Output — ABSOLUTE REQUIREMENT\n- Your entire response must be EXACTLY ONE ```python ... ``` code block and NOTHING ELSE. No text before ```python, no text after ```.\n- The block must contain ONLY valid Python code — no markdown, no commentary, no partial thoughts. If you are running out of output tokens, DELETE all non-code text IMMEDIATELY to ensure the code block is complete. A truncated code block fails instantly; missing commentary costs nothing.\n- The closing ``` MUST be the final bytes of your response. Verify the code is syntactically complete and the final line is ``` alone.\n- Before printing ANY output, inspect the problem's sample output to determine the expected Python type. If the expected value is a list (e.g., `[4]`, `[0, 1]`), print a Python list using `print(your_list)`, NEVER a bare integer. If it is a string with quotes, print with quotes. Match the sample output character-for-character.\n- When printing floating-point numbers, avoid unnecessary trailing zeros (e.g., print as 166.0, not 166.0000000000)."
+      },
+      {
+        "op": "append",
+        "content": "\n## Pre-Submission Output Validation\n- Trace your code's printed output for the given examples. Confirm it matches the expected output exactly — character-by-character, including brackets, commas, quotes, and spacing. If it does not, fix the print statement BEFORE finalising."
+      },
+      {
+        "op": "append",
+        "content": "\n## Anti-Truncation Last Resort\n- If you cannot fit both reasoning and code, sacrifice ALL reasoning, commentary, and non-code text. The ONLY thing that matters is the complete, correctly-closed ```python ... ``` block."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

@@ -1,0 +1,23 @@
+{
+  "batch_size": 2,
+  "success_patterns": [
+    "Union-Find with segment aggregation (Kadane's stats) for divide-by-max-gap problems: sort edges/gaps descending, merge segments via union-find, and maintain per-component aggregate stats (total sum, max prefix, max suffix, best subarray) to answer queries about the best subarray where the max gap is bounded by the current edge.",
+    "Interval DP for bracket matching with optional inclusion: dp[i][j] = max(dp[i+1][j], max over matching close m of dp[i+1][m] + dp[m+1][j] + (V[i]+V[m] if positive else 0)), iterating by length."
+  ],
+  "patch": {
+    "reasoning": "Both trajectories use advanced algorithmic patterns not yet covered in the skill. Trajectory 1 uses union-find with Kadane's-style segment aggregation to solve a 'max subarray with max-gap penalty' problem in O(n log n). Trajectory 2 uses interval DP for bracket matching with value-optional inclusion. The union-find + segment aggregation pattern is broadly applicable to problems where you need to process edges in sorted order and maintain aggregate statistics over connected components. The interval DP pattern is a standard technique for bracket/parenthesis matching problems. Both are generalizable and worth encoding.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Union-Find with Group Statistics",
+        "content": "### Union-Find with Segment Aggregation (Divide-by-Max-Gap)\nWhen optimizing over segments where cost depends on the maximum edge/gap in the segment (e.g., `profit = subarray_sum - max_gap²`), process edges in **descending** order and use union-find to merge segments. Maintain per-component Kadane's statistics: `total`, `max_prefix`, `max_suffix`, `best_subarray`. When merging two components, combine stats in O(1). The answer for each edge being the maximum is `best_subarray - edge_cost`. Track the global maximum.\n```python\n# Per component: total, pref, suff, best\nnew_best = max(best[ri], best[rj], suff[ri] + pref[rj])\nnew_pref = max(pref[ri], total[ri] + pref[rj])\nnew_suff = max(suff[rj], total[rj] + suff[ri])\nnew_total = total[ri] + total[rj]\n```\nThis achieves O(n log n) instead of O(n²)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Space-Optimized 1D DP (Knapsack Style)",
+        "content": "### Interval DP for Bracket Matching\nWhen finding the maximum-value well-bracketed subsequence, use interval DP. `dp[i][j]` = max sum using positions in `[i, j)`. For each interval, either skip position `i` (`dp[i+1][j]`) or, if `B[i]` is an opening bracket, match it with a closing bracket at position `m` and add `dp[i+1][m] + dp[m+1][j] + V[i] + V[m]` (only add values if positive). Iterate by interval length.\n```python\nfor length in range(2, n + 1):\n    for i in range(n - length + 1):\n        j = i + length\n        best = dp[i + 1][j]  # skip position i\n        if 1 <= B[i] <= k:  # opening bracket\n            for m in range(i + 1, j):\n                if B[m] == B[i] + k:  # matching close\n                    val = dp[i + 1][m] + dp[m + 1][j]\n                    if V[i] + V[m] > 0:\n                        val += V[i] + V[m]\n                    best = max(best, val)\n        dp[i][j] = best\n```\nComplexity: O(n³) for n ≤ 700."
+      }
+    ]
+  },
+  "source_type": "success"
+}

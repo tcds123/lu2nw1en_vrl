@@ -1,0 +1,23 @@
+{
+  "batch_size": 2,
+  "success_patterns": [
+    "Set-based DP for tracking all possible objective values when input has uncertain/choice elements",
+    "Greedy grouping by sorting descending and taking every k-th element for batched transport problems"
+  ],
+  "patch": {
+    "reasoning": "Both trajectories use a pattern where the agent resists the temptation to find a closed-form shortcut and instead uses a robust state-tracking approach. Trajectory 1 uses set-based DP to track all possible objective values through uncertain choices. Trajectory 2 derives a greedy grouping formula but carefully verifies it against ALL examples (including catching the floor-1 offset). The skill mentions tracing examples but doesn't explicitly encourage the set-of-possible-values DP pattern for problems with '?' or choice elements, nor the 'sort + take every k-th' grouping pattern for batched transport.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Simulation with Cycle Detection",
+        "content": "### Set-Based DP for Uncertain Choices\nWhen a problem involves elements with uncertain/optional states (e.g., '?', wildcard, or choices) and asks whether a target value is achievable, use DP where the state maps to a **set of all possible objective values** rather than a single value. Process each element, branching on each possible choice, and track the set of reachable outcomes:\n```python\n# cur = {trailing_state: set_of_possible_max_values}\ncur = {0: {0}}\nfor c in s:\n    nxt = {}\n    for trail, maxset in cur.items():\n        for choice in get_choices(c):  # e.g., ['Y','N'] for '?'\n            new_trail, new_maxs = transition(trail, maxset, choice)\n            nxt.setdefault(new_trail, set()).update(new_maxs)\n    cur = nxt\n# Check if target is in any reachable set\ntarget_reachable = any(target in maxset for maxset in cur.values())\n```\nThis is more robust than greedy assignment of '?' because greedy cannot backtrack when an early choice constrains later outcomes."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.",
+        "content": "- **Verify Derived Formulas Against ALL Examples**: When you derive a formula (e.g., from first principles), you MUST verify it against every provided example before committing. A common error is deriving the correct structure but missing an offset (e.g., computing distance from floor `f` to origin as `f` when the origin is floor `1`, making the actual distance `f - 1`). If the formula matches some but not all examples, re-examine the derivation for missing constants or off-by-one terms rather than discarding the entire approach."
+      }
+    ]
+  },
+  "source_type": "success"
+}

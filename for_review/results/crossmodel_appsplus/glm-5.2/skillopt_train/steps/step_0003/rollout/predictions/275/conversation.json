@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import defaultdict\n\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    strings = data[1:1 + n]\n\n    # For each string, compute (open, close):\n    #   open  = number of unmatched '(' remaining after processing\n    #   close = number of unmatched ')' encountered before any '(' could match them\n    # If close > 0 and open > 0, the string can never be part of a correct\n    # concatenation, so we ignore it.\n    open_counts = defaultdict(int)\n    close_counts = defaultdict(int)\n\n    for s in strings:\n        open_left = 0\n        close_left = 0\n        for ch in s:\n            if ch == 40:  # '('\n                if close_left > 0:\n                    close_left -= 1\n                else:\n                    open_left += 1\n            else:  # ')'\n                if open_left > 0:\n                    open_left -= 1\n                else:\n                    close_left += 1\n        if close_left > 0 and open_left > 0:\n            continue\n        if open_left > 0:\n            open_counts[open_left] += 1\n        elif close_left > 0:\n            close_counts[close_left] += 1\n        else:\n            # Already correct sequence; pair two of these together\n            open_counts[0] += 1\n\n    ans = 0\n    # Pair already-correct sequences with each other\n    ans += open_counts[0] // 2\n\n    # Pair sequences with k unmatched '(' with sequences with k unmatched ')'\n    for k, cnt in open_counts.items():\n        if k == 0:\n            continue\n        ans += min(cnt, close_counts.get(k, 0))\n\n    sys.stdout.write(str(ans))\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

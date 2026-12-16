@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    T = int(data[idx]); idx += 1\n    \n    MAX_A = 100000\n    # Sieve to find largest prime factor for each number up to MAX_A\n    lpf = [0] * (MAX_A + 1)\n    for i in range(2, MAX_A + 1):\n        if lpf[i] == 0:  # i is prime\n            for j in range(i, MAX_A + 1, i):\n                lpf[j] = i\n    \n    out = []\n    for _ in range(T):\n        N = int(data[idx]); idx += 1\n        freq = {}\n        for _ in range(N):\n            a = int(data[idx]); idx += 1\n            p = lpf[a]\n            freq[p] = freq.get(p, 0) + 1\n        \n        best_prime = -1\n        best_count = -1\n        for p, c in freq.items():\n            if c > best_count or (c == best_count and p > best_prime):\n                best_count = c\n                best_prime = p\n        \n        out.append(str(best_prime))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

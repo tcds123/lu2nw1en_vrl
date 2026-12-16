@@ -1,0 +1,23 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Using a theory cap (e.g., L=43, lcm grows fast) to avoid infinite computation on huge constraints, with early exit when computed value exceeds limit.",
+    "Restructuring objective signals (sum = odd iff odd count of odds selected) to check feasibility through simple parity/count conditions instead of explicit combinatorial search.",
+    "Reducing objective to endpoints only; value of arrangement depends only on first and last elements, enabling a simple max-min pick with lexicographic ordering of the interior.",
+    "Balanced left-to-right accumulation for matching problems: moving excess/deficit along a line; running imbalance absolute sum gives minimal moves."
+  ],
+  "patch": {
+    "reasoning": "The successful trajectories show patterns for simplifying objectives (reduce to endpoints or parity constraints), using known growth limits to cap computations, and linear balancing for optimal transfer costs. These are all general, cross-task patterns not yet in the skill.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Problem Reduction\n- Before coding, check whether the objective can be simplified to depend only on extreme values (e.g., sum = first - last, profit depends only on min/max). If so, reduce the problem to picking those extremes and ordering the rest independently.\n- For feasibility problems involving parity or modular conditions, restate the requirement in terms of counts (e.g., odd count of odd numbers) and check the few possible combinations instead of simulating selections."
+      },
+      {
+        "op": "append",
+        "content": "## Growth Caps and Early Termination\n- When an operation involves rapidly growing sequences (factorials, LCMs, powers), determine a small threshold beyond which the value exceeds the maximum possible input. If the parameter exceeds that threshold, output a fixed answer (e.g., \"No\", 0) without computing further.\n- During iterative computation of such sequences, exit early as soon as the value surpasses the relevant limit to avoid unnecessary work."
+      }
+    ]
+  },
+  "source_type": "success"
+}

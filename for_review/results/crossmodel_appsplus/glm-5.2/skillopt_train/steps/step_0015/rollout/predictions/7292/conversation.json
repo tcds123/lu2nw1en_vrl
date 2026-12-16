@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    if n == 1:\n        print(0)\n        return\n    k = n.bit_length() - 1\n    ans = 0\n    while k > 0:\n        count = n - (1 << k)\n        ans += (1 << k) * count\n        k -= 1\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n697004\n--- want ---\n5120"
+  }
+]

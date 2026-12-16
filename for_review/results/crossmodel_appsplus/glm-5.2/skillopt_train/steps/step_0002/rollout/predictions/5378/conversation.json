@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    K = int(data[0])\n    A = int(data[1])\n    B = int(data[2])\n\n    # If exchanging is not profitable, just hit K times.\n    if B <= A + 1:\n        print(1 + K)\n        return\n\n    # Otherwise, we want to reach A biscuits, then repeatedly exchange.\n    # If K is too small to even reach A biscuits, just hit K times.\n    if K <= A:\n        print(1 + K)\n        return\n\n    # Operations used to reach A biscuits: A - 1 hits.\n    # Remaining operations: K - (A - 1).\n    # Each full cycle (A biscuits -> 1 rupee -> B biscuits) uses 2 operations\n    # and gains B - A biscuits.\n    rem = K - (A - 1)\n    full_cycles = rem // 2\n    extra = rem % 2\n\n    ans = A + full_cycles * (B - A) + extra\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

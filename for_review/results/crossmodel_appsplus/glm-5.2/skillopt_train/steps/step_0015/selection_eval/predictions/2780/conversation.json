@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Key insight: After one operation, the array becomes `d - a[i]` where `d` is the max. After two operations, it becomes `d2 - (d - a[i])` where `d2` is the new max. Since the new max after op 1 is `d - min(a)`, applying op 2 gives `d2 - d + a[i]`. The key observation is that applying the operation twice returns to a shifted version, and the pattern alternates with period 2. So we only need to compute at most 2 operations (if k is odd, result after 1 op; if k is even, result after 2 ops).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out_lines = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        k = int(data[idx]); idx += 1\n        a = [int(data[idx + i]) for i in range(n)]\n        idx += n\n        \n        # Operation 1\n        d1 = max(a)\n        b = [d1 - x for x in a]\n        \n        if k % 2 == 1:\n            out_lines.append(' '.join(map(str, b)))\n        else:\n            # Operation 2 on b\n            d2 = max(b)\n            c = [d2 - x for x in b]\n            out_lines.append(' '.join(map(str, c)))\n    \n    sys.stdout.write('\\n'.join(out_lines) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

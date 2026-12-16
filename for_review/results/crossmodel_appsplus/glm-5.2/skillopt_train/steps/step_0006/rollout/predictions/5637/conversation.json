@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    if not data:\n        return\n    first = data[0].split()\n    if not first:\n        return\n    n = int(first[0])\n    m = int(first[1])\n    grid = []\n    for i in range(1, n + 1):\n        if i < len(data):\n            grid.append(data[i])\n        else:\n            grid.append('')\n    out = []\n    for i in range(n):\n        row = grid[i]\n        res = []\n        for j in range(m):\n            c = row[j] if j < len(row) else '-'\n            if c == '-':\n                res.append('-')\n            else:\n                if (i + j) % 2 == 0:\n                    res.append('B')\n                else:\n                    res.append('W')\n        out.append(''.join(res))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

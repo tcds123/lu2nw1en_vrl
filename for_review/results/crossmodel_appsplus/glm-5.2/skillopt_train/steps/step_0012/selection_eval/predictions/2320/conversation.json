@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    g = s.index('G')\n    t = s.index('T')\n    if g < t:\n        pos = g\n        while pos < t:\n            nxt = pos + k\n            if nxt >= n or s[nxt] == '#':\n                print(\"NO\")\n                return\n            pos = nxt\n        print(\"YES\")\n    else:\n        pos = g\n        while pos > t:\n            nxt = pos - k\n            if nxt < 0 or s[nxt] == '#':\n                print(\"NO\")\n                return\n            pos = nxt\n        print(\"YES\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nYES\n--- want ---\nNO"
+  }
+]

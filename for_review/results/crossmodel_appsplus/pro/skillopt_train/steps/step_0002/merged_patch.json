@@ -1,0 +1,104 @@
+{
+  "reasoning": "Failure-driven patches take priority. They already cover output formatting, string quoting, code completeness, and recursion limit expansion. Some success patches overlap; I keep the failure versions where they exist (e.g., code completeness block replacement, output format fidelity). I retain non-conflicting success insights: Delayed Constraint Validation, Rolling Hash, Problem Simplification, Early Termination, Guard Clauses, pow() for modular exponent, Enumerating Bounded Variables, Offline Queries with Fenwick Tree, Fixed-Prefix Input, Sequential Invariants, and the combined append for Subsequence Matching, Cycle Detection, and Exponent Grouping. No SLOW_UPDATE markers present. Support counts carried forward; source_type set appropriately.",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "For deep recursion (e.g., DFS on trees up to 10^5 nodes), increase the recursion limit with `sys.setrecursionlimit(...)` or prefer an explicit stack to avoid hitting Python's default limit.",
+      "content": "For deep recursion (e.g., DFS on trees up to 10^5 nodes), increase the recursion limit with `sys.setrecursionlimit(...)` or prefer an explicit stack to avoid hitting Python's default limit. Also set recursion limit when using algorithms with unknowable recursion depth such as Disjoint Set Union with path compression, or any lazy recursion that could exceed the default in pathological cases. Consider rewriting such functions iteratively if possible.",
+      "support_count": 6,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Output Formatting for String Results\n- When the problem states that the result must be a string (e.g., ``\"210\"``), output the string representation including quotes by using `print(f'\"{result}\"')` or `print('\"' + result + '\"')`. Do not output the bare value.",
+      "support_count": 6,
+      "source_type": "failure"
+    },
+    {
+      "op": "replace",
+      "target": "- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. If you hit a length limit, cut commentary, not code.",
+      "content": "- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explanations, no incomplete thoughts. Code must be syntactically complete (no truncated loops or missing closing parentheses). If output length is constrained, sacrifice verbose comments before sacrificing code completeness.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n\n## Completion Guarantee\n- Before outputting the final code block, mentally verify that all loops, functions, and brackets are properly closed. The final program must be runnable as-is.\n- If the code exceeds the output length limit, reduce variable-name lengths, remove unnecessary whitespace and comments, and inline simple expressions rather than breaking the code block.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n\n## Output Format Fidelity\n- if the expected output is a list (e.g., `[0]`, `[1, 2, 3]`), print exactly that list representation using `print(your_list)` (Python's list display). Do not print a bare integer or space-separated numbers.\n- For problems with multiple test cases, ensure outputs are separated by newlines or spaces exactly as specified.\n- When in doubt, mimic the sample output format precisely.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "\n## Delayed Constraint Validation in DP\n- When DP cell validity depends on the value of a not-yet-chosen neighbor (e.g., a digit requiring the sum of left and right bomb counts), defer the check until the missing neighbor is decided.\n- In practice: at step i, tentatively place the value for cell i; only validate cell i-1 (or earlier) once cell i's choice is made. After the final cell, enforce boundary conditions with a sentinel neighbor value (e.g., no bomb beyond the end → b_next=0).\n- This pattern avoids backtracking and keeps the state space small (e.g., only the last two decisions).",
+      "support_count": 2,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Rolling Hash for Distinct Substrings\n- When counting distinct substrings under O(n^2) constraints (n ≤ 2000), use a rolling polynomial hash with double moduli to avoid collisions.\n- Precompute prefix hashes and powers of the base; the hash of s[l:r] is `(pref[r] - pref[l] * pow[r-l]) % mod`.\n- Combine two independent hashes (e.g., `base1/mod1` and `base2/mod2`) into a single integer via `(h1 << 32) | h2` and store in a set to deduplicate.\n- Carefully check the substring's property (e.g., bad character count) before inserting into the set.",
+      "support_count": 2,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Problem Simplification\n- Before coding, rewrite the objective mathematically to isolate the true decision variables. E.g., \"minimize |points gained - points lost| over all target characters\" becomes `min_{k in [97,122]} |n*k - sum(ord(s[i]))|`, which is computed in O(n + |alphabet|) instead of O(n * |alphabet|).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Early Termination in Search\n- In BFS/DFS for shortest paths or reachability, exit early (print/return) as soon as the target is first encountered instead of filling the full distance array. This avoids unnecessary work and simplifies the remaining code.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Edge Cases via Guard Clauses\n- Handle degenerate cases (e.g., profit impossible, insufficient operations, already at target) at the very beginning with simple `if` guards and immediate output/return. This keeps the main algorithm focused on the non-trivial case and prevents off-by-one errors slipping into the general logic.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "## Modular Arithmetic",
+      "content": "\n- Use Python's built-in `pow(base, exp, MOD)` for fast modular exponentiation — it handles arbitrarily large exponents efficiently and is clearer than manual loops or precomputed arrays for single exponentiations.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Enumerating Bounded Variables\n- When the solution involves an unknown with a known small range (e.g., digit sum up to 9*number_of_digits), iterate over all possible values and solve the remaining constraints directly.\n- Verify each candidate satisfies all original conditions (e.g., digit sum matches, equation holds).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Offline Queries with Fenwick Tree\n- For queries asking for the k-th element in a growing set ordered by some criteria, sort the elements by their natural addition order (e.g., best values first).\n- Group queries by prefix size, sweep k from 1..n, insert the next element into a Fenwick tree, and answer queries using order-statistic selection (binary lifting on BIT).\n- This runs in O((n+m)log n) and avoids rebuilding the subsequence for each query.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Input with Fixed-Prefix Lines\n- When each line starts with a known prefix (e.g., 'A.', 'B.') followed by variable content, use `sys.stdin.read().splitlines()` and find the first '.' to separate the prefix from the payload, rather than tokenizing by whitespace.\n- This preserves the content that may contain underscores or other non-alphanumeric characters.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Sequential Invariants with Early Exit\n- If a process must maintain a monotonic invariant (like the mex of a growing set), track the invariant with a while loop that advances it as new elements arrive.\n- Fail and output the step number as soon as a newly required element violates the current invariant (e.g., mex requirement larger than current).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Subsequence Matching Across Repeated Strings\n- When matching a target string `t` as a subsequence of many concatenated copies of a pattern `s`, precompute a `next_pos` table: `next_pos[i][c]` = the smallest index >= i where character `c` occurs in `s` (or `n` if not found).\n- Traverse `t` character by character, using `next_pos` to jump within the current copy; if the character is not found, increment a copy counter and reset the search position to 0. The total consumed prefix length is `copies * n + final_position`.\n\n## Cycle Detection and Fast-Forward\n- For problems that simulate deterministic transitions with a very large number of steps (e.g., following functional graphs with up to 10^18 steps), maintain a `visited` array storing the step number when each state was first reached.\n- As soon as a state repeats, compute the cycle length and use remainder arithmetic to skip over complete cycles, then finish with at most one more traversal of the cycle.\n\n## Exponent Grouping with Carry-Forward\n- When summing fractions with denominator `x^{total}` and numerator terms `x^{total - a_i}`, the exponent of `x` in the GCD can be found by counting how many terms have each exponent, then repeatedly carrying `count // x` to the next higher exponent until some exponent is not divisible by `x`.\n- This generalizes to any problem where we need the largest power of a base dividing a sum of powers: group equal exponents, then propagate carries upward.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

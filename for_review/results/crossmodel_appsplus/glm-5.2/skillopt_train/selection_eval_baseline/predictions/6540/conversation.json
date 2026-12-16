@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to figure out the maximum number of roses exchanged.\n\n**Understanding the problem:**\n- There are B boys and G girls\n- An exchange happens between a boy and a girl (both give roses to each other = 2 roses per exchange)\n- An exchange happens \"if and only if at least one of them hasn't received a rose from anyone else\"\n- A rose can be exchanged only once\n\n**Key insight:** \n- Each person can receive at most one rose (since once they receive a rose, they no longer satisfy \"hasn't received a rose from anyone else\")\n- Each person can give at most one rose (since \"a rose can be exchanged only once\")\n\nSo each boy can give at most 1 rose and receive at most 1 rose → each boy participates in at most 2 exchanges (one where he gives, one where he receives).\n\nSimilarly each girl can give at most 1 rose and receive at most 1 rose → each girl participates in at most 2 exchanges.\n\n**Maximum exchanges:**\n- Total \"giving\" capacity = B + G (each person gives once)\n- Total \"receiving\" capacity = B + G (each person receives once)\n- Each exchange uses 1 giving + 1 receiving\n- But giving must be boy↔girl, so boys can give to at most G girls, girls can give to at most B boys\n\nMaximum exchanges = min(2B, 2G, B+G) = min(B, G) + min(B, G) = 2·min(B, G)\n\nWait, let me reconsider. Each exchange involves one boy and one girl. \n- Boys can participate in at most 2B exchanges (each boy gives once + receives once)\n- Girls can participate in at most 2G exchanges\n- Total exchanges ≤ B + G (since each exchange uses one \"give\" slot)\n\nMax exchanges = min(2B, 2G, B+G)\n\nFor B=2, G=3: min(4, 6, 5) = 4 exchanges → 4×2 = 8 roses ✓\n\n**Formula:** `2 × min(2B, 2G, B+G)`\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        b = int(data[idx]); g = int(data[idx+1])\n        idx += 2\n        exchanges = min(2*b, 2*g, b+g)\n        out.append(str(2 * exchanges))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

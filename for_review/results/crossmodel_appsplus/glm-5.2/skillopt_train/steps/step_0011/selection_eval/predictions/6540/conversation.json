@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem: we have B boys and G girls. Each exchange involves one boy and one girl giving each other a rose (2 roses per exchange). An exchange happens only if at least one participant hasn't received a rose from anyone else, and each pair can exchange only once.\n\nThe key insight: once a person receives a rose, they can still give roses to others (as long as the other person hasn't received one). This means we can form a complete bipartite graph where every boy exchanges with every girl, giving B×G exchanges, each using 2 roses.\n\nFor B=2, G=3: 2×3=6 exchanges × 2 roses = 12 roses. But the expected output is 8.\n\nLet me reconsider: if the answer is 8 for B=2, G=3, then 8 = 2×(2+3-1) = 2×(B+G-1). This suggests only B+G-1 exchanges occur (a spanning tree of the bipartite graph), each using 2 roses.\n\nThe constraint \"at least one hasn't received a rose\" means: once both have received roses, they can't exchange. Starting from one exchange, each new exchange must involve at least one \"fresh\" person. This forms a tree structure with exactly B+G-1 edges.\n\nFor B=2, G=3: (2+3-1)×2 = 4×2 = 8. ✓\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        b = int(data[idx]); g = int(data[idx+1]); idx += 2\n        out.append(str(2 * (b + g - 1)))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

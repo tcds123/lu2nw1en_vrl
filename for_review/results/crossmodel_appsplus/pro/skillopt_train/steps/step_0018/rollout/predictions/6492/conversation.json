@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    it = iter(data)\n    t = int(next(it))\n    out = []\n    for _ in range(t):\n        n = int(next(it))\n        s = int(next(it))\n        a = [int(next(it)) for _ in range(n)]\n        \n        total = 0\n        max_a = 0\n        idx = 0\n        skipped = False\n        ans = 0\n        \n        for i, val in enumerate(a):\n            total += val\n            if val > max_a:\n                max_a = val\n                idx = i + 1  # 1-indexed\n            \n            if total - max_a <= s:\n                ans = idx\n            else:\n                if total <= s:\n                    ans = 0\n                break\n        else:\n            # finished all parts\n            if total <= s:\n                ans = 0\n        \n        out.append(str(ans))\n    \n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

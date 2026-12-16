@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n\n    if x == y:\n        print(\"=\")\n        return\n\n    # Compare x^y vs y^x by comparing y*ln(x) vs x*ln(y).\n    # Use Decimal for high precision to avoid float errors.\n    from decimal import Decimal, getcontext\n    getcontext().prec = 50\n\n    # ln via Decimal: use the identity ln(a) = 2 * atanh((a-1)/(a+1))\n    # with the series atanh(z) = z + z^3/3 + z^5/5 + ...\n    def ln_dec(a):\n        # a is a Decimal > 0\n        z = (a - 1) / (a + 1)\n        z2 = z * z\n        s = Decimal(0)\n        term = z\n        k = 1\n        # series converges; add terms until negligible\n        for _ in range(2000):\n            s += term / k\n            term *= z2\n            k += 2\n            if term.copy_abs() < Decimal(\"1e-45\"):\n                break\n        return 2 * s\n\n    dx = Decimal(x)\n    dy = Decimal(y)\n    lhs = dy * ln_dec(dx)  # y * ln(x)\n    rhs = dx * ln_dec(dy)  # x * ln(y)\n\n    if lhs < rhs:\n        print(\"<\")\n    elif lhs > rhs:\n        print(\">\")\n    else:\n        print(\"=\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

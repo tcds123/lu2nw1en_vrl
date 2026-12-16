@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The internal angles of a polygon with N sides sum to (N-2)*180. If angles are in arithmetic progression with first term A and common difference d, the K-th angle is A + (K-1)*d.\n\nSum: N*A + d*(0+1+...+(N-1)) = (N-2)*180\nSo: N*A + d*N*(N-1)/2 = (N-2)*180\n=> d = [2*((N-2)*180 - N*A)] / [N*(N-1)]\n\nK-th angle = A + (K-1)*d = A + (K-1)*2*((N-2)*180 - N*A) / (N*(N-1))\n\nExpress as fraction with denominator N*(N-1):\nX = A*N*(N-1) + (K-1)*2*((N-2)*180 - N*A)\nY = N*(N-1)\n\nThen reduce by gcd.\n\n```python\nimport sys\nfrom math import gcd\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        n = int(data[idx]); a = int(data[idx+1]); k = int(data[idx+2])\n        idx += 3\n        num = a * n * (n - 1) + (k - 1) * 2 * ((n - 2) * 180 - n * a)\n        den = n * (n - 1)\n        g = gcd(num, den)\n        out.append(f\"{num // g} {den // g}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

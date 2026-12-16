@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    t = data[0]\n    idx = 1\n    out_lines = []\n    \n    for _ in range(t):\n        n = data[idx]; idx += 1\n        a = data[idx:idx+n]; idx += n\n        b = data[idx:idx+n]; idx += n\n        \n        # Already equal?\n        if a == b:\n            out_lines.append(\"YES\")\n            continue\n        \n        # Find the first and last index where a and b differ\n        first = -1\n        last = -1\n        for i in range(n):\n            if a[i] != b[i]:\n                if first == -1:\n                    first = i\n                last = i\n        # The differences must be the same k (positive) across the whole segment [first, last]\n        k = b[first] - a[first]\n        if k <= 0:\n            out_lines.append(\"NO\")\n            continue\n        \n        ok = True\n        for i in range(first, last + 1):\n            if b[i] - a[i] != k:\n                ok = False\n                break\n        \n        # Also, outside [first, last] the values must be equal\n        if ok:\n            for i in range(0, first):\n                if a[i] != b[i]:\n                    ok = False\n                    break\n            if ok:\n                for i in range(last + 1, n):\n                    if a[i] != b[i]:\n                        ok = False\n                        break\n        \n        out_lines.append(\"YES\" if ok else \"NO\")\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

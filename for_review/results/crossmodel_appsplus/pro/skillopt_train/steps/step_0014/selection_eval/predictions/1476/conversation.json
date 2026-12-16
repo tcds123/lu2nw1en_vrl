@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef is_lucky_digit(ch):\n    return ch == '4' or ch == '7'\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    answer = 0\n    for _ in range(n):\n        s = next(it)\n        cnt = sum(1 for ch in s if is_lucky_digit(ch))\n        if cnt <= k:\n            answer += 1\n    print(answer)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

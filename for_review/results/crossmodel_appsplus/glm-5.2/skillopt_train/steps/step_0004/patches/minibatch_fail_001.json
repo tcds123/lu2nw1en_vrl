@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 5,
+      "description": "Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 3, 4, 5, 6)."
+    },
+    {
+      "failure_type": "runtime_error",
+      "count": 2,
+      "description": "Program crashes due to undefined variables or incomplete implementation (trajectories 7, 8)."
+    },
+    {
+      "failure_type": "timeout",
+      "count": 1,
+      "description": "Solution times out due to O(n^2) or higher complexity (trajectory 2)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch shows three systematic patterns: (1) Agents frequently derive incorrect mathematical formulas or greedy logic without verifying against examples (trajectories 3, 4, 5, 6). (2) Agents submit code with undefined variables or incomplete implementations that crash at runtime (trajectories 7, 8). (3) Agents submit O(n^2) or worse solutions for problems with n up to 2*10^5, causing timeouts (trajectory 2). The existing skill mentions efficiency and verification but lacks concrete enforcement mechanisms. I add a mandatory pre-submission checklist that forces the agent to explicitly verify examples and check complexity before finalizing, and a runtime safety check to catch undefined variables.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Algorithm Verification**: Before finalizing, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).",
+        "content": "- **Algorithm Verification**: Before finalizing, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).\n- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

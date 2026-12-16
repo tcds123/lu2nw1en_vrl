@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    t = int(data[0].strip())\n    out = []\n    idx = 1\n    for _ in range(t):\n        j = data[idx].strip()\n        idx += 1\n        s = data[idx].strip()\n        idx += 1\n        jewels = set(j)\n        count = sum(1 for ch in s if ch in jewels)\n        out.append(str(count))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    v1 = int(data[0])\n    v2 = int(data[1])\n    t = int(data[2])\n    d = int(data[3])\n\n    max_len = 0\n    for i in range(1, t - 1):\n        left = v1 + d * i\n        right = v2 + d * (t - 1 - i)\n        speed = min(left, right)\n        max_len += speed\n\n    max_len += v1 + v2\n    print(max_len)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

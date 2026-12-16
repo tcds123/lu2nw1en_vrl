@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    p = int(data[1])\n    \n    L = [0] * n\n    R = [0] * n\n    idx = 2\n    for i in range(n):\n        L[i] = int(data[idx])\n        R[i] = int(data[idx + 1])\n        idx += 2\n    \n    # Probability that s_i is divisible by p\n    prob = [0.0] * n\n    for i in range(n):\n        cnt = R[i] // p - (L[i] - 1) // p\n        prob[i] = cnt / (R[i] - L[i] + 1)\n    \n    # Expected total dollars = 2000 * sum over edges of P(both endpoints divisible by p)\n    expected = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        expected += prob[i] * prob[j]\n    \n    ans = expected * 2000.0\n    sys.stdout.write(f\"{ans:.10f}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n10000.0000000000\n--- want ---\n30000.0"
+  }
+]

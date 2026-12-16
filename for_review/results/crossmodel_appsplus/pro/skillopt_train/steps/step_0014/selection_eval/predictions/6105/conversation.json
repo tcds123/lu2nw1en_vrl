@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    a = [int(next(it)) for _ in range(N)]\n    \n    # Compute total_xor = a_1 xor a_2 xor ... xor a_N\n    total_xor = 0\n    for v in a:\n        total_xor ^= v\n    \n    # Let S = x_1 xor x_2 xor ... xor x_N (xor of all scarfs).\n    # a_i = S xor x_i.\n    # Then total_xor = (S xor x_1) xor (S xor x_2) xor ... xor (S xor x_N)\n    # Since N is even, S xor S xor ... xor S (N times) = 0.\n    # So total_xor = (S xor S ... xor S) xor (x1 xor x2 ... xor xN) = 0 xor S = S.\n    S = total_xor\n    \n    # Recover each x_i = S xor a_i\n    res = [str(S ^ v) for v in a]\n    sys.stdout.write(' '.join(res))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

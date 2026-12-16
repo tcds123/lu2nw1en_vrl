@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    \n    # Maximum number of full moves possible = floor(n / k)\n    moves = n // k\n    \n    # Sasha moves first, so Sasha gets moves number ceil(moves/2)\n    # Sasha moves if moves is odd\n    # Sasha wins if he makes strictly more moves than Lena\n    # If total moves is odd, Sasha makes (moves+1)//2, Lena moves//2 -> Sasha wins.\n    # If total moves is even, they make equal number of moves -> NO.\n    if moves % 2 == 1:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    b = [int(next(it)) for _ in range(m)]\n    MOD = 998244353\n\n    # min_a[i] = min(a[0..i])\n    min_a = [0] * n\n    cur = a[0]\n    for i in range(n):\n        if a[i] < cur:\n            cur = a[i]\n        min_a[i] = cur\n\n    # The global minimum of a must equal b[0]; otherwise no valid partition.\n    if min_a[n - 1] != b[0]:\n        print(0)\n        return\n\n    # For each b[i] (i >= 1), find the first position where prefix-min == b[i].\n    pos = [-1] * m\n    j = 0\n    for i in range(1, m):\n        while j < n and min_a[j] != b[i]:\n            j += 1\n        if j == n:\n            print(0)\n            return\n        pos[i] = j\n        j += 1\n\n    # The last b value must appear somewhere in a.\n    if b[m - 1] not in set(a):\n        print(0)\n        return\n\n    # Multiply the number of free choices between consecutive required positions.\n    ans = 1\n    for i in range(1, m):\n        # Between pos[i-1] (or -1) and pos[i], the cut for subarray i can be\n        # placed at any position p with pos[i-1] < p <= pos[i].\n        ans = ans * (pos[i] - pos[i - 1]) % MOD\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

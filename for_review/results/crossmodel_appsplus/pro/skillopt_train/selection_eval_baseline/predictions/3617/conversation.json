@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef longestValidParentheses(s: str) -> int:\n    # Stack to keep indices of '(' characters\n    stack = []\n    # Initialize stack with -1 as a base to help calculate lengths\n    stack.append(-1)\n    max_len = 0\n    \n    for i, char in enumerate(s):\n        if char == '(':\n            stack.append(i)\n        else:  # char == ')'\n            stack.pop()\n            if not stack:\n                # If stack becomes empty, push current index as new base\n                stack.append(i)\n            else:\n                # Valid substring length = current index - index of last unmatched '('\n                current_len = i - stack[-1]\n                max_len = max(max_len, current_len)\n    \n    return max_len\n\ndef main():\n    # Read all lines from stdin, strip whitespace\n    input_data = sys.stdin.read().strip()\n    if not input_data:\n        print(0)\n        return\n    \n    # The input could be multiple lines? Problem says string containing just '(' and ')'\n    # Usually it's a single line or multiple lines. We'll join them.\n    # But typical competitive programming input for this problem is a single string.\n    s = input_data.split('\\n')[0].strip() if '\\n' in input_data else input_data\n    \n    result = longestValidParentheses(s)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n[2]"
+  }
+]

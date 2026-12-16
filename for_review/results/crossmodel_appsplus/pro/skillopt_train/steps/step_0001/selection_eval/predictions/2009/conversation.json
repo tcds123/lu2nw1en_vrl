@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    \n    # Parse all pairs of integers from input\n    it = iter(data)\n    results = []\n    try:\n        while True:\n            m = int(next(it))\n            n = int(next(it))\n            # Number of unique paths = C(m+n-2, m-1) = C(m+n-2, n-1)\n            total = math.comb(m + n - 2, m - 1)\n            results.append(str(total))\n    except StopIteration:\n        pass\n    \n    if results:\n        sys.stdout.write(\"\\n\".join(results))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

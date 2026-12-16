@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "To compare \\(x^y\\) and \\(y^x\\), we can take logarithms: \\(x^y\\) vs \\(y^x\\) is equivalent to \\(y \\ln x\\) vs \\(x \\ln y\\), i.e., \\(\\frac{\\ln x}{x}\\) vs \\(\\frac{\\ln y}{y}\\). The function \\(f(t) = \\frac{\\ln t}{t}\\) increases on \\((1, e)\\) and decreases on \\((e, \\infty)\\), with \\(f(1)=0\\). We handle the special cases \\(x=1\\) or \\(y=1\\) explicitly, and for the general case use the sign of \\(y \\ln x - x \\ln y\\) computed with `math.log` for sufficient precision.\n\n```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n\n    if x == y:\n        print(\"=\")\n        return\n\n    if x == 1:\n        # 1^y = 1, y^1 = y, and y >= 2 since x != y and y >= 1\n        print(\"<\")\n        return\n    if y == 1:\n        print(\">\")\n        return\n\n    # Compare y*ln(x) vs x*ln(y)\n    lhs = y * math.log(x)\n    rhs = x * math.log(y)\n\n    # Use a relative tolerance to avoid floating-point ambiguity\n    diff = lhs - rhs\n    scale = max(abs(lhs), abs(rhs), 1.0)\n    eps = 1e-12 * scale\n\n    if diff > eps:\n        print(\">\")\n    elif diff < -eps:\n        print(\"<\")\n    else:\n        print(\"=\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

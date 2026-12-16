@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n    \n    # Count frequencies of each character\n    cnt = Counter(s)\n    \n    # Find characters that appear odd number of times\n    odd_chars = sorted([ch for ch, c in cnt.items() if c % 2 == 1])\n    \n    # We can reduce number of changes by pairing odd characters:\n    # Increment the smaller one and decrement the larger one\n    # This changes two characters into two other characters with cost = number of pairs changed\n    # Actually, each pair of odd characters can be resolved by changing half of them:\n    # For a pair (x, y) with x < y, we change occurrences of y to x.\n    # The number of changes needed is: we have odd count of x and odd count of y.\n    # We want to make both even. We can increment count of x by 1 and decrement count of y by 1.\n    # Cost = 1 change (changing one y to x). After that, both become even.\n    # So total changes = len(odd_chars) // 2.\n    \n    left = 0\n    right = len(odd_chars) - 1\n    while left < right:\n        # change one occurrence of odd_chars[right] to odd_chars[left]\n        ch_big = odd_chars[right]\n        ch_small = odd_chars[left]\n        cnt[ch_big] -= 1\n        cnt[ch_small] += 1\n        left += 1\n        right -= 1\n    \n    # After adjustments, at most one character has odd count\n    mid_char = ''\n    # Build sorted list of chars with their counts\n    chars = sorted(cnt.keys())\n    half_chars = []\n    for ch in chars:\n        c = cnt[ch]\n        if c % 2 == 1:\n            mid_char = ch\n        half_chars.extend([ch] * (c // 2))\n    \n    # Now half_chars has exactly half of each even-count character\n    # Sort half_chars to get lexicographically smallest first half\n    half_chars.sort()\n    first_half = ''.join(half_chars)\n    second_half = first_half[::-1]\n    palindrome = first_half + mid_char + second_half\n    print(palindrome)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

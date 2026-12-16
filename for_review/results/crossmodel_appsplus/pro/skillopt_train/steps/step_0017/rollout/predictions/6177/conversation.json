@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 998244353\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    it = iter(data)\n    N = int(next(it))\n    K = int(next(it))\n    S = []\n    for _ in range(K):\n        L = int(next(it))\n        R = int(next(it))\n        S.append((L, R))\n    \n    # dp[i] = number of ways to reach cell i\n    dp = [0] * (N + 1)\n    dp[1] = 1  # start at cell 1\n    \n    # prefix sum of dp for fast range sum queries\n    pref = [0] * (N + 1)\n    pref[1] = dp[1]\n    \n    for i in range(2, N + 1):\n        total = 0\n        for L, R in S:\n            # the move to i comes from some j such that i - R <= j <= i - L\n            left = i - R\n            right = i - L\n            if right < 1:\n                continue\n            if left < 1:\n                left = 1\n            # sum over dp[left..right] = pref[right] - pref[left-1]\n            total = (total + pref[right] - pref[left - 1]) % MOD\n        dp[i] = total\n        pref[i] = (pref[i - 1] + dp[i]) % MOD\n    \n    print(dp[N] % MOD)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

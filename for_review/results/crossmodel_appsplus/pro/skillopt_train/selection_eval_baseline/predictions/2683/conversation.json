@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom math import gcd\nfrom functools import reduce\n\ndef solve():\n    # Read all integers from stdin\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Convert to positive integers, ignore any non-positive if they occur (per problem they are positive)\n    zombies = [int(x) for x in data if int(x) > 0]\n    if not zombies:\n        print(0)\n        return\n    \n    # If gcd of all numbers is not 1, there are infinitely many non-representable numbers\n    g = reduce(gcd, zombies)\n    if g != 1:\n        print(-1)\n        return\n    \n    # Otherwise, the largest non-representable number exists (Frobenius coin problem for >2 numbers)\n    # We can compute it via DP up to some bound. Since numbers can be up to 1000 and up to 10 numbers,\n    # the maximum non-representable is at most max(zombies)^2 (rough bound). We'll use a boolean array\n    # and the classic approach: for number of coins > 2, no closed formula, but we can find the\n    # largest unreachable by DP over a sufficiently large limit.\n    max_val = max(zombies)\n    limit = max_val * max_val  # safe upper bound for the Frobenius number when gcd=1\n    # Use a boolean array\n    reachable = [False] * (limit + 1)\n    reachable[0] = True\n    \n    # For each number, we update reachable\n    for z in zombies:\n        for i in range(z, limit + 1):\n            if reachable[i - z]:\n                reachable[i] = True\n    \n    # Find the largest unreachable <= limit\n    # Start from limit downwards\n    for i in range(limit, -1, -1):\n        if not reachable[i]:\n            print(i)\n            return\n    \n    # If all are reachable up to limit (unlikely but possible with many small numbers), return 0\n    print(0)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

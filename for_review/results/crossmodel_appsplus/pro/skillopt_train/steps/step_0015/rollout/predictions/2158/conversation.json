@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n_str = data[0]\n    n = int(n_str)\n    if n >= 0:\n        print(n)\n        return\n    # n is negative\n    s = n_str  # includes the minus sign, e.g., \"-100003\"\n    # Remove last digit: everything except last character\n    v1 = int(s[:-1])\n    # Remove second last digit: everything except the character before the last\n    # For negative numbers, the digits are after the minus sign.\n    # Example: s = \"-100003\" -> last digit '3', before last '0'\n    # Removing before last: s[:-2] + s[-1] -> \"-1000\" + \"3\" = \"-10003\"\n    v2 = int(s[:-2] + s[-1])\n    # The maximum of n, v1, v2\n    print(max(n, v1, v2))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

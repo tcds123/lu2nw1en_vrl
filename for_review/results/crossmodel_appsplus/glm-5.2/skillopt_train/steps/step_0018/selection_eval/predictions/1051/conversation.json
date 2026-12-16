@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight is to simulate the process using a list. When person `i` arrives, they must be inserted to the right of person `A[i]`. The cost is the minimum of the number of people to the left of the insertion point (move them left) or the number of people to the right (move them right). Since `A[i] < i`, person `A[i]` is already in the list. We find the position of `A[i]`, insert `i` right after it, and add `min(left_count, right_count)` to the total.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        A = [int(data[idx + i]) for i in range(n)]\n        idx += n\n        \n        line = []  # list of person numbers in order\n        total = 0\n        for i in range(1, n + 1):\n            a = A[i - 1]\n            if a == 0:\n                pos = 0\n            else:\n                # find position of person a, insert to the right\n                p = line.index(a)\n                pos = p + 1\n            left_count = pos\n            right_count = len(line) - pos\n            total += min(left_count, right_count)\n            line.insert(pos, i)\n        out.append(str(total))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

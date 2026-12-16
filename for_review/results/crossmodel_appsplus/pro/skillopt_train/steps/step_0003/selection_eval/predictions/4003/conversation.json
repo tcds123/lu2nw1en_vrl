@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def PredictTheWinner(self, nums: List[int]) -> bool:\n        n = len(nums)\n        # dp[i][j] = maximum net score (player1's score - player2's score)\n        # for subarray nums[i..j] with player1 to move.\n        dp = [[0] * n for _ in range(n)]\n        \n        for i in range(n):\n            dp[i][i] = nums[i]\n        \n        for length in range(2, n + 1):\n            for i in range(n - length + 1):\n                j = i + length - 1\n                left = nums[i] - dp[i + 1][j]\n                right = nums[j] - dp[i][j - 1]\n                dp[i][j] = max(left, right)\n        \n        return dp[0][n - 1] >= 0\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    # The input is expected to be a list of integers, e.g., \"[1, 5, 2]\"\n    # Parse the list from the string.\n    # Remove brackets and split by commas.\n    data = data.replace('[', '').replace(']', '')\n    if not data:\n        # empty list\n        nums = []\n    else:\n        nums = list(map(int, data.split(',')))\n    sol = Solution()\n    result = sol.PredictTheWinner(nums)\n    print(str(result))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nFalse\n--- want ---\n[False]"
+  }
+]

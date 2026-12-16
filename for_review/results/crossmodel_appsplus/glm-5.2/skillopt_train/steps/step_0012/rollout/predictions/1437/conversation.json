@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    cards = list(map(int, data[:5]))\n    total = sum(cards)\n    counts = Counter(cards)\n    best = total\n    for num, cnt in counts.items():\n        if cnt >= 2:\n            best = min(best, total - 2 * num)\n        if cnt >= 3:\n            best = min(best, total - 3 * num)\n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

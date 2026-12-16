@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n    \n    if x == y:\n        print('=')\n        return\n    \n    # Use logarithm trick: x^y < y^x  <=> y * log(x) < x * log(y)\n    # Be careful with floating precision when x and y are large but close.\n    # Alternatively, compare x^y and y^x by comparing powers with common exponent:\n    # Raise both to 1/(x*y): we compare x^(1/x) and y^(1/y).\n    # The function f(t) = t^(1/t) is increasing for t < e and decreasing for t > e.\n    # So we can use integer logic for small numbers, and log otherwise.\n    # Since x, y up to 1e9, log approach with a small epsilon works.\n    \n    if x == 1:\n        print('<')\n        return\n    if y == 1:\n        print('>')\n        return\n    \n    # For x,y >= 2, we can compare y*ln(x) and x*ln(y)\n    # Use math.log\n    left = y * math.log(x)\n    right = x * math.log(y)\n    eps = 1e-12\n    if left + eps < right:\n        print('<')\n    elif left > right + eps:\n        print('>')\n    else:\n        # Almost equal, check directly if possible (only small numbers)\n        # Since x^y grows fast, equality only if x=y or (2,4) or (4,2)\n        if x == 2 and y == 4:\n            print('=')\n        elif x == 4 and y == 2:\n            print('=')\n        else:\n            print('=')  # Fallback, should not happen for non-equal large numbers\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

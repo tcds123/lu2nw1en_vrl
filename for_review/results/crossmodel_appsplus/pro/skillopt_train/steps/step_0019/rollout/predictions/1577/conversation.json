@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef calculateMinimumHP(dungeon: List[List[int]]) -> int:\n    if not dungeon or not dungeon[0]:\n        return 1\n    \n    m = len(dungeon)\n    n = len(dungeon[0])\n    \n    # dp[i][j] = minimum health needed to reach princess from (i,j)\n    dp = [[0] * n for _ in range(m)]\n    \n    # Base case: princess room\n    # If dungeon[m-1][n-1] is negative, we need 1 - dungeon[m-1][n-1] health\n    # If it's positive, we need at least 1 health\n    dp[m-1][n-1] = max(1, 1 - dungeon[m-1][n-1])\n    \n    # Fill last column (only can go down)\n    for i in range(m-2, -1, -1):\n        dp[i][n-1] = max(1, dp[i+1][n-1] - dungeon[i][n-1])\n    \n    # Fill last row (only can go right)\n    for j in range(n-2, -1, -1):\n        dp[m-1][j] = max(1, dp[m-1][j+1] - dungeon[m-1][j])\n    \n    # Fill the rest\n    for i in range(m-2, -1, -1):\n        for j in range(n-2, -1, -1):\n            # Choose the path that requires less health\n            down = max(1, dp[i+1][j] - dungeon[i][j])\n            right = max(1, dp[i][j+1] - dungeon[i][j])\n            dp[i][j] = min(down, right)\n    \n    return dp[0][0]\n\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    \n    # First two numbers are m and n\n    m = int(data[0])\n    n = int(data[1])\n    \n    dungeon = []\n    idx = 2\n    for i in range(m):\n        row = []\n        for j in range(n):\n            row.append(int(data[idx]))\n            idx += 1\n        dungeon.append(row)\n    \n    sol = Solution()\n    result = sol.calculateMinimumHP(dungeon)\n    print(result)\n\n# Also provide the class with the method for compatibility\nclass Solution:\n    def calculateMinimumHP(self, dungeon: List[List[int]]) -> int:\n        return calculateMinimumHP(dungeon)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    for _ in range(t):\n        s = data[idx]\n        idx += 1\n        # The minimum possible P is the length of the longest contiguous segment\n        # of characters different from '=' (i.e., strict inequalities) plus one,\n        # because within such a run we need to assign strictly increasing integers.\n        # For maximum flexibility, we can reset to 1 wherever we have '=', but the\n        # longest strict run determines the maximum value needed.\n        max_len = 1  # at least one number is always present\n        cur = 1\n        for i in range(1, len(s)):\n            if s[i] == '=':\n                # equality breaks the chain; we can restart from 1 after it\n                cur = 1\n            else:\n                # either '<' or '>' continues the strict run\n                cur += 1\n            if cur > max_len:\n                max_len = cur\n        # If there is no strict run longer than 1, 2 numbers suffice, but we need at least 1.\n        # Actually with n+1 numbers, if the whole string is '=', we need minimum P = 1.\n        # A run of k strict inequalities needs k+1 distinct numbers.\n        out_lines.append(str(max_len))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n3\n2\n2\n--- want ---\n4\n2\n2\n3"
+  }
+]

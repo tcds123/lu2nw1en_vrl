@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        a = int(data[idx]); b = int(data[idx+1]); idx += 2\n        if a == 0 and b == 0:\n            out.append(\"0 0\")\n            continue\n        nbits = max(a.bit_length(), b.bit_length())\n        if nbits == 0:\n            out.append(\"0 0\")\n            continue\n        mask = (1 << nbits) - 1\n        best_val = -1\n        best_ops = 0\n        cur = b & mask\n        for ops in range(nbits):\n            val = (a & mask) ^ cur\n            if val > best_val:\n                best_val = val\n                best_ops = ops\n            cur = ((cur >> 1) | ((cur & 1) << (nbits - 1))) & mask\n        out.append(f\"{best_ops} {best_val}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

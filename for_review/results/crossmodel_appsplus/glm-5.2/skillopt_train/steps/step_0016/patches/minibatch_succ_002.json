@@ -1,0 +1,24 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Agents manually trace their algorithm against ALL provided examples before writing code, catching errors early (trajectories 2, 4, 5, 8 all show explicit example verification)",
+    "Agents identify when operations commute or factorize, reducing a complex search space to a simple enumeration (trajectory 4: add+rotate commute → enumerate n*10 candidates)",
+    "Agents use greedy single-pass with running state when a sequence must satisfy a monotonic constraint (trajectory 1: pick lexicographically smaller handle that exceeds previous; trajectory 5: count breaks in cyclic array)"
+  ],
+  "patch": {
+    "reasoning": "The successful trajectories consistently show agents who explicitly trace their algorithm against all examples before coding, and who identify structural simplifications (commutativity, single-break detection) that reduce apparent complexity. The skill already mentions verification and simplification, but the specific patterns of operation commutativity and cyclic-sequence break-counting are not covered and appear across multiple trajectories.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "### Operation Commutativity for State Space Reduction\nWhen a problem involves multiple operation types applied in any order (e.g., add-to-all + rotate, or increment + shift), check whether operations commute or factorize. If the final state depends only on the *count* of each operation type (not their order), enumerate all combinations of counts instead of simulating sequences:\n```python\n# Operations: add k (mod 10) to all digits, rotate right by r\n# These commute: result = rotate(original, r) then add k\nfor r in range(n):\n    for k in range(10):\n        candidate = apply(rotate(s, r), k)\n        best = min(best, candidate)\n```\nThis reduces an infinite search space to O(n * range_k) candidates."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Operation Commutativity for State Space Reduction",
+        "content": "### Cyclic Sequence Break Counting\nWhen checking if a sequence can be sorted by cyclic rotations (or finding the minimum rotations), count the number of \"breaks\" where `a[i] > a[i+1]`:\n- **0 breaks**: already sorted, answer is 0.\n- **1 break at position i**: sortable if `a[-1] <= a[0]` (wrap-around is non-decreasing). Answer is `n - 1 - i` rotations.\n- **2+ breaks**: impossible, output -1.\nThis is O(n) and avoids trying all n rotations."
+      }
+    ]
+  },
+  "source_type": "success"
+}

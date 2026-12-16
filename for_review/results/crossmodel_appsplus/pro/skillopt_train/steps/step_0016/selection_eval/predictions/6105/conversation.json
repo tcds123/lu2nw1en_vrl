@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    # Compute xor of all a_i\n    total_xor = 0\n    for val in a:\n        total_xor ^= val\n    \n    # The scarf value for each cat i is total_xor ^ a_i\n    scarves = [total_xor ^ val for val in a]\n    \n    # Output space-separated\n    print(' '.join(map(str, scarves)))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = int(data[1])\n    ans = 0\n    idx = 2\n    for _ in range(n):\n        f = int(data[idx])\n        t = int(data[idx + 1])\n        idx += 2\n        # Time to reach floor 0 from this passenger is max(time they arrive, time elevator reaches their floor) + f\n        # Elevator reaches floor f at time (s - f) if it goes straight down\n        # But it may be delayed by earlier passengers, tracked by ans\n        cand = max(t, ans + (s - f)) + f\n        if cand > ans:\n            ans = cand\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n29\n--- want ---\n19"
+  }
+]

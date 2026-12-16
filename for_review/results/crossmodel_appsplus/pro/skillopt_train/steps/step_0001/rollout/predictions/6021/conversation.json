@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    edges = []\n    for _ in range(m):\n        u = int(next(it)) - 1\n        v = int(next(it)) - 1\n        w = int(next(it))\n        edges.append((w, u, v))\n    \n    # Sort edges by weight\n    edges.sort(key=lambda x: x[0])\n    \n    # dp[v] = longest increasing path ending at vertex v\n    dp = [0] * n\n    # best_prev[u] = best dp[u] value for the current weight group, \n    # i.e., the maximum path length ending at u using edges of weight strictly less than current\n    # This avoids using edges of same weight in increasing path.\n    \n    # We'll process edges group by group of same weight\n    i = 0\n    while i < m:\n        j = i\n        # Find all edges with the same weight\n        while j < m and edges[j][0] == edges[i][0]:\n            j += 1\n        \n        # For this weight group, compute candidate new dp values\n        # using dp values from strictly smaller weights (which are in dp array)\n        # Then update dp after processing the whole group to avoid using same weight edges consecutively.\n        updates = []\n        for k in range(i, j):\n            w, u, v = edges[k]\n            # Candidate path length if we take this edge after a path ending at u\n            cand = dp[u] + 1\n            updates.append((v, cand))\n        \n        # Apply updates\n        for v, cand in updates:\n            if cand > dp[v]:\n                dp[v] = cand\n        \n        i = j\n    \n    ans = max(dp)\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x, y, a, b = map(int, data[:4])\n    res = []\n    for c in range(a, x + 1):\n        for d in range(b, y + 1):\n            if c > d:\n                res.append((c, d))\n    out = [str(len(res))]\n    for c, d in res:\n        out.append(f\"{c} {d}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

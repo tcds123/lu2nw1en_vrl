@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef is_composite(n):\n    if n % 2 == 0 and n > 2:\n        return True\n    i = 3\n    while i * i <= n:\n        if n % i == 0:\n            return True\n        i += 2\n    return False\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        x = int(next(it))\n        y = int(next(it))\n        d = x - y\n        if d == 1:\n            out_lines.append(\"NO\")\n        elif d % 2 == 0:\n            out_lines.append(\"YES\")\n        elif is_composite(d):\n            out_lines.append(\"YES\")\n        else:\n            out_lines.append(\"NO\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

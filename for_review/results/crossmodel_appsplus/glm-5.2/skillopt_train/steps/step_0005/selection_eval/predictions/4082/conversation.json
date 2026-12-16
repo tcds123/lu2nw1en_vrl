@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    # Target is the reversed string.\n    # We need to transform s into reversed(s) using adjacent swaps.\n    # Minimum adjacent swaps = number of inversions in the permutation\n    # that maps current positions to target positions.\n    # For duplicate characters, greedily assign in stable order.\n    \n    # For each character, list positions in s (ascending).\n    from collections import defaultdict, deque\n    pos = defaultdict(deque)\n    for i, ch in enumerate(s):\n        pos[ch].append(i)\n    \n    # Build permutation p where p[j] = original index of the character\n    # that should go to position j in the reversed string.\n    target = s[::-1]\n    p = [0] * n\n    for j, ch in enumerate(target):\n        p[j] = pos[ch].popleft()\n    \n    # Count inversions in p using Fenwick tree.\n    size = n\n    bit = [0] * (size + 1)\n    \n    def bit_update(i, delta):\n        i += 1\n        while i <= size:\n            bit[i] += delta\n            i += i & (-i)\n    \n    def bit_query(i):\n        # sum of [0..i]\n        i += 1\n        s_sum = 0\n        while i > 0:\n            s_sum += bit[i]\n            i -= i & (-i)\n        return s_sum\n    \n    inversions = 0\n    for j in range(n):\n        val = p[j]\n        # Count how many already placed are greater than val.\n        placed = j\n        leq = bit_query(val)\n        greater = placed - leq\n        inversions += greater\n        bit_update(val, 1)\n    \n    print(inversions)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Let me analyze this problem.\n\nWe have a polygon with N sides. The internal angles are in arithmetic progression. The first (smallest) angle is A, and we need to find the K-th angle.\n\nFor a polygon with N sides, the sum of internal angles is (N-2) * 180.\n\nThe angles are in arithmetic progression: A, A+d, A+2d, ..., A+(N-1)d.\n\nSum = N*A + d*(0+1+2+...+(N-1)) = N*A + d*N*(N-1)/2 = (N-2)*180\n\nSo: d*N*(N-1)/2 = (N-2)*180 - N*A\n\nd = 2*((N-2)*180 - N*A) / (N*(N-1))\n\nThe K-th angle is A + (K-1)*d.\n\nLet me compute this as a fraction.\n\nd = 2*((N-2)*180 - N*A) / (N*(N-1))\n\nK-th angle = A + (K-1) * 2*((N-2)*180 - N*A) / (N*(N-1))\n\n= [A * N*(N-1) + (K-1) * 2 * ((N-2)*180 - N*A)] / (N*(N-1))\n\nLet me expand the numerator:\n= A*N*(N-1) + 2*(K-1)*(N-2)*180 - 2*(K-1)*N*A\n= A*N*[(N-1) - 2*(K-1)] + 2*(K-1)*(N-2)*180\n= A*N*(N-1-2K+2) + 360*(K-1)*(N-2)\n= A*N*(N+1-2K) + 360*(K-1)*(N-2)\n\nSo X/Y = [A*N*(N+1-2K) + 360*(K-1)*(N-2)] / [N*(N-1)]\n\nLet me verify with the example: N=3, A=30, K=2.\nNumerator = 30*3*(3+1-4) + 360*(2-1)*(3-2) = 30*3*0 + 360*1*1 = 360\nDenominator = 3*2 = 6\n360/6 = 60/1. ✓\n\nNow I need to simplify the fraction by computing GCD.\n\n```python\nimport sys\nfrom math import gcd\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); a = int(data[idx+1]); k = int(data[idx+2])\n        idx += 3\n        num = a * n * (n + 1 - 2*k) + 360 * (k - 1) * (n - 2)\n        den = n * (n - 1)\n        g = gcd(abs(num), abs(den))\n        if g == 0:\n            g = 1\n        num //= g\n        den //= g\n        if den < 0:\n            num = -num\n            den = -den\n        out.append(f\"{num} {den}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

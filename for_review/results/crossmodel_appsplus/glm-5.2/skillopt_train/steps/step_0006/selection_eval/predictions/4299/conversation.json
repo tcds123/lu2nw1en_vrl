@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef who_is_winner(pieces_position_list):\n    grid = [[0] * 7 for _ in range(6)]\n    heights = [0] * 7\n    color_map = {'Red': 1, 'Yellow': 2}\n    for piece in pieces_position_list:\n        col_str, color = piece.split('_')\n        col = ord(col_str) - ord('A')\n        if col < 0 or col > 6:\n            continue\n        if heights[col] >= 6:\n            continue\n        row = heights[col]\n        grid[row][col] = color_map[color]\n        heights[col] += 1\n        c = color_map[color]\n        # Check vertical\n        if row >= 3 and grid[row-1][col] == c and grid[row-2][col] == c and grid[row-3][col] == c:\n            return color\n        # Check horizontal\n        count = 1\n        cc = col - 1\n        while cc >= 0 and grid[row][cc] == c:\n            count += 1\n            cc -= 1\n        cc = col + 1\n        while cc < 7 and grid[row][cc] == c:\n            count += 1\n            cc += 1\n        if count >= 4:\n            return color\n        # Check diagonal /\n        count = 1\n        r, cc = row - 1, col - 1\n        while r >= 0 and cc >= 0 and grid[r][cc] == c:\n            count += 1\n            r -= 1\n            cc -= 1\n        r, cc = row + 1, col + 1\n        while r < 6 and cc < 7 and grid[r][cc] == c:\n            count += 1\n            r += 1\n            cc += 1\n        if count >= 4:\n            return color\n        # Check diagonal \\\n        count = 1\n        r, cc = row - 1, col + 1\n        while r >= 0 and cc < 7 and grid[r][cc] == c:\n            count += 1\n            r -= 1\n            cc += 1\n        r, cc = row + 1, col - 1\n        while r < 6 and cc >= 0 and grid[r][cc] == c:\n            count += 1\n            r += 1\n            cc -= 1\n        if count >= 4:\n            return color\n    return \"Draw\"\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    pieces = []\n    for token in data:\n        if '_' in token:\n            pieces.append(token)\n    result = who_is_winner(pieces)\n    sys.stdout.write(result + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        n = int(data[i])\n        # Find minimum time to eat n bananas.\n        # Speed sequence starts at 1, ends at 1, changes by ±1 each step.\n        # For a peak speed v, minimum bananas eaten in T = 2v-1 seconds is v^2.\n        # Find smallest v such that v^2 >= n.\n        v = 1\n        while v * v < n:\n            v += 1\n        if v * v == n:\n            out.append(str(2 * v - 1))\n        else:\n            out.append(str(2 * v - 2))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

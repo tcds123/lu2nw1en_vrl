@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    s = int(next(it))\n    \n    max_time = 0\n    \n    for _ in range(n):\n        f = int(next(it))\n        t = int(next(it))\n        arrival_time = f + t\n        if arrival_time > max_time:\n            max_time = arrival_time\n    \n    if max_time > s:\n        print(max_time)\n    else:\n        print(s)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

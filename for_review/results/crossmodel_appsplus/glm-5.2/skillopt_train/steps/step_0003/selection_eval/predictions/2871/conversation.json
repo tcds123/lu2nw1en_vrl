@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        voters = []\n        for i in range(n):\n            m = int(data[idx]); idx += 1\n            p = int(data[idx]); idx += 1\n            voters.append((m, p))\n        \n        voters.sort()\n        heap = []\n        ans = 0\n        bought = 0\n        i = 0\n        # Process from highest m down to 0\n        for current_m in range(n - 1, -1, -1):\n            # Add all voters with m == current_m to the heap\n            while i < n and voters[i][0] == current_m:\n                heapq.heappush(heap, voters[i][1])\n                i += 1\n            # We need at least current_m + 1 voters bought to satisfy this group\n            need = current_m + 1\n            while bought < need:\n                ans += heapq.heappop(heap)\n                bought += 1\n        \n        out.append(str(ans))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

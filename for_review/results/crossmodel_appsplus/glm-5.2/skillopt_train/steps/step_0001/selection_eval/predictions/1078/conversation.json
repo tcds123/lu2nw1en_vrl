@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n\n    if n == 1:\n        print(1)\n        return\n\n    # For K >= 2, the operation is reversible and can generate any configuration\n    # reachable from the all-zero string. The reachable set is determined by\n    # the parity invariant: sum_{i=1}^{n-1} (i * x_i) mod 2, where x_i is the\n    # i-th character (0-indexed). The all-zero string has invariant 0.\n    # Flipping a segment [l, r] (0-indexed, length L = r-l+1) changes the\n    # invariant by (L*(L-1)//2) mod 2. For L >= 2, this is 0 when L is odd\n    # (since L-1 is even) and 1 when L is even (since L-1 is odd).\n    # Thus, if the string has invariant 0, K = n is achievable.\n    # Otherwise, the maximum K is n-1, because we can always flip a prefix\n    # of length n-1 (even length, changes invariant by 1) to reach invariant 0,\n    # and then solve using operations of length at least n-1.\n    inv = 0\n    for i in range(n - 1):\n        if s[i] == '1':\n            inv ^= (i & 1)\n\n    if inv == 0:\n        print(n)\n    else:\n        print(n - 1)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n9\n--- want ---\n8"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef longestValidParentheses(s: str) -> int:\n    max_len = 0\n    stack = [-1]\n    for i, ch in enumerate(s):\n        if ch == '(':\n            stack.append(i)\n        else:\n            stack.pop()\n            if not stack:\n                stack.append(i)\n            else:\n                cur_len = i - stack[-1]\n                if cur_len > max_len:\n                    max_len = cur_len\n    return max_len\n\ndef solve() -> None:\n    data = sys.stdin.read()\n    if not data:\n        print(0)\n        return\n    s = data.strip()\n    print(longestValidParentheses(s))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n[2]"
+  }
+]

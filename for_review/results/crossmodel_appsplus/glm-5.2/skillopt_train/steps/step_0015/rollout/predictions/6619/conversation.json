@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); sx = int(data[idx+1]); sy = int(data[idx+2])\n        ex = int(data[idx+3]); ey = int(data[idx+4])\n        bx = int(data[idx+5]); by = int(data[idx+6])\n        idx += 7\n        \n        # BFS on n x n grid avoiding bomb\n        visited = [[False] * (n + 1) for _ in range(n + 1)]\n        q = deque()\n        q.append((sx, sy, 0))\n        visited[sx][sy] = True\n        \n        result = 0\n        while q:\n            cx, cy, d = q.popleft()\n            if cx == ex and cy == ey:\n                result = d\n                break\n            for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)):\n                nx, ny = cx + dx, cy + dy\n                if 1 <= nx <= n and 1 <= ny <= n and not visited[nx][ny] and not (nx == bx and ny == by):\n                    visited[nx][ny] = True\n                    q.append((nx, ny, d + 1))\n        \n        out.append(str(result))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

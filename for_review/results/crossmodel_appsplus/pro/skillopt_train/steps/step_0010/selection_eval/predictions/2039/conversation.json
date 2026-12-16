@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    it = iter(data)\n    q = int(next(it))\n    out = []\n\n    for _ in range(q):\n        n = int(next(it))\n        a = [int(next(it)) for __ in range(n)]\n        \n        # val -> list of positions where it appears\n        pos = [[] for _ in range(n + 1)]\n        for i, v in enumerate(a):\n            pos[v].append(i)\n        \n        # next_pos[i] = the index of the next occurrence of the same value as a[i], or n if none\n        next_pos = [n] * n\n        occ_ptr = [0] * (n + 1)\n        for i, v in enumerate(a):\n            occ_ptr[v] += 1\n            if occ_ptr[v] < len(pos[v]):\n                next_pos[i] = pos[v][occ_ptr[v]]\n        \n        # dp[i] = the index right after the smallest stack exterminable subarray starting at i,\n        #         or -1 if not possible\n        dp = [-1] * (n + 1)\n        dp[n] = n  # empty subarray\n        \n        for i in range(n - 1, -1, -1):\n            j = dp[i + 1]\n            if j == -1:\n                continue\n            if j < n and a[i] == a[j]:\n                dp[i] = dp[j + 1] if j + 1 <= n else n\n            elif next_pos[i] < n and next_pos[i] < j:\n                # try to match with next occurrence of a[i] before j\n                k = next_pos[i]\n                if dp[k + 1] == j:\n                    dp[i] = dp[k + 1] if k + 1 <= n else n\n        \n        ans = sum(1 for i in range(n) if dp[i] != -1 and dp[i] > i)\n        out.append(str(ans))\n    \n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n0\n0\n--- want ---\n4\n1\n8"
+  }
+]

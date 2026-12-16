@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The problem asks us to simulate a Connect Four game. We read a list of moves, drop pieces into a 6x7 grid, and check after each move whether the current player has four in a row (horizontally, vertically, or diagonally). We return the winner's color or \"Draw\".\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    # Parse the input: it may be a Python-like list or just whitespace/line separated tokens\n    tokens = []\n    if data.startswith('['):\n        # Remove brackets and quotes, split by comma\n        inner = data[1:-1] if data.endswith(']') else data[1:]\n        tokens = [t.strip().strip('\"').strip(\"'\") for t in inner.split(',') if t.strip()]\n    else:\n        tokens = [t.strip().strip('\"').strip(\"'\") for t in data.split() if t.strip()]\n    \n    grid = [['' for _ in range(7)] for _ in range(6)]\n    col_height = [0] * 7\n    \n    for token in tokens:\n        if '_' not in token:\n            continue\n        col_str, color = token.split('_')\n        col = ord(col_str[0].upper()) - ord('A')\n        if col < 0 or col > 6:\n            continue\n        if col_height[col] >= 6:\n            continue\n        row = col_height[col]\n        grid[row][col] = color\n        col_height[col] += 1\n        \n        # Check for win\n        directions = [(0, 1), (1, 0), (1, 1), (1, -1)]\n        for dr, dc in directions:\n            count = 1\n            # Forward\n            r, c = row + dr, col + dc\n            while 0 <= r < 6 and 0 <= c < 7 and grid[r][c] == color:\n                count += 1\n                r += dr\n                c += dc\n            # Backward\n            r, c = row - dr, col - dc\n            while 0 <= r < 6 and 0 <= c < 7 and grid[r][c] == color:\n                count += 1\n                r -= dr\n                c -= dc\n            if count >= 4:\n                print(color)\n                return\n    \n    print(\"Draw\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nYellow\n--- want ---\n['\"Yellow\"']"
+  }
+]

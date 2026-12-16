@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        b = int(data[idx]); p = int(data[idx+1]); f = int(data[idx+2]); idx += 3\n        h = int(data[idx]); c = int(data[idx+1]); idx += 2\n        burgers = b // 2\n        best = 0\n        for x in range(burgers + 1):\n            y = burgers - x\n            hp = min(x, p) * h\n            cp = min(y, f) * c\n            best = max(best, hp + cp)\n        out.append(str(best))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

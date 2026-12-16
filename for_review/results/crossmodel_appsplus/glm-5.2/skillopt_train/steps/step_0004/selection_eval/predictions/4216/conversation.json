@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = list(map(int, data[2:2 + n]))\n    \n    mask = (1 << k) - 1\n    total = n * (n + 1) // 2\n    \n    # Prefix XORs\n    pref = [0] * (n + 1)\n    for i in range(n):\n        pref[i + 1] = pref[i] ^ a[i]\n    \n    # For each prefix, we choose between x and x^mask.\n    # We want to minimize the number of pairs (i, j) with i < j\n    # such that chosen_pref[i] == chosen_pref[j].\n    # Greedy: for each value, keep the smaller group.\n    \n    cnt = {}\n    for i in range(n + 1):\n        x = pref[i]\n        y = x ^ mask\n        if x <= y:\n            key = x\n        else:\n            key = y\n        cnt[key] = cnt.get(key, 0) + 1\n    \n    bad = 0\n    for c in cnt.values():\n        half = c // 2\n        bad += half * (half - 1) // 2\n        other = c - half\n        bad += other * (other - 1) // 2\n    \n    print(total - bad)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

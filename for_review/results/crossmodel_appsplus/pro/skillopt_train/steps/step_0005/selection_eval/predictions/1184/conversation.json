@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    x1 = int(next(it)); y1 = int(next(it))\n    x2 = int(next(it)); y2 = int(next(it))\n    \n    # Distances squared for each flower to fountain 1 and fountain 2\n    d1 = [0] * n\n    d2 = [0] * n\n    for i in range(n):\n        fx = int(next(it)); fy = int(next(it))\n        d1[i] = (fx - x1) ** 2 + (fy - y1) ** 2\n        d2[i] = (fx - x2) ** 2 + (fy - y2) ** 2\n    \n    # We sort flowers by distance to fountain 1 ascending\n    # For each possible r1^2 = d1[i], all flowers with d1 <= that value are covered by fountain 1.\n    # The remaining flowers must be covered by fountain 2 -> r2^2 = max of their d2.\n    # Also consider case where r1=0 (only fountain 2) and r2=0 (only fountain 1).\n    indices = list(range(n))\n    indices.sort(key=lambda i: d1[i])\n    \n    ans = float('inf')\n    # Suffix maximum of d2: for a given i, we need max d2 for flowers from i to n-1\n    suf_max = [0] * (n + 1)\n    suf_max[n] = 0\n    for i in range(n - 1, -1, -1):\n        suf_max[i] = max(suf_max[i + 1], d2[indices[i]])\n    \n    # Option: all flowers by fountain 1 -> r2 = 0\n    ans = min(ans, max(d1))\n    # Option: all flowers by fountain 2 -> r1 = 0\n    ans = min(ans, max(d2))\n    \n    # Now consider splitting at some point\n    # For each prefix (i from 0 to n-1), r1^2 = d1[indices[i]], r2^2 = suf_max[i+1]\n    for i in range(n):\n        r1_sq = d1[indices[i]]\n        r2_sq = suf_max[i + 1]\n        ans = min(ans, r1_sq + r2_sq)\n    \n    # Also consider r1 = 0, which is covered by max(d2) above, but also check when r1^2 is set to a value smaller than all d1? \n    # Actually our loop covers cases where r1_sq = d1[indices[i]] for each i, and r2_sq = max of d2 of flowers not covered.\n    # Since d1 may have duplicates, it still works.\n    \n    sys.stdout.write(str(ans))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

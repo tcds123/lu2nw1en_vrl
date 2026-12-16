@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    w = list(map(int, data[1:1+n]))\n    s = data[1+n]\n    \n    # Pair each width with its original row index (1-based)\n    seats = [(w[i], i+1) for i in range(n)]\n    # Sort by width ascending for introverts\n    seats.sort(key=lambda x: x[0])\n    \n    # Stack of empty rows (introverts pick from smallest width)\n    # We'll iterate through sorted seats when needed\n    intro_index = 0\n    \n    # Max-heap for rows with exactly one occupied seat (extroverts pick largest width)\n    # Python heapq is min-heap, so we store negative width\n    import heapq\n    avail = []\n    \n    res = []\n    for ch in s:\n        if ch == '0':\n            # Introvert: take smallest empty row\n            w_val, row = seats[intro_index]\n            intro_index += 1\n            res.append(str(row))\n            # This row now has one occupied seat, available for extroverts\n            heapq.heappush(avail, (-w_val, row))\n        else:\n            # Extrovert: take row with largest width among those with one occupied seat\n            neg_w, row = heapq.heappop(avail)\n            res.append(str(row))\n    \n    sys.stdout.write(' '.join(res))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

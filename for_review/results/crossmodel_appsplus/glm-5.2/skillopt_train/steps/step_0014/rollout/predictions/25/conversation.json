@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    idx = 0\n    q = int(data[idx].strip())\n    idx += 1\n    out = []\n    for _ in range(q):\n        while idx < len(data) and data[idx].strip() == '':\n            idx += 1\n        n = int(data[idx].strip())\n        idx += 1\n        while idx < len(data) and data[idx].strip() == '':\n            idx += 1\n        s = data[idx].strip()\n        idx += 1\n        \n        # Try: first part = s[0:i], second part = s[i:n]\n        # Need s[0:i] < s[i:n] as integers\n        found = False\n        for i in range(1, n):\n            a = s[:i]\n            b = s[i:]\n            # Compare as integers (strings of digits 1-9, no leading zeros)\n            if len(a) < len(b) or (len(a) == len(b) and a < b):\n                out.append(\"YES\")\n                out.append(\"2\")\n                out.append(a + \" \" + b)\n                found = True\n                break\n        \n        if not found:\n            out.append(\"NO\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

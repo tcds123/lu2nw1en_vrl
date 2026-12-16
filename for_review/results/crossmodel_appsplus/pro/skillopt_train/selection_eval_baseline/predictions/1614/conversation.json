@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    n = int(data)\n    # The lucky digits are 7 and 8.\n    # Number of lucky numbers of length k is 2^k.\n    # Total unique lucky numbers with length <= n is sum_{k=1}^{n} 2^k.\n    # Sum = 2^(n+1) - 2.\n    total = (1 << (n + 1)) - 2\n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

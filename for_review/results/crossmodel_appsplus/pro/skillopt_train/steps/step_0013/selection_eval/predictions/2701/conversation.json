@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import defaultdict\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    t = data[1]\n    n = len(s)\n    \n    mapping = {}\n    pairs = {}\n    used = set()\n    \n    for i in range(n):\n        a = s[i]\n        b = t[i]\n        if a != b:\n            if a in mapping:\n                if mapping[a] != b:\n                    print(-1)\n                    return\n            else:\n                mapping[a] = b\n            if b in mapping:\n                if mapping[b] != a:\n                    print(-1)\n                    return\n            else:\n                mapping[b] = a\n    \n    # Check consistency and build pairs\n    for a, b in mapping.items():\n        if a < b:\n            if mapping.get(b) != a:\n                print(-1)\n                return\n            pairs[a] = b\n    \n    # Ensure each letter appears at most once (automatically satisfied by construction)\n    # Just output\n    k = len(pairs)\n    print(k)\n    for a, b in pairs.items():\n        print(a, b)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\na b\n--- want ---\n-1"
+  }
+]

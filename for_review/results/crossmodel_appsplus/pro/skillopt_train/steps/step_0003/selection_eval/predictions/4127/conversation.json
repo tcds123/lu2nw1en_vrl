@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    \n    a = [int(next(it)) for _ in range(n)]\n    \n    # dp[pos][rem][used] — not feasible for n up to 200k and m up to 200k\n    # Instead, for each remainder target r in 0..k-1, we want:\n    # max length of subarray where we can turn all numbers into rem r using <= m total ops.\n    # cost to turn a_i into r: the number of +1/-1 needed to make a_i mod k == r ?\n    # Actually, we can do many operations anywhere.\n    # For a fixed remainder r, we want longest window [l..r] such that sum_{i=l}^{r} cost(a_i, r) <= m\n    # where cost(x, r) = min((r - x % k) mod k, k - (r - x % k) mod k) )\n    # Actually we can change x by +-1 arbitrarily many times; the cost modulo k is the cyclic distance.\n    x_mod = [x % k for x in a]\n    # Precompute costs for all remainders 0..k-1\n    # Since k <= 7, we can just do sliding window for each remainder.\n    ans = 0\n    for r in range(k):\n        # cost[i] = distance from a[i]%k to r\n        cost = [min((r - xm) % k, (k - (r - xm) % k)) for xm in x_mod]\n        left = 0\n        cur_sum = 0\n        for right in range(n):\n            cur_sum += cost[right]\n            while cur_sum > m and left <= right:\n                cur_sum -= cost[left]\n                left += 1\n            if right - left + 1 > ans:\n                ans = right - left + 1\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

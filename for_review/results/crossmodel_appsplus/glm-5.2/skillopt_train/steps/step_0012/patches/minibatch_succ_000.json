@@ -1,0 +1,30 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Dual-direction pass (left-to-right and right-to-left) to compute per-position constraints, then take element-wise max — used for sign-sequence and similar bidirectional constraint problems",
+    "Sliding window minimum/maximum sum over fixed-length windows to find bottleneck capacity in O(n)",
+    "DSU 'next unfilled' pointer to skip already-processed positions during range fill, ensuring each position is touched at most once across all operations",
+    "Segment tree for range OR (or range AND) queries with point updates, combined with bitmask encoding of small category sets"
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and represent generalizable techniques not yet covered in the skill document. The dual-direction pass is a clean O(n) technique for bidirectional constraints. The sliding window is a fundamental pattern that appeared in the frog river problem. The DSU skip-pointer and segment tree with bitmask are powerful data structure patterns for range-fill and range-aggregate queries that generalize beyond their specific tasks.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "### Dual-Direction Pass for Bidirectional Constraints\nWhen each position's value depends on constraints from both left and right neighbors (e.g., sign sequences like `<`, `>`, `=`), compute two arrays: one left-to-right and one right-to-left, then take the element-wise max:\n```python\nleft = [1] * (n + 1)\nfor j in range(n):\n    if s[j] == '<': left[j+1] = left[j] + 1\n    elif s[j] == '>': left[j+1] = 1\n    else: left[j+1] = left[j]\nright = [1] * (n + 1)\nfor j in range(n-1, -1, -1):\n    if s[j] == '>': right[j] = right[j+1] + 1\n    elif s[j] == '<': right[j] = 1\n    else: right[j] = right[j+1]\nans = max(max(left[j], right[j]) for j in range(n+1))\n```\nThis is O(n) and avoids complex DP. The answer is the maximum value at any position."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Binary Search on Answer with Greedy Feasibility",
+        "content": "### Sliding Window for Bottleneck Capacity\nWhen the answer is determined by the tightest constraint over all fixed-length windows (e.g., each frog must land on at least one stone in every window of length `l`), compute the sum of each window and take the minimum:\n```python\nwindow_sum = sum(a[:l])\nans = window_sum\nfor i in range(l, n):\n    window_sum += a[i] - a[i - l]\n    ans = min(ans, window_sum)\n```\nThis is O(n) and converts a seemingly complex flow/capacity problem into a simple running-minimum."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Bitmask Subset DP for Small Category Counts",
+        "content": "### DSU Skip-Pointer for Range Fill on Empty Positions\nWhen operations fill empty positions in a range and each position is filled at most once, use a DSU \"next unfilled\" pointer to skip already-filled positions. This ensures O(n α(n)) total work across all fill operations instead of O(n²):\n```python\nparent = list(range(n + 2))\ndef find(x):\n    while parent[x] != x:\n        parent[x] = parent[parent[x]]\n        x = parent[x]\n    return x\n# Fill empty positions in [l, r]:\npos = find(l)\nwhile pos <= r:\n    # process position pos\n    parent[pos] = pos + 1  # mark as filled\n    pos = find(pos + 1)\n```\n\n### Segment Tree for Range Bitwise OR/AND with Point Updates\nWhen querying whether any element in a range satisfies a property (e.g., has a prime factor), encode properties as bitmask flags per position and use a segment tree for range OR queries. Range OR tells you which properties appear anywhere in the range:\n```python\nsize = 1\nwhile size < n: size *= 2\nseg = [0] * (2 * size)\ndef point_set(pos, val):\n    pos += size; seg[pos] = val; pos //= 2\n    while pos >= 1:\n        seg[pos] = seg[2*pos] | seg[2*pos+1]; pos //= 2\ndef range_or(l, r):\n    l += size; r += size; res = 0\n    while l <= r:\n        if l & 1: res |= seg[l]; l += 1\n        if not (r & 1): res |= seg[r]; r -= 1\n        l //= 2; r //= 2\n    return res\n```\nCombine with DSU skip-pointer for efficient range-fill-then-query patterns. Popcount of the OR result gives the count of distinct properties present."
+      }
+    ]
+  },
+  "source_type": "success"
+}

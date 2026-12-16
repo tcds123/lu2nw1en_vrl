@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    adj = [[] for _ in range(n + 1)]\n    indeg = [0] * (n + 1)\n    \n    for _ in range(m):\n        a = int(next(it))\n        b = int(next(it))\n        adj[a].append(b)\n        indeg[b] += 1\n        \n    # Kahn's algorithm for topological sort\n    from collections import deque\n    q = deque()\n    for v in range(1, n + 1):\n        if indeg[v] == 0:\n            q.append(v)\n            \n    order = []\n    while q:\n        v = q.popleft()\n        order.append(v)\n        for nb in adj[v]:\n            indeg[nb] -= 1\n            if indeg[nb] == 0:\n                q.append(nb)\n                \n    if len(order) != n:\n        print(-1)\n    else:\n        print(' '.join(map(str, order)))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1 2\n--- want ---\n2 1"
+  }
+]

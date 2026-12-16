@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    w = int(data[0])\n    l = int(data[1])\n    a = list(map(int, data[2:2 + w - 1]))\n    # The answer is the minimum sum of stones in any window of length l.\n    # Each frog must land on at least one stone in every window of l consecutive\n    # positions, so the number of frogs is bounded by the total stones in each\n    # such window. The tightest bound is achievable.\n    window_sum = sum(a[:l])\n    ans = window_sum\n    for i in range(l, w - 1):\n        window_sum += a[i] - a[i - l]\n        if window_sum < ans:\n            ans = window_sum\n    sys.stdout.write(str(ans) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

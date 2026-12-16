@@ -1,0 +1,37 @@
+{
+  "batch_size": 7,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 4,
+      "description": "Trajectories 1, 3, 4, 7 terminated with nonzero returncode=1 due to truncated code blocks, syntactic errors, or massive non-code rambling replacing the solution."
+    },
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 3,
+      "description": "Trajectories 2, 5, 6 produced wrong outputs on algorithmic or simulation problems (off-by-one in DSU activation/greedy, DP min value initialization, and simulation time calculation)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch has two major failure classes: (1) truncated/non-code output (4 trajectories), which indicates agents still output non-code rambling, commentary, or cut-off code blocks. (2) Algorithmic errors in simulation and DP tasks (3 trajectories) – specifically an off-by-one in DSU-based activation for streak problems, incorrect min DP initialization leading to wrong answers, and simulation loop end-time miscalculation. Edits 1-3 target the algorithmic pitfalls by adding a general off-by-one/initialization checklist and a simulation-time advancement pattern. Edit 4 adds an explicit guard to catch and delete non-code rambling immediately, reinforcing the existing anti-ramble instructions.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Simulation and Time Advancement\n- When simulating time steps and sending messages, if messages are sent at the beginning of a second and arrivals happen during that same second, ensure the current time `t` correctly reflects the send order. Specifically, a message sent at second `t` means the sending is completed at `t`, so the next available send is at `t+1`. Advance `time` only after processing both arrival and sending for the current second to avoid off-by-one errors in last-sent time.\n- Always test simulation logic with examples where tasks arrive at non-consecutive times to verify that idle time advances correctly.\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## DP Initialization for Min/Max Problems\n- When computing minimum/maximum values via DP, initialize `min` states to `INF = 10**9` (or larger) and `max` states to `-INF`. Clearly separate invalid states from valid zero-valued states. Before using a DP value, check it is not the sentinel to avoid propagating invalid states and getting wrong answers (e.g., reporting a smaller min than possible because INF + 1 was used).\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## DSU / Active-Point Activation Traps\n- When processing thresholds in decreasing order and activating positions that satisfy conditions (e.g., `max_run >= x`), ensure that positions are activated for the correct threshold. If a position only becomes valid when `max_run == x`, it must be activated AFTER the DP for threshold `x` has been computed, not before. Off-by-one in activation order can cause a position to be incorrectly used for threshold `x` when its `max_run` is exactly `x-1`, leading to over-counting.\n- Double-check the loop direction: usually process `x` from n down to 1, and activate entries with value exactly `x` before computing `ans[x]` (or after depending on condition).\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## Emergency Non-Code Purge Protocol\n- The moment you realize you are outputting natural-language text, roleplay, or any content outside the code block, STOP generating tokens immediately. DELETE all non-code text you have produced so far. Then write only the complete, valid Python solution inside a single ```python ... ``` block and ensure the closing ``` is the final characters of your response.\n"
+      }
+    ]
+  },
+  "source_type": "failure"
+}

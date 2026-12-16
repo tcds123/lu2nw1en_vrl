@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    \n    # Prefix sums: pref[i] = sum of a[0..i-1], pref[0] = 0\n    # A subarray a[l..r] (0-indexed, inclusive) has sum = pref[r+1] - pref[l].\n    # A subarray a[l..r] is \"good\" iff for every sub-subarray a[i..j] with\n    # l <= i <= j <= r, pref[j+1] - pref[i] != 0, i.e. pref[j+1] != pref[i].\n    # This means all prefix sums pref[l], pref[l+1], ..., pref[r+1] are distinct.\n    #\n    # We count good subarrays by, for each right endpoint r, finding the smallest\n    # left endpoint L[r] such that pref[L[r]], ..., pref[r+1] are all distinct.\n    # Then the number of good subarrays ending at r is r - L[r] + 1.\n    #\n    # L[r] = max(L[r-1], last_occ[pref[r+1]] + 1), where last_occ tracks the most\n    # recent index where each prefix sum value was seen.\n    \n    pref = 0\n    last_occ = {0: 0}  # pref[0] = 0 seen at index 0\n    L = 0\n    ans = 0\n    \n    for r in range(n):\n        pref += a[r]\n        idx = r + 1  # this is pref[idx]\n        if pref in last_occ:\n            L = max(L, last_occ[pref] + 1)\n        ans += r - L + 1\n        last_occ[pref] = idx\n    \n    sys.stdout.write(str(ans))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

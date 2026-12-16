@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    if n == 0:\n        sys.stdout.write(\"0 0\\n\")\n        return\n    \n    # Find ring k: smallest k with k*(k+1)//2 >= n\n    lo, hi = 1, 2 * 10**9\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if mid * (mid + 1) // 2 >= n:\n            hi = mid\n        else:\n            lo = mid + 1\n    k = lo\n    \n    # Position in ring (0-indexed)\n    pos = n - (k - 1) * k // 2\n    \n    # Ring k starts at (k, 0) and has k steps\n    # Step i (0-indexed) goes from (k-i, i) to (k-i-1, i)\n    # After pos steps, we are at (k-pos, pos)\n    x = k - pos\n    y = pos\n    \n    sys.stdout.write(f\"{x} {y}\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n939 48\n--- want ---\n-33 806"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 998244353\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = [int(x) % MOD for x in data[1:n+1]]\n    \n    pow2 = [1] * (n + 1)\n    for i in range(1, n + 1):\n        pow2[i] = (pow2[i-1] * 2) % MOD\n    \n    ans = 0\n    for i in range(1, n + 1):\n        # coefficient of a_i in p * 2^{n-1}\n        if i == n:\n            coeff = pow2[n - 1]\n        else:\n            coeff = (pow2[n - i - 1] * (i + 1)) % MOD\n        ans = (ans + a[i-1] * coeff) % MOD\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n94\n--- want ---\n60"
+  }
+]

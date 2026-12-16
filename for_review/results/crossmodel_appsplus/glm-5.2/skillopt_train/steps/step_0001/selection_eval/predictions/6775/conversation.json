@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n\n    idx = 0\n    rows = []\n    while idx < len(data):\n        token = data[idx]\n        idx += 1\n        if all(ch in '01' for ch in token):\n            rows.append(token)\n        else:\n            break\n\n    if not rows:\n        print(0)\n        return\n\n    n = len(rows)\n    m = len(rows[0])\n    grid = [list(row) for row in rows]\n\n    count = 0\n    for i in range(n):\n        for j in range(m):\n            if grid[i][j] == '1':\n                count += 1\n                stack = [(i, j)]\n                grid[i][j] = '0'\n                while stack:\n                    x, y = stack.pop()\n                    if x + 1 < n and grid[x + 1][y] == '1':\n                        grid[x + 1][y] = '0'\n                        stack.append((x + 1, y))\n                    if x - 1 >= 0 and grid[x - 1][y] == '1':\n                        grid[x - 1][y] = '0'\n                        stack.append((x - 1, y))\n                    if y + 1 < m and grid[x][y + 1] == '1':\n                        grid[x][y + 1] = '0'\n                        stack.append((x, y + 1))\n                    if y - 1 >= 0 and grid[x][y - 1] == '1':\n                        grid[x][y - 1] = '0'\n                        stack.append((x, y - 1))\n\n    print(count)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n[0]"
+  }
+]

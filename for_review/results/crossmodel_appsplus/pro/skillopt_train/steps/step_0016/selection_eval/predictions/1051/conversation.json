@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    print(0)\n    exit()\nit = iter(data)\nt = int(next(it))\nout_lines = []\nfor _ in range(t):\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    # We simulate the process by maintaining the order of people as a list.\n    # pos[i] = index of person i in the current line.\n    line = []\n    total = 0\n    for i in range(1, n + 1):\n        target_right = a[i - 1]\n        if target_right == 0:\n            # insert at leftmost end\n            line.insert(0, i)\n        else:\n            # find target_right in line\n            idx = line.index(target_right)\n            # insert to its immediate right\n            # the new position is idx + 1\n            # cost = min(number of people to the left of insertion point, number to the right)\n            left_cnt = idx + 1  # people from index 0 to idx inclusive\n            right_cnt = len(line) - (idx + 1)  # people from idx+1 to end\n            cost = left_cnt if left_cnt < right_cnt else right_cnt\n            total += cost\n            line.insert(idx + 1, i)\n    out_lines.append(str(total))\nsys.stdout.write(\"\\n\".join(out_lines))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

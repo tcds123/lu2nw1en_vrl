@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    idx = 0\n    while idx < len(data) and data[idx].strip() == '':\n        idx += 1\n    if idx >= len(data):\n        print(\"no\")\n        return\n    n = int(data[idx].strip())\n    idx += 1\n    words = []\n    for _ in range(n):\n        while idx < len(data) and data[idx] == '':\n            idx += 1\n        if idx >= len(data):\n            print(\"no\")\n            return\n        words.append(data[idx])\n        idx += 1\n    while idx < len(data) and data[idx].strip() == '':\n        idx += 1\n    if idx >= len(data):\n        print(\"no\")\n        return\n    s = data[idx]\n    \n    pos = 0\n    L = len(s)\n    for w in words:\n        if pos + 1 >= L or s[pos] != '<' or s[pos+1] != '3':\n            print(\"no\")\n            return\n        pos += 2\n        for ch in w:\n            while pos < L and s[pos] != ch:\n                pos += 1\n            if pos >= L:\n                print(\"no\")\n                return\n            pos += 1\n    if pos + 1 >= L or s[pos] != '<' or s[pos+1] != '3':\n        print(\"no\")\n        return\n    print(\"yes\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nno\n--- want ---\nyes"
+  }
+]

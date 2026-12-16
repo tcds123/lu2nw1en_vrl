@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = list(map(int, data[2:2 + n]))\n    mask = (1 << k) - 1\n\n    # prefix XOR\n    p = [0] * (n + 1)\n    for i in range(n):\n        p[i + 1] = p[i] ^ a[i]\n\n    # For each prefix, we have two possible values: p[i] and p[i] ^ mask.\n    # We want to choose one value for each prefix to maximize the number of\n    # pairs (i, j) with i < j such that chosen[i] != chosen[j].\n    # Total pairs = n*(n+1)/2. We minimize pairs with equal values.\n    # Greedy: for each value group, assign to minimize same-value pairs.\n\n    from collections import defaultdict\n    groups = defaultdict(list)\n    for i in range(n + 1):\n        v = p[i]\n        comp = v ^ mask\n        key = min(v, comp)\n        groups[key].append((v, comp))\n\n    total_pairs = n * (n + 1) // 2\n    bad = 0\n    for key, lst in groups.items():\n        m = len(lst)\n        # Each element can be assigned to one of two values (v or comp).\n        # If v == comp (only when mask == 0, i.e., k == 0), all same.\n        if lst[0][0] == lst[0][1]:\n            bad += m * (m - 1) // 2\n        else:\n            # Count how many have first value == key\n            cnt = sum(1 for v, comp in lst if v == key)\n            # Assign cnt to one side, m - cnt to other to minimize same pairs\n            # But we can also flip: min same pairs = cnt*(cnt-1)//2 + (m-cnt)*(m-cnt-1)//2\n            # We want to split as evenly as possible, but cnt is fixed by original.\n            # Actually we can choose for each element independently which of the two values.\n            # To minimize same-value pairs, split as evenly as possible.\n            half = m // 2\n            bad += half * (half - 1) // 2 + (m - half) * (m - half - 1) // 2\n\n    print(total_pairs - bad)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

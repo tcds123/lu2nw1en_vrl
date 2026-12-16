@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Factorize independent subproblems: for expectation of product of independent random variables after a random process, the overall expectation is the product of expectations of each independent component (used in Trajectory 1 — prime power independence).",
+    "String sorting with custom comparator: for lexicographically smallest concatenation, sort strings using comparator `a+b < b+a` (used in Trajectory 3).",
+    "Subarray validity via prefix distinctness sliding window: maintain a `max_left` pointer that advances when a duplicate prefix sum is encountered, counting valid subarrays ending at each `r` (used in Trajectory 6).",
+    "Half-integer interval handling with difference array: multiply time by 2 to handle 0.5 unit gaps, then apply difference array + prefix sum to find maximum overlap (used in Trajectory 7)."
+  ],
+  "patch": {
+    "reasoning": "The batch contains several valuable algorithmic patterns that are not yet covered in the skill document. Pattern 1 (factorizing independent subproblems for expectation) is a powerful technique for many probability problems. Pattern 2 (custom comparator for sorting) is a classic greedy pattern for string concatenation problems. Pattern 3 (sliding window with prefix distinctness) generalizes to any problem where subarray validity depends on unique elements/values. Pattern 4 (half-integer interval handling) is a clean trick for scheduling with fractional gaps. All four patterns appear in single trajectories but are general enough to benefit future problems.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Independence Factorization for Expectations\n- When a Markov process acts independently on components of a state (e.g., prime powers of a number), the expected value of the product after k steps equals the product of the expectations of each independent component: E[Π X_i] = Π E[X_i]. This can reduce an exponential state space to linear per-component DP."
+      },
+      {
+        "op": "append",
+        "content": "## Lexicographic Ordering via Comparator\n- For problems asking for the lexicographically smallest concatenation of strings, sort with a comparator that compares `a+b` against `b+a`. Use `functools.cmp_to_key` with a function returning -1, 0, or 1."
+      },
+      {
+        "op": "append",
+        "content": "## Sliding Window with Validity Pointer\n- For counting subarrays where all prefix sums (or elements) must be distinct, maintain a pointer `max_left` representing the smallest allowed left boundary. When a duplicate value is encountered, advance `max_left` past the previous occurrence. The number of valid subarrays ending at `r` is `r - max_left`."
+      },
+      {
+        "op": "append",
+        "content": "## Half-Integer Interval Handling\n- When constraints involve 0.5-unit gaps (e.g., \"unavailable from S-0.5 to T\"), multiply all times by 2 to work purely with integers. Map [S-0.5, T) to [2S-1, 2T-1] and apply difference array + prefix sum to find maximum overlap or other statistics."
+      }
+    ]
+  },
+  "source_type": "success"
+}

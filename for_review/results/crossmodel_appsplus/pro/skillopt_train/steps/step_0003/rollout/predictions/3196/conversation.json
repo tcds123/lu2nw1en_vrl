@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    grid = []\n    for _ in range(n):\n        grid.append(list(next(it)))\n    \n    # Count how many placements each cell participates in\n    cnt = [[0]*n for _ in range(n)]\n    \n    # Horizontal placements\n    if k <= n:\n        for r in range(n):\n            for c in range(n - k + 1):\n                # Check if continuous segment of k cells all are '.'\n                ok = True\n                for i in range(k):\n                    if grid[r][c + i] == '#':\n                        ok = False\n                        break\n                if ok:\n                    for i in range(k):\n                        cnt[r][c + i] += 1\n    \n    # Vertical placements\n    if k <= n:\n        for c in range(n):\n            for r in range(n - k + 1):\n                ok = True\n                for i in range(k):\n                    if grid[r + i][c] == '#':\n                        ok = False\n                        break\n                if ok:\n                    for i in range(k):\n                        cnt[r + i][c] += 1\n    \n    max_val = -1\n    ans_r = ans_c = 1\n    for r in range(n):\n        for c in range(n):\n            if cnt[r][c] > max_val:\n                max_val = cnt[r][c]\n                ans_r = r + 1\n                ans_c = c + 1\n    print(ans_r, ans_c)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

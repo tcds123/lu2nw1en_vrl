@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    # For each of the 26 letters c, inserting c into s produces (n+1) strings.\n    # Duplicates occur when c equals s[i] and we insert c right before position i:\n    #   s[:i] + c + s[i:]  ==  s[:i] + s[i] + s[i+1:]  (since c == s[i])\n    # Each such (c, i) pair gives one duplicate. Total distinct = 26*(n+1) - n.\n    ans = 26 * (n + 1) - n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

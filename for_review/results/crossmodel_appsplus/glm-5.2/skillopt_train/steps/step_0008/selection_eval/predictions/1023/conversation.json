@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    MOD = 10**9 + 7\n    \n    # If the string contains 'c' or 'k', it's not a unique string\n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n    \n    # Count ways: each 'ff' can be either 'ff' or 'c', each 'gg' can be either 'gg' or 'k'\n    # Group consecutive 'f's and 'g's; for a run of length L, number of ways is Fibonacci(L)\n    # Total ways = product of ways for each run\n    \n    # Precompute Fibonacci up to 10^5\n    n = len(s)\n    fib = [0] * (n + 2)\n    fib[0] = 1\n    fib[1] = 1\n    for i in range(2, n + 1):\n        fib[i] = (fib[i-1] + fib[i-2]) % MOD\n    \n    result = 1\n    i = 0\n    while i < n:\n        if s[i] == 'f' or s[i] == 'g':\n            j = i\n            while j < n and s[j] == s[i]:\n                j += 1\n            length = j - i\n            result = (result * fib[length]) % MOD\n            i = j\n        else:\n            i += 1\n    \n    print(result)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

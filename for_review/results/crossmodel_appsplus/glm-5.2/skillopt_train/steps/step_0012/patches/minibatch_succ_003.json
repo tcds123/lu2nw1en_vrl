@@ -1,0 +1,20 @@
+{
+  "batch_size": 3,
+  "success_patterns": [
+    "Precompute prefix sums for O(1) range-sum queries instead of O(n) per query",
+    "Check for degenerate parameter values (e.g., M=1, N=1) before applying general formula to avoid division-by-zero or incorrect modular inverse",
+    "Compute modular inverse via Fermat's little theorem pow(x, MOD-2, MOD) and precompute factorials/inverses for combinatorial sums",
+    "Reduce range-overlap feasibility to interval intersection check: two ranges [lo1,hi1] and [lo2,hi2] overlap iff lo1 <= hi2 and lo2 <= hi1"
+  ],
+  "patch": {
+    "reasoning": "All three successful trajectories share a common meta-pattern: they identify the core mathematical structure (combinatorial sum, prefix-sum range query, interval-overlap check) and implement it directly with proper edge-case guards. The skill document covers prefix sums implicitly via 'running extremum' but doesn't explicitly mention the prefix-sum-for-range-query pattern. The interval-overlap check is a broadly applicable pattern not currently covered. The degenerate-parameter guard pattern (M=1 in trajectory 1) reinforces the existing 'Handle Boundary Values' section but specifically for modular arithmetic contexts. The modular inverse computation pattern is used in trajectory 1 and is broadly applicable for competitive programming.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Telescoping Sum Simplification",
+        "content": "### Prefix Sum for Range Queries\nWhen answering multiple range-sum queries (e.g., sum of elements from index Q1 to Q2), precompute a prefix sum array in O(n) and answer each query in O(1): `prefix[i] = prefix[i-1] + a[i]`, then `sum(l, r) = prefix[r] - prefix[l-1]`. This converts O(n) per query to O(1). Handle queries where Q1 > Q2 by normalizing: `l, r = min(q1, q2), max(q1, q2)`.\n\n### Interval Overlap Feasibility Check\nWhen checking whether two ranges [lo1, hi1] and [lo2, hi2] can simultaneously be satisfied (e.g., total weight falls in both a computed range and a given range), test for overlap: ranges overlap iff `lo1 <= hi2 and lo2 <= hi1`. This avoids enumerating all possible values. Common application: each item has range [a-b, a+b], total range is [n*(a-b), n*(a+b)], check if this overlaps with the target range [c-d, c+d].\n\n### Modular Inverse and Combinatorial Sums\nWhen computing sums involving binomial coefficients modulo a prime, use Fermat's little theorem for modular inverse: `inv(x) = pow(x, MOD-2, MOD)`. Compute C(n, k) iteratively: `C(n, k+1) = C(n, k) * (n-k) * inv(k+1) % MOD`. For sums of the form `S = sum_{j=0}^{K} C(n, j) * w^j`, iterate j from 0 to K, maintaining running `comb` and `pow_w` values. **Guard degenerate cases** before computing inverses: if a parameter value makes the inverse undefined (e.g., M-1 = 0 when M=1), handle that case separately before the general formula."
+      }
+    ]
+  },
+  "source_type": "success"
+}

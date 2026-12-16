@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    it = iter(data)\n    T = int(next(it))\n    out = []\n    for _ in range(T):\n        N = int(next(it))\n        K = int(next(it))\n        H = [int(next(it)) for _ in range(N)]\n        H.sort(reverse=True)\n        total = sum(H)\n        if total < 2 * K:\n            out.append(\"-1\")\n            continue\n        \n        # dp[a] = min boxes to achieve exactly height a in one tower\n        # We want two towers each >= K, so we look for min boxes for tower1 >= K \n        # such that total - (sum of boxes in tower1) >= K.\n        # We do dp via knapsack, tracking min boxes.\n        INF = 10**9\n        max_sum = total\n        dp = [INF] * (total + 1)\n        dp[0] = 0\n        for h in H:\n            for s in range(total - h, -1, -1):\n                if dp[s] != INF:\n                    nd = dp[s] + 1\n                    ns = s + h\n                    if nd < dp[ns]:\n                        dp[ns] = nd\n        \n        ans = INF\n        for s in range(K, total + 1):\n            if total - s >= K and dp[s] != INF:\n                ans = min(ans, dp[s])\n        out.append(str(ans) if ans != INF else \"-1\")\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n2\n1\n--- want ---\n7\n2"
+  }
+]

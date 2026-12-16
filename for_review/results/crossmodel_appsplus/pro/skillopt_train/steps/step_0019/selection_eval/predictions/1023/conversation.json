@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    # If s contains 'c' or 'k', it is not a unique string -> answer 0\n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n\n    n = len(s)\n    # dp[i] = number of ways for prefix of length i (0..n)\n    # We can use O(n) DP.\n    # The transformations are:\n    # In the given unique string:\n    # 'c' -> \"ff\", so in the unique string we see \"ff\" but it could have been 'c' or \"ff\"\n    # 'k' -> \"gg\", so \"gg\" can be 'k' or \"gg\"\n    # All other characters map to themselves.\n    # So when parsing the unique string, we look for \"ff\" and \"gg\" patterns.\n    dp = [0] * (n + 1)\n    dp[0] = 1\n    for i in range(1, n + 1):\n        # single character always possible if it's not 'c' or 'k', but we already excluded those from input\n        # So any single character can be itself.\n        dp[i] = dp[i - 1]  # take character s[i-1] as itself\n        \n        if i >= 2:\n            two_char = s[i-2:i]  # substring of length 2 ending at i\n            if two_char == \"ff\":\n                # \"ff\" could be from original 'c' -> \"ff\", or original \"ff\"\n                dp[i] = (dp[i] + dp[i - 2]) % MOD\n            elif two_char == \"gg\":\n                dp[i] = (dp[i] + dp[i - 2]) % MOD\n            # else: no special two-char rule applies\n        dp[i] %= MOD\n\n    print(dp[n] % MOD)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

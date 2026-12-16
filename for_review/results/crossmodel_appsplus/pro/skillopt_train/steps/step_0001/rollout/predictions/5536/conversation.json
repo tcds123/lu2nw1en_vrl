@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    A = [int(next(it)) for _ in range(N)]\n\n    # We use two pointers because XOR = SUM implies no overlapping 1 bits in the subarray.\n    # When we add a new element, we check if XOR == SUM for the whole segment.\n    # Since XOR <= SUM always, we can maintain a sliding window where condition holds.\n    # When adding A[r] breaks condition, we move l forward until it holds again.\n    ans = 0\n    l = 0\n    curr_xor = 0\n    curr_sum = 0\n\n    for r in range(N):\n        curr_xor ^= A[r]\n        curr_sum += A[r]\n        # If condition fails, we need to remove elements from left\n        while curr_xor != curr_sum and l <= r:\n            curr_xor ^= A[l]\n            curr_sum -= A[l]\n            l += 1\n        # Now all subarrays ending at r with start >= l are valid\n        ans += (r - l + 1)\n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef check(s, p):\n    i = (s // 50) % 475\n    for _ in range(25):\n        i = (i * 96 + 42) % 475\n        if 26 + i == p:\n            return True\n    return False\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    p = int(data[0])\n    x = int(data[1])\n    y = int(data[2])\n    \n    # We can only decrease score by unsuccessful hacks (50 points each)\n    # However, if current score is already >= y, we can consider it.\n    # We also can't go below y. So we try all possible starting scores\n    # that are reachable from x by subtracting multiples of 50, down to at least y.\n    \n    ans = float('inf')\n    \n    # Try all possible numbers of successful hacks (increasing score)\n    for s_hacks in range(0, 500):  # 500 is more than enough given constraints\n        score = x + 100 * s_hacks\n        \n        # Now we can also do unsuccessful hacks to reduce the score, but not below y\n        # The score must be >= y. Also, the score modulo 50 must match.\n        # Actually, we can subtract any multiple of 50 from score, as long as it stays >= y.\n        # So we need to find if there exists some t >= 0 such that:\n        # score - 50 * t >= y and check(score - 50 * t, p)\n        \n        # Since subtracting 50 doesn't change i (since (s-50)//50 = s//50 - 1, and mod 475 cycles),\n        # Actually, wait: i = (s div 50) mod 475. If we subtract 50, s//50 decreases by 1.\n        # So the sequence changes. But we can just enumerate all possible scores reachable\n        # from this score by subtracting 50 until we hit y.\n        \n        current = score\n        if current < y:\n            # We can only increase further with more successful hacks\n            continue\n        \n        # Iterate downwards\n        temp = current\n        while temp >= y:\n            if check(temp, p):\n                ans = min(ans, s_hacks)\n                break\n            temp -= 50\n    \n    # Output answer\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

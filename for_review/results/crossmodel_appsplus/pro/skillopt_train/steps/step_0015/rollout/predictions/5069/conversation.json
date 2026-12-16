@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    x_str = data.split()[0]\n    # Convert to list of digits\n    digits = list(x_str)\n    n = len(digits)\n    # Try to find the best number by decreasing the first non-zero digit after the first digit?\n    # We want to maximize digit sum. The optimal is often a number like 499...9 or 999...9\n    # We can consider making some digit smaller and the rest 9s.\n    best = x_str  # start with x itself\n    max_sum = sum(int(c) for c in x_str)\n    # Try to reduce a digit and set all following to 9\n    for i in range(n):\n        if digits[i] == '0':\n            continue\n        # decrease current digit by 1\n        new_digits = digits[:i] + [str(int(digits[i]) - 1)] + ['9'] * (n - i - 1)\n        # Remove leading zeros\n        num_str = ''.join(new_digits).lstrip('0')\n        if not num_str:\n            num_str = '0'\n        # compare sums\n        s = sum(int(c) for c in num_str)\n        if s > max_sum:\n            max_sum = s\n            best = num_str\n        elif s == max_sum:\n            # choose bigger integer\n            if int(num_str) > int(best):\n                best = num_str\n    # Also consider all 9s with one fewer digit\n    if n > 1:\n        num_str = '9' * (n - 1)\n        s = sum(int(c) for c in num_str)\n        if s > max_sum:\n            best = num_str\n        elif s == max_sum:\n            if int(num_str) > int(best):\n                best = num_str\n    print(best)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

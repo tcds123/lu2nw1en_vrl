@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    xs = []\n    ys = []\n    idx = 1\n    for _ in range(n):\n        x = int(data[idx]); y = int(data[idx+1])\n        idx += 2\n        xs.append(x)\n        ys.append(y)\n    \n    if n == 1:\n        print(-1)\n        return\n    \n    distinct_x = set(xs)\n    distinct_y = set(ys)\n    \n    if len(distinct_x) == 1 or len(distinct_y) == 1:\n        print(-1)\n        return\n    \n    width = max(distinct_x) - min(distinct_x)\n    height = max(distinct_y) - min(distinct_y)\n    print(width * height)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

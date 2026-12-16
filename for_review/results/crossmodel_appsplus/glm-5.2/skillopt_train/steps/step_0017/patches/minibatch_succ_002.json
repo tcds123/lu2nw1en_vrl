@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Enumerate over a small decision variable (e.g., number of completed tasks, removed items) and greedily optimize the remainder, taking the best over all choices",
+    "Group items by a key (e.g., compartment, category) and solve each group independently with a simple greedy, then sum results",
+    "Use prefix sums to convert range-sum DP transitions into O(1) queries, enabling O(n*k) instead of O(n^2) DP",
+    "Count positions by distance/category and greedily fill closest-first to find minimum threshold"
+  ],
+  "patch": {
+    "reasoning": "Across these 8 successful trajectories, several recurring algorithmic patterns appear that are not yet covered in the skill document: (1) Enumerate-over-decision + greedy remainder (trajectories 1, 2, 7) — try all values of a small decision variable, compute the rest greedily, take the best. (2) Group-by-key independence (trajectories 4, 8) — when items partition into independent groups by a key, solve each group separately and sum. (3) Prefix-sum DP optimization (trajectory 6) — when dp[i] depends on a sum over a range of previous states, use prefix sums for O(1) range queries. (4) Count-by-distance greedy fill (trajectory 7) — count positions at each distance/category and greedily fill closest-first. These are broadly applicable patterns that would help the agent recognize and apply these strategies faster.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Binary Search on Answer with Greedy Feasibility",
+        "content": "### Enumerate Decision Variable + Greedy Remainder\nWhen a problem has a small decision variable (e.g., number of fully completed tasks ≤ n ≤ 45, number of removed items ≤ q ≤ 5000) but the rest of the optimization is greedy, enumerate all values of the decision variable and greedily optimize the remainder for each:\n```python\nbest = 0\nfor c in range(n + 1):  # c = number of fully completed tasks\n    cost = c * T  # fixed cost for this choice\n    if cost > M: break\n    rem = M - cost\n    points = c * bonus  # base points from this choice\n    # greedily allocate remaining resources\n    for item in sorted_items:\n        take = min(available, rem // item_cost)\n        points += take; rem -= take * item_cost\n    best = max(best, points)\n```\nThis converts a hard joint optimization into O(n * greedy_cost). The decision variable is often a count of \"all-or-nothing\" commitments (complete tasks, remove painters, assign to groups)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Enumerate Decision Variable + Greedy Remainder",
+        "content": "### Group-by-Key Independence\nWhen items can be partitioned by a key (e.g., preferred compartment, category, color) and groups are independent (no cross-group constraints), solve each group separately and sum the results:\n```python\nfrom collections import defaultdict\ngroups = defaultdict(list)\nfor item in items:\n    groups[item.key].append(item)\ntotal = 0\nfor key, group_items in groups.items():\n    # solve sub-problem for this group independently\n    total += solve_group(group_items)\n```\nCommon applications: interval scheduling per resource (sort by end time, greedily select non-overlapping), counting per category, independent knapsack per group. This reduces a complex global problem to simpler per-group problems."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Group-by-Key Independence",
+        "content": "### Prefix-Sum Optimized Range DP\nWhen `dp[i]` depends on a sum of `dp[j]` over a range `[i-R, i-L]` (e.g., jump DP where you can move by any amount in a set S), maintain a prefix sum array so each transition is O(1) instead of O(R-L):\n```python\ndp = [0] * (N + 1)\nprefix = [0] * (N + 1)\ndp[1] = 1; prefix[1] = 1\nfor i in range(2, N + 1):\n    total = 0\n    for L, R in segments:  # allowed jump ranges\n        lo, hi = max(1, i - R), i - L\n        if lo <= hi:\n            total += prefix[hi] - (prefix[lo - 1] if lo > 1 else 0)\n    dp[i] = total % MOD\n    prefix[i] = (prefix[i - 1] + dp[i]) % MOD\n```\nThis makes the DP O(N * K) where K = number of segments, instead of O(N * max_jump)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Prefix-Sum Optimized Range DP",
+        "content": "### Count-by-Distance Greedy Fill\nWhen items can be freely rearranged and the objective is to minimize the maximum distance/category of occupied positions (e.g., minimize bandwidth by packing 1s near the diagonal), count available positions at each distance level and greedily fill from closest to farthest:\n```python\nremaining = total_items\nfor d in range(max_dist):\n    count = positions_at_distance(d)  # e.g., N for d=0, 2*(N-d) for d>0\n    if remaining <= count:\n        answer = d; break\n    remaining -= count\n```\nThis avoids explicit position assignment — just count how many slots exist at each distance level and find the threshold where all items fit."
+      }
+    ]
+  },
+  "source_type": "success"
+}

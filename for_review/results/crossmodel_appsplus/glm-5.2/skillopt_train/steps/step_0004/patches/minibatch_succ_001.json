@@ -1,0 +1,25 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Brute-force search over small bounded parameter spaces when the search space is provably small (e.g., iterating over possible hack counts up to ~475)",
+    "Divisibility / modular arithmetic to check feasibility of meeting at a point (e.g., (y-x) % (a+b) == 0)",
+    "Ceiling division formula (S + n - 1) // n for minimum items of max value to reach a sum",
+    "Small-to-large iteration: iterate over the smaller of two sides to keep complexity manageable"
+  ],
+  "patch": {
+    "reasoning": "Several successful trajectories solved problems by recognizing that a brute-force search over a bounded parameter space is sufficient and simpler than deriving a closed-form. This pattern (trajectory 6) is generalizable: when constraints or problem structure bound a parameter to a small range, prefer brute-force enumeration over complex math. Additionally, the small-to-large technique (trajectory 1) is a well-known competitive programming pattern not yet covered in the skill. These are distinct from existing sections on mathematical simplification, which focus on closed-form formulas rather than bounded search.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Look for Mathematical or Structural Simplifications",
+        "content": "### Bounded Brute-Force Search\nWhen a problem parameter has a provably small upper bound (e.g., the answer is guaranteed to be ≤ 475, or the search space is constrained by modular arithmetic to a small range), prefer a direct brute-force enumeration over deriving a complex formula. Iterate over all candidate values, check validity with a simple predicate, and return the first match. This is often simpler and less error-prone than a mathematical shortcut:\n```python\nfor hacks in range(476):       # bounded by problem structure\n    for unhacks in range(476):\n        s = x + 100*hacks - 50*unhacks\n        if s >= y and check(s):\n            print(hacks); return\n```\nKey: identify the bound from the problem constraints (e.g., values mod 475 → at most 475 distinct states)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Combinatorial Counting via Category Products",
+        "content": "### Small-to-Large Iteration\nWhen searching for pairs across a partition (e.g., elements left vs. right of a pivot), iterate over the **smaller** side and look up complements in the larger side. This keeps total work proportional to the smaller partition, yielding O(n log n) amortized across all steps rather than O(n²):\n```python\nleft = [x for x in pool if x < pivot]\nright = [x for x in pool if x > pivot]\nif len(left) < len(right):\n    for l in left:\n        comp = target - val[l]\n        if pos[comp] > pivot and pos[comp] in pool_set:\n            ans += 1\nelse:\n    for r in right:\n        comp = target - val[r]\n        if pos[comp] < pivot and pos[comp] in pool_set:\n            ans += 1\n```"
+      }
+    ]
+  },
+  "source_type": "success"
+}

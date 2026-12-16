@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        m = int(next(it))\n        C = [int(next(it)) for _ in range(n)]\n        # Each meal set: cost and bitmask of meals (0-indexed)\n        sets = []\n        for _ in range(m):\n            cost = int(next(it))\n            q = int(next(it))\n            mask = 0\n            for _ in range(q):\n                meal = int(next(it)) - 1  # 0-indexed\n                mask |= (1 << meal)\n            sets.append((cost, mask))\n        \n        # DP over masks: dp[mask] = minimum cost to cover at least mask meals\n        # We want minimum cost to cover all meals (mask = (1<<n)-1)\n        INF = 10**18\n        dp = [INF] * (1 << n)\n        dp[0] = 0\n        \n        # Add individual meals as sets of size 1\n        for i in range(n):\n            cost_i = C[i]\n            mask_i = 1 << i\n            sets.append((cost_i, mask_i))\n        \n        # DP: we can use each set any number of times, but since we start from dp[0]=0,\n        # iterating masks and applying sets is sufficient if we do typical knapsack\n        # We'll iterate over masks from 0..(1<<n)-1 and update\n        for mask in range(1 << n):\n            if dp[mask] == INF:\n                continue\n            for cost, smask in sets:\n                new_mask = mask | smask\n                nd = dp[mask] + cost\n                if nd < dp[new_mask]:\n                    dp[new_mask] = nd\n        \n        out_lines.append(str(dp[(1 << n) - 1]))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

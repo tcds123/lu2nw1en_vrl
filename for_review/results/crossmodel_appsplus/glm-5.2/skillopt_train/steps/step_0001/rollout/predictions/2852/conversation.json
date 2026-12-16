@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    out = []\n    for i in range(1, n + 1):\n        a = int(data[i])\n        # Slots 1 and a are occupied, so empty slots are 2..a-1.\n        # Need exactly one empty slot K in [2, a-1] with K | a.\n        # Divisors of a in [2, a-1] are proper divisors excluding 1.\n        # Exactly one such divisor means a has exactly 2 divisors total,\n        # i.e., a is prime.\n        if a < 4:\n            out.append(\"NO\")\n        else:\n            p = True\n            if a % 2 == 0:\n                p = False\n            else:\n                d = 3\n                while d * d <= a:\n                    if a % d == 0:\n                        p = False\n                        break\n                    d += 2\n            out.append(\"YES\" if p else \"NO\")\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNO\nYES\n--- want ---\nYES\nNO"
+  }
+]

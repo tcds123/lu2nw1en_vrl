@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    m = int(data[idx]); idx += 1\n    d = int(data[idx]); idx += 1\n\n    affected = [False] * (n + 1)\n    for i in range(m):\n        p = int(data[idx]); idx += 1\n        affected[p] = True\n\n    adj = [[] for _ in range(n + 1)]\n    for _ in range(n - 1):\n        a = int(data[idx]); idx += 1\n        b = int(data[idx]); idx += 1\n        adj[a].append(b)\n        adj[b].append(a)\n\n    # BFS from an arbitrary node (1) to find farthest affected node u\n    def bfs(start):\n        dist = [-1] * (n + 1)\n        dist[start] = 0\n        queue = [start]\n        head = 0\n        farthest = start\n        maxd = 0\n        while head < len(queue):\n            u = queue[head]; head += 1\n            if affected[u] and dist[u] > maxd:\n                maxd = dist[u]\n                farthest = u\n            for v in adj[u]:\n                if dist[v] == -1:\n                    dist[v] = dist[u] + 1\n                    queue.append(v)\n        return farthest, dist\n\n    u, _ = bfs(1)\n    v, dist_u = bfs(u)\n    _, dist_v = bfs(v)\n\n    count = 0\n    for i in range(1, n + 1):\n        if dist_u[i] <= d and dist_v[i] <= d:\n            count += 1\n\n    sys.stdout.write(str(count) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

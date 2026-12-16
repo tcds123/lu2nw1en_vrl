@@ -1,0 +1,31 @@
+{
+  "reasoning": "The failure-driven patch (Group 1) contains a critical 'Final Absolute Execution Rule' with support_count=2 that addresses fundamental output format and code-block discipline failures. This rule is not covered by any success-driven patch and must be preserved with highest priority. The success-driven patches (Group 2) contribute seven distinct algorithmic patterns (small-subset precomputation, inclusion-exclusion, running remainder, tree propagation with overflow caps, max-weight closure via min-cut, nesting via frequency analysis, grid rearrangement via parity). These are all non-overlapping with the failure edit and not present in the current skill. Since there are no conflicts, I merge all eight edits: the failure edit first (highest priority), followed by all seven success edits with their original support_counts and source_types preserved. [optimizer-ranked: selected 3/8 edits]",
+  "edits": [
+    {
+      "op": "append",
+      "content": "\n## Final Absolute Execution Rule (READ THIS BEFORE ANY OUTPUT)\n- The code block MUST contain **ONLY** Python code. That means: imports, function definitions, and solution logic. Any natural-language word, apology, explanation, roleplay, or analysis inside the block = IMMEDIATE FAILURE. The moment you type such text, DELETE IT and continue with code. A single non-code character risks truncation that causes the closing ``` fence to be lost.\n- Before writing the final `print` statement, examine the problem's sample output character-by-character and determine the EXACT Python format required:\n  * If it is a list (`[6]`, `[0, 1]`) → `print(your_list)`.\n    - If the sample list elements have double quotes (e.g., `['\"Radiant\"']`), each element must be a string including quotes. Construct as `[\"'\" + result + '\"']` or similar.\n  * If it is a float (`2.0`) → `print(f'{val:.10f}'.rstrip('0').rstrip('.'))`.\n  * If it is a bare string with quotes (`\"210\"`) → `print(f'\"{result}\"')`.\n  * If it is a bare integer → print the integer.\n- After writing your `print`, mentally compare your output to the sample character-by-character (brackets, commas, spaces, quotes). If they differ, fix the print statement **before** the closing ```.\n- If you are running out of tokens, DELETE ALL COMMENTS and non-essential whitespace before removing code. The closing ``` fence MUST be the final bytes of your response.",
+      "support_count": 2,
+      "source_type": "failure"
+    },
+    {
+      "op": "append",
+      "content": "## Nesting/Chaining via Frequency Analysis\n- When items must be nested in strictly larger containers and equal-sized items cannot contain each other, the minimum number of visible (top-level) containers equals the maximum frequency of any size.\n- This applies to problems like 'minimize visible boxes' or 'partition into increasing subsequences'.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "## Running Remainder for Cumulative Allocation\n- For problems where you repeatedly fill a container of capacity M with amounts a_i and need to know how many times the container fills (pages turned, blocks completed, etc.), maintain a running remainder `rem`.\n  - For each a_i, compute `total = a_i + rem`, then `fills = total // M`, `rem = total % M`.\n  - This computes per-step completions in O(1) without iterating over individual units.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edits that address the top-ranked systematic failure (output format violations) have the highest impact because they affect every solution. The current skill already contains output format rules, but the proposed edit adds a strict final check and a concrete table mapping sample format to the exact print statement, which prevents the most common failure mode across all tasks. The remaining edits describe specific algorithmic patterns (combinatorics, accumulation, nesting) that are useful but only when the relevant problem type appears, so they rank lower in systematic impact.",
+    "selected_indices": [
+      0,
+      6,
+      3
+    ]
+  }
+}

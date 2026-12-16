@@ -1,0 +1,25 @@
+{
+  "batch_size": 6,
+  "success_patterns": [
+    "Accumulating output strings in a list and writing once with sys.stdout.write('\\n'.join(out_lines))",
+    "Using a simple iterative digit-counting loop (1-digit, 2-digit, ... ranges) for counting digits up to a large n",
+    "Reducing matrix transformation problem to parity of row/column XOR sums",
+    "Identifying derangement property on mismatched subarray to decide answer is 0/1/2",
+    "Early termination with return or continue when sorted/degenerate case is detected",
+    "Using .endswith() for suffix-based language detection"
+  ],
+  "patch": {
+    "reasoning": "The successful trajectories consistently use sys.stdout.write('\\n'.join(out)) to output all lines at once, avoiding repeated prints. They also show effective patterns for early termination on sorted/trivial cases and reducing problems to simple parity/invariants. These patterns are not yet explicitly in the skill and would help prevent failures.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Output Efficiency\n- Instead of calling `print()` in a loop, accumulate results in a list (`out_lines = []`) and write them all at once with `sys.stdout.write('\\n'.join(out_lines))`. This reduces overhead and avoids interleaved flushing."
+      },
+      {
+        "op": "append",
+        "content": "## Early Exit for Already-Sorted or Trivial Cases\n- Before running a complex algorithm, check if the input already satisfies the target condition (e.g., permutation sorted, matrix already equal). If so, output `0` or `\"Yes\"` immediately and `continue` to the next test case. This prevents unnecessary computation and avoids corner-case bugs in the main logic."
+      }
+    ]
+  },
+  "source_type": "success"
+}

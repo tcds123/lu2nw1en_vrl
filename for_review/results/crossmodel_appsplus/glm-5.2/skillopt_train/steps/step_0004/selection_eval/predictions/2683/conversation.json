@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The problem asks for the largest number that **cannot** be represented as a non-negative integer combination of the given numbers (the Frobenius/coin problem).\n\n- If the list is empty or contains only the number `1`, every positive integer is representable → return `0`.\n- If the GCD of the numbers is greater than `1`, only multiples of the GCD are representable, so there are infinitely many non-representable numbers → return `-1`.\n- Otherwise, the largest non-representable number is finite. We compute it with a shortest-path / DP approach over residues modulo the smallest number `m`: for each residue `r`, `dist[r]` is the smallest representable number congruent to `r (mod m)`. The answer is `max(dist) - m`.\n\n```python\nimport sys\nfrom math import gcd\nfrom functools import reduce\n\ndef survivor(zombies):\n    if not zombies:\n        return 0\n    nums = [x for x in zombies if x > 0]\n    if not nums:\n        return 0\n    if 1 in nums:\n        return 0\n    g = reduce(gcd, nums)\n    if g != 1:\n        return -1\n    m = min(nums)\n    INF = float('inf')\n    dist = [INF] * m\n    dist[0] = 0\n    stack = [0]\n    while stack:\n        u = stack.pop()\n        for x in nums:\n            v = (u + x) % m\n            if dist[v] > dist[u] + x:\n                dist[v] = dist[u] + x\n                stack.append(v)\n    return max(dist) - m\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    zombies = [int(x) for x in data]\n    print(survivor(zombies))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n    \n    if x == y:\n        print('=')\n        return\n    \n    # Compare x^y and y^x by taking logarithms: y*log(x) compared to x*log(y)\n    # Handle special cases where one of them is 1, because log(1)=0\n    # But log works fine for 1, the issue is x=2,y=4 or x=4,y=2 which are equal\n    # Also handle cases with small numbers separately to avoid floating point issues\n    if x == 1:\n        if y == 1:\n            print('=')\n        else:\n            # 1^y = 1, y^1 = y. If y>1 then 1 < y\n            print('<')\n    elif y == 1:\n        if x == 1:\n            print('=')\n        else:\n            print('>')\n    else:\n        # Use log comparison\n        # y * log(x) compared to x * log(y)\n        left = y * math.log(x)\n        right = x * math.log(y)\n        if abs(left - right) < 1e-12:\n            print('=')\n        elif left > right:\n            print('>')\n        else:\n            print('<')\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

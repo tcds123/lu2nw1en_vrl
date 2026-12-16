@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    # Precompute the series up to 10000\n    MAX_N = 10000\n    # series[n] = (n-1)*n*(2*n - 1)//2   (which simplifies to the pattern)\n    # Let's verify: \n    # n=1 -> (0*1*1)/2 = 0\n    # n=2 -> (1*2*3)/2 = 3 ... wait sample says 1. \n    # The series: 0, 1, 5, 14, 30, 55...\n    # Differences: 1, 4, 9, 16, 25... squares!\n    # So term N is sum of squares from 1^2 to (N-1)^2.\n    # Sum of squares: (m*(m+1)*(2m+1))//6 where m = N-1.\n    # For N=1, m=0 -> 0.\n    # N=2, m=1 -> (1*2*3)//6 = 1.\n    # N=3, m=2 -> (2*3*5)//6 = 5.\n    # N=4, m=3 -> (3*4*7)//6 = 14.\n    # Matches.\n    series = [0] * (MAX_N + 1)\n    for i in range(1, MAX_N + 1):\n        m = i - 1\n        series[i] = (m * (m + 1) * (2 * m + 1)) // 6\n\n    for _ in range(t):\n        if idx >= len(data):\n            break\n        n = int(data[idx])\n        idx += 1\n        out_lines.append(str(series[n]))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

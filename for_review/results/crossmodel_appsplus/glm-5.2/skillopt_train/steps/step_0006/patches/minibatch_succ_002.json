@@ -1,0 +1,19 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "When a problem asks to count tuples/arrangements satisfying constraints, use inclusion-exclusion: compute total unrestricted count, then subtract cases where constraints are violated, adding back intersections as needed.",
+    "When a problem involves a parameter with a small constraint (e.g., ≤100) but the parameter space could be unbounded, enumerate all feasible values of the parameter and check each against given constraints to find all valid candidates.",
+    "When a game/optimization problem has a recurrence dp[i] = max(suffix[i] + best[j]) where best[j] depends on previously computed dp values, compute dp right-to-left while maintaining a running maximum of best[j] to achieve O(n) instead of O(n²)."
+  ],
+  "patch": {
+    "reasoning": "Three patterns appear across multiple successful trajectories and are not covered in the skill. Inclusion-exclusion for counting constrained tuples (Trajectory 7), parameter enumeration with unbounded-range handling (Trajectory 5), and running-max optimization for suffix DP (Trajectory 6). These are generalizable algorithmic patterns worth encoding.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Combinatorial Counting via Category Products",
+        "content": "### Inclusion-Exclusion for Constrained Counting\nWhen counting tuples/arrangements satisfying distinctness or exclusion constraints, compute the total unrestricted count then subtract violations using inclusion-exclusion. For ordered triples (X1,X2,X3) where all must be distinct:\n- Total = N1*N2*N3\n- Subtract pairs where Xi=Xj: |A_ij| = min(Ni,Nj) * Nk\n- Add back triple intersections: |A_12 ∩ A_13 ∩ A_23| = min(N1,N2,N3)\n- Union = sum(|A_ij|) - 2*min(N1,N2,N3)\n- Answer = Total - Union\nWhen values can be up to 10^18, take each value mod MOD before multiplying.\n\n### Parameter Enumeration with Unbounded-Range Handling\nWhen a problem has a hidden parameter (e.g., flats-per-floor) with a small constraint on known values (e.g., k_i ≤ 100) but the parameter itself could be unbounded, enumerate all feasible values up to the constraint bound, then separately handle the unbounded case (e.g., when all known values map to floor 1, any parameter ≥ max(k_i) works). Collect the answer for each feasible parameter into a set; if the set has exactly one element, output it, otherwise output -1 (ambiguous).\n\n### Running-Max Optimization for Suffix DP\nWhen a DP recurrence has the form `dp[i] = suffix[i] + max(best[j])` for j > i, where `best[j] = f(suffix[j+1], dp[j])`, compute dp right-to-left while maintaining a running maximum of `best[j]`. This reduces O(n²) to O(n):\n```python\nrunning_max = -suffix[n] - dp[n-1]  # initial best\nfor i in range(n-2, -1, -1):\n    dp[i] = suffix[i] + running_max\n    val = -suffix[i+1] - dp[i]\n    if val > running_max:\n        running_max = val\n```"
+      }
+    ]
+  },
+  "source_type": "success"
+}

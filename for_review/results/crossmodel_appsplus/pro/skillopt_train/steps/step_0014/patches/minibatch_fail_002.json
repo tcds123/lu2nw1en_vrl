@@ -1,0 +1,25 @@
+{
+  "batch_size": 2,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 1,
+      "description": "Trajectory 1 truncated mid-code with massive natural-language commentary inside the block, violating output-only-code rule."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 1,
+      "description": "Trajectory 2 printed bare integer '-1' instead of the required Python list format '[9]' as shown in sample output."
+    }
+  ],
+  "patch": {
+    "reasoning": "Two patterns remain critical: (1) agents still overflow token budgets with natural-language reasoning inside the code block, leading to truncation; (2) agents print bare values when the sample output requires a Python list. The skill already contains strong rules against both, but agents fail to follow them under pressure. We need a compact pre-writing checklist that forces a pause to confirm output format and available token budget BEFORE any code generation begins. This makes the rules actionable at the exact decision point.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Pre-Generation Lock\n- Before writing ANY character, check the problem's sample output: IS IT A LIST? If yes, your final print MUST be `print(your_list)`. Write this requirement at the top of your mental scratchpad.\n- Estimate the token cost of your solution. If it is near the limit, strip ALL inline comments and verbose variable names. A minimal closing fence beats a brilliant truncated block.\n"
+      }
+    ]
+  },
+  "source_type": "failure"
+}

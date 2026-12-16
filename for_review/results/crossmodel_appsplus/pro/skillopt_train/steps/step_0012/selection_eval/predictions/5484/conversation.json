@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n\n    if x == y:\n        print('=')\n        return\n\n    # Compare x^y and y^x\n    # Taking log: x^y < y^x  <=>  y * log(x) < x * log(y)\n    # Handle edge case: one of them is 1.\n    if x == 1:\n        print('<')\n        return\n    if y == 1:\n        print('>')\n        return\n\n    # Known fact: for x,y >=3, x < y <=> x^y > y^x   when both >= e (approx 2.718)\n    # We can just compute using logs, careful with precision.\n    # Use high precision by comparing y*log(x) and x*log(y)\n    log_x = math.log(x)\n    log_y = math.log(y)\n\n    left = y * log_x\n    right = x * log_y\n\n    # Use a tiny epsilon to avoid floating point errors near equality.\n    # Since x != y already, strict inequality should hold.\n    if abs(left - right) < 1e-12:\n        print('=')\n    elif left < right:\n        print('<')\n    else:\n        print('>')\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

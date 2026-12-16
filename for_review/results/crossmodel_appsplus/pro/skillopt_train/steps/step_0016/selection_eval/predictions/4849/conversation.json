@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\ndata = sys.stdin.read().split()\nif not data:\n    print(-1)\n    sys.exit()\nit = iter(data)\ntarget = int(next(it))\nstartFuel = int(next(it))\nn = int(next(it))\nstations = []\nfor _ in range(n):\n    pos = int(next(it))\n    fuel = int(next(it))\n    stations.append([pos, fuel])\n\n# Max heap for refueling\npq = []\nstops = 0\ncurr_fuel = startFuel\nprev = 0\n\nfor i in range(n):\n    pos, fuel = stations[i]\n    # distance to this station\n    curr_fuel -= (pos - prev)\n    # While we don't have enough fuel to reach this station, refuel from past stations\n    while curr_fuel < 0 and pq:\n        # refuel with the largest fuel seen so far\n        curr_fuel += -heapq.heappop(pq)\n        stops += 1\n    if curr_fuel < 0:\n        # cannot reach this station\n        print(-1)\n        sys.exit()\n    # Add this station's fuel to the heap for future use\n    heapq.heappush(pq, -fuel)\n    prev = pos\n\n# After last station, go to target\ncurr_fuel -= (target - prev)\nwhile curr_fuel < 0 and pq:\n    curr_fuel += -heapq.heappop(pq)\n    stops += 1\n\nif curr_fuel < 0:\n    print(-1)\nelse:\n    print(stops)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

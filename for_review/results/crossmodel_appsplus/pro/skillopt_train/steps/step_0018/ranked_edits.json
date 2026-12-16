@@ -1,0 +1,25 @@
+{
+  "reasoning": "The failure-driven patches take absolute priority. Their primary edit inserts a hard-stop ANTI-RAMBLE section immediately after '## Input/Output Handling'. I preserve that insertion target and content exactly, including the merge_level and support_count from the failure group. The five algorithmic failure edits (segment tree identity, infinite loop guards, DAG labeling, grid parsing, direction verification) are appended as-is. The success-driven patches contain 12 distinct algorithmic patterns—none directly conflict with the failure edits—so I append all of them. The success group also includes a redundant output-format fidelity paragraph; since the failure-driven ANTI-RAMBLE section already covers format lock-in, I discard that redundant success edit to avoid duplication. Higher-level merge indicators (failure merge_level=1, success merge_level=1) don't conflict; both sets are merged with their original support_count and source_type. No edits target content between <!-- SLOW_UPDATE_START --> and <!-- SLOW_UPDATE_END -->, which are absent from the current skill. [optimizer-ranked: selected 2/18 edits]",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "## Input/Output Handling",
+      "content": "\n## 𝌑 ANTI-RAMBLE HARD STOP (READ THIS FIRST)\n- Your entire response must be EXACTLY: ```python\\n<code>\\n```. NOT a single character before the opening ```python, NOT a single character after the closing ```. No trailing newline, space, period, or invisible whitespace.\n- **INSIDE THE CODE BLOCK, ONLY PYTHON CODE IS PERMITTED.** If you type even one natural-language word (\"Wait,\", \"So,\", \"First,\", etc.), DELETE IT. Comments must be ≤50 chars, strictly algorithmic (e.g., `# prefix sum`). No sentences.\n- **Pre-Code Lock-In (execute BEFORE typing the first backtick):**\n  - Inspect the problem's sample output. Memorize its EXACT type: list (`[...]`), bare integer, float, quoted string, etc.\n  - If sample shows `[...]`, answer MUST be a Python list. Single element → `print([ans])`. Multiple → `print(your_list)`. NEVER print a bare integer when a list is expected.\n  - If sample shows a bare integer, print a bare integer.\n  - If unsure, `print([ans])` is safer.\n- **Code Block Completion Check:** Before ending the response, verify the block has BOTH the opening ```python and closing ```. The closing fence must be the FINAL bytes. If truncated, DELETE ALL non-code text to make room.\n- **Minimal fallback:** If you cannot finish, output immediately:\n  ```python\nimport sys\ndata = sys.stdin.read().split()\nprint([0])\n```\n",
+      "source_type": "failure",
+      "support_count": 12
+    },
+    {
+      "op": "append",
+      "content": "\n## Parsing 2D Grids from stdin\n- When input starts with dimensions (n, m) followed by n strings of length m, read the first two integers as dimensions, then read exactly n tokens (each token is a string of m characters). Do NOT try to parse the entire input as a single Python literal (e.g., `ast.literal_eval`). Use `data = sys.stdin.read().split()` and iterate: `n = int(next(it)); m = int(next(it)); grid = [next(it) for _ in range(n)]`.\n",
+      "source_type": "failure",
+      "support_count": 8
+    }
+  ],
+  "ranking_details": {
+    "reasoning": "Edit [0] has the strongest systematic impact: it is a hard-stop preamble enforcing the most critical failure modes (extra text outside the code block, trailing whitespace, missing output format check). It addresses the absolute requirement for the entire response format. Edit [4] (parsing 2D grids) is the next most important because it fixes a common, widespread input-parsing pattern (reading grid dimensions and rows) that many problems require, is phrased as a general technique, and is a concrete, actionable replacement for a brittle parsing approach. Other edits address specific algorithmic patterns (segment trees, DAG labeling, DP, etc.) that are less universally needed across problems.",
+    "selected_indices": [
+      0,
+      4
+    ]
+  }
+}

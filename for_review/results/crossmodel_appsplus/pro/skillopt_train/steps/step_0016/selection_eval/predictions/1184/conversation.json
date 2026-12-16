@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    x1 = int(next(it))\n    y1 = int(next(it))\n    x2 = int(next(it))\n    y2 = int(next(it))\n    \n    flowers = []\n    for _ in range(n):\n        x = int(next(it))\n        y = int(next(it))\n        d1 = (x - x1) * (x - x1) + (y - y1) * (y - y1)\n        d2 = (x - x2) * (x - x2) + (y - y2) * (y - y2)\n        flowers.append((d1, d2))\n    \n    ans = float('inf')\n    \n    for i in range(n):\n        r1_sq = flowers[i][0]\n        r2_sq = 0\n        for j in range(n):\n            if flowers[j][0] > r1_sq:\n                if flowers[j][1] > r2_sq:\n                    r2_sq = flowers[j][1]\n        ans = min(ans, r1_sq + r2_sq)\n    \n    # Check the case where r1 = 0\n    r2_sq = 0\n    for j in range(n):\n        if flowers[j][1] > r2_sq:\n            r2_sq = flowers[j][1]\n    ans = min(ans, r2_sq)\n    \n    # Check the case where r2 = 0\n    r1_sq = 0\n    for j in range(n):\n        if flowers[j][0] > r1_sq:\n            r1_sq = flowers[j][0]\n    ans = min(ans, r1_sq)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

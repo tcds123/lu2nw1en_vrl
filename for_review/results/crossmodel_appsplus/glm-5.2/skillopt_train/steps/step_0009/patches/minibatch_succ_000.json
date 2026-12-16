@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Derive formula from sample examples when problem statement is ambiguous or contradictory, verifying against all samples before committing",
+    "Use complementary signatures (prime factorization with exponents mod k) for pairing problems where product/combination must satisfy a power constraint",
+    "Compute total valid combinations via category product then subtract constraint violations, rather than enumerating all valid combinations directly",
+    "Use incremental LCM with overflow guard for problems involving divisibility of very large numbers (up to 10^18)"
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and represent generalizable algorithmic strategies not yet covered in the skill document. The 'derive from samples' pattern was critical in trajectory 4 where the problem statement contradicted itself. The complementary signature approach in trajectory 7 generalizes the existing 'Greedy Matching by Complementary Signatures' to prime factorization domains. The 'total minus bad' pattern in trajectory 6 is a broadly useful counting technique. The LCM overflow guard in trajectory 8 handles a common large-number constraint.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "When you find such a simplification, verify it against ALL provided examples before committing to it.",
+        "content": "- **Derive formulas from sample examples when the problem statement is ambiguous or contradictory**: If the problem statement's description doesn't match its own sample outputs, trust the samples. Compute the formula that reproduces ALL sample outputs exactly, then verify it against the stated constraints. For example, if the problem says 'a'=100 but samples show 'a'=300, derive the actual pattern from samples (e.g., `base = 100 * (ord(first_char) - ord('a') + 1)`) and verify it works for all examples."
+      },
+      {
+        "op": "insert_after",
+        "target": "5. Self-complementary items (signature 0) pair among themselves: `count_0 // 2`.",
+        "content": "\n### Complementary Prime Factorization Signatures\nWhen pairing items such that their product must be a perfect k-th power (or satisfy a similar multiplicative constraint), reduce each item to a signature based on prime factorization with exponents mod k:\n1. Precompute smallest prime factor (SPF) via sieve for efficient factorization.\n2. For each item, compute its base signature: for each prime p with exponent e, keep only `e % k` (discard if 0).\n3. Compute the complementary signature: for each prime p with residual r, the complement has `k - r`.\n4. Encode signatures as hashable tuples (sorted items) and use a frequency map.\n5. For each item, count previously seen items whose complement matches this item's base signature.\n6. Self-complementary items (empty base signature, i.e., already perfect k-th powers) pair among themselves: `count * (count - 1) // 2`.\n```python\nspf = list(range(MAX_A + 1))\nfor i in range(2, int(MAX_A**0.5) + 1):\n    if spf[i] == i:\n        for j in range(i * i, MAX_A + 1, i):\n            if spf[j] == j:\n                spf[j] = i\n# For each x: factorize via spf, reduce exponents mod k, match base vs complement\n```"
+      },
+      {
+        "op": "insert_after",
+        "target": "When counting pairs/substrings where validity depends only on the endpoints' categories (e.g., start ≠ end), the answer is the product of category counts rather than an O(n²) enumeration:",
+        "content": "\n### Total Minus Violations (Complementary Counting)\nWhen counting combinations that satisfy a primary constraint but must NOT satisfy a secondary constraint, compute the total satisfying the primary constraint via a simple formula, then subtract those that also violate the secondary constraint:\n1. Compute the total valid under the primary constraint (e.g., all triples with distinct colors = `count_R * count_G * count_B`).\n2. Enumerate only the violations of the secondary constraint (e.g., equally-spaced triples where `j - i == k - j`).\n3. Answer = total - violations.\nThis avoids O(n³) enumeration when the violation set is sparse or has structure (e.g., O(n²) or O(n log n) to enumerate violations).\n```python\ntotal = cnt['R'] * cnt['G'] * cnt['B']  # all distinct-color triples\nbad = 0\nfor j in range(1, n - 1):  # only equally-spaced triples\n    d = 1\n    while j - d >= 0 and j + d < n:\n        if s[j-d] != s[j] and s[j] != s[j+d] and s[j-d] != s[j+d]:\n            bad += 1\n        d += 1\nans = total - bad\n```"
+      },
+      {
+        "op": "insert_after",
+        "target": "- Derive quotient parity from dividend parity and remainder parity: `q_parity = k_parity ^ (r & 1)`",
+        "content": "\n### Incremental LCM with Overflow Guard\nWhen checking divisibility by `lcm(2, 3, ..., k)` for very large n (up to 10^18), compute LCM incrementally and guard against overflow. LCM grows extremely fast (exceeds 10^18 by k≈42), so if LCM exceeds n+1 at any point, the answer is immediately \"No\":\n```python\nlcm = 2\nfor i in range(3, k + 1):\n    g = math.gcd(lcm, i)\n    # Check overflow: if lcm // g > (n + 1) // i, then lcm * i // g > n + 1\n    if (n + 1) // i < lcm // g:\n        print(\"No\"); return\n    lcm = lcm // g * i\n    if (n + 1) % lcm != 0:\n        print(\"No\"); return\nprint(\"Yes\")\n```\nThis avoids computing the full LCM (which may overflow) by checking divisibility at each step."
+      }
+    ]
+  },
+  "source_type": "success"
+}

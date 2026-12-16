@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    floors = [int(next(it)) for _ in range(n)]\n    \n    # sort floors in descending order to serve farthest first\n    floors.sort(reverse=True)\n    \n    total_time = 0\n    i = 0\n    while i < n:\n        # take up to k people starting from i\n        # the elevator goes to the maximum floor among this group\n        # which is floors[i] because sorted descending\n        # time to go up and come back to floor 1 is 2 * (floors[i] - 1)\n        total_time += 2 * (floors[i] - 1)\n        i += k\n    \n    print(total_time)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

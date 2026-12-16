@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n\n    # Factorize b into primes and their exponents\n    factors = {}\n    temp = b\n    p = 2\n    while p * p <= temp:\n        cnt = 0\n        while temp % p == 0:\n            temp //= p\n            cnt += 1\n        if cnt > 0:\n            factors[p] = cnt\n        p += 1 if p == 2 else 2  # small optimization\n    if temp > 1:\n        factors[temp] = 1\n\n    # For each prime factor, compute the number of times it occurs in n!\n    ans = float('inf')\n    for p, exp_b in factors.items():\n        exp_n = 0\n        power = p\n        while power <= n:\n            exp_n += n // power\n            # avoid overflow of power for large p (but Python handles arbitrary ints)\n            power *= p\n        ans = min(ans, exp_n // exp_b)\n\n    # The answer is the minimum across all prime factors\n    print(ans if ans != float('inf') else 0)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

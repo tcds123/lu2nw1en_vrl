@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef who_is_winner(pieces_position_list):\n    cols = 7\n    rows = 6\n    grid = [[None] * cols for _ in range(rows)]\n    heights = [0] * cols\n    col_map = {chr(ord('A') + i): i for i in range(cols)}\n    directions = [(0, 1), (1, 0), (1, 1), (1, -1)]\n    for piece in pieces_position_list:\n        col_str, color = piece.split('_')\n        c = col_map[col_str]\n        r = heights[c]\n        if r >= rows:\n            continue\n        grid[r][c] = color\n        heights[c] += 1\n        for dr, dc in directions:\n            count = 1\n            nr, nc = r + dr, c + dc\n            while 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == color:\n                count += 1\n                nr += dr\n                nc += dc\n            nr, nc = r - dr, c - dc\n            while 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == color:\n                count += 1\n                nr -= dr\n                nc -= dc\n            if count >= 4:\n                return color\n    return \"Draw\"\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    lines = data.splitlines()\n    pieces = []\n    for line in lines:\n        line = line.strip()\n        if not line:\n            continue\n        if line.startswith('['):\n            line = line[1:]\n        if line.endswith(']'):\n            line = line[:-1]\n        for token in line.split(','):\n            token = token.strip().strip('\"').strip(\"'\")\n            if token:\n                pieces.append(token)\n    result = who_is_winner(pieces)\n    print(result)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

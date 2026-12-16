@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    edges = []\n    for _ in range(m):\n        u = int(next(it)) - 1\n        v = int(next(it)) - 1\n        w = int(next(it))\n        edges.append((w, u, v))\n    \n    edges.sort(key=lambda x: x[0])\n    \n    dp = [0] * n\n    ans = 0\n    i = 0\n    while i < m:\n        j = i\n        while j < m and edges[j][0] == edges[i][0]:\n            j += 1\n        \n        updates = []\n        for k in range(i, j):\n            w, u, v = edges[k]\n            val = dp[u] + 1\n            updates.append((v, val))\n            if val > ans:\n                ans = val\n        \n        for v, val in updates:\n            if val > dp[v]:\n                dp[v] = val\n        \n        i = j\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

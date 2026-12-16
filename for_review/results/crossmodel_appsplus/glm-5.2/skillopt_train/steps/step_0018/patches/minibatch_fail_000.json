@@ -1,0 +1,41 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 6,
+      "description": "Core algorithm logic incorrect: wrong greedy, wrong formula, or incomplete reasoning producing wrong results"
+    },
+    {
+      "failure_type": "output_format_inference_error",
+      "count": 1,
+      "description": "LeetCode-style problem expects bracketed repr output but agent prints raw value or wrong format"
+    },
+    {
+      "failure_type": "incomplete_code_submission",
+      "count": 1,
+      "description": "Agent runs out of output budget mid-code, producing truncated Python that crashes"
+    }
+  ],
+  "patch": {
+    "reasoning": "The dominant failure pattern is algorithm logic errors where the agent commits to a formula or greedy approach without verifying against ALL examples. Trajectory 6 is the most extreme: the agent explicitly recognizes its formula fails an example, yet submits it anyway. Trajectory 1 shows excessive reasoning leading to truncated code. Trajectory 4 shows a LeetCode output format error. I'll strengthen the verification checklist with an explicit 'STOP if any example fails' rule, add a note about LeetCode-style input parsing for matrix/grid problems, and reinforce the time-boxing rule to prevent truncation.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.",
+        "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **If you notice a mismatch while reasoning, STOP immediately and switch to a different approach.** Do NOT submit a formula you already know is wrong. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. (6) Wrong mapping of problem entities to code variables (e.g., confusing which lane goes to which part in a traffic simulation — re-read the problem statement carefully for the exact relationship). When a greedy or closed-form approach fails on any example, immediately switch to a more robust method."
+      },
+      {
+        "op": "replace",
+        "target": "- **Time-Box Your Reasoning — Write Code Early**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing NO code and scoring zero. Keep reasoning concise (under ~150 words). If the problem is complex, state the key insight in 1-2 sentences and immediately write a working solution — even if it is brute-force or O(n^2). A correct but slow solution that passes small cases is strictly better than an incomplete solution that never gets written. Do NOT derive step-by-step proofs in your response.",
+        "content": "- **Time-Box Your Reasoning — Write Code Early (CRITICAL)**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing TRUNCATED code that crashes with SyntaxError and scores ZERO. Keep reasoning under 100 words. State the key insight in 1-2 sentences and IMMEDIATELY write a working solution. Prefer a short brute-force or O(n^2) solution over a long optimized one — a correct but slow solution that passes small cases is strictly better than truncated code. Do NOT derive step-by-step proofs, explore multiple failed approaches, or repeat the same observation multiple times in your response. Once you have a working approach, write the code."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+        "content": "- **LeetCode-style matrix/grid inputs**: When a LeetCode problem takes a 2D matrix (e.g., `matrix: List[List[int]]`), the stdin may contain the matrix as a JSON array (e.g., `[[1,2,3],[4,5,6],[7,8,9]]`). Use `json.loads(sys.stdin.read().strip())` to parse it. Do NOT assume dimensions are given on the first line. If the input is NOT JSON, it may be row-by-row with space-separated values — check the examples carefully to determine the format."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

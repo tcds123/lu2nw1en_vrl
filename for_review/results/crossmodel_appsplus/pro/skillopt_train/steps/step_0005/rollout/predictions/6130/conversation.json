@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef has_unique_digits(n):\n    s = str(n)\n    return len(s) == len(set(s))\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    l = int(data[0])\n    r = int(data[1])\n    \n    for x in range(l, r + 1):\n        if has_unique_digits(x):\n            print(x)\n            return\n    print(-1)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

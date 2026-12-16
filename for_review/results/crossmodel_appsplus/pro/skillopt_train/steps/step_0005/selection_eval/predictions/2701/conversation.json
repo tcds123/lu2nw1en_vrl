@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    t = data[1]\n    n = len(s)\n\n    # mapping from a character to the character it should map to, if any\n    mapping = {}\n    possible = True\n    for a, b in zip(s, t):\n        if a == b:\n            continue\n        if a in mapping:\n            if mapping[a] != b:\n                possible = False\n                break\n        else:\n            mapping[a] = b\n        if b in mapping:\n            if mapping[b] != a:\n                possible = False\n                break\n        else:\n            mapping[b] = a\n\n    if not possible:\n        print(\"-1\")\n        return\n\n    # Build pairs from the mapping, each pair must be consistent\n    seen = set()\n    pairs = []\n    for a, b in mapping.items():\n        if a in seen or b in seen:\n            continue\n        if a < b:  # or any deterministic order\n            if mapping.get(b) != a:\n                # Inconsistency where a->b but b->something else\n                print(\"-1\")\n                return\n            pairs.append((a, b))\n            seen.add(a)\n            seen.add(b)\n        elif a > b:\n            if mapping.get(b) != a:\n                print(\"-1\")\n                return\n            pairs.append((b, a))\n            seen.add(a)\n            seen.add(b)\n        else:\n            # a == b not possible because we skip a==b above\n            pass\n\n    # check that all mapped keys were accounted\n    for ch in mapping:\n        if ch not in seen:\n            print(\"-1\")\n            return\n\n    out_lines = [str(len(pairs))]\n    for x, y in pairs:\n        out_lines.append(f\"{x} {y}\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\na b\n--- want ---\n-1"
+  }
+]

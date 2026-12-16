@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "output_format_error",
+      "count": 1,
+      "description": "Integer output printed when expected output requires float format (e.g., '2' vs '2.0')"
+    },
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 6,
+      "description": "Core algorithm logic incorrect: wrong greedy choice, wrong formula, or incomplete state tracking producing wrong results"
+    }
+  ],
+  "patch": {
+    "reasoning": "The batch shows two prevalent patterns. First, an output format issue where integer answers are printed but the checker expects float format (e.g., '2.0'). The existing skill says to print integers without formatting if precision is unspecified, but this is insufficient when the checker explicitly expects '.0' suffixes. Second, the dominant pattern remains algorithm logic errors: wrong greedy choices (trajectory 6 sorts by row index instead of width), wrong formulas (trajectory 4 computes (x+y)/gcd instead of y/gcd + x/gcd - 2), incomplete state tracking (trajectory 3 BFS finds a path but not the minimum-step path), and incorrect simulation (trajectory 7 LCA/edge-update logic). The existing Algorithm Verification section already warns about these but lacks specific guidance on verifying greedy selection criteria and BFS optimality. I add a targeted note on output format matching and strengthen the algorithm verification with concrete checks for greedy selection criteria and BFS/search optimality.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.",
+        "content": "- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision. **Match the expected output type**: if the expected output shows `2.0` (float format), output `float(result)` or `f'{result}.0'` to match, even if the answer is mathematically an integer. If the expected output shows `2` (integer), output `int(result)`. Check ALL example outputs to determine whether integer or float format is expected."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.",
+        "content": "- **Verify Greedy Selection Criteria**: When using a greedy approach with priority queues or sorted selection, verify that the selection key matches the problem's requirement exactly. A common error is selecting by the wrong attribute (e.g., sorting by row index when the problem requires sorting by seat width, or using a min-heap when a max-heap is needed). Before coding, write down: \"the greedy selects the element with the [smallest/largest] [attribute]\" and confirm this matches the problem statement word-for-word.\n- **Verify Search Optimality**: When using BFS or DFS to find a path, confirm the search explores states in an order that guarantees the optimal (e.g., shortest) path is found first. Standard BFS on unweighted graphs finds shortest paths, but if the state space includes a parameter that changes non-uniformly (e.g., step size varies), BFS may find *a* path but not the *minimum-step* path. If the problem asks for minimum steps, verify each transition has equal cost or use Dijkstra/weighted BFS. Also verify that the search terminates correctly and does not prune states that could lead to a better solution.\n- **Verify Formula Against Examples Before Submitting**: When deriving a mathematical formula (e.g., for GCD-based problems), test it against ALL provided examples by computing the result step-by-step. If the formula gives a different answer for ANY example, it is wrong. Do not assume the formula is correct just because it seems mathematically elegant — re-derive from the problem's definition. For example, if the problem says \"1 unit of power converts Z to 2Z\" (i.e., k units converts Z to (k+1)*Z), the power to reach a common value L from X is (L/X - 1) + (L/Y - 1), not (X+Y)/gcd(X,Y)."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

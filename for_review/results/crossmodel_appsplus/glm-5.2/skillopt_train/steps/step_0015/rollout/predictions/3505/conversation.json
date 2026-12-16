@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    n = int(data[idx]); idx += 1\n    L = int(data[idx]); idx += 1\n    a = int(data[idx]); idx += 1\n\n    prev_end = 0\n    ans = 0\n    for _ in range(n):\n        t = int(data[idx]); idx += 1\n        l = int(data[idx]); idx += 1\n        gap = t - prev_end\n        ans += gap // a\n        prev_end = t + l\n\n    ans += (L - prev_end) // a\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

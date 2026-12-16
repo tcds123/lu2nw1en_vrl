@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The problem asks for the count of all \"lucky numbers\" (consisting only of digits 7 and 8) with length at most `n`. For each length `k` from 1 to `n`, there are exactly `2^k` such numbers. The total is the sum of a geometric series: `2^1 + 2^2 + ... + 2^n = 2^(n+1) - 2`.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    # Sum of 2^1 + 2^2 + ... + 2^n = 2^(n+1) - 2\n    result = (1 << (n + 1)) - 2\n    print(result)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

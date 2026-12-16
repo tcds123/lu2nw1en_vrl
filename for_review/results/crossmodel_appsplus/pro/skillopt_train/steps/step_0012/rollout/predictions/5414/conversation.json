@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # We expect exactly 16 integers (8 points)\n    it = iter(data)\n    points = []\n    for _ in range(8):\n        x = int(next(it))\n        y = int(next(it))\n        points.append((x, y))\n    \n    # Extract distinct x and y coordinates\n    xs_set = set()\n    ys_set = set()\n    for x, y in points:\n        xs_set.add(x)\n        ys_set.add(y)\n    \n    # Must be exactly 3 distinct x's and 3 distinct y's\n    if len(xs_set) != 3 or len(ys_set) != 3:\n        print(\"ugly\")\n        return\n    \n    xs = sorted(xs_set)\n    ys = sorted(ys_set)\n    x1, x2, x3 = xs\n    y1, y2, y3 = ys\n    \n    # The full 3x3 set\n    expected_full = {\n        (x1, y1), (x1, y2), (x1, y3),\n        (x2, y1), (x2, y2), (x2, y3),\n        (x3, y1), (x3, y2), (x3, y3),\n    }\n    expected_8 = expected_full - {(x2, y2)}\n    \n    if set(points) == expected_8:\n        print(\"respectable\")\n    else:\n        print(\"ugly\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

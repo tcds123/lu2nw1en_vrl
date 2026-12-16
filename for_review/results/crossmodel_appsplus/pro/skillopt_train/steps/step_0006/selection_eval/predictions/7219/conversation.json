@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    a = float(tokens[0])\n    b = float(tokens[1])\n    op = tokens[2]\n    \n    if op == '+':\n        res = a + b\n    elif op == '-':\n        res = a - b\n    elif op == '*':\n        res = a * b\n    elif op == '/':\n        res = a / b\n    else:\n        return\n    \n    if res == int(res):\n        print(int(res))\n    else:\n        print(res)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.5\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n4.0"
+  }
+]

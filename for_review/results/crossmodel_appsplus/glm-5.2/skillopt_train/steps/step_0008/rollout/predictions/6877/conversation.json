@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    K = int(data[1])\n    S = data[2]\n    \n    # Count the number of blocks of consecutive same characters\n    blocks = 1\n    for i in range(1, N):\n        if S[i] != S[i - 1]:\n            blocks += 1\n    \n    # Each operation can reduce the number of blocks by at most 2\n    # Maximum happy people = N - (number of blocks)\n    # We can reduce blocks by at most 2*K, but not below 1\n    reduced = min(blocks, 2 * K)\n    ans = N - (blocks - reduced)\n    \n    sys.stdout.write(str(ans) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n10\n--- want ---\n9"
+  }
+]

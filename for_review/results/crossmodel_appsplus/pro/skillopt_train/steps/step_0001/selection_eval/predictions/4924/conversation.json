@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = list(data[0])\n    n = len(s)\n    \n    # Count frequencies of each letter\n    freq = [0] * 26\n    for ch in s:\n        freq[ord(ch) - 97] += 1\n    \n    # Collect indices of characters with odd frequency\n    odd_chars = [i for i in range(26) if freq[i] % 2 == 1]\n    \n    # Reduce odd frequencies by pairing the smallest with the largest\n    # For minimal changes and lexicographically smallest result:\n    # we change the larger odd character to the smaller one,\n    # making both frequencies even.\n    left = 0\n    right = len(odd_chars) - 1\n    changes = [0] * 26  # net change for each character (positive means gain, negative means loss)\n    while left < right:\n        small = odd_chars[left]\n        large = odd_chars[right]\n        # Change one occurrence of large to small\n        freq[small] += 1\n        freq[large] -= 1\n        changes[small] += 1\n        changes[large] -= 1\n        left += 1\n        right -= 1\n    \n    # Now at most one character has odd frequency\n    mid_char = -1\n    for i in range(26):\n        if freq[i] % 2 == 1:\n            mid_char = i\n            break\n    \n    # Build the palindrome: first half\n    half = []\n    for i in range(26):\n        half.extend([chr(i + 97)] * (freq[i] // 2))\n    \n    # The palindrome is half + (mid_char if exists) + reversed(half)\n    # This is already lexicographically smallest because we processed letters in order.\n    left_part = ''.join(half)\n    mid_part = chr(mid_char + 97) if mid_char != -1 else ''\n    palindrome = left_part + mid_part + left_part[::-1]\n    \n    print(palindrome)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

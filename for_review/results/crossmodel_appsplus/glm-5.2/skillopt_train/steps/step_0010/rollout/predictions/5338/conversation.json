@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    tasks = []\n    idx = 1\n    for _ in range(n):\n        t = int(data[idx]); c = int(data[idx+1])\n        tasks.append((t, c))\n        idx += 2\n\n    queue = 0\n    max_queue = 0\n    current_time = 0\n    last_sent = 0\n\n    for t, c in tasks:\n        if current_time < t:\n            if queue > 0:\n                delta = t - current_time\n                sent = min(delta, queue)\n                queue -= sent\n                last_sent = current_time + sent\n                current_time = t\n            else:\n                current_time = t\n        queue += c\n        if queue > max_queue:\n            max_queue = queue\n\n    if queue > 0:\n        last_sent = current_time + queue\n        current_time = last_sent\n\n    print(f\"{last_sent} {max_queue}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

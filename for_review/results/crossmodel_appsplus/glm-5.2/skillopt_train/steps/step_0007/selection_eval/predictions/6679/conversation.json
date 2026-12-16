@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        a = list(map(int, data[idx:idx+n])); idx += n\n        # dp[i][j] = expected sweetness Alice gets from subarray a[i..j]\n        dp = [[0.0]*n for _ in range(n)]\n        for i in range(n):\n            dp[i][i] = float(a[i])\n        for length in range(2, n+1):\n            for i in range(0, n-length+1):\n                j = i + length - 1\n                # Alice picks left (prob 1/2): gets a[i] + Bob's expected from a[i+1..j]\n                # Alice picks right (prob 1/2): gets a[j] + Bob's expected from a[i..j-1]\n                left = a[i] + (dp[i+1][j] if i+1 <= j else 0.0)\n                right = a[j] + (dp[i][j-1] if i <= j-1 else 0.0)\n                dp[i][j] = 0.5 * left + 0.5 * right\n        out.append(\"{:.15f}\".format(dp[0][n-1]))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3.000000000000000\n6.000000000000000\n--- want ---\n1.5\n4.0"
+  }
+]

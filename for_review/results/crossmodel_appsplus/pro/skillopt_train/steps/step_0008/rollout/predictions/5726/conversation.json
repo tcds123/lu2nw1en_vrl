@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    s = data[1+n].strip()\n    \n    # s is given with s[0] as the least significant bit (2^0)\n    # We'll process from most significant bit (index n-1) down to 0.\n    \n    # prefix sum of a from MSB to LSB\n    pref = [0] * (n + 1)\n    for i in range(n-1, -1, -1):\n        pref[i] = pref[i+1] + a[i]\n    \n    ans = 0\n    cur = 0  # sum of a[i] for bits where we have already chosen 1 in x\n    \n    # We try to match the prefix of m and then choose a smaller bit\n    for i in range(n-1, -1, -1):\n        if s[i] == '1':\n            # Option 1: put 0 at this bit, then we can take all remaining bits as 1\n            # because we are already smaller than m\n            ans = max(ans, cur + pref[i+1])\n            # Option 2: put 1 at this bit (continue matching m's prefix)\n            cur += a[i]\n        # If s[i] == '0', we must put 0 to stay <= m. Nothing to add.\n    \n    # Finally, x = m itself is a candidate\n    ans = max(ans, cur)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n10000\n--- want ---\n9999"
+  }
+]

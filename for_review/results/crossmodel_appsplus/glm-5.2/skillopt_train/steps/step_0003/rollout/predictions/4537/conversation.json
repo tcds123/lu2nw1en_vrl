@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        grid = []\n        for i in range(n):\n            row = list(data[idx]); idx += 1\n            grid.append(row)\n        \n        # Block all empty neighbors of bad people.\n        for i in range(n):\n            for j in range(m):\n                if grid[i][j] == 'B':\n                    for di, dj in ((1,0),(-1,0),(0,1),(0,-1)):\n                        ni, nj = i+di, j+dj\n                        if 0 <= ni < n and 0 <= nj < m and grid[ni][nj] == '.':\n                            grid[ni][nj] = '#'\n        \n        # BFS from escape cell (n-1, m-1) over non-wall cells.\n        if grid[n-1][m-1] == '#':\n            reachable = [[False]*m for _ in range(n)]\n        else:\n            reachable = [[False]*m for _ in range(n)]\n            q = deque()\n            q.append((n-1, m-1))\n            reachable[n-1][m-1] = True\n            while q:\n                i, j = q.popleft()\n                for di, dj in ((1,0),(-1,0),(0,1),(0,-1)):\n                    ni, nj = i+di, j+dj\n                    if 0 <= ni < n and 0 <= nj < m and not reachable[ni][nj] and grid[ni][nj] != '#':\n                        reachable[ni][nj] = True\n                        q.append((ni, nj))\n        \n        ok = True\n        for i in range(n):\n            for j in range(m):\n                if grid[i][j] == 'G' and not reachable[i][j]:\n                    ok = False\n                if grid[i][j] == 'B' and reachable[i][j]:\n                    ok = False\n        \n        out.append(\"Yes\" if ok else \"No\")\n    \n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

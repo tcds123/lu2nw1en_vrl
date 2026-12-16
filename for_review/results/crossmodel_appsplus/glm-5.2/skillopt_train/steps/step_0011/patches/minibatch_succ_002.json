@@ -1,0 +1,36 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Two-pointer greedy matching: advance the pointer with the smaller running sum to align two sequences",
+    "Iterative tree DP with reversed BFS order to avoid recursion depth limits",
+    "Trial division factorization with O(sqrt(n)) loop for numbers up to 10^12",
+    "Greedy subsequence counting with waiting-state tracking for repeated pattern extraction",
+    "Queue simulation with decrement-and-requeue for round-robin processes"
+  ],
+  "patch": {
+    "reasoning": "These patterns appear across multiple successful trajectories and represent generalizable algorithmic techniques not yet covered in the skill document. The two-pointer sum matching and iterative tree DP are especially broadly applicable to competitive programming problems.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Telescoping Sum Simplification",
+        "content": "### Two-Pointer Greedy Matching by Running Sum\nWhen two sequences must be partitioned into aligned segments with equal sums (e.g., merging consecutive elements to make arrays equal), use two pointers with running sums. Advance the pointer whose running sum is smaller; when sums match, count a segment and reset both sums. If total sums differ, matching is impossible:\n```python\ni = j = sa = sb = ans = 0\nwhile i < n or j < m:\n    if sa <= sb:\n        sa += A[i]; i += 1\n    else:\n        sb += B[j]; j += 1\n    if sa == sb:\n        ans += 1; sa = 0; sb = 0\n```\nThis is O(n + m) and avoids binary search or prefix-sum lookups."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Two-Pointer Greedy Matching by Running Sum",
+        "content": "### Iterative Tree DP (Avoid Recursion)\nFor tree DP on large trees (n up to 3·10⁵), use iterative DFS with an explicit stack to build a traversal order, then process nodes in reverse order (leaves to root). This avoids Python's recursion limit and is often faster:\n```python\nparent = [0] * (n + 1)\norder = []\nvisited = [False] * (n + 1)\nstack = [1]; visited[1] = True\nwhile stack:\n    v = stack.pop(); order.append(v)\n    for u in adj[v]:\n        if not visited[u]:\n            visited[u] = True; parent[u] = v; stack.append(u)\n# Process in reverse (bottom-up)\nfor v in reversed(order):\n    # compute dp[v] from children (u where parent[u] == v)\n```"
+      },
+      {
+        "op": "insert_after",
+        "target": "### Iterative Tree DP (Avoid Recursion)",
+        "content": "### Trial Division Factorization for Numbers up to 10^12\nWhen factoring a single large integer (up to ~10^12), trial division up to √n is sufficient (~10^6 iterations). Extract each prime factor with its full exponent, then use the remaining cofactor if > 1:\n```python\ntemp = n; d = 2\nfactors = {}\nwhile d * d <= temp:\n    if temp % d == 0:\n        cnt = 0\n        while temp % d == 0:\n            temp //= d; cnt += 1\n        factors[d] = cnt\n    d += 1\nif temp > 1:\n    factors[temp] = 1\n```\nFor the largest square-free divisor (product of distinct primes), multiply each prime once. For distributing exponents into N bins, use stars-and-bars: C(e + N - 1, N - 1)."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Trial Division Factorization for Numbers up to 10^12",
+        "content": "### Greedy Subsequence Counting with Waiting-State Tracking\nWhen counting how many times a fixed pattern (e.g., 1→2→...→8) can be extracted as a subsequence from a sequence (with free rearrangement), track how many in-progress sequences are waiting for each next value. When a value matches, advance one waiting sequence; if the value is the first in the pattern, start a new sequence:\n```python\nwaiting = [0] * (pattern_len + 2)\ncount = 0\nfor v in sequence:\n    if waiting[v] > 0:\n        waiting[v] -= 1\n        if v == pattern[-1]:\n            count += 1\n        else:\n            waiting[v + 1] += 1\n    elif v == pattern[0]:\n        waiting[pattern[1]] += 1\n```\nThis greedy is optimal because using a value to advance an existing sequence is never worse than saving it."
+      }
+    ]
+  },
+  "source_type": "success"
+}

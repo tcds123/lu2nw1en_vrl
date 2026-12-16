@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef count_prime_in_factorial(n, p):\n    \"\"\"Returns the exponent of prime p in n!\"\"\"\n    count = 0\n    while n:\n        n //= p\n        count += n\n    return count\n\ndef factorize(b):\n    \"\"\"Returns a dictionary mapping prime factor to its exponent in b.\"\"\"\n    factors = {}\n    # Factor out 2\n    cnt = 0\n    while b % 2 == 0:\n        b //= 2\n        cnt += 1\n    if cnt:\n        factors[2] = cnt\n    # Odd factors\n    i = 3\n    while i * i <= b:\n        cnt = 0\n        while b % i == 0:\n            b //= i\n            cnt += 1\n        if cnt:\n            factors[i] = cnt\n        i += 2\n    if b > 1:\n        factors[b] = 1\n    return factors\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    if n == 0:\n        # 0! = 1, trailing zeros in any base: 0\n        print(0)\n        return\n        \n    prime_factors = factorize(b)\n    ans = None\n    for p, exp_in_b in prime_factors.items():\n        exp_in_fact = count_prime_in_factorial(n, p)\n        total = exp_in_fact // exp_in_b\n        if ans is None or total < ans:\n            ans = total\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

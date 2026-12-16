@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    for _ in range(t):\n        s = data[idx]\n        idx += 1\n        even_digits = []\n        odd_digits = []\n        for ch in s:\n            d = int(ch)\n            if d % 2 == 0:\n                even_digits.append(ch)\n            else:\n                odd_digits.append(ch)\n        i = 0\n        j = 0\n        res_chars = []\n        len_even = len(even_digits)\n        len_odd = len(odd_digits)\n        while i < len_even and j < len_odd:\n            if even_digits[i] < odd_digits[j]:\n                res_chars.append(even_digits[i])\n                i += 1\n            else:\n                res_chars.append(odd_digits[j])\n                j += 1\n        while i < len_even:\n            res_chars.append(even_digits[i])\n            i += 1\n        while j < len_odd:\n            res_chars.append(odd_digits[j])\n            j += 1\n        out_lines.append(''.join(res_chars))\n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom functools import cmp_to_key\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    strings = data[1:1 + n]\n    \n    def compare(a, b):\n        if a + b < b + a:\n            return -1\n        elif a + b > b + a:\n            return 1\n        else:\n            return 0\n    \n    strings.sort(key=cmp_to_key(compare))\n    sys.stdout.write(''.join(strings))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

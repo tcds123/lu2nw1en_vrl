@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 1000000007\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    \n    # The array structure: a1, a2, a3, a4, a5, a6, a7, a6, a5, a4, a3, a2, a1\n    # All ai are positive integers.\n    # Total length N = 2*(a1 + a2 + a3 + a4 + a5 + a6) + a7\n    # So N - a7 must be even and >= 0.\n    # Let S = a1 + a2 + a3 + a4 + a5 + a6.\n    # Then 2*S + a7 = N  => 2*S = N - a7 => N - a7 must be >=0 and even.\n    # a7 >= 1, so a7 ranges over positive integers such that N - a7 is even and >= 12 (since S >= 6, because each of the 6 variables is >=1, so minimum S=6)\n    # Actually S = a1 + a2 + a3 + a4 + a5 + a6, each >= 1, so S >= 6.\n    # So N - a7 >= 12 => a7 <= N - 12.\n    # Also a7 >= 1.\n    # For each valid a7, we need to count the number of positive integer solutions to:\n    #   a1 + a2 + a3 + a4 + a5 + a6 = S = (N - a7) / 2\n    # where each ai >= 1.\n    # Number of solutions = C(S - 1, 5) (stars and bars: S items into 6 boxes, each >=1 => S-1 choose 5).\n    # So answer = sum_{a7 >= 1, (N - a7) even, S >= 6} C(S - 1, 5) mod MOD.\n    \n    if N < 13:\n        print(0)\n        return\n    \n    # precompute factorials and inverse factorials up to N\n    max_n = N\n    fact = [1] * (max_n + 1)\n    for i in range(1, max_n + 1):\n        fact[i] = fact[i-1] * i % MOD\n    \n    inv_fact = [1] * (max_n + 1)\n    inv_fact[max_n] = pow(fact[max_n], MOD-2, MOD)\n    for i in range(max_n, 0, -1):\n        inv_fact[i-1] = inv_fact[i] * i % MOD\n    \n    def nCr(n, r):\n        if r < 0 or r > n:\n            return 0\n        return fact[n] * inv_fact[r] % MOD * inv_fact[n-r] % MOD\n    \n    ans = 0\n    # a7 can be from 1 to N-12, and parity condition.\n    for a7 in range(1, N - 11):\n        if (N - a7) % 2 != 0:\n            continue\n        S = (N - a7) // 2\n        if S < 6:\n            continue\n        ans = (ans + nCr(S - 1, 5)) % MOD\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n1.0"
+  }
+]

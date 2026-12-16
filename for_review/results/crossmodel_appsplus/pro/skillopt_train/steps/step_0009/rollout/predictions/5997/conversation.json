@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import defaultdict\nfrom math import isqrt\n\ndef prime_factors(n):\n    \"\"\"Return the prime factorization of n as a list of (prime, exponent) pairs.\"\"\"\n    factors = []\n    # Factor 2\n    cnt = 0\n    while n % 2 == 0:\n        n //= 2\n        cnt += 1\n    if cnt > 0:\n        factors.append((2, cnt))\n    # Odd factors\n    p = 3\n    while p * p <= n:\n        cnt = 0\n        while n % p == 0:\n            n //= p\n            cnt += 1\n        if cnt > 0:\n            factors.append((p, cnt))\n        p += 2\n    if n > 1:\n        factors.append((n, 1))\n    return factors\n\ndef reduce_exponents(factors, k):\n    \"\"\"Reduce exponents modulo k. Return tuple of (p, reduced_exp) for exp % k != 0, sorted.\"\"\"\n    reduced = []\n    for p, e in factors:\n        rem = e % k\n        if rem != 0:\n            reduced.append((p, rem))\n    return tuple(reduced)\n\ndef complement(factors, k):\n    \"\"\"Given reduced factorization, find the complementary reduced factorization that would yield exponents multiple of k.\"\"\"\n    comp = []\n    for p, e in factors:\n        comp.append((p, k - e))\n    return tuple(comp)\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    freq = defaultdict(int)\n    ans = 0\n    \n    for num in a:\n        fac = prime_factors(num)\n        red = reduce_exponents(fac, k)\n        comp = complement(red, k)\n        if comp in freq:\n            ans += freq[comp]\n        freq[red] += 1\n        \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

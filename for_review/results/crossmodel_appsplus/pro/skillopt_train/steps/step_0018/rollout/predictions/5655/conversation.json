@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x, y, a, b = map(int, data[:4])\n    \n    outcomes = []\n    # Vasya can get at least a heads, at most x heads\n    # Petya can get at least b heads, at most y heads\n    # Vasya must win: c > d\n    for c in range(a, x + 1):\n        # d must be less than c but at least b\n        # also d <= y\n        for d in range(b, min(c, y + 1)):\n            if c > d:\n                outcomes.append((c, d))\n    \n    outcomes.sort()\n    \n    out_lines = [str(len(outcomes))]\n    out_lines.extend(f\"{c} {d}\" for c, d in outcomes)\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

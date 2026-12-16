@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The probability that GCD(A,B) = B is the probability that B divides A. For a fixed B, there are floor(N/B) values of A in [1..N] divisible by B. Summing over all B gives the numerator. The denominator is N². The sum of floor(N/B) for B=1..N equals the sum of d(k) (number of divisors) for k=1..N, which can be computed in O(√N) using the hyperbola method. We then reduce the fraction using the GCD of the numerator and denominator.\n\n```python\nimport sys\nfrom math import gcd\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        n = int(data[i])\n        # numerator = sum_{b=1}^{n} floor(n / b)\n        s = 0\n        k = 1\n        while k <= n:\n            q = n // k\n            if q == 0:\n                break\n            m = n // q\n            s += q * (m - k + 1)\n            k = m + 1\n        denom = n * n\n        g = gcd(s, denom)\n        out.append(f\"{s // g}/{denom // g}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

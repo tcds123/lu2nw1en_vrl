@@ -1,0 +1,19 @@
+{
+  "batch_size": 4,
+  "success_patterns": [
+    "Always define a solve() function and guard it with if __name__ == \"__main__\": solve() to ensure self-contained structure.",
+    "When modeling an optimization with independent decisions, derive a per-item closed-form expression and apply a greedy threshold rule (e.g., delay iff C > B) instead of DP or simulation.",
+    "For rearrangement inequality problems (minimizing/maximizing sum of products over identical multisets), sort and pair min with max, reducing an assignment problem to a simple sorted loop.",
+    "For circular string parity problems, analyze invariants: count pearls and check divisibility of links by pearls, handling p <= 1 as immediate YES."
+  ],
+  "patch": {
+    "reasoning": "All four trajectories share a few clear structural patterns: they use a solve() function with a main guard block, which is a safe practice to ensure the program runs top-to-bottom. While the skill already mentions 'do not use main guard is optional' in the instructions, encoding the pattern in the skill will help agents consistently produce self-contained scripts. Additionally, three trajectories demonstrate analytical simplification: reducing an optimization to a per-item closed form with a greedy threshold, solving an assignment via sorting and rearrangement inequality, and using parity/count invariants. These are powerful, reusable techniques that are not yet explicitly covered in the skill.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Greedy per-Item Optimization\n- When total cost/reward is separable over items and each item's contribution is a function of a single decision (e.g., delay d_i ∈ [0, T - t_i]), rewrite total as `sum_i (base_i + f(d_i))`. If f is monotonic (always increasing or decreasing), the optimal decision per item is an extreme: either minimum or maximum delay. This avoids DP or simulation entirely and yields an O(n) solution.\n"
+      }
+    ]
+  },
+  "source_type": "success"
+}

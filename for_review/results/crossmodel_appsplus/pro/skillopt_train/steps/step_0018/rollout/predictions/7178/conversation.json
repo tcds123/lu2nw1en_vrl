@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    b = [int(next(it)) for _ in range(n)]\n    \n    total = 0\n    for ai, bi in zip(a, b):\n        # We need 1 <= x <= ai, 1 <= y <= ai, x + y = bi.\n        # y = bi - x, so 1 <= bi - x <= ai  =>  x <= bi - 1 and x >= bi - ai\n        # Also 1 <= x <= ai.\n        # So lower = max(1, bi - ai)\n        # upper = min(ai, bi - 1)\n        lower = max(1, bi - ai)\n        upper = min(ai, bi - 1)\n        if lower > upper:\n            total -= 1\n        else:\n            # Maximize x * (bi - x) in [lower, upper]\n            # f(x) = x * (bi - x) is a parabola with vertex at x = bi/2.\n            # The integer maximum on the interval is at the integer point closest to bi/2.\n            # Evaluate at the endpoints and at the vertex candidates.\n            best = -10**18\n            # Candidates: lower, upper, and floor(bi/2), ceil(bi/2) if they are within range\n            for cand in [lower, upper, bi // 2, (bi + 1) // 2]:\n                if lower <= cand <= upper:\n                    val = cand * (bi - cand)\n                    if val > best:\n                        best = val\n            total += best\n    print(total)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

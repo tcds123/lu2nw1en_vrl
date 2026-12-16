@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport heapq\n\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        voters = []\n        for _ in range(n):\n            m = int(next(it))\n            p = int(next(it))\n            voters.append((m, p))\n        voters.sort(key=lambda x: x[0])\n        bought = 0\n        heap = []\n        idx = n - 1\n        ans = 0\n        while idx >= 0:\n            cur_m = voters[idx][0]\n            j = idx\n            while j >= 0 and voters[j][0] == cur_m:\n                heapq.heappush(heap, voters[j][1])\n                j -= 1\n            need = cur_m - bought\n            while need > 0:\n                cost = heapq.heappop(heap)\n                ans += cost\n                bought += 1\n                need -= 1\n            idx = j\n        out_lines.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    g = s.index('G')\n    t = s.index('T')\n    step = k if t > g else -k\n    pos = g\n    while 0 <= pos < n:\n        if s[pos] == 'T':\n            print(\"YES\")\n            return\n        if s[pos] == '#':\n            break\n        pos += step\n    print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

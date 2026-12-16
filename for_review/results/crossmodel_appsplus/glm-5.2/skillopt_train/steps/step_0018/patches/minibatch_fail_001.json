@@ -1,0 +1,36 @@
+{
+  "batch_size": 7,
+  "failure_summary": [
+    {
+      "failure_type": "algorithm_logic_error",
+      "count": 5,
+      "description": "Core algorithm logic is fundamentally incorrect: wrong formula, wrong greedy assumption, or incorrect mathematical derivation producing wrong results (trajectories 1, 3, 4, 6, 7)."
+    },
+    {
+      "failure_type": "output_format_inference_error",
+      "count": 1,
+      "description": "LeetCode-style problem expects bracketed repr output [3] but agent prints raw value 0 (trajectory 5)."
+    },
+    {
+      "failure_type": "input_parsing_error",
+      "count": 1,
+      "description": "Grid input parsed with .split() loses row structure when rows are strings without spaces (trajectory 2)."
+    }
+  ],
+  "patch": {
+    "reasoning": "The dominant failure pattern is algorithm_logic_error (5/7), where agents derive incorrect formulas or greedy strategies and fail to verify them against examples. The existing skill already warns about this, but the agents consistently ignore the verification step. A stronger, more actionable checklist item that forces explicit example-tracing before code submission is needed. The second pattern is LeetCode output format (1/7), which is already covered but still occurs. The third is grid parsing with .split() losing row boundaries, which is partially covered but needs reinforcement for string grids.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.",
+        "content": "- **Algorithm Verification (Mandatory — Do Not Skip)**: Before writing code, you MUST manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step. Write down the intermediate values for each example. If your formula, greedy, or closed-form logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. (6) Incorrect mathematical identity or decomposition — verify any algebraic identity (e.g., Fibonacci, modular arithmetic) on small cases before using it. (7) Wrong game-theory parity analysis — when players remove items alternately and the winner depends on a parity condition, trace through who controls the last move and what parity they can force, considering both odd and even item counts. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method (DP, simulation, or brute-force)."
+      },
+      {
+        "op": "insert_after",
+        "target": "- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.",
+        "content": "- **Grid/matrix inputs with string rows**: When the input is a grid where each row is a continuous string (e.g., `101`, `001`, `110` with no spaces between characters), use `sys.stdin.read().splitlines()` to preserve line structure. Do NOT use `.split()` on the entire input — it will merge all rows into one token stream, losing row boundaries. Parse dimensions from the first line, then read each subsequent line as a row string: `grid = [lines[i] for i in range(1, n+1)]`."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

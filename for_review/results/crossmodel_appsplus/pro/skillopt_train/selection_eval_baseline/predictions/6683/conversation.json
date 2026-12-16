@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 998244353\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    \n    # pow2[i] = 2^i mod MOD\n    pow2 = [1] * (n + 1)\n    for i in range(1, n + 1):\n        pow2[i] = (pow2[i - 1] * 2) % MOD\n    \n    # Precompute prefix sums of a\n    pref = [0] * (n + 1)\n    for i in range(n):\n        pref[i + 1] = (pref[i] + a[i]) % MOD\n    \n    ans = 0\n    # For each i from 1 to n, the contribution of a_i\n    # It appears in all journeys where the distance from the last rest is at least i.\n    # The expected contribution formula derived gives:\n    # ans = sum_{i=1..n} a_i * (2^{n-i} + (i-1)*2^{n-i-1}) mod MOD\n    # This simplifies to: sum_{i=1..n} a_i * 2^{n-i-1} * (2 + i - 1) = sum_{i=1..n} a_i * 2^{n-i-1} * (i+1)\n    # But careful with i=n: 2^{-1} mod doesn't exist, so original formula:\n    # For i from 1 to n-1: term = a_i * (2^{n-i} + (i-1)*2^{n-i-1})\n    # For i = n: term = a_n * (2^0) = a_n\n    # Better use integer arithmetic without modular inverse.\n    \n    for i in range(1, n + 1):\n        if i == n:\n            term = a[i - 1] % MOD\n            ans = (ans + term) % MOD\n        else:\n            # term = a_i * (2^{n-i} + (i-1)*2^{n-i-1})\n            term1 = pow2[n - i]\n            term2 = (i - 1) * pow2[n - i - 1] % MOD\n            term = a[i - 1] * (term1 + term2) % MOD\n            ans = (ans + term) % MOD\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n45\n--- want ---\n60"
+  }
+]

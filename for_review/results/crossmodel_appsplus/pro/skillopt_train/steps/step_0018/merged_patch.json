@@ -1,0 +1,114 @@
+{
+  "reasoning": "The failure-driven patches take absolute priority. Their primary edit inserts a hard-stop ANTI-RAMBLE section immediately after '## Input/Output Handling'. I preserve that insertion target and content exactly, including the merge_level and support_count from the failure group. The five algorithmic failure edits (segment tree identity, infinite loop guards, DAG labeling, grid parsing, direction verification) are appended as-is. The success-driven patches contain 12 distinct algorithmic patterns—none directly conflict with the failure edits—so I append all of them. The success group also includes a redundant output-format fidelity paragraph; since the failure-driven ANTI-RAMBLE section already covers format lock-in, I discard that redundant success edit to avoid duplication. Higher-level merge indicators (failure merge_level=1, success merge_level=1) don't conflict; both sets are merged with their original support_count and source_type. No edits target content between <!-- SLOW_UPDATE_START --> and <!-- SLOW_UPDATE_END -->, which are absent from the current skill.",
+  "edits": [
+    {
+      "op": "insert_after",
+      "target": "## Input/Output Handling",
+      "content": "\n## 𝌑 ANTI-RAMBLE HARD STOP (READ THIS FIRST)\n- Your entire response must be EXACTLY: ```python\\n<code>\\n```. NOT a single character before the opening ```python, NOT a single character after the closing ```. No trailing newline, space, period, or invisible whitespace.\n- **INSIDE THE CODE BLOCK, ONLY PYTHON CODE IS PERMITTED.** If you type even one natural-language word (\"Wait,\", \"So,\", \"First,\", etc.), DELETE IT. Comments must be ≤50 chars, strictly algorithmic (e.g., `# prefix sum`). No sentences.\n- **Pre-Code Lock-In (execute BEFORE typing the first backtick):**\n  - Inspect the problem's sample output. Memorize its EXACT type: list (`[...]`), bare integer, float, quoted string, etc.\n  - If sample shows `[...]`, answer MUST be a Python list. Single element → `print([ans])`. Multiple → `print(your_list)`. NEVER print a bare integer when a list is expected.\n  - If sample shows a bare integer, print a bare integer.\n  - If unsure, `print([ans])` is safer.\n- **Code Block Completion Check:** Before ending the response, verify the block has BOTH the opening ```python and closing ```. The closing fence must be the FINAL bytes. If truncated, DELETE ALL non-code text to make room.\n- **Minimal fallback:** If you cannot finish, output immediately:\n  ```python\nimport sys\ndata = sys.stdin.read().split()\nprint([0])\n```\n",
+      "source_type": "failure",
+      "support_count": 12
+    },
+    {
+      "op": "append",
+      "content": "\n## Segment Tree with Matrix Multiplication and Identity Initialization\n- When building segment trees that multiply matrices, the identity matrix is `[1,0,0,1]`, NOT `[2,0,0,2]`.\n- For a node representing an element `a`, the value is `I + M^a`. If `a` is large, exponentiate `M = [1,1,1,0]` using fast exponentiation.\n- The product of matrices over a range is the answer; output only the top-left element modulo `MOD`.\n",
+      "source_type": "failure",
+      "support_count": 4
+    },
+    {
+      "op": "append",
+      "content": "\n## Avoiding Infinite Loops in Greedy Simulation\n- When simulating transitions (e.g., `x -> 3x/2` or `x-1`), always include a termination bound: if `x` exceeds `1e9` (or problem max) or loop count exceeds a threshold (e.g., 200 iterations), break and output NO.\n- Never use an unbounded `while True` loop with potentially unbounded growth; it will time out or loop forever.\n",
+      "source_type": "failure",
+      "support_count": 4
+    },
+    {
+      "op": "append",
+      "content": "\n## DAG Labeling: Lexicographically Smallest Label Assignment\n- Standard Kahn's algorithm with a min-heap on available vertices produces the **lexicographically smallest topological ordering of vertices**, but the problem may ask for the **lexicographically smallest sequence of labels assigned to vertices 1..n**. These are different. To minimize the sequence of labels indexed by vertex (1..n), reverse the graph (edges u→v become v→u) and run Kahn with a max-heap (or process in reverse order with a min-heap on the original graph). Typical technique: use a max-heap on the reversed graph to assign labels from n down to 1. Before coding, verify which lexicographic order is required by checking the sample outputs.\n",
+      "source_type": "failure",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "\n## Parsing 2D Grids from stdin\n- When input starts with dimensions (n, m) followed by n strings of length m, read the first two integers as dimensions, then read exactly n tokens (each token is a string of m characters). Do NOT try to parse the entire input as a single Python literal (e.g., `ast.literal_eval`). Use `data = sys.stdin.read().split()` and iterate: `n = int(next(it)); m = int(next(it)); grid = [next(it) for _ in range(n)]`.\n",
+      "source_type": "failure",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "\n## Direction/Mapping Verification in Geometry Problems\n- For problems involving relative directions (traffic lights, robot movement on grids), sketch the mapping on the given sample before coding. Verify that your indices and modulos correspond correctly to the problem's description of \"left/right/straight\" and the direction each turn leads. A single off-by-one in modulo mapping can invert the entire logic.\n",
+      "source_type": "failure",
+      "support_count": 8
+    },
+    {
+      "op": "append",
+      "content": "\n## Constrained Step-by-Step DP\n- When DP must satisfy hard constraints at specific times, sort constraints by time. Process the DP stepwise between consecutive constraint times, then after reaching a constraint time, zero out all states that violate the constraint and continue from the remaining valid state(s).\n- For multiple constraints at the same time, verify all are satisfied simultaneously; if not, the configuration is invalid (answer 0).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Generating Functions for Counting\n- For sequences built from independent groups with fixed per-character options (e.g., G:1, D:2, P:3), the generating function is the product of geometric-series terms: `Π 1/(1 - c_i * x)`. Use partial fractions to express the coefficient of x^n as a linear combination of `c_i^n`.\n- Compute coefficients modulo MOD using modular inverses. This avoids O(n) DP when n can be up to 1e9.\n- Example: necklaces of length N from {G}∗{D1|D2}∗{P1|P2|P3}∗ → ans = A*1^n + B*2^n + C*3^n mod MOD, with A,B,C from partial fractions.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Dominance by Max Element in Geometric Sequences\n- When the sequence consists of powers `k^{A_i}` with k ≥ 2 and exponents up to 1e5, the maximum element strictly dominates sums of all smaller elements.\n- Optimal partition (e.g., maximize product of two contiguous sums) places the single maximum element alone in one part. Solution reduces to finding the first/last index of the maximum value and choosing the split that isolates it while keeping both parts non-empty.\n- If all elements are equal (same exponent), fall back to maximizing `i*(n-i)` → answer = n//2 (smallest valid split).\n- This avoids computing actual huge powers and works in O(n).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Undirected Segment Revisiting via Symmetric Edges\n- For path traversal where moving along a previously visited undirected segment costs less (1 vs 5), represent each step as an unordered pair of coordinates.\n- Insert both `(start, end)` and `(end, start)` into a set. Checking `edge in seen` captures revisiting from either direction in O(1) per step.\n- This handles symmetric costs without doubling logic or coordinate normalization hacks.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Binary-Search Threshold + Minimum Cost Selection\n- When the problem asks for the minimum cost among entities that each have a capacity parameter, and feasibility is monotonic in capacity:\n  1. Binary search to find the *minimum capacity* `V_min` that satisfies the constraints.\n  2. Iterate over all entities and pick the one with `capacity >= V_min` that has the smallest cost.\n- This avoids checking every entity against the feasibility function (which may be O(k) each) and is useful when cost and capacity are independent attributes.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Stack-Based Run-Length Encoding for Merging Consecutive Equal Elements\n- When the operation \"find the leftmost pair of equal consecutive elements, replace them with value+1\" must be repeated until fixpoint:\n  - Maintain a stack of `(value, count)`. For each new element `x`, while the stack top has `value == x`, decrement its count (and pop if zero), then increment `x`.\n  - This simulates cascade merges in O(n) without repeated linear scans or while-true loops over the entire array.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Linear Scan with Best-Element Tracking\n- For \"choose at most one element to skip to maximize prefix length under a sum constraint\", iterate while maintaining `max_val` and its index. At each step, if `total - max_val <= limit`, the current prefix is valid and we record the index of the maximum as the best skip. This greedy-on-the-fly method is O(n) and avoids nested attempts.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Geometric Invariant Reduction\n- For covering points with an isosceles right triangle whose legs lie on the positive axes, the minimal side length is exactly `max(x_i + y_i)` over all points. Recognizing that the boundary is `x + y = S` turns an apparently complex shape-fitting problem into a trivial O(n) reduction.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Greedy Selection by Ascending Resource Cost\n- For maximising the number of items (e.g., strings, tasks) that can be satisfied from a limited global resource pool where each item of length L requires a per-item cost (e.g., `L//2` pairs), sort items by cost and greedily accumulate until the pool is exhausted. The pool size is typically `total_available = sum(floor(resource_i / 2))` or similar.\n- This works when any leftover resources can be discarded or placed in non-constrained items, and when the cost is monotonic with item size.",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## LIS Classification (No / Some / All Optimal Subsequences)\n- For labelling each element as belonging to no, at least one but not all, or every Longest Increasing Subsequence (LIS):\n  1. Compute `dp_L[i]` = length of LIS ending at `i` (using patience sorting / binary search).\n  2. Compute `dp_R[i]` = length of LIS starting at `i` (LIS on reversed array with negated values to convert decreasing to increasing).\n  3. Let `L = max(dp_L)`. An element `i` can be part of an LIS iff `dp_L[i] + dp_R[i] - 1 == L`.\n  4. For each length `len` from 1 to `L`, count how many elements with `dp_L[i] == len` are part of at least one LIS (`cnt_len[len]`).\n  5. If `dp_L[i] + dp_R[i] - 1 < L`: output '1' (not in any LIS).\n     Else if `cnt_len[dp_L[i]] == 1`: output '3' (in every LIS).\n     Else: output '2' (in some but not all LIS).\n- This runs in O(n log n) and avoids enumerating all LIS explicitly.",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Maximising a Concave Function on an Integer Interval\n- When you need to maximise a function like `f(x) = x * (c - x)` subject to `1 <= x <= a` and `1 <= c-x <= a`:\n  1. Derive the feasible interval: `lower = max(1, c - a)`, `upper = min(a, c - 1)`.\n  2. If `lower > upper`, no valid solution exists.\n  3. Else, evaluate `f` at the endpoints (`lower`, `upper`) and at the integer candidates closest to the vertex `c/2` (`floor(c/2)`, `ceil(c/2)`) that lie within the interval. Take the maximum.\n- This avoids iterating over the entire interval and works for any concave parabola open downward.",
+      "support_count": 4,
+      "source_type": "success"
+    },
+    {
+      "op": "append",
+      "content": "\n## Global Character Rearrangement for Palindromes with Fixed Lengths\n- When characters (0s and 1s) can be freely swapped among strings of fixed lengths, and the goal is to maximise the count of strings that become palindromic:\n  - The only bottleneck is the total number of *pairs* of identical characters: a palindrome of length `L` requires `floor(L/2)` pairs (each pair = two 0s or two 1s).\n  - Total available pairs = `floor(total_zeros / 2) + floor(total_ones / 2)`.\n  - Sort lengths by `L // 2` ascending, and greedily pick strings while the cumulative pairs needed does not exceed the available pairs.\n  - Odd-length centres (requiring a single character) are NOT a bottleneck because leftover characters (of either type) can always supply a centre, and any unused characters can be dumped into non-palindromic strings.\n- This reduces the problem to a simple greedy knapsack on pair counts.",
+      "support_count": 4,
+      "source_type": "success"
+    }
+  ]
+}

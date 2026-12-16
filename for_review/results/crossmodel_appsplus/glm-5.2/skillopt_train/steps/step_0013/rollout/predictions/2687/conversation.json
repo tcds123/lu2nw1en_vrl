@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight is that the player holding the highest card (card with value `n`) always wins. Since cards can be reused any number of times, the player with the maximum card can simply play it every turn. They will always win each round, capture the opponent's card, and eventually the opponent runs out of cards. The opponent cannot permanently remove this card since it's never lost when played.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        k1 = int(data[idx]); idx += 1\n        k2 = int(data[idx]); idx += 1\n        max_a = 0\n        for i in range(k1):\n            v = int(data[idx]); idx += 1\n            if v > max_a:\n                max_a = v\n        max_b = 0\n        for i in range(k2):\n            v = int(data[idx]); idx += 1\n            if v > max_b:\n                max_b = v\n        if max_a > max_b:\n            out.append(\"YES\")\n        else:\n            out.append(\"NO\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

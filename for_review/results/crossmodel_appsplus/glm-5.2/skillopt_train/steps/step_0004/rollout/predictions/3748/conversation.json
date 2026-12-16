@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    a = list(map(int, data[2:2 + m]))\n\n    min_pos = list(range(n + 1))\n    max_pos = list(range(n + 1))\n    pos = list(range(n + 1))\n\n    for x in a:\n        p = pos[x]\n        if p > 1:\n            y = pos_inv[p - 1]\n            pos[x] = p - 1\n            pos[y] = p\n            pos_inv[p - 1] = x\n            pos_inv[p] = y\n            if p - 1 < min_pos[x]:\n                min_pos[x] = p - 1\n            if p > max_pos[y]:\n                max_pos[y] = p\n\n    out = []\n    for i in range(1, n + 1):\n        out.append(f\"{min_pos[i]} {max_pos[i]}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\npos_inv = None\n\ndef solve_main():\n    global pos_inv\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    a = list(map(int, data[2:2 + m]))\n\n    min_pos = list(range(n + 1))\n    max_pos = list(range(n + 1))\n    pos = list(range(n + 1))\n    pos_inv = list(range(n + 1))\n\n    for x in a:\n        p = pos[x]\n        if p > 1:\n            y = pos_inv[p - 1]\n            pos[x] = p - 1\n            pos[y] = p\n            pos_inv[p - 1] = x\n            pos_inv[p] = y\n            if p - 1 < min_pos[x]:\n                min_pos[x] = p - 1\n            if p > max_pos[y]:\n                max_pos[y] = p\n\n    out = []\n    for i in range(1, n + 1):\n        out.append(f\"{min_pos[i]} {max_pos[i]}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve_main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1 2\n1 2\n3 4\n3 4\n--- want ---\n1 3\n1 2\n3 4\n1 4"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    c1 = int(data[1])\n    c2 = int(data[2])\n    s = data[3].strip()\n    \n    # Count total adults and pupils\n    adult_count = s.count('1')\n    pupil_count = n - adult_count\n    \n    if adult_count == 0:\n        # Not possible per constraints, but handle anyway\n        print(0)\n        return\n    \n    # The cost function for a group of size x: c1 + c2 * (x-1)^2\n    # We need to partition all people into groups, each with at least one adult.\n    # Pupils must be distributed among groups with adults.\n    # \n    # This is essentially: given A adults, P pupils,\n    # choose group sizes k_i >= 1, sum(k_i) = n (total people),\n    # number of groups G <= A.\n    # Minimize sum c1 + c2*(k_i - 1)^2 = G*c1 + c2 * sum(k_i - 1)^2.\n    # Since each group must have at least 1 adult, G is number of groups used, 1 <= G <= A.\n    # \n    # For fixed G, we have G groups. We need to split n people into G groups,\n    # each of size at least 1. Minimize sum (k_i - 1)^2.\n    # Let x_i = k_i - 1 >= 0. Then sum x_i = n - G.\n    # Minimize sum x_i^2 subject to sum x_i = n - G.\n    # By convexity, the sum of squares is minimized when x_i are as equal as possible.\n    # So: let size = (n - G) // G, rem = (n - G) % G.\n    # Then rem groups have x_i = size + 1, G - rem groups have x_i = size.\n    # \n    # Total cost for given G: G*c1 + c2 * (rem*(size+1)^2 + (G-rem)*size^2)\n    # \n    # We can iterate G from 1 to A, compute cost, take minimum.\n    # A up to 200000, so O(A) is fine.\n    \n    ans = None\n    \n    for G in range(1, adult_count + 1):\n        # total extra people = n - G\n        extra = n - G\n        if extra < 0:\n            # Not enough people to form G groups (each at least 1)\n            continue\n        size = extra // G\n        rem = extra % G\n        \n        cost = G * c1 + c2 * (rem * (size + 1) * (size + 1) + (G - rem) * size * size)\n        if ans is None or cost < ans:\n            ans = cost\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

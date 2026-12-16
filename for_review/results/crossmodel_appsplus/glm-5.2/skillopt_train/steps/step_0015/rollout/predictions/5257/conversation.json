@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    \n    # Find all RL pairs (child i looks Right, child i+1 looks Left)\n    # The left child of the pair is index i (1-indexed: i+1)\n    moves = []\n    cur = list(s)\n    while True:\n        pairs = []\n        i = 0\n        while i < n - 1:\n            if cur[i] == 'R' and cur[i+1] == 'L':\n                pairs.append(i + 1)  # 1-indexed left child\n                i += 2\n            else:\n                i += 1\n        if not pairs:\n            break\n        moves.append(pairs)\n        for p in pairs:\n            cur[p-1] = 'L'\n            cur[p] = 'R'\n    \n    m = len(moves)\n    total = sum(len(mv) for mv in moves)\n    \n    if k < m or k > total:\n        print(-1)\n        return\n    \n    # Split moves to have exactly k lines\n    result = []\n    remaining = k - m  # extra splits we can do\n    \n    for mv in moves:\n        if remaining == 0:\n            result.append(mv)\n        else:\n            # Split this move into (len(mv) + remaining) parts\n            # but at most len(mv) parts (each part >= 1 element)\n            parts = min(len(mv), len(mv) + remaining)\n            remaining -= (parts - 1)\n            for j in range(parts):\n                if j < parts - 1:\n                    result.append([mv[j]])\n                else:\n                    result.append(mv[j:])\n    \n    out = []\n    for r in result:\n        out.append(str(len(r)) + ' ' + ' '.join(map(str, r)))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

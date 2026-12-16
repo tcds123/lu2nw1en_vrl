@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef prime_factorize(x):\n    \"\"\"Return list of (prime, exponent) pairs for x.\"\"\"\n    factors = []\n    d = 2\n    while d * d <= x:\n        if x % d == 0:\n            cnt = 0\n            while x % d == 0:\n                x //= d\n                cnt += 1\n            factors.append((d, cnt))\n        d += 1 if d == 2 else 2  # after 2, check only odds\n    if x > 1:\n        factors.append((x, 1))\n    return factors\n\ndef count_prime_in_factorial(n, p):\n    \"\"\"Return exponent of prime p in n! (Legendre's formula).\"\"\"\n    cnt = 0\n    power = p\n    while power <= n:\n        cnt += n // power\n        power *= p\n    return cnt\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    \n    # Factorize b\n    factors = prime_factorize(b)\n    \n    # Compute the minimum of floor(count_in_factorial / exponent_in_b)\n    ans = None\n    for p, e in factors:\n        cnt = count_prime_in_factorial(n, p)\n        cur = cnt // e\n        if ans is None or cur < ans:\n            ans = cur\n    print(ans if ans is not None else 0)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

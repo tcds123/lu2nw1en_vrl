@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    b = [int(next(it)) for _ in range(n)]\n    \n    # Combine both lists into one sorted list of tuples (value, owner)\n    # owner: 0 for A, 1 for B\n    nums = [(val, 0) for val in a] + [(val, 1) for val in b]\n    nums.sort(key=lambda x: x[0], reverse=True)\n    \n    score_a = 0\n    score_b = 0\n    turn = 0  # 0 for A, 1 for B\n    \n    # Since both players have the same strategy: pick the largest remaining element\n    # either from own list (add to score) or from opponent's list (remove it).\n    # Because the lists are symmetric in size and values with same optimal strategy,\n    # we simulate the greedy choice.\n    idx_a = 0\n    idx_b = 0\n    # But we don't actually need indices, we can process sorted combined list.\n    # Each turn the current player looks at the largest available element:\n    # If it belongs to them -> take it (add to score, remove)\n    # Else -> remove it from opponent (no score change)\n    # Because elements are processed in descending order, this greedy works.\n    \n    for val, owner in nums:\n        if turn == 0:  # A's turn\n            if owner == 0:  # A's own card\n                score_a += val\n            # else B's card: remove it (no score)\n            turn = 1\n        else:  # B's turn\n            if owner == 1:  # B's own card\n                score_b += val\n            # else A's card: remove it\n            turn = 0\n    \n    print(score_a - score_b)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

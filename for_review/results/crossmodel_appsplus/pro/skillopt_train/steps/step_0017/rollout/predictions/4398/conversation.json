@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    slices = [int(next(it)) for _ in range(n)]\n    # dp[i][j] will store the maximum total amount of pie the player whose turn it is\n    # can secure from the subarray slices[i..j] (inclusive).\n    # We'll use 0-indexed values.\n    dp = [[0] * n for _ in range(n)]\n    for i in range(n):\n        dp[i][i] = slices[i]\n    for length in range(2, n + 1):\n        for i in range(0, n - length + 1):\n            j = i + length - 1\n            total = sum(slices[i:j+1])\n            # The current player can take slices[i] and then the opponent will get dp[i+1][j] from the rest,\n            # so current gets total - dp[i+1][j].\n            # Or take slices[j], then opponent gets dp[i][j-1], so current gets total - dp[i][j-1].\n            dp[i][j] = max(total - dp[i+1][j], total - dp[i][j-1])\n    # Initially Bob has the token, so Bob is the first player on slices[0..n-1].\n    # Bob's optimal total = dp[0][n-1]\n    total_sum = sum(slices)\n    bob = dp[0][n-1]\n    alice = total_sum - bob\n    print(alice, bob)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n292867 319928\n--- want ---\n306375 306420"
+  }
+]

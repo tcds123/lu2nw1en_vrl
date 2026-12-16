@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef ePxIW():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    a = float(data[0])\n    b = float(data[1])\n    c = data[2]\n\n    if c == '+':\n        res = a + b\n    elif c == '-':\n        res = a - b\n    elif c == '*':\n        res = a * b\n    elif c == '/':\n        res = a / b\n    else:\n        res = None\n        return\n\n    # Format output\n    if res.is_integer():\n        print(int(res))\n    else:\n        # Remove trailing zeros after decimal\n        formatted = f'{res:.10f}'.rstrip('0').rstrip('.')\n        print(formatted)\n\nif __name__ == \"__main__\":\n    ePxIW()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.5\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n4\n--- want ---\n4.0"
+  }
+]

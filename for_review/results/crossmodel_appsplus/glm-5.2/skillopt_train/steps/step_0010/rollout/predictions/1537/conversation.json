@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    m = int(data[idx]); idx += 1\n    n = int(data[idx]); idx += 1\n    grid = []\n    for i in range(m):\n        row = []\n        for j in range(n):\n            row.append(int(data[idx])); idx += 1\n        grid.append(row)\n    \n    if grid[0][0] == 1 or grid[m-1][n-1] == 1:\n        print(0)\n        return\n    \n    dp = [0] * n\n    dp[0] = 1\n    for i in range(m):\n        for j in range(n):\n            if grid[i][j] == 1:\n                dp[j] = 0\n            else:\n                if j > 0:\n                    dp[j] += dp[j-1]\n    print(dp[n-1])\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

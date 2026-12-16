@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n\n    if n >= m:\n        print(n - m)\n        return\n\n    # BFS from m backwards to n\n    # reverse operations: if current is even, it could have come from x/2 (red button reversed)\n    # or from x+1 (blue button reversed)\n    dist = {m: 0}\n    dq = deque([m])\n    while dq:\n        cur = dq.popleft()\n        if cur == n:\n            print(dist[cur])\n            return\n        d = dist[cur] + 1\n        # reverse blue: cur came from cur+1\n        nxt = cur + 1\n        if nxt not in dist:\n            dist[nxt] = d\n            dq.append(nxt)\n        # reverse red: cur came from cur/2 (only if even and > 0)\n        if cur % 2 == 0:\n            nxt = cur // 2\n            if nxt > 0 and nxt not in dist:\n                dist[nxt] = d\n                dq.append(nxt)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

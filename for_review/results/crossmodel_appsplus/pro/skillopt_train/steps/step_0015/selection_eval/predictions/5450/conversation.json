@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    d = int(next(it))\n    \n    affected = [False] * (n + 1)\n    for _ in range(m):\n        p = int(next(it))\n        affected[p] = True\n    \n    g = [[] for _ in range(n + 1)]\n    for _ in range(n - 1):\n        a = int(next(it))\n        b = int(next(it))\n        g[a].append(b)\n        g[b].append(a)\n    \n    if m == 0:\n        print(0)\n        return\n    \n    start = -1\n    for i in range(1, n + 1):\n        if affected[i]:\n            start = i\n            break\n    \n    # BFS to find the farthest affected node (one endpoint of diameter of affected set)\n    dist = [-1] * (n + 1)\n    q = deque([start])\n    dist[start] = 0\n    farthest = start\n    while q:\n        v = q.popleft()\n        for to in g[v]:\n            if dist[to] == -1:\n                dist[to] = dist[v] + 1\n                q.append(to)\n                if affected[to] and dist[to] > dist[farthest]:\n                    farthest = to\n    \n    # Second BFS from farthest to compute distances from one extreme\n    d1 = [-1] * (n + 1)\n    q = deque([farthest])\n    d1[farthest] = 0\n    other_end = farthest\n    while q:\n        v = q.popleft()\n        for to in g[v]:\n            if d1[to] == -1:\n                d1[to] = d1[v] + 1\n                q.append(to)\n                if affected[to] and d1[to] > d1[other_end]:\n                    other_end = to\n    \n    # Third BFS from the other extreme\n    d2 = [-1] * (n + 1)\n    q = deque([other_end])\n    d2[other_end] = 0\n    while q:\n        v = q.popleft()\n        for to in g[v]:\n            if d2[to] == -1:\n                d2[to] = d2[v] + 1\n                q.append(to)\n    \n    ans = 0\n    for i in range(1, n + 1):\n        if d1[i] <= d and d2[i] <= d:\n            ans += 1\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

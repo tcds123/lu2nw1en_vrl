@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    A = int(data[2])\n    B = int(data[3])\n    \n    if k == 1 or n < k:\n        # Only subtract operations are possible\n        print((n - 1) * A)\n        return\n    \n    ans = 0\n    while n > 1:\n        if n < k:\n            ans += (n - 1) * A\n            break\n        \n        # current remainder to reach a multiple of k\n        rem = n % k\n        if rem == 0:\n            # multiple of k, decide: divide or subtract all the way?\n            # cost to subtract to 1 from n: (n - 1) * A\n            # cost to divide now: B\n            # After division, n becomes n // k\n            # The decision point: compare B with (n - n // k) * A ?\n            # Actually, we compare the cost of subtracting from n to n//k vs dividing.\n            cost_to_reduce = (n - n // k) * A\n            if B < cost_to_reduce:\n                ans += B\n                n //= k\n            else:\n                ans += (n - 1) * A\n                n = 1\n                break\n        else:\n            # remove remainder to make it divisible\n            ans += rem * A\n            n -= rem\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

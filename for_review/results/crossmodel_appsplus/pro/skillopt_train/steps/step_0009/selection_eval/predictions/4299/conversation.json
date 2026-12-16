@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef who_is_winner(pieces_position_list):\n    rows, cols = 6, 7\n    grid = [[None] * cols for _ in range(rows)]\n    heights = [0] * cols\n\n    col_map = {chr(ord('A') + i): i for i in range(cols)}\n\n    moves = []\n    for item in pieces_position_list:\n        col_letter, color = item.split('_')\n        moves.append((col_map[col_letter], color))\n\n    directions = [(0, 1), (1, 0), (1, 1), (1, -1)]\n\n    def check_win(r, c, color):\n        for dr, dc in directions:\n            count = 1\n            for sign in (1, -1):\n                step = 1\n                while True:\n                    nr, nc = r + dr * sign * step, c + dc * sign * step\n                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == color:\n                        count += 1\n                        step += 1\n                    else:\n                        break\n            if count >= 4:\n                return True\n        return False\n\n    for col, color in moves:\n        row = heights[col]\n        if row >= rows:\n            continue\n        grid[row][col] = color\n        if check_win(row, col, color):\n            return color\n        heights[col] += 1\n\n    return \"Draw\"\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    lines = data.splitlines()\n    # The input might be a Python-style list string\n    joined = '\\n'.join(lines)\n    # Try to evaluate as a Python literal list\n    import ast\n    try:\n        pieces = ast.literal_eval(joined)\n    except:\n        # Fallback: simple line-by-line without brackets\n        pieces = [line.strip().strip('\"').strip(\"'\") for line in lines if line.strip()]\n    result = who_is_winner(pieces)\n    print(f'\"{result}\"')\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

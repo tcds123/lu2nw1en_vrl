@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    w = int(data[0])\n    m = int(data[1])\n    k = int(data[2])\n    \n    ans = 0\n    cur = m\n    # Process each block of numbers with the same digit length\n    while True:\n        d = len(str(cur))\n        p = 10 ** d\n        cnt = p - cur\n        cost_per = d * k\n        total_cost = cnt * cost_per\n        if total_cost <= w:\n            w -= total_cost\n            ans += cnt\n            cur = p\n        else:\n            # Can't afford the whole block; take as many as possible\n            take = w // cost_per\n            ans += take\n            break\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

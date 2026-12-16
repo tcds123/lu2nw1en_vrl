@@ -1,0 +1,23 @@
+{
+  "url": "https://aimpapi.midea.com/t-aigc/aimp-deepseek-v4-flash/v1/chat/completions",
+  "method": "POST",
+  "headers": {
+    "Content-Type": "application/json",
+    "AIGC-USER": "[redacted]",
+    "Authorization": "[redacted]"
+  },
+  "body": {
+    "model": "deepseek_v4",
+    "messages": [
+      {
+        "role": "user",
+        "content": "一个袋子里有5个红球和3个蓝球，不放回抽取3个球，恰好抽到2个红球的概率是多少？"
+      }
+    ],
+    "stream": true,
+    "reasoning_effort": "none",
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "max_tokens": 8192
+  }
+}

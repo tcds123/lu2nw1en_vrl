@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # There are exactly 3 tokens: A, B, C\n    if len(data) < 3:\n        return\n    A_str = data[0]\n    B_str = data[1]\n    operator = data[2]\n    \n    A = int(A_str)\n    B = int(B_str)\n    \n    if operator == \"+\":\n        result = A + B\n    elif operator == \"-\":\n        result = A - B\n    elif operator == \"*\":\n        result = A * B\n    elif operator == \"/\":\n        result = A / B\n    else:\n        return\n    \n    # Integer results are printed without decimal, floats are printed as needed\n    if isinstance(result, float):\n        # Use repr to get a clean float representation like 4.0\n        print(repr(result))\n    else:\n        print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

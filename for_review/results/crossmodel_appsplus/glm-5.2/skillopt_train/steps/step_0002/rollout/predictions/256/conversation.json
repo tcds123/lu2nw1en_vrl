@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    \n    idx = 0\n    n1 = int(data[idx]); idx += 1\n    n2 = int(data[idx]); idx += 1\n    n3 = int(data[idx]); idx += 1\n    \n    counts = {}\n    \n    for _ in range(n1):\n        v = int(data[idx]); idx += 1\n        counts[v] = counts.get(v, 0) + 1\n        \n    for _ in range(n2):\n        v = int(data[idx]); idx += 1\n        counts[v] = counts.get(v, 0) + 1\n        \n    for _ in range(n3):\n        v = int(data[idx]); idx += 1\n        counts[v] = counts.get(v, 0) + 1\n        \n    final_list = sorted([v for v, c in counts.items() if c >= 2])\n    \n    out = [str(len(final_list))]\n    for v in final_list:\n        out.append(str(v))\n        \n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = iter(sys.stdin.read().split())\n    n = int(next(data))\n    k = int(next(data))\n    a = [int(next(data)) for _ in range(n)]\n    \n    mask = (1 << k) - 1\n    \n    pref = [0] * (n + 1)\n    for i in range(1, n + 1):\n        pref[i] = pref[i - 1] ^ a[i - 1]\n    \n    from collections import defaultdict\n    cnt = defaultdict(int)\n    cnt[0] = 1\n    \n    total_subarrays = n * (n + 1) // 2\n    \n    bad_subarrays = 0\n    \n    for i in range(1, n + 1):\n        x = pref[i]\n        y = x ^ mask\n        \n        c_x = cnt[x]\n        c_y = cnt[y]\n        \n        if c_x <= c_y:\n            bad_subarrays += c_x\n            cnt[x] += 1\n        else:\n            bad_subarrays += c_y\n            cnt[y] += 1\n            \n    ans = total_subarrays - bad_subarrays\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

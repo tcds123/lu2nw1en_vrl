@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    teleports = []\n    idx = 2\n    for _ in range(n):\n        a = int(data[idx]); b = int(data[idx+1])\n        teleports.append((a, b))\n        idx += 2\n    \n    # Track the maximum reachable point using only teleports\n    # Start at point 0\n    reachable = 0\n    changed = True\n    while changed:\n        changed = False\n        for a, b in teleports:\n            if a <= reachable and b > reachable:\n                reachable = b\n                changed = True\n        if reachable >= m:\n            break\n    \n    if reachable >= m:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

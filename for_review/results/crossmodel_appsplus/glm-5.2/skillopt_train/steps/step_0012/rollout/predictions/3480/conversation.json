@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    M = int(data[1])\n    K = int(data[2])\n    MOD = 998244353\n\n    if N == 1:\n        print(M % MOD)\n        return\n\n    # ans = M * (M-1)^(N-1) * sum_{j=0}^{K} C(N-1, j) / (M-1)^j\n    # We compute the sum S = sum_{j=0}^{K} C(N-1, j) * inv(M-1)^j\n    # Then ans = M * (M-1)^(N-1) * S mod MOD\n\n    if M == 1:\n        # Only one color, all adjacent pairs are same\n        # Number of same-color adjacent pairs = N-1\n        if K >= N - 1:\n            print(1)\n        else:\n            print(0)\n        return\n\n    inv_m1 = pow(M - 1, MOD - 2, MOD)\n    pow_m1_N1 = pow(M - 1, N - 1, MOD)\n\n    # Compute S = sum_{j=0}^{K} C(N-1, j) * inv_m1^j\n    S = 0\n    comb = 1  # C(N-1, 0)\n    inv_pow = 1  # inv_m1^0\n    for j in range(K + 1):\n        S = (S + comb * inv_pow) % MOD\n        # Update for next j: C(N-1, j+1) = C(N-1, j) * (N-1-j) / (j+1)\n        if j < K:\n            comb = comb * (N - 1 - j) % MOD * pow(j + 1, MOD - 2, MOD) % MOD\n            inv_pow = inv_pow * inv_m1 % MOD\n\n    ans = M % MOD * pow_m1_N1 % MOD * S % MOD\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Using a two-pointer sliding window on sorted array to find maximum subarray length under max-difference constraint, then output (n - max_len).",
+    "Sorting values in descending order to greedily assign higher targets to larger loads when distributing remainder evenly.",
+    "Reading all tokens via sys.stdin.read().split() and iterating with index pointer for multiple test cases with variable-length arrays.",
+    "Using binary search on answer space (1..n*m) with a counting function min(mid//i, m) to find k-th largest element in a multiplication table.",
+    "Applying bitwise analysis (XOR/AND relation and bit_count) to count valid ordered pairs."
+  ],
+  "patch": {
+    "reasoning": "The batch contains several non-trivial algorithmic patterns that appear across different trajectories and are not yet in the skill. The most generalizable is the binary search over answer for k-th element in a multiplication table (Traj 8). The other patterns like sliding window for max subarray, greedy assignment with descending sort, index-pointer parsing, and reduction to remainder operations are already partially covered or are too problem-specific. I'll select the binary search on sorted order via counting function since it generalizes beyond the specific multiplication-table problem.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Binary Search on Sorted Enumeration\n- When the task is to find the k-th element in a structured set of values (e.g., multiplication table, sorted pairs), binary search over the possible value range and count how many elements are ≤ mid.\n- The counting step often exploits monotonicity per row/column: for an n×m multiplication table, `count(i) = min(mid // i, m)` for row i. Summing across rows gives O(n log(n·m)) total.\n- Reduce search dimension by enforcing n ≤ m to minimize the counting loop iterations.\n"
+      }
+    ]
+  },
+  "source_type": "success"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    officers = 0\n    untreated = 0\n    for i in range(1, n+1):\n        x = int(data[i])\n        if x == -1:\n            if officers > 0:\n                officers -= 1\n            else:\n                untreated += 1\n        else:\n            officers += x\n    print(untreated)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

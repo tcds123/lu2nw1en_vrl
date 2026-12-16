@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0]); m = int(data[1]); k = int(data[2])\n    a = [int(x) % k for x in data[3:3+n]]\n    \n    # For each remainder r, compute the cost to make a[l..r] all equal to r.\n    # cost = sum of min((v - r) mod k, (r - v) mod k) for v in a[l..r]\n    # We want the longest subarray with cost <= m.\n    # Use two-pointer with a Fenwick tree tracking prefix sums of costs.\n    \n    best = 1\n    for r in range(k):\n        # positions with value r have cost 0\n        # positions with value v != r have cost c = min((v-r)%k, (r-v)%k) >= 1\n        # We need sum over [l, r] <= m, maximize length.\n        # Since costs are non-negative, two-pointer works.\n        # But we need to add/remove costs as we move pointers.\n        \n        # Precompute cost array for this remainder\n        # cost[i] = 0 if a[i] == r else min((a[i]-r)%k, (r-a[i])%k)\n        # Since k <= 7, costs are in [0, 3]\n        \n        # Two-pointer approach\n        left = 0\n        cur_cost = 0\n        for right in range(n):\n            v = a[right]\n            if v != r:\n                diff = (v - r) % k\n                c = diff if diff <= k - diff else k - diff\n                cur_cost += c\n            while cur_cost > m and left <= right:\n                lv = a[left]\n                if lv != r:\n                    ldiff = (lv - r) % k\n                    lc = ldiff if ldiff <= k - ldiff else k - ldiff\n                    cur_cost -= lc\n                left += 1\n            length = right - left + 1\n            if length > best:\n                best = length\n    \n    print(best)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

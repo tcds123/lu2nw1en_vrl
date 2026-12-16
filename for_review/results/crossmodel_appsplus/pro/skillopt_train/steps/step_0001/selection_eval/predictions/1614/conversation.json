@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # Lucky numbers consist only of digits 7 and 8.\n    # For length k, there are 2^k possible lucky numbers.\n    # We need the total for lengths 1 through n.\n    # Sum_{k=1}^{n} 2^k = 2^{n+1} - 2\n    # Using Python's big integers.\n    result = (1 << (n + 1)) - 2\n    print(result)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

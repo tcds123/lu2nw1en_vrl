@@ -1,0 +1,32 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "using a stack to greedily cancel adjacent equal characters to determine game outcome parity",
+    "iterating over divisors up to sqrt(n) to find the maximum valid divisor for sequence construction",
+    "parity and minimum-sum checks for sum-of-k-distinct-odd representation",
+    "deducing pattern generation rules from sample output by observing first/last digits and range relationships",
+    "using two-pointer approach to simulate greedy choice from both ends of an array"
+  ],
+  "patch": {
+    "reasoning": "Across 8 successful trajectories, several recurrent patterns emerge that are not yet captured in the skill. Stack-based pair cancellation is used for game outcome parity in trajectory 8 and for bracket matching/depth calculation in trajectory 3 (though bracket matching is somewhat more complex). Iterating divisors up to sqrt(n) to find the optimal divisor is used in trajectory 4 for constructing a sequence with maximum GCD. The parity+minimum-sum check for sum of k distinct odd integers is used in trajectory 5 and is a clean pattern worth encoding. Pattern generation by observing sample output relationships (trajectory 6) is a general strategy. Two-pointer greedy simulation from both ends (trajectory 7) is a classic competitive programming pattern. These are broadly applicable and not currently covered. I will add concise entries for the most broadly applicable patterns: stack-based adjacent pair cancellation for outcome parity, divisor iteration up to sqrt(n) with pair processing, parity+minimum-sum combinatorial check, and two-pointer greedy simulation.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Stack-Based Pair Cancellation\n- When a game allows removing two identical adjacent elements, use a stack: push each character; if it matches the stack top, pop and increment a move counter. The parity of total moves determines the winner (first wins if odd, else second). This greedy cancellation also finds the maximum number of removals when order doesn't affect the count."
+      },
+      {
+        "op": "append",
+        "content": "## Divisor Iteration for Construction Problems\n- When constructing a sequence with a target sum and maximizing GCD (or similar divisor constraints), iterate over all divisors of n up to sqrt(n). For each divisor `d`, also consider its pair `n//d`. Check feasibility conditions (e.g., minimum sum) and keep the best valid divisor."
+      },
+      {
+        "op": "append",
+        "content": "## Sum of K Distinct Odd Integers\n- The minimum sum of k distinct positive odd integers is k^2. Additionally, the sum of k odd integers has parity equal to parity of k. So n can be expressed iff `n >= k^2` and `n % 2 == k % 2`."
+      },
+      {
+        "op": "append",
+        "content": "## Two-Pointer Greedy from Both Ends\n- For games where players repeatedly take the larger of the leftmost or rightmost element in an array, simulate with two pointers `l = 0`, `r = n-1`. Compare `arr[l]` and `arr[r]`, take the larger, and move the corresponding pointer inward. Toggle player after each move. This runs in O(n)."
+      }
+    ]
+  },
+  "source_type": "success"
+}

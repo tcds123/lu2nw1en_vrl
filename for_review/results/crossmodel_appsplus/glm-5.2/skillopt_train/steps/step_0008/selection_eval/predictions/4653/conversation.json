@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    pts = [(int(data[i]), int(data[i+1])) for i in range(0, 6, 2)]\n    xs = [p[0] for p in pts]\n    ys = [p[1] for p in pts]\n    minx, maxx = min(xs), max(xs)\n    miny, maxy = min(ys), max(ys)\n\n    # Check if all three points are collinear and axis-aligned (share x or y)\n    if len(set(xs)) == 1 or len(set(ys)) == 1:\n        print(1)\n        return\n\n    # Check if one point is the \"corner\" of the bounding box\n    # and the other two lie on the two adjacent sides of the box.\n    for (x, y) in pts:\n        if (x == minx or x == maxx) and (y == miny or y == maxy):\n            others = [p for p in pts if p != (x, y)]\n            (x1, y1), (x2, y2) = others\n            if (x1 == x or y1 == y) and (x2 == x or y2 == y):\n                print(2)\n                return\n\n    print(3)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

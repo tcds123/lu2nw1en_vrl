@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    # We can reach any point from 0 to current_max_reach\n    current_max = 0\n    \n    # Since a_i are non-decreasing, we can process them in order\n    # but input is guaranteed a_i >= a_{i-1}, so we don't even need to sort\n    for _ in range(n):\n        a = int(next(it))\n        b = int(next(it))\n        # If the teleport starts within our reachable range\n        if a <= current_max:\n            # We can extend our reach\n            if b > current_max:\n                current_max = b\n        # If a > current_max, we can't use this teleport (gap in coverage)\n        # but since a_i is non-decreasing, once we hit a gap, no later teleport\n        # will help us cover the gap.\n    \n    if current_max >= m:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

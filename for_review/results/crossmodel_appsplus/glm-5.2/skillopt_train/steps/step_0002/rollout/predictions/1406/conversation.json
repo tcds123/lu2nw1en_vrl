@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    ns = [int(data[i + 1]) for i in range(t)]\n    max_n = max(ns) if ns else 0\n\n    # Sieve of Eratosthenes\n    is_prime = [True] * (max_n + 1)\n    if max_n >= 0:\n        is_prime[0] = False\n    if max_n >= 1:\n        is_prime[1] = False\n    i = 2\n    while i * i <= max_n:\n        if is_prime[i]:\n            for j in range(i * i, max_n + 1, i):\n                is_prime[j] = False\n        i += 1\n\n    # Prefix sums of primes modulo 10\n    prefix = [0] * (max_n + 1)\n    s = 0\n    for k in range(2, max_n + 1):\n        if is_prime[k]:\n            s += k\n        prefix[k] = s % 10\n\n    out = [str(prefix[n]) for n in ns]\n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

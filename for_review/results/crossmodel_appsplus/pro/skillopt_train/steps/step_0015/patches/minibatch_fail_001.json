@@ -1,0 +1,35 @@
+{
+  "batch_size": 3,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 1,
+      "description": "Trajectory 1 had nonzero returncode=1; output was truncated mid-code with massive natural-language commentary and rambling inside the code block instead of executable Python."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 1,
+      "description": "Trajectory 2 printed bare integer 139 when the expected output was a Python list [10]."
+    },
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 1,
+      "description": "Trajectory 3 printed 125000000000000000 when the expected output was 0; wrong formula for trailing zeros or missing early termination for N<2 edge case."
+    }
+  ],
+  "patch": {
+    "reasoning": "Trajectory 1 violated core instructions by outputting massive non-code reasoning, causing truncation. Trajectory 2 made a format error (bare integer vs list) despite extensive skill coverage. Trajectory 3 had an algorithmic bug likely stemming from missing early exit or incorrect formula. The edits reinforce the ABSOLUTE bar on non-code output inside the block, strengthen output-type enforcement with a fail-safe mechanism, and add a pattern for early-exit on degenerate cases to prevent wrong answers on boundary inputs.",
+    "edits": [
+      {
+        "op": "replace",
+        "target": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- For floating-point results, strip superfluous trailing zeros: use `print(f'{result:.10f}'.rstrip('0').rstrip('.'))` or `print(str(result).rstrip('0').rstrip('.'))` to avoid printing `2100.0000000000` when `2100.0` is expected.\n- For integer results, ensure you output exactly the expected Python type. If the sample output shows a list (e.g., `[9]`, `[0]`), you MUST print a list, not a bare integer. Use `print([result])` if a single-element list is needed. Verify against the sample output character-by-character.",
+        "content": "### Output — ABSOLUTE REQUIREMENT (no exceptions)\n- Your ENTIRE response must be EXACTLY one ```python ... ``` code block and NOTHING ELSE. The first character of your response must be the backtick that begins ```python. The last characters must be the backticks of the closing fence ``` alone, with no trailing newline or whitespace.\n- Inside the block, output ONLY valid Python code. No markdown, no natural-language commentary, no roleplay, no hints, no apologies. If you accidentally type any non-code text, DELETE it immediately. Even one sentence of prose inside the block can overflow token budget and truncate the closing fence.\n- Truncation of the code block fails instantly. If you are approaching the output token limit, delete ALL commentary and non-essential code to make room for the closing fence.\n- For floating-point results, strip superfluous trailing zeros: use `print(f'{result:.10f}'.rstrip('0').rstrip('.'))` or `print(str(result).rstrip('0').rstrip('.'))` to avoid printing `2100.0000000000` when `2100.0` is expected.\n- For integer results, ensure you output exactly the expected Python type. If the sample output shows a list (e.g., `[9]`, `[0]`), you MUST print a list, not a bare integer. Use `print([result])` if a single-element list is needed. Verify against the sample output character-by-character.\n- **Output-type fail-safe:** before writing the final print statement, explicitly inspect the problem's sample output and hardcode the required format. For problems expecting a list, write exactly `print([ans])` or `print(result_list)`. Do not rely on remembering the rule at the last moment — apply it deliberately."
+      },
+      {
+        "op": "append",
+        "content": "\n## Early-Exit on Degenerate Inputs\n- When the answer is trivially known for the smallest or boundary inputs (e.g., N < 2 → answer 0, empty string → 0, etc.), return immediately after consuming all necessary tokens. This avoids running the main algorithm on edge cases where it may produce wrong results due to unhandled assumptions (e.g., division by zero, empty ranges).\n- Pattern: after reading N, if N <= 1: print appropriate result (list or bare value as required) and return. This keeps the code robust against the full constraint range including 0."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 998244353\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    pairs = [(int(next(it)), int(next(it))) for _ in range(n)]\n\n    fact = [1] * (n + 1)\n    for i in range(1, n + 1):\n        fact[i] = fact[i - 1] * i % MOD\n\n    # Count permutations that are sorted by first element\n    cnt_first = 1\n    from collections import Counter\n    freq_a = Counter(a for a, _ in pairs)\n    for v in freq_a.values():\n        cnt_first = cnt_first * fact[v] % MOD\n\n    # Count permutations that are sorted by second element\n    cnt_second = 1\n    freq_b = Counter(b for _, b in pairs)\n    for v in freq_b.values():\n        cnt_second = cnt_second * fact[v] % MOD\n\n    # Count permutations that are sorted by both\n    cnt_both = 0\n    # Sort pairs by first, then by second\n    pairs_sorted = sorted(pairs)\n    ok = True\n    for i in range(1, n):\n        if pairs_sorted[i][1] < pairs_sorted[i - 1][1]:\n            ok = False\n            break\n    if ok:\n        cnt_both = 1\n        freq_both = Counter(pairs_sorted)\n        for v in freq_both.values():\n            cnt_both = cnt_both * fact[v] % MOD\n\n    total_good = (fact[n] - cnt_first - cnt_second + cnt_both) % MOD\n    print(total_good % MOD)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

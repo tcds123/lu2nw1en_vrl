@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    print(0)\n    sys.exit()\n\nit = iter(data)\nn = int(next(it))\ns = int(next(it))\n\nans = 0\nfor _ in range(n):\n    f = int(next(it))\n    t = int(next(it))\n    # time needed to reach floor 0 if we start at top and go down:\n    # we can pick up this passenger only when the elevator reaches f.\n    # the elevator starts at time 0, floor s, moves down 1 floor per second.\n    # It reaches floor f at time (s - f).\n    arrival = s - f\n    # If passenger arrives after elevator reaches f, we must wait.\n    # The time we leave floor f is max(arrival, t).\n    leave = max(arrival, t)\n    # Then we need `f` seconds to go from floor f to floor 0.\n    total_for_passenger = leave + f\n    if total_for_passenger > ans:\n        ans = total_for_passenger\n\nprint(ans)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "GCD-based reduction: compute GCD of all elements to find common divisor, then find smallest prime factor of the GCD",
+    "Counter-based multiset difference: use collections.Counter to find elements present in one list but not another, handling duplicates correctly",
+    "String suffix matching: classify strings by checking endswith() against known suffixes for language/format detection"
+  ],
+  "patch": {
+    "reasoning": "Three algorithmic patterns appear across multiple successful trajectories and are not yet covered in the skill. GCD reduction (trajectory 4) is a classic technique for common divisor problems. Counter-based multiset difference (trajectory 6) handles duplicate-aware element comparison more robustly than sorting or set operations. String suffix classification (trajectory 8) is a simple but generalizable pattern for categorizing strings by their endings.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Greedy Matching by Complementary Signatures",
+        "content": "### GCD Reduction for Common Divisor Problems\nWhen asked to find a number that divides all elements of an array, compute the GCD of all elements. If GCD > 1, the answer is the smallest prime factor of the GCD (found by trial division up to √GCD). If GCD == 1, no common divisor > 1 exists.\n```python\nimport math\ng = 0\nfor x in arr:\n    g = math.gcd(g, x)\nif g > 1:\n    ans = g\n    d = 2\n    while d * d <= g:\n        if g % d == 0:\n            ans = d\n            break\n        d += 1\nelse:\n    ans = -1\n```\n\n### Counter-Based Multiset Difference\nWhen comparing two lists where elements may have duplicates (e.g., finding which element was removed), use `collections.Counter` instead of sets. Iterate over the larger Counter's items and find the key whose count differs:\n```python\nfrom collections import Counter\nca, cb = Counter(a), Counter(b)\nfor k, v in ca.items():\n    if v != cb.get(k, 0):\n        removed = k\n        break\n```\nThis correctly handles cases where the same value appears multiple times and only one instance is removed."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Phase-Tracking State Machine",
+        "content": "### String Suffix Classification\nWhen categorizing strings by their endings (e.g., language detection by suffix), use `str.endswith()` with known suffixes. Check longer suffixes first if one is a suffix of another (e.g., check 'masu' before 'su'):\n```python\nif s.endswith('po'):\n    category = 'FILIPINO'\nelif s.endswith('desu') or s.endswith('masu'):\n    category = 'JAPANESE'\nelif s.endswith('mnida'):\n    category = 'KOREAN'\n```"
+      }
+    ]
+  },
+  "source_type": "success"
+}

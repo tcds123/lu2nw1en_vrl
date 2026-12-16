@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    idx = 1\n    unique_sets = set()\n    for _ in range(n):\n        a = int(data[idx])\n        b = int(data[idx+1])\n        c = int(data[idx+2])\n        idx += 3\n        # Sort the three numbers so that the order doesn't matter\n        # The condition \"maximum questions for each group were related to maths,\n        # then science, and the least number of questions were related to English\"\n        # means that for a valid set, the three numbers in descending order are:\n        # maths, science, english. So we sort descending and store as a tuple.\n        sorted_triple = tuple(sorted((a, b, c), reverse=True))\n        unique_sets.add(sorted_triple)\n    # Output the number of unique sets\n    print(len(unique_sets))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3\n--- want ---\n1"
+  }
+]

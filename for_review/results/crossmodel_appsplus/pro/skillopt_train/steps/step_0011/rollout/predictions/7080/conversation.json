@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    k1 = int(next(it))\n    k2 = int(next(it))\n    k3 = int(next(it))\n    \n    n = k1 + k2 + k3\n    \n    pos = [0] * (n + 1)\n    \n    for _ in range(k1):\n        v = int(next(it))\n        pos[v] = 1\n    for _ in range(k2):\n        v = int(next(it))\n        pos[v] = 2\n    for _ in range(k3):\n        v = int(next(it))\n        pos[v] = 3\n        \n    cnt_up_to = [ [0] * 4 for _ in range(n + 1) ]\n    for i in range(1, n + 1):\n        for p in range(1, 4):\n            cnt_up_to[i][p] = cnt_up_to[i - 1][p]\n        cnt_up_to[i][ pos[i] ] += 1\n    \n    total = [0] * 4\n    for p in range(1, 4):\n        total[p] = cnt_up_to[n][p]\n    \n    INF = 10 ** 9\n    dp = [[INF] * 4 for _ in range(n + 1)]\n    dp[0][0] = 0\n    \n    for i in range(1, n + 1):\n        for c in range(1, 4):\n            best = INF\n            for prev in range(0, c + 1):\n                if dp[i - 1][prev] < best:\n                    best = dp[i - 1][prev]\n            add = 0\n            if c == 1:\n                not_first = total[2] + total[3]\n            elif c == 2:\n                not_second = total[1] + total[3]\n            else:\n                not_third = total[1] + total[2]\n                \n            if pos[i] != c:\n                add = 1\n            dp[i][c] = best + add\n    \n    ans = min(dp[n][1], dp[n][2], dp[n][3])\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

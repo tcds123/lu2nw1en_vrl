@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "This is the classic **Coin Problem** (Frobenius problem). If the GCD of all numbers is 1, there's a finite largest non-representable number (the Frobenius number). If GCD > 1, infinitely many numbers can't be represented, so return -1. If there's only one number, return -1 (can't represent anything not a multiple of it, infinite). For GCD=1, use DP to find the largest unreachable number up to a safe bound (max*max works since with GCD 1, all numbers ≥ (a-1)(b-1) are representable for two coins, and the bound generalizes).\n\n```python\nimport sys\nfrom math import gcd\nfrom functools import reduce\n\ndef survivor(zombies):\n    if not zombies:\n        return 0\n    g = reduce(gcd, zombies)\n    if g != 1:\n        return -1\n    if len(zombies) == 1:\n        return -1\n    m = min(zombies)\n    bound = max(zombies) * max(zombies)\n    reachable = [False] * (bound + 1)\n    reachable[0] = True\n    for i in range(1, bound + 1):\n        for z in zombies:\n            if z <= i and reachable[i - z]:\n                reachable[i] = True\n                break\n    for i in range(bound, 0, -1):\n        if not reachable[i]:\n            return i\n    return 0\n\ndef solve():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    # Try JSON first, then fallback to plain parsing\n    s = data.strip()\n    if s.startswith('['):\n        import json\n        zombies = json.loads(s)\n    else:\n        parts = s.replace('[', '').replace(']', '').split(',')\n        zombies = [int(x.strip()) for x in parts if x.strip()]\n    print(survivor(zombies))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n-1\n--- want ---\n[-1]"
+  }
+]

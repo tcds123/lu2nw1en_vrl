@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    t = data[1]\n    \n    # If lengths differ (should not per constraints), impossible.\n    if len(s) != len(t):\n        print(-1)\n        return\n    \n    # Mapping from characters that differ\n    # We enforce that any swap is symmetric and each character appears in at most one pair.\n    swap_map = {}\n    for a, b in zip(s, t):\n        if a == b:\n            continue\n        if a in swap_map:\n            if swap_map[a] != b:\n                print(-1)\n                return\n        else:\n            swap_map[a] = b\n        \n        if b in swap_map:\n            if swap_map[b] != a:\n                print(-1)\n                return\n        else:\n            swap_map[b] = a\n    \n    # Verify consistency: for each pair (a, b), both must map to each other.\n    # Also ensure no character involved in more than one pair.\n    seen = set()\n    pairs = []\n    for a, b in swap_map.items():\n        if a in seen:\n            continue\n        if swap_map.get(b) != a:\n            print(-1)\n            return\n        seen.add(a)\n        seen.add(b)\n        if a < b:\n            pairs.append((a, b))\n        else:\n            pairs.append((b, a))\n    \n    # Output\n    print(len(pairs))\n    for x, y in pairs:\n        print(x, y)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\na b\n--- want ---\n-1"
+  }
+]

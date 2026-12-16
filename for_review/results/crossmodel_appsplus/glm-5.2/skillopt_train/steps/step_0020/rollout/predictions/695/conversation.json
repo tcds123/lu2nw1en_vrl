@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "For K=1, the median minimizes the sum of absolute differences. For K=2, the mean minimizes the sum of squared differences; since the function is convex, we check floor and ceil of the mean. For K=3, the function is convex for x ≥ max(A) but not globally convex, so we search all integer candidates from min(A) to max(A) (bounded by 5×10⁴). We always pick the smallest x achieving the minimum.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0]); k = int(data[1])\n    A = list(map(int, data[2:2+n]))\n    A.sort()\n    if k == 1:\n        # median minimizes sum of absolute differences\n        x = A[n // 2]\n        print(x)\n    elif k == 2:\n        # mean minimizes sum of squared differences; check floor and ceil\n        s = sum(A)\n        # candidates near mean\n        lo = s // n\n        hi = (s + n - 1) // n\n        best_x = None\n        best_val = None\n        for x in [lo, hi]:\n            val = sum((x - a) ** 2 for a in A)\n            if best_val is None or val < best_val or (val == best_val and x < best_x):\n                best_val = val\n                best_x = x\n        print(best_x)\n    else:\n        # k == 3: search all integers from min(A) to max(A)\n        mn = A[0]\n        mx = A[-1]\n        best_x = None\n        best_val = None\n        for x in range(mn, mx + 1):\n            val = 0\n            for a in A:\n                d = x - a\n                if d < 0:\n                    val -= d * d * d\n                else:\n                    val += d * d * d\n            if best_val is None or val < best_val or (val == best_val and x < best_x):\n                best_val = val\n                best_x = x\n        print(best_x)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    MOD = 10**9 + 7\n    \n    primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67]\n    m = len(primes)\n    \n    masks = [0] * 71\n    for v in range(1, 71):\n        mask = 0\n        x = v\n        for i, p in enumerate(primes):\n            while x % p == 0:\n                mask ^= (1 << i)\n                x //= p\n        masks[v] = mask\n    \n    cnt = [0] * 71\n    for v in a:\n        cnt[v] += 1\n    \n    dp = [0] * (1 << m)\n    dp[0] = 1\n    \n    for v in range(1, 71):\n        c = cnt[v]\n        if c == 0:\n            continue\n        mask = masks[v]\n        pow2 = 1\n        for _ in range(c - 1):\n            pow2 = (pow2 * 2) % MOD\n        new_dp = [0] * (1 << m)\n        for s in range(1 << m):\n            val = dp[s]\n            if val:\n                new_dp[s] = (new_dp[s] + val * pow2) % MOD\n                new_dp[s ^ mask] = (new_dp[s ^ mask] + val * pow2) % MOD\n        dp = new_dp\n    \n    ans = (dp[0] - 1) % MOD\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

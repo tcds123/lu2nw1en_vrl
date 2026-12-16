@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndata = sys.stdin.read().split()\nif not data:\n    sys.exit()\nt = int(data[0])\nout_lines = []\nidx = 1\nfor _ in range(t):\n    if idx >= len(data):\n        break\n    s = data[idx]\n    idx += 1\n    \n    # find shortest substring containing all distinct chars of the whole string\n    # that is: the shortest window that contains all unique chars of s\n    uniq = set(s)\n    need = {c: 1 for c in uniq}\n    required = len(uniq)\n    formed = 0\n    window_counts = {}\n    l = 0\n    min_len = float('inf')\n    min_sub = \"\"\n    \n    for r, ch in enumerate(s):\n        window_counts[ch] = window_counts.get(ch, 0) + 1\n        if window_counts[ch] == need.get(ch, 0):\n            formed += 1\n        while l <= r and formed == required:\n            # shrink\n            if r - l + 1 < min_len:\n                min_len = r - l + 1\n                min_sub = s[l:r+1]\n            left_ch = s[l]\n            window_counts[left_ch] -= 1\n            if window_counts[left_ch] < need.get(left_ch, 0):\n                formed -= 1\n            l += 1\n    \n    # now encode min_sub based on alphabetical ordering of characters\n    # map each distinct char to its rank (1-indexed) based on sorted order\n    sub_set = sorted(set(min_sub))  # list of chars in alphabetical order\n    rank = {ch: str(i+1) for i, ch in enumerate(sub_set)}\n    encoded = ''.join(rank[ch] for ch in min_sub)\n    out_lines.append(encoded)\n\nsys.stdout.write(\"\\n\".join(out_lines))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1234567\n43232315\n12\n21\n2341\n1\n--- want ---\n1234678\n2118418418122\n1015\n21\n46193\n20"
+  }
+]

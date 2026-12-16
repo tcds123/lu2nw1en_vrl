@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s1 = data[0]\n    s2 = data[1]\n    c1 = sorted(s1)\n    c2 = sorted(s2)\n    n = len(c1)\n    s1_breaks = all(c1[i] >= c2[i] for i in range(n))\n    s2_breaks = all(c2[i] >= c1[i] for i in range(n))\n    print('true' if (s1_breaks or s2_breaks) else 'false')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

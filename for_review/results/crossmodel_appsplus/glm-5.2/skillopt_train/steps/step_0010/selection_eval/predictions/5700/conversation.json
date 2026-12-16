@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n    \n    # A rainbow array has structure:\n    # a1*1 + a2*2 + ... + a6*6 + a7*7 + a6*6 + ... + a1*1\n    # = 2*(a1+a2+a3+a4+a5+a6) + a7\n    # Each ai >= 1, so minimum length = 2*6 + 1 = 13\n    # Let S = a1+a2+...+a6, each ai>=1, so S>=6\n    # a7 >= 1\n    # N = 2*S + a7, so a7 = N - 2*S >= 1 => S <= (N-1)//2\n    # Also S >= 6\n    # For each valid S, number of (a1,...,a6) with each>=1 and sum=S is C(S-1,5)\n    \n    if N < 13:\n        print(0)\n        return\n    \n    S_max = (N - 1) // 2\n    if S_max < 6:\n        print(0)\n        return\n    \n    # Compute C(S_max - 1, 5) mod MOD\n    n = S_max - 1\n    k = 5\n    if n < k:\n        print(0)\n        return\n    \n    # C(n, 5) = n*(n-1)*(n-2)*(n-3)*(n-4) / 120\n    num = 1\n    for i in range(5):\n        num = num * (n - i) % MOD\n    \n    # Modular inverse of 120\n    inv120 = pow(120, MOD - 2, MOD)\n    ans = num * inv120 % MOD\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n1.0"
+  }
+]

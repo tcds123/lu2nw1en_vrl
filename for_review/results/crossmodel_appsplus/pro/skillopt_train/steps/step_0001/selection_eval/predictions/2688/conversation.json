@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    MOD = 10**9 + 7\n    \n    # Read all input\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    if n == 1:\n        print(10)\n        return\n    \n    # Moves from each digit (0-9)\n    moves = [\n        [4, 6],      # 0\n        [6, 8],      # 1\n        [7, 9],      # 2\n        [4, 8],      # 3\n        [0, 3, 9],   # 4\n        [],          # 5 (not used)\n        [0, 1, 7],   # 6\n        [2, 6],      # 7\n        [1, 3],      # 8\n        [2, 4]       # 9\n    ]\n    \n    # dp[i] = number of ways to end at digit i after current number of jumps\n    dp = [1] * 10\n    \n    for _ in range(n - 1):\n        new_dp = [0] * 10\n        for digit in range(10):\n            if digit == 5:\n                continue  # 5 is invalid as per problem (not on numeric pad? Actually it is present but knight cannot move to/from 5)\n            # From digit, we can go to any in moves[digit]\n            for nxt in moves[digit]:\n                new_dp[nxt] = (new_dp[nxt] + dp[digit]) % MOD\n        dp = new_dp\n    \n    # Sum over all digits\n    ans = sum(dp) % MOD\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

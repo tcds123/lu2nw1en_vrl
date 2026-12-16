@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    for _ in range(t):\n        if idx >= len(data):\n            break\n        s = data[idx]\n        idx += 1\n\n        present = [False] * 26\n        for ch in s:\n            present[ord(ch) - 97] = True\n        uniq = [chr(i + 97) for i, ok in enumerate(present) if ok]\n        uniq.sort()\n        rank = {ch: str(i+1) for i, ch in enumerate(uniq)}\n\n        m = len(uniq)\n        if m == 0:\n            out_lines.append('')\n            continue\n\n        need = {ch: 0 for ch in uniq}\n        for ch in uniq:\n            need[ch] = 1\n        req = m\n        left = 0\n        wins = {}\n        best_len = float('inf')\n        best_start = 0\n        for right, ch in enumerate(s):\n            if ch in need:\n                cnt = wins.get(ch, 0) + 1\n                wins[ch] = cnt\n                if cnt == 1:\n                    req -= 1\n            while req == 0:\n                cur_len = right - left + 1\n                if cur_len < best_len:\n                    best_len = cur_len\n                    best_start = left\n                left_ch = s[left]\n                if left_ch in need:\n                    wins[left_ch] -= 1\n                    if wins[left_ch] == 0:\n                        req += 1\n                left += 1\n\n        shortest = s[best_start:best_start + best_len]\n        num_str = ''.join(rank[ch] for ch in shortest)\n        out_lines.append(num_str)\n\n    sys.stdout.write('\\n'.join(out_lines))\n\nif __name__ == '__main__':\n    solve()\n\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1234567\n43232315\n12\n21\n2341\n1\n--- want ---\n1234678\n2118418418122\n1015\n21\n46193\n20"
+  }
+]

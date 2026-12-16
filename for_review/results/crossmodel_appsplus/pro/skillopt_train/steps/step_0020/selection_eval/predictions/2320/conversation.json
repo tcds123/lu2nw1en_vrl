@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    \n    # locate G and T\n    g_pos = s.find('G')\n    t_pos = s.find('T')\n    \n    # If they are not in the same residue class modulo k, impossible\n    if (t_pos - g_pos) % k != 0:\n        print(\"NO\")\n        return\n    \n    # Walk from G to T in steps of k (sign of step depends on direction)\n    step = k if t_pos > g_pos else -k\n    pos = g_pos\n    while pos != t_pos:\n        pos += step\n        if s[pos] == '#':\n            print(\"NO\")\n            return\n    print(\"YES\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

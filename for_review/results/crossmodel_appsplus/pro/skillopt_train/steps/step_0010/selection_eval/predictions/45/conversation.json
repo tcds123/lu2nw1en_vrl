@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    b = int(data[1])\n    \n    # factorize b\n    factors = {}\n    temp = b\n    d = 2\n    while d * d <= temp:\n        if temp % d == 0:\n            cnt = 0\n            while temp % d == 0:\n                temp //= d\n                cnt += 1\n            factors[d] = cnt\n        d += 1 if d == 2 else 2\n    if temp > 1:\n        factors[temp] = factors.get(temp, 0) + 1\n    \n    ans = 10**30\n    for p, exp in factors.items():\n        # count p in n!\n        cnt = 0\n        power = p\n        while power <= n:\n            cnt += n // power\n            # avoid overflow for large n, but python can handle\n            power *= p\n        ans = min(ans, cnt // exp)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

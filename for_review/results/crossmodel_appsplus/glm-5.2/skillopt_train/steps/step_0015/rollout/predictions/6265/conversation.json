@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    idx = 0\n    q = int(data[idx]); idx += 1\n    out = []\n    for _ in range(q):\n        n = int(data[idx]); idx += 1\n        m = int(data[idx]); idx += 1\n        customers = []\n        for _ in range(n):\n            t = int(data[idx]); idx += 1\n            l = int(data[idx]); idx += 1\n            h = int(data[idx]); idx += 1\n            customers.append((t, l, h))\n        \n        lo = m\n        hi = m\n        prev_t = 0\n        possible = True\n        for t, l, h in customers:\n            dt = t - prev_t\n            lo = lo - dt\n            hi = hi + dt\n            new_lo = max(lo, l)\n            new_hi = min(hi, h)\n            if new_lo > new_hi:\n                possible = False\n                break\n            lo = new_lo\n            hi = new_hi\n            prev_t = t\n        \n        out.append(\"YES\" if possible else \"NO\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

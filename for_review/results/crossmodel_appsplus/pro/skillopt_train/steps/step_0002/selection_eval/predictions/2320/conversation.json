@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    \n    # find positions of G and T\n    start = s.index('G')\n    target = s.index('T')\n    \n    # The grasshopper can only move in steps of k to the left or right.\n    # It can only move if the destination cell is not '#'\n    # Since it only moves in multiples of k, the target must be reachable\n    # by repeatedly adding or subtracting k from the start index.\n    # Also, all intermediate visited cells (including start and target,\n    # but start and target are guaranteed not '#') must not be '#'.\n    if start > target:\n        step = -k\n    else:\n        step = k\n    \n    pos = start\n    possible = False\n    while 0 <= pos < n:\n        if s[pos] == '#':\n            break\n        if pos == target:\n            possible = True\n            break\n        pos += step\n    \n    print(\"YES\" if possible else \"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

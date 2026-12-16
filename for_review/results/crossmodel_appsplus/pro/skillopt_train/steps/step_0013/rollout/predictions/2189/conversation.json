@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef count_years_with_one_zero(n):\n    if n <= 0:\n        return 0\n    # Count numbers <= n that have exactly one zero in their binary representation\n    # A binary number with exactly one zero: consists of all ones except one 0.\n    # The number must have at least 2 bits: e.g., 10_2, 101_2, etc.\n    # Pattern: a string of length L with exactly one '0' and the rest '1'.\n    # The first bit must be '1' (no leading zeros, but the zero cannot be the leading bit).\n    # So the zero can be in any of the positions 1..L-1 (0-indexed from left=most significant)\n    # So for length L, there are L-1 such numbers.\n    # They correspond to: 2^L - 1 - 2^k for k in 0..L-2? Actually:\n    # All ones: (1<<L) - 1.\n    # One zero at position p (0-indexed from right, p in 0..L-2): subtract 2^p.\n    # So the numbers are: (1<<L) - 1 - (1<<p) for p in 0..L-2.\n    # Also length 1? \"1\" has no zero, not counted.\n    # We can generate all such numbers up to 10^18 and count those <= n.\n    # Max length: 10^18 < 2^60, so length up to 60.\n    total = 0\n    for length in range(2, 61):  # up to 60 bits\n        all_ones = (1 << length) - 1\n        if all_ones > n:\n            break\n        for p in range(length - 1):  # p = position of zero from right, 0..L-2\n            num = all_ones - (1 << p)\n            if num <= n:\n                total += 1\n    return total\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a = int(data[0])\n    b = int(data[1])\n    ans = count_years_with_one_zero(b) - count_years_with_one_zero(a - 1)\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

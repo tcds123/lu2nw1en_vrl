@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    for _ in range(t):\n        s = data[idx]\n        idx += 1\n        n = len(s)\n        ops = 0\n        for i in range(n // 2):\n            left = s[i]\n            right = s[n - 1 - i]\n            # Since we can only decrease letters (not increase),\n            # we cannot make two characters equal by moving them further apart in value.\n            # The only allowed operation is to decrease one or both characters toward 'a'.\n            # To minimize operations, we decrease the larger character down to the smaller.\n            # The number of operations needed is the absolute difference in their positions.\n            ops += abs(ord(left) - ord(right))\n        out_lines.append(str(ops))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

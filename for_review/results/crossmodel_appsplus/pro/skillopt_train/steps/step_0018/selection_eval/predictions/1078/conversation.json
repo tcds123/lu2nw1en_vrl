@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n    a = [1 if ch == '1' else 0 for ch in s]\n\n    # We want the maximum K such that we can zero the array\n    # Operation: flip a segment of length at least K\n    # Equivalent to ability to zero prefix sums with constraints\n    # Classic problem: maximum K where we can make all zeros\n    # using segment flips length >= K.\n    \n    # For a fixed K, we can greedily zero from left to right:\n    # maintain a flip effect using difference array.\n    # Check if possible in O(n).\n    \n    low, high = 1, n\n    ans = 1\n    \n    while low <= high:\n        mid = (low + high) // 2\n        diff = [0] * (n + 2)\n        cur_flips = 0\n        ok = True\n        for i in range(n):\n            cur_flips ^= diff[i]\n            val = a[i] ^ cur_flips\n            if val == 1:\n                if i + mid > n:\n                    ok = False\n                    break\n                cur_flips ^= 1\n                diff[i + mid] ^= 1\n        if ok:\n            ans = mid\n            low = mid + 1\n        else:\n            high = mid - 1\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n8"
+  }
+]

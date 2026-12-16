@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1]\n    \n    # Build target string: reverse of s\n    target = s[::-1]\n    \n    # We need to match each character in s to a position in target.\n    # For each character 'a'..'z', keep a list (queue) of positions where it occurs in target.\n    pos = [[] for _ in range(26)]\n    for i, ch in enumerate(target):\n        pos[ord(ch) - 97].append(i)\n    \n    # Array A: for each character in s, assign the next available position from target\n    A = [0] * n\n    for i, ch in enumerate(s):\n        p = ord(ch) - 97\n        # pop the first position from the list\n        A[i] = pos[p].pop(0)\n    \n    # Now compute the number of inversions in array A using Fenwick tree\n    # Fenwick tree (BIT) of size n\n    BIT = [0] * (n + 1)\n    def add(idx, val):\n        while idx <= n:\n            BIT[idx] += val\n            idx += idx & -idx\n    \n    def query(idx):\n        s = 0\n        while idx > 0:\n            s += BIT[idx]\n            idx -= idx & -idx\n        return s\n    \n    inv_count = 0\n    # Process from n-1 down to 0, but standard inversions count with BIT is easier:\n    # iterate over A, count how many numbers greater than current have been seen, \n    # but simpler: iterate from left to right, count already seen numbers greater than A[i]\n    # Using BIT with 1-indexed values (A[i]+1)\n    for i in range(n - 1, -1, -1):\n        val = A[i] + 1\n        inv_count += query(val - 1)\n        add(val, 1)\n    \n    sys.stdout.write(str(inv_count))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

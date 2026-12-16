@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n    \n    # A rainbow array has structure:\n    # a1*1 + a2*2 + a3*3 + a4*4 + a5*5 + a6*6 + a7*7 + a6*6 + a5*5 + a4*4 + a3*3 + a2*2 + a1*1\n    # = 2*(a1+a2+a3+a4+a5+a6) + a7\n    # where each ai >= 1.\n    # So N = 2*S + a7 where S = a1+...+a6 >= 6 and a7 >= 1.\n    # Let M = N - 1 (subtract a7=1 minimum), then M = 2*S, so M must be even and S = M/2 >= 6.\n    # Number of solutions = C(S-1, 5) (stars and bars for 6 positive integers summing to S).\n    \n    M = N - 1\n    if M < 0 or M % 2 != 0:\n        print(0)\n        return\n    \n    S = M // 2\n    if S < 6:\n        print(0)\n        return\n    \n    # Compute C(S-1, 5) mod MOD\n    n = S - 1\n    k = 5\n    if k > n:\n        print(0)\n        return\n    \n    # C(n, 5) = n*(n-1)*(n-2)*(n-3)*(n-4) / 120\n    # Compute numerator mod MOD, multiply by modular inverse of 120\n    num = 1\n    for i in range(k):\n        num = num * ((n - i) % MOD) % MOD\n    \n    inv120 = pow(120, MOD - 2, MOD)\n    ans = num * inv120 % MOD\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n1.0"
+  }
+]

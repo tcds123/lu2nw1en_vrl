@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    b = int(next(it))\n    \n    # We'll process queries in chronological order\n    queue = []          # will store (query_index, duration)\n    res = [-1] * n\n    free_time = 0       # moment when server becomes free\n    \n    for i in range(n):\n        t = int(next(it))\n        d = int(next(it))\n        \n        # Process all queries that finish before or exactly at time t\n        # Since the rule says: if finish and arrival at same time,\n        # first pick from queue then handle new query.\n        # We simulate: while server would finish before or at t, process completions\n        while free_time <= t and queue:\n            idx, dur = queue.pop(0)  # pop from front\n            # server starts processing this query at max(free_time, arrival_time)\n            # but since it's in queue, it must start at free_time\n            # Actually the time it finishes is free_time + dur\n            res[idx] = free_time + dur\n            free_time = res[idx]\n        \n        # Now decide about the new query\n        if free_time <= t and not queue:\n            # server is free, start immediately\n            res[i] = t + d\n            free_time = res[i]\n        elif len(queue) < b:\n            # server is busy, add to queue\n            queue.append((i, d))\n        else:\n            # server busy and queue full, reject\n            res[i] = -1\n    \n    # After all arrivals, process remaining queue\n    while queue:\n        idx, dur = queue.pop(0)\n        # if free_time < something? it's just after all arrivals\n        res[idx] = free_time + dur\n        free_time = res[idx]\n    \n    # Output\n    sys.stdout.write(' '.join(map(str, res)))\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

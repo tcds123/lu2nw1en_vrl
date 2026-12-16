@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    k = int(next(it))\n    mask = (1 << k) - 1\n    freq = {}\n    pref = 0\n    freq[0] = 1  # prefix XOR before first element\n    \n    for _ in range(n):\n        a = int(next(it))\n        # Option 1: keep a as is -> pref ^ a\n        # Option 2: flip a -> pref ^ (a ^ mask) = pref ^ a ^ mask\n        # Both options lead to two possible next prefix XORs.\n        # We want to distribute prefixes to maximize distinct pairs (non-zero segments)\n        # A segment [l, r] has XOR zero iff pref_l-1 == pref_r.\n        # Total segments = n*(n+1)//2.  Minimize zero-XOR segments = sum over each value x of C(cnt[x], 2)\n        # For each step, we can choose which branch to take for the prefix.\n        # Greedy: assign each prefix to the less frequent value among the two options.\n        pref1 = pref ^ a\n        pref2 = pref ^ a ^ mask\n        if freq.get(pref1, 0) <= freq.get(pref2, 0):\n            pref = pref1\n        else:\n            pref = pref2\n        freq[pref] = freq.get(pref, 0) + 1\n        \n    total_segments = n * (n + 1) // 2\n    zero_segments = 0\n    for cnt in freq.values():\n        zero_segments += cnt * (cnt - 1) // 2\n    print(total_segments - zero_segments)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

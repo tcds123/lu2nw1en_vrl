@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    M = int(data[0])\n    arr = list(map(int, data[1:1+M]))\n    \n    # The condition is that all numbers have the same remainder mod K.\n    # This is equivalent to: K divides all differences between numbers.\n    # That is, K must be a divisor of the GCD of all pairwise differences.\n    # More precisely, K divides (arr[i] - arr[0]) for all i.\n    \n    # Compute differences from the first element\n    g = 0\n    first = arr[0]\n    for x in arr[1:]:\n        diff = abs(x - first)\n        g = math.gcd(g, diff)\n    \n    # Now find all divisors of g that are > 1\n    divisors = set()\n    # Check up to sqrt(g)\n    for i in range(1, int(math.isqrt(g)) + 1):\n        if g % i == 0:\n            if i > 1:\n                divisors.add(i)\n            other = g // i\n            if other > 1:\n                divisors.add(other)\n    \n    if not divisors:\n        # According to problem, at least one K always exists, but just in case\n        return\n    \n    result = sorted(divisors)\n    print(' '.join(map(str, result)))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

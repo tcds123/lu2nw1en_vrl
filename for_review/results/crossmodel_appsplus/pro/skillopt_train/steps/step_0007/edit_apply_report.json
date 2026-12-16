@@ -1,0 +1,23 @@
+[
+  {
+    "op": "replace",
+    "target": "### Output\n- Produce exactly ONE ```python ... ``` code block containing the full, correct, self-contained program. The block must contain **only** Python code — no markdown prose, no trailing explana",
+    "content_preview": "### Output — ABSOLUTE REQUIREMENT\n- Your ENTIRE response must be EXACTLY one ````python ... ```` code block. No text before ````python`, no text after ```` `.\n- The block must contain ONLY valid, comp",
+    "status": "applied_replace",
+    "index": 1
+  },
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Final Code Block Sanity Checklist\n- Before sending your response, verify the code block has a proper opening fence ````python` and a closing fence ```` ` on its own line at the end.\n- Check that th",
+    "status": "applied_append",
+    "index": 2
+  },
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Self-Correction Protocol for Truncation\n- If your code block is getting long, stop generating commentary and immediately write the remaining code lines.\n- The last three lines of your response must",
+    "status": "applied_append",
+    "index": 3
+  }
+]

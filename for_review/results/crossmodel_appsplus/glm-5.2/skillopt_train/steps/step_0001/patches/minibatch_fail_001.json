@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "Output format mismatch",
+      "count": 2,
+      "description": "Output format does not match expected format (e.g., 166.000000 vs 166.0)."
+    },
+    {
+      "failure_type": "Logic error",
+      "count": 4,
+      "description": "Incorrect algorithm or mathematical reasoning leading to wrong answers."
+    },
+    {
+      "failure_type": "Timeout",
+      "count": 1,
+      "description": "Solution exceeds time limit due to inefficient approach."
+    },
+    {
+      "failure_type": "Runtime error",
+      "count": 1,
+      "description": "Code crashes or fails to execute properly."
+    }
+  ],
+  "patch": {
+    "reasoning": "The most common systematic failure across the batch is output format mismatch (e.g., printing 166.000000 instead of 166.0) and logic errors. The skill document lacks explicit guidance on matching output formats exactly, especially for floating-point numbers, and lacks a reminder to verify algorithm correctness against examples before submission. These edits address the common failures by adding guidelines for output format matching and algorithm verification.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Common Pitfalls Checklist\n- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.\n- **Algorithm Verification**: Before finalizing, manually trace the algorithm with the provided examples to ensure correctness. If the output does not match, revisit the logic.\n- **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.\n- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly."
+      }
+    ]
+  },
+  "source_type": "failure"
+}

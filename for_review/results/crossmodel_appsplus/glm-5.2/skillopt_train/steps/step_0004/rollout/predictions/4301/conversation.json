@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Remove brackets and commas, parse all integers\n    nums = []\n    for token in data:\n        token = token.strip('[],')\n        if token:\n            nums.append(int(token))\n    if len(nums) < 8:\n        return\n    pts = [(nums[i], nums[i+1]) for i in range(0, 8, 2)]\n    \n    def d2(a, b):\n        return (a[0]-b[0])**2 + (a[1]-b[1])**2\n    \n    dists = []\n    for i in range(4):\n        for j in range(i+1, 4):\n            dists.append(d2(pts[i], pts[j]))\n    dists.sort()\n    \n    # A valid square has 4 equal sides (smallest), 2 equal diagonals (largest),\n    # all positive, and diagonal = 2 * side (in squared distances)\n    if dists[0] == 0:\n        print(\"false\")\n        return\n    if (dists[0] == dists[1] == dists[2] == dists[3] and\n        dists[4] == dists[5] and\n        dists[4] == 2 * dists[0]):\n        print(\"true\")\n    else:\n        print(\"false\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\ntrue\n--- want ---\n[True]"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\nimport heapq\n\ndef minRefuelStops(target: int, startFuel: int, stations: List[List[int]]) -> int:\n    # Max-heap to store fuels of passed stations\n    max_heap = []\n    # Current position and current fuel\n    curr_pos = 0\n    curr_fuel = startFuel\n    stops = 0\n    # Append target as a dummy station with 0 fuel to handle final stretch\n    stations.append([target, 0])\n    \n    for pos, fuel in stations:\n        distance = pos - curr_pos\n        # Consume fuel to reach this station/target\n        while curr_fuel < distance:\n            # Need to refuel from past stations\n            if not max_heap:\n                return -1\n            # Take the station with max fuel\n            curr_fuel += -heapq.heappop(max_heap)\n            stops += 1\n        # Reach this station\n        curr_fuel -= distance\n        curr_pos = pos\n        # Add this station's fuel to available pool\n        heapq.heappush(max_heap, -fuel)\n    \n    return stops\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    out_lines = []\n    # Input format: each test case consists of target, startFuel, n, then n pairs\n    while idx < len(data):\n        target = int(data[idx]); idx += 1\n        startFuel = int(data[idx]); idx += 1\n        n = int(data[idx]); idx += 1\n        stations = []\n        for _ in range(n):\n            pos = int(data[idx]); idx += 1\n            fuel = int(data[idx]); idx += 1\n            stations.append([pos, fuel])\n        res = minRefuelStops(target, startFuel, stations)\n        out_lines.append(str(res))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

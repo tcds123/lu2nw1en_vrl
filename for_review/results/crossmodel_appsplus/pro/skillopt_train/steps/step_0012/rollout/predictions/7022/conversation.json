@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    a = [int(next(it)) for _ in range(N)]\n    \n    MAX_BITS = 60\n    ans = 0\n    \n    for bit in range(MAX_BITS):\n        cnt1 = 0\n        for x in a:\n            if (x >> bit) & 1:\n                cnt1 += 1\n        cnt0 = N - cnt1\n        # Each pair where bits differ contributes 1<<bit to the XOR sum\n        pairs = cnt1 * cnt0\n        contrib = (pairs % MOD) * ((1 << bit) % MOD) % MOD\n        ans = (ans + contrib) % MOD\n        \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

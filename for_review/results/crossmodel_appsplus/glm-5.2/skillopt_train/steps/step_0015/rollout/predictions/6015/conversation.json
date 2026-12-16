@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    a = int(data[0])\n    b = int(data[1])\n    f = int(data[2])\n    k = int(data[3])\n\n    # Each journey is a segment between two endpoints (0 and a).\n    # The gas station at f splits each journey into two parts:\n    #   - Journey from 0 to a: parts of length f and a - f\n    #   - Journey from a to 0: parts of length a - f and f\n    # We greedily refuel only when we cannot reach the next refuel point\n    # (either the station again or the journey endpoint) without refueling.\n\n    refuels = 0\n    fuel = b  # start with a full tank at x = 0\n\n    for i in range(k):\n        if i % 2 == 0:\n            # Journey from 0 to a: 0 -> f -> a\n            first, second = f, a - f\n        else:\n            # Journey from a to 0: a -> f -> 0\n            first, second = a - f, f\n\n        # Travel to the gas station\n        if fuel < first:\n            print(-1)\n            return\n        fuel -= first\n\n        # Distance to the next refuel opportunity:\n        #   - If this is the last journey, it's the endpoint (second).\n        #   - Otherwise, it's the endpoint plus the first part of the next journey,\n        #     because the station is visited again after reaching the endpoint.\n        if i == k - 1:\n            next_refuel = second\n        else:\n            next_refuel = second + (f if i % 2 == 0 else a - f)\n\n        # Refuel at the station if we cannot reach the next refuel point\n        if fuel < next_refuel:\n            fuel = b\n            refuels += 1\n\n        # Travel from the station to the journey endpoint\n        if fuel < second:\n            print(-1)\n            return\n        fuel -= second\n\n    print(refuels)\n\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

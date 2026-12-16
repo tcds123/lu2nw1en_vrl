@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef generate_pattern(K):\n    # For each number from 1 to K, generate K binary numbers\n    # starting from that number's binary representation\n    lines = []\n    for i in range(1, K + 1):\n        row = []\n        for j in range(i, i + K):\n            # Convert j to binary and remove '0b' prefix\n            row.append(bin(j)[2:])\n        lines.append(' '.join(row))\n    return '\\n'.join(lines)\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out_lines = []\n    idx = 1\n    for _ in range(t):\n        if idx >= len(data):\n            break\n        K = int(data[idx])\n        idx += 1\n        if idx > 1 or _ > 0:\n            out_lines.append('')  # blank line before each test case except possibly first? Let's check sample\n        out_lines.append(generate_pattern(K))\n    # Sample output has no leading blank line, and a trailing newline after last line\n    # Let's join with newlines and ensure proper separation\n    result = '\\n\\n'.join(out_lines).strip('\\n')\n    if result:\n        print(result)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n\n\n\n1 10\n10 11\n\n\n\n1 10 11\n10 11 100\n11 100 101\n\n\n\n1 10 11 100\n10 11 100 101\n11 100 101 110\n100 101 110 111\n--- want ---\n1\n1 10\n11 100\n1 10 11\n100 101 110\n111 1000 1001\n1 10 11 100\n101 110 111 1000\n1001 1010 1011 1100\n1101 1110 1111 10000"
+  }
+]

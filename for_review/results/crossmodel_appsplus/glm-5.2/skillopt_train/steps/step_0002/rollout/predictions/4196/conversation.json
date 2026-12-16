@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n\n    # Step 1 must be 0 (mex of empty subset).\n    if a[0] != 0:\n        print(1)\n        return\n\n    # Track the maximum value that has been \"covered\" so far.\n    # A value v is covered iff all integers 0..v-1 have appeared.\n    covered = 0\n    for i in range(1, n):\n        v = a[i]\n        if v <= covered:\n            # v is already covered, so it can be produced as mex of {0..v-1}.\n            pass\n        elif v == covered + 1:\n            # Produces a new maximum cover.\n            covered = v\n        else:\n            # v > covered + 1: cannot be produced yet.\n            print(i + 1)\n            return\n\n    print(-1)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

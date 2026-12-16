@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "For string `s` of length `n`, inserting one of 26 letters at any of `n+1` positions gives `26*(n+1)` candidates. Duplicates occur when inserting the same letter `c` at two adjacent positions around an existing character equal to `c` (e.g., `a` + `a` at position 0 vs position 1 both yield `aa`). Each occurrence of character `c` in `s` creates exactly one such duplicate pair. So the answer is `26*(n+1) - len(s)`.\n\n```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    ans = 26 * (n + 1) - n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

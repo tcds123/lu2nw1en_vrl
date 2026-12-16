@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # First token is mode: 'single' or 'multiple'\n    mode = data[0]\n    if mode == 'single':\n        # Single check: read s and t\n        s = data[1] if len(data) > 1 else ''\n        t = data[2] if len(data) > 2 else ''\n        result = is_subsequence(s, t)\n        print(str(result).lower())\n    elif mode == 'multiple':\n        # Multiple checks: first the long string t, then number of queries k, then k pairs (s_i, t_i? No, it's always same t)\n        # Actually for follow-up: we preprocess t, then check many s against same t.\n        t = data[1] if len(data) > 1 else ''\n        k = int(data[2]) if len(data) > 2 else 0\n        idx = 3\n        results = []\n        for _ in range(k):\n            s = data[idx] if idx < len(data) else ''\n            idx += 1\n            results.append(is_subsequence(s, t))\n        for r in results:\n            print(str(r).lower())\n    else:\n        # Assume two strings directly? fallback: just read two strings\n        s = data[0] if len(data) > 0 else ''\n        t = data[1] if len(data) > 1 else ''\n        print(str(is_subsequence(s, t)).lower())\n\ndef is_subsequence(s: str, t: str) -> bool:\n    \"\"\"Check if s is a subsequence of t.\"\"\"\n    if not s:\n        return True\n    if len(s) > len(t):\n        return False\n    it = iter(t)\n    return all(ch in it for ch in s)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nfalse\n--- want ---\n[True]"
+  }
+]

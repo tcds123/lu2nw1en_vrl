@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "To compare \\(x^y\\) and \\(y^x\\), take logs: compare \\(y \\ln x\\) vs \\(x \\ln y\\). Use `math.log` with careful handling of equal values and the fact that for \\(x < y\\), the function \\(f(t) = \\ln t / t\\) is increasing on \\((1, e]\\) and decreasing on \\([e, \\infty)\\). Direct float comparison works for the given constraints.\n\n```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n    if x == y:\n        print(\"=\")\n        return\n    # Compare y*ln(x) vs x*ln(y)\n    lhs = y * math.log(x)\n    rhs = x * math.log(y)\n    if lhs < rhs:\n        print(\"<\")\n    elif lhs > rhs:\n        print(\">\")\n    else:\n        print(\"=\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

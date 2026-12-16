@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nclass Solution:\n    def countNumbersWithUniqueDigits(self, n: int) -> int:\n        if n == 0:\n            return 1\n        if n == 1:\n            return 10\n        \n        # For n >= 2\n        # Count numbers with exactly k digits (1 <= k <= n) having unique digits\n        # For k=1: 10 numbers (0-9)\n        # For k>=2: first digit can't be 0, so 9 choices, then 9, 8, 7...\n        \n        total = 10  # for n >= 1, this is the count for numbers with 1 digit\n        \n        # k-digit numbers: k from 2 to n\n        # First digit: 9 choices (1-9)\n        # Remaining k-1 digits: choose from remaining 9, 8, ..., (9 - (k-2))\n        # Product: 9 * 9 * 8 * 7 * ... * (9 - (k-2))\n        \n        product = 9  # choices for first digit\n        available = 9  # choices for second digit\n        \n        for k in range(2, n + 1):\n            product *= available\n            total += product\n            available -= 1\n            if available < 0:\n                break\n        \n        return total\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    sol = Solution()\n    result = sol.countNumbersWithUniqueDigits(n)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

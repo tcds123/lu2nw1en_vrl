@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef b91decode(strng):\n    table = ('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'\n             '!#$%&()*+,./:;<=>?@[]^_`{|}~\"')\n    dec_table = {c: i for i, c in enumerate(table)}\n    \n    result = bytearray()\n    v = 0\n    b = 0\n    i = 0\n    n = len(strng)\n    \n    while i < n:\n        c = strng[i]\n        d = dec_table[c]\n        \n        if v == 0:\n            v = d\n            b = 0\n            i += 1\n            continue\n        \n        v += d * 91\n        b += 1\n        \n        if b < 13 or i == n - 1:\n            i += 1\n            continue\n        \n        result.extend(v.to_bytes(2, 'big'))\n        v = v >> 16\n        b = (b & 0x0F) - 1 if b > 13 else 0\n        \n        while b > 0:\n            v += dec_table[strng[i]] * (91 ** b)\n            b -= 1\n            i += 1\n            \n        result.extend(v.to_bytes(1, 'big'))\n        v = 0\n        b = 0\n        i += 1\n    \n    if b > 0:\n        result.extend(v.to_bytes(2 if b > 1 else 1, 'big'))\n    \n    return result.decode('latin-1')\n\nif __name__ == '__main__':\n    s = sys.stdin.read()\n    if s.endswith('\\n'):\n        s = s[:-1]\n    print(b91decode(s))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    \n    # Store l, r, and count of multiples of p in each range\n    # Also compute total count in range = r - l + 1\n    probs = []\n    for _ in range(n):\n        l = int(next(it))\n        r = int(next(it))\n        total = r - l + 1.0\n        # Count of multiples of p in [l, r]\n        mul = r // p - (l - 1) // p\n        probs.append(mul / total)\n    \n    # Expected value = sum over neighboring pairs (i, i+1 mod n)\n    # For each pair, probability that the product is divisible by p:\n    # P = 1 - (1 - prob_i) * (1 - prob_j)\n    # Because product divisible iff at least one of them is multiple of p.\n    # Each shark in a successful pair gets $1000. \n    # So expected dollars for this pair = 2 * 1000 * P = 2000 * P.\n    total_expected = 0.0\n    for i in range(n):\n        p_i = probs[i]\n        p_j = probs[(i + 1) % n]\n        prob_pair = 1.0 - (1.0 - p_i) * (1.0 - p_j)\n        total_expected += 2000.0 * prob_pair\n    \n    # Print with standard formatting\n    # Use print to match typical floating output; Python's default should suffice\n    print(\"{:.10f}\".format(total_expected))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30000.0000000000\n--- want ---\n30000.0"
+  }
+]

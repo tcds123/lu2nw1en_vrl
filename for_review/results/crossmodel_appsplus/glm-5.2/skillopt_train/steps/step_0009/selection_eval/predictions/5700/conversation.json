@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n    \n    # A rainbow array has structure:\n    # a1*1 + a2*2 + a3*3 + a4*4 + a5*5 + a6*6 + a7*7 + a6*6 + a5*5 + a4*4 + a3*3 + a2*2 + a1*1\n    # = 2*(a1+a2+a3+a4+a5+a6) + a7\n    # We need 2*S + a7 = N where S = a1+a2+a3+a4+a5+a6 and a7 >= 1, all ai >= 1.\n    # So a7 = N - 2*S, need a7 >= 1 => S <= (N-1)//2\n    # Also S >= 6 (since a1..a6 each >= 1)\n    # Number of solutions = number of (a1..a6) with sum S, each >= 1 = C(S-1, 5)\n    # Sum over valid S.\n    \n    max_S = (N - 1) // 2\n    if max_S < 6:\n        print(0)\n        return\n    \n    # Precompute factorials up to max_S\n    max_fact = max_S\n    fact = [1] * (max_fact + 1)\n    for i in range(1, max_fact + 1):\n        fact[i] = fact[i-1] * i % MOD\n    \n    inv_fact = [1] * (max_fact + 1)\n    inv_fact[max_fact] = pow(fact[max_fact], MOD - 2, MOD)\n    for i in range(max_fact - 1, -1, -1):\n        inv_fact[i] = inv_fact[i+1] * (i+1) % MOD\n    \n    def comb(n, k):\n        if k < 0 or k > n:\n            return 0\n        return fact[n] * inv_fact[k] % MOD * inv_fact[n-k] % MOD\n    \n    ans = 0\n    for S in range(6, max_S + 1):\n        ans = (ans + comb(S - 1, 5)) % MOD\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n1.0"
+  }
+]

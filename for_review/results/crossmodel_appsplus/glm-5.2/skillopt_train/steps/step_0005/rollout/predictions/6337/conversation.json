@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    if not data:\n        return\n    t = int(data[0].strip())\n    out = []\n    for i in range(1, t + 1):\n        s = data[i].strip()\n        seen = set()\n        layout = []\n        pos = {}\n        possible = True\n        for ch in s:\n            if ch in seen:\n                idx = pos[ch]\n                if idx > 0 and layout[idx - 1] == ch:\n                    pass\n                elif idx < len(layout) - 1 and layout[idx + 1] == ch:\n                    pass\n                else:\n                    possible = False\n                    break\n            else:\n                seen.add(ch)\n                if not layout:\n                    layout.append(ch)\n                    pos[ch] = 0\n                else:\n                    last = layout[-1]\n                    idx = pos[last]\n                    if idx == 0:\n                        layout.insert(0, ch)\n                        pos[ch] = 0\n                        for c in layout[1:]:\n                            pos[c] += 1\n                    elif idx == len(layout) - 1:\n                        layout.append(ch)\n                        pos[ch] = len(layout) - 1\n                    else:\n                        possible = False\n                        break\n        if possible:\n            for ch in \"abcdefghijklmnopqrstuvwxyz\":\n                if ch not in seen:\n                    layout.append(ch)\n            out.append(\"YES\")\n            out.append(''.join(layout))\n        else:\n            out.append(\"NO\")\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nNO\nNO\nNO\nNO\nNO\n--- want ---\nYES\nbacdefghijklmnopqrstuvwxyz\nYES\nedocabfghijklmnpqrstuvwxyz\nNO\nYES\nxzytabcdefghijklmnopqrsuvw\nNO"
+  }
+]

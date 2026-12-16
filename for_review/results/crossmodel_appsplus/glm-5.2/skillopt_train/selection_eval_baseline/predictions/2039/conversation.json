@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    q = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(q):\n        n = int(data[idx]); idx += 1\n        a = list(map(int, data[idx:idx+n])); idx += n\n        \n        # dp[i] = number of stack-exterminable subarrays ending at position i (0-indexed)\n        dp = [0] * n\n        # stack stores indices; a[stack[-1]] is the top of the simulated stack\n        stack = []\n        # last[v] = index of the most recent occurrence of value v\n        last = {}\n        \n        for i in range(n):\n            v = a[i]\n            if v in last:\n                j = last[v]\n                # Check if the stack state at position j-1 matches the current stack state.\n                # This is true iff all elements between j and i-1 have been fully cancelled,\n                # i.e., the subarray a[j..i-1] is stack-exterminable.\n                if j > 0 and dp[j-1] > 0 and j - dp[j-1] == i - 1 - dp[j-1]:\n                    dp[i] = dp[j-1] + 1\n                elif j == 0 and i == 1:\n                    # Special case: subarray a[0..1] = [v, v] is exterminable\n                    dp[i] = 1\n                else:\n                    dp[i] = 0\n            else:\n                dp[i] = 0\n            \n            # Update the stack: if top matches v, pop; else push i\n            if stack and a[stack[-1]] == v:\n                stack.pop()\n            else:\n                stack.append(i)\n            \n            last[v] = i\n        \n        out.append(str(sum(dp)))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n0\n0\n--- want ---\n4\n1\n8"
+  }
+]

@@ -1,0 +1,58 @@
+{
+  "step": 6,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 14,
+  "failure_patterns": [
+    {
+      "pattern": "algorithm_logic_error: Core algorithm logic is fundamentally incorrect, producing wrong results (trajectories 1, 2, 4, 5, 7, 8).",
+      "count": 10,
+      "task_ids": [
+        "1156",
+        "1700",
+        "3053",
+        "3192",
+        "3210",
+        "395",
+        "4479",
+        "522",
+        "5698",
+        "6894"
+      ]
+    },
+    {
+      "pattern": "runtime_error: Program crashes due to runtime error, likely from incorrect input parsing (trajectories 3, 6).",
+      "count": 4,
+      "task_ids": [
+        "2655",
+        "3273",
+        "5273",
+        "817"
+      ]
+    }
+  ],
+  "score_before": 0.46464646464646464,
+  "score_after": 0.43434343434343436,
+  "rejected_edits": [
+    {
+      "op": "replace",
+      "content": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by hand, computing the expected output step-by-step. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Switch to a brute-force simulation or a different algorithmic approach. Common errors include: off-by-one in loop bounds, incorrect inequality direction (strict vs non-strict), missing edge cases (n=1, empty input), algebraic simplifications that lose information, and overlooking constraints. When a problem involves simulation with stacking effects or time-based events, simulate the first few steps explicitly rather than relying on a closed-form formula. If a greedy approach fails on any example, immediately switch to a more robust method (e.g., DP, simulation with correct state, or brute-force enumeration if the search space is small enough).",
+      "target": "- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state)."
+    },
+    {
+      "op": "insert_after",
+      "content": "### GCD Reduction for Common Divisor Problems\nWhen asked to find a number that divides all elements of an array, compute the GCD of all elements. If GCD > 1, the answer is the smallest prime factor of the GCD (found by trial division up to √GCD). If GCD == 1, no common divisor > 1 exists.\n```python\nimport math\ng = 0\nfor x in arr:\n    g = math.gcd(g, x)\nif g > 1:\n    ans = g\n    d = 2\n    while d * d <= g:\n        if g % d == 0:\n            ans = d\n            break\n        d += 1\nelse:\n    ans = -1\n```\n\n### Counter-Based Multiset Difference\nWhen comparing two lists where elements may have duplicates (e.g., finding which element was removed), use `collections.Counter` instead of sets. Iterate over the larger Counter's items and find the key whose count differs:\n```python\nfrom collections import Counter\nca, cb = Counter(a), Counter(b)\nfor k, v in ca.items():\n    if v != cb.get(k, 0):\n        removed = k\n        break\n```\nThis correctly handles cases where the same value appears multiple times and only one instance is removed.",
+      "target": "### Greedy Matching by Complementary Signatures"
+    },
+    {
+      "op": "insert_after",
+      "content": "- **Final Verification Pass**: After filling, assigning, or modifying values in a grid/array, do a separate pass to verify all constraints hold (e.g., strictly increasing rows/columns, no overlaps, all values in range) before outputting the answer. This catches bugs in the assignment logic that might otherwise produce silently wrong results.",
+      "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use."
+    },
+    {
+      "op": "insert_after",
+      "content": "- **LeetCode-style multi-value inputs**: When a LeetCode problem provides a single array argument (e.g., `A: List[int]`), the stdin may contain the array elements as space-separated integers on one or more lines. Read ALL tokens with `data = sys.stdin.read().split()` and parse them all as the array: `A = list(map(int, data))`. Do NOT assume only the first token is the input. Conversely, if the problem takes a single scalar (e.g., `N: int`), read only the first token.",
+      "target": "- **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `[\"c3\", \"d4\"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`."
+    }
+  ]
+}

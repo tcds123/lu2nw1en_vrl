@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nsys.setrecursionlimit(1 << 25)\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    it = iter(data)\n    n = int(next(it))\n    g = [[] for _ in range(n)]\n    edge_u = [0] * (n - 1)\n    edge_v = [0] * (n - 1)\n    edge_len = [0] * (n - 1)\n    for i in range(n - 1):\n        u = int(next(it)) - 1\n        v = int(next(it)) - 1\n        l = int(next(it))\n        edge_u[i] = u\n        edge_v[i] = v\n        edge_len[i] = l\n        g[u].append((v, i))\n        g[v].append((u, i))\n\n    parent = [-1] * n\n    order = []\n    stack = [0]\n    parent[0] = -2\n    while stack:\n        u = stack.pop()\n        order.append(u)\n        for v, idx in g[u]:\n            if parent[v] == -1:\n                parent[v] = u\n                stack.append(v)\n\n    sz = [1] * n\n    for u in reversed(order):\n        for v, idx in g[u]:\n            if v != parent[u] and parent[v] == u:\n                sz[u] += sz[v]\n\n    C = n * (n - 1) * (n - 2) // 6\n    total_cost = 0.0\n    for i in range(n - 1):\n        u = edge_u[i]\n        v = edge_v[i]\n        if parent[v] != u and parent[u] != v:\n            if parent[u] == v:\n                u, v = v, u\n        a = sz[v]\n        each = 2.0 * a * (n - a) / C\n        total_cost += edge_len[i] * each\n\n    q = int(next(it))\n    out_lines = []\n    for _ in range(q):\n        r = int(next(it)) - 1\n        w = int(next(it))\n        old = edge_len[r]\n        delta = old - w\n        edge_len[r] = w\n        u = edge_u[r]\n        v = edge_v[r]\n        if parent[v] != u and parent[u] != v:\n            if parent[u] == v:\n                u, v = v, u\n        a = sz[v]\n        each = 2.0 * a * (n - a) / C\n        total_cost -= delta * each\n        out_lines.append(f\"{total_cost:.10f}\")\n\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n3700.0000000000\n3700.0000000000\n2048.0000000000\n--- want ---\n2814.0000000000\n2262.0000000000\n1436.0000000000"
+  }
+]

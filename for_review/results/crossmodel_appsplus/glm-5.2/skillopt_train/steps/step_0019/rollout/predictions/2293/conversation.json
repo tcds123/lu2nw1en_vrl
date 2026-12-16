@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    A = int(data[2])\n    B = int(data[3])\n\n    if k == 1:\n        print((n - 1) * A)\n        return\n\n    ans = 0\n    x = n\n    while x > 1:\n        if x < k:\n            ans += (x - 1) * A\n            break\n        r = x % k\n        if r == 0:\n            # Option: divide (cost B) vs subtract all the way down (cost (x - x//k)*A)\n            if B < (x - x // k) * A:\n                ans += B\n            else:\n                ans += (x - 1) * A\n                break\n            x = x // k\n        else:\n            # Subtract down to nearest multiple of k (but not below k)\n            target = x - r\n            if target == 0:\n                ans += (x - 1) * A\n                break\n            ans += r * A\n            x = target\n\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

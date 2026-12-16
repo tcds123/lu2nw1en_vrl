@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    b = int(next(it))\n    k = int(next(it))\n    # read k digits\n    digits = [int(next(it)) for _ in range(k)]\n    \n    # Determine parity:\n    # If base b is even:\n    #   - b^x for x >= 1 is even, so only the last digit matters.\n    # If base b is odd:\n    #   - b^x is odd, so the sum of digits modulo 2 determines parity.\n    if b % 2 == 0:\n        # Last digit determines parity\n        if digits[-1] % 2 == 0:\n            print(\"even\")\n        else:\n            print(\"odd\")\n    else:\n        # Sum of digits mod 2\n        total = sum(digits)\n        if total % 2 == 0:\n            print(\"even\")\n        else:\n            print(\"odd\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

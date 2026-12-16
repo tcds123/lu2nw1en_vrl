@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import defaultdict\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = int(data[1])\n    \n    buy = defaultdict(int)\n    sell = defaultdict(int)\n    \n    idx = 2\n    for _ in range(n):\n        d = data[idx]\n        p = int(data[idx + 1])\n        q = int(data[idx + 2])\n        idx += 3\n        if d == 'B':\n            buy[p] += q\n        else:\n            sell[p] += q\n    \n    sell_prices = sorted(sell.keys())\n    buy_prices = sorted(buy.keys(), reverse=True)\n    \n    out = []\n    \n    # Sell orders: best = lowest price, but output in descending price order\n    sell_selected = sell_prices[:s]\n    for p in reversed(sell_selected):\n        out.append(f\"S {p} {sell[p]}\")\n    \n    # Buy orders: best = highest price, output in descending price order\n    buy_selected = buy_prices[:s]\n    for p in buy_selected:\n        out.append(f\"B {p} {buy[p]}\")\n    \n    sys.stdout.write(\"\\n\".join(out))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

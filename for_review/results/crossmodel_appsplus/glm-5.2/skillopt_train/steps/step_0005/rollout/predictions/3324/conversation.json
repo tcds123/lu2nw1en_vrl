@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef count_divisors(n):\n    if n <= 0:\n        return 0\n    r = int(math.isqrt(n))\n    total = 0\n    for i in range(1, r + 1):\n        total += n // i\n    return 2 * total - r * r\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    out = []\n    for token in data:\n        n = int(token)\n        out.append(str(count_divisors(n)))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    \n    # For each remainder class 0..k-1, we will compute the longest subarray\n    # that can be made to have that remainder with at most m operations.\n    ans = 0\n    \n    # Precompute cost for each element to reach each remainder\n    # cost[rem][i] = min operations to make a[i] % k == rem\n    cost = [[0]*n for _ in range(k)]\n    for rem in range(k):\n        for i in range(n):\n            cur = a[i] % k\n            # operations needed to go from cur to rem by adding/subtracting 1\n            diff = abs(cur - rem)\n            # We can also go around modulo k: diff2 = k - diff\n            # But since we add/subtract 1, the minimum operations is min(diff, k-diff)\n            # However, note that we can change a[i] by any integer, the remainder cycle length is k.\n            # Minimum steps to change remainder from cur to rem is min(|cur - rem|, k - |cur - rem|)\n            cost[rem][i] = min(diff, k - diff)\n    \n    for rem in range(k):\n        # Use sliding window to find longest subarray where sum(cost) <= m\n        cur_cost = 0\n        left = 0\n        for right in range(n):\n            cur_cost += cost[rem][right]\n            while cur_cost > m and left <= right:\n                cur_cost -= cost[rem][left]\n                left += 1\n            if right >= left:\n                length = right - left + 1\n                if length > ans:\n                    ans = length\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

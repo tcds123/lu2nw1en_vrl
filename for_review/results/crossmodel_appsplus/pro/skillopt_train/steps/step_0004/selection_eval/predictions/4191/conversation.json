@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    # For each shark, compute probability that its chosen number is divisible by p.\n    # prob[i] = P(s_i % p == 0)\n    prob = [0.0] * n\n    for i in range(n):\n        l = int(next(it))\n        r = int(next(it))\n        # number of multiples of p in [l, r]\n        cnt = r // p - (l - 1) // p\n        prob[i] = cnt / (r - l + 1)\n    \n    # For each adjacent pair (i, i+1 mod n), product divisible iff at least one is divisible.\n    # P(product s_i * s_j divisible) = 1 - (1 - prob[i]) * (1 - prob[j])\n    # The pair yields 2000 dollars (1000 to each) if condition holds.\n    # Expected total = sum over each adjacent pair of 2000 * P(divisible)\n    expected = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        p_div = 1.0 - (1.0 - prob[i]) * (1.0 - prob[j])\n        expected += 2000.0 * p_div\n    \n    # Output with enough precision\n    print(f\"{expected:.10f}\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30000.0000000000\n--- want ---\n30000.0"
+  }
+]

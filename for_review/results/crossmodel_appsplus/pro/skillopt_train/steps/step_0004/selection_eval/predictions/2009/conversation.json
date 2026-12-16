@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef uniquePaths(m: int, n: int) -> int:\n    # We need to compute C(m+n-2, m-1) or C(m+n-2, n-1)\n    # To avoid large intermediate values, we can compute using multiplicative formula with integer division.\n    N = m + n - 2\n    k = min(m - 1, n - 1)\n    if k == 0:\n        return 1\n    \n    result = 1\n    for i in range(1, k + 1):\n        result = result * (N - k + i) // i\n    return result\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().strip().split()\n    if not data:\n        # No input? But problem says there will be input.\n        pass\n    else:\n        # The input format is not specified in the standard competitive programming way,\n        # but typically it will be two integers m and n.\n        # We'll parse all integers and process them pairwise if multiple test cases,\n        # or just take the first two for a single test case.\n        # Let's assume exactly two integers are provided as per the examples.\n        it = iter(data)\n        m = int(next(it))\n        n = int(next(it))\n        result = uniquePaths(m, n)\n        print(result)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

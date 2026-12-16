@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    pts = []\n    idx = 0\n    for _ in range(8):\n        x = int(data[idx]); y = int(data[idx+1])\n        idx += 2\n        pts.append((x, y))\n    \n    xs = sorted(set(p[0] for p in pts))\n    ys = sorted(set(p[1] for p in pts))\n    \n    if len(xs) != 3 or len(ys) != 3:\n        print(\"ugly\")\n        return\n    \n    x1, x2, x3 = xs\n    y1, y2, y3 = ys\n    \n    s = set(pts)\n    for i in range(3):\n        for j in range(3):\n            if i == 1 and j == 1:\n                continue\n            if (xs[i], ys[j]) not in s:\n                print(\"ugly\")\n                return\n    \n    if (x2, y2) in s:\n        print(\"ugly\")\n        return\n    \n    print(\"respectable\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

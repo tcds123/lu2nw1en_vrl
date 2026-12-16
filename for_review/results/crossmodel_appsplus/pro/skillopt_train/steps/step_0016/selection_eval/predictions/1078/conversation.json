@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    # We binary search on K (the minimum allowed segment length).\n    lo, hi = 1, n\n    ans = 1\n\n    # check(K): can we turn all chars to 0 using only segments of length >= K ?\n    def check(K: int) -> bool:\n        # We process from left to right. We keep a flipped-parity via a difference array.\n        # diff[i] will accumulate how many flips affect position i.\n        diff = [0] * (n + 2)\n        cur = 0\n        for i in range(1, n + 1):\n            cur ^= diff[i]\n            val = int(s[i - 1]) ^ cur  # actual current value after flips\n            if val == 1:\n                # we must start a flip from i\n                if i + K - 1 > n:\n                    return False\n                # toggle at i\n                diff[i] ^= 1\n                # toggle ends after i+K-1 (so diff[i+K] cancels)\n                diff[i + K] ^= 1\n        # After processing all positions, everything must be zero.\n        # We don't need to check the tail because any remaining diff cancels beyond n.\n        return True\n\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if check(mid):\n            ans = mid\n            lo = mid + 1\n        else:\n            hi = mid - 1\n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n8"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0]); m = int(data[1]); k = int(data[2])\n    a = [int(x) % k for x in data[3:3+n]]\n    \n    # For each remainder r, compute the cost to make a[l..r] all equal to r.\n    # cost(l, r, r) = sum of min((a[i]-r) mod k, (r-a[i]) mod k) for i in [l, r]\n    # We use a two-pointer approach for each remainder.\n    \n    best = 1\n    for r in range(k):\n        # current window [l, i]\n        l = 0\n        cur = 0\n        for i in range(n):\n            diff = (a[i] - r) % k\n            cost = diff if diff <= k - diff else k - diff\n            cur += cost\n            while cur > m:\n                diff_l = (a[l] - r) % k\n                cost_l = diff_l if diff_l <= k - diff_l else k - diff_l\n                cur -= cost_l\n                l += 1\n            length = i - l + 1\n            if length > best:\n                best = length\n    \n    sys.stdout.write(str(best) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

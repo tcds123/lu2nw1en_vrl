@@ -1,0 +1,30 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Difference array with event-based sweep for range multiply/aggregate problems",
+    "0-1 BFS on (position, modular_time) state space for traffic-light/cycle-constrained shortest path",
+    "Brute-force candidate enumeration over bounded value ranges with tie-breaking for smallest optimal x",
+    "Set coverage check: verify all items collectible, then test if any single contributor is removable"
+  ],
+  "patch": {
+    "reasoning": "These 8 successful trajectories share several algorithmic patterns not yet covered in the skill. The difference-array + event-sweep pattern (traj 1) generalizes beyond simple range-add to range-multiply with incremental product tracking. The 0-1 BFS on modular state (traj 8) is a distinct graph-search technique for cycle-constrained movement. The bounded-range enumeration with tie-breaking (traj 6) extends the existing brute-force section. The set coverage/removability check (traj 5) is a common greedy verification pattern.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "### Telescoping Sum Simplification",
+        "content": "\n### Difference Array with Event-Based Sweep for Range Operations\nWhen multiple range operations (add, multiply) are applied over positions and you need per-position final values, use a difference array or event lists instead of O(n*m) per-operation updates. For range multiply where each position's value is a product of all covering multipliers:\n1. Create event lists: `events_add[pos]` and `events_rem[pos+1]` for each range [i,j] with multiplier k.\n2. Sweep left to right, maintaining a running product. At each position, apply additions (multiply product by k) and removals (divide product by k).\n3. Accumulate per-position results during the sweep.\n```python\nevents_add = [[] for _ in range(N + 2)]\nevents_rem = [[] for _ in range(N + 2)]\nfor i, j, k in queries:\n    events_add[i].append(k)\n    events_rem[j + 1].append(k)\nproduct = initial_value\ntotal = 0\nfor r in range(1, N + 1):\n    for k in events_add[r]: product *= k\n    for k in events_rem[r]: product //= k\n    total += product\n```\nThis is O(N + M) instead of O(N*M). Use Python's big integers for exact arithmetic when products are large.\n\n### 0-1 BFS on Modular State Space\nWhen finding shortest path under cyclic constraints (e.g., traffic lights with green/red cycles), model state as (position, time_mod_cycle). Use 0-1 BFS with a deque: transitions that stay within the same cycle (cost 0 in terms of cycle count) go to the front, transitions that cross a cycle boundary (cost 1) go to the back. This finds the minimum number of cycle crossings, from which total time is computed:\n```python\nfrom collections import deque\ndist = [[INF] * g for _ in range(m)]  # dist[island][time_in_cycle]\ndist[start][0] = 0\ndq = deque([(start, 0)])\nwhile dq:\n    pos, t = dq.popleft()\n    for nxt in neighbors(pos):\n        cost = move_cost(pos, nxt)\n        new_t = t + cost\n        if new_t < g:  # same cycle, 0-cost edge\n            if dist[pos][t] < dist[nxt][new_t]:\n                dist[nxt][new_t] = dist[pos][t]\n                dq.appendleft((nxt, new_t))\n        elif new_t == g:  # crosses cycle boundary, 1-cost edge\n            if dist[pos][t] + 1 < dist[nxt][0]:\n                dist[nxt][0] = dist[pos][t] + 1\n                dq.append((nxt, 0))\n```\nState space is O(positions × cycle_length). Total time = red_waits × (g + r) + final_time_in_cycle."
+      },
+      {
+        "op": "insert_after",
+        "target": "Always check constraints to confirm the search space is tractable before committing to brute force.",
+        "content": "\n**Bounded-range enumeration with tie-breaking**: When the optimal value lies within a known range (e.g., min(A) to max(A), or values ≤ 5×10⁴), enumerate all candidates and track the best. When the problem asks for the **smallest** optimal x, use strict `<` for improvement (not `<=`), so the first (smallest) x with the minimum value is kept:\n```python\nbest_x, best_val = None, None\nfor x in range(lo, hi + 1):\n    val = compute(x)\n    if best_val is None or val < best_val:\n        best_val, best_x = val, x\n```\nFor convex objectives (K=1: median, K=2: mean), use the closed-form optimum directly. For non-convex objectives (K=3: sum of |x-a|³), fall back to bounded enumeration."
+      },
+      {
+        "op": "insert_after",
+        "target": "### Combinatorial Counting via Category Products",
+        "content": "\n### Set Coverage and Removability Check\nWhen determining whether a collection of sets covers a universe and whether any single set can be removed while maintaining coverage:\n1. Compute the union of all sets. If `len(union) < K` (universe size), output \"impossible\".\n2. For each set, check if removing it still covers the universe: `union_of_all_others >= K`.\n3. If any set can be removed → \"some\" (redundant contributor exists). If none can → \"all\" (every set is essential).\nFor efficiency with many sets, precompute a global count array (how many sets contain each element). An element is uniquely covered by set `i` if `count[element] == 1` and `element in set_i`. Set `i` is removable if it has no uniquely covered elements.\n```python\ncount = [0] * (K + 1)\nfor s in sets:\n    for x in s: count[x] += 1\nremovable = False\nfor s in sets:\n    if not any(count[x] == 1 for x in s):\n        removable = True; break\n```"
+      }
+    ]
+  },
+  "source_type": "success"
+}

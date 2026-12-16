@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = int(next(it))\n    \n    L = [0] * n\n    R = [0] * n\n    for i in range(n):\n        L[i] = int(next(it))\n        R[i] = int(next(it))\n    \n    # prob[i] = probability that s_i is divisible by p\n    prob = [0.0] * n\n    for i in range(n):\n        cnt = R[i] // p - (L[i] - 1) // p\n        total = R[i] - L[i] + 1\n        prob[i] = cnt / total\n    \n    # Expected dollars = 2000 * sum over edges of P(both endpoints divisible by p)\n    ans = 0.0\n    for i in range(n):\n        j = (i + 1) % n\n        # P(s_i * s_j divisible by p) = P(s_i div p) + P(s_j div p) - P(both div p)\n        p_both = prob[i] + prob[j] - prob[i] * prob[j]\n        ans += 2000.0 * p_both\n    \n    sys.stdout.write(f\"{ans:.10f}\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n30000.0000000000\n--- want ---\n30000.0"
+  }
+]

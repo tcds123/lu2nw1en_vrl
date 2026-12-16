@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        a = int(data[idx]); b = int(data[idx+1]); c = int(data[idx+2]); d = int(data[idx+3])\n        idx += 4\n        \n        if b >= d:\n            if a > b * c:\n                out.append(str(a))\n            else:\n                out.append(\"-1\")\n        else:\n            # b < d: net damage per cast is (a - b*c) > 0\n            # Max net damage occurs at the cast where the number of active heals is maximized.\n            # The k-th cast (0-indexed) has min(k, c) active heals.\n            # The maximum of min(k, c) is c, reached at k = c.\n            # So the maximum net damage is a - b*c, achieved at the c-th cast (0-indexed).\n            # Total damage up to and including the c-th cast:\n            #   sum_{k=0}^{c} (a - b * min(k, c))\n            # = (c+1)*a - b * sum_{k=0}^{c} min(k, c)\n            # = (c+1)*a - b * sum_{k=0}^{c} k\n            # = (c+1)*a - b * c*(c+1)//2\n            ans = (c + 1) * a - b * c * (c + 1) // 2\n            out.append(str(ans))\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n-1\n-1\n-8\n-1\n-1\n239\n-1\n--- want ---\n1\n2\n1\n5\n534\n-1\n500000500000"
+  }
+]

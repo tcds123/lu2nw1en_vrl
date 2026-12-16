@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        m = int(data[idx])\n        d = int(data[idx+1])\n        w = int(data[idx+2])\n        idx += 3\n        # The condition: day x of month y and day y of month x fall on the same weekday.\n        # Day number of day x of month y: (y-1)*d + x\n        # Day number of day y of month x: (x-1)*d + y\n        # They are the same weekday iff their difference is divisible by w.\n        # Difference: ((y-1)*d + x) - ((x-1)*d + y) = (y-x)*d - (y-x) = (y-x)*(d-1)\n        # So condition: (y-x)*(d-1) ≡ 0 (mod w)\n        # Let g = gcd(d-1, w), then w/g divides (y-x).\n        # Let p = w / g. Then we need y-x to be multiple of p.\n        # Also x < y and both in 1..min(m, d) because month indices go 1..m and day indices 1..d.\n        # So x,y ∈ [1, min(m,d)].\n        # Let n = min(m, d). Count pairs (x,y) with 1 ≤ x < y ≤ n and (y-x) % p == 0.\n        # For fixed difference k = y-x, k must be multiple of p, k ≤ n-1.\n        # Number of pairs with difference k: n - k.\n        # Sum over k = p, 2p, 3p, ... while k ≤ n-1.\n        n = min(m, d)\n        g = math.gcd(d-1, w)\n        p = w // g\n        # number of valid differences\n        # largest multiple of p ≤ n-1\n        max_k = (n-1) // p * p\n        if max_k < p:\n            out.append(\"0\")\n            continue\n        # number of terms\n        terms = max_k // p  # which is (n-1)//p\n        # sum = sum_{i=1..terms} (n - i*p) = terms*n - p * terms*(terms+1)//2\n        total = terms * n - p * terms * (terms + 1) // 2\n        out.append(str(total))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

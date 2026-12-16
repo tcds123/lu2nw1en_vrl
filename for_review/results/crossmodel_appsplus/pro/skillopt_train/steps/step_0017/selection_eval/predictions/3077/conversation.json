@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    max_reachable = 0\n    can_reach = False\n    \n    segments = []\n    for _ in range(n):\n        a = int(next(it))\n        b = int(next(it))\n        segments.append((a, b))\n    \n    # Since input guarantees a_i >= a_{i-1}, segments are sorted by a already\n    # We can just iterate and expand the reachable range\n    for a, b in segments:\n        if a <= max_reachable:\n            if b > max_reachable:\n                max_reachable = b\n        else:\n            # If a teleport starts beyond our current reach, we cannot use it\n            # but if we haven't reached m yet, we fail later\n            pass\n    \n    if max_reachable >= m:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k, n1, n2, n3, t1, t2, t3 = map(int, data)\n\n    wash_end = [0] * n1\n    dry_end = [0] * n2\n    fold_end = [0] * n3\n\n    for i in range(k):\n        w = i % n1\n        wash_start = wash_end[w]\n        wash_finish = wash_start + t1\n        wash_end[w] = wash_finish\n\n        d = i % n2\n        dry_start = max(wash_finish, dry_end[d])\n        dry_finish = dry_start + t2\n        dry_end[d] = dry_finish\n\n        f = i % n3\n        fold_start = max(dry_finish, fold_end[f])\n        fold_finish = fold_start + t3\n        fold_end[f] = fold_finish\n\n    print(max(fold_end))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

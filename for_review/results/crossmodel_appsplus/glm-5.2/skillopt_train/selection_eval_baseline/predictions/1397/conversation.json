@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = [0] * n\n    b = [0] * n\n    idx = 1\n    for i in range(n):\n        a[i] = int(data[idx])\n        b[i] = int(data[idx + 1])\n        idx += 2\n\n    MOD = 998244353\n\n    fact = [1] * (n + 1)\n    for i in range(1, n + 1):\n        fact[i] = fact[i - 1] * i % MOD\n\n    # Count permutations where first elements are non-decreasing\n    cnt_a = {}\n    for x in a:\n        cnt_a[x] = cnt_a.get(x, 0) + 1\n    ways_a = fact[n]\n    for v in cnt_a.values():\n        ways_a = ways_a * pow(fact[v], MOD - 2, MOD) % MOD\n\n    # Count permutations where second elements are non-decreasing\n    cnt_b = {}\n    for x in b:\n        cnt_b[x] = cnt_b.get(x, 0) + 1\n    ways_b = fact[n]\n    for v in cnt_b.values():\n        ways_b = ways_b * pow(fact[v], MOD - 2, MOD) % MOD\n\n    # Count permutations where both first and second elements are non-decreasing\n    pairs = list(zip(a, b))\n    pairs.sort()\n    ways_ab = fact[n]\n    cnt_ab = {}\n    prev_pair = None\n    valid = True\n    for p in pairs:\n        if prev_pair is not None and p[1] < prev_pair[1]:\n            valid = False\n            break\n        prev_pair = p\n        cnt_ab[p] = cnt_ab.get(p, 0) + 1\n\n    if not valid:\n        ways_ab = 0\n    else:\n        for v in cnt_ab.values():\n            ways_ab = ways_ab * pow(fact[v], MOD - 2, MOD) % MOD\n\n    ans = (fact[n] - ways_a - ways_b + ways_ab) % MOD\n    print(ans)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n998244351\n--- want ---\n0"
+  }
+]

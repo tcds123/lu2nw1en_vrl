@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef can_place(position: List[int], m: int, min_dist: int) -> bool:\n    \"\"\"Check if we can place m balls such that minimum distance >= min_dist.\"\"\"\n    count = 1\n    last_pos = position[0]\n    \n    for i in range(1, len(position)):\n        if position[i] - last_pos >= min_dist:\n            count += 1\n            last_pos = position[i]\n            if count >= m:\n                return True\n    return count >= m\n\ndef maxDistance(position: List[int], m: int) -> int:\n    position.sort()\n    \n    left = 1\n    right = position[-1] - position[0]\n    result = 0\n    \n    while left <= right:\n        mid = left + (right - left) // 2\n        if can_place(position, m, mid):\n            result = mid\n            left = mid + 1\n        else:\n            right = mid - 1\n            \n    return result\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    \n    # Parse input: first token is n, second is m, then n positions\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    position = [int(next(it)) for _ in range(n)]\n    \n    result = maxDistance(position, m)\n    print(result)\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

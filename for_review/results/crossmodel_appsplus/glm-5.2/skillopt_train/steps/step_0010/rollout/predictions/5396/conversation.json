@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n\n    # For each value, precompute the list of reachable values and the cost to reach each.\n    # We store for each reachable value v: (cost, depth) where cost = total operations,\n    # and depth = number of divisions used (so we can compute cost for children).\n    best = {}\n\n    for x in a:\n        v = x\n        d = 0\n        # Walk up the division chain (halving).\n        while True:\n            if v not in best:\n                best[v] = (d, d)\n            else:\n                c, dd = best[v]\n                if d < c:\n                    best[v] = (d, d)\n                elif d == c:\n                    # keep the smaller depth\n                    if d < dd:\n                        best[v] = (d, d)\n            if v == 0:\n                break\n            v //= 2\n            d += 1\n\n    # Propagate to children (doubling): for each value v with (cost, depth),\n    # child 2v has cost cost+1 and depth depth+1 (if better).\n    vals = sorted(best.keys())\n    for v in vals:\n        c, d = best[v]\n        child = v * 2\n        if child in best:\n            cc, dd = best[child]\n            nc = c + 1\n            nd = d + 1\n            if nc < cc or (nc == cc and nd < dd):\n                best[child] = (nc, nd)\n        # We don't create new keys here; only update existing ones.\n\n    ans = min(c for c, d in best.values())\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n99"
+  }
+]

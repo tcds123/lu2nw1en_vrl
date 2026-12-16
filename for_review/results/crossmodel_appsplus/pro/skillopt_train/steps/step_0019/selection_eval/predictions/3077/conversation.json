@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    intervals = []\n    for _ in range(n):\n        a = int(next(it))\n        b = int(next(it))\n        intervals.append((a, b))\n    \n    # We need to check if we can reach m starting from 0\n    # using the teleports. The teleports allow moving from x to any point in [x, limit]\n    # if there is a teleport at x.\n    # This is equivalent to checking if the intervals can cover [0, m] \n    # with the condition that the start of the next interval is <= the maximum reachable so far.\n    # Sort intervals by a_i (already guaranteed non-decreasing by problem statement: a_i >= a_{i-1})\n    # Actually the problem says a_i >= a_i - 1 which means a_i >= a_{i-1}. So they are sorted by a.\n    # No need to sort.\n    \n    current_reach = 0\n    for a, b in intervals:\n        if a <= current_reach:\n            current_reach = max(current_reach, b)\n        else:\n            break\n    \n    if current_reach >= m:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    # For the first rectangle, we can choose the maximum possible height\n    # (so that subsequent rectangles have the best chance to be <= it)\n    w = int(next(it))\n    h = int(next(it))\n    prev = max(w, h)\n    ok = True\n    for _ in range(1, n):\n        w = int(next(it))\n        h = int(next(it))\n        a, b = w, h\n        # We can either keep or rotate, effectively we have two possible heights: w and h.\n        # We need to pick one that is <= prev, and to maximize future flexibility,\n        # we should pick the largest possible one that is <= prev.\n        if max(a, b) <= prev:\n            prev = max(a, b)\n        elif min(a, b) <= prev:\n            prev = min(a, b)\n        else:\n            ok = False\n            # Consume remaining input to avoid issues, though we break logically\n            # break\n    if ok:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

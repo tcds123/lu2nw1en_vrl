@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The key insight: each jury member either removes one stone (total decreases by 1) or moves one stone between piles (total unchanged). So the total number of stones can only decrease or stay the same. Also, no pile can increase beyond what's possible through moves, but since moves can redistribute freely, the only real constraint is that the total of y ≤ total of x, and each y_i ≥ 0 (given). Actually, we also need that we can reach y from x: since we can move stones freely between piles and remove stones, the only constraint is sum(y) ≤ sum(x).\n\nWait, let me verify with example 3: sum(x)=14, sum(y)=17. Since 17 > 14, impossible → \"No\". Correct.\n\nExample 1: sum(x)=15, sum(y)=15. 15≤15 → \"Yes\". Correct.\n\nExample 2: sum(x)=5, sum(y)=3. 3≤5 → \"Yes\". Correct.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    x = list(map(int, data[1:1+n]))\n    y = list(map(int, data[1+n:1+2*n]))\n    if sum(y) <= sum(x):\n        print(\"Yes\")\n    else:\n        print(\"No\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

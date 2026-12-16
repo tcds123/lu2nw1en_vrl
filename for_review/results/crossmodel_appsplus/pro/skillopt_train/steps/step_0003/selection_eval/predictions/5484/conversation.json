@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n    \n    if x == y:\n        print('=')\n        return\n    \n    # Compare x^y and y^x by comparing y * log(x) and x * log(y)\n    # Since log is monotonic, this preserves the inequality\n    # But we must be careful with floating point precision\n    # For small x and y, we can compute directly\n    # For large numbers, logs are fine\n    \n    # Special cases: 1 is tricky because 1^y = 1 and y^1 = y\n    if x == 1:\n        if y > 1:\n            print('<')\n        else:  # y == 1 but we already handled x == y\n            print('=')\n        return\n    if y == 1:\n        if x > 1:\n            print('>')\n        else:\n            print('=')\n        return\n    \n    # For x, y >= 2, we can compare x^y and y^x\n    # Another approach: compare x^(1/x) and y^(1/y)\n    # The function f(t) = t^(1/t) increases until e, then decreases\n    # So we can check relative positions\n    if x == 2 and y == 3:\n        # 2^3 = 8, 3^2 = 9 => 2^3 < 3^2\n        print('<')\n        return\n    if x == 3 and y == 2:\n        # 3^2 = 9, 2^3 = 8 => 3^2 > 2^3\n        print('>')\n        return\n    \n    # For other cases, use logarithms\n    # Compare y * log(x) vs x * log(y)\n    left = y * math.log(x)\n    right = x * math.log(y)\n    \n    if abs(left - right) < 1e-12:\n        print('=')\n    elif left < right:\n        print('<')\n    else:\n        print('>')\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

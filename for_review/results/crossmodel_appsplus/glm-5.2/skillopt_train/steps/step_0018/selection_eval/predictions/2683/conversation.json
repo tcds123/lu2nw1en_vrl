@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "This is the classic Frobenius/Chicken McNugget problem. If all numbers share a common divisor > 1, infinitely many numbers are unreachable → -1. If 1 is present, all numbers are reachable → 0. Otherwise, use the standard DP (coin problem) to find the largest unreachable value.\n\n```python\nimport sys\n\ndef survivor(zombies):\n    nums = [z for z in zombies if z > 0]\n    if not nums:\n        return -1\n    from math import gcd\n    from functools import reduce\n    g = reduce(gcd, nums)\n    if g != 1:\n        return -1\n    if 1 in nums:\n        return 0\n    m = min(nums)\n    # DP over residues mod m; find largest unreachable\n    INF = float('inf')\n    dist = [INF] * m\n    dist[0] = 0\n    # Use Dijkstra-like since unbounded knapsack\n    import heapq\n    heap = [0]\n    while heap:\n        d = heapq.heappop(heap)\n        r = d % m\n        if d > dist[r]:\n            continue\n        for x in nums:\n            nr = (r + x) % m\n            nd = d + x\n            if nd < dist[nr]:\n                dist[nr] = nd\n                heapq.heappush(heap, nd)\n    # Largest unreachable = max(dist[r]) - m\n    return max(dist) - m\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    # Try parsing as a list\n    data = data.strip()\n    if data.startswith('['):\n        data = data[1:]\n    if data.endswith(']'):\n        data = data[:-1]\n    parts = data.replace(',', ' ').split()\n    zombies = [int(x) for x in parts]\n    print(survivor(zombies))\n\nmain()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

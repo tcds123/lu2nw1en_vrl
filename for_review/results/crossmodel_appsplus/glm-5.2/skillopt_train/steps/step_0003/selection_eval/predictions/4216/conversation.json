@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(x) for x in data[2:2 + n]]\n    mask = (1 << k) - 1\n\n    # prefix XOR\n    pref = [0] * (n + 1)\n    for i in range(n):\n        pref[i + 1] = pref[i] ^ a[i]\n\n    # For each prefix, we can choose either pref[i] or its complement.\n    # We want to maximize the number of pairs (i, j) with i < j\n    # such that the chosen values differ.\n    # \n    # Key observation: pref[i] and its complement differ in all k bits.\n    # For two prefixes i and j, their chosen values can be made equal\n    # only if pref[i] == pref[j] or pref[i] == complement(pref[j]).\n    # But if pref[i] == complement(pref[j]), then complement(pref[i]) == pref[j],\n    # so they can also be made different. Thus, two prefixes can be made\n    # equal iff pref[i] == pref[j].\n    #\n    # So we group prefixes by pref[i] value. Within each group of size s,\n    # the maximum number of equal pairs is floor(s/2) (pair them up).\n    # All other pairs (across different groups, and the unpaired remainder\n    # within each group) can be made different.\n    #\n    # Total pairs = n*(n+1)/2. We subtract the sum of floor(s/2) over all groups.\n\n    from collections import Counter\n    cnt = Counter()\n    for i in range(n + 1):\n        cnt[pref[i]] += 1\n\n    total_pairs = n * (n + 1) // 2\n    equal_pairs = 0\n    for s in cnt.values():\n        equal_pairs += s // 2\n\n    ans = total_pairs - equal_pairs\n    sys.stdout.write(str(ans))\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

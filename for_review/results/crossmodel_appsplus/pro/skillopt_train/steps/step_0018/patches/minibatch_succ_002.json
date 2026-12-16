@@ -1,0 +1,27 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Use generating functions and partial fractions to derive closed-form formulas for counting sequences modulo MOD, avoiding expensive DP when N is up to 1e9.",
+    "Exploit the dominance of exponentially growing terms (e.g., geometric sequences, powers with large exponents) to reduce optimization problems to finding positions of the maximum element.",
+    "Represent undirected movement costs via sets of symmetric directed edges (store both (u,v) and (v,u)) to check revisited segments in O(1) and count cost efficiently.",
+    "Use dict keyed by (value, index) for simple 'same value with jump 1 or 2' DP, but prefer per-value list positions + two-pointer/DP on indices for linear time when value range is large."
+  ],
+  "patch": {
+    "reasoning": "All 8 trajectories succeeded by applying domain-specific insights: generating functions for combinatorial sums, dominance properties for optimization, set-based symmetry for edge revisiting, and value-based DP indexing. These high-level strategies consistently led to correct, efficient, and format-compliant solutions. Encoding these patterns will guide the agent toward similar successful abstractions.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Generating Functions for Counting\n- For sequences built from independent groups with fixed per-character options (e.g., G:1, D:2, P:3), the generating function is the product of geometric-series terms: `Π 1/(1 - c_i * x)`. Use partial fractions to express the coefficient of x^n as a linear combination of `c_i^n`.\n- Compute coefficients modulo MOD using modular inverses. This avoids O(n) DP when n can be up to 1e9.\n- Example: necklaces of length N from {G}∗{D1|D2}∗{P1|P2|P3}∗ → ans = A*1^n + B*2^n + C*3^n mod MOD, with A,B,C from partial fractions."
+      },
+      {
+        "op": "append",
+        "content": "## Dominance by Max Element in Geometric Sequences\n- When the sequence consists of powers `k^{A_i}` with k ≥ 2 and exponents up to 1e5, the maximum element strictly dominates sums of all smaller elements.\n- Optimal partition (e.g., maximize product of two contiguous sums) places the single maximum element alone in one part. Solution reduces to finding the first/last index of the maximum value and choosing the split that isolates it while keeping both parts non-empty.\n- If all elements are equal (same exponent), fall back to maximizing `i*(n-i)` → answer = n//2 (smallest valid split).\n- This avoids computing actual huge powers and works in O(n)."
+      },
+      {
+        "op": "append",
+        "content": "## Undirected Segment Revisiting via Symmetric Edges\n- For path traversal where moving along a previously visited undirected segment costs less (1 vs 5), represent each step as an unordered pair of coordinates.\n- Insert both `(start, end)` and `(end, start)` into a set. Checking `edge in seen` captures revisiting from either direction in O(1) per step.\n- This handles symmetric costs without doubling logic or coordinate normalization hacks."
+      }
+    ]
+  },
+  "source_type": "success"
+}

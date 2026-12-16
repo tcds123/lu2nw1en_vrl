@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    t = int(next(it))\n    out_lines = []\n    for _ in range(t):\n        n = int(next(it))\n        B = [int(next(it)) for _ in range(n)]\n        \n        ans = 1\n        possible = True\n        # B[0] = A[0], so A[0] is fixed\n        # For i >= 1, B[i] = B[i-1] | A[i]\n        # This implies B[i-1] must be a submask of B[i] (B[i-1] | something = B[i])\n        # So we require (B[i-1] & ~B[i]) == 0, i.e., bits in B[i-1] must be subset of bits in B[i]\n        for i in range(1, n):\n            if (B[i-1] & ~B[i]) != 0:\n                possible = False\n                break\n        if not possible:\n            out_lines.append(\"0\")\n            continue\n        \n        # Now, for each i >= 1, A[i] can be any number such that B[i-1] | A[i] = B[i]\n        # That means A[i] must have all bits of B[i] that are not in B[i-1] (those are forced to 1)\n        # For bits that are 1 in B[i-1] and also 1 in B[i], those are already set in B[i-1],\n        # so they can be 0 or 1 in A[i] (OR doesn't care).\n        # Bits not in B[i] must be 0 in A[i] (they cannot become 1 because OR would set them).\n        # Thus, for each bit that is 1 in both B[i-1] and B[i], A[i] has freedom (0 or 1).\n        # The number of such bits = popcount(B[i-1] & B[i]).\n        # For i=0, A[0]=B[0] is fixed, so no multiplication.\n        \n        for i in range(1, n):\n            common_bits = B[i-1] & B[i]\n            cnt = bin(common_bits).count('1')\n            # each such bit gives 2 choices\n            ans = (ans * pow(2, cnt, MOD)) % MOD\n        \n        out_lines.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

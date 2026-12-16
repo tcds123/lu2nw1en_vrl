@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    p = data[1]\n    n = len(s)\n    m = len(p)\n\n    INF = -10**9\n    dp = [INF] * (n + 1)\n    dp[0] = 0\n\n    i = 0\n    while i <= n - m:\n        k = 0\n        j = i\n        removed = 0\n        while j < n and k < m:\n            if s[j] == p[k]:\n                k += 1\n            else:\n                removed += 1\n            j += 1\n        if k == m:\n            new_dp = [INF] * (n + 1)\n            for x in range(n + 1):\n                if dp[x] < 0:\n                    continue\n                new_dp[x + removed] = max(new_dp[x + removed], dp[x] + 1)\n            dp = new_dp\n            i = j\n        else:\n            i += 1\n    \n    max_occ = max(dp)\n    ans = []\n    for x in range(n + 1):\n        val = 0\n        for occ in range(max_occ + 1):\n            need = (n - occ * m) - occ * m\n            if need < 0:\n                continue\n            remaining = n - occ * m\n            if dp[occ] <= x <= remaining:\n                val = max(val, occ)\n        ans.append(val)\n    \n    print(' '.join(map(str, ans)))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1 1 1 1 0 0\n--- want ---\n2 2 1 1 0 0"
+  }
+]

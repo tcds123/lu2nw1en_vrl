@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n    n = len(s)\n    a = list(s)\n    # For each symmetric pair (i, n-1-i), we must make them equal.\n    # To minimize changes, keep the more frequent letter among the pair.\n    # To get lexicographically smallest result, when frequencies tie,\n    # pick the smaller letter for the left position and larger for right.\n    for i in range(n // 2):\n        j = n - 1 - i\n        x, y = a[i], a[j]\n        if x == y:\n            continue\n        # count occurrences in the pair\n        # x appears once, y appears once, so tie -> pick smaller for left\n        if x < y:\n            a[j] = x  # change right to x\n        else:\n            a[i] = y  # change left to y\n    sys.stdout.write(''.join(a) + '\\n')\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nazooozozozoooza\n--- want ---\naoozzzzozzzzooa"
+  }
+]

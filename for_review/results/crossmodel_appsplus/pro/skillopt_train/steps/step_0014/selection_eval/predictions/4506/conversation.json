@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().splitlines()\n    if not data:\n        return\n    t = int(data[0].strip())\n    idx = 1\n    target = \"spoon\"\n    out_lines = []\n    for _ in range(t):\n        # read R and C\n        while idx < len(data) and data[idx].strip() == '':\n            idx += 1\n        if idx >= len(data):\n            break\n        r_c = data[idx].strip().split()\n        idx += 1\n        if len(r_c) < 2:\n            continue\n        R = int(r_c[0])\n        C = int(r_c[1])\n        matrix = []\n        for _ in range(R):\n            if idx < len(data):\n                row = data[idx].strip()\n                idx += 1\n                # ensure row has exactly C characters\n                if len(row) < C:\n                    # pad with spaces or just take as is\n                    pass\n                matrix.append(row)\n        found = False\n        # check rows\n        for row in matrix:\n            lower_row = row.lower()\n            if target in lower_row:\n                found = True\n                break\n        if not found:\n            # check columns\n            for c in range(C):\n                col_chars = []\n                for r in range(R):\n                    if c < len(matrix[r]):\n                        col_chars.append(matrix[r][c].lower())\n                    else:\n                        col_chars.append(' ')\n                col_str = ''.join(col_chars)\n                if target in col_str:\n                    found = True\n                    break\n        if found:\n            out_lines.append(\"There is a spoon!\")\n        else:\n            out_lines.append(\"There is indeed no spoon!\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

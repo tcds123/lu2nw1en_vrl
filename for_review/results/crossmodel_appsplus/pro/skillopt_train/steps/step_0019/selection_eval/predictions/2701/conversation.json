@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    t = data[1]\n    n = len(s)\n\n    # mapping from original char to typed char\n    mp = {}\n    impossible = False\n\n    for i in range(n):\n        a, b = s[i], t[i]\n        if a in mp:\n            if mp[a] != b:\n                impossible = True\n                break\n        else:\n            mp[a] = b\n        if b in mp:\n            if mp[b] != a:\n                impossible = True\n                break\n        else:\n            mp[b] = a\n\n    if impossible:\n        print(\"-1\")\n        return\n\n    # Check that every mapping is symmetric and we have no conflicts\n    # Also we need to find the pairs to output.\n    used = [False] * 26\n    pairs = []\n\n    for c in range(26):\n        ch = chr(ord('a') + c)\n        if used[c]:\n            continue\n        if ch not in mp:\n            continue\n        partner = mp[ch]\n        if ch == partner:\n            # Key is on its place, no swap needed\n            used[c] = True\n            continue\n        p_idx = ord(partner) - ord('a')\n        if used[p_idx]:\n            continue\n        # The pair (ch, partner) must be swapped.\n        # Check symmetry\n        if mp[partner] != ch:\n            impossible = True\n            break\n        pairs.append((ch, partner))\n        used[c] = True\n        used[p_idx] = True\n\n    if impossible:\n        print(\"-1\")\n        return\n\n    # Print result\n    print(len(pairs))\n    for a, b in pairs:\n        print(a, b)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

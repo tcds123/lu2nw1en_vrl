@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    s = int(next(it))\n    \n    # We don't actually need to store all passengers; we just need the latest time requirement.\n    # For a passenger on floor f arriving at time t, the elevator must be at floor f\n    # at or after time t. Since the elevator starts at floor s at time 0 and only moves down,\n    # the arrival time at floor f is (s - f) seconds. So the elevator reaches floor f at time\n    # s - f. If the passenger arrives at time t, the elevator must wait if s - f < t.\n    # Thus the time the elevator is free to leave floor f is max(s - f, t) + f (time to go to floor 0).\n    # The total time to serve all passengers is the maximum over all passengers of max(s - f, t) + f.\n    \n    ans = 0\n    for _ in range(n):\n        f = int(next(it))\n        t = int(next(it))\n        # time when elevator reaches floor f from start floor s\n        reach_time = s - f\n        # time when elevator can leave floor f going down to 0\n        leave_time = max(reach_time, t) + f\n        ans = max(ans, leave_time)\n    \n    # Also consider the time just to go from s to 0 without any passengers\n    ans = max(ans, s)\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

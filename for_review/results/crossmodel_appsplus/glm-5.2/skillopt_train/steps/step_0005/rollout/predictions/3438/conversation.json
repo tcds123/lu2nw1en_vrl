@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(n):\n        v1 = int(data[idx]); t1 = int(data[idx+1])\n        v2 = int(data[idx+2]); t2 = int(data[idx+3])\n        v3 = int(data[idx+4]); t3 = int(data[idx+5])\n        idx += 6\n        \n        if t3 < t1 or t3 > t2:\n            out.append(\"NO\")\n            continue\n        \n        if t3 == t1 and t3 == t2:\n            out.append(\"YES\" if (v1 + v2) >= v3 else \"NO\")\n        elif t3 == t1:\n            out.append(\"YES\" if v1 >= v3 else \"NO\")\n        elif t3 == t2:\n            out.append(\"YES\" if v2 >= v3 else \"NO\")\n        else:\n            # Need x from bucket 1 and y from bucket 2 with x+y >= v3\n            # and (x*t1 + y*t2) / (x+y) = t3\n            # => x*(t3-t1) = y*(t2-t3)\n            # Let a = t3-t1, b = t2-t3 (both > 0)\n            # x = k*b, y = k*a for k >= 0\n            # Maximize x+y = k*(a+b) subject to x <= v1, y <= v2\n            # k_max = min(v1/b, v2/a)\n            a = t3 - t1\n            b = t2 - t3\n            # k_max = min(v1/b, v2/a)\n            # Check if k_max * (a+b) >= v3\n            # i.e. min(v1*(a+b)/b, v2*(a+b)/a) >= v3\n            # i.e. min(v1*a + v1*b, v2*b + v2*a) >= v3 * b * a ... careful with which\n            # Actually: k_max*(a+b) >= v3\n            # min(v1/b, v2/a) * (a+b) >= v3\n            # min(v1*(a+b), v2*(a+b)) / min(b, a) ... no\n            # Just compare: v1*(a+b) >= v3*b AND v2*(a+b) >= v3*a\n            if v1 * (a + b) >= v3 * b and v2 * (a + b) >= v3 * a:\n                out.append(\"YES\")\n            else:\n                out.append(\"NO\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = int(data[1])\n    b = int(data[2])\n\n    # Total number of non-empty subsets is 2^n - 1\n    total = (pow(2, n, MOD) - 1) % MOD\n\n    # We need to subtract the number of ways to choose exactly a flowers and exactly b flowers\n    # All subsets that are forbidden are those with size a or b.\n    # n is large (up to 1e9), but a and b are small (up to 2e5).\n    # Compute C(n, a) and C(n, b) using formula: n*(n-1)*...*(n-k+1) / k!\n    def nCr_mod(n: int, k: int) -> int:\n        if k < 0 or k > n:\n            return 0\n        # Since n can be up to 1e9 and k up to 2e5, we compute numerator product modulo MOD\n        # and multiply by modular inverse of denominator (k!).\n        num = 1\n        for i in range(k):\n            num = (num * (n - i)) % MOD\n        denom = 1\n        for i in range(1, k + 1):\n            denom = (denom * i) % MOD\n        # Fermat's little theorem for modular inverse\n        return (num * pow(denom, MOD - 2, MOD)) % MOD\n\n    bad_a = nCr_mod(n, a)\n    bad_b = nCr_mod(n, b)\n\n    ans = (total - bad_a - bad_b) % MOD\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

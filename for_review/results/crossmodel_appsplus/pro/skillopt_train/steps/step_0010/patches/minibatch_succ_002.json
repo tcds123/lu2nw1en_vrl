@@ -1,0 +1,31 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Union-Find (DSU) used for grouping equals and building connected components for inequality constraints, with topological sort on grouped nodes to assign minimal distinct values.",
+    "Binary search on answer combined with DP over intervals (prefix-good array and best-segment DP per j) to decide feasibility of k-th order statistic with segment selection.",
+    "Mathematical reduction of subsequence constraints (no 010/101) to a simple block property (0*1* or 1*0*), enabling O(n) scan over split points to minimize flips via prefix sums.",
+    "Diagonally fill an N x N matrix in increasing order by iterating over diagonals d = 0..2N-2 and mapping each (row, col) to the next integer, producing the zigzag pattern."
+  ],
+  "patch": {
+    "reasoning": "Several trajectories applied DSU + topological sort to enforce comparative/equality constraints and assign minimal values. Another used binary search plus DP over intervals to decide feasibility. Others transformed string subsequence constraints into a simple 0*1* pattern using prefix sums. Encoding these reusable patterns strengthens the skill's coverage of constraint-based ordering, parametric DP, and symbolic constraint reduction.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Constraint-Based Ordering via DSU + Topological Sort\n- When a problem involves assigning integer values to items under strict (<, >) and equality (=) constraints among two groups (e.g., dishes from two days), unify equal elements with Union-Find, then build a directed graph among group representatives and run topological sort to detect cycles and compute minimal consistent values (base 1, increment along edges).\n- After assigning to representatives, verify all original constraints hold; contradiction → output \"No\"."
+      },
+      {
+        "op": "append",
+        "content": "## Binary Search + Interval DP over Prefix-Good Array\n- For selecting exactly m segments to cover at least k elements with value ≤ X, binary search on X and check feasibility with DP: dp[i][j] = max good indices covered in prefix i using j segments.\n- For each j, precompute best_val[r] = max over segments ending at r of (dp[l][j-1] - pref_good[l]), then dp_cur[i] = max(dp_cur[i-1], pref_good[i] + best_val[i-1]). O(m*(n+s)) with n,s,m ≤ 1500."
+      },
+      {
+        "op": "append",
+        "content": "## Subsequence Constraint Reduction to Block Patterns\n- When a string must avoid \"010\" and \"101\" as subsequences, the allowed strings are exactly those of the form 0*1* or 1*0* (at most one transition).\n- Compute minimum flips to achieve this by scanning split point i: for 0*1* pattern, flips = (ones in prefix i) + (zeros in suffix n-i); for 1*0* pattern, flips = (zeros in prefix i) + (ones in suffix n-i). Use prefix arrays to evaluate in O(n)."
+      },
+      {
+        "op": "append",
+        "content": "## Diagonal Traversal for Zigzag Matrix Fill\n- To fill an N x N matrix with 1..N^2 in the zigzag order shown (diagonal-by-diagonal), iterate diagonal index d = 0..2N-2. Rows go from max(0, d-N+1) to min(N-1, d); column c = d - r. Assign incrementally. This avoids pre-sorting or simulation."
+      }
+    ]
+  },
+  "source_type": "success"
+}

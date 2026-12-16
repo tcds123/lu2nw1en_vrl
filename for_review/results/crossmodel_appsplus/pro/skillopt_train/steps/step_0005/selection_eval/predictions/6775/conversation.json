@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    rows = int(data[0])\n    cols = int(data[1])\n    grid_data = data[2:]\n    grid: List[List[str]] = []\n    idx = 0\n    for _ in range(rows):\n        row = list(grid_data[idx])\n        idx += 1\n        grid.append(row)\n    \n    if rows == 0 or cols == 0:\n        print(0)\n        return\n        \n    visited = [[False] * cols for _ in range(rows)]\n    directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]\n    islands = 0\n    \n    for i in range(rows):\n        for j in range(cols):\n            if grid[i][j] == '1' and not visited[i][j]:\n                islands += 1\n                stack = [(i, j)]\n                visited[i][j] = True\n                while stack:\n                    x, y = stack.pop()\n                    for dx, dy in directions:\n                        nx, ny = x + dx, y + dy\n                        if 0 <= nx < rows and 0 <= ny < cols:\n                            if grid[nx][ny] == '1' and not visited[nx][ny]:\n                                visited[nx][ny] = True\n                                stack.append((nx, ny))\n    print(islands)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "batch_size": 1,
+  "success_patterns": [
+    "Guard against missing data in large-line input: after reading all tokens with sys.stdin.read().split(), check if the data list is non‑empty before indexing, and handle optional trailing fields (like string s) safely with a len check to avoid IndexError."
+  ],
+  "patch": {
+    "reasoning": "The single trajectory in this batch succeeds, but it exhibits a defensive pattern not yet in the skill: checking `if not data: return` and using a conditional index for the string field. This protects against empty input or missing second line, which is important for robustness but is a minor addition. Since only one trajectory is present and the pattern is not strongly generalizable across different tasks, I'm making one small append to the Input section.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "- After splitting all tokens, guard against empty input with `if not data: return`. When indexing into the token list, use length checks to safely retrieve optional fields (e.g., `s = data[idx] if len(data) > idx else \"\"`) to avoid IndexError on missing lines."
+      }
+    ]
+  },
+  "source_type": "success"
+}

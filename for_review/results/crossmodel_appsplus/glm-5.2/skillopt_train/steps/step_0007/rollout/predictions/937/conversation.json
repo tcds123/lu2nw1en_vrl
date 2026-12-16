@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import Counter\n\ndef is_subseq(s, t):\n    it = iter(t)\n    return all(ch in it for ch in s)\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    if not data:\n        return\n    # Parse the input: could be JSON-like list or plain tokens\n    first = data[0].strip()\n    if first.startswith('['):\n        import json\n        strs = json.loads(first)\n    else:\n        # fallback: read all tokens\n        tokens = sys.stdin.read().split()\n        strs = tokens if tokens else []\n    \n    if not strs:\n        print(-1)\n        return\n    \n    freq = Counter(strs)\n    # Sort strings by length descending\n    unique_strs = sorted(freq.keys(), key=lambda s: -len(s))\n    \n    for s in unique_strs:\n        if freq[s] > 1:\n            continue\n        # Check if s is a subsequence of any longer string\n        is_uncommon = True\n        for t in unique_strs:\n            if len(t) <= len(s):\n                break\n            if is_subseq(s, t):\n                is_uncommon = False\n                break\n        if is_uncommon:\n            print(len(s))\n            return\n    \n    print(-1)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

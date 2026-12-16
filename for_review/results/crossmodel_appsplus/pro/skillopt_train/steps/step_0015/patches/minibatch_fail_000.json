@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "failure_summary": [
+    {
+      "failure_type": "IncompleteTrajectory",
+      "count": 6,
+      "description": "6 of 8 trajectories failed with nonzero returncode=1; agents output massive natural-language reasoning, roleplay, or syntactically incomplete code blocks that exceeded the output token limit or miscible non‑code text inside the code fence."
+    },
+    {
+      "failure_type": "FormatMismatch",
+      "count": 1,
+      "description": "1 trajectory printed bare integer 0 instead of the required list [0] (sample output showed brackets)."
+    },
+    {
+      "failure_type": "AlgorithmicError",
+      "count": 1,
+      "description": "1 trajectory appears to have a logic error for the lexicographic K‑th smallest number problem; output included bizarre rambling and foreign code instead of a correct solution."
+    }
+  ],
+  "patch": {
+    "reasoning": "The dominant failure pattern across the batch is massive non‑code rambling (roleplay, apologies, internal monologues, ASCII‑art) inside the code block, causing truncation and incomplete/incorrect code. Previous edits already addressed output format requirements extensively, but agents continue to emit natural‑language text inside the block. The skill already requires 'ONLY valid Python code' and demands deletion of non‑code text, but that warning appears once under 'Output'. We need a short, forceful, impossible‑to‑miss directive placed *after* the input‑handling section (which agents read first) and before they start writing the code block, explicitly stating that any text outside ```python...``` is instant failure, and any commentary inside the block must be ≤80 chars per line and only on # lines. Also need a reminder that the code block must always close with ``` alone.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "## Input/Output Handling",
+        "content": "\n## Preamble Absolute Rule (CRITICAL – READ FIRST)\n- Your ENTIRE response must consist SOLELY of ```python\\n...\\n```. The first character you output must be the opening backtick of ```python. The final bytes must be the closing ``` fence, with nothing after.\n- You are FORBIDDEN to produce ANY natural‑language text before the opening fence or after the closing fence. No \"I will...\", no \"Here is...\", no roleplay, no apologies, no analysis — NOT A SINGLE CHARACTER.\n- Inside the code block, only Python code is allowed. Comments must be minimal: at most 80 characters per `#` line, only brief algorithmic notes. Longer prose, sentence‑length explanations, or rambling cause instant failure due to token truncation.\n- If you realise you are writing non‑code text, DELETE IT IMMEDIATELY. If your code block is too long, remove ALL comments to make room for the closing ```. A truncated block fails instantly; missing commentary costs nothing.\n"
+      },
+      {
+        "op": "append",
+        "content": "\n## Final Anti‑Rambling Checklist (execute before output)\n- Before writing ANY markdown or Python, tell yourself: \"I will output ONLY ```python ... ``` and nothing else.\"\n- The moment you catch yourself typing a sentence (roleplay, apology, explanation) inside the code block, STOP and DELETE that sentence.\n- After the last line of Python code, ensure the closing ``` is on its own line and that NOTHING follows it — not even a newline or whitespace.\n- If you are near the output token limit, delete every `#` comment; the closing fence must be the final bytes.\n"
+      }
+    ]
+  },
+  "source_type": "failure"
+}

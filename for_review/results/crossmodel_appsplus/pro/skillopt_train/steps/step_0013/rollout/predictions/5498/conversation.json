@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    senate = data[0]\n    n = len(senate)\n    radiant = deque()\n    dire = deque()\n    \n    for i, ch in enumerate(senate):\n        if ch == 'R':\n            radiant.append(i)\n        else:\n            dire.append(i)\n    \n    while radiant and dire:\n        r = radiant.popleft()\n        d = dire.popleft()\n        if r < d:\n            radiant.append(r + n)\n        else:\n            dire.append(d + n)\n    \n    if radiant:\n        print(\"Radiant\")\n    else:\n        print(\"Dire\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\nDire\n--- want ---\n['\"Radiant\"']"
+  }
+]

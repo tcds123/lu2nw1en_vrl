@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    T = int(next(it))\n    c = float(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    m = int(next(it))\n    p = [int(next(it)) for _ in range(m)]\n\n    # precompute prefix sums for real means\n    pref = [0] * (n + 1)\n    for i in range(n):\n        pref[i+1] = pref[i] + a[i]\n\n    # compute approx means using the given algorithm\n    mean = 0.0\n    approx = [0.0] * (n + 1)  # approx[t] after processing time t\n    for t in range(1, n + 1):\n        mean = (mean + a[t-1] / T) / c\n        approx[t] = mean\n\n    out_lines = []\n    for pj in p:\n        # real mean\n        real_val = (pref[pj] - pref[pj - T]) / T\n        \n        approx_val = approx[pj]\n        \n        if real_val == 0.0:\n            # according to constraints a_t >= 1, T >= 1, so real_val > 0 always\n            error = 0.0\n        else:\n            error = abs(approx_val - real_val) / real_val\n        \n        # format with 6 decimal places, stripping trailing zeros carefully\n        # but to match sample output exactly (e.g., 0.500000, 4.449600, 0.443800)\n        # they keep exactly 6 decimal places. So let's use f-string with .6f\n        out_lines.append(f\"{real_val:.6f} {approx_val:.6f} {error:.6f}\")\n\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

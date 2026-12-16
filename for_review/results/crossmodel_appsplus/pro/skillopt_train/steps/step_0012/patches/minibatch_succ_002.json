@@ -1,0 +1,35 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Reducing graph validity to tree properties: connected and m == n-1, with explicit connectivity check via iterative DFS.",
+    "Pairing consecutive coprimes: when tasked to split a contiguous integer range into coprime pairs, pairing (i, i+1) exploits gcd(i,i+1)=1 and trivially satisfies coverage.",
+    "Grundy analysis for splitting game: identifies pattern G(x) = (x%2==0) ? 1 : 0, then reduces game to parity of even cycle counts tracked incrementally per addition.",
+    "Range assignment + prime membership queries: factorizing K (≤1e9 gives ≤9 primes), mapping each prime to a bit, using segment tree with lazy propagation for range assignment and bitwise OR queries, using bit_count for answer.",
+    "Minimum sliding-window sum for capacity: maximum crossing frogs = min over windows of length L of sum of stones in that window, computed via prefix sums in O(w).",
+    "Overall GCD check for subarray existence: if whole-array GCD == 1 then answer = N, else answer = -1, since any subarray's GCD is a multiple of whole-array GCD.",
+    "Monotonic segment precomputation for ladder queries: precompute furthest non-decreasing and non-increasing runs from each position, then answer queries by checking if non_inc[non_dec[l]] >= r.",
+    "Direction-change counting for minimal points: tracking horizontal and vertical current directions, incrementing point count only when a conflicting move occurs, exploiting that shortest grid paths are axis-monotonic."
+  ],
+  "patch": {
+    "reasoning": "Multiple trajectories independently exploited simple necessary-and-sufficient conditions to drastically simplify the problem (tree property, consecutive coprime pairing, overall GCD, monotonicity preprocessing, sliding-window minimum). These patterns appear across distinct problem domains and are not yet covered by the skill. Encoding them will encourage agents to look for such simplifications.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Necessary and Sufficient Conditions\n- Before implementing, try to characterize the target property with a necessary and sufficient condition that can be checked in O(n) or O(1). Examples:\n  - A graph is a valid “connected without redundant edges” structure ↔ it is a tree ↔ connected and m = n−1.\n  - A contiguous integer range [l, r] can be paired into coprime pairs ↔ always possible by pairing consecutive numbers (i, i+1) since gcd(i, i+1) = 1.\n  - A subarray has GCD = 1 ↔ overall array GCD = 1 (any subarray’s GCD is a multiple of whole-array GCD).\n  - Finding the maximum number of flows crossing a river with stones ↔ min sliding window sum of length L.\n- Such characterizations often collapse complex operations or nested loops into a simple predicate."
+      },
+      {
+        "op": "append",
+        "content": "## Precomputation for Range Queries on Sequences\n- For queries asking whether a subarray satisfies a shape property (e.g., “is it a ladder?”), precompute for each index the furthest position to the right that maintains monotonicity (non-decreasing, non-increasing). Queries then become O(1) lookups: the segment is valid if non_inc[non_dec[l]] >= r.\n- Similarly, for “furthest reach” under max jump constraints, prefix/sliding-window sums can answer capacity queries without simulating individual frogs."
+      },
+      {
+        "op": "append",
+        "content": "## Bitmask Compression for Small Factor Sets\n- When K’s prime factors are few (≤9 for K ≤ 1e9), map each prime to a bit and represent numbers or ranges by a bitmask of which K‑primes divide them. This allows union/intersection queries via bitwise OR/AND, which can be supported by a segment tree with lazy range assignment."
+      },
+      {
+        "op": "append",
+        "content": "## Directional Monotonicity for Path Segmentation\n- When a robot moves on a grid along shortest paths between consecutive targets, each segment uses at most one horizontal and one vertical direction. Track the current segment’s horizontal and vertical directions. A move that contradicts monotonicity (opposite horizontal or vertical) signals a new segment. This counts minimal points in a single pass without complex state machines."
+      }
+    ]
+  },
+  "source_type": "success"
+}

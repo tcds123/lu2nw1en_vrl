@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    n = len(s)\n    \n    # Each insertion can produce up to (n+1) * 26 strings,\n    # but many are duplicates. Every distinct string from insertion\n    # can be obtained by picking an insertion position i (0..n)\n    # and a character c ('a'..'z') to insert.\n    # The total number of distinct strings = 26 * (n+1) - n\n    # Explanation: For each position i, there are 26 choices, but\n    # inserting the same character c at position i and i+1 yields\n    # duplicate if s[i] == c. There are n such duplicates.\n    ans = 26 * (n + 1) - n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

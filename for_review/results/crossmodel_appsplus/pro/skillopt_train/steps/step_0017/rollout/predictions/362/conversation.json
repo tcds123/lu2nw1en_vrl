@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    a = [int(next(it)) for _ in range(N)]\n\n    # dp[x] = length of longest fully dividing subsequence ending with value x\n    # Since a_i up to 1e9 we cannot use an array of that size.\n    # We can use factorization: for each element, we can try to extend from its divisors.\n    # But we must also consider multiples that appeared before? The condition is a_i divides a_j\n    # for all earlier elements of the subsequence. So for a new element x, the previous element y\n    # must divide x (y | x). So we need max length among all previous elements whose value divides x.\n    #\n    # Approach: maintain a dictionary best[val] = max length ending with val exactly.\n    # For each new x, we can compute:\n    #   best_len = 1 + max( best[d] for d in divisors of x that we have seen )\n    # Then best[x] = max(best.get(x, 0), best_len)\n    #\n    # Number of divisors for numbers up to 1e9 is at most 1344. N=10000 => ~1.3e7 operations, okay in Python.\n    # We'll precompute divisors on the fly using trial division up to sqrt(x).\n\n    best = {}\n    answer = 0\n\n    for x in a:\n        # find divisors of x\n        divs = []\n        # optimization: only check divisors that we have seen? We still need to generate them.\n        # We can just generate all divisors of x.\n        i = 1\n        while i * i <= x:\n            if x % i == 0:\n                d1 = i\n                d2 = x // i\n                divs.append(d1)\n                if d1 != d2:\n                    divs.append(d2)\n            i += 1\n\n        # get max from seen divisors\n        max_prev = 0\n        for d in divs:\n            if d in best:\n                if best[d] > max_prev:\n                    max_prev = best[d]\n\n        cur_len = max_prev + 1\n        if cur_len > best.get(x, 0):\n            best[x] = cur_len\n        if cur_len > answer:\n            answer = cur_len\n\n    print(answer)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

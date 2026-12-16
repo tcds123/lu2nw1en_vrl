@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    tasks = []\n    for _ in range(n):\n        t = int(next(it))\n        c = int(next(it))\n        tasks.append((t, c))\n    \n    # Simulate the process\n    # queue_size = current number of messages in the queue\n    # time = current second\n    # max_queue = maximum queue size observed\n    # last_sent_time = time when the last message was sent\n    \n    queue_size = 0\n    max_queue = 0\n    last_sent_time = None\n    \n    # We'll process events as time moves forward.\n    idx = 0  # index of the next task to arrive\n    time = tasks[0][0]  # start at the first task's arrival time\n    \n    while idx < n or queue_size > 0:\n        # If there is a task arriving at this time, add its messages\n        if idx < n and tasks[idx][0] == time:\n            queue_size += tasks[idx][1]\n            max_queue = max(max_queue, queue_size)\n            idx += 1\n        \n        # Now process sending for this second\n        if queue_size > 0:\n            queue_size -= 1\n            last_sent_time = time\n        \n        # Advance time\n        time += 1\n        \n        # If no tasks left and queue becomes empty, we can stop advancing\n        # But we already handle the loop condition.\n        # Optimization: if idx >= n and queue_size == 0, break loop\n        # However, we might have just sent the last message at 'time-1'\n        # So loop condition already checks queue_size > 0.\n    \n    print(last_sent_time, max_queue)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1000013 900\n--- want ---\n1000014 900"
+  }
+]

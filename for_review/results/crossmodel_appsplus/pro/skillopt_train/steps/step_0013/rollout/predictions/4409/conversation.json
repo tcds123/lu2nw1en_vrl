@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    points = []\n    idx = 1\n    for _ in range(n):\n        x = int(data[idx])\n        y = int(data[idx+1])\n        points.append((x, y))\n        idx += 2\n\n    if n == 1:\n        print(-1)\n        return\n\n    if n == 2:\n        x1, y1 = points[0]\n        x2, y2 = points[1]\n        if x1 != x2 and y1 != y2:\n            area = abs(x1 - x2) * abs(y1 - y2)\n            print(area)\n        else:\n            print(-1)\n        return\n\n    if n == 3:\n        xs = [p[0] for p in points]\n        ys = [p[1] for p in points]\n        x_vals = set(xs)\n        y_vals = set(ys)\n        if len(x_vals) == 2 and len(y_vals) == 2:\n            x_min = min(x_vals)\n            x_max = max(x_vals)\n            y_min = min(y_vals)\n            y_max = max(y_vals)\n            area = (x_max - x_min) * (y_max - y_min)\n            print(area)\n        else:\n            print(-1)\n        return\n\n    if n == 4:\n        xs = [p[0] for p in points]\n        ys = [p[1] for p in points]\n        x_vals = set(xs)\n        y_vals = set(ys)\n        if len(x_vals) == 2 and len(y_vals) == 2:\n            x_min = min(x_vals)\n            x_max = max(x_vals)\n            y_min = min(y_vals)\n            y_max = max(y_vals)\n            area = (x_max - x_min) * (y_max - y_min)\n            # Check if exactly the four corners are present\n            corners = {(x_min, y_min), (x_min, y_max), (x_max, y_min), (x_max, y_max)}\n            if set(points) == corners:\n                print(area)\n            else:\n                print(-1)\n        else:\n            print(-1)\n        return\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n\n    # Number of full turns (both players move) before sticks run out.\n    full = n // (2 * k)\n    rem = n - full * (2 * k)\n\n    # Sasha's extra move exists iff at least k sticks remain after full turns.\n    if rem >= k:\n        sys.stdout.write(\"YES\")\n    else:\n        sys.stdout.write(\"NO\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

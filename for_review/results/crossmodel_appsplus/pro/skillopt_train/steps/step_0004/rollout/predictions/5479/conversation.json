@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    x = int(data[1])\n    arr = list(map(int, data[2:2 + n]))\n    \n    current_sum = sum(arr)\n    # We need to add some number of cards k, each with value v in [-x, x], \n    # such that current_sum + k * v = 0.\n    # Since we can choose v arbitrarily (including zero) and we want to minimize k,\n    # we need to find min k >= 0 such that exists v in [-x, x] with k * v = -current_sum.\n    # If current_sum == 0, k = 0.\n    # Otherwise, let S = abs(current_sum). We need k * v = ±S with |v| <= x.\n    # Since we can pick positive or negative v to match sign, we just need k * abs(v) = S with abs(v) <= x.\n    # To minimize k, we should maximize abs(v), so we take abs(v) = x if possible.\n    # Then k = ceil(S / x). But we can also use v = x, so k = ceil(S / x).\n    # Because we have infinitely many cards of each integer value.\n    if current_sum == 0:\n        print(0)\n        return\n    \n    S = abs(current_sum)\n    # Minimum k such that k * x >= S\n    k = (S + x - 1) // x\n    print(k)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

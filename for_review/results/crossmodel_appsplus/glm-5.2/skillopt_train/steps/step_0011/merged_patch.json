@@ -1,0 +1,82 @@
+{
+  "reasoning": "Failure patches take priority. The consolidated LeetCode output format edit (support_count=8) replaces the existing scattered rules. The post-checklist insert adds critical failure-driven rules: truncation avoidance, integer-vs-float output, brute-force baseline, time-boxing, and greedy verification. Success patches are preserved as they cover distinct algorithmic patterns (invariants, counting shortcuts, greedy threshold, reverse-order greedy, LIS redistribution, incremental group-count, algebraic factorization, block-by-block, two-pointer matching, iterative tree DP, trial division, subsequence counting) not addressed by failure edits. All success edits have support_count=8 or 16 and merge_level=1, indicating they survived prior merge rounds. No conflicts detected between the two groups. No edits target content within SLOW_UPDATE markers.",
+  "edits": [
+    {
+      "op": "replace",
+      "target": "- **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `[\"ana\"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.\n\n- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.\n- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.",
+      "content": "- **LeetCode-style Output Format (CRITICAL)**: When a problem provides a LeetCode-style scaffold (e.g., `class Solution`), the expected output format is almost always the Python `repr()` of the return value, wrapped in brackets. Before writing output, check the expected output in the examples:\n  - **Single integer**: If expected output is `[3]` or `[9]`, output `print(f'[{result}]')`, NOT `print(result)`.\n  - **Boolean**: If expected output is `[True]` or `[False]`, output `print(f'[{result}]')` (Python capitalized). If expected is `true`/`false` (lowercase), output `print('true' if result else 'false')`.\n  - **String**: If expected output is `[\"bab\"]` or `['x']`, output `print('[' + repr(result) + ']')`.\n  - **List of integers**: If expected output is `[1,2,3]`, output `print('[' + ','.join(map(str, result)) + ']')`.\n  - **List of strings**: If expected output is `[\"ana\",\"bx\"]`, output `print('[' + ','.join(repr(s) for s in result) + ']')`.\n  - **Default rule**: If the problem has a `class Solution` scaffold and the expected output has brackets, ALWAYS wrap your output in brackets matching the `repr()` format. When in doubt, use `print(repr(result))`.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.",
+      "content": "- **Keep Code Concise — Avoid Truncation**: Your output is limited in length. If your reasoning is too long, the code block will be truncated mid-line, causing a SyntaxError and zero score. Keep reasoning brief (under ~200 words). Prefer simple, direct implementations over long derivations with inline comments. If a problem requires complex math, state the key formula in 1-2 lines and implement it directly — do not derive it step-by-step in the response. A short correct solution always beats a long incomplete one.\n- **Integer vs Float Output**: When the problem asks for a number and all inputs are integers, check whether the expected output is an integer (e.g., `0`, `1`) rather than a float (e.g., `0.0`, `1.0`). If the answer is mathematically an integer, print it as an integer: `print(int(result))` or `print(result)` if result is already an int. Only use float formatting when the problem explicitly requires decimal output or the answer can be non-integer.\n- **Implement Brute-Force Baseline First**: When the problem has small constraints or a straightforward brute-force solution (even if too slow for full marks), implement and test it FIRST before attempting an optimized approach. This verifies your understanding of the problem and provides a reference to check your optimized solution against. A working brute-force solution that passes small cases is better than an unfinished optimized solution that crashes or produces wrong answers.\n- **Time-Box Your Reasoning**: If you have spent significant reasoning exploring multiple approaches without converging on a solution, STOP and implement the simplest correct approach you can think of, even if it is O(n^2) or brute-force. A correct but slow solution that passes small test cases is strictly better than an incomplete or crashing solution.\n- **Verify Greedy Choice Against All Examples**: Before committing to a greedy or heuristic approach (e.g., alternating placement, picking local optimum), manually trace it on ALL provided examples. If the greedy choice is ambiguous at any step (e.g., two options seem equally good), the greedy is likely wrong — switch to a more robust method (DP, brute-force for small n, or exhaustive search). Common greedy failures: (1) Alternating-index placement that ignores wrap-around adjacency. (2) Choosing the larger/smaller dimension without checking feasibility against the previous choice. (3) Assuming a simple sort-and-place strategy works for circular arrangements.",
+      "support_count": 8,
+      "source_type": "failure"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Look for Mathematical or Structural Simplifications",
+      "content": "### Identify Invariants for Feasibility and Target Values\nBefore constructing a solution, identify quantities that remain invariant under allowed operations. Invariants often determine feasibility (whether a goal state is reachable) and the target value (what the goal state must look like). For example, the XOR of all elements is invariant under many XOR-based operations; if all elements must become equal to `x`, then `x` must equal the XOR sum (for odd `n`) or 0 (for even `n`). Check invariant conditions first to quickly output \"impossible\" or derive the target.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Identify Invariants for Feasibility and Target Values",
+      "content": "### Counting-Based Shortcuts to Avoid Full Simulation\nWhen asked whether a specific element changes after sorting a subarray, you don't need to actually sort. Instead, count how many elements in the range are strictly less than the element's value. After sorting, the element's new position is `l + count_less`. If this equals its original position, it hasn't moved. This converts an O(n log n) sort into an O(n) count per query.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Counting-Based Shortcuts to Avoid Full Simulation",
+      "content": "### Greedy Cumulative Threshold Selection\nWhen items can be processed in any order and each item is \"satisfied\" if the cumulative processing time so far does not exceed its threshold, sort items by threshold ascending and greedily select them. Track the running cumulative time; include an item only if the current cumulative time ≤ its threshold, then add its processing time to the cumulative:\n```python\nt.sort()\ncur = 0\nans = 0\nfor x in t:\n    if cur <= x:\n        ans += 1\n        cur += x\n```\nThis maximizes the count of satisfied items in O(n log n) time.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Phase-Tracking State Machine",
+      "content": "### Reverse-Order Greedy for Sequential Constraints\nWhen each element in a sequence must satisfy a constraint with its successor (e.g., lexicographic ordering where elements can only be truncated), process from the **last element backward**. The last element is already optimal (no successor to constrain it). For each preceding element, truncate it to the longest prefix that satisfies the constraint with the already-finalized next element. This greedy works because each element only needs to be ≤ its successor, and truncating more than necessary is never beneficial.\n```python\nfor i in range(n - 2, -1, -1):\n    a, b = s[i], s[i + 1]\n    # find first differing position j\n    if j < len(a) and j < len(b) and a[j] > b[j]:\n        s[i] = a[:j]  # truncate to prefix\n    elif j == len(b):  # b is prefix of a, a > b\n        s[i] = a[:j]\n```\n\n### LIS for Minimum-Move Redistribution\nWhen items must be reassigned to ordered groups (e.g., prefix→middle→suffix) with minimum moves, map each item to its target group index, sort by item's natural key, and find the Longest Non-Decreasing Subsequence (LNDS) of group indices. Answer = `n - LNDS_length`. Items already in a valid relative order stay; the rest move. Use patience sorting with `bisect_right` for O(n log n).\n```python\nfrom bisect import bisect_right\ntails = []\nfor p in group_indices_sorted_by_key:\n    pos = bisect_right(tails, p)\n    if pos == len(tails): tails.append(p)\n    else: tails[pos] = p\nans = n - len(tails)\n```\n\n### Incremental Group-Count for Point Updates\nWhen tracking the number of maximal contiguous segments satisfying a predicate (e.g., `a[i] > threshold`), and single-point updates occur, adjust the count by checking only the updated element's immediate neighbors:\n- Element transitions from **not-satisfying → satisfying**: if both neighbors satisfy, two groups merge (count -= 1); if neither satisfies, new group (count += 1); if one satisfies, extending existing group (count unchanged).\n- Element transitions from **satisfying → not-satisfying**: reverse logic.\nThis makes each update O(1) instead of re-scanning the array.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Telescoping Sum Simplification",
+      "content": "### Algebraic Factorization to Reduce Search Space\nWhen an equation H(x,y)=r must be solved for integer pairs, factorize the expression into a product of terms. For example, `x²+2xy+x+1 = x(2y+x+1)+1`, so `r-1 = x*k` where `k=2y+x+1`. Iterate `x` only up to `√(r-1)`, check if `(r-1)%x==0`, then verify the co-factor `k` satisfies remaining constraints (e.g., `k-x` must be odd and >1 for valid y). This reduces O(r) search to O(√r).\n\n### Block-by-Block Processing by Digit Length\nWhen a cost function depends on the number of digits (e.g., `S(n)·k` where `S(n)` = digit count), process all numbers with the same digit count as a single block using arithmetic. For digit length `d`, the block spans `[cur, 10^d - 1]` with `cost_per = d*k`. If the entire block is affordable, subtract its total cost and move to the next block; otherwise take `w // cost_per` elements and stop. This avoids per-element iteration when ranges can be huge (up to 10^16).",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Block-by-Block Processing by Digit Length",
+      "content": "### Two-Pointer Greedy Matching by Running Sum\nWhen two sequences must be partitioned into aligned segments with equal sums (e.g., merging consecutive elements to make arrays equal), use two pointers with running sums. Advance the pointer whose running sum is smaller; when sums match, count a segment and reset both sums. If total sums differ, matching is impossible:\n```python\ni = j = sa = sb = ans = 0\nwhile i < n or j < m:\n    if sa <= sb:\n        sa += A[i]; i += 1\n    else:\n        sb += B[j]; j += 1\n    if sa == sb:\n        ans += 1; sa = 0; sb = 0\n```\nThis is O(n + m) and avoids binary search or prefix-sum lookups.",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Two-Pointer Greedy Matching by Running Sum",
+      "content": "### Iterative Tree DP (Avoid Recursion)\nFor tree DP on large trees (n up to 3·10⁵), use iterative DFS with an explicit stack to build a traversal order, then process nodes in reverse order (leaves to root). This avoids Python's recursion limit and is often faster:\n```python\nparent = [0] * (n + 1)\norder = []\nvisited = [False] * (n + 1)\nstack = [1]; visited[1] = True\nwhile stack:\n    v = stack.pop(); order.append(v)\n    for u in adj[v]:\n        if not visited[u]:\n            visited[u] = True; parent[u] = v; stack.append(u)\n# Process in reverse (bottom-up)\nfor v in reversed(order):\n    # compute dp[v] from children (u where parent[u] == v)\n```",
+      "support_count": 8,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Iterative Tree DP (Avoid Recursion)",
+      "content": "### Trial Division Factorization for Numbers up to 10^12\nWhen factoring a single large integer (up to ~10^12), trial division up to √n is sufficient (~10^6 iterations). Extract each prime factor with its full exponent, then use the remaining cofactor if > 1:\n```python\ntemp = n; d = 2\nfactors = {}\nwhile d * d <= temp:\n    if temp % d == 0:\n        cnt = 0\n        while temp % d == 0:\n            temp //= d; cnt += 1\n        factors[d] = cnt\n    d += 1\nif temp > 1:\n    factors[temp] = 1\n```\nFor the largest square-free divisor (product of distinct primes), multiply each prime once. For distributing exponents into N bins, use stars-and-bars: C(e + N - 1, N - 1).",
+      "support_count": 16,
+      "source_type": "success"
+    },
+    {
+      "op": "insert_after",
+      "target": "### Trial Division Factorization for Numbers up to 10^12",
+      "content": "### Greedy Subsequence Counting with Waiting-State Tracking\nWhen counting how many times a fixed pattern (e.g., 1→2→...→8) can be extracted as a subsequence from a sequence (with free rearrangement), track how many in-progress sequences are waiting for each next value. When a value matches, advance one waiting sequence; if the value is the first in the pattern, start a new sequence:\n```python\nwaiting = [0] * (pattern_len + 2)\ncount = 0\nfor v in sequence:\n    if waiting[v] > 0:\n        waiting[v] -= 1\n        if v == pattern[-1]:\n            count += 1\n        else:\n            waiting[v + 1] += 1\n    elif v == pattern[0]:\n        waiting[pattern[1]] += 1\n```\nThis greedy is optimal because using a value to advance an existing sequence is never worse than saving it.",
+      "support_count": 8,
+      "source_type": "success"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    p = data[1]\n    n = len(s)\n    m = len(p)\n    \n    INF_NEG = -10**9\n    \n    dp = [INF_NEG] * (n + 1)\n    dp[0] = 0\n    \n    occ = []\n    for i in range(n - m + 1):\n        if s[i:i+m] == p:\n            occ.append(i)\n    occ_set = set(occ)\n    \n    for i in range(n):\n        new_dp = [INF_NEG] * (n + 1)\n        for x in range(i + 1):\n            if dp[x] == INF_NEG:\n                continue\n            remove = dp[x] + 1\n            if new_dp[x + 1] < dp[x]:\n                new_dp[x + 1] = dp[x]\n            if new_dp[x] < remove:\n                new_dp[x] = remove\n        if i + m <= n and i in occ_set:\n            for x in range(i + 1):\n                if dp[x] == INF_NEG:\n                    continue\n                val = dp[x] + 1\n                if new_dp[x] < val:\n                    new_dp[x] = val\n        dp = new_dp\n    \n    ans = [0] * (n + 1)\n    for x in range(n + 1):\n        ans[x] = max(0, dp[x])\n    \n    output = [-1] * (n + 1)\n    max_val = 0\n    for removed in range(n, -1, -1):\n        if ans[removed] > max_val:\n            max_val = ans[removed]\n        output[removed] = max_val\n    \n    print(' '.join(map(str, output)))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n5 4 3 2 1 0\n--- want ---\n2 2 1 1 0 0"
+  }
+]

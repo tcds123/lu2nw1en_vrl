@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    # Find positions of G and T\n    g = s.index('G')\n    t = s.index('T')\n    # Ensure we move from left to right or right to left depending on positions\n    if g < t:\n        # Move right by k\n        pos = g\n        while pos <= t:\n            if s[pos] == '#':\n                print(\"NO\")\n                return\n            if pos == t:\n                print(\"YES\")\n                return\n            pos += k\n    else:\n        # Move left by k\n        pos = g\n        while pos >= t:\n            if s[pos] == '#':\n                print(\"NO\")\n                return\n            if pos == t:\n                print(\"YES\")\n                return\n            pos -= k\n    print(\"NO\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

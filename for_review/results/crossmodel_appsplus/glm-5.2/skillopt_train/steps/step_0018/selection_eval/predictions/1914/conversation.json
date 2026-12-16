@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Greedy: repeatedly subtract the largest Fibonacci number ≤ k. This is optimal (Zeckendorf-like, but allowing repeats doesn't help since two copies of F can be replaced by F+1's structure).\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    k = int(data[0])\n    fibs = [1, 1]\n    while fibs[-1] < k:\n        fibs.append(fibs[-1] + fibs[-2])\n    count = 0\n    i = len(fibs) - 1\n    while k > 0:\n        while fibs[i] > k:\n            i -= 1\n        k -= fibs[i]\n        count += 1\n    print(count)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

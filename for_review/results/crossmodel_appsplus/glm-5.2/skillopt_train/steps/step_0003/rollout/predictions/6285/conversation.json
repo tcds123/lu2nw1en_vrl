@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    d = int(data[1])\n    s = data[2]\n    pos = 0\n    jumps = 0\n    while pos < n - 1:\n        nxt = -1\n        max_reach = min(pos + d, n - 1)\n        for i in range(max_reach, pos, -1):\n            if s[i] == '1':\n                nxt = i\n                break\n        if nxt == -1:\n            print(-1)\n            return\n        pos = nxt\n        jumps += 1\n    print(jumps)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

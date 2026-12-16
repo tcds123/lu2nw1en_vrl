@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def canVisitAllRooms(self, rooms: List[List[int]]) -> bool:\n        n = len(rooms)\n        visited = [False] * n\n        visited[0] = True\n        stack = [0]\n        \n        while stack:\n            room = stack.pop()\n            for key in rooms[room]:\n                if not visited[key]:\n                    visited[key] = True\n                    stack.append(key)\n        \n        return all(visited)\n\ndef main():\n    data = sys.stdin.read().strip()\n    if not data:\n        return\n    \n    # Parse the input which is in format like: [[1],[2],[3],[]]\n    # We need to evaluate it as a Python literal or parse it manually\n    rooms = eval(data)\n    \n    sol = Solution()\n    print(sol.canVisitAllRooms(rooms))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

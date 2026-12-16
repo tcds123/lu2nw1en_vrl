@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef digit_sum(x):\n    \"\"\"Return sum of decimal digits of x.\"\"\"\n    s = 0\n    while x:\n        s += x % 10\n        x //= 10\n    return s\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    n = int(data[0])\n    \n    # x^2 + s(x)*x - n = 0  => n = x*(x + s(x))\n    # x is positive integer. s(x) <= 9 * number_of_digits(x)\n    # Maximum digits for x up to roughly sqrt(n) ~ 10^9, so s(x) <= 9*10 = 90 (actually for x < 10^10, digits <=10)\n    # We will search x in a reasonable range. Since s(x) is at most 9*19 = 171 for n up to 10^18, x < sqrt(n) <= 10^9.\n    # For each possible sum of digits (1 to 162), we can solve x^2 + s*x - n = 0 => x = (-s + sqrt(s^2 + 4n)) / 2\n    # Check if x is integer and digit sum matches.\n    \n    ans = None\n    for s in range(1, 163):  # max s for numbers <= 10^9 is 9*9=81, but safe up to 9*18=162\n        discriminant = s*s + 4*n\n        root = int(math.isqrt(discriminant))\n        if root * root != discriminant:\n            continue\n        x_candidate = (-s + root) // 2\n        if x_candidate <= 0:\n            continue\n        # check if x_candidate satisfies equation exactly\n        if x_candidate * (x_candidate + s) == n:\n            if digit_sum(x_candidate) == s:\n                if ans is None or x_candidate < ans:\n                    ans = x_candidate\n    \n    if ans is None:\n        print(-1)\n    else:\n        print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

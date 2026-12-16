@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    idx = 0\n    p = int(data[idx]); idx += 1\n    q = int(data[idx]); idx += 1\n    l = int(data[idx]); idx += 1\n    r = int(data[idx]); idx += 1\n\n    Z = []\n    for _ in range(p):\n        a = int(data[idx]); idx += 1\n        b = int(data[idx]); idx += 1\n        Z.append((a, b))\n\n    X = []\n    for _ in range(q):\n        c = int(data[idx]); idx += 1\n        d = int(data[idx]); idx += 1\n        X.append((c, d))\n\n    # Mark all moments Little Z is online\n    max_time = 2000\n    Z_online = [False] * (max_time + 1)\n    for a, b in Z:\n        for t in range(a, b + 1):\n            Z_online[t] = True\n\n    count = 0\n    for t in range(l, r + 1):\n        found = False\n        for c, d in X:\n            for m in range(c + t, d + t + 1):\n                if m <= max_time and Z_online[m]:\n                    found = True\n                    break\n            if found:\n                break\n        if found:\n            count += 1\n\n    print(count)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

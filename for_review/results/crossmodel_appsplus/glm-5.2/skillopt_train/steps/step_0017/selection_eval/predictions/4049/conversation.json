@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "The elevator starts at floor `s` at time 0 and can only move down. For each passenger at floor `f` arriving at time `t`, the elevator can't pick them up before time `t`, and it takes `f` more seconds to reach floor 0 after pickup. The key insight: the elevator must be at floor `f` at or after time `t`. Since it can only move down, the total time is determined by the passenger who maximizes `t + f` (wait until they arrive, then descend to floor 0). But the elevator also starts at floor `s`, so it takes at least `s` seconds even with no waiting. The answer is `max(s, max(t_i + f_i))`.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = int(data[1])\n    ans = s\n    idx = 2\n    for i in range(n):\n        f = int(data[idx])\n        t = int(data[idx + 1])\n        idx += 2\n        ans = max(ans, f + t)\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    q = int(next(it))\n    out = []\n    for _ in range(q):\n        n = int(next(it))\n        m = int(next(it))\n        # Read grid\n        grid = [list(next(it)) for __ in range(n)]\n        # Count black cells in each row and column\n        row_black = [0] * n\n        col_black = [0] * m\n        for i in range(n):\n            cnt = 0\n            row = grid[i]\n            for j in range(m):\n                if row[j] == '*':\n                    cnt += 1\n                    col_black[j] += 1\n            row_black[i] = cnt\n        \n        # For each possible cross center (i,j), compute needed minutes:\n        # total = (m - row_black[i]) + (n - col_black[j])\n        # but if grid[i][j] is '.', it is counted twice, subtract 1.\n        ans = n + m  # a safe large value\n        # We can try to optimize: find min over i,j\n        # Since n*m <= 400k, we can loop over all cells\n        # We can precompute min_col_black overall? Actually just loop.\n        for i in range(n):\n            rb = row_black[i]\n            need_row = m - rb\n            row = grid[i]\n            for j in range(m):\n                need_col = n - col_black[j]\n                total = need_row + need_col\n                if row[j] == '.':\n                    total -= 1\n                if total < ans:\n                    ans = total\n                # Early break if ans already 0\n                if ans == 0:\n                    break\n            if ans == 0:\n                break\n        out.append(str(ans))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

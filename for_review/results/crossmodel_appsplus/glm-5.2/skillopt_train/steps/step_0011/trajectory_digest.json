@@ -1,0 +1,55 @@
+{
+  "step": 11,
+  "action": "reject",
+  "n_total": 40,
+  "n_fail": 16,
+  "failure_patterns": [
+    {
+      "pattern": "incomplete_code_submission: Agent runs out of output budget mid-code, producing truncated Python that crashes with SyntaxError (trajectories 6, 7, 8).",
+      "count": 11,
+      "task_ids": [
+        "114",
+        "1321",
+        "197",
+        "2488",
+        "3855",
+        "4105",
+        "4214",
+        "4846",
+        "5320",
+        "5438",
+        "5998"
+      ]
+    },
+    {
+      "pattern": "algorithm_logic_error: Core algorithm logic is fundamentally incorrect: wrong greedy, wrong formula, or incomplete reasoning (trajectories 1, 2, 4, 5).",
+      "count": 5,
+      "task_ids": [
+        "1461",
+        "2428",
+        "3826",
+        "65",
+        "6911"
+      ]
+    }
+  ],
+  "score_before": 0.494949494949495,
+  "score_after": 0.494949494949495,
+  "rejected_edits": [
+    {
+      "op": "insert_after",
+      "content": "- **Keep Code Concise — Avoid Truncation**: Your output is limited in length. If your reasoning is too long, the code block will be truncated mid-line, causing a SyntaxError and zero score. Keep reasoning brief (under ~200 words). Prefer simple, direct implementations over long derivations with inline comments. If a problem requires complex math, state the key formula in 1-2 lines and implement it directly — do not derive it step-by-step in the response. A short correct solution always beats a long incomplete one.\n- **Integer vs Float Output**: When the problem asks for a number and all inputs are integers, check whether the expected output is an integer (e.g., `0`, `1`) rather than a float (e.g., `0.0`, `1.0`). If the answer is mathematically an integer, print it as an integer: `print(int(result))` or `print(result)` if result is already an int. Only use float formatting when the problem explicitly requires decimal output or the answer can be non-integer.\n- **Implement Brute-Force Baseline First**: When the problem has small constraints or a straightforward brute-force solution (even if too slow for full marks), implement and test it FIRST before attempting an optimized approach. This verifies your understanding of the problem and provides a reference to check your optimized solution against. A working brute-force solution that passes small cases is better than an unfinished optimized solution that crashes or produces wrong answers.\n- **Time-Box Your Reasoning**: If you have spent significant reasoning exploring multiple approaches without converging on a solution, STOP and implement the simplest correct approach you can think of, even if it is O(n^2) or brute-force. A correct but slow solution that passes small test cases is strictly better than an incomplete or crashing solution.\n- **Verify Greedy Choice Against All Examples**: Before committing to a greedy or heuristic approach (e.g., alternating placement, picking local optimum), manually trace it on ALL provided examples. If the greedy choice is ambiguous at any step (e.g., two options seem equally good), the greedy is likely wrong — switch to a more robust method (DP, brute-force for small n, or exhaustive search). Common greedy failures: (1) Alternating-index placement that ignores wrap-around adjacency. (2) Choosing the larger/smaller dimension without checking feasibility against the previous choice. (3) Assuming a simple sort-and-place strategy works for circular arrangements.",
+      "target": "- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use."
+    },
+    {
+      "op": "replace",
+      "content": "- **LeetCode-style Output Format (CRITICAL)**: When a problem provides a LeetCode-style scaffold (e.g., `class Solution`), the expected output format is almost always the Python `repr()` of the return value, wrapped in brackets. Before writing output, check the expected output in the examples:\n  - **Single integer**: If expected output is `[3]` or `[9]`, output `print(f'[{result}]')`, NOT `print(result)`.\n  - **Boolean**: If expected output is `[True]` or `[False]`, output `print(f'[{result}]')` (Python capitalized). If expected is `true`/`false` (lowercase), output `print('true' if result else 'false')`.\n  - **String**: If expected output is `[\"bab\"]` or `['x']`, output `print('[' + repr(result) + ']')`.\n  - **List of integers**: If expected output is `[1,2,3]`, output `print('[' + ','.join(map(str, result)) + ']')`.\n  - **List of strings**: If expected output is `[\"ana\",\"bx\"]`, output `print('[' + ','.join(repr(s) for s in result) + ']')`.\n  - **Default rule**: If the problem has a `class Solution` scaffold and the expected output has brackets, ALWAYS wrap your output in brackets matching the `repr()` format. When in doubt, use `print(repr(result))`.",
+      "target": "- **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `[\"ana\"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.\n\n- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.\n- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format."
+    },
+    {
+      "op": "insert_after",
+      "content": "### Iterative Tree DP (Avoid Recursion)\nFor tree DP on large trees (n up to 3·10⁵), use iterative DFS with an explicit stack to build a traversal order, then process nodes in reverse order (leaves to root). This avoids Python's recursion limit and is often faster:\n```python\nparent = [0] * (n + 1)\norder = []\nvisited = [False] * (n + 1)\nstack = [1]; visited[1] = True\nwhile stack:\n    v = stack.pop(); order.append(v)\n    for u in adj[v]:\n        if not visited[u]:\n            visited[u] = True; parent[u] = v; stack.append(u)\n# Process in reverse (bottom-up)\nfor v in reversed(order):\n    # compute dp[v] from children (u where parent[u] == v)\n```",
+      "target": "### Two-Pointer Greedy Matching by Running Sum"
+    }
+  ]
+}

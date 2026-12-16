@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = int(data[0])\n    x = int(data[1])\n\n    # If s < x impossible because a+b >= a xor b\n    if s < x:\n        print(0)\n        return\n\n    # Let diff = s - x. diff must be even because a+b = (a xor b) + 2*(a & b)\n    diff = s - x\n    if diff % 2 != 0:\n        print(0)\n        return\n\n    # And part = (a & b) = diff // 2\n    and_part = diff // 2\n\n    # For each bit, we cannot have both xor bit=1 and and bit=1 at the same position\n    if (and_part & x) != 0:\n        print(0)\n        return\n\n    # Count number of bits where xor bit = 1\n    bits = x.bit_count()  # Python 3.8+ has int.bit_count()\n\n    # Each such bit gives two choices for ordering (a gets 1 or b gets 1)\n    ans = 1 << bits\n\n    # Subtract cases where a=0 or b=0 if they were counted\n    # These cases happen exactly when and_part == 0 (no carry bits that force both numbers >0)\n    if and_part == 0:\n        ans -= 2\n\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

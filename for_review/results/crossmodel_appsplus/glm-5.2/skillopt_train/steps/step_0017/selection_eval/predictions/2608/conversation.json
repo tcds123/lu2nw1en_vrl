@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "For a string of length n, inserting one of 26 letters at one of (n+1) positions gives 26*(n+1) candidates. We subtract duplicates: inserting the same letter c at two adjacent positions i and i+1 produces the same string when s[i]==c. So the answer is 26*(n+1) - (number of adjacent equal pairs in s).\n\n```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    total = 26 * (n + 1)\n    dup = 0\n    for i in range(n - 1):\n        if s[i] == s[i + 1]:\n            dup += 1\n    print(total - dup)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n78\n--- want ---\n76"
+  }
+]

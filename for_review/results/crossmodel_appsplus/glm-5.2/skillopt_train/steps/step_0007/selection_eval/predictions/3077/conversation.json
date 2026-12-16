@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    teleports = []\n    idx = 2\n    for _ in range(n):\n        a = int(data[idx])\n        b = int(data[idx + 1])\n        teleports.append((a, b))\n        idx += 2\n    \n    # Pig starts at point 0 and can only use teleports.\n    # A teleport at a with limit b can be used if Pig can reach a,\n    # and it extends reachable range to [a, b].\n    # Since teleports are sorted by location (a_i >= a_{i-1}),\n    # we can greedily extend the reachable rightmost point.\n    \n    reach = 0\n    for a, b in teleports:\n        if a <= reach:\n            if b > reach:\n                reach = b\n        # If a > reach, this teleport (and all later ones) can't be reached\n        # since locations are non-decreasing.\n    \n    if reach >= m:\n        sys.stdout.write(\"YES\\n\")\n    else:\n        sys.stdout.write(\"NO\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

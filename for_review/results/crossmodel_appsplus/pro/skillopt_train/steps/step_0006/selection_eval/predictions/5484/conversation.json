@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    x, y = map(int, data)\n    \n    if x == y:\n        print(\"=\")\n    else:\n        # Compare x^y and y^x by comparing ln(x)/x and ln(y)/y\n        # Since x,y >= 1 and function f(t) = ln(t)/t is increasing for t <= e, decreasing for t >= e\n        # But we need exact rational comparison.\n        # We can use the property: x^y < y^x  <=>  x^(1/x) < y^(1/y)  (for x,y >= 1)\n        # Or compare by cross-multiplying after taking logs: y*ln(x) vs x*ln(y)\n        # To avoid floating point inaccuracies, we can use integer comparison when possible.\n        \n        # Edge cases: numbers 1,2,3,4 handle carefully because f(t) peaks at e.\n        # 1 is special: 1^y = 1, y^1 = y. So 1^y < y^1 for y > 1. 1^y > y^1 for y=0 (but y >=1)\n        if x == 1:\n            # 1^y = 1, y^1 = y > 1 => so 1^y < y^1\n            print(\"<\")\n            return\n        if y == 1:\n            # x^1 = x, 1^x = 1 => so x^1 > 1^x\n            print(\">\")\n            return\n        \n        # For x=2,y=3: 2^3=8 < 3^2=9 => so <\n        # For x=2,y=4: 2^4=16 = 4^2=16 => \"=\"\n        if x == 2 and y == 4:\n            print(\"=\")\n            return\n        if x == 4 and y == 2:\n            print(\"=\")\n            return\n        \n        # For other values without 1, we can compare f(x) = ln(x)/x and f(y) = ln(y)/y\n        # Compute using math.log (which uses double precision). Given constraints up to 1e9, double should be enough because \n        # the difference in f(t) for integers at boundaries is way larger than machine epsilon.\n        fx = math.log(x) / x\n        fy = math.log(y) / y\n        \n        if fx < fy:\n            print(\"<\")\n        elif fx > fy:\n            print(\">\")\n        else:\n            print(\"=\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

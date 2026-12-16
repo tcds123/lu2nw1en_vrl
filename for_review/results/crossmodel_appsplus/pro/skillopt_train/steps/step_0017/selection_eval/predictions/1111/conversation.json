@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef solve(weights: List[int], D: int) -> int:\n    \"\"\"Return minimum capacity such that weights can be shipped in <= D days.\"\"\"\n    # Feasibility check: given capacity, how many days needed?\n    def days_needed(cap: int) -> int:\n        days = 1\n        current = 0\n        for w in weights:\n            if current + w > cap:\n                days += 1\n                current = w\n            else:\n                current += w\n        return days\n\n    # Minimum capacity at least max(weights), at most sum(weights)\n    lo = max(weights)\n    hi = sum(weights)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if days_needed(mid) <= D:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo\n\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().split()\n    if not data:\n        exit()\n    # input format: first token = number of weights, then weights, then D\n    it = iter(data)\n    n = int(next(it))\n    weights = [int(next(it)) for _ in range(n)]\n    D = int(next(it))\n    print(solve(weights, D))\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

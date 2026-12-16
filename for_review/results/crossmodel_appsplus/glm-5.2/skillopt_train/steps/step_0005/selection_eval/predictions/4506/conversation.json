@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    idx = 0\n    if idx < len(data):\n        t_line = data[idx].strip()\n        idx += 1\n        if t_line == '':\n            return\n        T = int(t_line)\n    else:\n        return\n    \n    out = []\n    target = \"spoon\"\n    tlen = len(target)\n    \n    for _ in range(T):\n        while idx < len(data) and data[idx].strip() == '':\n            idx += 1\n        if idx >= len(data):\n            break\n        R, C = map(int, data[idx].split())\n        idx += 1\n        \n        grid = []\n        for i in range(R):\n            while idx < len(data) and data[idx].strip() == '' and len(data[idx]) == 0:\n                idx += 1\n            if idx < len(data):\n                row = data[idx]\n                idx += 1\n            else:\n                row = ''\n            grid.append(row)\n        \n        found = False\n        \n        for r in range(R):\n            row = grid[r]\n            row_lower = row.lower()\n            for c in range(C - tlen + 1):\n                if row_lower[c:c+tlen] == target:\n                    found = True\n                    break\n            if found:\n                break\n        \n        if not found:\n            for c in range(C):\n                col_chars = []\n                for r in range(R):\n                    if c < len(grid[r]):\n                        col_chars.append(grid[r][c].lower())\n                    else:\n                        col_chars.append('')\n                col_str = ''.join(col_chars)\n                if target in col_str:\n                    found = True\n                    break\n        \n        if found:\n            out.append(\"There is a spoon!\")\n        else:\n            out.append(\"There is indeed no spoon!\")\n    \n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

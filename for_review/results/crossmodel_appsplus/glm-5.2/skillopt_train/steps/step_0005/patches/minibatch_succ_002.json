@@ -1,0 +1,20 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Categorize items by binary attributes to reduce to simple counting, then apply closed-form formula",
+    "Use set membership check for per-item validation (e.g., all characters in known set, all digits distinct)",
+    "Direct simulation with dictionary for event lookup at each step",
+    "Derive modular arithmetic formula and verify with examples before coding"
+  ],
+  "patch": {
+    "reasoning": "Across these 8 successful trajectories, a recurring pattern is reducing problems to simple per-item checks (set membership, digit uniqueness) or categorization by binary attributes, then applying a direct formula or single-pass loop. The skill mentions mathematical simplifications generally but doesn't cover the specific 'categorize by binary attributes' or 'set membership for validation' patterns that appear repeatedly. These are broadly applicable and complement existing sections.",
+    "edits": [
+      {
+        "op": "insert_after",
+        "target": "- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.",
+        "content": "- **Binary attribute categorization**: When items have binary attributes (e.g., two types, solvable/not-solvable), categorize by attribute combination and count. The answer often depends only on counts of specific categories (e.g., items only in group A vs only in group B), ignoring items in both or neither. Apply a simple formula to the counts (e.g., `count_A // count_B + 1`).\n- **Set membership for per-item validation**: When checking whether each item satisfies a constraint (e.g., all characters known, all digits distinct), use `set` operations: `all(ch in known_set for ch in item)` or `len(set(item)) == len(item)`. This is O(item_length) per item and avoids nested loops."
+      }
+    ]
+  },
+  "source_type": "success"
+}

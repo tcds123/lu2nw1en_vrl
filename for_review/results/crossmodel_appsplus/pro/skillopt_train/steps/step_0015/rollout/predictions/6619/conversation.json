@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    T = int(next(it))\n    out_lines = []\n    for _ in range(T):\n        n = int(next(it))\n        sx = int(next(it)) - 1\n        sy = int(next(it)) - 1\n        ex = int(next(it)) - 1\n        ey = int(next(it)) - 1\n        bx = int(next(it)) - 1\n        by = int(next(it)) - 1\n        \n        # Direct Manhattan distance is n-1 + n-1 maximum, but we must avoid the bomb.\n        # The bomb is a single blocked cell. The grid is small (n <= 20), but T <= 1000.\n        # BFS from (sx,sy) to (ex,ey) on an n x n grid, avoiding (bx,by).\n        from collections import deque\n        \n        # If the bomb lies on the unique shortest Manhattan path, we need to go around.\n        # Because n <= 20, BFS is fast enough: worst case 400 cells, 1000 tests => 400k ops.\n        # We can precompute the minimum distance by BFS.\n        dq = deque()\n        visited = [[False] * n for _ in range(n)]\n        dq.append((sx, sy, 0))\n        visited[sx][sy] = True\n        \n        while dq:\n            x, y, dist = dq.popleft()\n            if x == ex and y == ey:\n                out_lines.append(str(dist))\n                break\n            for dx, dy in ((1,0), (-1,0), (0,1), (0,-1)):\n                nx, ny = x + dx, y + dy\n                if 0 <= nx < n and 0 <= ny < n and not visited[nx][ny] and not (nx == bx and ny == by):\n                    visited[nx][ny] = True\n                    dq.append((nx, ny, dist + 1))\n        else:\n            # According to the problem, it's guaranteed possible.\n            # Just in case, output a large number, but won't happen.\n            out_lines.append(\"0\")\n    \n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

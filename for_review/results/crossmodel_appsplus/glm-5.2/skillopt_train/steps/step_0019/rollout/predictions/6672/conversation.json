@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "To balance the load, the total tasks must be distributed as evenly as possible. Each server should have either `total // n` or `total // n + 1` tasks. The minimum seconds needed is the sum of excess tasks from servers that have more than `total // n + 1` (equivalently, the sum of deficits from servers below `total // n`). Each move transfers one task, so the answer equals the total surplus above the ceiling.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = list(map(int, data[1:1 + n]))\n    total = sum(m)\n    base = total // n\n    rem = total % n\n    # rem servers get base+1, (n-rem) get base\n    # surplus = sum of (m_i - (base+1)) for m_i > base\n    ans = 0\n    for x in m:\n        if x > base:\n            ans += x - (base + 1)\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

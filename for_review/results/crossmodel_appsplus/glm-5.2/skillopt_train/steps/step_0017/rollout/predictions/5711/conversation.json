@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Sort segments by `l` ascending, then `r` descending. After sorting, if any segment's `r` is ≤ the previous segment's `r`, it lies within the previous one (since `l` is ≥ and `r` is ≤). Track the max `r` seen so far; if current `r` ≤ max `r`, the owner of that max `r` contains the current segment.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    segs = []\n    idx = 1\n    for i in range(n):\n        l = int(data[idx]); r = int(data[idx+1]); idx += 2\n        segs.append((l, r, i+1))\n    # sort by l ascending, r descending\n    segs.sort(key=lambda x: (x[0], -x[1]))\n    max_r = -1\n    max_r_owner = -1\n    for l, r, orig in segs:\n        if r <= max_r:\n            # current segment lies within max_r_owner's segment\n            print(orig, max_r_owner)\n            return\n        if r > max_r:\n            max_r = r\n            max_r_owner = orig\n    print(\"-1 -1\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

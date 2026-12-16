@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    a = [int(next(it)) for _ in range(n)]\n    MOD = 998244353\n    \n    if n == 1:\n        print(a[0] % MOD)\n        return\n    \n    # Precompute powers of 2 modulo MOD\n    pow2 = [1] * (n + 1)\n    for i in range(1, n + 1):\n        pow2[i] = (pow2[i-1] * 2) % MOD\n    \n    # prefix sums of a\n    pref = [0] * (n + 1)\n    for i in range(1, n + 1):\n        pref[i] = (pref[i-1] + a[i-1]) % MOD\n    \n    ans = 0\n    # For i from 1 to n\n    # term = a_i * (2^{n-1} + 2^{n-2} + ... + 2^{n-i}) mod MOD\n    # sum of geometric series: 2^{n-i} * (2^{i} - 1) = 2^{n} - 2^{n-i}\n    for i in range(1, n + 1):\n        coeff = (pow2[n] - pow2[n - i]) % MOD\n        ans = (ans + (a[i-1] % MOD) * coeff) % MOD\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n191\n--- want ---\n60"
+  }
+]

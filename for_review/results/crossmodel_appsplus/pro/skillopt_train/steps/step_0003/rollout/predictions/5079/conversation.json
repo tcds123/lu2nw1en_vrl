@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1 + n]))\n    \n    cost = 0\n    zeros = 0\n    neg_count = 0\n    \n    for x in a:\n        if x == 0:\n            zeros += 1\n            cost += 1\n        elif x > 0:\n            cost += (x - 1)\n        else:  # x < 0\n            neg_count += 1\n            cost += (-1 - x)\n    \n    # If the number of negative numbers is odd, we need to flip one negative to positive (or zero)\n    if neg_count % 2 == 1:\n        # If there is at least one zero, we can turn that zero into -1 (cost already counted for zero -> -1)\n        # But wait: our zero cost currently assumes zero -> 1 (cost 1). If we need an extra negative,\n        # we can turn a zero into -1 instead, still 1 coin. So if zeros > 0, no extra cost.\n        if zeros == 0:\n            # No zeros: we must change one negative number from -1 to 1 (cost 2)\n            # Actually we already paid to make it -1. Additional cost to make it 1 is 2.\n            cost += 2\n    \n    print(cost)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

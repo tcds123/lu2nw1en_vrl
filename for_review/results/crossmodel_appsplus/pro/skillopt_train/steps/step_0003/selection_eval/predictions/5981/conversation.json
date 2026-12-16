@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    # Rows and columns that have at least one rook\n    rows_used = set()\n    cols_used = set()\n    \n    out = []\n    for _ in range(m):\n        x = int(next(it))\n        y = int(next(it))\n        rows_used.add(x)\n        cols_used.add(y)\n        # Total cells under attack = rows_used * n + cols_used * (n - rows_used)\n        # Explanation: every used row covers n cells. Every used column covers cells\n        # in rows that are not already covered. So total covered is:\n        # rows_used * n + cols_used * (n - rows_used)\n        # Cells not under attack = total cells - covered cells\n        covered = len(rows_used) * n + len(cols_used) * (n - len(rows_used))\n        not_attacked = n * n - covered\n        out.append(str(not_attacked))\n    \n    sys.stdout.write(' '.join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

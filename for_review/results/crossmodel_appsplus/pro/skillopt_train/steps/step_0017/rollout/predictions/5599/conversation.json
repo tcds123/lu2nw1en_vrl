@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nimport math\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    A = int(data[0])\n    B = int(data[1])\n    g = math.gcd(A, B)\n    # Count distinct prime factors of g\n    cnt = 0\n    i = 2\n    while i * i <= g:\n        if g % i == 0:\n            cnt += 1\n            while g % i == 0:\n                g //= i\n        i += 1\n    if g > 1:\n        cnt += 1\n    # The maximum number of pairwise coprime divisors is (number of distinct prime factors) + 1\n    # The '+1' accounts for the divisor 1\n    ans = cnt + 1\n    print(ans)\n\nif __name__ == '__main__':\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

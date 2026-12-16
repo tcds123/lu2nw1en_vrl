@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    s = data[2]\n    \n    # Count for each character the number of non-overlapping substrings of length k\n    # consisting of that character only.\n    ans = 0\n    # We can iterate character by character, but it's faster to count maximum contiguous\n    # segments of each character and divide their length by k.\n    cnt = {}\n    i = 0\n    while i < n:\n        j = i\n        while j < n and s[j] == s[i]:\n            j += 1\n        length = j - i\n        ch = s[i]\n        cnt[ch] = cnt.get(ch, 0) + length // k\n        i = j\n    \n    # The answer is the maximum over characters.\n    if cnt:\n        ans = max(cnt.values())\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

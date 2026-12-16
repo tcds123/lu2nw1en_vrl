@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Looking at this problem, I need to find the sum of happiness over all permutations of length n, where happiness counts framed segments (subsegments where max-min = length-1).\n\n**Key insight**: A subsegment [l,r] is framed iff the values in it form a consecutive set of integers. By linearity of expectation, the total happiness = sum over all (l,r) of (number of permutations where [l,r] is framed).\n\nFor a subsegment of length k = r-l+1, the values must be k consecutive integers. The number of ways to choose which k consecutive values, place them in the segment (k! ways), and place the rest ((n-k)! ways) gives:\n- Count = (n-k+1) × k! × (n-k)! permutations\n- Number of subsegments of length k = n-k+1\n\nSo total = Σ (k=1 to n) (n-k+1)² × k! × (n-k)!\n\nLet me verify with n=3:\n- k=1: 9 × 1 × 2 = 18\n- k=2: 4 × 2 × 1 = 8  \n- k=3: 1 × 6 × 1 = 6\n- Total = 32 ✓\n\nFor n=2: k=1: 4×1×1=4, k=2: 1×2×1=2, total=6 ✓\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    \n    # Precompute factorials mod m\n    fact = [1] * (n + 1)\n    for i in range(1, n + 1):\n        fact[i] = fact[i-1] * i % m\n    \n    # Total = sum over k=1..n of (n-k+1)^2 * k! * (n-k)!\n    ans = 0\n    for k in range(1, n + 1):\n        length = n - k + 1  # number of subsegments of length k\n        term = length * length % m\n        term = term * fact[k] % m\n        term = term * fact[n - k] % m\n        ans = (ans + term) % m\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

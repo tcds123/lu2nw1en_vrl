@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "Comparing $x^y$ vs $y^x$ is equivalent to comparing $y \\ln x$ vs $x \\ln y$, i.e., $\\frac{\\ln x}{x}$ vs $\\frac{\\ln y}{y}$. The function $f(t) = \\frac{\\ln t}{t}$ increases on $(0, e]$ and decreases on $[e, \\infty)$. Using `math.log` with careful handling of the $e$-crossing region (integers 2 and 3) avoids precision issues.\n\n```python\nimport sys\nimport math\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    x = int(data[0])\n    y = int(data[1])\n    if x == y:\n        print(\"=\")\n        return\n    # f(t) = ln(t)/t: increasing on (0,e], decreasing on [e,inf)\n    # Handle the tricky region around e (2 and 3) explicitly\n    if x == 2 and y == 3:\n        print(\"<\")\n        return\n    if x == 3 and y == 2:\n        print(\">\")\n        return\n    if x == 2 and y == 4:\n        print(\"=\")\n        return\n    if x == 4 and y == 2:\n        print(\"=\")\n        return\n    # General case: compare ln(x)/x vs ln(y)/y\n    # fx = y * log(x), fy = x * log(y)\n    fx = y * math.log(x)\n    fy = x * math.log(y)\n    if abs(fx - fy) < 1e-9:\n        print(\"=\")\n    elif fx > fy:\n        print(\">\")\n    else:\n        print(\"<\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef uniquePaths(m: int, n: int) -> int:\n    # We need C(m+n-2, m-1) or C(m+n-2, n-1)\n    # To avoid large factorials causing overflow, we compute combinatorics iteratively\n    # We'll take the smaller of m-1 and n-1 steps to minimize the number of multiplications\n    if m <= 0 or n <= 0:\n        return 0\n    # Total steps = m + n - 2\n    # Choose steps down = m - 1, or steps right = n - 1\n    k = min(m - 1, n - 1)\n    N = m + n - 2\n    # Compute C(N, k)\n    res = 1\n    for i in range(1, k + 1):\n        res = res * (N - k + i) // i\n    return res\n\ndef main():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # The problem might be given as two integers separated by space or newline\n    # We'll take first two numbers\n    m = int(data[0])\n    n = int(data[1])\n    print(uniquePaths(m, n))\n\nif __name__ == \"__main__\":\n    main()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    \n    # A valid nervous system is a tree: connected and exactly n-1 edges.\n    if m != n - 1:\n        print(\"no\")\n        return\n    \n    parent = list(range(n + 1))\n    \n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    \n    components = n\n    for _ in range(m):\n        a = int(next(it))\n        b = int(next(it))\n        ra = find(a)\n        rb = find(b)\n        if ra == rb:\n            # This edge is redundant (creates a cycle)\n            print(\"no\")\n            return\n        parent[ra] = rb\n        components -= 1\n    \n    # Connected if all nodes are in one component\n    if components == 1:\n        print(\"yes\")\n    else:\n        print(\"no\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

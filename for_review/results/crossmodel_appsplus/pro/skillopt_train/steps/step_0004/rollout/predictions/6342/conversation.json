@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    p = [0] * (n + 1)\n    pos = [0] * (n + 1)\n    for i in range(1, n + 1):\n        val = int(next(it))\n        p[i] = val\n        pos[val] = i\n\n    # We need a data structure for range maximum index queries.\n    # We'll use a Sparse Table for that, storing the index of maximum element.\n    LOG = (n).bit_length()\n    st = [[0] * (n + 1) for _ in range(LOG)]\n    for i in range(1, n + 1):\n        st[0][i] = i\n    for k in range(1, LOG):\n        step = 1 << (k - 1)\n        for i in range(1, n - (1 << k) + 2):\n            left = st[k - 1][i]\n            right = st[k - 1][i + step]\n            st[k][i] = left if p[left] > p[right] else right\n\n    log2 = [0] * (n + 2)\n    for i in range(2, n + 2):\n        log2[i] = log2[i // 2] + 1\n\n    def range_max_idx(l, r):\n        length = r - l + 1\n        k = log2[length]\n        left = st[k][l]\n        right = st[k][r - (1 << k) + 1]\n        return left if p[left] > p[right] else right\n\n    ans = 0\n\n    def count_pairs(l, r):\n        nonlocal ans\n        if l >= r:\n            return\n        max_idx = range_max_idx(l, r)\n        max_val = p[max_idx]\n        \n        left_len = max_idx - l\n        right_len = r - max_idx\n\n        if left_len < right_len:\n            # iterate over left part\n            for i in range(l, max_idx):\n                need = max_val - p[i]\n                if 1 <= need <= n:\n                    j = pos[need]\n                    if max_idx < j <= r:\n                        ans += 1\n        else:\n            # iterate over right part\n            for j in range(max_idx + 1, r + 1):\n                need = max_val - p[j]\n                if 1 <= need <= n:\n                    i = pos[need]\n                    if l <= i < max_idx:\n                        ans += 1\n\n        count_pairs(l, max_idx - 1)\n        count_pairs(max_idx + 1, r)\n\n    count_pairs(1, n)\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

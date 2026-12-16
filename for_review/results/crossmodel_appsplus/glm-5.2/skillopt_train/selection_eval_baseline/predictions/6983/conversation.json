@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom collections import deque\n\nMOD = 1_000_000_007\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    K = int(data[1])\n    \n    if N == 1:\n        if K >= 1:\n            print(K % MOD)\n        else:\n            print(0)\n        return\n    \n    adj = [[] for _ in range(N + 1)]\n    idx = 2\n    for _ in range(N - 1):\n        a = int(data[idx]); b = int(data[idx + 1])\n        idx += 2\n        adj[a].append(b)\n        adj[b].append(a)\n    \n    if K < 2:\n        print(0)\n        return\n    \n    parent = [0] * (N + 1)\n    order = []\n    visited = [False] * (N + 1)\n    stack = [1]\n    visited[1] = True\n    parent[1] = 0\n    \n    while stack:\n        u = stack.pop()\n        order.append(u)\n        for v in adj[u]:\n            if not visited[v]:\n                visited[v] = True\n                parent[v] = u\n                stack.append(v)\n    \n    ans = K % MOD\n    ans = ans * ((K - 1) % MOD) % MOD\n    \n    for i in range(2, N + 1):\n        u = order[i - 1]\n        p = parent[u]\n        deg_p = len(adj[p])\n        forbidden = deg_p + 1\n        avail = K - forbidden\n        if avail < 0:\n            avail = 0\n        ans = ans * (avail % MOD) % MOD\n    \n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n48"
+  }
+]

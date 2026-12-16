@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    x = [int(next(it)) for _ in range(n)]\n    y = [int(next(it)) for _ in range(n)]\n    \n    sum_x = sum(x)\n    sum_y = sum(y)\n    \n    # total stones after operations = sum_x - taken\n    # sum_y <= sum_x must hold because you can only take stones\n    if sum_y > sum_x:\n        print(\"No\")\n        return\n        \n    taken = sum_x - sum_y\n    # For each pile, we can only transfer stones from a pile with excess to one with deficit.\n    # The net effect: we can only decrease stones in a pile where x[i] > y[i].\n    # The total amount we can remove (by moving or taking) from piles with surplus is at least taken.\n    surplus = 0\n    for i in range(n):\n        if x[i] > y[i]:\n            surplus += x[i] - y[i]\n    # we need exactly 'taken' stones removed from the system, \n    # the rest of surplus can be moved to deficit piles\n    if surplus >= taken:\n        print(\"Yes\")\n    else:\n        print(\"No\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

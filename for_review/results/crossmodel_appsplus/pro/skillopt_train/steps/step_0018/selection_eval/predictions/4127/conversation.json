@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    \n    a = [int(next(it)) for _ in range(n)]\n    \n    # For each remainder r in 0..k-1:\n    # Transform original array into cost array: cost to change a_i to a value \n    # with remainder r. Actually we need to find max subarray length where\n    # we can make all elements have same remainder r within m total ops.\n    # For a fixed r, cost_i = (r - a_i % k) modulo k\n    # But we can also increase or decrease values. Optimal to make a_i have remainder r\n    # is to add or subtract to reach nearest number with remainder r.\n    # Let rem = a_i % k. If rem <= r, cost = min(r - rem, rem + k - r)?\n    # Actually distance in cyclic group Zk: min((r - rem) % k, (rem - r) % k).\n    # But it's simpler: the number of +/-1 operations needed to change remainder from rem to r\n    # is just min((r - rem) % k, (rem - r) % k).\n    # Since k <= 7, we can just compute it directly.\n    \n    ans = 0\n    for r in range(k):\n        costs = []\n        for val in a:\n            rem = val % k\n            # distance in cyclic group\n            d1 = (r - rem) % k\n            d2 = (rem - r) % k\n            c = d1 if d1 < d2 else d2\n            costs.append(c)\n        \n        # now find longest subarray with sum of costs <= m\n        # using sliding window\n        left = 0\n        curr_sum = 0\n        for right in range(n):\n            curr_sum += costs[right]\n            while curr_sum > m:\n                curr_sum -= costs[left]\n                left += 1\n            length = right - left + 1\n            if length > ans:\n                ans = length\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

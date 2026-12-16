@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef longestArithSeqLength(A: List[int]) -> int:\n    n = len(A)\n    if n <= 2:\n        return n\n    \n    # dp[i][diff]: length of longest arithmetic subsequence ending at i with difference diff\n    # Use list of dicts for each position\n    dp = [{} for _ in range(n)]\n    max_len = 2\n    \n    for i in range(n):\n        for j in range(i):\n            diff = A[i] - A[j]\n            # Length ending at j with diff\n            prev_len = dp[j].get(diff, 1)  # At least the element j itself\n            dp[i][diff] = prev_len + 1\n            max_len = max(max_len, dp[i][diff])\n    \n    return max_len\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().strip().split()\n    if not data:\n        print(0)\n    else:\n        A = list(map(int, data))\n        result = longestArithSeqLength(A)\n        print(result)\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

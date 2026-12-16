@@ -1,0 +1,30 @@
+[
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Implementation Patterns\n\n### Input Parsing\n- **Bulk-read all input at once** with `data = sys.stdin.read().split()` (or `sys.stdin.buffer.read().split()` for large inputs), then parse tokens by ind",
+    "status": "applied_append",
+    "index": 1
+  },
+  {
+    "op": "replace",
+    "target": "## Answer Format\nOutput only a single ```python ... ``` code block containing the full program. No prose before or after.",
+    "content_preview": "## Answer Format\nOutput only a single ```python ... ``` code block containing the full program. No prose before or after.\n\n## Pre-Submission Verification\nBefore finalizing your solution, you MUST ment",
+    "status": "skipped_replace_target_not_found",
+    "index": 2
+  },
+  {
+    "op": "append",
+    "target": "",
+    "content_preview": "## Common Pitfalls Checklist\n- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000`",
+    "status": "applied_append",
+    "index": 3
+  },
+  {
+    "op": "replace",
+    "target": "Do NOT use a main guard is optional, but the program must run top-to-bottom.",
+    "content_preview": "Do NOT use a `if __name__ == '__main__':` guard. The program must run top-to-bottom when executed.",
+    "status": "skipped_replace_target_not_found",
+    "index": 4
+  }
+]

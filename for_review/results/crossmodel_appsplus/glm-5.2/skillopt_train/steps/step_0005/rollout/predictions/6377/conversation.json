@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split('\\n')\n    if not data:\n        return\n    known = set(data[0].strip())\n    idx = 1\n    while idx < len(data) and data[idx].strip() == '':\n        idx += 1\n    if idx >= len(data):\n        return\n    n = int(data[idx].strip())\n    idx += 1\n    out = []\n    for i in range(n):\n        while idx < len(data) and data[idx].strip() == '' and i < n - 1:\n            idx += 1\n        if idx < len(data):\n            word = data[idx].strip()\n            idx += 1\n        else:\n            word = ''\n        if all(ch in known for ch in word):\n            out.append(\"Yes\")\n        else:\n            out.append(\"No\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

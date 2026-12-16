@@ -1,0 +1,33 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Using `sys.stdin.buffer.read().split()` for faster binary I/O when parsing large inputs (N up to 200k, token-heavy problems).",
+    "Applying bitwise contribution by counting per-bit set bits `cnt1` and computing `cnt1 * cnt0 * (1<<bit)` to get XOR pair sum in O(N * bits) instead of O(N^2).",
+    "Collecting all consecutive extrema (peaks and valleys) including endpoints to find the shortest subsequence that maximises sum of absolute differences.",
+    "Transforming a meeting-time condition into group-by of a key (e.g., `a*Vx - Vy`) then subtracting pairs with identical full velocity to count colliding pairs efficiently.",
+    "Precomputing factorials and inverse factorials up to N with `pow(fact[max_n], MOD-2, MOD)` and using `nCr` helper for combinatorial sums over K.",
+    "Restoring graph state after trial edge removal: `adj[u].remove(v)`, check acyclicity, then `adj[u].append(v)` to revert, avoiding full graph rebuilds."
+  ],
+  "patch": {
+    "reasoning": "All 8 successful trajectories exhibit several patterns not yet documented in the skill. The most impactful are: (1) bitwise contribution for XOR pair sums, which appears explicitly in trajectory 2 and is a classic time-saver for XOR-sum problems; (2) the extrema-subsequence pattern for maximising sum of absolute differences (trajectory 6); (3) grouping by derived invariant (p = a*Vx - Vy) and correcting for identical velocities to count collisions (trajectory 8); (4) precomputing factorials and inverse factorials for combinatorial sums (trajectory 7). These three patterns are broadly applicable to common competitive-programming problem classes and are worth encoding.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "## Bitwise Contribution for XOR Pair Sums\n- For problems that ask for the sum of XORs over all pairs, iterate over each bit position (0..MAX_BIT). Count how many numbers have that bit set (`cnt1`). The number of pairs where bits differ is `cnt1 * (N - cnt1)`, and it contributes `cnt1 * (N - cnt1) * (1 << bit)` to the total. Sum these contributions modulo MOD. This reduces O(N^2) to O(N * bits)."
+      },
+      {
+        "op": "append",
+        "content": "## Shortest Subsequence Maximising Sum of Absolute Differences\n- For permutations, the maximum possible `sum |s_i - s_{i+1}|` is achieved by taking the first element, every local extremum (elements greater than both neighbours or less than both neighbours), and the last element. This subsequence is the shortest that attains the maximum, because monotonic segments contribute only their endpoints."
+      },
+      {
+        "op": "append",
+        "content": "## Collision Counting via Grouping by Invariant\n- When objects move on a line with constant velocities, the condition for them to meet is often expressed as an invariant (e.g., `a*Vx - Vy`). Group objects by that invariant, then count total pairs in the group. Subtract pairs that have identical full velocities (they never meet). Multiply by 2 if each meeting contributes 2 to a total metric. This avoids O(N^2) pair checks."
+      },
+      {
+        "op": "append",
+        "content": "## Combinatorial Sums with Factorial Precomputation\n- When the answer is a sum of `nCr(N-1, x) * (M-1)^{N-1-x}` type terms, precompute factorials and inverse factorials up to N using `pow(fact[max_n], MOD-2, MOD)`. Define a local `nCr(n, r)` helper for safe lookups. Precompute powers of constants (e.g., `(M-1)^i`) in an array to avoid repeated `pow()` calls in the loop."
+      }
+    ]
+  },
+  "source_type": "success"
+}

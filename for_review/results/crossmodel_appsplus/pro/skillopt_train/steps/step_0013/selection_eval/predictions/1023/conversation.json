@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\nMOD = 10**9 + 7\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    s = data[0]\n    # If s contains 'c' or 'k', it's not a unique string -> output 0\n    if 'c' in s or 'k' in s:\n        print(0)\n        return\n\n    n = len(s)\n    # dp[i] = number of ways to decode prefix of length i\n    dp = [0] * (n + 1)\n    dp[0] = 1  # empty string\n    for i in range(1, n + 1):\n        # single character match\n        ch = s[i - 1]\n        dp[i] = dp[i - 1]  # current char from original unique string is unchanged (not c or k)\n        # check two-character patterns: \"ff\" can come from 'c', \"gg\" can come from 'k'\n        if i >= 2:\n            two = s[i - 2:i]\n            if two == \"ff\" or two == \"gg\":\n                dp[i] = (dp[i] + dp[i - 2]) % MOD\n    print(dp[n] % MOD)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

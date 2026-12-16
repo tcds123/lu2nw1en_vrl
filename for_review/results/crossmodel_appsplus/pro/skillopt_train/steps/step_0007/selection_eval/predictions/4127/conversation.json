@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    k = int(next(it))\n    \n    a = [int(next(it)) for _ in range(n)]\n    \n    # We want longest subarray where all elements have same remainder modulo k\n    # after at most m operations (+1 or -1).\n    # Changing a_i by 1 changes its remainder modulo k by +/-1 (mod k).\n    # So for a fixed remainder target r (0 <= r < k), the cost to change a_i to\n    # have remainder r is min((a_i % k - r) mod k, (r - a_i % k) mod k).\n    # Wait, a_i mod k is in [0, k-1]. We want to reach remainder r.\n    # We can do +1 or -1. The number of steps to go from x = a_i % k to r:\n    # steps = min( (r - x) mod k, (x - r) mod k ) which is the circular distance.\n    # Actually (r - x) mod k is (r - x + k) % k.\n    # (x - r) mod k is (x - r + k) % k.\n    # But min of these two is the distance on circle of size k.\n    # Note: (r - x) % k is the number of +1 operations if r >= x else k - (x - r).\n    # So cost_i(r) = min((r - x) % k, (x - r) % k).\n    \n    # For each possible remainder r (0..k-1), we compute the cost array c_i.\n    # Then we want the longest subarray where sum of costs <= m.\n    # Since k <= 7, we can do this for each r and take max.\n    \n    ans = 0\n    \n    # precompute a % k for all elements\n    rem = [x % k for x in a]\n    \n    for r in range(k):\n        # cost array for this target remainder\n        cost = [min((r - x) % k, (x - r) % k) for x in rem]\n        \n        # sliding window to find longest subarray with sum <= m\n        left = 0\n        cur_sum = 0\n        for right in range(n):\n            cur_sum += cost[right]\n            while cur_sum > m and left <= right:\n                cur_sum -= cost[left]\n                left += 1\n            ans = max(ans, right - left + 1)\n    \n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

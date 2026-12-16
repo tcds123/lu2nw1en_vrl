@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    k = int(data[1])\n    a = [int(x) for x in data[2:2+n]]\n    \n    full = (1 << k) - 1\n    \n    # prefix XORs\n    pref = [0] * (n + 1)\n    for i in range(n):\n        pref[i+1] = pref[i] ^ a[i]\n    \n    # For each prefix value, we can choose to keep it or complement it.\n    # Complementing prefix j is equivalent to complementing a[j].\n    # We want to maximize the number of pairs (i, j) with i < j\n    # such that chosen_pref[i] != chosen_pref[j].\n    # \n    # Let cnt[v] be the number of prefixes with value v (considering both\n    # v and its complement). We greedily assign each prefix to the smaller\n    # group to maximize unequal pairs.\n    \n    from collections import defaultdict\n    cnt = defaultdict(int)\n    \n    for v in pref:\n        comp = v ^ full\n        # Normalize so that (v, comp) map to the same key\n        key = v if v <= comp else comp\n        cnt[key] += 1\n    \n    total_pairs = n * (n + 1) // 2\n    bad_pairs = 0\n    \n    for key, c in cnt.items():\n        # c is the total count of prefixes with value key or complement(key)\n        # We split into two groups of sizes c//2 and c - c//2\n        half = c // 2\n        other = c - half\n        bad_pairs += half * other\n    \n    print(total_pairs - bad_pairs)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.3333333333333333\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n0\n--- want ---\n1"
+  }
+]

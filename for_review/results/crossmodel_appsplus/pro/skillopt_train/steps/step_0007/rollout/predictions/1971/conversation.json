@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    # Sort the array to process elements in non-decreasing order\n    a.sort()\n    \n    # The mex we can construct: we try to form 1, 2, 3, ...\n    next_expected = 1\n    for val in a:\n        if val >= next_expected:\n            # We can decrease this element to exactly next_expected\n            next_expected += 1\n    \n    # After processing all elements, next_expected is the smallest\n    # positive integer we could not form, i.e., the mex.\n    print(next_expected)\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    idx = 1\n    for _ in range(t):\n        s = data[idx]\n        idx += 1\n        total = 0\n        for ch in s:\n            if ch not in vowels:\n                pos = ord(ch) - ord('a') + 1\n                # distances to: a(1), e(5), i(9), o(15), u(21)\n                d1 = abs(pos - 1)\n                d2 = abs(pos - 5)\n                d3 = abs(pos - 9)\n                d4 = abs(pos - 15)\n                d5 = abs(pos - 21)\n                total += min(d1, d2, d3, d4, d5)\n        out.append(str(total))\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 1.0\nhard (all pass): 1\nerror_type: \nfail_reason: "
+  }
+]

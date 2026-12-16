@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    a = list(map(int, data[1:1+n]))\n    \n    INF = float('inf')\n    \n    # max_a[i] = max(A[0..i])\n    max_a = [0] * n\n    max_a[0] = a[0]\n    for i in range(1, n):\n        max_a[i] = max(max_a[i-1], a[i])\n    \n    # min_ab[i] = min over b<=i of (A[b] - max_a[b-1])\n    min_ab = [0] * n\n    min_ab[1] = a[1] - max_a[0]\n    for i in range(2, n):\n        val = a[i] - max_a[i-1]\n        min_ab[i] = min(min_ab[i-1], val)\n    \n    # max_abc[i] = max over c<=i of (A[c] - min_ab[c-1])\n    max_abc = [0] * n\n    max_abc[2] = a[2] - min_ab[1]\n    for i in range(3, n):\n        val = a[i] - min_ab[i-1]\n        max_abc[i] = max(max_abc[i-1], val)\n    \n    # max_abcd[i] = max over d<=i of (A[d] + max_abc[d-1])\n    max_abcd = [0] * n\n    max_abcd[3] = a[3] + max_abc[2]\n    for i in range(4, n):\n        val = a[i] + max_abc[i-1]\n        max_abcd[i] = max(max_abcd[i-1], val)\n    \n    print(max_abcd[n-1])\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n79\n--- want ---\n46"
+  }
+]

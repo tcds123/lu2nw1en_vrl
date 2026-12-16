@@ -1,0 +1,33 @@
+{
+  "batch_size": 8,
+  "success_patterns": [
+    "Segment tree with alternating OR/XOR operations per level, using bit_length to determine operation depth for point updates.",
+    "DP for max profit with limited transactions using rolling best-balance optimization (O(N*K) → O(N) per trade).",
+    "Difference-array per key value (k ≤ 100) to process range-multiplication queries efficiently instead of naive looping.",
+    "Analytic handling of convex F(x) = sum|(x-A_i)^K| by case-split on K: median for K=1, mean rounding for K=2, ternary search for K=3.",
+    "Stack-based bracket matching with same-type replacement counting (only need to know if mismatched types, not which replacement).",
+    "Simple circle-group-count maximum = min(m, n-m) with guard clauses for m=0 and m=n."
+  ],
+  "patch": {
+    "reasoning": "The batch shows consistent success patterns that generalize beyond individual problems: (1) segment-tree with level-dependent operations indexed by bit_length; (2) max-profit DP with rolling best-balance; (3) difference-array per key for range-multiplication when key domain is small; (4) analytic case-split for convex power-sum minimizers. These patterns are not currently in the skill and appear in multiple successful trajectories (traj 3, 2, 4, 6 respectively). Adding them will strengthen the skill without duplicating existing anti-rambling/output-format rules.",
+    "edits": [
+      {
+        "op": "append",
+        "content": "\n## Segment Tree with Level-Dependent Operations\n- When building a segment tree where the operation alternates per level (e.g., OR then XOR then OR...), compute the depth of a node using its index: `depth = n + 1 - idx.bit_length()` where leaves have index in `[size, 2*size-1]` and `size = 1 << n`.\n- Use this depth to decide the merge operation: `if depth % 2 == 1: tree[i] = left | right else: tree[i] = left ^ right`. This avoids level-by-level loops and works for point updates by propagating up from the leaf while recomputing with the same depth rule."
+      },
+      {
+        "op": "append",
+        "content": "\n## Max-Profit with Limited Transactions (Best-Balance DP)\n- When you can hold at most one item and make at most K transactions (buy+sell pairs), use DP over trades `t` and days `i`. Keep `dp_prev` for the previous trade count and update `dp_curr[i] = max(dp_curr[i-1], best_balance + price[i])`, where `best_balance = max(best_balance, dp_prev[i-1] - price[i-1])`.\n- This rolling best-balance technique compresses the inner loop from O(N²) to O(N) per trade, giving O(N*K) total. Initialize `best_balance = -INF` for each new trade layer."
+      },
+      {
+        "op": "append",
+        "content": "\n## Difference-Array per Key for Range Multiplication\n- When each query multiplies scores in a range `[l, r]` by a factor `k` (with `k` bounded, e.g., ≤ 100), process each possible `k` separately. For each `k`, use a difference array `diff_k[l] += 1; diff_k[r+1] -= 1` to count how many times each position is covered by that factor.\n- After prefix sums, the final value for each position is `base * product(k^cnt_k)`. This avoids O(N*M) naive updates and works even when the number of queries is up to 1e5."
+      },
+      {
+        "op": "append",
+        "content": "\n## Minimizer of Sum of Powers |x - A_i|^K\n- For `K=1`, the minimizer is the median (use `A[(n-1)//2]` after sorting).\n- For `K=2`, the minimizer is the mean rounded to the nearest integer(s): try floor and ceil of `sum(A)/n` and pick the one giving smaller F(x) (prefer smaller x on tie).\n- For `K=3`, the function is convex; use ternary search on integer domain `[min(A), max(A)]`; when the range is small (<4), brute-force to find the minimum, preferring the smallest x on ties."
+      }
+    ]
+  },
+  "source_type": "success"
+}

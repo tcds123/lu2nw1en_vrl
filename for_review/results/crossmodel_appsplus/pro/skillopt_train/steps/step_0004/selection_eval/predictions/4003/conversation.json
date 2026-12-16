@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\nfrom typing import List\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    # Parse input: first token is n, then n integers\n    # But the problem may not provide n; it may directly give the array.\n    # We'll assume the input is just the array of integers.\n    # Let's try to parse all tokens as integers.\n    nums = list(map(int, data))\n    \n    n = len(nums)\n    if n == 0:\n        print(\"true\")  # Player1 wins if no scores? The problem says non-negative integers, but to be safe.\n        return\n    \n    # dp[i][j] will store the maximum score difference (player1_score - player2_score) \n    # for the subarray nums[i..j] when it's player1's turn (or the current player).\n    dp = [[0] * n for _ in range(n)]\n    \n    # Base case: when i == j, the only choice gives nums[i]\n    for i in range(n):\n        dp[i][i] = nums[i]\n    \n    # Fill for lengths from 2 to n\n    for length in range(2, n + 1):\n        for i in range(n - length + 1):\n            j = i + length - 1\n            # Current player picks left or right, and gets nums[choice] minus the opponent's net advantage\n            pick_left = nums[i] - dp[i+1][j]\n            pick_right = nums[j] - dp[i][j-1]\n            dp[i][j] = max(pick_left, pick_right)\n    \n    # If dp[0][n-1] >= 0, player 1 can at least tie (win according to problem statement)\n    if dp[0][n-1] >= 0:\n        print(\"true\")\n    else:\n        print(\"false\")\n\nif __name__ == \"__main__\":\n    solve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.0\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: nonzero returncode=1"
+  }
+]

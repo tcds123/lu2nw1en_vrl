@@ -1,0 +1,11 @@
+[
+  {
+    "type": "message",
+    "turn": 1,
+    "content": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    N = int(data[0])\n    MOD = 10**9 + 7\n    \n    # Total length = 2*(a1+a2+a3+a4+a5+a6) + a7\n    # Let S = a1+a2+a3+a4+a5+a6, then N = 2*S + a7\n    # a1..a6 >= 1, a7 >= 1\n    # So S >= 6, a7 >= 1, a7 = N - 2*S >= 1 => S <= (N-1)//2\n    # Number of solutions = sum over valid S of C(S-1, 5)\n    \n    max_S = (N - 1) // 2\n    if max_S < 6:\n        print(0)\n        return\n    \n    # Precompute factorials up to max_S\n    fact = [1] * (max_S + 1)\n    for i in range(1, max_S + 1):\n        fact[i] = fact[i-1] * i % MOD\n    \n    inv_fact = [1] * (max_S + 1)\n    inv_fact[max_S] = pow(fact[max_S], MOD - 2, MOD)\n    for i in range(max_S - 1, -1, -1):\n        inv_fact[i] = inv_fact[i + 1] * (i + 1) % MOD\n    \n    def comb(n, r):\n        if r < 0 or r > n:\n            return 0\n        return fact[n] * inv_fact[r] % MOD * inv_fact[n - r] % MOD\n    \n    # Sum C(S-1, 5) for S from 6 to max_S\n    # = sum C(k, 5) for k from 5 to max_S-1\n    # = C(max_S, 6) by hockey stick identity\n    ans = comb(max_S, 6)\n    print(ans)\n\nsolve()\n```"
+  },
+  {
+    "role": "system",
+    "content": "[EVALUATION RESULT]\npass_rate: 0.6666666666666666\nhard (all pass): 0\nerror_type: PartialFailure\nfail_reason: stdout mismatch:\n--- got ---\n1\n--- want ---\n1.0"
+  }
+]
