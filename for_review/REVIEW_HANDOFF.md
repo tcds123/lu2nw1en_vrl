@@ -424,7 +424,7 @@ $ python3 -I verify/offline_check.py
 | 包外依赖 | 无（`-I` 隔离可跑 `verify/*.py`）；**无需前序文档**——README/ALGORITHM/HANDOFF 自包含 |
 
 #### 12.1.1 commit
-本报告与 §3.7/§3.8 的改写、MANIFEST 重生成、`skill_iter3.md` 入包等在写入本文件后一次性提交为候选冻结 commit。**未**提交前不得视为冻结。（提交哈希在提交命令回显中确认，见会话记录；本文件正文不预写哈希以免失真。）
+本报告与 §3.7/§3.8 的改写、MANIFEST 重生成、`skill_iter3.md` 入包等一次性提交为候选冻结 commit：**`000bc4db`**（"sync(for_review): 候选冻结快照 — 二轮复核收口 + §12 终验收报告"，基点 `accf3c3`）。
 
 ### 12.2 LiveMath / APPS-Plus 覆盖
 - **LiveMath（数学线）**：S₀、G₁、G₃、G₄、LEAF1、LEAF2、SkillOpt P0-D、Run A–H 演化树、held-out AIME25/26、token-budget 消融——逐题 cache 与配对报告在 `results/livemath_v32`、`results/runF_evolution_tree`、`results/aime`。
