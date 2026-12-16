@@ -57,7 +57,7 @@ for_review/
 ### 1.3 工作树状态（见 §10 交付风险）
 
 - 提交的 `accf3c3` 之上，`for_review/` 有大量**未提交**改动与新增文件（这正是本次候选快照的内容）。
-- 同时工作树含**不属于本任务的并发产物**（用户同日 Stage 5 离线准备，见 §10.2），**不在本包候选快照内**。
+- 同时工作树含**不属于本任务的并发产物**（用户同日 Stage 5 离线准备，见 §10.2）；其**文档级稳定部分**已只读快照到 `progress/stage5_appsplus_20261216/`，**在途脚本/外部 memory 不并入、不进实验索引**。
 
 ---
 
@@ -366,7 +366,7 @@ $ python3 -I verify/offline_check.py
 - **N1 口径不纯**：Run F `select_exclude_train` 未启用（选评集含 18 训练题）；LEAF2 +8.18 是回顾择优；共享基线后 CI 跨 0 → "哪个 skill 最好"不可主张。
 - **N2 Routed +4.67 的归因**：可能是"不计算回归"的虚假收益（P3），故 GLM 排序须理解为"Routed 在**宽松口径**下 +4.67，但 < 真 SkillOpt"。
 - **N3 v3/Redesign 负结果**：40,250 calls +0.94，269 calls/pp——这是论文必须正面承认的成本倒挂。
-- **N4 并发 Stage 5 产物不在候选快照**：用户同日（12-16 10:31–10:43）的 Stage 5 离线准备（`docs/stage5_appsplus_*.md`、`scripts/stage5_*.py`、`diag_pro_*.py`、新 memory 文件）**不属于本任务、未纳入候选冻结**；其自身结论为"离线 GO / 付费 NO-GO"。本任务不改不并入。
+- **N4 并发 Stage 5 产物**：用户同日（12-16 10:31–10:43）的 Stage 5 离线准备**并发进行中**，本任务不改不并入。其**文档级稳定产物**（`docs/stage5_appsplus_*.md`/`*.json` + `stage52/` + `acceptance_report/`）已作**只读快照**归档至 `progress/stage5_appsplus_20261216/`（字节未改、源文件未动、不进 MANIFEST experiments），供审查者看冻结时点最新进展；**在途脚本**（`scripts/stage5_*.py`、`diag_pro_*.py`）与**新 memory 文件**未纳入（在变动、属工程/外部产物）。其自身结论为"离线 GO / 付费 NO-GO"。未纳入项与原因见该快照 `README_SNAPSHOT.md`。
 
 ### 10.3 不可恢复历史
 - `cand_md5 94031ea359d`（SkillOpt ledger 旧哈希）**不可逐字节再现**——以 `best_skill.md` 文件 md5 `785ad8170f2a` 为准（已在 skills/README 标注）。

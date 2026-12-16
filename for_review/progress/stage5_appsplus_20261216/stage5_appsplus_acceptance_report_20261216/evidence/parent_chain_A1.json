@@ -1,0 +1,56 @@
+{
+ "arm": "A1",
+ "fixture": true,
+ "note": "FAKE-TRANSPORT REHEARSAL, not a real run",
+ "s0_sha": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+ "chain": [
+  {
+   "round": 0,
+   "label": "S0",
+   "parent_sha256": null,
+   "committed_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7"
+  },
+  {
+   "round": 1,
+   "label": "1",
+   "parent_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+   "candidate_sha256": "6fcee93a3cebd0a2a8468e80fa519880ce985ce4890823d8dc0eda929f73f555",
+   "committed_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+   "accepted": false
+  },
+  {
+   "round": 2,
+   "label": "2",
+   "parent_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+   "candidate_sha256": "ef8918452e54779fbc099c6f9260bcb77bb79416e06a7fdfdfe4ed998bc952db",
+   "committed_sha256": "ef8918452e54779fbc099c6f9260bcb77bb79416e06a7fdfdfe4ed998bc952db",
+   "accepted": true
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "parent_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+   "candidate_sha256": "6fcee93a3cebd0a2a8468e80fa519880ce985ce4890823d8dc0eda929f73f555",
+   "committed_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+   "accepted": false,
+   "patch_error": null,
+   "rescues": 0,
+   "true_regressions": 205,
+   "candidate_infra": 0,
+   "spent": 359
+  },
+  {
+   "round": 2,
+   "parent_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+   "candidate_sha256": "ef8918452e54779fbc099c6f9260bcb77bb79416e06a7fdfdfe4ed998bc952db",
+   "committed_sha256": "ef8918452e54779fbc099c6f9260bcb77bb79416e06a7fdfdfe4ed998bc952db",
+   "accepted": true,
+   "patch_error": null,
+   "rescues": 130,
+   "true_regressions": 0,
+   "candidate_infra": 0,
+   "spent": 718
+  }
+ ]
+}

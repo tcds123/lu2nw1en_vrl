@@ -26,7 +26,7 @@ evolver ──产出──> skill 文件(system prompt) ──喂给──> 推�
 | 编号 | 问题 | 现状一句话 |
 |---|---|---|
 | Q1 任务性能增益 | 进化出的 skill 是否真提升 pass rate（统计显著）？ | math test106 与 code 2765 上均有多条显著 > S₀ 的结果；**成立**（但见 Q4 边界） |
-| Q2 优化效率 | 达到同等增益要多少 API 调用/token？ | SkillOpt 0.24 calls/pp vs Original 6.5 calls/pp vs Run F 10,662 calls +0pp；**Evolver 效率远逊** |
+| Q2 优化效率 | 达到同等增益要多少 API 调用/token？ | SkillOpt ≈0.20 calls/pp（下限 1,481 calls；旧估 1,725≈0.24 为未核实上界）vs Original 6.5 calls/pp vs Run F 10,662 calls +0pp；**Evolver 效率远逊** |
 | Q3 知识积累 | 进化过程是否把失败模式**沉淀**为可复用的 skill 增量？ | 有 skill diff 可读（LEAF1/LEAF2/G₃），但"沉淀后能更好"未被共享基线统计证实；**部分/未证** |
 | Q4 跨模型泛化 | 一条线学到的 skill/机制能否迁移到别的模型？ | GLM 与 Pro 排序矛盾（Pro: Evolver>SkillOpt；GLM: SkillOpt>Evolver）；**不一致** |
 | Q5 算法-机制贡献 | 复杂度（facet 树/持久化树/多算子）本身是否是贡献？ | 每个复杂机制要么 0 采纳、要么结构封死、要么无效；**不成立——贡献在"局部 patch+CI 接受"这一最小核心** |
@@ -347,7 +347,7 @@ flowchart TD
 
 ### F. 优化效率 / 成本
 
-- **成本表**：Run E v3 40,250 calls +0.94pp（≈42,800 calls/pp）；Run F 10,662 calls **+0pp**；Original Run E 44,917 calls +6.92（6.5 calls/pp）；**SkillOpt 1,725 calls +7.23（0.24 calls/pp）**。
+- **成本表**：Run E v3 40,250 calls +0.94pp（≈269 calls/pp）；Run F 10,662 calls **+0pp**；Original Run E 44,917 calls +6.92（6.5 calls/pp）；**SkillOpt 1,481 calls（可核对下限）+7.23（≈0.20 calls/pp；旧估 1,725≈0.24 列为未核实上界）**。
 - **口径注（2026-12-16 复核）**：所有 Evolver-run calls 均为**训练/搜索调用**，来自包内 `budget_ledger.json` 的 `n_requests`（Run E v3 `results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/budget_ledger.json`=40,250；Run F `results/runF_evolution_tree/formal_run/run_20261209_153855/budget_ledger.json`=10,662；Run B `archive/20261202/outputs/fullrun_livemath/run_b/budget_ledger.json`=38,347 超限951；Run E `.../run_e/budget_ledger.json`=44,917 超限1,752）。SkillOpt 的 1,725 是**训练 + 评估**合计的旧估计：可核对下限为训练 `845`（`/data/zhuldz/skillopt/.../summary.json` 的 `token_summary._total.calls`）+ L2 eval `636`（`.../skillopt_L2_L3_test_results.json` `budget_final`）= **1,481**；ledger 记 "~1,089 training" 与 845 不符，差额无法从产物核实。Run A 15,640 / Run D 39,333 的账本原文件不在包内（仅 `docs/weekly_report_20261215.md` §4 + `memory/livemath-fullrun-launched-20261126.md` 有记录）。calls/pp 因此是**跨 run 口径的粗估**，含各自超限重试，不等同净模型调用。
 - **证据**：`OPEN_QUESTIONS.md §4`（此处只引结论，不复制表）、各 `budget_ledger.json`。
 - **确定事实**：Evolver 单位增益 API 成本比 SkillOpt **高一个量级以上**；Run F 的持久化树成本几乎全打水漂（0 晋升）。
@@ -396,7 +396,7 @@ flowchart TD
 - 一月可行性：高（离线）。若不解决：math 线可信度受损。
 
 **P5 | 效率不敌 SkillOpt。**
-- 表现：Evolver 6.5 calls/pp vs SkillOpt 0.24。
+- 表现：Evolver 6.5 calls/pp vs SkillOpt ≈0.20（下限，旧估 0.24 为未核实上界）。
 - 最佳下一步：Minimal Evolver 的效率测算。一月可行性：高。若不解决：效率不能当卖点（但也不必删——诚实的论文可只谈效果）。
 
 ---

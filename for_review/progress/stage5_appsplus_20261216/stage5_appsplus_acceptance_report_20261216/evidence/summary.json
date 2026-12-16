@@ -1,0 +1,76 @@
+{
+ "crash": [
+  {
+   "stage": "before_reserve",
+   "first": "crashed: RuntimeError: injected before_reserve",
+   "calls_before": 0,
+   "checkpoint_calls": [],
+   "resume": "completed",
+   "calls_after": 718,
+   "rounds": 2,
+   "spent": 718
+  },
+  {
+   "stage": "after_transport",
+   "first": "crashed: RuntimeError: injected after_transport",
+   "calls_before": 1,
+   "checkpoint_calls": [
+    [
+     "reserved",
+     1
+    ]
+   ],
+   "resume": "failed: StopRun: ambiguous request A1/1/parent/1/-: charged once, no automatic replay",
+   "calls_after": 0
+  },
+  {
+   "stage": "during_commit",
+   "first": "crashed: RuntimeError: injected during_commit",
+   "calls_before": 359,
+   "checkpoint_calls": [
+    [
+     "receipt",
+     359
+    ]
+   ],
+   "resume": "completed",
+   "calls_after": 359,
+   "rounds": 2,
+   "spent": 718
+  }
+ ],
+ "suites": {
+  "test_stage5_run.py": {
+   "exit": 0,
+   "tail": [
+    "OK",
+    "",
+    "[exit=0]"
+   ]
+  },
+  "test_stage5_knowledge_mock.py": {
+   "exit": 0,
+   "tail": [
+    "OK",
+    "",
+    "[exit=0]"
+   ]
+  },
+  "test_stage5_interaction_mock.py": {
+   "exit": 0,
+   "tail": [
+    "OK",
+    "",
+    "[exit=0]"
+   ]
+  },
+  "test_stage5_appsplus_prod.py": {
+   "exit": 0,
+   "tail": [
+    "OK",
+    "",
+    "[exit=0]"
+   ]
+  }
+ }
+}
