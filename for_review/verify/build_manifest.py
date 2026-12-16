@@ -49,7 +49,14 @@ def skill_blob_hash(h):
 # EXPERIMENTS
 # ---------------------------------------------------------------------------
 EXPS = []
+EXCLUDED = []
 def E(**kw):
+    EXPS.append(kw)
+
+# Exclusion support: E_excluded records experiments kept in the package
+# (originals preserved, NOT deleted) but out of the review delivery scope.
+def E_excluded(**kw):
+    EXCLUDED.append(kw)
     EXPS.append(kw)
 
 # ===== LIVE MATH (DeepSeek-V3.2, test106 k=3 paired vs S0 68571cb2a6) =====
@@ -224,14 +231,18 @@ E(exp_id="appsplus-pro-paired-corrected", line="code/appsplus", model="deepseek-
   algorithm_version="—", dataset="APPS-Plus test ~2689 common-valid",
   eval_protocol="McNemar exact + bootstrap 5000, seed42",
   skill_hash=None,
-  result_files=[file_ref("results/crossmodel_appsplus/deepseek-v4-pro/rq3c_paired_report.json"),
+  result_files=[file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/test_s0_cache.json"),
+                file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/arm_evolved_test_cache.json"),
+                file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/arm_skillopt_test_cache.json"),
                 file_ref("results/crossmodel_appsplus/deepseek-v4-pro/rq3c_missing_sensitivity.json")],
-  key_result={"evolver_vs_skillopt": {"delta_pp": 2.79, "ci": [1.38,4.20], "p": 1.5e-4, "verdict": "strong"},
-              "evolver_vs_s0": {"delta_pp": 0.79, "ci": [-0.52,2.13], "p": 0.28, "verdict": "n.s."},
-              "skillopt_vs_s0": {"delta_pp": -1.82, "ci": [-3.27,-0.37], "p": 0.0146, "verdict": "significant↓"},
-              "ordering": "Evolver(0.805) ≈ S0(0.797) > SkillOpt(0.777)"},
+  key_result={"evolver_vs_skillopt": {"delta_pp": 2.79, "ci": [1.38,4.20], "p": 1.5e-4, "verdict": "strong", "scope": "pairwise n=2689"},
+              "evolver_vs_skillopt_triple_set": {"delta_pp": 2.66, "n": 2672, "scope": "three-arm common-valid (S0 2130 / Evolver 2151 / SkillOpt 2080)"},
+              "evolver_vs_s0": {"delta_pp": 0.79, "ci": [-0.52,2.13], "p": 0.28, "verdict": "n.s.", "scope": "pairwise n=2673"},
+              "skillopt_vs_s0": {"delta_pp": -1.82, "ci": [-3.27,-0.37], "p": 0.0146, "verdict": "significant↓", "scope": "pairwise n=2688"},
+              "ordering": "Evolver(0.805) ≈ S0(0.797) > SkillOpt(0.777)",
+              "note": "All deltas recomputed offline from formal_test/_recover_20261214/ per-item caches. rq3c_paired_report.json is BLOCKED (missing 71 items, Issue #122) — DO NOT cite."},
   budget={"calls": 0}, status="completed",
-  conclusion="Pro: Evolver significant > SkillOpt (+2.79pp); Evolver only ties S0; SkillOpt significantly < S0")
+  conclusion="Pro: Evolver significant > SkillOpt (+2.79 pairwise n=2689 / +2.66 three-arm n=2672); Evolver only ties S0; SkillOpt significantly < S0")
 
 # GLM: SkillOpt(true) / Routed / Soft / S0
 for arm, hr, fpath, cache, note in [
@@ -280,38 +291,41 @@ E(exp_id="appsplus-glm-paired-corrected", line="code/appsplus", model="glm-5.2",
   budget={"calls": 0}, status="completed",
   conclusion="GLM corrected: SkillOpt > Routed > S0 ≈ Soft. 'routed>SkillOpt' retracted (Soft mislabel).")
 
-# ===== AIME (math, held-out) =====
-E(exp_id="aime26-heldout-evolver", line="math/aime", model="deepseek-v3.2",
+# ===== AIME (math, held-out) — OUT OF DELIVERY SCOPE (LiveMathBench + APPS-Plus only) =====
+# Kept in-package (originals preserved, NOT deleted); excluded from review focus.
+# Recorded here so the index stays complete and the exclusion is auditable.
+_AIME_SCOPE = "超出本次交付口径（仅 LiveMathBench + APPS-Plus）；原资产保留于仓库，未删除。仅供旁注/provenance，不在审查焦点内。见 EXCLUDED.json。"
+E_excluded(exp_id="aime26-heldout-evolver", line="math/aime", model="deepseek-v3.2",
   method="Evolver best_skill (e00ed96a)",
   algorithm_version="skill_evolver_aime_v2.py",
   dataset="AIME26 (30 题, eval_k=8, 3 seeds)", eval_protocol="held-out, multi-seed vs S0",
-  skill_hash="e00ed96a",
+  skill_hash="e00ed96a", scope="excluded",
   result_files=files_in("results/aime/aime26_heldout"),
   key_result={"s0_mean_pass": 0.6847, "evolved_mean_pass": 0.7111, "delta_pp": 2.6, "per_seed_delta": [2.9,3.3,1.7],
-              "verdict": "per-seed CI not cross 0", "rescue": 5, "regress": 1},
+              "verdict": "per-seed CI not cross 0", "rescue": 5, "regress": 1, "scope_note": _AIME_SCOPE},
   budget={"calls": 720, "eval_k": 8, "seeds": 3}, status="completed",
-  conclusion="AIME26 held-out: Evolver +2.6pp (per-seed CI>0); rescue 5 / regress 1")
+  conclusion="[OUT-OF-SCOPE] AIME26 held-out: Evolver +2.6pp (per-seed CI>0); rescue 5 / regress 1 — 非交付焦点")
 
-E(exp_id="aime25-heldout-evolver", line="math/aime", model="deepseek-v3.2",
+E_excluded(exp_id="aime25-heldout-evolver", line="math/aime", model="deepseek-v3.2",
   method="Evolver best_skill",
   algorithm_version="skill_evolver_aime_v2.py",
   dataset="AIME25 (30 题, eval_k=8, 3 seeds)", eval_protocol="held-out, multi-seed vs S0",
-  skill_hash=None,
+  skill_hash=None, scope="excluded",
   result_files=files_in("results/aime/aime25_heldout"),
   key_result={"s0_mean_pass": 0.5933, "evolved_mean_pass": 0.6133, "delta_pp": 1.9, "per_seed_delta": [0.0,0.8,5.0],
-              "verdict": "weak (seed1 Δ=0)", "rescue": 3, "regress": 3},
+              "verdict": "weak (seed1 Δ=0)", "rescue": 3, "regress": 3, "scope_note": _AIME_SCOPE},
   budget={"calls": 720, "eval_k": 8, "seeds": 3}, status="completed",
-  conclusion="AIME25 held-out: Evolver +1.9pp (weak; seed1 Δ=0); rescue 3 / regress 3")
+  conclusion="[OUT-OF-SCOPE] AIME25 held-out: Evolver +1.9pp (weak; seed1 Δ=0); rescue 3 / regress 3 — 非交付焦点")
 
-E(exp_id="aime-token-budget-ablation", line="math/aime", model="deepseek-v3.2",
+E_excluded(exp_id="aime-token-budget-ablation", line="math/aime", model="deepseek-v3.2",
   method="Token budget ablation (cap 8192 vs 16384)",
   algorithm_version="—", dataset="AIME",
   eval_protocol="cap comparison",
-  skill_hash=None,
+  skill_hash=None, scope="excluded",
   result_files=files_in("results/aime/token_budget_ablation_aime"),
-  key_result={"verdict": "cap=8192 vs 16384 not significant; cap=8192 reasonable default"},
+  key_result={"verdict": "cap=8192 vs 16384 not significant; cap=8192 reasonable default", "scope_note": _AIME_SCOPE},
   budget={"calls": "n/a"}, status="completed",
-  conclusion="Token budget: cap=8192 is reasonable default (no significant diff vs 16384)")
+  conclusion="[OUT-OF-SCOPE] Token budget: cap=8192 is reasonable default — 非交付焦点")
 
 # ===== THINKING =====
 E(exp_id="thinking-flash-s0-k5-select71", line="thinking", model="deepseek-v4-flash",
@@ -410,6 +424,15 @@ manifest = {
         "verdict": "significant = CI lower > 0; not_sig = CI crosses 0",
     },
     "experiments": EXPS,
+    "excluded": [
+        {
+            "reason": "本次交付口径为 LiveMathBench + APPS-Plus；AIME 专属实验/结果/文档移出审查焦点。",
+            "policy": "原资产保留于仓库与包内，未删除（不得删除任何历史资产）。这些条目仍列于 experiments 中，标记 scope=excluded。",
+            "exp_ids": [e["exp_id"] for e in EXCLUDED],
+            "dirs": ["code/aime/", "results/aime/"],
+            "index_file": "EXCLUDED.json",
+        }
+    ] if EXCLUDED else [],
     "skill_hashes": skill_hashes,
     "retractions": [
         "GLM 'routed > SkillOpt significant' RETRACTED (2026-12-15): Soft arm was mislabeled as SkillOpt. True ordering: SkillOpt(0.686) > Routed(0.645) > S0 ≈ Soft.",

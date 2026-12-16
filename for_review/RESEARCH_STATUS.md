@@ -10,8 +10,10 @@
 **核心问题**：如何在不做模型参数梯度更新的前提下，通过优化上下文空间（prompt/skill）引导推理模型行为？
 
 **方法**：evolver 产出 skill → skill 作为 system prompt 被推理模型消费 → 评测打分（pass rate + bootstrap CI）→ 反馈驱动下一轮进化。两条线：
-- **数学线**（LiveMath/AIME）：DeepSeek-V3.2，facet 树进化，test106/select71 口径
+- **数学线**（LiveMathBench）：DeepSeek-V3.2，facet 树进化，test106/select71 口径
 - **代码线**（APPS-Plus）：Flash/Pro/GLM，SkillOpt 式整段重写 + Net/Soft/Routed 门控，test2765 口径
+
+> 交付口径为上述两线。AIME 专属实验/结果/文档已移出审查焦点（原资产保留于仓库与包内，未删除，标记 `scope="excluded"`，见 `EXCLUDED.json`），仅作跨年旁注。
 
 ---
 
@@ -57,7 +59,7 @@
 | 线 | 比较 | 结果 | 状态 |
 |---|---|---|---|
 | 数学 | Run E +6.92 vs SkillOpt +7.23 | Evolver 略低 | [已证实] 无优势 |
-| 代码-Pro | Evolver +2.79 vs SkillOpt | Evolver 显著胜 | [已证实] p=1.5e-4 |
+| 代码-Pro | Evolver vs SkillOpt 两两 +2.79 / 三臂 +2.66 | Evolver 显著胜(同向) | [已证实] p=1.5e-4 (两两 n=2689) |
 | 代码-GLM | Routed(.645) vs 真SkillOpt(.686) −4.22 | SkillOpt 显著胜 | [已证实] p=1.7e-6 |
 | 代码-Pro | SkillOpt −1.82 vs S₀ | SkillOpt 显著低于 S₀ | [已证实] p=0.015 |
 
@@ -187,7 +189,7 @@
 | 模型 | Evolver vs S₀ | SkillOpt vs S₀ | Evolver vs SkillOpt |
 |---|---|---|---|
 | Flash | +2.68pp (显著) | −1.70pp (显著↓, 全量2765 p=3.3e-8) | Evolver 胜 (+4.38) |
-| Pro | +0.79pp (n.s.) | −1.82pp (显著↓) | Evolver 胜 (+2.79) |
+| Pro | +0.79pp (n.s.) | −1.82pp (显著↓) | Evolver 胜 (+2.79 两两 / +2.66 三臂) |
 | GLM | SkillOpt vs S₀ +8.83pp (显著) | — | Routed −4.22 (SkillOpt胜) |
 
 **可成立结论**：[已证实] **无跨模型一致性**。Flash/Pro 上 Evolver ≥ SkillOpt；GLM 上 SkillOpt >> Routed。SkillOpt 在 Pro 上显著有害，在 GLM 上显著有益。方法效果高度依赖模型，无法给出统一结论。

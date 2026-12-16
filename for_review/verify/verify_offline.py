@@ -186,10 +186,18 @@ if pro_s0 and pro_so:
         d_ev_so, n1 = _dp(pro_so, pro_ev)
         d_ev_s0, n2 = _dp(pro_s0, pro_ev)
         d_so_s0, n3 = _dp(pro_s0, pro_so)
-        print(f"  Pro Δ Evolver−SkillOpt={d_ev_so:+.2f} (README +2.79) | Evolver−S0={d_ev_s0:+.2f} (README +0.79) | SkillOpt−S0={d_so_s0:+.2f} (README −1.82)")
-        check("2f3. Pro evol−skillopt +2.79", abs(d_ev_so - 2.79) < 0.05 and n1 == 2689, f"{d_ev_so:+.2f}")
-        check("2f4. Pro evol−s0 +0.79", abs(d_ev_s0 - 0.79) < 0.05 and n2 == 2673, f"{d_ev_s0:+.2f}")
-        check("2f5. Pro skillopt−s0 −1.82", abs(d_so_s0 + 1.82) < 0.05 and n3 == 2688, f"{d_so_s0:+.2f}")
+        # three-arm common-valid set (agent_ok != False 交集) — README §3.3.3 triple-set n=2672, +2.66
+        def _valid(c):
+            return {k for k, v in c.items() if isinstance(v, dict) and v.get("agent_ok") is not False}
+        tri = _valid(pro_s0) & _valid(pro_ev) & _valid(pro_so)
+        def _hard_rate(c, ks):
+            return sum(_hard(c[k]) for k in ks) / len(ks)
+        d_ev_so_tri = (_hard_rate(pro_ev, tri) - _hard_rate(pro_so, tri)) * 100
+        print(f"  Pro Δ Evolver−SkillOpt={d_ev_so:+.2f} (README +2.79) | Evolver−S0={d_ev_s0:+.2f} (README +0.79) | SkillOpt−S0={d_so_s0:+.2f} (README −1.82) | triple-set n={len(tri)} Evolver−SkillOpt={d_ev_so_tri:+.2f} (README +2.66)")
+        check("2f3. Pro evol−skillopt +2.79 (pairwise n=2689)", abs(d_ev_so - 2.79) < 0.05 and n1 == 2689, f"{d_ev_so:+.2f}")
+        check("2f4. Pro evol−s0 +0.79 (pairwise n=2673)", abs(d_ev_s0 - 0.79) < 0.05 and n2 == 2673, f"{d_ev_s0:+.2f}")
+        check("2f5. Pro skillopt−s0 −1.82 (pairwise n=2688)", abs(d_so_s0 + 1.82) < 0.05 and n3 == 2688, f"{d_so_s0:+.2f}")
+        check("2f6. Pro evol−skillopt +2.66 (three-arm n=2672)", abs(d_ev_so_tri - 2.66) < 0.05 and len(tri) == 2672, f"{d_ev_so_tri:+.2f}")
 
 # 2g. Flash Evolver +2.68pp vs S0 (from packaged flash_audit recompute table)
 fa = load_cache("results/crossmodel_appsplus/flash/flash_baseline/flash_audit.json")

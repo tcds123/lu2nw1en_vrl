@@ -213,7 +213,8 @@ flowchart TD
 
 → **Pro 排序：Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。证据：`results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/`（`verify_offline.py` CHECK 2f）；Evolver arm 实际消费的 skill = `skill_iter3.md`（3525B，源码 `deepseek-v4-pro/formal_test/evolved_arm_skill/`）。
 
-> **两两有效集 vs 三臂共同有效集**（2026-12-16 离线复算自三份 test cache）：上表每行用各自的两两共同题（n=2673/2688/2689），题集不同不可直接相减。三臂**共同有效集 n=2672** 上：S₀ 2130/2672=**0.7972**、Evolver 2151/2672=**0.8050**、SkillOpt 2080/2672=**0.7784** → Evolver>S₀>SkillOpt 在三臂同题下**同样成立**，且 Evolver−S₀ 仍仅 +0.78pp（≈同题下与两两估计 +0.79 一致）。rescue/regress（配对）：Evolver vs S₀ 179救/158退（净+21）；SkillOpt vs S₀ 169救/218退（净−49）；Evolver vs SkillOpt 229救/154退（净+75）。
+> **⚠️ 两两共同集 vs 三臂共同集（2026-12-16 离线复算，严格区分）。** 上表每行用**各自两两共同集**：Evolver-vs-SkillOpt n=**2689**、Evolver-vs-S₀ n=**2673**、SkillOpt-vs-S₀ n=**2688**——三者题集不同，**不可直接相减**；其中 **+2.79pp 是 Evolver-vs-SkillOpt 两两集 n=2689 上的值**，不能当作三臂同题口径。
+> 在**三臂共同有效集 n=2672**（三份 `_recover_20261214` cache 的 `agent_ok≠False` 交集）上逐题重算：S₀ 2130/2672=**0.7972**、Evolver 2151/2672=**0.8050**、SkillOpt 2080/2672=**0.7784** → **Evolver−SkillOpt = +2.66pp**，Evolver−S₀ = +0.79pp，SkillOpt−S₀ = −1.87pp；排序 Evolver>S₀>SkillOpt 在三臂同题下仍成立。注意：`formal_test/`（非 `_recover` 目录）的 cache 交集更小（n=2651，Evolver−SkillOpt +2.68），三臂口径**一律以 `_recover_20261214` 的 n=2672 为准**（与 `offline_check.py` B 段同源）。rescue/regress（三臂集配对）：Evolver vs S₀ 179救/158退（净+21）；SkillOpt vs S₀ 167救/217退（净−50）；Evolver vs SkillOpt 223救/152退（净+71）。
 ⚠️ `deepseek-v4-pro/rq3c_paired_report.json` 为 `BLOCKED`（缺 71 题，Issue #122），**勿引用**。
 
 ### 3.3.4 APPS-Plus code × Flash（thinking-off）
@@ -231,7 +232,9 @@ flowchart TD
 
 **结果解释边界（§五.9）**：Flash 上 **Evolver arm1 相对 S₀ 的真实正向收益（+2.68pp, 275救/201退, McNemar p=8.0e-4；剔除 15 道 guarded_fail 缺陷题后 +2.69pp, 273救/199退）成立**，其意义**独立于 SkillOpt**。SkillOpt 在 Flash 全量上低于 S₀（0.7074<0.7244）是**另一方法在弱基线上的失败**，**不能**用来解释或否定 Evolver 的 +2.68pp——Evolver 的正收益来自它自己的逐题救回，而非"SkillOpt 退化"的镜像。
 
-### 3.3.5 AIME（跨年泛化，held-out）
+### 3.3.5 AIME（跨年泛化，held-out）— ⚠️ 交付口径外（旁注）
+
+> **本小节超出本次交付口径（仅 LiveMathBench + APPS-Plus）。** AIME 专属实验、结果与文档已**移出审查焦点**，但**原资产全部保留于仓库与包内，未删除**。这些数字仅供叙述连贯/provenance 参考，**不构成研究焦点或结论依据**。索引见 `EXCLUDED.json`；MANIFEST 中对应条目标记 `scope="excluded"`。
 
 | 年份 | S₀ | Evolved | Δ(pp) | per-seed | rescue/regress | n | 证据 |
 |---|---|---|---|---|---|---|---|
@@ -270,7 +273,7 @@ flowchart TD
 
 | 档 | 结论 | 依据 |
 |---|---|---|
-| **① 完全支持** | 训练-free skill 进化在 math(code 的 seed42 设置) 上显著 > S₀ | Run B +6.60/E +6.92/G₃ +5.66/LEAF2 +8.18（test106）；Pro Evolver vs SkillOpt +2.79；Flash Evolver vs S₀ +2.68 |
+| **① 完全支持** | 训练-free skill 进化在 math(code 的 seed42 设置) 上显著 > S₀ | Run B +6.60/E +6.92/G₃ +5.66/LEAF2 +8.18（test106）；Pro Evolver vs SkillOpt +2.79（两两 n=2689；三臂 n=2672 为 +2.66）；Flash Evolver vs S₀ +2.68 |
 | **① 完全支持** | "Thinking 不可用"是字段写法 + 非流式伪影 | rootcause 各文件 + 修复后 Flash Thinking 可结束可评分 |
 | **② 部分/未验证** | 知识积累（Q3）：失败模式沉淀为 skill 后有增量收益 | LEAF1/LEAF2/G₃ 的 skill diff 可读，但共享基线下无区分；无受控"沉淀 vs 不沉淀"对照 |
 | **② 部分/未验证** | 叶级技能优于全局终点 | 单基线 G₃+5.66→G₄+0.94 支持，但共享基线后 G₃/G₄ CI 跨 0；`select_exclude_train` 缺陷使口径不纯 |
@@ -472,7 +475,7 @@ flowchart TD
 
 ```bash
 cd for_review
-python3 verify/verify_offline.py     # 统计复算 + 树血统 + 配对：27 项 PASS
+python3 verify/verify_offline.py     # 统计复算 + 树血统 + 配对：28 项 PASS
 python3 -I verify/offline_check.py   # 完整性/符号链接/绝对路径/敏感信息：29 PASS / 0 FAIL / 1 SKIP（SKIP=SEC3 对 63 处 /data/zhuldz 硬编码的逐条人工核对）
 ```
 
@@ -485,7 +488,7 @@ python3 -I verify/offline_check.py   # 完整性/符号链接/绝对路径/敏�
 for_review/
 ├── README.md                    ← 本文件（主文档）
 ├── REVIEW_HANDOFF.md            ← ChatGPT 二审交接书
-├── MANIFEST.json                ← 34 实验 + skill hash + 撤回表
+├── MANIFEST.json                ← 34 实验（31 in-scope + 3 AIME excluded）+ skill hash + 撤回表
 ├── ALGORITHM_MATH.md / ALGORITHM_APPSPLUS.md   ← 逐行算法
 ├── RESEARCH_STATUS.md / OPEN_QUESTIONS.md / CASE_STUDIES.md / SECURITY_NOTES.md
 ├── archive/20261202/            ← 旧版归档
@@ -539,7 +542,7 @@ MANIFEST 中 `running-v32-s0-arm`→`completed`（产物已在包内）、`runni
 |---|---|---|
 | 主线 | 单链 patch 进化器 | **facet 树 + 持久化树**（但 §3.5 显示复杂机制无效） |
 | LiveMath | Run A–E + SkillOpt | + Run F + 中间 skill 补评 + 共享基线更正 |
-| 跨模型 | Pro −0.71pp（旧） | **Pro: Evolver ≈ S₀ > SkillOpt（+2.79 显著）**；GLM 真排序更正 |
+| 跨模型 | Pro −0.71pp（旧） | **Pro: Evolver ≈ S₀ > SkillOpt（+2.79 显著；三臂 +2.66）**；GLM 真排序更正 |
 | Thinking | "Flash 全截断=推理太长" | **撤回**：字段 bug + 非流式 |
 | 结构 | 散落 | 集中 process_evidence/ + 主文档 README + REVIEW_HANDOFF + 离线复核 |
 

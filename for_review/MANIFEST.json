@@ -1,6 +1,6 @@
 {
   "package_version": "2026-12-15",
-  "generated_at": "2026-12-16T14:09:37+0800",
+  "generated_at": "2026-12-16T14:33:59+0800",
   "description": "Unified experiment index for the Skill self-evolution review package. Every experiment links to result files with sha256 hashes. Numbers from result files where present; from docs/weekly_report_20261215.md for runs whose primary archive is not in the package (noted in key_result.note).",
   "protocol_legend": {
     "test106": "LiveMath independent test set (106 items, k=3) — DO NOT mix with select71",
@@ -692,8 +692,16 @@
       "skill_hash": null,
       "result_files": [
         {
-          "path": "results/crossmodel_appsplus/deepseek-v4-pro/rq3c_paired_report.json",
-          "sha256": "06a6bd1488d1a4c48269aebc1ac1c391337a04dcf4174089f8969c691c80432f"
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/test_s0_cache.json",
+          "sha256": "77f3c63195f3830b7d75eb871c26ec618cab44d1af997ea49b0a2705c89b4a9c"
+        },
+        {
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/arm_evolved_test_cache.json",
+          "sha256": "f0feb6b56943ec670092ca0865a8028f35868395d410b63c548cd86b840bcad1"
+        },
+        {
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/arm_skillopt_test_cache.json",
+          "sha256": "9f104b67d10bf1c9b193eef356a518840ccd687c373f411d5ce3cabc01954b26"
         },
         {
           "path": "results/crossmodel_appsplus/deepseek-v4-pro/rq3c_missing_sensitivity.json",
@@ -708,7 +716,13 @@
             4.2
           ],
           "p": 0.00015,
-          "verdict": "strong"
+          "verdict": "strong",
+          "scope": "pairwise n=2689"
+        },
+        "evolver_vs_skillopt_triple_set": {
+          "delta_pp": 2.66,
+          "n": 2672,
+          "scope": "three-arm common-valid (S0 2130 / Evolver 2151 / SkillOpt 2080)"
         },
         "evolver_vs_s0": {
           "delta_pp": 0.79,
@@ -717,7 +731,8 @@
             2.13
           ],
           "p": 0.28,
-          "verdict": "n.s."
+          "verdict": "n.s.",
+          "scope": "pairwise n=2673"
         },
         "skillopt_vs_s0": {
           "delta_pp": -1.82,
@@ -726,15 +741,17 @@
             -0.37
           ],
           "p": 0.0146,
-          "verdict": "significant↓"
+          "verdict": "significant↓",
+          "scope": "pairwise n=2688"
         },
-        "ordering": "Evolver(0.805) ≈ S0(0.797) > SkillOpt(0.777)"
+        "ordering": "Evolver(0.805) ≈ S0(0.797) > SkillOpt(0.777)",
+        "note": "All deltas recomputed offline from formal_test/_recover_20261214/ per-item caches. rq3c_paired_report.json is BLOCKED (missing 71 items, Issue #122) — DO NOT cite."
       },
       "budget": {
         "calls": 0
       },
       "status": "completed",
-      "conclusion": "Pro: Evolver significant > SkillOpt (+2.79pp); Evolver only ties S0; SkillOpt significantly < S0"
+      "conclusion": "Pro: Evolver significant > SkillOpt (+2.79 pairwise n=2689 / +2.66 three-arm n=2672); Evolver only ties S0; SkillOpt significantly < S0"
     },
     {
       "exp_id": "appsplus-glm-s0-test2765",
@@ -928,6 +945,7 @@
       "dataset": "AIME26 (30 题, eval_k=8, 3 seeds)",
       "eval_protocol": "held-out, multi-seed vs S0",
       "skill_hash": "e00ed96a",
+      "scope": "excluded",
       "result_files": [
         {
           "path": "results/aime/aime26_heldout/run_20261123_092345/aime25_eval.json",
@@ -1053,7 +1071,8 @@
         ],
         "verdict": "per-seed CI not cross 0",
         "rescue": 5,
-        "regress": 1
+        "regress": 1,
+        "scope_note": "超出本次交付口径（仅 LiveMathBench + APPS-Plus）；原资产保留于仓库，未删除。仅供旁注/provenance，不在审查焦点内。见 EXCLUDED.json。"
       },
       "budget": {
         "calls": 720,
@@ -1061,7 +1080,7 @@
         "seeds": 3
       },
       "status": "completed",
-      "conclusion": "AIME26 held-out: Evolver +2.6pp (per-seed CI>0); rescue 5 / regress 1"
+      "conclusion": "[OUT-OF-SCOPE] AIME26 held-out: Evolver +2.6pp (per-seed CI>0); rescue 5 / regress 1 — 非交付焦点"
     },
     {
       "exp_id": "aime25-heldout-evolver",
@@ -1072,6 +1091,7 @@
       "dataset": "AIME25 (30 题, eval_k=8, 3 seeds)",
       "eval_protocol": "held-out, multi-seed vs S0",
       "skill_hash": null,
+      "scope": "excluded",
       "result_files": [
         {
           "path": "results/aime/aime25_heldout/run_20261120_101748/aime25_eval.json",
@@ -1201,7 +1221,8 @@
         ],
         "verdict": "weak (seed1 Δ=0)",
         "rescue": 3,
-        "regress": 3
+        "regress": 3,
+        "scope_note": "超出本次交付口径（仅 LiveMathBench + APPS-Plus）；原资产保留于仓库，未删除。仅供旁注/provenance，不在审查焦点内。见 EXCLUDED.json。"
       },
       "budget": {
         "calls": 720,
@@ -1209,7 +1230,7 @@
         "seeds": 3
       },
       "status": "completed",
-      "conclusion": "AIME25 held-out: Evolver +1.9pp (weak; seed1 Δ=0); rescue 3 / regress 3"
+      "conclusion": "[OUT-OF-SCOPE] AIME25 held-out: Evolver +1.9pp (weak; seed1 Δ=0); rescue 3 / regress 3 — 非交付焦点"
     },
     {
       "exp_id": "aime-token-budget-ablation",
@@ -1220,6 +1241,7 @@
       "dataset": "AIME",
       "eval_protocol": "cap comparison",
       "skill_hash": null,
+      "scope": "excluded",
       "result_files": [
         {
           "path": "results/aime/token_budget_ablation_aime/2026-11-23_09-52/aime24_partial.json",
@@ -1239,13 +1261,14 @@
         }
       ],
       "key_result": {
-        "verdict": "cap=8192 vs 16384 not significant; cap=8192 reasonable default"
+        "verdict": "cap=8192 vs 16384 not significant; cap=8192 reasonable default",
+        "scope_note": "超出本次交付口径（仅 LiveMathBench + APPS-Plus）；原资产保留于仓库，未删除。仅供旁注/provenance，不在审查焦点内。见 EXCLUDED.json。"
       },
       "budget": {
         "calls": "n/a"
       },
       "status": "completed",
-      "conclusion": "Token budget: cap=8192 is reasonable default (no significant diff vs 16384)"
+      "conclusion": "[OUT-OF-SCOPE] Token budget: cap=8192 is reasonable default — 非交付焦点"
     },
     {
       "exp_id": "thinking-flash-s0-k5-select71",
@@ -1396,6 +1419,22 @@
       },
       "status": "abandoned",
       "conclusion": "GLM NB v2-full: ABANDONED at iter1 (user decision). Not a completed three-arm result."
+    }
+  ],
+  "excluded": [
+    {
+      "reason": "本次交付口径为 LiveMathBench + APPS-Plus；AIME 专属实验/结果/文档移出审查焦点。",
+      "policy": "原资产保留于仓库与包内，未删除（不得删除任何历史资产）。这些条目仍列于 experiments 中，标记 scope=excluded。",
+      "exp_ids": [
+        "aime26-heldout-evolver",
+        "aime25-heldout-evolver",
+        "aime-token-budget-ablation"
+      ],
+      "dirs": [
+        "code/aime/",
+        "results/aime/"
+      ],
+      "index_file": "EXCLUDED.json"
     }
   ],
   "skill_hashes": {

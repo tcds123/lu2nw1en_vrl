@@ -1,0 +1,32 @@
+{
+  "package_version": "2026-12-15",
+  "policy": "本次交付口径为 LiveMathBench（math 线）+ APPS-Plus（code 线）。AIME 专属实验、结果与文档移出审查焦点，但原资产全部保留于仓库与包内，未删除（不得删除任何历史资产）。阅读者可将本文件及 MANIFEST.json 中 scope=excluded 的条目视为‘旁注/provenance’，不构成研究焦点或结论依据。",
+  "excluded_experiments": [
+    {
+      "exp_id": "aime26-heldout-evolver",
+      "line": "math/aime",
+      "result_dir": "results/aime/aime26_heldout/",
+      "summary": "AIME26 held-out: Evolver +2.6pp (per-seed CI>0); rescue 5 / regress 1"
+    },
+    {
+      "exp_id": "aime25-heldout-evolver",
+      "line": "math/aime",
+      "result_dir": "results/aime/aime25_heldout/",
+      "summary": "AIME25 held-out: Evolver +1.9pp (weak; seed1 Δ=0); rescue 3 / regress 3"
+    },
+    {
+      "exp_id": "aime-token-budget-ablation",
+      "line": "math/aime",
+      "result_dir": "results/aime/token_budget_ablation_aime/",
+      "summary": "Token budget cap 8192 vs 16384 not significant; cap=8192 reasonable default"
+    }
+  ],
+  "excluded_code": [
+    "code/aime/skill_evolver_aime_v2.py",
+    "code/aime/tf_global_v2_aime.py"
+  ],
+  "shared_dependencies_retained": [
+    "code/skillopt_core/ (vendored multi-env 库整体保留；envs/__init__.py 为空，各 env 独立可导入，LiveMath/code 路径不依赖 envs/aime；envs/aime 随库一并保留、未删除，但非必需依赖)"
+  ],
+  "docs_note": "README §3.3.5 / REVIEW_HANDOFF §3.3 保留 AIME 跨年旁注以维持叙述完整，但已标注为交付口径外。"
+}

@@ -30,7 +30,7 @@ for_review/
 ├── OPEN_QUESTIONS.md         ← 算法反思/冗余机制/成本/新假设
 ├── ONE_MONTH_PLAN.md         ← 一个月研究规划（Day1–30）
 ├── CASE_STUDIES.md           ← 4 个单 run 深挖案例
-├── MANIFEST.json             ← 34 实验清单 + 3 撤回 + skill 哈希
+├── MANIFEST.json             ← 34 实验清单（31 in-scope + 3 AIME excluded）+ 3 撤回 + skill 哈希
 ├── SECURITY_NOTES.md         ← 凭据/路径审计
 ├── REVIEW_HANDOFF.md         ← 本文件
 ├── ALGORITHM_MATH.md         ← 数学线算法逐行（file:line）
@@ -48,7 +48,7 @@ for_review/
 
 | 核验 | 命令 | 实测结果 |
 |---|---|---|
-| 统计复算 + 树血统 + 配对 | `python3 verify/verify_offline.py` | **27 passed / 0 failed** |
+| 统计复算 + 树血统 + 配对 | `python3 verify/verify_offline.py` | **28 passed / 0 failed** |
 | 完整性/符号链接/绝对路径/敏感信息 | `python3 -I verify/offline_check.py` | **29 PASS / 0 FAIL / 1 SKIP**（SKIP=SEC3：63 处 `/data/zhuldz` 硬编码需运行时调整） |
 
 - 两脚本均 `PKG = Path(__file__).resolve().parent.parent`，纯包内相对路径，不读原仓库。
@@ -85,7 +85,7 @@ for_review/
 | `README.md` L406 | `23 PASS + 1 known-skip` → **`29 PASS / 0 FAIL / 1 SKIP`** | 旧计数来自脚本早期版本，**本次实跑为 29**；已核实 |
 | `RESEARCH_STATUS.md` | GLM 四臂拆分（注①）、Flash/Pro 口径更正 | 旧"Routed>SkillOpt"源于 Soft 误标，撤销 |
 | `OPEN_QUESTIONS.md` | 机制是否有效逐一标证据等级 | 明确"未证"机制 |
-| `MANIFEST.json` | 34 实验 + 3 撤回 + skill 哈希 | 可机器核对的清单 |
+| `MANIFEST.json` | 34 实验（31 in-scope + 3 AIME excluded）+ 3 撤回 + skill 哈希 | 可机器核对的清单 |
 | `paper_results/README.md` | 顶部加"旧快照/已更正"标注并逐项列前后差异 | 保留历史证据、不删原始 |
 | `skills/skillopt_p0d_785ad8170f2a.md` | 复制 `best_skill.md` 全文（md5 785ad8170f2a） | 原仅存不可复现的 `cand_md5 94031ea359d` |
 | `verify/` | `verify_offline.py`、`offline_check.py`、`make_glm_paired.py`、`build_manifest.py` | 给二审一套可复算的工具 |
@@ -154,7 +154,7 @@ for_review/
 | Evolver vs S₀ | +0.79 | [−0.52,+2.13] | 0.28 | 2673 | n.s. |
 | SkillOpt vs S₀ | **−1.82** | [−3.27,−0.37] | 0.0146 | 2688 | **显著↓**（169救/218退） |
 
-排序：**Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。`deepseek-v4-pro/rq3c_paired_report.json` 为 BLOCKED（缺 71 题，Issue #122）**勿引用**；以 `deepseek-v4-pro/formal_test/_recover_20261214/` 复算为准。
+排序：**Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。⚠️ 上表每行是**各自两两共同集**（n=2689/2673/2688，不可直接相减）；**+2.79 是 Evolver-vs-SkillOpt 两两集 n=2689 值**，三臂共同集 n=2672 上为 **+2.66pp**（S₀ 2130/Evolver 2151/SkillOpt 2080），详见 README §3.3.3。`deepseek-v4-pro/rq3c_paired_report.json` 为 BLOCKED（缺 71 题，Issue #122）**勿引用**；以 `deepseek-v4-pro/formal_test/_recover_20261214/` 复算为准。
 
 **Flash（thinking-off）**（README §3.3.4）
 
@@ -167,7 +167,9 @@ for_review/
 
 → Flash 全量下 **SkillOpt ≤ S₀**；Evolver>SkillOpt 是"SkillOpt 有害"而非"Evolver 强"。
 
-### 3.3 AIME（跨年 held-out）
+### 3.3 AIME（跨年 held-out）— ⚠️ 交付口径外（旁注）
+
+> 本次交付口径为 LiveMathBench + APPS-Plus；AIME 实验/结果/文档已移出审查焦点，原资产保留于仓库与包内（未删除）。下列数字仅作旁注，不作为结论依据。见 `EXCLUDED.json`。
 
 | 年份 | Δ(pp) | 状态 |
 |---|---|---|
@@ -200,7 +202,7 @@ for_review/
 | GLM 原始 Net 三轮 | `outputs/rq3/xmodel_evolver_glm_netgate_20261206/run_20261207_012501/` | GLM Net（历史经验链审计源） |
 
 ### 3.6 状态总览（MANIFEST.json）
-34 实验 = 33 completed（含 V3.2 S₀ 65 题，产物已入包）+ 1 abandoned（GLM NB v2-full）；分线 math/livemath 15、code/appsplus 12、thinking 4、math/aime 3。**3 项撤回**：① GLM Routed>SkillOpt；② Flash Thinking 全截断=推理长；③ LEAF2 最好。
+34 实验 = 33 completed（含 V3.2 S₀ 65 题，产物已入包）+ 1 abandoned（GLM NB v2-full）；分线 math/livemath 15、code/appsplus 12、thinking 4、math/aime 3（**3 条 AIME 标记 scope=excluded，交付口径外，原资产保留未删**）。**3 项撤回**：① GLM Routed>SkillOpt；② Flash Thinking 全截断=推理长；③ LEAF2 最好。
 
 ---
 
@@ -240,7 +242,7 @@ evolver ──产出──> skill(system prompt) ──喂给──> 推理模�
 
 ### 5.1 可写进论文（强/中证据）
 1. **训练-free skill 进化能显著 > S₀**：math（Run B +6.60 / Run E +6.92 / G₃/LEAF1/LEAF2）；code（GLM SkillOpt +8.83、Routed +4.67；Flash Evolver +2.68）。[强]
-2. **Pro 上 Evolver 显著 > SkillOpt（+2.79, p=1.5e-4）**，但仅持平 S₀。[强比较，弱绝对]
+2. **Pro 上 Evolver 显著 > SkillOpt（+2.79 两两 n=2689 / +2.66 三臂 n=2672, p=1.5e-4）**，但仅持平 S₀。[强比较，弱绝对]
 3. **Routed 门控对回归结构性盲目**（代码 + 配对证据）。[强]
 4. **Thinking 不可用 = 字段 bug**。[强]
 5. **复杂机制（expand/overlay/crossover/树）本周期无贡献**（0 采纳/0 pass/结构封死）。[强，但为"本周期/本设置"负结果]
@@ -335,7 +337,7 @@ evolver ──产出──> skill(system prompt) ──喂给──> 推理模�
 ```
 $ python3 verify/verify_offline.py
   ✅ PASS 4c. Run F candidates (n00033+) share fork parent: {'n00032_0c05cbd8a8'}
-  27 passed, 0 failed, out of 27 checks
+  28 passed, 0 failed, out of 28 checks
 
 $ python3 -I verify/offline_check.py
   ✅ SEC1 密钥 — 无明文 msk-key
@@ -446,12 +448,13 @@ $ python3 -I verify/offline_check.py
 - 生成脚本 `verify/build_manifest.py` 曾会把 GLM soft cache 自动派生为不存在的 `soft/arm_skillopt_test_cache.json`、并把 SkillOpt 指错文件 → 已修（详见 `docs/phase2_issues.md` 新增条目）。
 
 ### 12.6 最新进展与方向（与 README §3.8 一致，不自创）
-- **已确定**：复杂机制（prune/overlay 等）在同预算下无效；跨模型门控不一致；成本倒挂；GLM 真排序 SkillOpt>Routed>S₀≈Soft。
+- **已确定**：跨模型门控不一致（GLM：SkillOpt 最强；Pro：SkillOpt 显著低于 S₀；两者同向证据、异向排序）；GLM 真排序 SkillOpt>Routed>S₀≈Soft（[已证实]）。复杂机制（facet 树/持久化树/多算子/crossover）在**本周期/本设置**下**无正证据**支撑为核心贡献（0 采纳、结构封死、strengthen 从未启用、Global Inherit 无独立消融、Run F 12/12 KEEP）——措辞边界："本周期/本设置负结果"，非"任何设置下必然无效"。
+- **成本倒挂**：N3 v3/Redesign 40,250 calls、+0.94pp（≈269 calls/pp）——这是**由 calls/pp 算术得出的成本-效果观察**，属实验观察而非"普遍定论"；最大预算 +0.94 本身为横跨两种预算的最小增益，口径与预算外推见 README §3.7/§3.4。
 - **在探索**：thinking 线三臂（Flash/GLM/V3.2 可用性协议，12-15/16 产物在 `results/thinking_3arm`）；meta/non-meta 边界（仅证明 non-meta 未证，未证机制）。
 - **已放弃**：GLM NB v2-full（iter1 停滞，用户决定不复跑）；防截断线主动进化（trunc_gate 仅作被动门）；Pro evolver 续跑。
 
 ### 12.7 离线复核结果（真实输出）
-- `verify/verify_offline.py`：**27 passed / 0 failed / 27**。
+- `verify/verify_offline.py`：**28 passed / 0 failed / 28**（含 2f6 Pro 三臂集 +2.66 n=2672 新增核对）。
 - `verify/offline_check.py`：**通过 29 / 失败 0 / 跳过 1**（SEC3 绝对路径 63 处为已知 config `_base_`，运行时调整；端到端复现因需 API+权重标为不可用）。
 - `MANIFEST` 重生成：34 实验，9 skill 哈希，**0 个空 result_file 哈希**；相对人工校正态仅 9 处（均列入 §12.4/12.5 的刻意改进），已逐项确认非回归。
 

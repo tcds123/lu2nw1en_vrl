@@ -191,6 +191,8 @@ iter2 三臂同向，但 routed 报 +0.068 vs net +2 题 → 量级差 34 倍。
 | Evolver vs S₀ | +0.79 | [−0.52, +2.13] | 0.28 | n.s. |
 | SkillOpt vs S₀ | −1.82 | [−3.27, −0.37] | 0.015 | 显著↓ |
 
+> 上表 **Evolver vs SkillOpt +2.79** 是**两两共同集 n=2689** 上的值；在**三臂共同集 n=2672** 上幅值为 **+2.66pp**（S₀ 2130/Evolver 2151/SkillOpt 2080）。两者均显著同向，但**不可混用**，详见 README §3.3.3。
+
 → Pro 排序：**Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。Evolver 显著胜 SkillOpt，但仅与 S₀ 持平。
 
 ⚠️ **缺失说明**：Pro iter1 的逐题 `net_val_iter1.jsonl`（390 行）在本包中未单独保留（仅存于 `outputs/rq3/_gate_study/` 的离线重构 JSON）。rescue=30/regress=33 的逐题归属无法在本包内独立复算。
