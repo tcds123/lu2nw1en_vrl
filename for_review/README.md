@@ -7,7 +7,7 @@
 
 ## 0. 一句话现状
 
-训练-free 的"skill 自进化"（不动模型参数，只优化作为 system prompt 的 skill 文本）在 **LiveMath（数学推理）× DeepSeek-V3.2** 与 **APPS-Plus（代码生成）× GLM-5.2 / DeepSeek-V4-Pro / Flash** 上都能比 S₀ 基线**显著**提升，并且在 Pro 上 Evolver 显著胜出 **SkillOpt** 这个强基线（Evolver vs SkillOpt **+2.79pp，p=0.00015，显著**）。但须区分 Pro 上两条独立证据：(a) **Evolver vs SkillOpt +2.79pp（p=0.00015）显著**；(b) **Evolver vs S₀ +0.79pp（p=0.28）未显著**——Pro 上 Evolver 相对 S₀ 仅是数值略高、未达显著，排序为 Evolver ≈ S₀ > SkillOpt（赢 SkillOpt 来自 SkillOpt 自身显著低于 S₀，不来自 Evolver 显著高于 S₀）。此外：(1) 在 LiveMath 上 Evolver 相对 SkillOpt **没有可证优势**；(2) 复杂机制（facet 树、持久化树、Global Inherit、多算子、crossover）在本周期**几乎全部失效或结构性封死**，数学线上真正起作用的只是"在累积 skill 上做局部 patch + 贪心/CI 接受"（注意：APPS-Plus 主线是**整段重写**，机制不同，见 §3.2.0）；(3) 跨模型信号**不一致**（GLM：SkillOpt 最强；Pro：SkillOpt 反而显著低于 S₀）。**一句话：能显著超 S₀，且在部分设置上显著超 SkillOpt（但 Pro 上超 SkillOpt 主要因 SkillOpt 退化，Evolver 自身未显著超 S₀）；机制复杂度没有换来效果，跨模型没收敛。**
+训练-free 的"skill 自进化"（不动模型参数，只优化作为 system prompt 的 skill 文本）在 **LiveMath（数学推理）× DeepSeek-V3.2** 与 **APPS-Plus（代码生成）× GLM-5.2 / Flash** 上都能比 S₀ 基线**显著**提升（Pro 上 Evolver vs S₀ 仅 +0.79pp、p=0.28 未显著），并且在 Pro 上 Evolver 显著胜出 **SkillOpt** 这个强基线（Evolver vs SkillOpt **+2.79pp，p=0.00015，显著**）。但须区分 Pro 上两条独立证据：(a) **Evolver vs SkillOpt +2.79pp（p=0.00015）显著**；(b) **Evolver vs S₀ +0.79pp（p=0.28）未显著**——Pro 上 Evolver 相对 S₀ 仅是数值略高、未达显著，排序为 Evolver ≈ S₀ > SkillOpt（赢 SkillOpt 来自 SkillOpt 自身显著低于 S₀，不来自 Evolver 显著高于 S₀）。此外：(1) 在 LiveMath 上 Evolver 相对 SkillOpt **没有可证优势**；(2) 复杂机制（facet 树、持久化树、Global Inherit、多算子、crossover）在本周期**几乎全部失效或结构性封死**，数学线上真正起作用的只是"在累积 skill 上做局部 patch + 贪心/CI 接受"（注意：APPS-Plus 主线是**整段重写**，机制不同，见 §3.2.0）；(3) 跨模型信号**不一致**（GLM：SkillOpt 最强；Pro：SkillOpt 反而显著低于 S₀）。**一句话：能显著超 S₀，且在部分设置上显著超 SkillOpt（但 Pro 上超 SkillOpt 主要因 SkillOpt 退化，Evolver 自身未显著超 S₀）；机制复杂度没有换来效果，跨模型没收敛。**
 
 ---
 
@@ -134,7 +134,7 @@ flowchart TD
 > **完整实验总表（含逐行 pass/Δ/CI/n/calls/证据路径）与 4 个案例研究已移至 `EXPERIMENTS.md`（结果的唯一权威源）。** 本节只给分层摘要与阅读指路，数字若与 EXPERIMENTS.md 冲突，以 EXPERIMENTS.md 与包内原始产物为准。
 
 - **3.3.1 LiveMath × DeepSeek-V3.2（test106, k=3）** → `EXPERIMENTS.md` 第一部分 3.3.1
-  - Evolver 多条线显著 > S₀（Run B +6.60 / Run E +6.92 / G₃ +5.66 / LEAF1/2 +5.66~+8.18，CI>0）；但点估计 SkillOpt **+7.23 最高**；共享基线后 LEAF2 无法与 G₁/G₃ 区分 → **Evolver 无可靠优势于 SkillOpt**。增益集中在 meta 子集（n46），非 meta 60 题 CI 全跨 0。Run E v3 温启动 0 晋升、无新增收益。
+  - Evolver 多条线显著 > S₀（Run B +6.60 / Run E +6.92 / G₃ +5.66 / LEAF1/2 +5.66~+8.18，CI>0）；但**排除回顾择优叶节点后的正式结果比较**中，点估计 SkillOpt **+7.23 最高**（LEAF2 +8.18 为历史 L2 补评的回顾择优叶节点，作不同基线批次旁证保留）；共享基线后 LEAF2 无法与 G₁/G₃ 区分 → **Evolver 无可靠优势于 SkillOpt**。增益集中在 meta 子集（n46），非 meta 60 题 CI 全跨 0。Run E v3 温启动 0 晋升、无新增收益。
 - **3.3.2 APPS-Plus × GLM-5.2（test2765, McNemar + bootstrap seed42）** → `EXPERIMENTS.md` 3.3.2
   - 排序 **SkillOpt(.686) > Routed(.645) > S₀(.596) ≈ Soft(.593)**；Routed vs SkillOpt −4.22（旧"Routed > SkillOpt"已撤回：Soft 误标）。
 - **3.3.3 APPS-Plus × DeepSeek-V4-Pro（三臂）** → `EXPERIMENTS.md` 3.3.3
@@ -171,7 +171,7 @@ flowchart TD
 
 ### A. 与强基线（SkillOpt）的差距
 
-- **现象**：LiveMath test106 上 SkillOpt +7.23 是最高点估计，Evolver 各线 +5.66~+6.92 更低；Pro 上反转（Evolver+2.79 胜），GLM 上又反转（SkillOpt+8.83 大幅胜）。**三个模型三种排序**。
+- **现象**：LiveMath test106 上，**排除回顾择优叶节点后的正式结果比较**中 SkillOpt +7.23 是最高点估计，Evolver 各线 +5.66~+6.92 更低；Pro 上反转（Evolver+2.79 胜），GLM 上又反转（SkillOpt+8.83 大幅胜）。**三个模型三种排序**。
 - **证据**：`results/livemath_v32/` 与 `results/crossmodel_appsplus/{glm,pro}/`；verify CHECK 2b2/2f。
 - **确定事实**：在 LiveMath 上没有 Evolver > SkillOpt 的可靠证据；Pro 上有 Evolver > SkillOpt 显著。
 - **不确定原因**：SkillOpt 整段重写 + 无 CI 贪婪接受 → 在 test2765 这种大 n 上更容易拿到净正；Evolver 的 CI 门控在小 n（71）上过严。**跨模型差异可能来自被测模型对"整段重写" vs "分轴局部补丁"的敏感度不同**，未测。
@@ -262,7 +262,7 @@ flowchart TD
 - 一月可行性：中。若不解决：math 线所有"叶优于全局"结论都停在弱信号档。
 
 **P3 | 跨模型不一致，机制可迁移性存疑（Q4）。**
-- 表现：Pro: Evolver>SkillOpt；GLM: SkillOpt≫Routed>S₀；Flash（全量有效配对）: SkillOpt<S₀（0.7074<0.7244，p=3.3e-8）。**但 Flash 上 Evolver vs S₀ = +2.68pp（p=8.0e-4）本身显著**——Evolver 的正收益来自其逐题救回（275救/201退），**独立于 SkillOpt 是否退化**；"Evolver>SkillOpt"与"Evolver>S₀"是两条独立证据，不能把前者归因为"仅 SkillOpt 有害"。（cap-300 子集为 val100，不可比，已不构成矛盾）
+- 表现：Pro: Evolver>SkillOpt；GLM: SkillOpt≫Routed>S₀；Flash（全量有效配对）: SkillOpt<S₀（0.7074<0.7244，仅描述性，未做配对显著性检验）。**但 Flash 上 Evolver vs S₀ = +2.68pp（p=8.0e-4）本身显著**——Evolver 的正收益来自其逐题救回（275救/201退），**独立于 SkillOpt 是否退化**；"Evolver>SkillOpt"与"Evolver>S₀"是两条独立证据，不能把前者归因为"仅 SkillOpt 有害"。（cap-300 子集为 val100，不可比，已不构成矛盾）
 - 证据：§3.3.2–3.3.4。
 - 确定：三模型排序矛盾是事实。不确定：差异是搜索机制还是被测模型敏感度，或只是门控/口径差异。
 - 最佳下一步：固定同一 skill 跨模型平移评测（已部分有：S₀/LEAF2 跨模型），扩展 SkillOpt 同 skill 跨模型。
@@ -434,7 +434,7 @@ MANIFEST 中 `running-v32-s0-arm`→`completed`（产物已在包内）、`runni
 - 无算法层自动化测试（V1–V7 仅 Run F 工程层 PASS）。
 
 ### 已复核的口径（原"未解决矛盾"已消解）
-- **Flash SkillOpt**：全量 2765 有效配对下 SkillOpt(0.7074) **显著低于** S₀(0.7244)（p=3.3e-8）。原"cap-300 下 0.7033 > S₀ 0.58"其 S₀ 为 **val 100**（与 test2765 零重叠），非矛盾而是不可比子集（`results/README.md`、`flash_audit.json` 已记）。
+- **Flash SkillOpt**：全量 2765 下 SkillOpt(0.7074) 点估计低于 S₀(0.7244)（−1.70pp，**仅描述性**；包内 `flash_audit.json` 无 SkillOpt vs S₀ 的配对显著性检验，故不宣称显著）。原"cap-300 下 0.7033 > S₀ 0.58"其 S₀ 为 **val 100**（与 test2765 零重叠），非矛盾而是不可比子集（`results/README.md`、`flash_audit.json` 已记）。
 
 ## 9. 相对旧版（12-02）的变化
 

@@ -64,7 +64,7 @@
 
 > **meta/non-meta 拆分的解释边界（§五.13）**：这是**合法任务结构**（LiveMath 题干自带解题过程）下的**分层观察**，本身是有效结果——增益确实主要落在 meta 子集。但它**只是分层描述，不是因果解释**：不能由此断言"skill 学到的只是选 meta 选项这个捷径、对真实推理无贡献"。要区分二者，需要**在 meta 题上单独做反事实**（例：把 meta-option rule 从成功 skill 中删掉、其他不动，重测 meta+non-meta），本包**未做**该隔离检验。因此正确表述是"**增益在 meta 子集上可见、在 non-meta 上未证**"，而非"**增益 = 学会选 meta**"。
 
-**LiveMath 小结（Q1/Q2/Q5）**：Evolver 多条线**显著 > S₀**（Run B/E/G₃/LEAF1/LEAF2）；但点估计 **SkillOpt +7.23 最高**，且共享基线后 LEAF2 无法与 G₁/G₃ 区分 → **Evolver 无可靠优势于 SkillOpt**。
+**LiveMath 小结（Q1/Q2/Q5）**：Evolver 多条线**显著 > S₀**（Run B/E/G₃/LEAF1/LEAF2）；在**排除回顾择优叶节点后的正式结果比较**中，点估计 **SkillOpt +7.23 最高**（LEAF2 +8.18 来自历史 L2 补评的回顾择优叶节点，作不同基线批次旁证保留，不作正式比较胜出依据），且共享基线后 LEAF2 无法与 G₁/G₃ 区分 → **Evolver 无可靠优势于 SkillOpt**。
 
 ### 3.3.2 APPS-Plus code × GLM-5.2（test≈2765, hard pass, McNemar exact + bootstrap 5000 seed42）
 
@@ -116,10 +116,10 @@
 | `appsplus_static_s0_2765/` | SkillOpt vs S₀ | 静态全量 2765 | S₀ 0.7244 vs SkillOpt 0.7074 | **SkillOpt 更低** | — |
 | `appsplus_skillopt_flash/` | SkillOpt | **capped 子集：env_num 300 / val-S₀ n=100（非 test2765）** | pass 0.7033（其 S₀ val100 0.58） | 不可比 | — |
 
-✅ **口径已复核（2026-12-16）**：全量 2765 的有效配对（同 2765 题、同模型、temp0、非 thinking、同 `_evaluate_d5`）显示 **SkillOpt(0.7074) 显著低于 S₀(0.7244)**。`appsplus_skillopt_flash/` 的 cap 子集其 S₀ 基线 n=100 实为 **val 395 的头 100 题**（与 test2765 零重叠，`train/selection_eval_baseline/results.json` 已核），因此 0.7033 不可与 test2765 混比，**不构成"SkillOpt > S₀"的反证**。结论：Flash 全量下 SkillOpt ≤ S₀，与"强基线依模型而变"一致（GLM 强 / Pro Evolver≥S₀>SkillOpt / Flash SkillOpt<S₀）。
+✅ **口径已复核（2026-12-16）**：全量 2765 的有效配对（同 2765 题、同模型、temp0、非 thinking、同 `_evaluate_d5`）显示 **SkillOpt(0.7074) 点估计低于 S₀(0.7244)**（−1.70pp，**仅描述性**——包内 `flash_audit.json` sensitivity 只有 arm1 vs S₀ 与 arm1 vs SkillOpt 两组 McNemar，**没有 SkillOpt vs S₀ 的配对显著性检验**，故不宣称显著）。`appsplus_skillopt_flash/` 的 cap 子集其 S₀ 基线 n=100 实为 **val 395 的头 100 题**（与 test2765 零重叠，`train/selection_eval_baseline/results.json` 已核），因此 0.7033 不可与 test2765 混比，**不构成"SkillOpt > S₀"的反证**。结论：Flash 全量下 SkillOpt ≤ S₀，与"强基线依模型而变"一致（GLM 强 / Pro Evolver≥S₀>SkillOpt / Flash SkillOpt<S₀）。
 ⚠️ Evolver +2.68pp 的 per-item cache（`arm1_test_combined.json`）**不在包内**，只能从 `flash_audit.json` 的重算表读；CASE_STUDIES 已注明。
 
-**结果解释边界（§五.9）**：Flash 上 **Evolver arm1 相对 S₀ 的真实正向收益（+2.68pp, 275救/201退, McNemar p=8.0e-4；剔除 15 道 guarded_fail 缺陷题后 +2.69pp, 273救/199退）成立**，其意义**独立于 SkillOpt**。SkillOpt 在 Flash 全量上低于 S₀（0.7074<0.7244）是**另一方法在弱基线上的失败**，**不能**用来解释或否定 Evolver 的 +2.68pp——Evolver 的正收益来自它自己的逐题救回，而非"SkillOpt 退化"的镜像。
+**结果解释边界（§五.9）**：Flash 上 **Evolver arm1 相对 S₀ 的真实正向收益（+2.68pp, 275救/201退, McNemar p=8.0e-4；剔除 15 道 guarded_fail 缺陷题后 +2.69pp, 273救/199退）成立**，其意义**独立于 SkillOpt**。SkillOpt 在 Flash 全量上点估计低于 S₀（0.7074<0.7244，描述性）是**另一方法在弱基线上的表现**，**不能**用来解释或否定 Evolver 的 +2.68pp——Evolver 的正收益来自它自己的逐题救回，而非"SkillOpt 退化"的镜像。
 
 ### 3.3.5 AIME（跨年泛化，held-out）— ⚠️ 交付口径外（旁注）
 
@@ -205,9 +205,9 @@ Flash 是相对较弱的模型（S₀ test 0.72，低于 Pro 的 0.80）。原�
 ### 为什么成功
 
 1. **模型弱 → 基线低 → 改进空间大**：Flash S₀ test 0.72，远低于 Pro 0.80。弱模型上 skill 的边际效应量更大。
-2. **原始单链累积**：每轮在已接受的 G 上做局部 patch，保留累积改动。val 从 0.625 稳步到 0.685。
+2. **3 轮 val 单调接受**：每轮候选在 val 上均改进并被接受，val 从 0.625 稳步到 0.685（候选生成/接受的具体机制以 §3.3.3 配置说明为准）。
 3. **失败池足够**：27 题真实失败（非 infra），为候选生成提供了有意义的诊断信号。
-4. **对照**：同一模型上 SkillOpt（整段重写 + 贪心）只拿到 +1.0pp（n=300，不显著）→ Evolver 的分轴诊断 + 累积 patch 在 Flash 上优于整段重写。
+4. **对照**：同一模型上 SkillOpt（整段重写 + 贪心）只拿到 +1.0pp（n=300，不显著）；Flash 上 Evolver 正式 v1 与 SkillOpt 均为**整段重写**，其 +2.68pp 的具体优势来源未经独立消融，不作机制归因。
 
 ### 研究启示
 
@@ -366,7 +366,7 @@ Pro 是最强模型（S₀ test ~0.80）。Evolver 在 Pro 上的候选 rescue�
 
 1. **强模型天花板效应（主因）**：Pro S₀ test 0.80，候选 rescue≈regress → 真实净额≈0。门控无法凭空创造收益。
 2. **routed 口径的系统性偏差（设计缺陷）**：对 S₀-pass 题复用 cache 是为省 API 成本，但使回归不可见 → routed 恒比 net 宽松 → 进化"看似推进"实则累积隐藏回归。
-3. **SkillOpt 在 Pro 上显著负**（−1.82pp）→ Pro 上整段重写有害；Evolver 的分轴局部 patch 至少不害（+0.79, n.s.），但也不显著有益。
+3. **SkillOpt 在 Pro 上显著负**（−1.82pp）→ SkillOpt（整段重写）在 Pro 上显著有害；Evolver 至少不害（+0.79, n.s.），但也不显著有益。⚠️ Pro 上 Evolver 正式 v1 **同样是整段重写**（v2 增量补丁未启用），差异的具体机制未经独立消融，不作"分轴局部 patch 更安全"的归因。
 
 ### 研究启示
 

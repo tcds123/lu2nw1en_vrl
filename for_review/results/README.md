@@ -12,7 +12,7 @@
 | `common_paired/SUMMARY.json` | **共享基线配对**（同批 S₀ 重评）→ 证明 LEAF2/G₁/G₃/G₄ 两两 CI 跨 0，"LEAF2 最好"无法区分 | test106, k=3 |
 | `runE_v3_warm/` | Run E v3 温启（从 G₄ 重启，49 候选 0 晋升）⚠️ 启动于 12-07，但数据在 12-09 分析中消费 | select71 |
 
-**关键结论**：Run B +6.60、Run E +6.92、G₃ +5.66、LEAF1 +5.66、LEAF2 +8.18 均 CI>0 显著优于 S₀；但 SkillOpt +7.23 是 LiveMath 最高点估计，Evolver 无优势。共享基线下 LEAF2/G₁/G₃ 无法区分。
+**关键结论**：Run B +6.60、Run E +6.92、G₃ +5.66、LEAF1 +5.66、LEAF2 +8.18 均 CI>0 显著优于 S₀；在**排除回顾择优叶节点后的正式结果比较**中，SkillOpt +7.23 是最高点估计，Evolver 无优势（LEAF2 +8.18 来自历史 L2 补评的回顾择优叶节点，作不同基线批次的旁证保留，不作为正式比较的胜出依据；shared 基线下 LEAF2/G₁/G₃ 无法区分）。
 
 ## crossmodel_appsplus/ — APPS-Plus 代码题跨模型
 
@@ -33,9 +33,9 @@
 - 门控口径：routed（hard S₀-fail 救回）有效；soft（全有效对 mean delta）无效；Pro SkillOpt 显著低于 S₀。
 
 ### Flash 口径（2026-12-16 复核：全量有效配对，cap-300 为不可比子集）
-- **有效全量配对** `flash/flash_baseline/flash_audit.json` → `CD_test2765.inputs`：同一 2765 题、同一模型 deepseek-v4-flash、temp 0、非 thinking、同一 evaluator（`_evaluate_d5`）。S₀ 2003 vs SkillOpt 1956 → **SkillOpt 显著低于 S₀**（−1.70pp，arm1−SkillOpt +4.376，rescued 299/regressed 178，p=3.33e-08）。这是包内可复算的结论。
+- **有效全量配对** `flash/flash_baseline/flash_audit.json` → `CD_test2765.inputs`：同一 2765 题、同一模型 deepseek-v4-flash、temp 0、非 thinking、同一 evaluator（`_evaluate_d5`）。S₀ 2003 vs SkillOpt 1956 → **SkillOpt 点估计低于 S₀**（−1.70pp，0.7074<0.7244）；注：包内 `flash_audit.json` sensitivity 只有 arm1 vs S₀（p=8.0e-4）与 arm1 vs SkillOpt（p=3.33e-8）两组 McNemar，**没有 SkillOpt vs S₀ 的配对显著性检验**，故此处仅作描述性比较、不宣称显著。
 - **cap-300 子集** `flash/appsplus_skillopt_flash/`（`config.json`：`train_size=80, split_mode=split_dir`，`split_dir=appsplus_capped_seed42`；`train/selection_eval_baseline/results.json` 实为 **val 100 题**，与 test 2765 无重叠）：SkillOpt 受 env_num cap n=300，pass 0.7033；其 S₀ 基线 n=100（val）0.58。**val 子集不可与 test2765 混比**，不构成对 S₀ 的全量对照。
-- **结论**：Flash 全量下 SkillOpt ≤ S₀（显著低）。cap-300 不是矛盾，是在 val 子集上的 capped 早停结果，与 test2765 不同题集、不同 n，不可引用为"SkillOpt > S₀"。这与其他模型一致地说明"强基线依模型而变"（GLM SkillOpt 强 / Pro Evolver≥S₀>SkillOpt / Flash SkillOpt<S₀）。
+- **结论**：Flash 全量下 SkillOpt ≤ S₀（点估计 0.7074<0.7244，描述性；未做配对显著性检验）。cap-300 不是矛盾，是在 val 子集上的 capped 早停结果，与 test2765 不同题集、不同 n，不可引用为"SkillOpt > S₀"。这与其他模型一致地说明"强基线依模型而变"（GLM SkillOpt 强 / Pro Evolver≥S₀>SkillOpt / Flash SkillOpt<S₀）。
 
 ## runF_evolution_tree/ — Run F 持久化进化树
 

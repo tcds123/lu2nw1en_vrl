@@ -67,7 +67,7 @@
 
 **替代解释**：
 - [合理假设] Evolver 的复杂机制（facet树/多参考/CI门控）在 n=71 下因统计分辨率不足而无法剪枝（12/12 KEEP-PARENT），而 SkillOpt 的贪心接受（无 CI 要求）更容易累积小改进 → 复杂度反而成为负担。
-- [合理假设] Pro 上 Evolver 胜 SkillOpt 可能因为 Pro 基线高（0.797），SkillOpt 的整段重写在强模型上引入更多回归；而非 Evolver 算法本身更优。
+- [合理假设] Pro 上 Evolver 胜 SkillOpt 可能因为 Pro 基线高（0.797），SkillOpt 的整段重写在强模型上引入更多回归；而非 Evolver 算法本身更优（⚠️ Pro 上 Evolver 正式 v1 亦为整段重写，机制归因未经独立消融）。
 
 **下一步**：Arm-Orig-lite 受控对照（单链 patch + 当前 G 参考 + 慢更新，关闭 expand/overlay/crossover），验证"单链累积 vs 分轴并行"假设 H。
 
@@ -188,14 +188,14 @@
 **证据**：
 | 模型 | Evolver vs S₀ | SkillOpt vs S₀ | Evolver vs SkillOpt |
 |---|---|---|---|
-| Flash | +2.68pp (显著) | −1.70pp (显著↓, 全量2765 p=3.3e-8) | Evolver 胜 (+4.38) |
+| Flash | +2.68pp (显著) | −1.70pp (描述性↓，点估计 0.7074<0.7244；无包内配对显著性检验) | Evolver 胜 (+4.38) |
 | Pro | +0.79pp (n.s.) | −1.82pp (显著↓) | Evolver 胜 (+2.79 两两 / +2.66 三臂) |
 | GLM | SkillOpt vs S₀ +8.83pp (显著) | — | Routed −4.22 (SkillOpt胜) |
 
 **可成立结论**：[已证实] **无跨模型一致性**。Flash/Pro 上 Evolver ≥ SkillOpt；GLM 上 SkillOpt >> Routed。SkillOpt 在 Pro 上显著有害，在 GLM 上显著有益。方法效果高度依赖模型，无法给出统一结论。
 
 **替代解释**：
-- [合理假设] 模型越强（Pro 0.797），整段重写（SkillOpt）引入的回归越多；Evolver 的保守 patch 在强模型上更安全。
+- [合理假设] 模型越强（Pro 0.797），整段重写（SkillOpt）引入的回归越多。注：Pro 上 Evolver 正式 v1 同样是**整段重写**（v2 增量补丁未启用、未在正式 run 使用），二者机制差异及"回归更多"的具体来源未经独立消融，不作确定性归因。
 - [合理假设] GLM 上 SkillOpt 的巨大收益可能因 GLM 对 system prompt 格式敏感，整段重写恰好命中有效格式。
 
 **下一步**：分析各模型上救回/回归的题类分布，定位"为什么 GLM 受益而 Pro 受害"。
