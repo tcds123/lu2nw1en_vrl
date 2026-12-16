@@ -1,0 +1,26 @@
+{
+  "url": "https://aimpapi.midea.com/t-aigc/llm-openai-api/chat/completions",
+  "method": "POST",
+  "headers": {
+    "Content-Type": "application/json",
+    "Authorization": "[redacted]",
+    "AIGC-USER": "[redacted]"
+  },
+  "body": {
+    "model": "deepseek-v4-pro",
+    "messages": [
+      {
+        "role": "user",
+        "content": "一个袋子里有5个红球和3个蓝球，不放回抽取3个球，恰好抽到2个红球的概率是多少？"
+      }
+    ],
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "max_tokens": 8192,
+    "stream": false,
+    "reasoning_effort": "high",
+    "chat_template_kwargs": {
+      "thinking": true
+    }
+  }
+}

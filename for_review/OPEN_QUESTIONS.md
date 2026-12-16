@@ -10,9 +10,9 @@
 [已证实] **唯一有正向证据的核心机制 = 在累积 skill 上做局部补丁（patch/facet_edit）+ 贪心或 CI 门控接受。**
 
 - 数学线 +6.92pp（Original Run E）和代码线 Flash +2.68pp 都来自这条路径。
-- expand/overlay/crossover 在本周期 **0 采纳**；crossover 因 donor `val_ci>0` 在 n=71 结构性封死。
+- expand/overlay/crossover 在本周期 **0 采纳**；crossover 因 donor `val_ci>0` 在 n=71 结构性封死。（注：**0 采纳/结构封死 ≠ 机制已被证明无效**，只是没被用上/没测到；见 §2 末）
 - 持久化树/Unified Select 仅有工程价值（V1-V7 PASS），无性能贡献证据。
-- SkillOpt（整段重写 + 贪心净提升，无 CI 要求）以 1,725 calls 拿到 +7.23pp，是最高效的实现。
+- SkillOpt（整段重写 + 贪心净提升，无 CI 要求）以 ~1,481–1,725 calls 拿到 +7.23pp，是最高效的实现（成本口径见 §4 注）。
 
 **推论**：方法的本质是"LLM 重写 skill 的能力"，而非"复杂搜索结构"。复杂度可能是负担而非资产。
 
@@ -36,6 +36,8 @@
 | 双路 L/G 竞争 | [I]实现 [R]启用 [V]多参考相互抵消 | 49候选22个Δ>0但0个ci≥0 | ⚠️ 多参考反而更难剪枝 |
 
 **核心判断**：当前 Evolver 携带 6+ 个"存在但从未验证有效"的机制。每一处失败都加一个 flag/门控，而非解决"选择"或"分辨率"的根本问题。**做减法可能比做加法更有研究价值。**
+
+> **措辞纪律（§五.10）**：表中 Expand/Overlay/Crossover 的"0 采纳"、Strengthen 的"从未启用"、Global Inherit 的"无独立消融"，各自是**零采纳 / 未触发 / 未显著 / 未隔离**的不同状态，**不能**统一表述为"已被证明无效"。它们缺的是**正向证据与隔离因果检验**，而非已被反证；因此"删除/简化"是**成本-收益判断**（它们没贡献且有复杂度/预算代价），不是"已知无用"。
 
 ---
 
@@ -65,7 +67,9 @@
 | Run F 持久化树运行 | 10,662 calls | 0pp | 🔴 纯开销 |
 | expand/overlay/diag 评估 | 含在上述 | 0采纳 | 🔴 无效开销 |
 | Original 单链 patch | 44,917 calls | +6.92pp | 🟡 6.5 calls/pp |
-| SkillOpt 整段重写 | 1,725 calls | +7.23pp | ✅ 0.24 calls/pp |
+| SkillOpt 整段重写 | 1,481–1,725 calls* | +7.23pp | ✅ ~0.20–0.24 calls/pp |
+
+\*SkillOpt 成本口径（2026-12-16）：可核对下限 1,481 = 训练 845（skillopt `summary.json` `token_summary._total.calls`）+ L2 eval 636（包内 `skillopt_L2_L3_test_results.json` `budget_final`）；1,725 = 旧 estimate，含 ledger 的 "~1,089 training"（与 845 不符、差额不可核）。其余 calls 为 `budget_ledger.json` `n_requests`（含超限重试），calls/pp 为跨 run 粗估。
 
 **结论**：SkillOpt 的成本效益比 Evolver 高 **1000倍**（0.24 vs 269 calls/pp）。Evolver 的复杂结构在当前实验规模下**不划算**。
 

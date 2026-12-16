@@ -195,7 +195,9 @@ for iter t = 1..T:
 | 接受门控 | `new_delta >= best_val_delta`（**贪心净提升，无 CI 要求**，L348）| `delta>0 AND ci_lower>0 AND coverage≥1.0`（严门） |
 | 累积 | 全局重写，保留已接受 | 分轴叶 + inherit 缝合 |
 | 经验 | 跨题群组蒸馏 + 合并（experience_pool）| facet 分类失败 + per-axis 诊断 |
-| 成本 | 1,725 calls / ~1.5h | Run F 10,662 calls / 6.68h |
+| 成本 | ~1,481–1,725 calls / ~1.5h† | Run F 10,662 calls / 6.68h |
+
+†SkillOpt 成本口径（2026-12-16）：可核对下限 1,481 = 训练 845（skillopt `summary.json` `token_summary._total.calls`）+ L2 eval 636（包内 `skillopt_L2_L3_test_results.json` `budget_final`）；1,725 为旧估计（ledger "~1,089 training" 不可核）。
 
 **SkillOpt 更容易接受候选**（无 CI>0 要求）→ 在 n=71 下比 Evolver 的严门更容易积累改进 → 这可能是 SkillOpt +7.23 > Evolver +6.92 的直接原因之一。
 
@@ -206,7 +208,7 @@ for iter t = 1..T:
 ### 8.1 单候选成本
 - 每候选 `71 题 × k=3 = 213 calls`（eval_paired 两批 = 2×213=426）。
 - Run F v3：40,250 calls / 47 候选 ≈ **856 calls/候选**（4 轴×3 轮×K=4 + 诊断/参考/expand 无效开销）。
-- SkillOpt：1,725 calls / 20 步 ≈ **86 calls/步**（整段重写，无分轴开销）。
+- SkillOpt：~1,481–1,725 calls / 20 步 ≈ **74–86 calls/步**（整段重写，无分轴开销；含 636 L2 eval，故训练部分 845 ≈ 42 calls/步）。
 
 ### 8.2 为什么 Redesign 更贵
 多轴×多候选×多参考 = 每轴 213 calls，4 轴 = 852/轮，外加诊断（24 题）+ paired 参考重算 + expand/overlay 的无效开销。**大量预算花在 0 采纳的 expand/overlay/diag 上**——这是"算法成本远高于 SkillOpt、但性能无优势"的直接算术来源（`livemath_original_vs_redesign` §1.6）。

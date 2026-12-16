@@ -111,10 +111,12 @@ E(exp_id="livemath-skillopt-p0d-v32-test106", line="math/livemath", model="deeps
   method="SkillOpt P0-D", algorithm_version="SkillOpt (baselines/skillopt, greedy net-improvement)",
   dataset="LiveMath test106", eval_protocol="test106, k=3, paired vs S0 68571cb2a6",
   skill_hash="785ad8170f2a",
-  result_files=[file_ref("results/livemath_v32/midL2_eval_SUMMARY.json")],
-  key_result={"pass_rate": 0.4214, "delta_pp": 7.23, "ci_lower": 0.63, "verdict": "significant",
+  result_files=[file_ref("results/livemath_v32/skillopt_L2_L3_test_results.json")],
+  key_result={"pass_rate": 0.421384, "delta_pp": 7.2327, "ci_lower": 0.6289, "verdict": "significant",
+              "primary_source": "results/livemath_v32/skillopt_L2_L3_test_results.json (authoritative paired L2/L3; parent-dir midL2_eval_SUMMARY.json covers the Evolver arms, not SkillOpt)",
               "note": "highest point estimate on LiveMath; skill hash per ledger 94031ea359d (cand_md5) vs file md5 785ad8170f2a"},
-  budget={"calls": 1725}, status="completed",
+  budget={"calls_lower_bound": 1481, "calls_legacy_estimate": 1725,
+          "breakdown": "training 845 (skillopt summary.json token_summary._total.calls) + L2 eval 636 (skillopt_L2_L3_test_results.json budget_final.n_requests); ledger's ~1,089 training unverifiable"}, status="completed",
   conclusion="SkillOpt P0-D: Δ +7.23pp — the strongest LiveMath result; Evolver does not exceed it")
 
 # Run F (persistent evolution tree)
@@ -202,7 +204,8 @@ for arm, hr, note in [
         rf = [file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_skillopt_test_summary.json"),
               file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_skillopt_test_cache.json")]
     elif arm == "evolved":
-        rf = [file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_evolved_test_cache.json")]
+        rf = [file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_evolved_test_cache.json"),
+              file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/evolved_arm_skill/skill_iter3.md")]
     elif arm == "s0":
         rf = [file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/test_s0_cache.json")]
     rf += [file_ref(f"results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/{'test_s0' if arm=='s0' else 'arm_'+arm}_test_cache.json")]
@@ -231,12 +234,12 @@ E(exp_id="appsplus-pro-paired-corrected", line="code/appsplus", model="deepseek-
   conclusion="Pro: Evolver significant > SkillOpt (+2.79pp); Evolver only ties S0; SkillOpt significantly < S0")
 
 # GLM: SkillOpt(true) / Routed / Soft / S0
-for arm, hr, fpath, note in [
-    ("s0", 0.5957, "results/crossmodel_appsplus/glm-5.2/test_s0_summary.json", "GLM S0 baseline"),
-    ("soft", 0.5931, "results/crossmodel_appsplus/glm-5.2/arm_skillopt_test_summary.json", "GLM Soft arm (MISLABELED as SkillOpt in early reports)"),
-    ("routed", 0.6429, "results/crossmodel_appsplus/glm-5.2/routed/arm_skillopt_test_summary.json", "GLM Routed arm"),
+for arm, hr, fpath, cache, note in [
+    ("s0", 0.5957, "results/crossmodel_appsplus/glm-5.2/test_s0_summary.json", "results/crossmodel_appsplus/glm-5.2/test_s0_cache.json", "GLM S0 baseline"),
+    ("soft", 0.5931, "results/crossmodel_appsplus/glm-5.2/soft/arm_skillopt_test_summary.json", "results/crossmodel_appsplus/glm-5.2/soft_test_cache.json", "GLM Soft arm (MISLABELED as SkillOpt in early reports; summary relocated to soft/, its cache is soft_test_cache.json at the parent dir)"),
+    ("routed", 0.6429, "results/crossmodel_appsplus/glm-5.2/routed/arm_skillopt_test_summary.json", "results/crossmodel_appsplus/glm-5.2/routed/arm_skillopt_test_cache.json", "GLM Routed arm"),
 ]:
-    rf = [file_ref(fpath), file_ref(fpath.replace("summary.json","cache.json"))]
+    rf = [file_ref(fpath), file_ref(cache)]
     rf = [r for r in rf if r]
     E(exp_id=f"appsplus-glm-{arm}-test2765", line="code/appsplus", model="glm-5.2",
       method=f"{'Routed' if arm=='routed' else 'Soft' if arm=='soft' else 'S0 baseline'}",
@@ -245,7 +248,8 @@ for arm, hr, fpath, note in [
       skill_hash=None, result_files=rf,
       key_result={"hard_rate": hr, "verdict": "see paired", "note": note},
       budget={"calls": "see summary"}, status="completed",
-      conclusion=note)
+      conclusion=(f"GLM Soft arm hard_rate {hr} (1640/2765). Historical file formal_test_20261211/arm_skillopt_test_cache.json is THIS arm (mislabeled as SkillOpt); relocated to soft_test_cache.json."
+                  if arm == "soft" else note))
 
 # GLM true SkillOpt (from rq3_test_20261207, not in package as separate cache)
 E(exp_id="appsplus-glm-skillopt-true-test2765", line="code/appsplus", model="glm-5.2",
@@ -253,7 +257,9 @@ E(exp_id="appsplus-glm-skillopt-true-test2765", line="code/appsplus", model="glm
   algorithm_version="SkillOpt (baselines/skillopt)",
   dataset="APPS-Plus test 2765", eval_protocol="test, paired",
   skill_hash="4c28dfd6",
-  result_files=[file_ref("results/crossmodel_appsplus/glm_soft_vs_routed_paired.json")],
+  result_files=[file_ref("results/crossmodel_appsplus/glm-5.2/skillopt_test/arm_skillopt_test_cache.json"),
+                file_ref("results/crossmodel_appsplus/glm-5.2/skillopt_test/arm_skillopt_test_summary.json"),
+                file_ref("results/crossmodel_appsplus/glm-5.2/skillopt_test/rq3c_paired_skillopt_vs_s0_FINAL.json")],
   key_result={"hard_rate": 0.6864, "vs_s0_delta_pp": 8.83, "ci": [7.12,10.54], "p": 6.6e-24, "verdict": "strong",
               "note": "skill 17598 bytes md5 4c28dfd6; the TRUE GLM SkillOpt (not the soft arm mislabeled)"},
   budget={"calls": "see rq3_test_20261207"}, status="completed",
@@ -264,13 +270,13 @@ E(exp_id="appsplus-glm-paired-corrected", line="code/appsplus", model="glm-5.2",
   algorithm_version="—", dataset="APPS-Plus test ~2752 common-valid",
   eval_protocol="McNemar exact + bootstrap 5000, seed42",
   skill_hash=None,
-  result_files=[file_ref("results/crossmodel_appsplus/glm_soft_vs_routed_paired.json"),
-                file_ref("paper_results/glm_livemath_rq3/soft_vs_routed_paired.json")],
+  result_files=[file_ref("results/crossmodel_appsplus/glm-5.2/glm_all_pairs.json")],
   key_result={"routed_vs_s0": {"delta_pp": 4.67, "ci": [3.04,6.37], "p": 4.6e-8, "verdict": "strong"},
               "routed_vs_skillopt_true": {"delta_pp": -4.22, "ci": [-5.93,-2.51], "p": 1.7e-6, "verdict": "strong (routed LOWER)"},
               "soft_vs_s0": {"delta_pp": -0.25, "ci": [-1.88,1.37], "p": 0.80, "verdict": "n.s."},
               "ordering": "SkillOpt(0.686) > Routed(0.645) > S0(0.596) ≈ Soft(0.593)",
-              "retraction": "'routed > SkillOpt' RETRACTED — root cause: Soft arm mislabeled as SkillOpt"},
+              "retraction": "'routed > SkillOpt' RETRACTED — root cause: Soft arm mislabeled as SkillOpt",
+              "provenance": "Regenerated offline by verify/make_glm_paired.py from packaged per-item caches; SkillOpt-vs-S0 cross-checked vs skillopt_test/rq3c_paired_skillopt_vs_s0_FINAL.json (independent producer)."},
   budget={"calls": 0}, status="completed",
   conclusion="GLM corrected: SkillOpt > Routed > S0 ≈ Soft. 'routed>SkillOpt' retracted (Soft mislabel).")
 
@@ -351,9 +357,9 @@ E(exp_id="running-v32-s0-arm", line="thinking", model="deepseek-v3.2",
   result_files=[file_ref("running_experiments/v32_s0_arm_partial/manifest.json"),
                 file_ref("running_experiments/v32_s0_arm_partial/requests_count.txt"),
                 file_ref("running_experiments/PROCESS_SNAPSHOT.txt")],
-  key_result={"status": "running", "note": "65/71 requests sent at snapshot; NOT frozen"},
-  budget={"calls": 65}, status="running",
-  conclusion="V3.2 S0 arm: RUNNING (not frozen)")
+  key_result={"status": "completed_not_in_package", "note": "65/65 qids answered offline (1 dup row → 66 lines); finish=stop 50 / length 16; hard pass 15/65≈0.231; ct_total 1,321,066. Package files are a 12-15 running-state partial; output lives in original repo outputs/overnight_thinking_20261215/s0/s0_results.jsonl (mtime 12-15 15:34)."},
+  budget={"calls": 65, "completion_tokens": 1321066}, status="completed_not_in_package",
+  conclusion="V3.2 S0 arm COMPLETED (offline, outside package) by 2026-12-15 15:34; snapshot files here are a 12-15 running-state partial.")
 
 E(exp_id="running-glm-nb-v2full", line="math/livemath", model="glm-5.2",
   method="GLM NB v2-full evolver",
@@ -361,9 +367,10 @@ E(exp_id="running-glm-nb-v2full", line="math/livemath", model="glm-5.2",
   dataset="LiveMath select71", eval_protocol="select71, k=3",
   skill_hash=None,
   result_files=[file_ref("running_experiments/PROCESS_SNAPSHOT.txt")],
-  key_result={"status": "running", "note": "PID 108514, 25.7h+; iter1 4 candidates +Δ; iter2 running. User decided not to rerun."},
-  budget={"calls": 11450}, status="running",
-  conclusion="GLM NB v2-full: RUNNING (iter2); user decided not to rerun after completion")
+  key_result={"status": "abandoned",
+              "note": "iter1 only: 12/13 gate_trace candidates EVALUATED (best facet_edit valΔ +0.216), 1 INVALID_NOOP overlay; run writes stopped 12-15 17:40 CST (PID 108514 dead, n_requests 14300). No iter2. User decided not to rerun (thinking line superseded)."},
+  budget={"calls": 14300}, status="abandoned",
+  conclusion="GLM NB v2-full: ABANDONED at iter1 (user decision). Not a completed three-arm result.")
 
 # ---------------------------------------------------------------------------
 # SKILL HASHES

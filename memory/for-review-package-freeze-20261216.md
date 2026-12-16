@@ -3,7 +3,7 @@
 ## 范围与边界
 - 任务：对 `for_review/` 交付包做全局研究复盘 + 验收 + 生成 `REVIEW_HANDOFF.md`（交 ChatGPT 二轮审阅）。
 - 0 API、不启动新实验、不改核心算法/冻结协议、不删原始证据、不用最新源码冒充历史运行代码。
-- 候选冻结快照（分支 `evolver-v2-evidence-anchored`，基点 `accf3c3`，快照时刻 2026-12-16 11:02 +0800，142M / 6970 文件 / 161 个 code/*.py）。**不宣布最终验收通过**，由 ChatGPT 二轮决定。
+- 候选冻结快照（分支 `evolver-v2-evidence-anchored`，基点 `accf3c3`，快照时刻 2026-12-16 11:30 +0800，147M / 7022 文件 / 161 个 code/*.py）。**不宣布最终验收通过**，由 ChatGPT 二轮决定。
 
 ## 本次修正
 | 项 | 前 | 后 | 依据 |
@@ -23,3 +23,9 @@
 ## 教训
 - 任何"改名后删"的 git 异常，先 `git show HEAD:<path> | md5sum` 对比现存字节；同名同尺寸文件不代表同内容。
 - 头 100 val 基线 ≠ test 基线：跨口径比 pass rate 是 Flash 误判的根因。
+
+## 二轮补正（2026-12-16 11:30 CST）
+- 快照规模更新：147M / 7022 文件（原 142M/6970）。
+- `REVIEW_HANDOFF.md` 新增 **§12 终验收报告（§七 十项）**：目标判定为**部分达成**——内部自洽 + 证据等级标注达标，端到端可复现不达标（B1/B2 需 API+权重）。明确"候选冻结、不宣布最终验收"。
+- `build_manifest.py` 修：SkillOpt P0-D 指回 `skillopt_L2_L3_test_results.json` + 下界预算 1481；GLM 三臂显式 cache 路径；GLM NB v2-full 置 abandoned（iter1 停滞、PID 108514 已死、calls 14300）；V3.2 S0 置 completed_not_in_package；Pro Evolver rf 补 `evolved_arm_skill/skill_iter3.md`。
+- 重生成 MANIFEST 相对人工校正态 9 处刻意差异、0 空哈希；verify_offline 27/0、offline_check 29/0/1 全绿。

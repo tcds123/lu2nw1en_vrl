@@ -5883,3 +5883,24 @@ python eval_L2_L3_test.py <RUN_DIR>
 - **背景**：本地 0 个已认证独立 Audit 题，原预注册要求新题集（1825~4285 题）才可付费，实测课题转向解决 Evolver 现有 APPS-Plus 任务的知识积累与提升。
 - **处理**：`docs/stage5_appsplus_scope_revision_20261216.md` 暂缓 Audit 建设；历史 Val 337 题仅作受限机制比较并标注历史使用（低功效，+3pp 下约 18.6%）；Test 仍严格隔离；交互实验暂停；付费 NO-GO 维持至接线/契约/预算/协议验收。
 - **教训**：范围决定与预注册冲突时，写统称修订文件并明示取代条款，不静默修改原预注册。
+
+## 2026-12-16：Stage 5 离线验收演练中的 fixture 缺陷（非产品 bug）
+
+- **症状**：`stage5_accept.py` 早期版本 merge 夹具在保留所有 evidence 时只返回第一条决策，导致 compose 拿到空 retained 列表、patch 被 ValueError 拒；崩溃注入各用例共享同一临时 DB 导致 after_transport 用例被前一个用例的残留状态污染。
+- **根因／处理**：验收脚本自身 fixture 问题，非 `stage5_run` 缺陷；改为逐 evidence 输出决策并每个注入点独立临时目录后全过。教训：验收夹具自身要独立、可复现。
+
+## 2026-12-16：for_review 打包二轮 — build_manifest.py 重生成覆盖人工校正 + 两臂状态失真
+
+- **症状**：
+  1. `verify/build_manifest.py` 重生成会覆盖 `MANIFEST.json` 中人工校正的字段：SkillOpt P0-D 被指回 `midL2_eval_SUMMARY.json`（实际覆盖 Evolver 臂，非 SkillOpt）、budget 退回 `calls:1725`、GLM soft 臂 result_files 为空。
+  2. GLM soft 臂 cache 被 `fpath.replace("summary.json","cache.json")` 自动派生成不存在的 `soft/arm_skillopt_test_cache.json`（真实在父目录 `glm-5.2/soft_test_cache.json`）。
+  3. `running-glm-nb-v2full` 标 `running/budget 11450`，实为 12-15 17:40 CST 停滞 iter1（PID 108514 已死，n_requests 14300）。
+  4. `running-v32-s0-arm` 标 `running`，实为离线已完成但不入包（`outputs/overnight_thinking_20261215/s0/s0_results.jsonl`）。
+- **根因**：生成脚本硬编码文件路径与人工核正不一致；进程状态类条目未随实际停滞/完成更新；自动派生 cache 路径假设了同级布局。
+- **解决**：
+  1. build_manifest.py 中 SkillOpt P0-D 改指 `results/livemath_v32/skillopt_L2_L3_test_results.json`，budget 改下界 `calls_lower_bound 1481 + calls_legacy_estimate 1725 + breakdown`。
+  2. GLM 三臂改用显式 cache 路径（soft→`glm-5.2/soft_test_cache.json`；routed→`routed/arm_skillopt_test_cache.json`；s0→`test_s0_cache.json`）。
+  3. `running-glm-nb-v2full` 置 `abandoned`、`calls 14300`，注明 12/13 gate_trace 候选 EVALUATED + PID 已死。
+  4. `running-v32-s0-arm` 置 `completed_not_in_package`，注明输出在包外原始 repo。
+  5. 重生成后相对人工校正态仅 9 处刻意差异、0 个空 result_file 哈希；`verify_offline.py` 27/0、`offline_check.py` 29/0/1 全绿。
+- **教训**：MANIFEST 一旦有人工校正，生成脚本必须把校正回灌进脚本本身（否则下次重生成即丢失）；进程状态条目以 `ps -p <pid>` + 产物 mtime 实测为准，不凭快照文本；cache 路径显式给出，勿用字符串替换派生。

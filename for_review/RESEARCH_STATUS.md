@@ -107,6 +107,8 @@
 
 **可成立结论**：[描述性证据] 观察到全局晋升可损害泛化，叶级技能未进入全局累积反而保留更高点估计。**但** [已被反驳部分] 共享基线配对（`common_paired/SUMMARY.json`）显示 LEAF2/G₁/G₃/G₄ 两两 CI 全跨 0 → "LEAF2 最好"在公平比较下**无法统计区分**，"叶优于全局"作为统计结论证据不足。
 
+> **基线口径限定（2026-12-16）**：上表 test106 Δ 与各 midL2 实验的隐含 S₀ 各自不同（反推 G₁ 0.3491 / G₃ 0.3428 / LEAF1 0.3459 / LEAF2 0.3145 / G₄ 0.3428，均 ≠ 展示用的 0.3680），**不能逐题跨实验拼接**；`common_paired` 的 k1 与 k3（fresh 采样）对同一 skill 亦给出不同 Δ，**n=106 不足以"证明等效"**。跨方法比较（Evolver vs SkillOpt）须直接配对证据，当前**无** → 仅能说"无可证优势、亦无直接配对证据"。
+
 **替代解释**：
 - [合理假设] G₄ 退化可能因 g_lock bug（gate delta 相对陈旧 incumbent 而非干净 G₃→G₄），而非全局晋升本身的缺陷。
 - [合理假设] LEAF2 +8.18 是回顾择优（从多个叶中选最好的），存在选择偏差。
@@ -150,7 +152,9 @@
 | GLM SkillOpt | (训练) | +8.83pp | 高效 |
 | GLM Routed | (训练) | +4.67pp | 中（< 真SkillOpt，注①） |
 
-**可成立结论**：[已证实] Redesign（v3，40,250 calls，+0.94pp）的成本效益比 Original（44,917 calls，+6.92pp）差 **39倍**。SkillOpt（1,725 calls，+7.23pp）是最高效的。Evolver 的多候选×多轴在候选少时单候选成本高（856 calls/候选 vs Original 单链），大量开销花在 0 采纳的 expand/overlay/diag 上。
+> **成本口径注（2026-12-16 复核）**：SkillOpt "1,725" 是旧估计，**可从产物核对的下限为 1,481** = 训练 845（`/data/zhuldz/skillopt/.../summary.json` `token_summary._total.calls`）+ L2 eval 636（`skillopt_L2_L3_test_results.json` `budget_final`）；ledger "~1,089 training" 与 845 不符。表格 calls 均为训练/搜索 `n_requests`（含超限重试），非净模型调用；calls/pp 为跨 run 粗估。
+
+**可成立结论**：Redesign（v3，40,250 calls，+0.94pp）的成本效益比 Original（44,917 calls，+6.92pp）差 **≈39倍**；SkillOpt（≈1,481–1,725 calls，+7.23pp）是最高效的。Evolver 的多候选×多轴在候选少时单候选成本高（856 calls/候选 vs Original 单链），大量开销花在 0 采纳的 expand/overlay/diag 上。
 
 **下一步**：预算分配应从"多轴并行多候选"转向"单链少候选 + 慢更新"。
 

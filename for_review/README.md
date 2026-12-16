@@ -31,7 +31,13 @@ evolver ──产出──> skill 文件(system prompt) ──喂给──> 推�
 | Q4 跨模型泛化 | 一条线学到的 skill/机制能否迁移到别的模型？ | GLM 与 Pro 排序矛盾（Pro: Evolver>SkillOpt；GLM: SkillOpt>Evolver）；**不一致** |
 | Q5 算法-机制贡献 | 复杂度（facet 树/持久化树/多算子）本身是否是贡献？ | 每个复杂机制要么 0 采纳、要么结构封死、要么无效；**不成立——贡献在"局部 patch+CI 接受"这一最小核心** |
 
-> 读法纪律：Q1 的"显著 > S₀"**不等于**"> SKillOpt"，也**不等于**"机制有效"。下文每张表都标口径。
+> 读法纪律：Q1 的"显著 > S₀"**不等于**"> SkillOpt"，也**不等于**"机制有效"。下文每张表都标口径。
+
+> **研究范围与四类陈述纪律。** 本包只覆盖 **LiveMathBench（math 线）× DeepSeek-V3.2** 与 **APPS-Plus（code 线）× GLM-5.2 / DeepSeek-V4-Pro / Flash**；AIME 仅作跨年 held-out 旁注（§3.3.5），**不是本包焦点**。全文所有判断须区分四类，缺一即视为表述不严：
+> - **事实** = 可从包内原始产物（cache/summary/ledger/skill 文件）逐字节或逐题复算的量（如 1775/2761、Δ、CI），由 `verify/` 离线脚本给出；
+> - **观察** = 复算值呈现的规律（如"增益集中在 meta 子集"）；
+> - **解释** = 对观察的机制归因（如"skill 学会选 meta 是捷径"）——**未经隔离实验即为假说**；
+> - **待验证假设** = 已列出的可离线/一次 run 即可检验的命题（见 §3.6 末、P1–P5"最佳下一步"）。
 
 ---
 
@@ -119,22 +125,26 @@ flowchart TD
 
 | 方法/Run | 算法版本 | skill | pass | Δ vs S₀(pp) | CI 下界 | n/口径 | calls | 状态 | 证据位置 |
 |---|---|---|---|---|---|---|---|---|---|
-| S₀ | — | 68571cb2a6 | 0.3680 | — | — | test106 k3 | — | 基线 | `results/livemath_v32/midL2_eval_SUMMARY.json` |
+| S₀ | — | 68571cb2a6 | 0.3680* | — | — | test106 k3 | — | 基线 | 见下注* |
 | Run A | Original | — | 0.4057 | +3.77 | −1.57 | test106 | 15,640 | 正式 不显著 | ⚠️ 仅周报 |
 | Run B | Original | — | 0.4025 | +6.60 | +1.26 | test106 | 38,347 | 正式 **显著** | ⚠️ 仅周报 |
 | Run D | Original | — | 0.3774 | +2.52 | −2.20 | test106 | 39,333 | 正式 不显著 | ⚠️ 仅周报 |
 | Run E 原版 | Original | — | 0.4151 | +6.92 | +0.94 | test106 | 44,917（超限 1752） | 正式 **显著** | ⚠️ 仅周报 |
-| **SkillOpt P0-D** | SkillOpt | 785ad8170f2a* | 0.4214 | +7.23 | +0.63 | test106 | 1,725 | 正式 **显著**（最高点估计） | ⚠️ 仅周报 |
+| **SkillOpt P0-D** | SkillOpt | 785ad8170f2a* | 0.4214 | +7.23 | +0.63 | test106 | 1,725（见注） | 正式 **显著**（最高点估计） | `results/livemath_v32/skillopt_L2_L3_test_results.json` |
 | G₁ | Redesign | 987b015dfc | 0.3805 | +3.14 | −2.52 | test106 | — | 正式(升) 不显著 | `midL2_eval_G1/` |
 | **G₃** | Redesign | d60bba73bf | 0.3994 | +5.66 | +0.63 | test106 | — | 正式 **显著** | `midL2_eval_G3/` |
-| G₄ (终点) | Redesign | cbab480ae4 | 0.3522 | +0.94 | −4.40 | test106 | — | 终点 不显著 | `midL2_eval_G4/` |
+| G₄ (终点) | Redesign | cbab480ae4 | 0.3522 | +0.94 | −4.40 | test106 | 636 | 终点 不显著 | `paper_results/livemath_skill_evolution/results/G4_L2_results.json` |
 | **LEAF1** | Redesign | 89c7e17765 | 0.4025 | +5.66 | +0.31 | test106 | — | 叶晋升 **显著**（回顾测） | `midL2_eval_LEAF1/` |
 | **LEAF2** | Redesign | 0c05cbd8a8 | 0.3962 | +8.18 | +3.46 | test106 | — | 叶晋升 **显著**（⚠️回顾择优） | `midL2_eval_LEAF2/` |
 | Run F 终局 | Run F | LEAF2 | 0.3192 | +9.39(select71) | +3.76(select71) | **select71** | 10,662 (6.68h) | 0 晋升, test106_used=False | `results/runF_evolution_tree/select_results.json` |
 | Run E v3 温启 | Redesign | cbab480ae4 | — | 0 晋升 | — | select71 | 40,250 (91,296s) | 49 候选 0 晋升 | `results/livemath_v32/runE_v3_warm/` |
 
 \*SkillOpt P0-D skill hash：文件 md5 `785ad8170f2a`（`best_skill.md` 7333 bytes，已复制入 `skills/skillopt_p0d_785ad8170f2a.md`）为权威；ledger `94031ea359d` 为不可复现历史 `cand_md5`，论文统一用 `785ad8170f2a`。
-⚠️ "仅周报"：Run A/B/D/E + SkillOpt P0-D 的原始 per-item cache **不在包内**，数字来自 `docs/weekly_report_20261215.md` §4，属不可恢复历史证据（§V 已列）。
+
+\*\*S₀ 0.3680 的来历**：该值是 `memory/livemath-fullrun-launched-20261126.md:103` 用 Run A `best_pass − Δ = 0.4057 − 0.0377` 反推的 S₀ 估计，**不是任何一次 L2 评测实测的 S₀**，仅用于给 Run A/B/D/E 这一组（仅周报）提供参考锚点。Redesign 各 skill 的 Δ 用的是各自 L2 批内实测 S₀（G₁ 0.3491 / G₃ 0.3428 / LEAF1 0.3459 / LEAF2 0.3145 / G₄ 0.3428）。**跨行比较 pass/Δ 时须注意 S₀ 并不单一**（见下"基线映射"注）。
+
+⚠️ "仅周报"：Run A/B/D/E 的**原始 per-item cache 不在包内**，数字来自 `docs/weekly_report_20261215.md` §4，属不可恢复历史证据（§V 已列）。**SkillOpt P0-D 例外**：其 paired L2 结果 **已入包**（`results/livemath_v32/skillopt_L2_L3_test_results.json`，md5 `eb6c8763…`，含 `L2{mean_pass .421384, delta +0.072327, ci_lower +0.006289, n106}`、`L3 meta/non-meta`、`per_item_delta{106}`、`budget_final{636}`）。其 `per_item_delta` 与 midL2 各 skill 的同名字段**语义不同**（SkillOpt 的 `per_item_delta[q]` 是逐题 skill−S₀ 差值；midL2 的 `per_item_delta[q]` 是同一量，但各实验 S₀ 不同、且 `per_item_delta` 均值直接等于 `L2.delta`），只可按各文件 `L2.delta` 跨表引用，**不要逐题拼接**；本表用 `mean_pass 0.4214 = S₀ 0.3491 + Δ 0.0723` 同批对齐。
+**成本账本**：Run B 38,347（超限951）/ Run E 44,917（超限1,752）/ Run E v3 40,250 / Run F 10,662 均可在包内 `budget_ledger.json` 逐字节核对；Run A 15,640 / Run D 39,333 的账本原文件不在包内（仅 `docs/weekly_report_20261215.md` §4 与 memory doc 有记录）。**SkillOpt "1,725 calls"** = 训练 `845`（`/data/zhuldz/skillopt/.../summary.json` 的 `token_summary._total.calls`）+ L2 eval `636`（`skillopt_L2_L3_test_results.json` `budget_final`）= **1,481 为可从产物核对的下限**；ledger 记 "training ~1,089" 与 845 不符，差额无法核实，1,725 为旧估计上限。
 
 **共享基线配对（同批 S₀ 重评，test106, k=3）**（`results/livemath_v32/common_paired/SUMMARY.json`）：
 
@@ -148,7 +158,9 @@ flowchart TD
 
 → 共享基线下 G₁/G₃/LEAF1/LEAF2/G₄ **两两 CI 全跨 0**；"LEAF2 最好"**不被支持**。单基线表的显著性对基线选择敏感（S₀ k3_mean 在共享批为 0.3396）。
 
-> **事后共享基线复核（2026-12-16，heuristic 复测，不入本表、也不回改历史门控）。** 用同一 `common_paired` 的 k3 配对逐题 delta 重算（单位 pp），并与 k1 配对 delta ×(106/71)≈1.49 交叉校验一致：G₁ **+4.25 [−3.14,+12.26]**；G₃ **+0.94 [−7.23,+9.59]**；LEAF1 **+0.94 [−6.92,+9.74]**；LEAF2 **+4.72 [−3.46,+13.64]**；G₄ **0.00**。结论：**共享基线下无一条 skill 的 CI 下界 > 0**——唯一接近的是 G₁（点估最高，仍跨 0）。此复核只用于界定证据强度，**不用于宣称某 skill 更优，也不回填 12-08/12-09 训练时的门控决定**（训练时评测与事后复测是两件事）。
+> **事后共享基线复核（2026-12-16，heuristic 复测，不入本表、也不回改历史门控）。** 从 `common_paired/SUMMARY.json` **k1 块**逐题 delta 重算（单位 pp；k1 = skill 一次采样 vs 共享批 S₀ 一次采样，与上表同源）：G₁ **+4.72 [−3.14,+12.89]**；G₃ **+0.94 [−7.23,+8.49]**；LEAF1 **+0.94 [−6.60,+8.49]**；LEAF2 **+4.72 [−3.46,+12.89]**；G₄ **0.00 [−7.23,+7.23]**。结论：**共享基线下无一条 skill 的 CI 下界 > 0**，**点估计最高是 G₁ 与 LEAF2 并列 +4.72**（此前写"G₁ +4.25、唯一最高"为笔误，已改正：G₁ 与 LEAF2 并列，不存在唯一最高者）。此复核只用于界定证据强度，**不用于宣称某 skill 更优，也不回填 12-08/12-09 训练时的门控决定**（训练时评测与事后复测是两件事）。
+
+> **基线映射与"共享 S₀ 并非单一固定基线"的限制（2026-12-16 复核）。** 单基线表（上方）每一行是 **skills 在同一 `midL2_eval_20261209_103125` 批内与同批 S₀ 配对**；由 `mean_pass − delta` 反推各实验实际使用的 S₀ 均值并不相同：**G₁ 0.3491、G₃ 0.3428、LEAF1 0.3459、LEAF2 0.3145**（G₄ 在独立批 `g4_L2_eval_20261207_175750` 测得，隐含 S₀ 0.3428），均 ≠ 表中标注的全局 "S₀ 0.3680"（后者是 `memory/livemath-fullrun-launched-20261126.md:103` 由 Run A `best − Δ` 反推的值，**并非任何一次 L2 评测实测的 S₀**）。同时 `common_paired` 里**同一 skill 的 k1 与 k3 重评**差异很大（G₁ k1 +4.72 vs k3 +8.49；LEAF2 k1 +4.72 vs k3 +5.66），说明 **S₀ 单批采样的方差本身就在数个 pp 量级、n=106 太小不足以"证明等效"**。因此"共享基线后两两不可区分"应读作**"在高方差 null 下拿不到区分度"**，而非"已受控证明二者等效"；**LiveMath 与 SkillOpt 的等效性也不能由各自相对 S₀ 的 CI 分别推得**（两者没有同一批直接配对），只能表述为"**无可证优势、也无直接配对证据**"（§五.5）。
 
 **离线 meta / non-meta 拆解**（`results/livemath_v32/midL2_eval_*/..._L2_results.json` 的 `L3.meta` / `L3.not_meta` 块，test106，Δ 与 CI 下界）：
 
@@ -161,6 +173,8 @@ flowchart TD
 
 → **四条 v2 skill 的增益均集中在 meta 子集，非 meta 60 题 CI 全跨 0**（G₃/LEAF1/LEAF2 点估计正 +0.6~+3.3pp，G₁ 略负）。这(**离线可复算**)支持 Gemini 审查"增益主要锁在 meta 规约"的判断，并界定 Q1 边界：**"推理能力"信号在非 meta 上尚未证实**。
 
+> **meta/non-meta 拆分的解释边界（§五.13）**：这是**合法任务结构**（LiveMath 题干自带解题过程）下的**分层观察**，本身是有效结果——增益确实主要落在 meta 子集。但它**只是分层描述，不是因果解释**：不能由此断言"skill 学到的只是选 meta 选项这个捷径、对真实推理无贡献"。要区分二者，需要**在 meta 题上单独做反事实**（例：把 meta-option rule 从成功 skill 中删掉、其他不动，重测 meta+non-meta），本包**未做**该隔离检验。因此正确表述是"**增益在 meta 子集上可见、在 non-meta 上未证**"，而非"**增益 = 学会选 meta**"。
+
 **LiveMath 小结（Q1/Q2/Q5）**：Evolver 多条线**显著 > S₀**（Run B/E/G₃/LEAF1/LEAF2）；但点估计 **SkillOpt +7.23 最高**，且共享基线后 LEAF2 无法与 G₁/G₃ 区分 → **Evolver 无可靠优势于 SkillOpt**。
 
 ### 3.3.2 APPS-Plus code × GLM-5.2（test≈2765, hard pass, McNemar exact + bootstrap 5000 seed42）
@@ -169,8 +183,11 @@ flowchart TD
 |---|---|---|---|---|
 | S₀ | 0.5957 (1647/2765) | — | — | — |
 | Soft | 0.5931 (1640/2765) | −0.25 | [−1.88,+1.37] | 0.80 n.s. |
-| Routed | 0.6429 (1775/2761) | +4.67 | [+3.04,+6.37] | 4.6e-08 |
+| Routed | 0.6429 (1775/2761) | +4.67 | [+3.01,+6.34] | 4.6e-08 |
 | **SkillOpt(真)** | **0.6864 (1889/2752)** | **+8.83** | [+7.12,+10.61] | 6.6e-24 |
+
+> **计数复核（2026-12-16，从包内 per-item cache 逐题重算）。** 四臂 cache 都在包内（`s0` n2765/hard1647；`soft` n2765/hard1640；`routed` n2761/hard**1775**；`skillopt_test` n2752/hard**1889**），所有计数 Δ/n/CI 可由 verify 脚本离线复现。**Routed 正解是 1775/2761（rate .642883），不是 1745/2761**——1745 是旧交接书里的笔误（内容侧 `routed/arm_skillopt_test_summary.json` 本就记 `n_cache 2761 / n_hard_pass 1775`，sha256 `80dfb033…`），已改正。注意两个 summary 文件与 per-item cache 在少数题上的口径差（`routed/arm_skillopt_test_summary.json` 记 n_cache 2761 / n_hard_pass 1775；`routed_traj_v2/.../iter*_state.json` 记 val 集评分，与 test cache 无关），跨文件引用一律以 **per-item test cache 重算值**为准。四臂口径均 `thinking_off=true, stream=true, temp0, max_tokens 16384`。
+> **SkillOpt(真) 身份已核实**（§五.7）：其 `best_skill.md` = `/data/zhuldz/lunwen/outputs/skillopt_appsplus_glm-5.2_20261206_202150/best_skill.md`（17598 B，整段重写产物），**与 Soft 臂 skill（`soft_traj_v2` / 2711 B）逐字节不同**；Soft 是 Net/Soft 门控的局部 patch 臂，二者绝不可混称。
 
 | 关键配对 | Δ(pp) | CI | p | verdict |
 |---|---|---|---|---|
@@ -194,7 +211,9 @@ flowchart TD
 | Evolver vs S₀ | +0.79 | [−0.52,+2.13] | 0.28 | 2673 | n.s. |
 | SkillOpt vs S₀ | **−1.82** | [−3.27,−0.37] | 0.0146 | 2688 | **显著↓** (169救/218退) |
 
-→ **Pro 排序：Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。证据：`results/crossmodel_appsplus/pro/formal_test/_recover_20261214/`（`verify_offline.py` CHECK 2f）。
+→ **Pro 排序：Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。证据：`results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/`（`verify_offline.py` CHECK 2f）；Evolver arm 实际消费的 skill = `skill_iter3.md`（3525B，源码 `deepseek-v4-pro/formal_test/evolved_arm_skill/`）。
+
+> **两两有效集 vs 三臂共同有效集**（2026-12-16 离线复算自三份 test cache）：上表每行用各自的两两共同题（n=2673/2688/2689），题集不同不可直接相减。三臂**共同有效集 n=2672** 上：S₀ 2130/2672=**0.7972**、Evolver 2151/2672=**0.8050**、SkillOpt 2080/2672=**0.7784** → Evolver>S₀>SkillOpt 在三臂同题下**同样成立**，且 Evolver−S₀ 仍仅 +0.78pp（≈同题下与两两估计 +0.79 一致）。rescue/regress（配对）：Evolver vs S₀ 179救/158退（净+21）；SkillOpt vs S₀ 169救/218退（净−49）；Evolver vs SkillOpt 229救/154退（净+75）。
 ⚠️ `deepseek-v4-pro/rq3c_paired_report.json` 为 `BLOCKED`（缺 71 题，Issue #122），**勿引用**。
 
 ### 3.3.4 APPS-Plus code × Flash（thinking-off）
@@ -209,6 +228,8 @@ flowchart TD
 
 ✅ **口径已复核（2026-12-16）**：全量 2765 的有效配对（同 2765 题、同模型、temp0、非 thinking、同 `_evaluate_d5`）显示 **SkillOpt(0.7074) 显著低于 S₀(0.7244)**。`appsplus_skillopt_flash/` 的 cap 子集其 S₀ 基线 n=100 实为 **val 395 的头 100 题**（与 test2765 零重叠，`train/selection_eval_baseline/results.json` 已核），因此 0.7033 不可与 test2765 混比，**不构成"SkillOpt > S₀"的反证**。结论：Flash 全量下 SkillOpt ≤ S₀，与"强基线依模型而变"一致（GLM 强 / Pro Evolver≥S₀>SkillOpt / Flash SkillOpt<S₀）。
 ⚠️ Evolver +2.68pp 的 per-item cache（`arm1_test_combined.json`）**不在包内**，只能从 `flash_audit.json` 的重算表读；CASE_STUDIES 已注明。
+
+**结果解释边界（§五.9）**：Flash 上 **Evolver arm1 相对 S₀ 的真实正向收益（+2.68pp, 275救/201退, McNemar p=8.0e-4；剔除 15 道 guarded_fail 缺陷题后 +2.69pp, 273救/199退）成立**，其意义**独立于 SkillOpt**。SkillOpt 在 Flash 全量上低于 S₀（0.7074<0.7244）是**另一方法在弱基线上的失败**，**不能**用来解释或否定 Evolver 的 +2.68pp——Evolver 的正收益来自它自己的逐题救回，而非"SkillOpt 退化"的镜像。
 
 ### 3.3.5 AIME（跨年泛化，held-out）
 
@@ -233,6 +254,8 @@ flowchart TD
 
 **关键发现**："Thinking 不可用"是**字段写法 bug**（GLM `enable_thinking`、Flash `chat_template_kwargs.thinking` 被静默忽略；正确是 `thinking.type` enabled/disabled + 强制流式）+ **非流式**，非模型行为（`process_evidence/rootcause/`）。
 
+> **三层必须分开（§五.12：客户端协议 / 服务端实际生效 / 最终实验表现）**：① **客户端协议修复** = 我们在请求体里改成 `thinking.type: enabled` 并强制流式（`process_evidence/rootcause/` 的代码 diff）——这是我们控制的、可核验的；② **服务端实际生效** = 修复后响应里**真的出现** reasoning/reasoning_content 字段且能正常 stop（例：V3.2 6 题门禁 5 stop/1 length、Flash S₀ 可结束可评分）——这是服务端行为的观察，**非由客户端代码保证**；③ **最终实验表现** = pass rate / 截断率等结果指标。三者**不是同一件事**：客户端修对**不必然**保证服务端生效，服务端生效**也不必然**转成任务性能（如 V3.2 S₀ 65 题 hard pass 仅 15/65≈0.231、Stop 50/Length 16 仍有 16 条截断）。**不能**用"客户端已修"去断言"服务端已生效"或"Thinking 已带来性能提升"。
+
 ### 3.3.7 不可比的历史实验（单列，勿与上表混比）
 
 - **12-02 版 Pro −0.71pp**：旧口径，已被 12-15 三臂更正取代。
@@ -255,6 +278,8 @@ flowchart TD
 | **③ 合理但未证因果** | 跨模型泛化（Q4） | GLM 与 Pro 排序矛盾，无法说"机制可迁移" |
 | **④ 不支持/已被反证** | 复杂机制（facet 树/持久化树/Global Inherit/多算子/crossover）本身是核心贡献 | expand 0 采纳、crossover 结构封死、strengthen 从未启用、Global Inherit 无独立消融、Run F 12/12 KEEP |
 | **⑤ 已撤回** | GLM Routed > SkillOpt；LEAF2 最好；Flash Thinking 全截断=推理长 | 见 3.3.7 |
+
+> **⑤ 上方 "④ 不支持" 的措辞边界（§五.10）**：expand/overlay **0 采纳**、strengthen **从未触发**、crossover **结构封死**、Global Inherit **无独立消融**——这些分别意味着"**没被用上**"或"**没测过**"，**不等于**"已被实验证明其机制无效"。严格说，④ 档成立的是"**在本周期实验里没有任何正证据支撑这些机制是核心贡献**"，而非"反证它们不起作用"。把"零采纳/未触发/未显著"直接写成"机制无效/反证"是过度断言；正确表述是"**无正证据，也未做隔离因果检验**"。唯一真被反证的是：以它们为**卖点**而声称"复杂度=贡献"这条**论述**（因为它既没有性能证据、又在容量预算上挤占了有效的局部 patch）。
 
 ---
 
@@ -310,7 +335,7 @@ flowchart TD
 
 - **现象一：选择集 vs 测试集**。Run F 用 select71（含 18 训练题）择优，`test106_used=False`；但 select_exclude_train/probe_split 在树模式下被忽略（已知缺陷）→ 选评集≈训练重叠集，select71 的 0.3192 ≠ test106 的 0.368/0.396。
 - **现象二：采样与选择偏置**。k=3 下 n=71，真效应 ~0.05 时 ~95% 候选 ci≤0 → CI 门控几乎必然 KEEP-PARENT（Run E v3 49 候选全 KEEP、Run F 12 全 KEEP）。
-- **现象三：门控可靠 vs 效率**。Net/Routed/Soft 三门在边界候选上系统分歧：hard net=0（不救不回）但 routed/soft 显著正（GLM routed S₀-pass 回归率 12.9%，212/1646——routed 把回归藏起来）。
+- **现象三：门控可靠 vs 效率**。Net/Routed/Soft 三门在边界候选上系统分歧：hard net=0（不救不回）但 routed/soft 显著正（GLM routed S₀-pass 回归率 12.9%，212/1646——routed 把回归藏起来）。⚠️ **训练期盲区 vs 测试期实评（§五.8）**：Routed 门控**只评测 S₀-fail 题**（对 S₀-pass 题的回归结构性不可见），所以**训练阶段**它"看起来只会救不会损"、容易放行回归候选；但**最终测试阶段在全部题目上实测**，把那些回归题重新计入——上表 Routed 的 +4.67pp（test2761 全量配对）已含此回归，**并非**"Routed 真实净收益 = +4.67pp 且无回归"。换句话说：训练期门控口径（S₀-fail 子集）与测试期口径（全题目集）不同，**不能**用训练期"净正"去断言该臂无回归，也**不能**用事后全量数字去回改历史晋升决定。
 - **纪律**：**CI 跨 0 不等于结论无效**（只是无法判定），**未晋升不等于被错误拒绝**（可能是分辨率不足）。二者都要如实说成"证据不足"而非"错"。
 - **证据**：`results/thinking_3arm/gate_study/`、`process_evidence/issues/resguard-gate-and-regression-finding-20261214.md`。
 - **下一步**：在更大 n（如 test2765 规模的 code 题）上复验 CI 门控，或采用效应量门控（N3）。
@@ -320,6 +345,7 @@ flowchart TD
 ### F. 优化效率 / 成本
 
 - **成本表**：Run E v3 40,250 calls +0.94pp（≈42,800 calls/pp）；Run F 10,662 calls **+0pp**；Original Run E 44,917 calls +6.92（6.5 calls/pp）；**SkillOpt 1,725 calls +7.23（0.24 calls/pp）**。
+- **口径注（2026-12-16 复核）**：所有 Evolver-run calls 均为**训练/搜索调用**，来自包内 `budget_ledger.json` 的 `n_requests`（Run E v3 `results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/budget_ledger.json`=40,250；Run F `results/runF_evolution_tree/formal_run/run_20261209_153855/budget_ledger.json`=10,662；Run B `archive/20261202/outputs/fullrun_livemath/run_b/budget_ledger.json`=38,347 超限951；Run E `.../run_e/budget_ledger.json`=44,917 超限1,752）。SkillOpt 的 1,725 是**训练 + 评估**合计的旧估计：可核对下限为训练 `845`（`/data/zhuldz/skillopt/.../summary.json` 的 `token_summary._total.calls`）+ L2 eval `636`（`.../skillopt_L2_L3_test_results.json` `budget_final`）= **1,481**；ledger 记 "~1,089 training" 与 845 不符，差额无法从产物核实。Run A 15,640 / Run D 39,333 的账本原文件不在包内（仅 `docs/weekly_report_20261215.md` §4 + `memory/livemath-fullrun-launched-20261126.md` 有记录）。calls/pp 因此是**跨 run 口径的粗估**，含各自超限重试，不等同净模型调用。
 - **证据**：`OPEN_QUESTIONS.md §4`（此处只引结论，不复制表）、各 `budget_ledger.json`。
 - **确定事实**：Evolver 单位增益 API 成本比 SkillOpt **高一个量级以上**；Run F 的持久化树成本几乎全打水漂（0 晋升）。
 - **不确定原因**：是 CI 门控导致"多算也白算"，还是整段重写本身更省（一步到位）？
@@ -354,7 +380,7 @@ flowchart TD
 - 一月可行性：中。若不解决：math 线所有"叶优于全局"结论都停在弱信号档。
 
 **P3 | 跨模型不一致，机制可迁移性存疑（Q4）。**
-- 表现：Pro: Evolver>SkillOpt；GLM: SkillOpt≫Routed>S₀；Flash（全量有效配对）: SkillOpt<S₀（0.7074<0.7244，p=3.3e-8），故 Flash 上 Evolver>SkillOpt 是"SkillOpt 有害"而非"Evolver 强"。（cap-300 子集为 val100，不可比，已不构成矛盾）
+- 表现：Pro: Evolver>SkillOpt；GLM: SkillOpt≫Routed>S₀；Flash（全量有效配对）: SkillOpt<S₀（0.7074<0.7244，p=3.3e-8）。**但 Flash 上 Evolver vs S₀ = +2.68pp（p=8.0e-4）本身显著**——Evolver 的正收益来自其逐题救回（275救/201退），**独立于 SkillOpt 是否退化**；"Evolver>SkillOpt"与"Evolver>S₀"是两条独立证据，不能把前者归因为"仅 SkillOpt 有害"。（cap-300 子集为 val100，不可比，已不构成矛盾）
 - 证据：§3.3.2–3.3.4。
 - 确定：三模型排序矛盾是事实。不确定：差异是搜索机制还是被测模型敏感度，或只是门控/口径差异。
 - 最佳下一步：固定同一 skill 跨模型平移评测（已部分有：S₀/LEAF2 跨模型），扩展 SkillOpt 同 skill 跨模型。
@@ -385,6 +411,48 @@ flowchart TD
   3. H-meta：拆 meta/non-meta 后非 meta 增益是否仍 > S₀（纯离线）。
   4. H-eff：Minimal Evolver calls/pp 是否接近 SkillOpt（复用账本估计）。
 - **洞察（非功能清单）**：这个项目的**真实贡献**是"证明训练-free skill 进化能在统计上显著超 S₀，并在部分设置超 SkillOpt"，而**不是**"发明了一套复杂的 facet 树进化算法"。后者是叙事过度。论文应围绕**最小核心 + 诚实的边界**展开。
+
+---
+
+## 3.7 历史演变（12-02 → 12-16 研究过程中的关键转折）
+
+> 本节只记录**改变结论/口径**的转折与**被撤回的错误**，便于陌生读者理解"为什么现在的数字是这样"。每条给证据位置；被撤回项在 §3.3.7 单列。
+
+| 日期链 | 转折 | 影响 / 证据 |
+|---|---|---|
+| 12-02 → 12-06 | Raw-fallback"routed > SkillOpt"（418/175, +8.83pp）→ 发现是 **Soft mislabel** | 对 GLM 而言该对比不可用；§3.3.7、`formal-test-routed-beats-s0-20261212`。 |
+| 12-06 → 12-10 | v2-full Redesign（facet 树+全算子）上线：expand/overlay 0 采纳、crossover 结构封死 | 结论"复杂度≠贡献"；§3.2.3、Q5。 |
+| 12-08/09 | Run E v3 / Run F：CI 门控在 n=71,k=3 下近乎必然 KEEP（12/12 KEEP、49 候选 0 晋升） | "搜索分辨率 vs 统计分辨率"痛点 P2；`results/runF_evolution_tree/`。 |
+| 12-09 | 共享基线重评：LEAF2 优势坍缩，G₁/LEAF2 并列 +4.72 且 CI 全跨 0，无唯一最高 | 撤回"LEAF2 最好"；§3.3.1 共享基线表。 |
+| 12-11/12 | GLM formal test 三臂：S₀/Soft/Routed 齐全；Routed 1775/2761 = +4.67 显著 | 更正旧交接书 1745 笔误；§3.3.2。 |
+| 12-12 → 12-14 | Pro formal test 三臂；`rq3c_paired_report.json` BLOCKED（缺 71 题，Issue #122） | 改用 `_recover_20261214/` 复算；§3.3.3。 |
+| 12-14 | 跨模型口径更正：GLM Common-valid n=2761 统一分母；Pro n=2672；"Evolver≈S₀>SkillOpt" | `memory/cross-model-summary-correction-20261214.md`。 |
+| 12-15 | Thinking 线：GLM/Flash `enable_thinking`/`chat_template_kwargs` 字段被静默忽略 + 非流式 | 撤回"Thinking=推理太长"；§3.3.6、`process_evidence/rootcause/`。 |
+| 12-16 | Pro 共享网关：`thinking.type:"enabled"`+流式 → reasoning_content 78/84 非空、2/2 可复现；三层须分开 | `results/thinking_3arm/pro_thinking_protocol_20261216/`。 |
+
+**历史源码 vs 最新源码的边界**：`code/` 是**最新源码**；历史 Run A–F / SkillOpt P0-D 的**运行代码未逐版保留**，故结果数字以 `results/` 的 per-item cache/summary 为准，不可用 `code/` 版本号"复跑"去反推历史行为（§六纪律）。
+
+## 3.8 最新进展与研究方向（截至 2026-12-16 快照）
+
+> 严格区分**已确定 / 在探索 / 已放弃**三类；仅陈述包内可核的现状，不自创规划。
+
+**已完成并落地的结果**（12-11 → 12-16）：GLM/Pro/Flash 三条 APPS-Plus 正式 test 全部算完并复算（§3.3.2–3.3.4）；Pro 三臂三臂共同有效集 n=2672 口径收口；Thinking 协议在 Pro 共享网关打通（三层可分，§3.3.6）；LiveMath 共享基线与基线映射口径更正（§3.3.1）。
+
+**已确定（有确凿证据的结论）**：
+- 训练-free skill 进化在 math test106 与 code 上均**显著 > S₀**（Q1 成立，§3.4①）。
+- 复杂机制（facet 树/持久化树/Global Inherit/多算子/crossover）本周期**无正证据**支撑为核心贡献（§3.4④，措辞边界见其末注）。
+- "Thinking 不可用"是**字段+非流式**伪影，非模型行为（§3.4①）。
+
+**在探索（未定论，进行中或已有初步信号）**：
+- **Minimal Evolver vs Original vs SkillOpt 等预算受控 A/B**——检验"复杂度无贡献"是否因最小核心未单独评测（P1；结构已定、未跑）。
+- **非 meta 子集 60 题更大 n/k 复验**——检验 math 增益是否延伸到非 meta（P4；可离线/半离线）。
+- **机制桶（mechbucket）是否改善等预算搜索效率**——P2 实验**在跑**，尚无显著结论（`results/crossmodel_appsplus/pro/p2_mechbucket_*`，ALGORITHM_APPSPLUS §D）。
+- **跨模型机制平移**——固定同一 skill 跨模型评测（P3），已有 S₀/LEAF2 部分平移，未系统化。
+
+**已放弃（明确裁决）**：
+- **GLM-5.2 NB v2-full 全算子重开**：止于 iter1 中断，用户决定不重跑（§7）。
+- **防截断 skill 主动进化**（math 线）：tool mismatch，已裁决放弃主动进化，trunc_gate 仅保留为 passive gate。
+- **Pro evolver 续跑**：`p2_..._085901/` 只有 S₀ 缓存，未完成、不续。
 
 ---
 

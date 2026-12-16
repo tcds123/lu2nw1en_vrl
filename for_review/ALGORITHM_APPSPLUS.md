@@ -179,7 +179,7 @@ for t = 1..T:
 - `budget_guard.py`：HTTP 请求计数 + 墙钟监控，达上限安全停止（fcntl 先记账）。
 - 派生式墙钟（#190, L1096-1142）：每题 run_one 内部基于自身进度心跳计时，排队不计入超时——修旧版"在 8-worker 队列排队也被算超时"的误判。
 
-**[V]** SkillOpt P0-D（LiveMath）1725 calls / 1.5h；Pro/Flash/GLM APPS-Plus run 各数千~数万 calls。
+**[V]** SkillOpt P0-D（LiveMath）~1,481–1,725 calls / 1.5h（可核对下限 1,481 = 训练 845 + L2 636，见 README §3.3.1 成本注）；Pro/Flash/GLM APPS-Plus run 各数千~数万 calls。
 
 ---
 

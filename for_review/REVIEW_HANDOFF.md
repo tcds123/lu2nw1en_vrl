@@ -16,8 +16,9 @@
 | 基点 commit | `accf3c3`（"chore: 移除 for_review_aime_standalone 包 + 归档旧版 for_review；补 thinking 四模型核验记录"） |
 | 包目录 | `for_review/` |
 | README 快照时刻 | 2026-12-16 **10:03 CST** |
-| 本次审计时刻 | 2026-12-16 **11:02 CST** |
-| 规模 | 142 MB，6970 文件，185 个 `.py`（其中 `code/` 下 161 个） |
+| 本次审计时刻 | 2026-12-16 **11:30 CST** |
+| 规模 | 147 MB，7022 文件，185 个 `.py`（其中 `code/` 下 161 个） |
+| 基点工作树 | 相对 `accf3c3` 有未提交改动；候选冻结 commit 记录于 §12 |
 | 语言/环境 | Python 3，`-I` 隔离模式运行离线核验；无需 API/权重 |
 
 ### 1.1 顶层结构
@@ -69,9 +70,9 @@ for_review/
 |---|---|---|
 | GLM S₀ | `glm-5.2/test_s0_cache.json` | 1647/2765 = 0.5957 |
 | GLM Soft | `glm-5.2/soft_test_cache.json` | 1640/2765 = 0.5931 |
-| GLM Routed | `glm-5.2/routed/arm_skillopt_test_cache.json` | verify B 项复算通过（1745/2761） |
+| GLM Routed | `glm-5.2/routed/arm_skillopt_test_cache.json` | 1775/2761 = 0.6429（旧交接书笔误 1745，已改正；见 README §3.3.2 计数复核） |
 | GLM SkillOpt(真) | `glm-5.2/skillopt_test/arm_skillopt_test_cache.json` | 1889/2752 = 0.6864 |
-| Pro S₀ / SkillOpt / Evolver | `deepseek-v4-pro/formal_test/_recover_20261214/*` | 0.7952 / 0.7707 / 0.8028 |
+| Pro S₀ / SkillOpt / Evolver | `deepseek-v4-pro/formal_test/_recover_20261214/*` | 0.7952 / 0.7707 / 0.8028（Evolver arm 实际 skill = `skill_iter3.md` 3525B，源码 `deepseek-v4-pro/formal_test/evolved_arm_skill/skill_iter3.md`） |
 | Flash Evolver vs S₀ | `flash/flash_baseline/flash_audit.json` | 2003→2077 = **+2.676pp**, p=8.0e-4 |
 | Flash Evolver vs SkillOpt | 同上 | 1956→2077 = **+4.376pp**, p=3.3e-8 |
 | Flash 静态 SkillOpt vs S₀ | `flash/appsplus_static_s0_2765/run_summary.json` | S₀ 0.7244 vs SkillOpt 0.7074（**SkillOpt 更低**） |
@@ -111,7 +112,7 @@ for_review/
 | **Run B** | 0.4025 | **+6.60** | **+1.26** | 正式 | **显著** |
 | Run D | 0.3774 | +2.52 | −2.20 | 正式 | 不显著 |
 | **Run E 原版** | 0.4151 | **+6.92** | **+0.94** | 正式 | **显著**（预算超限 1752 次） |
-| **SkillOpt P0-D** | 0.4214 | **+7.23** | **+0.63** | 正式 | **显著**（最高点估计，1,725 calls） |
+| **SkillOpt P0-D** | 0.4214 | **+7.23** | **+0.63** | 正式（结果已入包） | **显著**（最高点估计，~1,481–1,725 calls） |
 | G₁ (987b) | 0.3805 | +3.14 | −2.52 | 正式 | 不显著 |
 | **G₃ (d60b)** | 0.3994 | **+5.66** | **+0.63** | 正式 | **显著** |
 | G₄ (cbab, 终点) | 0.3522 | +0.94 | −4.40 | 正式 | 不显著 |
@@ -119,7 +120,9 @@ for_review/
 | **LEAF2 (0c05)** | 0.3962 | **+8.18** | **+3.46** | 叶晋升 | **显著**（⚠️回顾择优） |
 | Run F 终局 (Best=LEAF2) | 0.3192 (select71) | +9.39 (select71) | +3.76 | select71 | 0 晋升, test106_used=False |
 
-**共享基线配对（README §3.3.1，同批 S₀ k3=0.3396）**：G₁/G₃/LEAF1/LEAF2/G₄ 两两 **CI 全跨 0** → "LEAF2 最好"**不被支持**。单基线显著性对基线选择敏感。
+**基线口径限定（2026-12-16 复核）**：上表"S₀ 0.3680"**不是**上述 midL2 评测实际使用的基线，而是由 Run A 点估反推（memory/livemath-fullrun-launched-20261126.md:103："0.4057 − 3.77"）。各 midL2 实验的**隐含 S₀ 互不相同**——由 `ΔL2 = mean_pass − delta` 反推：G₁ 0.3491、G₃ 0.3428、LEAF1 0.3459、LEAF2 0.3145、G₄ 0.3428。因此 **Δ 不能跨实验逐题拼接**，且"单一 0.3680 基线"仅作展示，不是同一配对批次。
+
+**共享基线配对（README §3.3.1，同批 S₀ k3=0.3396）**：G₁/G₃/LEAF1/LEAF2/G₄ 两两 **CI 全跨 0** → "LEAF2 最好"**不被支持**。单基线显著性对基线选择敏感。⚠️ **k1 vs k3 重评方差高**：`common_paired/SUMMARY.json` 的 k1 块（复现单基线表）与 k3 块（fresh 采样，非与 S₀ 共用；builder `scripts/livemath_common_paired_eval.py:119`）对同一 skill 给出不同 Δ（如 LEAF2 k1 +4.72 / k3 +5.66，S₀ k3_mean 0.3396 vs 单基线 0.3680）。→ **n=106 不足以"证明等效"**；跨方法（如 LiveMath-Evolver vs SkillOpt）**不能**由各自相对 S₀ 的 CI 推出等效——须直接配对证据，而当前**无直接配对对比** → 只能说"无可证优势、也无直接配对证据"。
 
 **meta/non-meta 拆分（离线可复算）**：四条 v2 skill 增益**均集中在 meta 子集**（meta46 强显著），**non-meta60 CI 全跨 0**（G₃/LEAF1/LEAF2 点估 +0.6~+3.3，G₁ 略负）。→ "推理能力"信号在非 meta 上**未证**。
 
@@ -151,7 +154,7 @@ for_review/
 | Evolver vs S₀ | +0.79 | [−0.52,+2.13] | 0.28 | 2673 | n.s. |
 | SkillOpt vs S₀ | **−1.82** | [−3.27,−0.37] | 0.0146 | 2688 | **显著↓**（169救/218退） |
 
-排序：**Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。`deepseek-v4-pro/rq3c_paired_report.json` 为 BLOCKED（缺 71 题，Issue #122）**勿引用**；以 `pro/.../formal_test/_recover_20261214/` 复算为准。
+排序：**Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。`deepseek-v4-pro/rq3c_paired_report.json` 为 BLOCKED（缺 71 题，Issue #122）**勿引用**；以 `deepseek-v4-pro/formal_test/_recover_20261214/` 复算为准。
 
 **Flash（thinking-off）**（README §3.3.4）
 
@@ -267,7 +270,7 @@ evolver ──产出──> skill(system prompt) ──喂给──> 推理模�
 
 **P4 机制冗余/失效** — expand（delta<0）、overlay（noop）、crossover（结构性封死）、strengthen（OFF，被 expand 抢先）、prune（仅 E 版）→ 本周期 **0 实质贡献**；持久化树/Global Inherit 仅工程验证、无性能贡献。
 
-**P5 成本-收益倒挂** — SkillOpt 0.24 calls/pp（1,725 calls +7.23）；Original 6.5 calls/pp（44,917 +6.92）；Redesign 40,250 calls +0.94（269 calls/pp）。**Evolver 多轴多候选的开销大量花在 0 采纳的算子上。**
+**P5 成本-收益倒挂** — SkillOpt ~0.20–0.24 calls/pp（1,481–1,725 calls +7.23；下限 1,481=训练 845+L2 636，见 README §3.3.1 成本注）；Original 6.5 calls/pp（44,917 +6.92）；Redesign 40,250 calls +0.94（269 calls/pp）。**Evolver 多轴多候选的开销大量花在 0 采纳的算子上。**
 
 **P6 增益锁在 meta（LiveMath）** — 四条 v2 skill 增益集中在 meta46，non-meta60 CI 全跨 0 → "推理能力"信号未证。
 
@@ -366,6 +369,7 @@ $ python3 -I verify/offline_check.py
 ### 10.3 不可恢复历史
 - `cand_md5 94031ea359d`（SkillOpt ledger 旧哈希）**不可逐字节再现**——以 `best_skill.md` 文件 md5 `785ad8170f2a` 为准（已在 skills/README 标注）。
 - 12-02 版 Pro −0.71pp 旧口径、AIME24 原始数据、GLM NB 中断产物——保留标注，不补造。
+- **Pro Evolver arm 最终 skill 已定位并补入包**：GLM 的 Routed/Soft 两个 gate_study 臂（`_gate_study/glm_arms/{routed,soft}_traj_v2/.../best_skill.md`）是为**门控消融**用 SkillOpt 型轨迹分别进化出的 skill（不是通用 evolver 主算法产物），它们在 GLM formal test 中分别对应"routed/soft 门控"臂；GLM 的"Evolver"主算法臂与 Pro 同理，须与这些 gate_study 臂区分。Pro Evolver arm 在 `formal_test` 实跑时消费的是 `outputs/rq3/deepseek-v4-pro/arm1/run_20261125_154821/skill_iter3.md`（3525B，`evolver.launch.log` 记 `skill=skill_iter3.md(3525B)`），源码已复制入 `results/crossmodel_appsplus/deepseek-v4-pro/formal_test/evolved_arm_skill/skill_iter3.md`（sha256 `1e9ca5d5…`）。GLM Routed/Soft 与 Pro SkillOpt 的 best_skill.md 路径本已在各 `*_summary.json` 的 `skill_path` 字段内可核。
 
 ### 10.4 工作树异常（本次核实，保留原状待确认）
 | 异常 | 核实结论 | 处置建议 |
@@ -404,3 +408,67 @@ $ python3 -I verify/offline_check.py
 - 清单：`MANIFEST.json`、`SECURITY_NOTES.md`、`docs/session_20261216_corrections_and_handoff.md`
 - 工具：`verify/verify_offline.py`、`verify/offline_check.py`
 - 数据：`results/**`（逐题 cache 与配对报告）
+
+---
+
+## 12. 终验收报告（§七 十项；模拟完全陌生 GPT 的视角）
+
+> **目标达成判断（先回答）**：**部分达成**。本包已足以让一个"零聊天记录、零项目记忆"的 GPT 仅凭 for_review 内部文件重建研究背景、算法、真实代码、历史演变、最新进展、研究方向、核心困难与证据限制，并对"哪些 claim 能立、哪些不能立"做出有据的独立判断；**离线复算与完整性核验全绿**。**未**达成的部分集中在"生成端不可复现"（B1/B2，需 API+权重）与三类不可恢复的逐题 cache（见 §12.9）——这两点使"端到端重跑复现数字"不可能，只能"读产物复算自洽"。因此本报告**只宣布形成候选冻结快照，不宣布最终验收通过**。
+
+### 12.1 快照元信息
+| 项 | 值 |
+|---|---|
+| 分支 / 基点 | `evolver-v2-evidence-anchored` / `accf3c3` |
+| 候选冻结 commit | 见下方 §12.1.1（本报告写定后随包提交；此前工作树为改动态） |
+| 规模 | 147 MB，7022 文件，185 `.py` |
+| 包外依赖 | 无（`-I` 隔离可跑 `verify/*.py`）；**无需前序文档**——README/ALGORITHM/HANDOFF 自包含 |
+
+#### 12.1.1 commit
+本报告与 §3.7/§3.8 的改写、MANIFEST 重生成、`skill_iter3.md` 入包等在写入本文件后一次性提交为候选冻结 commit。**未**提交前不得视为冻结。（提交哈希在提交命令回显中确认，见会话记录；本文件正文不预写哈希以免失真。）
+
+### 12.2 LiveMath / APPS-Plus 覆盖
+- **LiveMath（数学线）**：S₀、G₁、G₃、G₄、LEAF1、LEAF2、SkillOpt P0-D、Run A–H 演化树、held-out AIME25/26、token-budget 消融——逐题 cache 与配对报告在 `results/livemath_v32`、`results/runF_evolution_tree`、`results/aime`。
+- **APPS-Plus（代码线）**：V3.2 / GLM-5.2 / Pro / Flash 四模型 × {S₀, Evolver, SkillOpt, Routed, Soft} 臂，逐题 cache + McNemar/bootstrap 配对报告在 `results/crossmodel_appsplus/**`；Pro Evolver 臂实际 skill 已入包（`deepseek-v4-pro/formal_test/evolved_arm_skill/skill_iter3.md`）。
+
+### 12.3 本次新增材料（相对 12-02 旧版）
+`ALGORITHM_MATH.md`、`ALGORITHM_APPSPLUS.md`（逐行算法）、`RESEARCH_STATUS.md`（RQ1–RQ8）、`OPEN_QUESTIONS.md`、`CASE_STUDIES.md`（4 单 run 深挖）、`ONE_MONTH_PLAN.md`、`README.md` §3.7 历史演变表 / §3.8 最新方向三分（已确定/在探索/已放弃）、`thinking_3arm/`（三臂基础设施 + 12-15/16 thinking 协议产物）、`pro_thinking_protocol_20261216`、`evolved_arm_skill/skill_iter3.md`、`verify/make_glm_paired.py`。
+
+### 12.4 修正的旧错误（相对旧报告数字）
+1. GLM 计数 **1745 vs 1775**：以产物自洽值 **1775** 为准（`routed/arm_skillopt_test_summary.json` 记 `n_cache 2761 / n_hard_pass 1775`，sha256 `80dfb033…`）；旧报告 1745 系旧汇总口径，已更正。
+2. GLM 排序**撤销**：早期"routed > SkillOpt"系 **Soft 臂误标 SkillOpt** 所致；真排序 **SkillOpt(0.686) > Routed(0.645) > S₀(0.596) ≈ Soft(0.593)**。
+3. SkillOpt P0-D 点数精化为 `pass_rate 0.421384 / Δ +7.2327pp / ci_lower 0.6289`，**主源**改为权威配对文件 `skillopt_L2_L3_test_results.json`（旧指 `midL2_eval_SUMMARY.json` 覆盖的是 Evolver 臂，非 SkillOpt）。
+4. SkillOpt 成本改为**下界**：`calls_lower_bound 1481`（training 845 + L2 eval 636），旧"1725"为 legacy 估计；ledger 的 ~1,089 训练调用不可核。
+5. Pro Evolver 臂 skill 溯源到 `skill_iter3.md`(3525B)，而非泛称 best_skill。
+
+### 12.5 新发现的问题（本次核实）
+- GLM NB v2-full 已于 12-15 17:40 CST **停滞在 iter1**（PID 108514 已死，13 gate_trace 候选 12 EVALUATED / 1 INVALID_NOOP，n_requests 14300），无 iter2 → 判 **abandoned**，`budget.calls` 由 11450 修正为 14300。
+- V3.2 thinking S0 臂离线**已完成但不入包**（`outputs/overnight_thinking_20261215/s0/s0_results.jsonl`，mtime 12-15 15:34；hard pass 15/65≈0.231，ct 1,321,066）→ MANIFEST 标 `completed_not_in_package`。
+- 生成脚本 `verify/build_manifest.py` 曾会把 GLM soft cache 自动派生为不存在的 `soft/arm_skillopt_test_cache.json`、并把 SkillOpt 指错文件 → 已修（详见 `docs/phase2_issues.md` 新增条目）。
+
+### 12.6 最新进展与方向（与 README §3.8 一致，不自创）
+- **已确定**：复杂机制（prune/overlay 等）在同预算下无效；跨模型门控不一致；成本倒挂；GLM 真排序 SkillOpt>Routed>S₀≈Soft。
+- **在探索**：thinking 线三臂（Flash/GLM/V3.2 可用性协议，12-15/16 产物在 `results/thinking_3arm`）；meta/non-meta 边界（仅证明 non-meta 未证，未证机制）。
+- **已放弃**：GLM NB v2-full（iter1 停滞，用户决定不复跑）；防截断线主动进化（trunc_gate 仅作被动门）；Pro evolver 续跑。
+
+### 12.7 离线复核结果（真实输出）
+- `verify/verify_offline.py`：**27 passed / 0 failed / 27**。
+- `verify/offline_check.py`：**通过 29 / 失败 0 / 跳过 1**（SEC3 绝对路径 63 处为已知 config `_base_`，运行时调整；端到端复现因需 API+权重标为不可用）。
+- `MANIFEST` 重生成：34 实验，9 skill 哈希，**0 个空 result_file 哈希**；相对人工校正态仅 9 处（均列入 §12.4/12.5 的刻意改进），已逐项确认非回归。
+
+### 12.8 仍然缺失及其影响
+| 缺失 | 影响 | 是否阻断"内部自洽" |
+|---|---|---|
+| Run A/B/D/E 逐题 cache | 这些臂只能从配对报告/汇总读，无法逐题复算 | 否（配对值可自洽核） |
+| AIME24 +10 原始逐题 | 只能读汇总 | 否（标注为 held-out 回顾） |
+| Flash arm1 per-item cache (`arm1_test_combined.json`) | +2.68 只能从 `flash_audit.json` 重算表读 | 否（已注明） |
+| V3.2 Evolver smoke2 | 描述性 | 否 |
+| 7ee64290ce null 字段 | 个别日志字段空 | 否（§11.5 已作证据边界处理） |
+| 生成端 API 轨迹 / 权重 | **端到端不可复现** | 是（见 §10.1 B1/B2；本包定位为"可核自洽"非"可重建"） |
+
+### 12.9 阅读顺序（给陌生 GPT）
+1. `REVIEW_HANDOFF.md`（本文件，10 min）→ 2. `README.md` §3.1–§3.4 + §3.7/§3.8（30 min）→ 3. `ALGORITHM_MATH.md` / `ALGORITHM_APPSPLUS.md`（40 min）→ 4. `RESEARCH_STATUS.md` + `OPEN_QUESTIONS.md`（20 min）→ 5. `CASE_STUDIES.md`（20 min）→ 6. 按需核对 `MANIFEST.json` + `results/**` 逐题 cache。
+
+### 12.10 验收判断（模拟陌生 GPT 的自评）
+- **能独立完成**：理解研究问题、复述算法（file:line）、区分四类陈述（事实/观察/解释/待验证假设）、辨别 3 条撤回与多条口径铁律、判断每个 claim 的证据等级、离线复算关键配对数字。
+- **不能独立完成**：重跑生成端得到同一组数字；判定"Evolver 优于 SkillOpt"（数据不支持方向）；核 meta 机制的因果（数据仅给边界）。
+- **结论**：作为"可核验的负结果 + 部分正结果"交付包，**内部自洽性与证据等级标注达标**；作为"端到端可复现"交付包**不达标**。**建议二审将目标定位为"内部自洽 + 证据等级正确"，而非"完整可复现"（同 §11.6）。是否最终验收，交由 ChatGPT 二审决定；本次仅形成候选冻结快照。**

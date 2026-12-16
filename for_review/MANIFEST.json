@@ -1,6 +1,6 @@
 {
   "package_version": "2026-12-15",
-  "generated_at": "2026-12-16T00:00:00+0800",
+  "generated_at": "2026-12-16T12:13:52+0800",
   "description": "Unified experiment index for the Skill self-evolution review package. Every experiment links to result files with sha256 hashes. Numbers from result files where present; from docs/weekly_report_20261215.md for runs whose primary archive is not in the package (noted in key_result.note).",
   "protocol_legend": {
     "test106": "LiveMath independent test set (106 items, k=3) — DO NOT mix with select71",
@@ -303,19 +303,22 @@
       "skill_hash": "785ad8170f2a",
       "result_files": [
         {
-          "path": "results/livemath_v32/midL2_eval_SUMMARY.json",
-          "sha256": "14064d5f32d5dd198711b030f7967b8be6430669264020ac4002ce51f7fc5c34"
+          "path": "results/livemath_v32/skillopt_L2_L3_test_results.json",
+          "sha256": "3de086b0e802c9ab69e9d0623ce820428c6c13fce05b99f7ba1ba98a2630178c"
         }
       ],
       "key_result": {
-        "pass_rate": 0.4214,
-        "delta_pp": 7.23,
-        "ci_lower": 0.63,
+        "pass_rate": 0.421384,
+        "delta_pp": 7.2327,
+        "ci_lower": 0.6289,
         "verdict": "significant",
+        "primary_source": "results/livemath_v32/skillopt_L2_L3_test_results.json (authoritative paired L2/L3; parent-dir midL2_eval_SUMMARY.json covers the Evolver arms, not SkillOpt)",
         "note": "highest point estimate on LiveMath; skill hash per ledger 94031ea359d (cand_md5) vs file md5 785ad8170f2a"
       },
       "budget": {
-        "calls": 1725
+        "calls_lower_bound": 1481,
+        "calls_legacy_estimate": 1725,
+        "breakdown": "training 845 (skillopt summary.json token_summary._total.calls) + L2 eval 636 (skillopt_L2_L3_test_results.json budget_final.n_requests); ledger's ~1,089 training unverifiable"
       },
       "status": "completed",
       "conclusion": "SkillOpt P0-D: Δ +7.23pp — the strongest LiveMath result; Evolver does not exceed it"
@@ -625,6 +628,10 @@
           "sha256": "624e8abdece0865c1b86939f2df5f00d89988c74408edcd16fe7f3be606b42b4"
         },
         {
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/evolved_arm_skill/skill_iter3.md",
+          "sha256": "1e9ca5d543c6c110caff3dc84c4c3bd57bd23bfe8e2e9129658d37c87981909f"
+        },
+        {
           "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/arm_evolved_test_cache.json",
           "sha256": "f0feb6b56943ec670092ca0865a8028f35868395d410b63c548cd86b840bcad1"
         }
@@ -770,18 +777,18 @@
       "skill_hash": null,
       "result_files": [
         {
-          "path": "results/crossmodel_appsplus/glm-5.2/soft_test_cache.json",
-          "sha256": "22f724219725bd99ba20d2996807f2bc1ca7f71f119f58aaee940a9d03f2b39a"
-        },
-        {
           "path": "results/crossmodel_appsplus/glm-5.2/soft/arm_skillopt_test_summary.json",
           "sha256": "3d366a02d89f3e0e30f399b0e6b599f0b17f63fff7bff7448d388640155f4665"
+        },
+        {
+          "path": "results/crossmodel_appsplus/glm-5.2/soft_test_cache.json",
+          "sha256": "22f724219725bd99ba20d2996807f2bc1ca7f71f119f58aaee940a9d03f2b39a"
         }
       ],
       "key_result": {
         "hard_rate": 0.5931,
         "verdict": "see paired",
-        "note": "GLM Soft arm (MISLABELED as SkillOpt in early reports)"
+        "note": "GLM Soft arm (MISLABELED as SkillOpt in early reports; summary relocated to soft/, its cache is soft_test_cache.json at the parent dir)"
       },
       "budget": {
         "calls": "see summary"
@@ -1355,15 +1362,15 @@
         }
       ],
       "key_result": {
-        "status": "completed",
-        "note": "65/65 qids answered offline (1 dup row → 66 lines); finish=stop 50 / length 16; hard pass 15/65≈0.231; ct_total 1,321,066. Output is in original repo outputs/overnight_thinking_20261215/s0/s0_results.jsonl (mtime 12-15 15:34), NOT in this package. Package keeps only the 12-15 partial snapshot."
+        "status": "completed_not_in_package",
+        "note": "65/65 qids answered offline (1 dup row → 66 lines); finish=stop 50 / length 16; hard pass 15/65≈0.231; ct_total 1,321,066. Package files are a 12-15 running-state partial; output lives in original repo outputs/overnight_thinking_20261215/s0/s0_results.jsonl (mtime 12-15 15:34)."
       },
       "budget": {
         "calls": 65,
         "completion_tokens": 1321066
       },
       "status": "completed_not_in_package",
-      "conclusion": "V3.2 S0 arm COMPLETED (offline, outside package) by 2026-12-15 15:34; snapshot files here are a 12-15 running-state partial. 16/65 truncated; hard pass 0.231."
+      "conclusion": "V3.2 S0 arm COMPLETED (offline, outside package) by 2026-12-15 15:34; snapshot files here are a 12-15 running-state partial."
     },
     {
       "exp_id": "running-glm-nb-v2full",
@@ -1382,10 +1389,10 @@
       ],
       "key_result": {
         "status": "abandoned",
-        "note": "iter1 only (4 candidates, vsG TREE-BEST +0.230 CI+0.131 in gate_trace of crashed formal run). No live process as of 12-16 10:03 snapshot; user decided not to rerun (thinking line superseded)."
+        "note": "iter1 only: 12/13 gate_trace candidates EVALUATED (best facet_edit valΔ +0.216), 1 INVALID_NOOP overlay; run writes stopped 12-15 17:40 CST (PID 108514 dead, n_requests 14300). No iter2. User decided not to rerun (thinking line superseded)."
       },
       "budget": {
-        "calls": 11450
+        "calls": 14300
       },
       "status": "abandoned",
       "conclusion": "GLM NB v2-full: ABANDONED at iter1 (user decision). Not a completed three-arm result."
@@ -1399,19 +1406,12 @@
     "89c7e17765": "LEAF1 (Iter1 TP leaf, +5.66 sig) | blob sha256=faf618b5061738f6...",
     "0c05cbd8a8": "LEAF2 (Iter2 TP leaf, +8.18 sig) — Run F fork origin | blob sha256=45f063587256fc39...",
     "e00ed96a": "AIME Evolver best_skill",
-    "785ad8170f2a": "SkillOpt P0-D (LiveMath, file md5 785ad8170f2a5bbd8be9202bf162b1c0, 7333 bytes) — packaged at skills/skillopt_p0d_785ad8170f2a.md | sha256=16358451871e753c... ; ledger 94031ea359d is non-reproducible cand_md5, do NOT substitute",
+    "785ad8170f2a": "SkillOpt P0-D (LiveMath, file md5)",
     "4c28dfd6": "GLM true SkillOpt (17598 bytes)"
   },
   "retractions": [
     "GLM 'routed > SkillOpt significant' RETRACTED (2026-12-15): Soft arm was mislabeled as SkillOpt. True ordering: SkillOpt(0.686) > Routed(0.645) > S0 ≈ Soft.",
     "Flash 'Thinking full-truncation = model reasoning too long' PARTIALLY RETRACTED: root cause is field-name bug (thinking.type vs enable_thinking) + non-streaming, not model behavior.",
     "'LEAF2 is the best of all methods' NOT SUPPORTED: Run B/E/SkillOpt all >= LEAF2; LEAF2 is only best among v2 mid-skills, and indistinguishable from G1/G3 under shared baseline."
-  ],
-  "skill_files": [
-    {
-      "path": "skills/skillopt_p0d_785ad8170f2a.md",
-      "sha256": "16358451871e753cf4294275d47b641bd79e851b362cb9682c5640f40c2356a2",
-      "note": "SkillOpt P0-D whole skill (copied from skillopt/outputs/p0d_native_rerun_20261130/best_skill.md, md5 785ad8170f2a)"
-    }
   ]
 }
