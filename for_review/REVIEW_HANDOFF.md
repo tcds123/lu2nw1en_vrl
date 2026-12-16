@@ -182,7 +182,7 @@ for_review/
 | Flash S₀ V4.1 Thinking（select71, k5, 32K） | mean 0.2366, 26 截断 | 完成 |
 | V3.2 thinking 6 题门禁 | 5 stop/1 length, 2/6 对 | 完成 |
 | GLM NB S₀ 65 题 | pass 0.169 | 完成 |
-| **V3.2 S₀ 臂 65 题** | hard pass **15/65≈0.231** | ✅ 已算完但**产物在包外**（`outputs/overnight_thinking_20261215/`），MANIFEST 标 `completed_not_in_package` |
+| **V3.2 S₀ 臂 65 题** | hard pass **15/65≈0.231** | ✅ 已算完，产物在包内 `results/thinking_3arm/v32_s0_65q_20261215/s0_results.jsonl`（与原始逐字节一致；完整 requests.jsonl 仍留原仓库），MANIFEST 标 `completed` |
 | V3.2 Evolver smoke2 | 1105 req, 1026 trunc, 0 晋升 | 已结束，best=S₀ |
 | GLM-5.2 NB v2-full | iter1 4 候选后中断 | **放弃**（abandoned，用户决定不重跑） |
 | `flash_protocol_20261215/{A,B,C,D}` | 4 协议单题请求/响应留档 | metadata + request/response 在包内 |
@@ -200,7 +200,7 @@ for_review/
 | GLM 原始 Net 三轮 | `outputs/rq3/xmodel_evolver_glm_netgate_20261206/run_20261207_012501/` | GLM Net（历史经验链审计源） |
 
 ### 3.6 状态总览（MANIFEST.json）
-34 实验 = 32 completed + 1 `completed_not_in_package`（V3.2 S₀ 65 题）+ 1 abandoned（GLM NB v2-full）；分线 math/livemath 15、code/appsplus 12、thinking 4、math/aime 3。**3 项撤回**：① GLM Routed>SkillOpt；② Flash Thinking 全截断=推理长；③ LEAF2 最好。
+34 实验 = 33 completed（含 V3.2 S₀ 65 题，产物已入包）+ 1 abandoned（GLM NB v2-full）；分线 math/livemath 15、code/appsplus 12、thinking 4、math/aime 3。**3 项撤回**：① GLM Routed>SkillOpt；② Flash Thinking 全截断=推理长；③ LEAF2 最好。
 
 ---
 
@@ -324,7 +324,7 @@ evolver ──产出──> skill(system prompt) ──喂给──> 推理模�
 | 15 | 解决 README verify 计数陈旧 | **COMPLETE** | 本次改 23→29（实跑确认），§1.2 |
 | 16 | AIME24 +0.100 入包 | **NOT DONE / 不可完成** | 原始数据本轮不在包、证据缺失；标"历史，证据缺失"（§3.5） |
 | 17 | Run F 选评集剔除训练题重测 | **NOT DONE** | 需重跑（API）；仅记录 flag 未传（§4.4） |
-| 18 | V3.2 S₀ 65 题产物入包 | **PARTIAL** | MANIFEST 标 completed_not_in_package；原始在包外未复制（**不补造**） |
+| 18 | V3.2 S₀ 65 题产物入包 | **DONE** | `s0_results.jsonl` 已复制入包（与原始逐字节一致，未改数据）；manifest/summary 去路径化；完整 requests.jsonl 仍留原仓库，MANIFEST 标 `completed` |
 | 19 | 最小 Evolver 受控对照实验 | **NOT DONE（本轮不授权）** | 规划为 P0-1，需 API；本会话 0 API |
 | 20 | 根系追踪 thinking 在部署侧是否真生效 | **UNVERIFIABLE** | 客户端不可见，需部署方核验（RQ7 尚待验证） |
 
@@ -358,7 +358,7 @@ $ python3 -I verify/offline_check.py
 
 ### 10.1 阻塞（影响"完整可复现"主张）
 - **B1 生成端不可复现**：所有 score 依赖真实推理模型 API + 权重，包内无 → 二审只能核"统计正确 + 源码可读 + 算法可读"，不能核"重新跑得出同样结论"。
-- **B2 部分原始 response 不在包**：Flash Arm1/S₀"chunks 仅存 response_chars → 历史 response 不可还原"（`flash_audit.json`）；V3.2 S₀ 65 题、AIME 原始在包外；Run F `7ee64290ce` 字段 null。→ 只能复核统计表，不能逐题重判。
+- **B2 部分原始 response 不在包**：Flash Arm1/S₀"chunks 仅存 response_chars → 历史 response 不可还原"（`flash_audit.json`）；V3.2 S₀ 65 题 `s0_results.jsonl` 已入包（逐字节一致），但完整 `requests.jsonl`、AIME 原始仍在包外；Run F `7ee64290ce` 字段 null。→ 只能复核统计表，不能逐题重判。
 
 ### 10.2 影响结论（非阻塞但须知）
 - **N1 口径不纯**：Run F `select_exclude_train` 未启用（选评集含 18 训练题）；LEAF2 +8.18 是回顾择优；共享基线后 CI 跨 0 → "哪个 skill 最好"不可主张。
@@ -442,7 +442,7 @@ $ python3 -I verify/offline_check.py
 
 ### 12.5 新发现的问题（本次核实）
 - GLM NB v2-full 已于 12-15 17:40 CST **停滞在 iter1**（PID 108514 已死，13 gate_trace 候选 12 EVALUATED / 1 INVALID_NOOP，n_requests 14300），无 iter2 → 判 **abandoned**，`budget.calls` 由 11450 修正为 14300。
-- V3.2 thinking S0 臂离线**已完成但不入包**（`outputs/overnight_thinking_20261215/s0/s0_results.jsonl`，mtime 12-15 15:34；hard pass 15/65≈0.231，ct 1,321,066）→ MANIFEST 标 `completed_not_in_package`。
+- V3.2 thinking S0 臂离线**已完成**（mtime 12-15 15:34；hard pass 15/65≈0.231，ct 1,321,066）→ 产物已入包 `results/thinking_3arm/v32_s0_65q_20261215/s0_results.jsonl`（逐字节一致），MANIFEST 标 `completed`；完整 requests.jsonl 仍留原仓库。
 - 生成脚本 `verify/build_manifest.py` 曾会把 GLM soft cache 自动派生为不存在的 `soft/arm_skillopt_test_cache.json`、并把 SkillOpt 指错文件 → 已修（详见 `docs/phase2_issues.md` 新增条目）。
 
 ### 12.6 最新进展与方向（与 README §3.8 一致，不自创）

@@ -1,6 +1,6 @@
 {
   "package_version": "2026-12-15",
-  "generated_at": "2026-12-16T12:13:52+0800",
+  "generated_at": "2026-12-16T14:09:37+0800",
   "description": "Unified experiment index for the Skill self-evolution review package. Every experiment links to result files with sha256 hashes. Numbers from result files where present; from docs/weekly_report_20261215.md for runs whose primary archive is not in the package (noted in key_result.note).",
   "protocol_legend": {
     "test106": "LiveMath independent test set (106 items, k=3) — DO NOT mix with select71",
@@ -1349,28 +1349,28 @@
       "skill_hash": "68571cb2a6",
       "result_files": [
         {
-          "path": "running_experiments/v32_s0_arm_partial/manifest.json",
-          "sha256": "ca197c323e5d5900c9d807c372c749edf9553ac973e656aa4a03f3ed08a34bf4"
+          "path": "results/thinking_3arm/v32_s0_65q_20261215/s0_results.jsonl",
+          "sha256": "a206b7ce8817b5fc981fb975d3d814dbacfdc06ed380d32bc7fa7c8f66fe0d71"
         },
         {
-          "path": "running_experiments/v32_s0_arm_partial/requests_count.txt",
-          "sha256": "c2f45088e708122ddc515f220fae36b031cab2d3895b4367b7677311251ae8d6"
+          "path": "results/thinking_3arm/v32_s0_65q_20261215/manifest.json",
+          "sha256": "24c3814cd80ed02fc93a9fb3dfdd039bccb10cc40584c0c70777bf0b77aa6fb5"
         },
         {
-          "path": "running_experiments/PROCESS_SNAPSHOT.txt",
-          "sha256": "8a5a57001f961585e1ae49181b0f4fff21bb0169e3cb442f923c2d96c039756e"
+          "path": "results/thinking_3arm/v32_s0_65q_20261215/requests.jsonl.summary.json",
+          "sha256": "ee8400bcd9807e89eb382e3b1c267a35348c9f5c97a1bfc706d918acaf76bd2d"
         }
       ],
       "key_result": {
-        "status": "completed_not_in_package",
-        "note": "65/65 qids answered offline (1 dup row → 66 lines); finish=stop 50 / length 16; hard pass 15/65≈0.231; ct_total 1,321,066. Package files are a 12-15 running-state partial; output lives in original repo outputs/overnight_thinking_20261215/s0/s0_results.jsonl (mtime 12-15 15:34)."
+        "status": "completed",
+        "note": "65/65 qids answered (1 dup row → 66 lines); finish=stop 50 / length 16; hard pass 15/65≈0.231; ct_total 1,321,066. s0_results.jsonl in package is byte-identical to original repo output (only user/path redacted in manifest.json); requests.jsonl (full request log) NOT packaged."
       },
       "budget": {
         "calls": 65,
         "completion_tokens": 1321066
       },
-      "status": "completed_not_in_package",
-      "conclusion": "V3.2 S0 arm COMPLETED (offline, outside package) by 2026-12-15 15:34; snapshot files here are a 12-15 running-state partial."
+      "status": "completed",
+      "conclusion": "V3.2 S0 arm COMPLETED 2026-12-15 15:34; s0_results.jsonl packaged (byte-identical to repo); full requests.jsonl left in repo."
     },
     {
       "exp_id": "running-glm-nb-v2full",

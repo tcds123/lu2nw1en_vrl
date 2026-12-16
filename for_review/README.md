@@ -507,12 +507,12 @@ for_review/
 
 | 任务 | 12-15 快照 | 12-16 复核（终态） |
 |---|---|---|
-| V3.2 S₀ 臂（select71, k=1, 32K, reasoning_effort=high） | 🟡 运行中 | ✅ **已算完（包外）**：66 行/65 qid，stop 50/length 16，硬 pass **15/65≈0.231**，ct 1,321,066。产物 `outputs/overnight_thinking_20261215/s0/s0_results.jsonl`（12-15 15:34），**未打入本包** |
+| V3.2 S₀ 臂（select71, k=1, 32K, reasoning_effort=high） | 🟡 运行中 | ✅ **已算完**：66 行/65 qid，stop 50/length 16，硬 pass **15/65≈0.231**，ct 1,321,066。产物已打入 `results/thinking_3arm/v32_s0_65q_20261215/s0_results.jsonl`（与原始 `outputs/overnight_thinking_20261215/s0/s0_results.jsonl` 逐字节一致；完整 requests.jsonl 仍留原仓库） |
 | V3.2 Evolver smoke2 | 🟡 运行中 | ✅ 已结束：1105 req，1026 trunc，0 晋升，best=S₀ |
 | GLM-5.2 NB v2-full（PID 108514） | 🟡 运行中 | ⏹ **止于 iter1 并放弃**（用户决定不重跑） |
 | Pro evolver（PID 65519） | 🟡 运行中 | ⏹ **未完成**：`p2_..._20261215_085901/` 只有 S₀ 缓存 |
 
-MANIFEST 中 `running-v32-s0-arm`→`completed_not_in_package`、`running-glm-nb-v2full`→`abandoned` 已按此更新。
+MANIFEST 中 `running-v32-s0-arm`→`completed`（产物已在包内）、`running-glm-nb-v2full`→`abandoned` 已按此更新。
 
 ## 8. 已知问题与口径铁律
 
