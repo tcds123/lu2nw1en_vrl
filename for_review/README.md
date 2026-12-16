@@ -355,6 +355,25 @@ flowchart TD
 - **防截断 skill 主动进化**（math 线）：tool mismatch，已裁决放弃主动进化，trunc_gate 仅保留为 passive gate。
 - **Pro evolver 续跑**：`p2_..._085901/` 只有 S₀ 缓存，未完成、不续。
 
+### 3.9 当前痛点与下一步（三条主线速览）
+
+> 本节是把散落在 §3.5（A–G）、§3.5.1（P1–P5）、§3.8 的痛点**收拢成一段可直接读的总结**，不引入新结论。每条区分**已知事实**与**待验证方向**（纪律见 §3.1 末"四类陈述"）。详细证据仍以各节与 `EXPERIMENTS.md` 为准。
+
+**主线一：APPS-Plus 在多模型上"能超 S₀，但不够好、不一致"。**
+- **已知**：GLM SkillOpt 最强；Pro 上 Evolver 显著胜 SkillOpt（+2.79pp, p=1.5e-4）但相对 S₀ 仅 +0.79pp 未显著；**Flash 上 Evolver +2.68pp（p=8.0e-4）显著超 S₀**，SkillOpt 点估计低于 S₀（描述性）。三模型排序矛盾，无统一赢家（§3.3.2–3.3.4、§3.5-A）。
+- **为什么"不够好"**：① SkillOpt 的整段重写 + 无 CI 贪心，在大 n（2765）上拿净正更容易，Evolver 的 CI 门控在小 n 上过严（P2）；② 跨模型差异究竟来自搜索机制、被测模型敏感度，还是门控口径，未定（P3/Q4）。
+- **下一步**：**Minimal Evolver vs Original vs SkillOpt 等预算受控 A/B**（held-out，回答 Q5/Q2，§3.5.2 P0①）；**mechbucket 改善等预算效率**（P2 实验在跑，未定论）；**同 skill 跨模型平移**系统化（P3）。
+
+**主线二：Thinking 与截断——现已明确不全是"模型问题"，但"推理用 non-thinking、编辑 skill 用 thinking"的分工尚是待验证方向。**
+- **已知**：早期"Thinking 不可用"是**字段写法 bug（`thinking.type`）+ 非流式**伪影，非模型行为（§3.3.6、§3.7、§3.4①）——客户端协议 / 服务端生效 / 实验表现**三层须分开**。截断在 thinking 模式下仍存在（V3.2 65 题 16 条 length、Flash k5 26 截断）。**防截断 skill 的主动进化属 tool mismatch，已裁决放弃**，trunc_gate 仅保留为 passive gate（§3.8）。
+- **缺口（未做，仅为方向）**：现有 thinking 实验都只在**推理阶段**测可用性，**从未把"生成代码时关 thinking（non-thinking）、进化/编辑 skill 时开 thinking"这种双角色分工作为对照实验**。这是 §3.5.2 外一个**新的待验证方向**，目前**无任何实验证据**，不得当作结论；若要做，需在等预算下对照"单角色 thinking-on/off"与"双角色分工"，同时监控编辑侧截断率。
+- **下一步**：先做**离线 feasibility**（现有 cache 能否拆出"编辑阶段 token/截断"信号），再决定是否值得一次授权 run。
+
+**主线三：LiveMath 后续方向清楚；跨模型实验是主要空白。**
+- **LiveMath 后续方向（已规划）**：① **meta/non-meta 拆解**（增益是否只在 meta 43 题；非 meta 60 题 CI 全跨 0，需更大 n/k 复验，P4/§3.5-G，可离线）；② **Minimal Evolver 等预算对照**（P1）；③ 候选多样性诊断（读失败 trace，§3.5-C）；④ CI/效应量门控在小 n 的替代（P2）。
+- **跨模型（主要空白）**：LiveMath 正式结果**只在 DeepSeek-V3.2 上**。GLM-5.2 有**选择集正信号**（独立 S₀ 与失败池），但**测试集泛化未验证**（`docs/livemath-biweekly-report-20261215.md` §6：跨模型迁移的是搜索法、不是已进化文本）。**Flash/Pro 的 LiveMath 完整 S₀ 已具备但终局/独立测试未跑**。
+- **下一步**：① 先把 GLM 的 LiveMath **选择信号推到独立测试集**（验证是否泛化）；② 再把同一冻结点 skill 在 Flash/Pro 上平移评测（区分"搜索法可迁移" vs "文本过拟合 V3.2"）。
+
 ---
 
 ## 4. 从哪里开始读（reviewer 路线）
