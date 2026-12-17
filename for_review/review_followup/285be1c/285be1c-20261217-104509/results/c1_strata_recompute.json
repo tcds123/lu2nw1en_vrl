@@ -1,0 +1,97 @@
+{
+ "joint_n": 2667,
+ "strata_n": {
+  "strings": 2377,
+  "other": 290
+ },
+ "strings": {
+  "n": 2377,
+  "glm": {
+   "s0_base": 1580,
+   "skillopt": {
+    "res": 393,
+    "reg": 127,
+    "net": 266,
+    "rescue_rate": 0.4931,
+    "regress_rate": 0.0804
+   },
+   "alt": {
+    "res": 305,
+    "reg": 188,
+    "net": 117,
+    "rescue_rate": 0.3827,
+    "regress_rate": 0.119
+   }
+  },
+  "pro": {
+   "s0_base": 1963,
+   "skillopt": {
+    "res": 155,
+    "reg": 179,
+    "net": -24,
+    "rescue_rate": 0.3744,
+    "regress_rate": 0.0912
+   },
+   "alt": {
+    "res": 163,
+    "reg": 149,
+    "net": 14,
+    "rescue_rate": 0.3937,
+    "regress_rate": 0.0759
+   }
+  }
+ },
+ "other": {
+  "n": 290,
+  "glm": {
+   "s0_base": 52,
+   "skillopt": {
+    "res": 4,
+    "reg": 46,
+    "net": -42,
+    "rescue_rate": 0.0168,
+    "regress_rate": 0.8846
+   },
+   "alt": {
+    "res": 24,
+    "reg": 19,
+    "net": 5,
+    "rescue_rate": 0.1008,
+    "regress_rate": 0.3654
+   }
+  },
+  "pro": {
+   "s0_base": 165,
+   "skillopt": {
+    "res": 12,
+    "reg": 37,
+    "net": -25,
+    "rescue_rate": 0.096,
+    "regress_rate": 0.2242
+   },
+   "alt": {
+    "res": 16,
+    "reg": 9,
+    "net": 7,
+    "rescue_rate": 0.128,
+    "regress_rate": 0.0545
+   }
+  }
+ },
+ "glm_string_regressions_vs_s0": {
+  "n": 127,
+  "buckets": {
+   "stdout_mismatch": 114,
+   "timeout": 4,
+   "nonzero_returncode": 9
+  }
+ },
+ "pro_string_regressions_vs_s0": {
+  "n": 179,
+  "buckets": {
+   "stdout_mismatch": 130,
+   "nonzero_returncode": 40,
+   "timeout": 9
+  }
+ }
+}

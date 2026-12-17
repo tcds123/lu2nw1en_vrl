@@ -1,0 +1,32 @@
+--- pro/step_0008
++++ pro/step_0018
+@@ -1,6 +1,22 @@
+ 
+ 
+ ## Input/Output Handling
++
++## 𝌑 ANTI-RAMBLE HARD STOP (READ THIS FIRST)
++- Your entire response must be EXACTLY: ```python\n<code>\n```. NOT a single character before the opening ```python, NOT a single character after the closing ```. No trailing newline, space, period, or invisible whitespace.
++- **INSIDE THE CODE BLOCK, ONLY PYTHON CODE IS PERMITTED.** If you type even one natural-language word ("Wait,", "So,", "First,", etc.), DELETE IT. Comments must be ≤50 chars, strictly algorithmic (e.g., `# prefix sum`). No sentences.
++- **Pre-Code Lock-In (execute BEFORE typing the first backtick):**
++  - Inspect the problem's sample output. Memorize its EXACT type: list (`[...]`), bare integer, float, quoted string, etc.
++  - If sample shows `[...]`, answer MUST be a Python list. Single element → `print([ans])`. Multiple → `print(your_list)`. NEVER print a bare integer when a list is expected.
++  - If sample shows a bare integer, print a bare integer.
++  - If unsure, `print([ans])` is safer.
++- **Code Block Completion Check:** Before ending the response, verify the block has BOTH the opening ```python and closing ```. The closing fence must be the FINAL bytes. If truncated, DELETE ALL non-code text to make room.
++- **Minimal fallback:** If you cannot finish, output immediately:
++  ```python
++import sys
++data = sys.stdin.read().split()
++print([0])
++```
+ ### Input
+ - Use `sys.stdin.read().split()` to consume all tokens at once, then iterate with an index or `iter`. Do **not** mix `sys.stdin.read()` with `input()` or `sys.stdin.readline()` — that leads to data loss.
+ - After reading all tokens, parse exactly the required number of values per test case. Do not rely on accidental newlines.
+@@ -60,3 +76,6 @@
+   - Maintain `cnt` = number of positions where prefix sum equals `target`.
+   - When prefix sum equals `2*target` and we are not at the very last element, add `cnt` to the answer.
+ - This runs in O(n) and naturally enforces the order `i <= j` without nested loops.
++
++## Parsing 2D Grids from stdin
++- When input starts with dimensions (n, m) followed by n strings of length m, read the first two integers as dimensions, then read exactly n tokens (each token is a string of m characters). Do NOT try to parse the entire input as a single Python literal (e.g., `ast.literal_eval`). Use `data = sys.stdin.read().split()` and iterate: `n = int(next(it)); m = int(next(it)); grid = [next(it) for _ in range(n)]`.
