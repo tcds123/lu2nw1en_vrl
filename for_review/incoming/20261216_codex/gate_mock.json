@@ -1,0 +1,96 @@
+{
+  "gate": {
+    "trace_positive_leaf_negative": {
+      "stages": [
+        "evolver_facet_paired",
+        "evolver_facet_paired_leaf"
+      ],
+      "logged_ci": 0.3333333333333331,
+      "leaf_ci": -0.333333,
+      "coverage": 1.0,
+      "status": "COMPLETE",
+      "archived": true,
+      "leaf": "old",
+      "global_skill": "old"
+    },
+    "trace_negative_leaf_positive": {
+      "stages": [
+        "evolver_facet_paired",
+        "evolver_facet_paired_leaf"
+      ],
+      "logged_ci": -0.3333333333333331,
+      "leaf_ci": 0.333333,
+      "coverage": 1.0,
+      "status": "COMPLETE",
+      "archived": true,
+      "leaf": "new",
+      "global_skill": "new"
+    },
+    "incomplete_leaf": {
+      "stages": [
+        "evolver_facet_paired",
+        "evolver_facet_paired_leaf"
+      ],
+      "logged_ci": 0.3333333333333331,
+      "leaf_ci": 0.333333,
+      "coverage": 0.9859,
+      "status": "INCOMPLETE",
+      "archived": true,
+      "leaf": "old",
+      "global_skill": "old"
+    },
+    "complete_leaf": {
+      "stages": [
+        "evolver_facet_paired",
+        "evolver_facet_paired_leaf"
+      ],
+      "logged_ci": 0.3333333333333331,
+      "leaf_ci": 0.333333,
+      "coverage": 1.0,
+      "status": "COMPLETE",
+      "archived": true,
+      "leaf": "new",
+      "global_skill": "new"
+    },
+    "archive_rejected": {
+      "stages": [
+        "evolver_facet_paired",
+        "evolver_facet_paired_leaf"
+      ],
+      "logged_ci": 0.3333333333333331,
+      "leaf_ci": 0.333333,
+      "coverage": 1.0,
+      "status": "COMPLETE",
+      "archived": false,
+      "leaf": "new",
+      "global_skill": "new"
+    }
+  },
+  "split": {
+    "split=False,exclude=False": {
+      "probe": 71,
+      "diag": 71,
+      "overlap": 71,
+      "train_in_probe": 18
+    },
+    "split=False,exclude=True": {
+      "probe": 53,
+      "diag": 71,
+      "overlap": 53,
+      "train_in_probe": 0
+    },
+    "split=True,exclude=False": {
+      "probe": 36,
+      "diag": 35,
+      "overlap": 0,
+      "train_in_probe": 6
+    },
+    "split=True,exclude=True": {
+      "probe": 53,
+      "diag": 35,
+      "overlap": 23,
+      "train_in_probe": 0
+    }
+  },
+  "same_qids_changed_scores_same_id": true
+}

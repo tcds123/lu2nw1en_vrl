@@ -1,0 +1,71 @@
+cwd = /Users/midea/midea/company_code/other/for_review
+command = /Library/Developer/CommandLineTools/usr/bin/python3 verify/verify_offline.py
+============================================================
+CHECK 1: MANIFEST file hash integrity
+============================================================
+
+============================================================
+CHECK 2: Recompute key result tables from raw caches
+============================================================
+  GLM S0: 1647/2765 = 0.5957 (manifest says 0.5957)
+  GLM Routed: 1775/2761 = 0.6429 (manifest says 0.6429)
+  Run F select LEAF2: mean_pass=0.3192 (manifest: 0.3192)
+  GLM SkillOpt(true): 1889/2752 = 0.6864 (manifest says 0.6864)
+  GLM Soft: 1640/2765 = 0.5931 (expects 0.5931)
+  GLM all_pairs skillopt_vs_s0: n=2752 b/c=418/175 Δ=8.83pp
+  AIME26: S0=0.6847 evolved=0.7111 Δ=2.6pp (manifest: S0=0.6847 ev=0.7111 Δ=2.6pp)
+  Flash S0 k5: mean_pass=0.2366 (manifest: 0.2366)
+  Pro S0: 2143/2695 = 0.7952 (manifest ~0.7952)
+  Pro Evolver: 2162/2693 = 0.8028 (manifest ~0.8028)
+  Pro SkillOpt: 2101/2726 = 0.7707 (manifest ~0.7707)
+  Pro SkillOpt vs S0: common=2688 rescue=169 regress=218 (RESEARCH_STATUS: 169/218)
+  Pro Δ Evolver−SkillOpt=+2.79 (README +2.79) | Evolver−S0=+0.79 (README +0.79) | SkillOpt−S0=-1.82 (README −1.82) | triple-set n=2672 Evolver−SkillOpt=+2.66 (README +2.66)
+  Flash Evolver vs S0: Δ=2.676pp p=0.000802 rescued/regressed=275/201 (manifest +2.68, p=8e-4)
+  7ee6 node evidence: delta_local=0.0563380281690141 val_ci=0.004694835680751174 (CASE_STUDIES: +0.0563 / +0.0047)
+  7ee6 select71 mean_pass=0.2535 vs LEAF2 0.3192 (CASE_STUDIES table: 0.2535 / 0.3192)
+
+============================================================
+CHECK 3: Skill blob hash consistency
+============================================================
+  Blobs: 38, Nodes: 44, Distinct node hashes: 38
+  Node hashes without blob: none
+  Hashes appearing in >1 node (dedup expected): ['0c05cbd8a8', '458623bc4e']
+
+============================================================
+CHECK 4: Evolution tree lineage sanity
+============================================================
+  Run F formal nodes: 12, parents: {'n00032_0c05cbd8a8'}
+
+============================================================
+SUMMARY
+============================================================
+  ✅ PASS 1a. All manifest-referenced files exist: 0 missing out of 137
+  ✅ PASS 1b. All file sha256 hashes match: 0 mismatches out of 137
+  ✅ PASS 2a. GLM S0 hard_rate recompute: recomputed 0.5957 vs manifest 0.5957
+  ✅ PASS 2b. GLM Routed hard_rate recompute: recomputed 0.6429 vs manifest 0.6429
+  ✅ PASS 2e. RunF select LEAF2 mean_pass: recomputed 0.3192
+  ✅ PASS 2b2. GLM SkillOpt(true) hard_rate: 0.6864
+  ✅ PASS 2b3. GLM Soft hard_rate: 0.5931
+  ✅ PASS 2b4. GLM all_pairs SkillOpt-vs-S0 matches FINAL: 8.83pp
+  ✅ PASS 2f. AIME26 S0 mean_pass: 0.6847
+  ✅ PASS 2g. AIME26 evolved mean_pass: 0.7111
+  ✅ PASS 2h. Flash S0 k5 mean_pass: 0.2366
+  ✅ PASS 2i. Pro S0 hard_rate: 0.7952
+  ✅ PASS 2i. Pro Evolver hard_rate: 0.8028
+  ✅ PASS 2i. Pro SkillOpt hard_rate: 0.7707
+  ✅ PASS 2f2. Pro SkillOpt rescue/regress: n=2688 169/218
+  ✅ PASS 2f3. Pro evol−skillopt +2.79 (pairwise n=2689): +2.79
+  ✅ PASS 2f4. Pro evol−s0 +0.79 (pairwise n=2673): +0.79
+  ✅ PASS 2f5. Pro skillopt−s0 −1.82 (pairwise n=2688): -1.82
+  ✅ PASS 2f6. Pro evol−skillopt +2.66 (three-arm n=2672): +2.66
+  ✅ PASS 2j. Flash Evolver Δ≈+2.68pp: 2.676pp
+  ✅ PASS 2k. Flash Evolver McNemar p<0.001: p=0.000802
+  ✅ PASS 2h2a. 7ee6 delta_local≈+0.0563: 0.0563380281690141
+  ✅ PASS 2h2b. 7ee6 val_ci≈+0.0047: 0.004694835680751174
+  ✅ PASS 2h2c. 7ee6 select71 0.2535 / LEAF2 0.3192: 0.2535/0.3192
+  ✅ PASS 3a. Every node skill_hash has a blob: 0 missing: []
+  ✅ PASS 4a. S0 node has no parent: parent_id=None
+  ✅ PASS 4b. LEAF2 parent is n00009 (TP template): parent_id=n00009_ff33ecad63
+  ✅ PASS 4c. Run F candidates (n00033+) share fork parent: distinct parents: {'n00032_0c05cbd8a8'}
+
+28 passed, 0 failed, out of 28 checks

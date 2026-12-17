@@ -1,0 +1,15 @@
+source = /Users/midea/midea/company_code/other/for_review
+  s0         2765 items  results/crossmodel_appsplus/glm-5.2/test_s0_cache.json
+  skillopt   2752 items  results/crossmodel_appsplus/glm-5.2/skillopt_test/arm_skillopt_test_cache.json
+  routed     2761 items  results/crossmodel_appsplus/glm-5.2/routed/arm_skillopt_test_cache.json
+  soft       2765 items  results/crossmodel_appsplus/glm-5.2/soft_test_cache.json
+  skillopt_vs_s0         n=2752 0.5981->0.6864 Δ=+8.83pp CI[+7.12,+10.61] b/c=418/175 p=6.55e-24
+  skillopt_vs_soft       n=2752 0.5956->0.6864 Δ=+9.08pp CI[+7.23,+10.90] b/c=458/208 p=1.58e-22
+  routed_vs_s0           n=2761 0.5962->0.6429 Δ=+4.67pp CI[+3.01,+6.34] b/c=341/212 p=4.58e-08
+  routed_vs_skillopt     n=2748 0.6874->0.6452 Δ=-4.22pp CI[-5.93,-2.51] b/c=233/349 p=1.74e-06
+  soft_vs_s0             n=2765 0.5957->0.5931 Δ=-0.25pp CI[-1.88,+1.45] b/c=271/278 p=7.98e-01
+
+Wrote /private/tmp/dec16-review.SzZOev/replica/results/crossmodel_appsplus/glm-5.2/glm_all_pairs.json
+sha256: a973ad54c7c828a3
+
+Byte comparison against packaged glm_all_pairs.json passed.

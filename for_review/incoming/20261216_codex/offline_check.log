@@ -1,0 +1,51 @@
+cwd = /Users/midea/midea/company_code/other/for_review
+command = /Library/Developer/CommandLineTools/usr/bin/python3 -I verify/offline_check.py
+for_review 离线复核 — 包版本 2026-12-15
+包路径: /Users/midea/midea/company_code/other/for_review
+能力: [A]hash [B]结果复算 [C]配对统计 [D]进化树 [E]源码导入 [F]端到端(不可用)
+
+[A] Manifest / 文件 hash 验证
+  ✅ A1 MANIFEST.json 解析 — 34 experiments
+  ✅ A3 hash 抽验 — 10 个一致
+  ✅ A3b SkillOpt P0-D skill — md5 785ad8170f2a 一致 (7333 bytes)
+
+[B] 主要结果表格复算 (逐题 cache)
+  ✅ B-GLM S₀ hard_rate 复算 — 1647/2765 = 0.5957
+  ✅ B-GLM SkillOpt(真) hard_rate 复算 — 1889/2752 = 0.6864
+  ✅ B-GLM Routed hard_rate 复算 — 1775/2761 = 0.6429
+  ✅ B-GLM Soft hard_rate 复算 — 1640/2765 = 0.5931
+  ✅ B-Pro S₀ hard_rate 复算 — 2143/2695 = 0.7952
+  ✅ B-Pro Evolver hard_rate 复算 — 2162/2693 = 0.8028
+  ✅ B-Pro SkillOpt hard_rate 复算 — 2101/2726 = 0.7707
+
+[C] 配对统计 / 缺失核实
+  ✅ C1 GLM 全配对 JSON — 5 对: ['skillopt_vs_s0', 'skillopt_vs_soft', 'routed_vs_s0', 'routed_vs_skillopt', 'soft_vs_s0']
+  ✅ C1b SkillOpt-vs-S0 与独立 FINAL 报告一致 — n=2752 b/c=418/175 Δ=+8.83pp
+  ✅ C2 LiveMath 共享基线 S₀ — k3_mean=0.3396, valid=106
+
+[D] 进化树血缘 / 候选晋升记录
+  ✅ D1 进化树节点数 — 44 节点
+  ✅ D2 节点 schema 完整 — 44/44 有 skill_hash+events
+  ✅ D3 血缘完整 — 所有非 root 节点有 parent_id
+  ✅ D4 Skill blob 数 — 38 去重 skill (节点 44 个 → 去重比 1.2)
+  ✅ D5 Run F G 链 — 终点=unknown (12 候选全 KEEP → G 不变)
+  ✅ G1 Flash SkillOpt<S₀ 全量配对 — SkillOpt 1956(0.7074) < arm 2077(0.7512), n=2765, p=3.33e-08
+  ✅ G2 G1 meta/non-meta 拆解 — meta Δ+0.087(ciL+0.007 显著) 非meta Δ-0.011(ciL-0.089 跨0) n60
+  ✅ G2 G3 meta/non-meta 拆解 — meta Δ+0.101(ciL+0.043 显著) 非meta Δ+0.022(ciL-0.061 跨0) n60
+  ✅ G2 LEAF1 meta/non-meta 拆解 — meta Δ+0.123(ciL+0.051 显著) 非meta Δ+0.006(ciL-0.061 跨0) n60
+  ✅ G2 LEAF2 meta/non-meta 拆解 — meta Δ+0.145(ciL+0.072 显著) 非meta Δ+0.033(ciL-0.028 跨0) n60
+
+[E] 源码导入/语法检查 (不调 API)
+  ✅ E1 源码语法 — 161/161 可解析
+  ✅ E2 _run_facet_tree 定义存在
+  ✅ E2 candidate_validity_gate 定义存在
+  ✅ E2 eval_paired 定义存在
+
+[SEC] 安全检查
+  ✅ SEC1 密钥 — 无明文 msk-key (均为 REDACTED 占位或环境变量)
+  ✅ SEC2 符号链接 — 无指向包外的 symlink
+  ⏭️  SEC3 绝对路径 — 63 处 /data/zhuldz 硬编码 (config _base_ 等已知, 需运行时调整)
+
+==================================================
+✅ 通过 29 | ❌ 失败 0 | ⏭️ 跳过 1
+[F] 端到端实验复现: 不可用 (需 API + 模型权重, 本包不含)
