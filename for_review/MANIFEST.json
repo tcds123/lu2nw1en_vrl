@@ -1,6 +1,6 @@
 {
   "package_version": "2026-12-15",
-  "generated_at": "2026-12-16T14:33:59+0800",
+  "generated_at": "2026-12-17T18:27:53+0800",
   "description": "Unified experiment index for the Skill self-evolution review package. Every experiment links to result files with sha256 hashes. Numbers from result files where present; from docs/weekly_report_20261215.md for runs whose primary archive is not in the package (noted in key_result.note).",
   "protocol_legend": {
     "test106": "LiveMath independent test set (106 items, k=3) — DO NOT mix with select71",
@@ -497,28 +497,32 @@
       "exp_id": "appsplus-flash-evolver-arm1",
       "line": "code/appsplus",
       "model": "deepseek-v4-flash",
-      "method": "Evolver Arm1 (facet_tree, 3 iters)",
-      "algorithm_version": "Run E v2 facet_tree (skill_evolver_math_e.py)",
+      "method": "APPS-Plus Evolver Arm1 (rewrite, D5 judge, 3 iters, only iter1 accepted)",
+      "algorithm_version": "tf_skill_optimizer_appsplus.py (D5 routing evolver); NOT facet_tree",
       "dataset": "APPS-Plus test 2765",
-      "eval_protocol": "test, paired vs S0",
-      "skill_hash": null,
+      "eval_protocol": "test, hard_rate paired vs S0 (D5 judge)",
+      "skill_hash": "9cd6d602e4e6",
       "result_files": [
         {
-          "path": "results/crossmodel_appsplus/flash/appsplus_evolver_flash_tf_run_log.json",
+          "path": "results/crossmodel_appsplus/flash/appsplus_evolver_flash_tf_run_log_20261113_pilot.json",
           "sha256": "9affc24d6aa8a959cbe6da45927605581645d0b81c9237b963b4c54ed285dec6"
+        },
+        {
+          "path": "results/crossmodel_appsplus/flash/flash_baseline/flash_audit.json",
+          "sha256": "64b7626d1e31edd02c5b867d97f623d2620164758bcaf0b4a75bd37d51d97208"
         }
       ],
       "key_result": {
         "delta_pp": 2.68,
         "p": 0.0008,
-        "verdict": "significant",
-        "note": "3 iters accepted (val Δ 0.047→0.060); the only significant positive Evolver result on APPS-Plus full test"
+        "verdict": "significant (historical, D5 judge)",
+        "note": "formal Arm1 A/K/K only iter1 accepted (val +0.1067); exported iter1 md5 9cd6d602e4e6 (3683B). Packaged run log is the Nov 13 A/A/A pilot (iter3, md5 3abc15e8cf1a) kept as historical evidence. +2.68pp is D5-judged, pending scorer re-check."
       },
       "budget": {
         "calls": "see tf_run_log"
       },
       "status": "completed",
-      "conclusion": "Flash Evolver Arm1: +2.68pp (p=8e-4) — significant positive on APPS-Plus"
+      "conclusion": "Flash Evolver Arm1: +2.68pp (p=8e-4) — historical positive; scoring/provenance caveat in round3 review"
     },
     {
       "exp_id": "appsplus-flash-skillopt",
@@ -618,18 +622,18 @@
       "line": "code/appsplus",
       "model": "deepseek-v4-pro",
       "method": "Evolver evolved",
-      "algorithm_version": "Run E v2 (skill_evolver_math.py non-E)",
+      "algorithm_version": "APPS-Plus Evolver (rewrite, D5 judge); NOT Run E v2 math",
       "dataset": "APPS-Plus test 2765",
       "eval_protocol": "test, thinking-off, 16K, hard_rate paired",
-      "skill_hash": null,
+      "skill_hash": "06ed548f7126",
       "result_files": [
         {
           "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_evolved_test_cache.json",
           "sha256": "624e8abdece0865c1b86939f2df5f00d89988c74408edcd16fe7f3be606b42b4"
         },
         {
-          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/evolved_arm_skill/skill_iter3.md",
-          "sha256": "1e9ca5d543c6c110caff3dc84c4c3bd57bd23bfe8e2e9129658d37c87981909f"
+          "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/evolved_arm_skill/skill_iter3_DEC_FORMAL_RUN.md",
+          "sha256": "ddacdedb85c56545103286531c036128b6bd4839bfd50df3ac31c551a3c14717"
         },
         {
           "path": "results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/arm_evolved_test_cache.json",
@@ -639,7 +643,8 @@
       "key_result": {
         "hard_rate": 0.8051,
         "verdict": "see paired",
-        "note": "Pro Evolver iter3"
+        "note": "Pro Evolver iter3",
+        "provenance": "formal run used Dec iter3 (md5 06ed548f7126, 3525 chars/3552B, accepted iter3_state.json; evolver.launch.log logs skill=skill_iter3.md(3525B) = python len chars) — NOT the Nov25 238530fa93b1 (3494 chars, iter3 rejected) previously packaged as evolved_arm_skill/skill_iter3.md (renamed ..._NOV25_REJECTED_iter3_WRONG_BINDING.md). No prompt-byte hash receipt; UNRESOLVED-high-confidence"
       },
       "budget": {
         "calls": "see summary"
@@ -1386,7 +1391,7 @@
       ],
       "key_result": {
         "status": "completed",
-        "note": "65/65 qids answered (1 dup row → 66 lines); finish=stop 50 / length 16; hard pass 15/65≈0.231; ct_total 1,321,066. s0_results.jsonl in package is byte-identical to original repo output (only user/path redacted in manifest.json); requests.jsonl (full request log) NOT packaged."
+        "note": "65/65 qids answered (1 dup row → 66 lines); finish=stop 50 / length 16; hard pass 14/65≈0.2154 (dedup; raw 66 lines has 202512:25 twice → 15/65 counted the dup); ct_total 1,321,066. s0_results.jsonl in package is byte-identical to original repo output (only user/path redacted in manifest.json); requests.jsonl (full request log) NOT packaged."
       },
       "budget": {
         "calls": 65,
@@ -1451,6 +1456,8 @@
   "retractions": [
     "GLM 'routed > SkillOpt significant' RETRACTED (2026-12-15): Soft arm was mislabeled as SkillOpt. True ordering: SkillOpt(0.686) > Routed(0.645) > S0 ≈ Soft.",
     "Flash 'Thinking full-truncation = model reasoning too long' PARTIALLY RETRACTED: root cause is field-name bug (thinking.type vs enable_thinking) + non-streaming, not model behavior.",
-    "'LEAF2 is the best of all methods' NOT SUPPORTED: Run B/E/SkillOpt all >= LEAF2; LEAF2 is only best among v2 mid-skills, and indistinguishable from G1/G3 under shared baseline."
+    "'LEAF2 is the best of all methods' NOT SUPPORTED: Run B/E/SkillOpt all >= LEAF2; LEAF2 is only best among v2 mid-skills, and indistinguishable from G1/G3 under shared baseline.",
+    "Flash Evolver Arm1 trajectory mislinked to Nov 13 A/A/A pilot (iter3 3abc15e8cf1a); formal Arm1 is A/K/K iter1 9cd6d602e4e6 (tf48-arm1-full-20261117/run_20261118_091052). Old 0.7982/+7.38pp were Pro old Arm1 numbers. (2026-12-17 round3)",
+    "Pro formal Evolved arm skill binding corrected (2026-12-17 round3): packaged evolved_arm_skill/skill_iter3.md = 238530fa93b1 was the Nov25 run iter3 (rejected, 3494 chars) and is kept (renamed ..._NOV25_REJECTED_iter3_WRONG_BINDING.md); formal run log names skill=skill_iter3.md(3525B) = Dec iter3 06ed548f7126 (accepted, 3525 chars/3552B), packaged as skill_iter3_DEC_FORMAL_RUN.md. No prompt-byte receipt: UNRESOLVED-high-confidence."
   ]
 }

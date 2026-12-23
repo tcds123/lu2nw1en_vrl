@@ -235,7 +235,7 @@ def check_d():
         ok("D5 Run F G 链", f"终点={g[-1] if g else 'unknown'} (12 候选全 KEEP → G 不变)")
     else: skip("D5 Run F G 链", "evolver_log 结构未知")
 
-    # G1: Flash 全量配对 SkillOpt < S₀（复核口径矛盾消解）
+    # G1: Flash 全量配对 arm1 vs SkillOpt（key arm1_vs_skillopt；arm1-SkillOpt，非 SkillOpt vs S₀）
     fa = load_json(RESULTS/"crossmodel_appsplus/flash/flash_baseline/flash_audit.json")
     if isinstance(fa, dict) and "_error" not in fa:
         try:
@@ -243,13 +243,13 @@ def check_d():
             d = fa["CD_test2765"]["sensitivity"]["arm1_vs_skillopt|none"]
             base, arm, p = d["base_pass"], d["arm_pass"], d["mcnemar_p"]
             if n == 2765 and base == 1956 and arm == 2077 and p < 1e-6:
-                ok("G1 Flash SkillOpt<S₀ 全量配对", f"SkillOpt {base}({base/n:.4f}) < arm {arm}({arm/n:.4f}), n={n}, p={p:.2e}")
+                ok("G1 Flash arm1−SkillOpt 全量配对", f"SkillOpt {base}({base/n:.4f}) < arm1 {arm}({arm/n:.4f}) [arm1−SkillOpt], n={n}, p={p:.2e}")
             else:
-                fail("G1 Flash 全量配对", f"n={n} base={base} arm={arm} p={p}")
+                fail("G1 Flash arm1−SkillOpt 全量配对", f"n={n} base={base} arm={arm} p={p}")
         except (KeyError, TypeError) as e:
-            fail("G1 Flash 全量配对", f"字段缺失 {e}")
+            fail("G1 Flash arm1−SkillOpt 全量配对", f"字段缺失 {e}")
     else:
-        skip("G1 Flash 全量配对", "flash_audit.json 缺失")
+        skip("G1 Flash arm1−SkillOpt 全量配对", "flash_audit.json 缺失")
 
     # G2: LiveMath v2 skill 离线 meta/non-meta 拆解（非 meta CI 跨 0）
     for tag in ["G1", "G3", "LEAF1", "LEAF2"]:

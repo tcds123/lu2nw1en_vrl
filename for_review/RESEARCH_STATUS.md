@@ -5,6 +5,20 @@
 
 ---
 
+## ⚠️ 2026-12-17 第三轮评审后的引用口径
+
+- APPS-Plus 跨模型正式分数（GLM/Pro/Flash）均标 **「历史分数，待复核评分/材料绑定」**：D5 判题的 fn-call 路由在 native SkillOpt 接口下有暴露（round3 `judging/historical_impact.md`）。
+- 第二轮「137 条 D5↔v2 翻转」归因已撤回（旧适配器污染）；第三轮正确重放（Val-only, n=861）为准。
+- Flash Arm1 正式轨迹 = A/K/K（仅 iter1, `9cd6d602e4e6`）；Pro Evolved 正式技能 = Dec iter3（`06ed548f7126`，无 prompt 哈希收据）。
+- 历史 Val 重判不计入 Test 主张。
+
+## 🆕 2026-12-23 新增证据（本包正文快照仍为 12-16）
+
+- **Stage 5 正式 v3 两轮（GLM-5.2, 337 Val）**：A1（局部条款 patch）R1 晋升 net=+16（`ccbf651f`）、R2 恢复候选 +9 未超 best；A0（全文重写）R2 晋升 net=+21（`399d041c`）。两臂最终 skill Val 配对差 −5 题，p=0.59 不显著；相对 S₀ 均正 net，真实回归均 29 题。
+- **Stage 5 正式 Test（test2765, GLM-5.2, 同 v3 evaluator 契约）**：S₀ 1607/2765 (0.5812)、A0 1657 (0.5993)、A1 1591 (0.5754)。A0−S₀ +1.81pp [0.22,3.36] p=0.030；A0−A1 +2.39pp [0.76,4.01] p=0.0045；A1−S₀ −0.58pp p=0.51。**仅 GLM-5.2、单模型单协议，不能改写 §RQ8 跨模型结论；SkillOpt 臂运行中。**
+- **Flash 原生 Thinking 研究（LiveMath test106, k=3）**：SkillOpt@32K ON +0.170 [0.107,0.239]、Evolver@32K ON +0.110 [0.044,0.176] 显著；增益集中于 Meta 46 题（Non-Meta 60 题 ≈0）；ON/OFF 交互 +0.044/+0.066（增强非替代）；截断只解释 17–28% 收益；64K 消除截断后 Meta +0.297 仍显著。详见 `docs/flash_thinking_research_report_skeleton.md`、`docs/skillopt_gain_audit_report_20261223.md`。
+- **Execution-Guided v2（GLM-5.2, Train-only, 探索性）**：1/24 旧候选诊断 → 方向 A 真实对照（G3 24×2）E2−S₀ +8.33pp [2.08,16.67]，E2−E1 +6.25 [−6.25,16.67] 未分离；未满足十轮入口；P0 跨题复验在运行中（Train only，未读 Test/Val64）。
+
 ## 研究目标
 
 **核心问题**：如何在不做模型参数梯度更新的前提下，通过优化上下文空间（prompt/skill）引导推理模型行为？
@@ -126,17 +140,17 @@
 **证据**（数学线本周期，`livemath_original_vs_redesign_20261209.md`）：
 | 机制 | 本周期采纳次数 | 贡献 |
 |---|---|---|
-| facet_edit (patch) | 47 evaluated, 0 promoted | 唯一被评估的算子 |
-| expand | 0 采纳（ci<0） | 0 |
-| overlay | 0 采纳（noop） | 0 |
+| facet_edit (patch) | Run E v3: 43 evaluated, 0 promoted；原版 Run E: facet_edit 12 evaluated, 0 promoted | 主力算子，但原版未从 facet_edit 晋升 |
+| expand | **原版 Run E 有 1 次 expand 晋升**（`Meta-Option Literal-Text Matching`，dev +9.39pp 下界 +1.88，`admitted=became_best=true`，最终 `best_skill_evolved.md` = S₀ + 该节）；v3：4 evaluated, 0 promoted | ⚠️ **修正**：旧表述「expand 0 采纳」「唯一被评估算子 facet_edit」不成立 |
+| overlay | 原版 Run E 1 evaluated, 0 admitted；v3: 2 evaluated, 0 promoted | 0 |
 | crossover | 0 次（donor val_ci>0 在 n=71 结构性封死） | 0 |
 | 持久化树 | V1-V7 PASS | [工程验证] 无性能贡献 |
 | Unified Select | Run F 1次 | 选出 LEAF2（=起点，无改进） |
 
-**可成立结论**：[已证实] 在 LiveMath n=71 本周期，expand/overlay/crossover **一次都没被采纳**。crossover 因 donor 需 val_ci>0 在 n=71/k=3 下天然封死（即便真效应0.05也约95%候选ci≤0）。+6.92pp 的 Original Evolver **也不靠 crossover**（它同样没触发）。复杂机制非收益来源。
+**可成立结论**：[已证实] 在 Run E v3（Redesign，n=71）旧重跑与 Run F 中，expand/overlay/crossover **0 晋升**；crossover 因 donor 需 val_ci>0 在 n=71/k=3 下天然封死。但 **原版 Run E 的唯一晋升来自 expand（新增一节 Meta-Option 规则），其最终 skill 就是 S₀ + 该节**——因此「expand 无用」不成立（来自 12-16 Codex 评审复核，`evolver_log.json` iter1 `expand.admitted=true, became_best=true`）。
 
 **替代解释**：
-- [合理假设] 收益可能全部来自"在累积 G 上做局部补丁"这一单链路径（Original/SkillOpt 同构），而非任何复杂机制。
+- [已被部分反驳] 「收益可能全部来自单链局部补丁」—— 原版 Run E 的 +6.92pp 来自 expand 一节（Meta-Option Literal-Text Matching），最终 skill = S₀ + 该节，不是累积补丁；该节正好对应 meta 子集（Meta-option 固定句式），与「增益集中在 meta 子集」一致。
 
 **下一步**：Arm-Orig-lite（关闭 expand/overlay/crossover，只保留 patch + 慢更新）受控对照。
 

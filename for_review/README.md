@@ -3,6 +3,19 @@
 > **快照时间：2026-12-16 10:03 CST。** 本 README 是包的审阅主入口：背景与核心问题（§3.1）、算法核心与统一架构（§3.2）、实验结果摘要（§3.3，完整表见 `EXPERIMENTS.md`）、分层结论（§3.4）、核心痛点（§3.5）、设计反思（§3.6）。**核心文档共 5 份**：本 README（入口/索引）+ `ALGORITHM_MATH.md` / `ALGORITHM_APPSPLUS.md`（逐行算法，唯一权威）+ `EXPERIMENTS.md`（结果事实，唯一权威）+ `RESEARCH_STATUS.md`（最新进展/开放问题/可行性，唯一权威）；另有 `SECURITY_NOTES.md`（安全/路径审计）。
 > **本文件所有"运行中"描述都已按 12-16 复核更新。** 历史包（12-02）归档于 `archive/20261202/`。
 
+> **⚠️ 2026-12-17 第三轮离线评审后（`review_followup/285be1c/round3/`）的范围限定 — 读 §0 与 §3.3 前先看**：
+> (a) **第二轮"137 条 D5↔v2 翻转"的生产解释已撤回**（旧适配器混入先前 driver；正确重放 128/137 消失，余 9 条为真实 stdout 污染）——详见 round3 报告。
+> (b) **APPS-Plus 跨模型正式分数（GLM / Pro / Flash）标为「历史分数、待复核评分/材料绑定」**：D5 判题的 fn-call 路由在 native SkillOpt 接口下有暴露；不得把它们当作统一契约下的公平比较。
+> (c) **Flash Arm1** 轨迹已更正为 A/K/K（仅 iter1 晋升，`9cd6d602e4e6`），**Pro Evolved** 技能已更正为 Dec iter3（`06ed548f7126`，无 prompt 哈希收据）；详见 `docs/review_round3_flash_pro_trace_correction_20261217.md`。
+> (d) round3 的「Val 62/99」等为历史 Val 重判，**不得**写进 Test 数表。
+
+> **🆕 2026-12-23 进展补充（本包正文快照仍为 12-16，以下为之后的新证据，细则见 `docs/` 与 `memory/`）**：
+> (a) **Stage 5 正式 v3 两轮实验（GLM-5.2, 337 Val, 0 Test）**：A1（局部条款 patch）R1 晋升 net=+16（`ccbf651f`）、R2 候选 +9 未超 best；A0（全文重写）R2 晋升 net=+21（`399d041c`）；两臂最终 skill 在 Val 上差 −5 题，McNemar p=0.59 不显著；两者相对 S₀ 均正 net（+16/+21），真实回归均为 29 题，S₀-pass 保留均 178/207。
+> (b) **Stage 5 正式 Test（test2765, GLM-5.2, 同 v3 evaluator 契约）**：S₀ 1607/2765 (0.5812)、A0 1657/2765 (0.5993)、A1 1591/2765 (0.5754) 已完成；A0−S₀ +1.81pp [0.22,3.36] p=0.030，A0−A1 +2.39pp [0.76,4.01] p=0.0045，A1−S₀ −0.58pp p=0.51；SkillOpt 臂运行中，四臂分析待完成。
+> (c) **Flash 原生 Thinking 研究（LiveMath test106, k=3）**：SkillOpt@32K ON +0.170 [0.107,0.239] 显著、Evolver@32K ON +0.110 [0.044,0.176] 显著；优化增益集中于 Meta 题（46），Non-Meta（60）≈0；Thinking 与 skill 优化呈增强交互（+0.044/+0.066）；截断只解释 17–28% 收益；完整报告骨架 `docs/flash_thinking_research_report_skeleton.md`。
+> (d) **回归判题器（Stage 5 统一契约）**：布尔输出兼容 `D5` 与 `v2` 的逐用例语义分歧；Pro/GLM 历史 APPS-Plus 分数仍保持「历史分数、待复核评分/材料绑定」；round3 更正不受影响。
+> (e) **当前运行中**：Stage 5 SkillOpt Test 臂（2765 题，12-23 18:00 已 >2,450/2,765）；Execution-Guided v2 P0（GLM Train 96×2，新发回执进行中，0 Test/Val64）；其余 0 API 分析/准备在跑。
+
 ---
 
 ## 0. 一句话现状
@@ -120,7 +133,7 @@ flowchart TD
 
 | 版本 | 入口 | 结果归属 |
 |---|---|---|
-| Original 单链 K-patch | `code/math/skill_evolver_math_original.py` | Run A/B/D/E-original |
+| Original 历史系列（不能统称单链 K-patch） | Run E 实际入口归档为 `archive/20261202/code/skill_evolver_math_e.py` | Run A/B/D/E-original；Run E 启用 facet_tree+expand，**唯一晋升来自 expand 一节**（见 RQ5） |
 | Run E v2 (Full Redesign) | `code/math/tf_skill_optimizer_math.py` / `skill_evolver_math_e.py` | G₁/G₃/G₄/LEAF1/LEAF2 |
 | Run F 持久化树 | `code/runf_lib/skill_evolver_math_f.py` + `run_f.py` + `evolution_tree.py` | Run F |
 | SkillOpt（math） | `code/math/tf_skill_optimizer_math.py`（整段重写） | SkillOpt P0-D |
@@ -136,11 +149,11 @@ flowchart TD
 - **3.3.1 LiveMath × DeepSeek-V3.2（test106, k=3）** → `EXPERIMENTS.md` 第一部分 3.3.1
   - Evolver 多条线显著 > S₀（Run B +6.60 / Run E +6.92 / G₃ +5.66 / LEAF1/2 +5.66~+8.18，CI>0）；但**排除回顾择优叶节点后的正式结果比较**中，点估计 SkillOpt **+7.23 最高**（LEAF2 +8.18 为历史 L2 补评的回顾择优叶节点，作不同基线批次旁证保留）；共享基线后 LEAF2 无法与 G₁/G₃ 区分 → **Evolver 无可靠优势于 SkillOpt**。增益集中在 meta 子集（n46），非 meta 60 题 CI 全跨 0。Run E v3 温启动 0 晋升、无新增收益。
 - **3.3.2 APPS-Plus × GLM-5.2（test2765, McNemar + bootstrap seed42）** → `EXPERIMENTS.md` 3.3.2
-  - 排序 **SkillOpt(.686) > Routed(.645) > S₀(.596) ≈ Soft(.593)**；Routed vs SkillOpt −4.22（旧"Routed > SkillOpt"已撤回：Soft 误标）。
+  - 排序 **SkillOpt(.686) > Routed(.6429 = 1775/2761) > S₀(.596) ≈ Soft(.593)**；Routed vs SkillOpt −4.22（旧"Routed > SkillOpt"已撤回：Soft 误标）。注：Routed 与 SkillOpt 的数值偶见 .6452，那是 2748 共同题集口径；全缓存 2761 题为 .6429，勿混用。
 - **3.3.3 APPS-Plus × DeepSeek-V4-Pro（三臂）** → `EXPERIMENTS.md` 3.3.3
   - **Evolver vs SkillOpt +2.79pp（p=1.5e-4，两两集 n=2689；三臂集 n=2672 为 +2.66）显著**；**Evolver vs S₀ +0.79pp（p=0.28）未显著**；SkillOpt vs S₀ −1.82pp（p=0.015）显著↓。排序 **Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。
 - **3.3.4 APPS-Plus × Flash（thinking-off）** → `EXPERIMENTS.md` 3.3.4
-  - Evolver arm1 vs S₀ **+2.68pp（p=8.0e-4）显著**（独立于 SkillOpt）；SkillOpt 全量 0.7074 < S₀ 0.7244。
+  - Evolver arm1 vs S₀ **+2.68pp（p=8.0e-4）显著**（独立于 SkillOpt）；SkillOpt 全量 0.7074 < S₀ 0.7244。⚠️ 历史分数、D5 判题；正式 Arm1 = A/K/K 仅 iter1 晋升（`9cd6d602e4e6`），见顶部 12-17 注与 `EXPERIMENTS.md` §3.3.4。
 - **3.3.5 AIME（held-out，交付口径外旁注）** → `EXPERIMENTS.md` 3.3.5；AIME26 +2.64 / AIME25 +1.94；AIME24 +10.0 原始证据缺失，仅记忆。cap=8192 为合理默认（消融不显著）。
 - **3.3.6 Thinking 线** → `EXPERIMENTS.md` 3.3.6；"Thinking 不可用"是字段写法 bug（`thinking.type` + 流式），非模型行为；三层（客户端协议/服务端生效/实验表现）须分开。
 - **3.3.7 不可比的历史实验** → `EXPERIMENTS.md` 3.3.7（12-02 Pro −0.71 旧口径、旧 GLM Routed>SkillOpt 已撤、"Flash 全截断=推理太长"部分撤、"LEAF2 最好"不成立、AIME24 +10.0 证据缺失）。
@@ -227,9 +240,9 @@ flowchart TD
 ### F. 优化效率 / 成本
 
 - **成本表**：Run E v3 40,250 calls **0 晋升、无新增收益**（+0.94pp 为 G4 skill 的 test106 增益，非 v3 新增）；Run F 10,662 calls **+0pp**；Original Run E 44,917 calls +6.92（≈6,491 calls/pp）；**SkillOpt 1,481 calls（可核对下限）+7.23（≈205 calls/pp；旧估 1,725 列为未核实上界）**。
-- **口径注（2026-12-16 复核）**：所有 Evolver-run calls 均为**训练/搜索调用**，来自包内 `budget_ledger.json` 的 `n_requests`（Run E v3 `results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/budget_ledger.json`=40,250；Run F `results/runF_evolution_tree/formal_run/run_20261209_153855/budget_ledger.json`=10,662；Run B `archive/20261202/outputs/fullrun_livemath/run_b/budget_ledger.json`=38,347 超限951；Run E `.../run_e/budget_ledger.json`=44,917 超限1,752）。SkillOpt 的 1,725 是**训练 + 评估**合计的旧估计：可核对下限为训练 `845`（`/data/zhuldz/skillopt/.../summary.json` 的 `token_summary._total.calls`）+ L2 eval `636`（`.../skillopt_L2_L3_test_results.json` `budget_final`）= **1,481**；ledger 记 "~1,089 training" 与 845 不符，差额无法从产物核实。Run A 15,640 / Run D 39,333 的账本原文件不在包内（仅 `docs/weekly_report_20261215.md` §4 + `memory/livemath-fullrun-launched-20261126.md` 有记录）。calls/pp 因此是**跨 run 口径的粗估**，含各自超限重试，不等同净模型调用。
+- **口径注（2026-12-16 复核）**：Evolver-run calls 来自 `budget_ledger.json` 的 `n_requests`（预留口径，并非实发或计费数；Run A/B/D/E 累计含终评，v3/Run F 为所列运行阶段）（Run E v3 `results/livemath_v32/runE_v3_warm/run_data/run_20261207_161245/budget_ledger.json`=40,250；Run F `results/runF_evolution_tree/formal_run/run_20261209_153855/budget_ledger.json`=10,662；Run B `archive/20261202/outputs/fullrun_livemath/run_b/budget_ledger.json`=38,347 超限951；Run E `.../run_e/budget_ledger.json`=44,917 超限1,752）。SkillOpt 的 1,725 是**训练 + 评估**合计的旧估计：可核对下限为训练 `845`（`/data/zhuldz/skillopt/.../summary.json` 的 `token_summary._total.calls`）+ L2 eval `636`（`.../skillopt_L2_L3_test_results.json` `budget_final`）= **1,481**；ledger 记 "~1,089 training" 与 845 不符，差额无法从产物核实。Run A 15,640 / Run D 39,333 的账本原文件不在包内（仅 `docs/weekly_report_20261215.md` §4 + `memory/livemath-fullrun-launched-20261126.md` 有记录）。calls/pp 因此是**跨 run 口径的粗估**，含各自超限重试，不等同净模型调用。
 - **证据**：上表成本列即权威数字（逐 run 见 EXPERIMENTS.md §3.3 与各 `budget_ledger.json`）。
-- **确定事实**：Evolver 已完成正式运行的单位增益 API 成本（≈6,491 calls/pp，Original Run E）远高于 SkillOpt（≈205 calls/pp，下限口径）；Run F 的持久化树成本几乎全打水漂（0 晋升）。
+- **证据边界**：Original Run E 账本累计 44,917 次预留（终评前 44,281 + 终评 636；另有 1,752 次预算拒绝），P0-D 的 1,481 是已知下限。calls/pp 仅可用于规划，不能据此推断等预算效率或确定倍数。Run F 账本 10,662 次、0 晋升。
 - **不确定原因**：是 CI 门控导致"多算也白算"，还是整段重写本身更省（一步到位）？
 - **下一步**：Minimal Evolver 的 calls/pp 若接近 SkillOpt，则复杂度是纯浪费。
 - **一月可行性**：高（复用已有账本 + 1 次 run）。
@@ -370,7 +383,7 @@ flowchart TD
 - **下一步**：先做**离线 feasibility**（现有 cache 能否拆出"编辑阶段 token/截断"信号），再决定是否值得一次授权 run。
 
 **主线三：LiveMath 后续方向清楚；跨模型实验是主要空白。**
-- **LiveMath 后续方向（已规划）**：① **meta/non-meta 拆解**（增益是否只在 meta 43 题；非 meta 60 题 CI 全跨 0，需更大 n/k 复验，P4/§3.5-G，可离线）；② **Minimal Evolver 等预算对照**（P1）；③ 候选多样性诊断（读失败 trace，§3.5-C）；④ CI/效应量门控在小 n 的替代（P2）。
+- **LiveMath 后续方向（已规划）**：① **meta/non-meta 拆解**（增益是否只在 meta 46 题；非 meta 60 题 CI 全跨 0，需更大 n/k 复验，P4/§3.5-G，可离线）；② **Minimal Evolver 等预算对照**（P1）；③ 候选多样性诊断（读失败 trace，§3.5-C）；④ CI/效应量门控在小 n 的替代（P2）。
 - **跨模型（主要空白）**：LiveMath 正式结果**只在 DeepSeek-V3.2 上**。GLM-5.2 有**选择集正信号**（独立 S₀ 与失败池），但**测试集泛化未验证**（`docs/livemath-biweekly-report-20261215.md` §6：跨模型迁移的是搜索法、不是已进化文本）。**Flash/Pro 的 LiveMath 完整 S₀ 已具备但终局/独立测试未跑**。
 - **下一步**：① 先把 GLM 的 LiveMath **选择信号推到独立测试集**（验证是否泛化）；② 再把同一冻结点 skill 在 Flash/Pro 上平移评测（区分"搜索法可迁移" vs "文本过拟合 V3.2"）。
 
@@ -425,11 +438,11 @@ for_review/
 
 ## 7. 实验运行状态（12-15 快照 → 12-16 10:03 CST 复核）
 
-> 下表"12-15 快照"是打包时运行态；"12-16 复核"是 `pgrep` + 产物 mtime 核实后的终态。**当前无实验进程在跑**（仅 jupyter-lab）。`running_experiments/` 文件仍是 12-15 快照。
+> 下表"12-15 快照"是打包时运行态；"12-16 复核"是 `pgrep` + 产物 mtime 核实后的终态。**12-16 时刻无实验进程在跑**（仅 jupyter-lab）；`running_experiments/` 文件仍是 12-15 快照。**12-23 18:00 复核**：当前有 Stage 5 SkillOpt Test 臂（GLM-5.2, test2765）与 Execution-Guided v2 P0（GLM Train）在运行，见顶部 12-23 进展补充。
 
 | 任务 | 12-15 快照 | 12-16 复核（终态） |
 |---|---|---|
-| V3.2 S₀ 臂（select71, k=1, 32K, reasoning_effort=high） | 🟡 运行中 | ✅ **已算完**：66 行/65 qid，stop 50/length 16，硬 pass **15/65≈0.231**，ct 1,321,066。产物已打入 `results/thinking_3arm/v32_s0_65q_20261215/s0_results.jsonl`（与原始 `outputs/overnight_thinking_20261215/s0/s0_results.jsonl` 逐字节一致；完整 requests.jsonl 仍留原仓库） |
+| V3.2 S₀ 臂（select71, k=1, 32K, reasoning_effort=high） | 🟡 运行中 | ✅ **已算完**：66 行/65 qid（其中 202512:25 重复两次，去重后取末条），去重后 stop 49/length 16，硬 pass **14/65≈0.2154**（原 15/65 是重复行计入所致），ct 1,321,066。产物已打入 `results/thinking_3arm/v32_s0_65q_20261215/s0_results.jsonl`（与原始 `outputs/overnight_thinking_20261215/s0/s0_results.jsonl` 逐字节一致；完整 requests.jsonl 仍留原仓库） |
 | V3.2 Evolver smoke2 | 🟡 运行中 | ✅ 已结束：1105 req，1026 trunc，0 晋升，best=S₀ |
 | GLM-5.2 NB v2-full（PID 108514） | 🟡 运行中 | ⏹ **止于 iter1 并放弃**（用户决定不重跑） |
 | Pro evolver（PID 65519） | 🟡 运行中 | ⏹ **未完成**：`p2_..._20261215_085901/` 只有 S₀ 缓存 |

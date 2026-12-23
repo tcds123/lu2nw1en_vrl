@@ -18,7 +18,7 @@
 | Run A | Original | — | 0.4057 | +3.77 | −1.57 | test106 | 15,640 | 正式 不显著 | ⚠️ 仅周报 |
 | Run B | Original | — | 0.4025 | +6.60 | +1.26 | test106 | 38,347 | 正式 **显著** | ⚠️ 仅周报 |
 | Run D | Original | — | 0.3774 | +2.52 | −2.20 | test106 | 39,333 | 正式 不显著 | ⚠️ 仅周报 |
-| Run E 原版 | Original | — | 0.4151 | +6.92 | +0.94 | test106 | 44,917（超限 1752） | 正式 **显著** | ⚠️ 仅周报 |
+| Run E 原版 | Original（facet_tree + expand） | 20d0197815 | 0.4151 | +6.92 | +0.94 | test106 | 44,917（含终评 636；另 1752 次预算拒绝） | 正式 **显著** | [原评审 §1.1](incoming/20261216_codex/REVIEW.md#evidence) · 归档最终技能与轨迹 |
 | **SkillOpt P0-D** | SkillOpt | 785ad8170f2a* | 0.4214 | +7.23 | +0.63 | test106 | 1,481（下限；旧估 1,725 见注） | 正式 **显著**（最高点估计） | `results/livemath_v32/skillopt_L2_L3_test_results.json` |
 | G₁ | Redesign | 987b015dfc | 0.3805 | +3.14 | −2.52 | test106 | — | 正式(升) 不显著 | `midL2_eval_G1/` |
 | **G₃** | Redesign | d60bba73bf | 0.3994 | +5.66 | +0.63 | test106 | — | 正式 **显著** | `midL2_eval_G3/` |
@@ -28,11 +28,11 @@
 | Run F 终局 | Run F | LEAF2 | 0.3192 | +9.39(select71) | +3.76(select71) | **select71** | 10,662 (6.68h) | 0 晋升, test106_used=False | `results/runF_evolution_tree/select_results.json` |
 | Run E v3 温启 | Redesign | cbab480ae4 | — | 0 晋升 | — | select71 | 40,250 (91,296s) | 49 候选 0 晋升 | `results/livemath_v32/runE_v3_warm/` |
 
-\*SkillOpt P0-D skill hash：文件 md5 `785ad8170f2a`（`best_skill.md` 7333 bytes，已复制入 `skills/skillopt_p0d_785ad8170f2a.md`）为权威；ledger `94031ea359d` 为不可复现历史 `cand_md5`，论文统一用 `785ad8170f2a`。
+\*SkillOpt P0-D skill hash：归档文件 MD5 前缀 `785ad8170f2a`（`skills/skillopt_p0d_785ad8170f2a.md`）；评测入口 `.strip()` 后的文本 MD5 前缀 `94031ea359d1`，截取十位 `94031ea359` 与 L2 一致。两者分别标识文件与实际输入。
 
 \*\*S₀ 0.3680 的来历**：该值是 `memory/livemath-fullrun-launched-20261126.md:103` 用 Run A `best_pass − Δ = 0.4057 − 0.0377` 反推的 S₀ 估计，**不是任何一次 L2 评测实测的 S₀**，仅用于给 Run A/B/D/E 这一组（仅周报）提供参考锚点。Redesign 各 skill 的 Δ 用的是各自 L2 批内实测 S₀（G₁ 0.3491 / G₃ 0.3428 / LEAF1 0.3459 / LEAF2 0.3145 / G₄ 0.3428）。**跨行比较 pass/Δ 时须注意 S₀ 并不单一**（见下"基线映射"注）。
 
-⚠️ "仅周报"：Run A/B/D/E 的**原始 per-item cache 不在包内**，数字来自 `docs/weekly_report_20261215.md` §4，属不可恢复历史证据（§V 已列）。**SkillOpt P0-D 例外**：其 paired L2 结果 **已入包**（`results/livemath_v32/skillopt_L2_L3_test_results.json`，md5 `eb6c8763…`，含 `L2{mean_pass .421384, delta +0.072327, ci_lower +0.006289, n106}`、`L3 meta/non-meta`、`per_item_delta{106}`、`budget_final{636}`）。其 `per_item_delta` 与 midL2 各 skill 的同名字段**语义不同**（SkillOpt 的 `per_item_delta[q]` 是逐题 skill−S₀ 差值；midL2 的 `per_item_delta[q]` 是同一量，但各实验 S₀ 不同、且 `per_item_delta` 均值直接等于 `L2.delta`），只可按各文件 `L2.delta` 跨表引用，**不要逐题拼接**；本表用 `mean_pass 0.4214 = S₀ 0.3491 + Δ 0.0723` 同批对齐。
+⚠️ Run A/B/D/E 的完整原始模型回复未恢复；[12-16 评审 §1.1](incoming/20261216_codex/REVIEW.md#evidence) 已找到四份归档的逐题差值并绑定最终技能，可复算历史摘要，不等于恢复模型回复。**SkillOpt P0-D 例外**：其 paired L2 结果 **已入包**（`results/livemath_v32/skillopt_L2_L3_test_results.json`，md5 `eb6c8763…`，含 `L2{mean_pass .421384, delta +0.072327, ci_lower +0.006289, n106}`、`L3 meta/non-meta`、`per_item_delta{106}`、`budget_final{636}`）。其 `per_item_delta` 与 midL2 各 skill 的同名字段**语义不同**（SkillOpt 的 `per_item_delta[q]` 是逐题 skill−S₀ 差值；midL2 的 `per_item_delta[q]` 是同一量，但各实验 S₀ 不同、且 `per_item_delta` 均值直接等于 `L2.delta`），只可按各文件 `L2.delta` 跨表引用，**不要逐题拼接**；本表用 `mean_pass 0.4214 = S₀ 0.3491 + Δ 0.0723` 同批对齐。
 **成本账本**：Run B 38,347（超限951）/ Run E 44,917（超限1,752）/ Run E v3 40,250 / Run F 10,662 均可在包内 `budget_ledger.json` 逐字节核对；Run A 15,640 / Run D 39,333 的账本原文件不在包内（仅 `docs/weekly_report_20261215.md` §4 与 memory doc 有记录）。**SkillOpt "1,725 calls"** = 训练 `845`（`/data/zhuldz/skillopt/.../summary.json` 的 `token_summary._total.calls`）+ L2 eval `636`（`skillopt_L2_L3_test_results.json` `budget_final`）= **1,481 为可从产物核对的下限**；ledger 记 "training ~1,089" 与 845 不符，差额无法核实，1,725 为旧估计上限。
 
 **共享基线配对（同批 S₀ 重评，test106, k=3）**（`results/livemath_v32/common_paired/SUMMARY.json`）：
@@ -100,7 +100,7 @@
 | Evolver vs S₀ | +0.79 | [−0.52,+2.13] | 0.28 | 2673 | n.s. |
 | SkillOpt vs S₀ | **−1.82** | [−3.27,−0.37] | 0.0146 | 2688 | **显著↓** (169救/218退) |
 
-→ **Pro 排序：Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。证据：`results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/`（`verify_offline.py` CHECK 2f）；Evolver arm 实际消费的 skill = `skill_iter3.md`（3525B，源码 `deepseek-v4-pro/formal_test/evolved_arm_skill/`）。
+→ **Pro 排序：Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。证据：`results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/`（`verify_offline.py` CHECK 2f）；Evolver arm 实际消费的 skill = **Dec 运行的 iter3**（`unique path: outputs/rq3/xmodel_evolver_pro_netgate_restart_20261207_174034/run_20261207_174036/skill_iter3.md`，3525 字符 / 3552 字节，md5 `06ed548f7126`，iter3_state accepted=true；包内副本 `evolved_arm_skill/skill_iter3_DEC_FORMAL_RUN.md`）。**⚠️ 2026-12-17 更正**：原包内 `evolved_arm_skill/skill_iter3.md`（md5 `238530fa93b1`，3494 B）是 **Nov 25** run_20261125_154821 的 iter3，且其 Verdict 为 **rejected**，不是正式运行的技能——已另存为 `skill_iter3_NOV25_REJECTED_iter3_WRONG_BINDING.md`。依据：正式运行的 `evolver.launch.log` 只记 `skill=skill_iter3.md(3525B)`（Python `len(str)` = 字符数，Dec iter3 恰 3525 字符），与 Nov 25 的 3494 字符不符；Dec run 的 `iter3_state.json` accepted=true。详见 `docs/review_round3_flash_pro_trace_correction_20261217.md`。⚠️ 该正式 run 无 prompt_bytes 哈希收据，且 Dec run 文档记有 resume-parent 漂移（iter3 父本为被拒的 iter2）→ 标 **UNRESOLVED-但高置信（A/K 证据；缺 prompt 哈希）**。
 
 > **⚠️ 两两共同集 vs 三臂共同集（2026-12-16 离线复算，严格区分）。** 上表每行用**各自两两共同集**：Evolver-vs-SkillOpt n=**2689**、Evolver-vs-S₀ n=**2673**、SkillOpt-vs-S₀ n=**2688**——三者题集不同，**不可直接相减**；其中 **+2.79pp 是 Evolver-vs-SkillOpt 两两集 n=2689 上的值**，不能当作三臂同题口径。
 > 在**三臂共同有效集 n=2672**（三份 `_recover_20261214` cache 的 `agent_ok≠False` 交集）上逐题重算：S₀ 2130/2672=**0.7972**、Evolver 2151/2672=**0.8050**、SkillOpt 2080/2672=**0.7784** → **Evolver−SkillOpt = +2.66pp**，Evolver−S₀ = +0.79pp，SkillOpt−S₀ = −1.87pp；排序 Evolver>S₀>SkillOpt 在三臂同题下仍成立。注意：`formal_test/`（非 `_recover` 目录）的 cache 交集更小（n=2651，Evolver−SkillOpt +2.68），三臂口径**一律以 `_recover_20261214` 的 n=2672 为准**（与 `offline_check.py` B 段同源）。rescue/regress（三臂集配对）：Evolver vs S₀ 179救/158退（净+21）；SkillOpt vs S₀ 167救/217退（净−50）；Evolver vs SkillOpt 223救/152退（净+71）。
@@ -119,7 +119,9 @@
 ✅ **口径已复核（2026-12-16）**：全量 2765 的有效配对（同 2765 题、同模型、temp0、非 thinking、同 `_evaluate_d5`）显示 **SkillOpt(0.7074) 点估计低于 S₀(0.7244)**（−1.70pp，**仅描述性**——包内 `flash_audit.json` sensitivity 只有 arm1 vs S₀ 与 arm1 vs SkillOpt 两组 McNemar，**没有 SkillOpt vs S₀ 的配对显著性检验**，故不宣称显著）。`appsplus_skillopt_flash/` 的 cap 子集其 S₀ 基线 n=100 实为 **val 395 的头 100 题**（与 test2765 零重叠，`train/selection_eval_baseline/results.json` 已核），因此 0.7033 不可与 test2765 混比，**不构成"SkillOpt > S₀"的反证**。结论：Flash 全量下 SkillOpt ≤ S₀，与"强基线依模型而变"一致（GLM 强 / Pro Evolver≥S₀>SkillOpt / Flash SkillOpt<S₀）。
 ⚠️ Evolver +2.68pp 的 per-item cache（`arm1_test_combined.json`）**不在包内**，只能从 `flash_audit.json` 的重算表读；CASE_STUDIES 已注明。
 
-**结果解释边界（§五.9）**：Flash 上 **Evolver arm1 相对 S₀ 的真实正向收益（+2.68pp, 275救/201退, McNemar p=8.0e-4；剔除 15 道 guarded_fail 缺陷题后 +2.69pp, 273救/199退）成立**，其意义**独立于 SkillOpt**。SkillOpt 在 Flash 全量上点估计低于 S₀（0.7074<0.7244，描述性）是**另一方法在弱基线上的表现**，**不能**用来解释或否定 Evolver 的 +2.68pp——Evolver 的正收益来自它自己的逐题救回，而非"SkillOpt 退化"的镜像。
+> **⚠️ 2026-12-17 溯源更正（第三轮 Review）**：① 正式 Arm1 的轨迹是 **A/K/K：只接受 iter1**（val +0.1067，导出 iter1，md5 `9cd6d602e4e6…`，3683 B，`tf48-arm1-full-20261117/run_20261118_091052`）；不是 11-13 试验的 A/A/A / iter3（md5 `3abc15e8cf1a…`）。本包 `results/crossmodel_appsplus/flash/appsplus_evolver_flash_tf_run_log.json` 实为 11-13 试验日志（已改名 `appsplus_evolver_flash_tf_run_log_20261113_pilot.json`）。② 删除「0.7982 / +7.38pp」——那是 Pro 旧 Arm1 的数，与 Flash 无关。③ +2.68pp 是 **D5 判题下的历史成绩**；第三轮 Review 指出 D5 的 fn-call 路由在 native SkillOpt 接口下可能错喂参数、且 Arm1 继承了旧 S₀ 缓存，故该数**标「历史分数、待复核评分/材料绑定」**，不作契约更正后的估计。详见 `docs/review_round3_flash_pro_trace_correction_20261217.md`。
+
+**结果解释边界（§五.9）**：Flash 上 **Evolver arm1 相对 S₀ 的正向收益（+2.68pp, 275救/201退, McNemar p=8.0e-4；剔除 15 道 guarded_fail 缺陷题后 +2.69pp, 273救/199退）在 D5 判题口径下成立（历史分数、待复核评分/材料绑定，Round 3）**，其意义**独立于 SkillOpt**。SkillOpt 在 Flash 全量上点估计低于 S₀（0.7074<0.7244，描述性）是**另一方法在弱基线上的表现**，**不能**用来解释或否定 Evolver 的 +2.68pp——Evolver 的正收益来自它自己的逐题救回，而非"SkillOpt 退化"的镜像。
 
 ### 3.3.5 AIME（跨年泛化，held-out）— ⚠️ 交付口径外（旁注）
 
@@ -140,13 +142,13 @@
 | Flash S₀ V4.1 Thinking (select71, k5, 32K) | mean 0.2366, any-pass 26/71, 26 截断 | 完成，`results/thinking_3arm/flash_s0_k5_summary.json` |
 | V3.2 thinking 6 题门禁 | 5 stop/1 length, 2/6 正确 | 完成，`results/thinking_3arm/v32_thinking_gate_6q.jsonl` |
 | GLM NB S₀ 65 题 | pass 0.169, 65/65 | 完成 |
-| **V3.2 S₀ 臂 65 题**（select71, k=1, 32K, reasoning_effort=high） | 66 行/65 qid, stop 50/length 16, **hard pass 15/65≈0.231**, ct 1,321,066 | ✅ **已算完（包外）**，原始产物 `outputs/overnight_thinking_20261215/s0/s0_results.jsonl`（mtime 12-15 15:34），**未打入本包** |
+| **V3.2 S₀ 臂 65 题**（select71, k=1, 32K, reasoning_effort=high） | 66 行/65 qid（`202512:25` 重复两次，去重取末条）, 去重后 stop 49/length 16, **hard pass 14/65≈0.2154**（原 15/65 含重复行）, ct 1,321,066 | ✅ **已算完（包外）**，原始产物 `outputs/overnight_thinking_20261215/s0/s0_results.jsonl`（mtime 12-15 15:34），**未打入本包** |
 | V3.2 Evolver smoke2 | 1105 req, 1026 trunc, 0 晋升, best=S₀ | 已结束 |
 | GLM-5.2 NB v2-full | iter1 4 候选，iter2 中断 | ⏹ 止于 iter1 并放弃（用户决定不重跑） |
 
 **关键发现**："Thinking 不可用"是**字段写法 bug**（GLM `enable_thinking`、Flash `chat_template_kwargs.thinking` 被静默忽略；正确是 `thinking.type` enabled/disabled + 强制流式）+ **非流式**，非模型行为（`process_evidence/rootcause/`）。
 
-> **三层必须分开（§五.12：客户端协议 / 服务端实际生效 / 最终实验表现）**：① **客户端协议修复** = 我们在请求体里改成 `thinking.type: enabled` 并强制流式（`process_evidence/rootcause/` 的代码 diff）——这是我们控制的、可核验的；② **服务端实际生效** = 修复后响应里**真的出现** reasoning/reasoning_content 字段且能正常 stop（例：V3.2 6 题门禁 5 stop/1 length、Flash S₀ 可结束可评分）——这是服务端行为的观察，**非由客户端代码保证**；③ **最终实验表现** = pass rate / 截断率等结果指标。三者**不是同一件事**：客户端修对**不必然**保证服务端生效，服务端生效**也不必然**转成任务性能（如 V3.2 S₀ 65 题 hard pass 仅 15/65≈0.231、Stop 50/Length 16 仍有 16 条截断）。**不能**用"客户端已修"去断言"服务端已生效"或"Thinking 已带来性能提升"。
+> **三层必须分开（§五.12：客户端协议 / 服务端实际生效 / 最终实验表现）**：① **客户端协议修复** = 我们在请求体里改成 `thinking.type: enabled` 并强制流式（`process_evidence/rootcause/` 的代码 diff）——这是我们控制的、可核验的；② **服务端实际生效** = 修复后响应里**真的出现** reasoning/reasoning_content 字段且能正常 stop（例：V3.2 6 题门禁 5 stop/1 length、Flash S₀ 可结束可评分）——这是服务端行为的观察，**非由客户端代码保证**；③ **最终实验表现** = pass rate / 截断率等结果指标。三者**不是同一件事**：客户端修对**不必然**保证服务端生效，服务端生效**也不必然**转成任务性能（如 V3.2 S₀ 65 题 hard pass 仅 14/65≈0.2154（去重）、Stop 50/Length 16 仍有 16 条截断）。**不能**用"客户端已修"去断言"服务端已生效"或"Thinking 已带来性能提升"。
 
 ### 3.3.7 不可比的历史实验（单列，勿与上表混比）
 
@@ -163,26 +165,28 @@
 
 > 4 个代表性案例，全部来自真实实验产物。每个案例标注证据文件路径。缺失数据如实说明，不补造。目的：让独立研究者理解 Skill 自进化的成功/失败模式，区分候选质量、门控限制与评测噪声。
 
-## 案例 1：成功进化 — APPS-Plus Flash Evolver Arm1（+2.68pp, p=8e-4）
+## 案例 1：APPS-Plus Flash Evolver Arm1 — 显著正收益 + 材料溯源更正（+2.68pp, p=8e-4）
+
+> **⚠️ 2026-12-17 溯源更正（第三轮 Review 发现，本版已改）**：本案例原先把 11-13 路线试验（A/A/A，导出 iter3，skill md5 `3abc15e8cf1a…`）的轨迹当成了 11-18 正式 Arm1 的轨迹。两者是不同 run。正式 Arm1 的真实轨迹见下表（A/K/K，仅 iter1 接受，导出 iter1，md5 `9cd6d602e4e6…`）。原 `appsplus_evolver_flash_tf_run_log.json` 实为 11-13 试验的日志，保留为历史原件并改名标注。原文中「0.7982 / +7.38pp」是 **Pro 旧 Arm1** 的数值（`archive/20261202/README.md`），与 Flash 无关，已删除。
 
 ### 背景
 
-这是 APPS-Plus 代码生成线上**唯一**有统计显著正收益的 Evolver 实验。模型 = DeepSeek-V4-Flash，数据集 = APPS-Plus capped seed42（test 2765 题）。原始 Evolver（单链 K-patch + 慢更新 consolidate），3 轮进化。
+这是 APPS-Plus 代码生成线上**唯一**有统计显著正收益的 Evolver 实验。模型 = DeepSeek-V4-Flash，数据集 = APPS-Plus capped seed42（test 2765 题）。正式 Arm1 跑的是 D5 引擎的 routing 版（与 11-13 旧引擎不同），3 轮进化，**只接受 iter1**。
 
-### 证据链
+### 证据链（正式 Arm1 = `tf48-arm1-full-20261117/run_20261118_091052`）
 
-**进化轨迹**（`results/crossmodel_appsplus/flash/appsplus_evolver_flash_tf_run_log.json`）：
+**进化轨迹**（`results/crossmodel_appsplus/flash/appsplus_evolver_flash_tf_run_log.json` 已改名 `..._20261113_pilot_run_log.json`；正式 Arm1 的原件在本仓库 `rl/train/verl1/outputs/crossmodel_baseline/tf48-arm1-full-20261117/run_20261118_091052/tf_run_log.json`，包内未收录，以下数值取自该文件）：
 
-| 轮次 | val_new_delta | val_pass | train_delta | 字符数 | 接受? |
-|---|---|---|---|---|---|
-| S₀ 基线 | 0.0 | 0.625 | — | 1796 | — |
-| Iter 1 | +0.0467 | 0.672 | +0.197 | 3208 | ✅ accepted |
-| Iter 2 | +0.0467 | 0.672 | +0.247 | 3088 | ✅ accepted |
-| Iter 3 | +0.0600 | 0.685 | +0.247 | 3567 | ✅ accepted |
+| 轮次 | val_new_delta | val_pass | 字符数 | 接受? |
+|---|---|---|---|---|
+| S₀ 基线（旧路由口径） | 0.0 | 0.695（D5 重建后 65/100） | 1796 | — |
+| Iter 1 | +0.1067 | 0.8017 | 3652 | ✅ accepted |
+| Iter 2 | +0.0717 | 0.7667 | 3604 | ❌ rejected |
+| Iter 3 | +0.0833 | 0.7783 | 3278 | ❌ rejected |
 
-- 训练失败池 = 27 题（train_used=27），train_n=80，max_pool=12，num_exp=3。
-- 3 轮全部 accepted，val pass 从 0.625 → 0.685（+6pp），skill 从 1796 字符增长到 3567 字符（+98%）。
-- 配置：`g=4`（每轮 4 候选），`iters=3`，原始单链 patch 模式（无 facet_tree，无 crossover/overlay/expand）。
+- 训练失败池 = 27 题（train_used=27），train_n=80，max_pool=12，num_exp=3，g=4。
+- **只接受 iter1**：val +10.67pp；iter2、iter3 均低于 iter1 的峰值，未晋升；导出技能 = iter1（`tf_global_skill.md`，3683 B，md5 `9cd6d602e4e6…`，sha256 前缀 `03c2cc8a832b`）。
+- 配置：`g=4`（每轮 4 候选），`iters=3`，**整段重写**（与 SkillOpt 同族，不是 facet_tree，无 crossover/overlay/expand）。
 
 **test 静态对照**（`results/crossmodel_appsplus/flash/appsplus_static_s0_2765/run_summary.json`）：
 - S₀ test（2765 题）：hard_rate = **0.7244**（2003/2765）
@@ -194,24 +198,29 @@
 - 8 步中仅 1 步 accepted（step 4），7 步 rejected。
 - 总成本：2325 calls，8.8M tokens，10301s（~2.9h）。
 
-**Evolver 的 +2.68pp 来源**：Evolver Arm1 的 test hard_rate = 0.7982（2765 题口径，据旧 README `archive/20261202/README.md`）vs S₀ 0.7244 → **Δ = +7.38pp**（注：此为旧 12-02 README 报告值，基于 2689 有效配对题得 +2.68pp, p=8e-4；2765 全量口径的 S₀=0.7244 与 Arm1 的精确全量 test cache **未在本包中找到**，标记为缺失）。
+**+2.68pp 的口径**（`results/crossmodel_appsplus/flash/flash_baseline/flash_audit.json`）：
+- 全量 2765 题配对（Arm1 2077/2765 = 0.7512 vs S₀ 2003/2765 = 0.7244）：Δ = **+2.68pp**，275 救 / 201 退，McNemar p = 8.0e-4。
+- 剔除 15 道 guarded_fail 缺陷题后 n=2750：+2.69pp，p = 7.6e-4。
+- 这是 **D5 判题下的历史成绩**；第三轮 Review 指出 D5 的 fn-call 路由（native 接口 mismatch）可能影响训练/选优反馈，故该数字标为「历史分数、待复核口径」，不作契约更正后的估计。
 
-⚠️ **缺失说明**：Evolver Arm1 的 2765 题 test 逐题 cache（`arm1_test_combined.json`）在旧 archive 的 `outputs/rq3_pro_arm1_analysis/` 中，本包仅恢复了 `tf_run_log.json`（进化轨迹）。test 逐题配对数据未恢复。+2.68pp / p=8e-4 数字来自旧 README，无法在本包内独立复算。
+**⚠️ 缺失说明**：Arm1 的 2765 题逐题 test 数据（`arm1_test_combined.json`）不在本包内，`flash_audit.json` 只存重算表；+2.68pp 可从重算表复算（`verify_offline.py` 2j/2k），但不能逐题重判。
+
+**对照 11-13 试验（已归档，不再作正式成绩解释）**：`tf-appsplus-routing-formal-20261113/run_20261113_101637` — A/A/A 三轮全接受（+0.0467/+0.0467/+0.0600），导出 iter3，md5 `3abc15e8cf1a…`（3599 B）。它早于 D5 采用（#78, 11-17），是旧路由引擎的路线试验，其技能文本与正式 Arm1 的 iter1 不同。
 
 ### 发生了什么
 
-Flash 是相对较弱的模型（S₀ test 0.72，低于 Pro 的 0.80）。原始 Evolver 的单链 patch 在 27 题失败池上做了 3 轮局部补丁，每轮 val 都改进并接受。skill 从 1796→3567 字符，增加了约一倍的具体决策规则。关键：**3 轮全部 accepted**——这在其他模型/数据集上从未发生（Pro 3 轮仅 iter1 accepted，LiveMath Run F 12 候选全 KEEP-PARENT）。
+正式 Arm1 在 27 题失败池上做了 3 轮整段重写，Val100 上 **iter1 一次性提升 +10.67pp 并晋升**，iter2/iter3 均未超过 iter1 峰值（拒绝）。导出技能 3683 字符（S₀ 1796 字符的约 2 倍）。晋升只发生在 iter1——这在其他模型上也常见（Pro 正式 3 轮同样仅 iter1 accepted），不应再讲成「三次连续晋升」。
 
 ### 为什么成功
 
 1. **模型弱 → 基线低 → 改进空间大**：Flash S₀ test 0.72，远低于 Pro 0.80。弱模型上 skill 的边际效应量更大。
-2. **3 轮 val 单调接受**：每轮候选在 val 上均改进并被接受，val 从 0.625 稳步到 0.685（候选生成/接受的具体机制以 §3.3.3 配置说明为准）。
-3. **失败池足够**：27 题真实失败（非 infra），为候选生成提供了有意义的诊断信号。
+2. **val 分辨率与噪声同阶**：Val100 上 1 题 = 1pp；iter1 的 +10.67pp 是全 3 个接受 run 中最大的首轮增益，后续轮次全部未能超过它。
+3. **失败池干净**：27 题真实失败（非 infra，见 `docs/p0_1_flash_integrity_review.md`），为候选生成提供了诊断信号。
 4. **对照**：同一模型上 SkillOpt（整段重写 + 贪心）只拿到 +1.0pp（n=300，不显著）；Flash 上 Evolver 正式 v1 与 SkillOpt 均为**整段重写**，其 +2.68pp 的具体优势来源未经独立消融，不作机制归因。
 
 ### 研究启示
 
-唯一强正结果出现在**最弱模型 + 最低基线**上。这既是方法的成功证据，也界定了方法的适用边界：当模型足够强、基线足够高时（Pro 0.80），候选边际效应量可能低于统计分辨率。**不能将 Flash 的 +2.68pp 外推到更强模型。**
+唯一强正结果出现在**最弱模型 + 最低基线**上。这既是方法的成功证据，也界定了方法的适用边界：当模型足够强、基线足够高时（Pro 0.80），候选边际效应量可能低于统计分辨率。**不能将 Flash 的 +2.68pp 外推到更强模型。** 同时：Gate 只在 Val100 上测（1 题 = 1pp），且 D5 判题口径对 fn-call 路由仍有争议（第三轮 Review），这两个限制都写进了本案例的引用边界。
 
 ---
 
@@ -298,7 +307,7 @@ Run F 从历史最优叶技能 LEAF2（test106 +8.18pp）出发，做 2 轮 Warm
 ### 研究启示
 
 - **LEAF2 是该搜索轨迹的稳定点**：从它出发做更多 facet_edit 无法突破——不是机制缺失，而是边际候选效应量不足。
-- **L/G 双路的代价**：局部正 delta 无法累积到全局，导致"有改进但无晋升"。这是 Run E 原版（单链，无 L/G 分离）能累积到 +6.92 而 Run F（L/G 双路）12 候选 0 晋升的设计层面原因。
+- **L/G 双路的代价**：局部正 delta 无法累积到全局，导致"有改进但无晋升"。这是 Run E 原版能靠一次 expand 晋升（`Meta-Option Literal-Text Matching` 一节，最终 skill = S₀ + 该节，+6.92）而 Run F（L/G 双路）12 候选 0 晋升的设计层面原因。⚠️ 不要把 Run E 原版讲成「单链局部 patch」——它的唯一晋升是 expand。
 - **vsL delta ≠ 绝对质量**：7ee6 vsL delta 最高但绝对 pass 最低，证明相对 delta 排序与绝对质量排序不一致——终局必须用绝对 pass 在合法选择集上择优。
 
 ---

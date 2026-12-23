@@ -162,17 +162,27 @@ E(exp_id="livemath-common-paired-fairness", line="math/livemath", model="deepsee
   conclusion="Fair shared-baseline: LEAF2/G1/G3/G4 statistically indistinguishable at k=3")
 
 # ===== APPS-Plus (code, test~2765) =====
-# Flash Evolver Arm1 (+2.68pp p=8e-4) — historical positive
+# Flash Evolver Arm1 (+2.68pp p=8e-4) — historical positive (D5 judge)
+# PROVENANCE CORRECTION 2026-12-17 (round3 review):
+#   * formal Arm1 = tf48-arm1-full-20261117/run_20261118_091052, trajectory A/K/K
+#     (val +0.1067 / +0.0717 / +0.0833, only iter1 accepted), exported iter1
+#     md5 9cd6d602e4e6 (3683 B). It is NOT the Nov 13 A/A/A trial.
+#   * the packaged run log file is the Nov 13 pilot log (A/A/A, iter3, md5 3abc15e8cf1a),
+#     renamed ..._20261113_pilot.json and kept as historical evidence.
+#   * algorithm = routing-era D5 evolver (rewrite), NOT facet_tree / Run E v2 math.
+#   * +2.68pp is a D5-judged historical score; pending scorer/Provenance re-check.
+#   * the old 0.7982 / +7.38pp narrative was the Pro old Arm1 number, deleted.
 E(exp_id="appsplus-flash-evolver-arm1", line="code/appsplus", model="deepseek-v4-flash",
-  method="Evolver Arm1 (facet_tree, 3 iters)",
-  algorithm_version="Run E v2 facet_tree (skill_evolver_math_e.py)",
-  dataset="APPS-Plus test 2765", eval_protocol="test, paired vs S0",
-  skill_hash=None,
-  result_files=[file_ref("results/crossmodel_appsplus/flash/appsplus_evolver_flash_tf_run_log.json")],
-  key_result={"delta_pp": 2.68, "p": 8e-4, "verdict": "significant",
-              "note": "3 iters accepted (val Δ 0.047→0.060); the only significant positive Evolver result on APPS-Plus full test"},
+  method="APPS-Plus Evolver Arm1 (rewrite, D5 judge, 3 iters, only iter1 accepted)",
+  algorithm_version="tf_skill_optimizer_appsplus.py (D5 routing evolver); NOT facet_tree",
+  dataset="APPS-Plus test 2765", eval_protocol="test, hard_rate paired vs S0 (D5 judge)",
+  skill_hash="9cd6d602e4e6",
+  result_files=[file_ref("results/crossmodel_appsplus/flash/appsplus_evolver_flash_tf_run_log_20261113_pilot.json"),
+                file_ref("results/crossmodel_appsplus/flash/flash_baseline/flash_audit.json")],
+  key_result={"delta_pp": 2.68, "p": 8e-4, "verdict": "significant (historical, D5 judge)",
+              "note": "formal Arm1 A/K/K only iter1 accepted (val +0.1067); exported iter1 md5 9cd6d602e4e6 (3683B). Packaged run log is the Nov 13 A/A/A pilot (iter3, md5 3abc15e8cf1a) kept as historical evidence. +2.68pp is D5-judged, pending scorer re-check."},
   budget={"calls": "see tf_run_log"}, status="completed",
-  conclusion="Flash Evolver Arm1: +2.68pp (p=8e-4) — significant positive on APPS-Plus")
+  conclusion="Flash Evolver Arm1: +2.68pp (p=8e-4) — historical positive; scoring/provenance caveat in round3 review")
 
 # Flash SkillOpt (n=300, +1pp n.s.)
 E(exp_id="appsplus-flash-skillopt", line="code/appsplus", model="deepseek-v4-flash",
@@ -212,17 +222,18 @@ for arm, hr, note in [
               file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_skillopt_test_cache.json")]
     elif arm == "evolved":
         rf = [file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/arm_evolved_test_cache.json"),
-              file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/evolved_arm_skill/skill_iter3.md")]
+              file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/evolved_arm_skill/skill_iter3_DEC_FORMAL_RUN.md")]
     elif arm == "s0":
         rf = [file_ref("results/crossmodel_appsplus/deepseek-v4-pro/formal_test/test_s0_cache.json")]
     rf += [file_ref(f"results/crossmodel_appsplus/deepseek-v4-pro/formal_test/_recover_20261214/{'test_s0' if arm=='s0' else 'arm_'+arm}_test_cache.json")]
     rf = [r for r in rf if r]
     E(exp_id=f"appsplus-pro-{arm}-test2765", line="code/appsplus", model="deepseek-v4-pro",
       method=f"Evolver {arm}" if arm=="evolved" else f"SkillOpt" if arm=="skillopt" else "S0 baseline",
-      algorithm_version="Run E v2 (skill_evolver_math.py non-E)" if arm=="evolved" else ("SkillOpt" if arm=="skillopt" else "—"),
+      algorithm_version=("APPS-Plus Evolver (rewrite, D5 judge); NOT Run E v2 math" if arm=="evolved" else ("SkillOpt" if arm=="skillopt" else "—")),
       dataset="APPS-Plus test 2765", eval_protocol="test, thinking-off, 16K, hard_rate paired",
-      skill_hash=None, result_files=rf,
-      key_result={"hard_rate": hr, "verdict": "see paired", "note": note},
+      skill_hash=("06ed548f7126" if arm=="evolved" else None), result_files=rf,
+      key_result={"hard_rate": hr, "verdict": "see paired", "note": note,
+                  **({"provenance": "formal run used Dec iter3 (md5 06ed548f7126, 3525 chars/3552B, accepted iter3_state.json; evolver.launch.log logs skill=skill_iter3.md(3525B) = python len chars) — NOT the Nov25 238530fa93b1 (3494 chars, iter3 rejected) previously packaged as evolved_arm_skill/skill_iter3.md (renamed ..._NOV25_REJECTED_iter3_WRONG_BINDING.md). No prompt-byte hash receipt; UNRESOLVED-high-confidence"} if arm=="evolved" else {})},
       budget={"calls": "see summary"}, status="completed",
       conclusion=note)
 
@@ -372,7 +383,7 @@ E(exp_id="running-v32-s0-arm", line="thinking", model="deepseek-v3.2",
                 file_ref("results/thinking_3arm/v32_s0_65q_20261215/manifest.json"),
                 file_ref("results/thinking_3arm/v32_s0_65q_20261215/requests.jsonl.summary.json")],
   key_result={"status": "completed",
-              "note": "65/65 qids answered (1 dup row → 66 lines); finish=stop 50 / length 16; hard pass 15/65≈0.231; ct_total 1,321,066. s0_results.jsonl in package is byte-identical to original repo output (only user/path redacted in manifest.json); requests.jsonl (full request log) NOT packaged."},
+              "note": "65/65 qids answered (1 dup row → 66 lines); finish=stop 50 / length 16; hard pass 14/65≈0.2154 (dedup; raw 66 lines has 202512:25 twice → 15/65 counted the dup); ct_total 1,321,066. s0_results.jsonl in package is byte-identical to original repo output (only user/path redacted in manifest.json); requests.jsonl (full request log) NOT packaged."},
   budget={"calls": 65, "completion_tokens": 1321066}, status="completed",
   conclusion="V3.2 S0 arm COMPLETED 2026-12-15 15:34; s0_results.jsonl packaged (byte-identical to repo); full requests.jsonl left in repo.")
 
@@ -438,6 +449,8 @@ manifest = {
         "GLM 'routed > SkillOpt significant' RETRACTED (2026-12-15): Soft arm was mislabeled as SkillOpt. True ordering: SkillOpt(0.686) > Routed(0.645) > S0 ≈ Soft.",
         "Flash 'Thinking full-truncation = model reasoning too long' PARTIALLY RETRACTED: root cause is field-name bug (thinking.type vs enable_thinking) + non-streaming, not model behavior.",
         "'LEAF2 is the best of all methods' NOT SUPPORTED: Run B/E/SkillOpt all >= LEAF2; LEAF2 is only best among v2 mid-skills, and indistinguishable from G1/G3 under shared baseline.",
+        "Flash Evolver Arm1 trajectory mislinked to Nov 13 A/A/A pilot (iter3 3abc15e8cf1a); formal Arm1 is A/K/K iter1 9cd6d602e4e6 (tf48-arm1-full-20261117/run_20261118_091052). Old 0.7982/+7.38pp were Pro old Arm1 numbers. (2026-12-17 round3)",
+        "Pro formal Evolved arm skill binding corrected (2026-12-17 round3): packaged evolved_arm_skill/skill_iter3.md = 238530fa93b1 was the Nov25 run iter3 (rejected, 3494 chars) and is kept (renamed ..._NOV25_REJECTED_iter3_WRONG_BINDING.md); formal run log names skill=skill_iter3.md(3525B) = Dec iter3 06ed548f7126 (accepted, 3525 chars/3552B), packaged as skill_iter3_DEC_FORMAL_RUN.md. No prompt-byte receipt: UNRESOLVED-high-confidence.",
     ],
 }
 
