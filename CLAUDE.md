@@ -7,6 +7,10 @@ Skill 自进化框架：通过优化上下文空间（prompt/skill/memory 的组
 研究方向：上下文空间进化（见 `docs/` 设计文档和 `agent/b_agent/` 实现）。
 核心问题：如何在不对模型参数做梯度更新的前提下，通过优化上下文空间来引导模型行为？
 
+## 内部模型科研调度
+
+遵循 [内部模型科研并发规范](docs/research_model_concurrency.md)：各模型默认 8 并发，按真实配额和正常科研请求的反馈独立调节；不设跨模型合计 12 或启动前额度证明条件。此调度更新不改变已冻结的实验方法、调用/token 预算、数据边界或出站权限。
+
 ## 核心框架
 
 ```
@@ -148,7 +152,10 @@ python eva/tf_global_v2_aime.py --data ... --skill ...
 
 ## 下一步方向
 
-详见 `memory/next-steps.md` 和 `docs/` 下的设计文档。
+> ⚠️ 2026-12-17 维护轮注：**先读**（按顺序）`MEMORY.md` 顶部 10 条 → `for_review/RESEARCH_STATUS.md` → `docs/research_asset_index_20261217.md`（资产/缓存复用）→ `docs/research_stop_loss_20261217.md`（方向止损）。`memory/next-steps.md` 是 **2026-11-24** 的旧计划，大部分已被后续档案取代，仅作历史。
+> 当前主线：局部补丁 + 配对回归保护的小范围 pilot（`scripts/skill_local_pilot.py`，12-17 起）；Stage 5 知识积累 A1 在跑；Flash Thinking 研究（RQ1/RQ2）。APPS-Plus 历史正式分数标「历史分数、待复核评分/材料绑定」（round3）。
+
+历史计划：`memory/next-steps.md` 和 `docs/` 下的设计文档。
 
 **2026-12-01 P0 阶段 (APPS-Plus 基线可靠性, 0 API 完成)**:
 - P0-1 Flash 完整性复核: 原始 +2.68 pp 保留; 训练失败池 27/27 真实; 剔除全部已知缺陷后 +2.691 pp (p=7.6e-4) → "坏题贡献 75%" 不成立 → `docs/p0_1_flash_integrity_review.md`

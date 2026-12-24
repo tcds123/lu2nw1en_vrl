@@ -11,10 +11,11 @@
 
 > **🆕 2026-12-23 进展补充（本包正文快照仍为 12-16，以下为之后的新证据，细则见 `docs/` 与 `memory/`）**：
 > (a) **Stage 5 正式 v3 两轮实验（GLM-5.2, 337 Val, 0 Test）**：A1（局部条款 patch）R1 晋升 net=+16（`ccbf651f`）、R2 候选 +9 未超 best；A0（全文重写）R2 晋升 net=+21（`399d041c`）；两臂最终 skill 在 Val 上差 −5 题，McNemar p=0.59 不显著；两者相对 S₀ 均正 net（+16/+21），真实回归均为 29 题，S₀-pass 保留均 178/207。
-> (b) **Stage 5 正式 Test（test2765, GLM-5.2, 同 v3 evaluator 契约）**：S₀ 1607/2765 (0.5812)、A0 1657/2765 (0.5993)、A1 1591/2765 (0.5754) 已完成；A0−S₀ +1.81pp [0.22,3.36] p=0.030，A0−A1 +2.39pp [0.76,4.01] p=0.0045，A1−S₀ −0.58pp p=0.51；SkillOpt 臂运行中，四臂分析待完成。
+> (b) **Stage 5 正式 Test 四臂已完成（test2765, GLM-5.2, 同 v3 evaluator 契约, 2026-12-23 21:38）**：S₀ 1607/2765 (0.5812)、A0 1657 (0.5993)、A1 1591 (0.5754)、**SkillOpt 1888 (0.6831；1 题 infra → 有效 2764, 共同有效集 2764)**。配对（共同有效集 2764）：**A0−S₀ +1.84pp [0.22,3.44] p=0.026 显著**；A1−S₀ −0.54pp p=0.54；**A1−A0 −2.39pp [−4.02,−0.76] p=0.0045 显著负**；**SkillOpt−S₀ +10.20pp p=1.66e-31**、−A0 +8.36pp p=3.74e-23、−A1 +10.74pp p=2.34e-35。SkillOpt 最强但每题 token 6035 vs S₀ 1667（≈3.6×）。A1 在 Val 的提升未迁移到 Test。两处统计勘误（McNemar p 下溢 → log 空间重算；单臂 n_ok 与共同 2764 口径）已在 12-24 修正，不改变结论；汇总 `docs/appsplus_stage5_test_final_results_20261224.md`。
 > (c) **Flash 原生 Thinking 研究（LiveMath test106, k=3）**：SkillOpt@32K ON +0.170 [0.107,0.239] 显著、Evolver@32K ON +0.110 [0.044,0.176] 显著；优化增益集中于 Meta 题（46），Non-Meta（60）≈0；Thinking 与 skill 优化呈增强交互（+0.044/+0.066）；截断只解释 17–28% 收益；完整报告骨架 `docs/flash_thinking_research_report_skeleton.md`。
 > (d) **回归判题器（Stage 5 统一契约）**：布尔输出兼容 `D5` 与 `v2` 的逐用例语义分歧；Pro/GLM 历史 APPS-Plus 分数仍保持「历史分数、待复核评分/材料绑定」；round3 更正不受影响。
-> (e) **当前运行中**：Stage 5 SkillOpt Test 臂（2765 题，12-23 18:00 已 >2,450/2,765）；Execution-Guided v2 P0（GLM Train 96×2，新发回执进行中，0 Test/Val64）；其余 0 API 分析/准备在跑。
+> (e) **Mini Benchmark 冻结（0 API）**：从 2765 题 Test 构造 800 题代理集（设计 `s0_only`，dev 559 / verify 241 不相交；最差配对 p90 误差 2.26pp ≤ 3pp；800 题调用节省 71.1%）；`docs/mini_benchmark_report.md`、`outputs/stage5_mini_benchmark/`。
+> (f) **当前状态（12-24）**：Execution-Guided v2（GLM, Train-only）已完成：E2−S₀ −2.60pp、E2−E1 +1.56pp（区间均跨零），未触发十轮；Pro SkillOpt 完成（0.2453→0.5377, +0.2925）、Pro Evolver 2c 启动失败已修。
 
 ---
 

@@ -1,0 +1,48 @@
+{
+ "schema": "stage5-aa-two-round-budget-v1",
+ "frozen_at": "2026-12-17",
+ "basis": "real GLM usage means from 1758/2591 + small batch",
+ "role_means_tokens": {
+  "parent": [
+   1023,
+   794
+  ],
+  "rewrite": [
+   1115,
+   1153
+  ],
+  "train": [
+   1681,
+   807
+  ],
+  "distill": [
+   2022,
+   106
+  ],
+  "merge": [
+   442,
+   194
+  ],
+  "compose": [
+   1258,
+   239
+  ]
+ },
+ "per_arm": {
+  "calls": 2078,
+  "in": 3128454,
+  "out": 1768384
+ },
+ "both_arms": {
+  "calls": 4156,
+  "in": 6256908,
+  "out": 3536768,
+  "total_est": 9793676
+ },
+ "output_cap_upper_both_arms": 50055136,
+ "est_over_cap_ratio": 0.071,
+ "attempts_no_retry": 4156,
+ "attempts_one_solver_retry": 8024,
+ "money": "price_in*6.256908 + price_out*3.536768 (unit prices pending)",
+ "gate_caveat": "gate extrapolated from solver means; truncation (cap 16384) can raise out substantially"
+}

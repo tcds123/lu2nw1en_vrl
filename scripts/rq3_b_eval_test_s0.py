@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# ⚠️ HISTORICAL (2026-12-17 maintenance note): superseded by scripts/rq3_run_eval_test_s0.py
+#    (adds GLM stream patch + thinking-off + boltonsplit). Keep for reproducing Nov-27 S0 caches.
 """RQ3-B0: 目标模型在**全量 test split** (2765 题) 上的 S₀ 评测 → `outputs/rq3/<model>/test_s0_cache.json`。
 
 为什么需要 (Issue #122): RQ3-B launcher 的 `--s0_cache_test` 曾误指 val cache, 导致最终 test 段的

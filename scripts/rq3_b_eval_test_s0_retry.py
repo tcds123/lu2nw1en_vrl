@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ⚠️ HISTORICAL (2026-12-17): one-off refill helper (serial); superseded by rq3_run_eval_test_s0.py.
 """RQ3-B0 补跑器 v2 (串行): 逐题重评 `--ids-file` 中的缺口, 结果 merge 进 `test_s0_cache.json`。
 
 背景 (2026-11-27): 第一遍 (16 workers) 结束时 76/2765 题因 API 侧失败 (5xx/超时/连接/耗尽) 未定稿。

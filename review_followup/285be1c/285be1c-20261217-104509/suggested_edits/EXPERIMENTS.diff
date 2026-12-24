@@ -1,0 +1,18 @@
+--- a/for_review/EXPERIMENTS.md	2026-12-17 12:29:34.205390318 +0800
++++ b/for_review/EXPERIMENTS.md	2026-12-17 12:29:34.205390318 +0800
+@@ -75,6 +75,7 @@
+ | Routed | 0.6429 (1775/2761) | +4.67 | [+3.01,+6.34] | 4.6e-08 |
+ | **SkillOpt(真)** | **0.6864 (1889/2752)** | **+8.83** | [+7.12,+10.61] | 6.6e-24 |
+ 
++> **字符串/列表层（2026-12-17 独立重算，六臂交集 2667 题）。** GLM SkillOpt − S₀：字符串净 +266（393 救 / 127 退），列表净 −42（4 / 46）；Pro SkillOpt − S₀：字符串净 −24（155 / 179），列表净 −25（12 / 37）。GLM Routed − SkillOpt：字符串 −149，列表 +47；Pro Evolver − SkillOpt：字符串 +38，列表 +32。跨模型排序反转发生在字符串层。
+ > **计数复核（2026-12-16，从包内 per-item cache 逐题重算）。** 四臂 cache 都在包内（`s0` n2765/hard1647；`soft` n2765/hard1640；`routed` n2761/hard**1775**；`skillopt_test` n2752/hard**1889**），所有计数 Δ/n/CI 可由 verify 脚本离线复现。**Routed 正解是 1775/2761（rate .642883），不是 1745/2761**——1745 是旧交接书里的笔误（内容侧 `routed/arm_skillopt_test_summary.json` 本就记 `n_cache 2761 / n_hard_pass 1775`，sha256 `80dfb033…`），已改正。注意两个 summary 文件与 per-item cache 在少数题上的口径差（`routed/arm_skillopt_test_summary.json` 记 n_cache 2761 / n_hard_pass 1775；`routed_traj_v2/.../iter*_state.json` 记 val 集评分，与 test cache 无关），跨文件引用一律以 **per-item test cache 重算值**为准。四臂口径均 `thinking_off=true, stream=true, temp0, max_tokens 16384`。
+ > **SkillOpt(真) 身份已核实**（§五.7）：其 `best_skill.md` = `/data/zhuldz/lunwen/outputs/skillopt_appsplus_glm-5.2_20261206_202150/best_skill.md`（17598 B，整段重写产物），**与 Soft 臂 skill（`soft_traj_v2` / 2711 B）逐字节不同**；Soft 是 Net/Soft 门控的局部 patch 臂，二者绝不可混称。
+ 
+@@ -232,6 +233,7 @@
+ | 合计 | — | 12 | 11 | **0** | 0.0 |
+ 
+ - 所有候选的失败类型 100% 是 `Meta-options ('a stronger result can be proven') decision procedure`（8/8 题/轴）。
++- （2026-12-17 离线复核）n=71,k=3 的分辨率：合成模拟中 12 候选仅 1 个真实 +3pp 时，独立父本重采的选中率约 19%（共享父本 26%）；无真实增益时假晋升概率 >89%。当前样本量不支持继续增加搜索复杂度。
+ - crossover/overlay/expand/strengthen 全部 attempted=0（Run F 冻结配置关闭了这些算子）。
+ - 仅 facet_edit 产生候选，6 attempted → 12 evaluated（每轴 2 个）。
+ 

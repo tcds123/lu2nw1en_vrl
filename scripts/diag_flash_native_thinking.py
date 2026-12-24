@@ -88,7 +88,7 @@ def write_json(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def run_case(opener, output, body, account, key, *, url=URL, timeout=330):
+def run_case(opener, output, body, account, key, *, url=URL, timeout=330, save_http_error=False):
     output.mkdir(mode=0o700)
     encoded = json.dumps(body, ensure_ascii=False).encode("utf-8")
     headers = {"Content-Type": "application/json", "Authorization": "Bearer " + key}
@@ -105,9 +105,27 @@ def run_case(opener, output, body, account, key, *, url=URL, timeout=330):
             while chunk := response.read1(65536):
                 raw.extend(chunk)
     except urllib.error.HTTPError as exc:
-        # Error bodies can echo credentials. Only record the status for error responses.
-        meta["http_status"] = exc.code
-        exc.close()
+        meta.update(http_status=exc.code, content_type=exc.headers.get("Content-Type"),
+                    gateway_request_id=exc.headers.get("X-Request-Id"))
+        try:
+            if save_http_error:
+                # Error bodies can echo credentials; redact before writing any bytes.
+                error_body = exc.read()
+                if error_body:
+                    from urllib.parse import quote, quote_plus
+                    text = error_body.decode("utf-8", errors="replace")
+                    variants = set()
+                    for secret in (key, account):
+                        if secret:
+                            variants.update((secret, quote(secret, safe=""), quote_plus(secret, safe=""),
+                                             json.dumps(secret)[1:-1], json.dumps(secret, ensure_ascii=False)[1:-1]))
+                    for variant in sorted(variants, key=len, reverse=True):
+                        text = text.replace(variant, "[redacted]")
+                    (output / "response.error.txt").write_text(text, encoding="utf-8")
+        except (OSError, EOFError, http.client.HTTPException) as read_error:
+            meta["error_body_read_error"] = type(read_error).__name__
+        finally:
+            exc.close()
     except (OSError, EOFError, http.client.HTTPException) as exc:
         if isinstance(exc, http.client.IncompleteRead):
             raw.extend(exc.partial)

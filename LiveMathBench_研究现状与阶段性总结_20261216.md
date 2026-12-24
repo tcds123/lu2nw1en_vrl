@@ -20,9 +20,9 @@ LiveMathBench 数学研究线的核心结论是：**训练-free 的"skill 自进
 1. **复杂机制无收益**：Run F 持久化进化树 12 候选 0 晋升、10,662 calls 打水漂；expand/overlay 0 采纳；crossover 因 donor 需 `val_ci>0` 在 n=71 下结构性封死；真正起作用的只是"在累积 skill 上做局部 patch + 贪心/CI 接受"。
 2. **统计分辨率不足**：n=71/k=3 下，真效应 ~0.05 的候选约 95% 会 `ci≤0` → CI 门控几乎必然 KEEP-PARENT（Run E v3 49 候选全 KEEP、Run F 12 候选全 KEEP）。这不是 bug，是样本量的正确执行。
 3. **与 SkillOpt 无可靠优势**：SkillOpt（整段重写 + 无 CI 贪心接受）以 1,725 calls 拿到 +7.23pp（最高点估计），成本效益比 Evolver 高约 27 倍；共享基线配对下 LEAF2/G₁/G₃ 两两 CI 全跨 0，无法区分。
-4. **任务边界污染**：成功的 skill 都加入了"meta-option candidate rule"，而 LiveMath 测试集约 84% 是 meta-option 题——增益可能主要是"学会选 meta 选项"而非通用数学推理能力提升。
+4. **增益几乎全部来自 meta-option 规约（关键诚实发现）**：成功的 skill 都加入了"meta-option candidate rule"。**L3 分层拆解（已计算，存于结果 JSON）证实：所有进化 skill 在 Meta 题（46 题）上统计显著 > S₀，但在 Non-Meta 题（60 题"真正的"推理题）上全部 CI 跨 0、不显著**——即"显著增益"主要是让模型学会选 meta 选项，而非提升通用数学推理能力。
 
-**距离论文交付的差距：** 以现有证据已能写一篇"诚实定位"的论文（能超 S₀、在部分设置超 SkillOpt、机制复杂度无收益、跨模型不一致），但**缺一个决定性实验**：等预算下 Minimal Evolver vs Original vs SkillOpt 的受控对照，以回答"复杂度是否必要"。该实验未实现、未运行。若不补，论文卖点只剩"能超 S₀"。
+**距离论文交付的差距：** 以现有证据已能写一篇"诚实定位"的论文（能超 S₀、在部分设置超 SkillOpt、机制复杂度无收益、跨模型不一致、Meta 增益 vs Non-Meta 无增益的边界），但**缺一个决定性实验**：等预算下 Minimal Evolver vs Original vs SkillOpt 的受控对照，以回答"复杂度是否必要"。该实验未实现、未运行。若不补，论文卖点只剩"能超 S₀（且增益集中在 meta）"。
 
 **关键判断：** 本项目真实贡献是"证明训练-free skill 进化能统计显著超 S₀ 并诊断出 Thinking 工程根因"，**不是**"发明了复杂 facet 树进化算法"——后者是叙事过度。论文应围绕**最小核心 + 诚实的边界**展开，做减法比做加法更有研究价值。
 
@@ -117,7 +117,7 @@ evolver（LLM-as-optimizer）──产出──> skill 文件(system prompt) ─
 经代码核对（`rl/train/verl1/skill_evolution/eval_L2_L3_test.py` + `tf_global_v2_math.py:681-715`），三层的准确定义：
 - **L1（运行内选择/val 评估）**：进化过程中在 select71（train+val）上的 `eval_on`/`eval_paired` 调用，门控要求全 qid 覆盖（`MIN_COVERAGE=1.0`、`MIN_VALID_QIDS=2`，缺任一题→INCOMPLETE→门控失败）。是进化时的在线选择信号。
 - **L2（独立 test106 配对复评）**：进化终局后，在 test106（k=3, shuffle_seed=0）上对 best skill vs S₀ 的独立配对评测，产出 `mean_pass/delta/ci_lower/verdict`。verdict：`strong`（ci>0 且 coverage≥min）/ `medium`（delta>0 但 CI 跨 0）/ `weak`（delta≤0）/ `incomplete`。**这是主报告指标**。
-- **L3（meta/non-meta 分层，零额外 API）**：从 L2 的 per-item delta 中按 `is_meta_item` 切分 meta(46)/non-meta(60) 两子集，各算 bootstrap CI。**已内置于每个结果 JSON**（见 §5.5）。
+- **L3（meta/non-meta 分层，零额外 API）**：从 L2 的 per-item delta 中按 `is_meta_item` 切分 meta(46)/non-meta(60) 两子集，各算 bootstrap CI。**已内置于每个结果 JSON**（见 §5.6）。
 - **主采样**：test106/select71 均 **k=3**（运行时值；代码默认 eval_k=5 但正式 run 覆盖为 3）；少数 thinking 探索用 k=1/k=5。
 
 ### 2.5 采样、评分、配对、CI 与晋升标准
@@ -345,11 +345,11 @@ n00001 S₀ (68571cb2a6, 1017 chars)
 2. **局部进化是否产生实际价值？** [部分] LEAF1/LEAF2 的 skill diff 可读且显著 > S₀，但"沉淀后能更好"未被共享基线统计证实，无受控"沉淀 vs 不沉淀"对照。
 3. **当前瓶颈在候选生成/选择/知识积累/测量？** [已证实] **测量（统计分辨率）**是首要瓶颈（n=71/k=3 下 CI 门控近乎不可能通过）；候选生成多样性低（Run F 12 候选多为同一批要点不同措辞）是次要；选择受训练重叠污染（select_exclude_train 未启用）。
 4. **多分支搜索是否有独特价值？** [已反驳] 本周期 facet 树多轴并行未兑现增益（0 晋升）；crossover 结构封死；单链累积（Original）反而更有效。多分支搜索的独特价值**未被证实**。
-5. **有效策略属数学推理知识还是 Meta 答题策略？** [已证实] 成功 skill 的增量**几乎全部来自 Meta 答题策略**——见 §5.5 L3 拆解：所有 skill 在 Meta 子集显著（CI>0），在 Non-Meta 子集全部不显著（CI 跨 0）。
+5. **有效策略属数学推理知识还是 Meta 答题策略？** [已证实] 成功 skill 的增量**几乎全部来自 Meta 答题策略**——见 §5.6 L3 拆解：所有 skill 在 Meta 子集显著（CI>0），在 Non-Meta 子集全部不显著（CI 跨 0）。
 
 > **纪律**：必须区分算法正式输出与事后回顾择优。LEAF2 +8.18 是回顾补评，**不能冒充算法最终性能**。算法正式输出是 Run F 终局 = LEAF2（select71 0.3192，0 新晋升）。
 
-### 5.5 L3 Meta/Non-Meta 分层拆解（test106, k=3，已内置于结果 JSON，零额外 API）
+### 5.6 L3 Meta/Non-Meta 分层拆解（test106, k=3，已内置于结果 JSON，零额外 API）
 
 经逐文件核对（`results/livemath_v32/midL2_eval_*/`，每个 JSON 含 `L3.meta` 与 `L3.not_meta`）：
 
@@ -581,7 +581,7 @@ n00001 S₀ (68571cb2a6, 1017 chars)
 
 **LEAF2 的增益几乎全部来自 meta-option 规约化**。LEAF2 比 S₀ 多出的 2200 字符，核心是两条"见到 meta-option 就选它 + 反例优先"的规则。而 LiveMath 测试集 meta46/non-meta60（`is_meta_item` 口径），meta-option 是主导失败模式。
 
-**经 L3 拆解证实（§5.5）**：所有 skill 在 Meta 子集显著（CI>0），在 Non-Meta 子集**全部不显著**（CI 跨 0）。这意味着：
+**经 L3 拆解证实（§5.6）**：所有 skill 在 Meta 子集显著（CI>0），在 Non-Meta 子集**全部不显著**（CI 跨 0）。这意味着：
 - math 线的"显著增益"**几乎全部来自让模型学会了一个任务特定的答题技巧**（选 meta-option），而非提升了通用数学推理能力。
 - 这对论文是**双刃剑**：一方面是合法的任务优化（meta-option 是任务的合法组成）；另一方面审稿人会质疑"你只是学会了选 meta 选项"。
 - **必须拆 meta/non-meta 分别报告**：非 meta 60 题上的增益才是"推理能力"信号——而当前证据下 Non-Meta 提升不显著。
@@ -623,10 +623,10 @@ n00001 S₀ (68571cb2a6, 1017 chars)
 
 **5. 接下来最少需要完成哪些实验？**
 按优先级（最小闭环）：
-- **P0-1（离线，0 API）**：meta/non-meta 拆解——把现有 cache 拆开重报，确认非 meta 60 题增益。
+- **P0-1（离线，0 API）**：✅ **meta/non-meta 拆解已完成**（§5.6 L3 字段已计算，Non-Meta 全不显著）——剩余工作仅是"纳入主表 + 落实 meta 分类器口径(46/60)"，非重算。
 - **P0-2（需少量 API）**：Minimal Evolver 实现 + 离线冒烟（删 facet 树/多算子，仅 G 上 patch + CI/效应量接受 + held-out 终局）。
 - **P0-3（需 API）**：Minimal vs Original vs SkillOpt 等预算三臂对照，同一 held-out test106。
-- **P0-4**：论文证据表定稿（主表 + 共享基线 + 跨模型矛盾），标不可复现历史。
+- **P0-4**：论文证据表定稿（主表须含 L3 meta/non-meta 列 + 共享基线 + 跨模型矛盾），标不可复现历史。
 
 **6. 哪些工作应立即停止或延后？**
 - **停止**：再堆算子、追求 GLM 上超 SkillOpt、Run F 持久化树继续跑、GLM NB v2-full 重跑、本轮启动大规模新 API。
@@ -693,10 +693,10 @@ n00001 S₀ (68571cb2a6, 1017 chars)
 
 | 优先级 | 任务 | 类型 | API | 回答的问题 | 可行性 |
 |---|---|---|---|---|---|
-| **P0-1** | meta/non-meta 拆解（重算现有 cache） | 离线分析 | 0 | 增益是否来自推理能力（§9.9） | 高 |
+| **P0-1** | meta/non-meta 拆解纳入主表 + 落实分类器口径 | 离线整理 | 0 | 增益是否来自推理能力（§5.6/§9.9） | 高（✅ L3 已算完） |
 | **P0-2** | Minimal Evolver 实现 + mock + 冒烟 | 代码 | 0/极少 | 复杂度是否必要（Q5） | 高 |
 | **P0-3** | Minimal vs Original vs SkillOpt 等预算三臂 | 实验 | 需 | 论文核心定位（Q1/Q2/Q5） | 中（需预算） |
-| **P0-4** | 论文证据表定稿（主表 + 共享基线 + 跨模型） | 整理 | 0 | 论文可写性 | 高 |
+| **P0-4** | 论文证据表定稿（主表含 L3 列 + 共享基线 + 跨模型） | 整理 | 0 | 论文可写性 | 高 |
 | P1-1 | 跨模型同 skill 平移（LEAF2/SkillOpt skill 跨 V3.2/GLM/Pro） | 实验 | 需 | Q4 泛化 | 中 |
 | P1-2 | 候选多样性诊断（读失败 trace） | 离线 | 0 | 0 晋升是分辨率还是生成问题 | 高 |
 | P1-3 | common_paired k1/k3 口径统一 | 离线 | 0 | §4.2 口径差异 | 高 |

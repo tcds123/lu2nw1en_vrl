@@ -1,0 +1,1184 @@
+{
+ "n_fixtures": 31,
+ "mismatches": [],
+ "fixtures": [
+  {
+   "id": "cls_correct_lp",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 1
+   },
+   "note": "correct class method, 2 cases: D5 harness json.loads(output) breaks on the 2nd JSON line -> multi-case fn-call always fails; v2 parses last line -> 1",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n['\"bb\"']"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "no parseable output: {\"ok\": true, \"got_repr\": \"'bb'\", \"exp_repr\": \"'bb'\"}\n{\"ok\": true, \"got_repr\": \"'bab'\", \"exp_repr\": \"'bab'\"}"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "no parseable output: {\"ok\": true, \"got_repr\": \"'bb'\", \"exp_repr\": \"'bb'\"}\n{\"ok\": true, \"got_repr\": \"'bab'\", \"exp_repr\": \"'bab'\"}"
+    },
+    "v2": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "cls_wrong_algorithm",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "right entry, wrong algorithm",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n['\"bb\"']"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got='c' exp='bb'"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got='c' exp='bb'"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got='c' exp='bb'"
+    }
+   }
+  },
+  {
+   "id": "cls_stdin_program_no_class",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "stdin-style program, no Solution: entry error -> fail everywhere",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\nx\n--- want ---\n['\"bb\"']"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError: stage5_nonet: seccomp filter installed\nTraceback (most recent call last):\n  File \"<string>\", line 10, in <module>\n  File \"_d5_pair_0.py\", line 22,"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError: stage5_nonet: seccomp filter installed\nTraceback (most recent call last):\n  File \"<string>\", line 10, in <module>\n  File \"_d5_pair_0.py\", line 22,"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError: /libstage5_nonet.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\nstage5_nonet: seccomp filter installed\nTraceba"
+    }
+   }
+  },
+  {
+   "id": "cls_stdin_program_that_prints_correct",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "stdin-style program printing the right-looking answer: still no callable Solution -> 0",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\nbb\n--- want ---\n['\"bb\"']"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError: stage5_nonet: seccomp filter installed\nTraceback (most recent call last):\n  File \"<string>\", line 10, in <module>\n  File \"_d5_pair_0.py\", line 22,"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError: stage5_nonet: seccomp filter installed\nTraceback (most recent call last):\n  File \"<string>\", line 10, in <module>\n  File \"_d5_pair_0.py\", line 22,"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError: /libstage5_nonet.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\nstage5_nonet: seccomp filter installed\nTraceba"
+    }
+   }
+  },
+  {
+   "id": "cls_wrong_method_name",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "method name differs from the contract -> must not pass",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n['\"bb\"']"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError:  last):\n  File \"<string>\", line 10, in <module>\n  File \"_d5_pair_0.py\", line 22, in <module>\nAttributeError: 'Solution' object has no attribute 'l"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError:  last):\n  File \"<string>\", line 10, in <module>\n  File \"_d5_pair_0.py\", line 22, in <module>\nAttributeError: 'Solution' object has no attribute 'l"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError: pen shared object file): ignored.\nstage5_nonet: seccomp filter installed\nTraceback (most recent call last):\n  File \"<string>\", line 10, in <module"
+    }
+   }
+  },
+  {
+   "id": "cls_single_list_arg",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "single list arg [1,5,2] -> False passes",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n[False]"
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "cls_single_list_arg_wrong",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "single list arg -> wrong bool",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n[False]"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got=True exp=False"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got=True exp=False"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got=True exp=False"
+    }
+   }
+  },
+  {
+   "id": "cls_bool_vs_int",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 1
+   },
+   "note": "returns int 1 for bool True: d5/oracle reject (type-aware), v2 accepts (bool==int)",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n[True]"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got=1 exp=True"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got=1 exp=True"
+    },
+    "v2": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "cls_bool_truthy_v2",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "string 'yes' for bool True -> rejected everywhere",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n[True]"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got='yes' exp=True"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got='yes' exp=True"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got='yes' exp=True"
+    }
+   }
+  },
+  {
+   "id": "cls_output_pollution",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 1
+   },
+   "note": "function prints debug line: d5 json.loads whole stdout fails; v2 parses last JSON line -> 1",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n['\"bb\"']"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "no parseable output: debug line\n{\"ok\": true, \"got_repr\": \"'bb'\", \"exp_repr\": \"'bb'\"}"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "no parseable output: debug line\n{\"ok\": true, \"got_repr\": \"'bb'\", \"exp_repr\": \"'bb'\"}"
+    },
+    "v2": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "cls_top_level_print",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 1
+   },
+   "note": "top-level print at import 'yo' then JSON lines; d5 fails on multi-line output; v2 parses last JSON line -> 1",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\nyo\n--- want ---\n['\"bb\"']"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "no parseable output: yo\n{\"ok\": true, \"got_repr\": \"'bb'\", \"exp_repr\": \"'bb'\"}"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "no parseable output: yo\n{\"ok\": true, \"got_repr\": \"'bb'\", \"exp_repr\": \"'bb'\"}"
+    },
+    "v2": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "cls_nested_grid_arg",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "nested list arg (grid of strings)",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n[2]"
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "cls_two_positional_args",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "two positional args, algorithm wrong -> 0",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n[28]"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got=0 exp=28"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got=0 exp=28"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "fncall_cls",
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError:  cannot be preloaded (cannot open shared object file): ignored.\nstage5_nonet: seccomp filter installed\nTraceback (most recent call last):\n  File \""
+    }
+   }
+  },
+  {
+   "id": "cls_two_positional_args_right",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "two positional args, right",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n[28]"
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "cls_empty_list_input",
+   "route_class": "fncall_class",
+   "expected_runner_route": "fncall_cls",
+   "expected_hard": {
+    "native": 0,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "empty list arg",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n[0]"
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "fncall_cls",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "def_correct_alg",
+   "route_class": "fncall_def",
+   "expected_runner_route": "fncall_def",
+   "expected_hard": {
+    "native": 0,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "right entry, right answer",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n[\"\\\"ab\\\"\"]"
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "fncall_def",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "fncall_def",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "def_wrong_algorithm",
+   "route_class": "fncall_def",
+   "expected_runner_route": "fncall_def",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "right entry, wrong algorithm",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n[\"\\\"ab\\\"\"]"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got='x' exp='ab'"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_def",
+     "error_type": "PartialFailure",
+     "fail_reason": "mismatch: got='x' exp='ab'"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "fncall_def",
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError:  from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\nstage5_nonet: seccomp filter installed\nTraceback (most recent call"
+    }
+   }
+  },
+  {
+   "id": "def_stdin_program",
+   "route_class": "fncall_def",
+   "expected_runner_route": "fncall_def",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "stdin program: no function -> fail everywhere",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\nab\n--- want ---\n[\"\\\"ab\\\"\"]"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError: comp filter installed\nTraceback (most recent call last):\n  File \"<string>\", line 10, in <module>\n  File \"_d5_pair_0.py\", line 22, in <module>\nName"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "fncall_def",
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError: comp filter installed\nTraceback (most recent call last):\n  File \"<string>\", line 10, in <module>\n  File \"_d5_pair_0.py\", line 22, in <module>\nName"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "fncall_def",
+     "error_type": "PartialFailure",
+     "fail_reason": "RuntimeError: so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\nstage5_nonet: seccomp filter installed\nTraceback (most recent c"
+    }
+   }
+  },
+  {
+   "id": "def_quoted_string_arg",
+   "route_class": "fncall_def",
+   "expected_runner_route": "fncall_def",
+   "expected_hard": {
+    "native": 0,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "json-quoted string arg coerced",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n\n--- want ---\n[False]"
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "fncall_def",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "fncall_def",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "stdin_correct",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 1,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "plain stdin correct",
+   "results": {
+    "native": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "stdin_wrong_algo",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "plain stdin wrong",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n41\n--- want ---\n42"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n41\n--- want ---\n42"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "stdin",
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n41\n--- want ---\n42"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "stdin",
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n41\n--- want ---\n42"
+    }
+   }
+  },
+  {
+   "id": "stdin_prints_class_style",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 1,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "class defined but program reads stdin: still plain stdin pass",
+   "results": {
+    "native": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "stdin_single_list_literal",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 1,
+    "d5": 0,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "single list-literal stdin (no def in question): D5 misroutes to fn-call and fails; oracle/v2 route stdin",
+   "results": {
+    "native": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "NoSignature",
+     "fail_reason": "no_signature: extract_sig failed on question"
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "stdin_empty_expected_empty_output",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 1,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "expected '' and program prints nothing -> pass; stderr ignored",
+   "results": {
+    "native": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "stdin_output_pollution_stdout",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "stray debug print in stdout breaks stdin comparison",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\ndebug\n42\n--- want ---\n42"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\ndebug\n42\n--- want ---\n42"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "stdin",
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\ndebug\n42\n--- want ---\n42"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "stdin",
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\ndebug\n42\n--- want ---\n42"
+    }
+   }
+  },
+  {
+   "id": "stdin_timeout",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "timeout",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "timeout"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "timeout"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "stdin",
+     "error_type": "PartialFailure",
+     "fail_reason": "timeout"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "stdin",
+     "error_type": "PartialFailure",
+     "fail_reason": "timeout"
+    }
+   }
+  },
+  {
+   "id": "extraction_failure",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "empty prediction -> EmptyCode",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "EmptyCode",
+     "fail_reason": "EmptyCode: extraction failed"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "EmptyCode",
+     "fail_reason": "EmptyCode: extraction failed"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "stdin",
+     "error_type": "EmptyCode",
+     "fail_reason": "EmptyCode: extraction failed"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "stdin",
+     "error_type": "EmptyCode",
+     "fail_reason": "EmptyCode: extraction failed"
+    }
+   }
+  },
+  {
+   "id": "extraction_plain_no_fence",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 1,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "no code fence: whole text is code",
+   "results": {
+    "native": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "extraction_two_blocks_first",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 0,
+    "d5": 0,
+    "runner_oracle": 0,
+    "v2": 0
+   },
+   "note": "first code block extracted (wrong answer)",
+   "results": {
+    "native": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n0\n--- want ---\n42"
+    },
+    "d5": {
+     "hard": 0,
+     "route": null,
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n0\n--- want ---\n42"
+    },
+    "runner_oracle": {
+     "hard": 0,
+     "route": "stdin",
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n0\n--- want ---\n42"
+    },
+    "v2": {
+     "hard": 0,
+     "route": "stdin",
+     "error_type": "PartialFailure",
+     "fail_reason": "stdout mismatch:\n--- got ---\n0\n--- want ---\n42"
+    }
+   }
+  },
+  {
+   "id": "stdin_multiline_tokens",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 1,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "ordinary stdin multi-line",
+   "results": {
+    "native": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  },
+  {
+   "id": "stdin_readall_trailing_ws",
+   "route_class": "stdin",
+   "expected_runner_route": "stdin",
+   "expected_hard": {
+    "native": 1,
+    "d5": 1,
+    "runner_oracle": 1,
+    "v2": 1
+   },
+   "note": "trailing whitespace normalization both sides",
+   "results": {
+    "native": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "d5": {
+     "hard": 1,
+     "route": null,
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "runner_oracle": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    },
+    "v2": {
+     "hard": 1,
+     "route": "stdin",
+     "error_type": "",
+     "fail_reason": ""
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+--- glm-5.2/step_0009
++++ glm-5.2/step_0015
+@@ -65,6 +65,18 @@
+ - Derive quotient parity from dividend parity and remainder parity: `q_parity = k_parity ^ (r & 1)`
+ 
+ ### Greedy Matching by Complementary Signatures
++
++### Mapping Array for Batch Operations on Small Domains
++When a sequence of operations (e.g., swaps, replacements) is applied to elements from a small fixed domain (e.g., lowercase letters, digits 0-9), maintain a direct mapping array and update it per operation, then apply the final mapping in a single pass over the data. This avoids O(n*m) repeated scanning of the full dataset:
++```python
++mapping = {chr(ord('a') + i): chr(ord('a') + i) for i in range(26)}
++for x, y in operations:
++    for c in mapping:
++        if mapping[c] == x: mapping[c] = y
++        elif mapping[c] == y: mapping[c] = x
++result = ''.join(mapping[c] for c in data_string)
++```
++This is O(domain_size * num_operations + data_size) instead of O(num_operations * data_size).
+ When pairing items such that their combination satisfies a constraint (e.g., two bracket sequences concatenate to a valid sequence):
+ 1. Reduce each item to a numeric signature (e.g., unmatched open count or unmatched close count).
+ 2. Discard items that can never participate in a valid pair (both open and close unmatched).
+@@ -211,4 +223,6 @@
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
++- **Time-Box Your Reasoning — Write Code Early**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing NO code and scoring zero. Keep reasoning concise (under ~150 words). If the problem is complex, state the key insight in 1-2 sentences and immediately write a working solution — even if it is brute-force or O(n^2). A correct but slow solution that passes small cases is strictly better than an incomplete solution that never gets written. Do NOT derive step-by-step proofs in your response.
++
+ - **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.

@@ -1,0 +1,507 @@
+{
+ "schema": "stage5-appsplus-freeze-v4",
+ "frozen_at": "2026-12-17",
+ "note": "v1/v2/v3 unchanged; adds deterministic patch builder + intent compose + readiness/budget. No A0/A1 run.",
+ "v1_sha256": "2992705a1ce79bd79cf672156f33f72abfdf695825e1853fa39ffefeb5944963",
+ "v3_sha256": "2dafb07df629b91ff6b97966df473ef2f0044a83494756b61abb51aaa6310e2d",
+ "files": [
+  {
+   "kind": "code",
+   "path": "scripts/stage5_run.py",
+   "sha256": "3a0b859e6420e59be0bde2b4245aa0effba9222538d0e79afe39742752d52759",
+   "bytes": 31191
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_appsplus_prod.py",
+   "sha256": "c145f5ad795c8506e155b1b0163b7509472031f54a1ae21e84918949ac9989f3",
+   "bytes": 16009
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_os_sandbox.py",
+   "sha256": "51f6ed01173661292612ffaf2c00c8fb137c9637fc2659b1b6db23be934c5c3e",
+   "bytes": 14635
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_manual_recovery.py",
+   "sha256": "5272ea1f9ddf0840ca1d699ec81851f00e14bbb9cc69f4e102c79a8b483003ef",
+   "bytes": 6560
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_knowledge_mock.py",
+   "sha256": "552ae62f5320968ea236ab2dc8b2f03974539e4969e88f87b0e8b290a6e0e930",
+   "bytes": 14703
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_interaction_mock.py",
+   "sha256": "42f919c4a1fd4d409985db16dba54fc9825cbef0047ed8097654f8908f25b074",
+   "bytes": 3300
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_appsplus_manifest.py",
+   "sha256": "4151411e7044d93aecd9a78b392e1fd1dc7a06117be70d3cd16dd294bba459ac",
+   "bytes": 6252
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_power_revision.py",
+   "sha256": "0c0b2917c49b57063d351f76998b09dc90ea62cced3d2e9f685c04550befa326",
+   "bytes": 4443
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_accept.py",
+   "sha256": "5ec608088f2a1afbb37f9a520ebb0f93945441d566885a25473c64f6ce3b3c9a",
+   "bytes": 13107
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_52_budget.py",
+   "sha256": "cb1562b9516e7c614eae6dd528fd8045bfaa4510503e9da5437e7defb82f8752",
+   "bytes": 10917
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_52_evaluator_parity.py",
+   "sha256": "db0a692a1989429baad0a6d01d56c10f7e46b1dcf25c6c7a2956f770e2664b38",
+   "bytes": 7759
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_52_freeze_config.py",
+   "sha256": "4997197498e09091b8fb0b02490cd25f4c8363a7524c00861bf2fbf119c47a43",
+   "bytes": 5898
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_52_isolation_test.py",
+   "sha256": "fb9a92353b1582eb3a2309f546b18cbbebdc26e139596a7eb32846191c77a9a7",
+   "bytes": 7788
+  },
+  {
+   "kind": "code",
+   "path": "scripts/stage5_nonet.c",
+   "sha256": "36344e7e1b273ab0291823e4e29cd2e9162d792feb83b773dbf89d781175dbee",
+   "bytes": 1870
+  },
+  {
+   "kind": "code",
+   "path": "scripts/test_stage5_run.py",
+   "sha256": "9c8e72af0abdc47ce50390a7b6072627cbe457116372c0b16b52c6353462668d",
+   "bytes": 13029
+  },
+  {
+   "kind": "code",
+   "path": "scripts/test_stage5_appsplus_prod.py",
+   "sha256": "6791fd946b4b8da33a2fad70a6772afc1c84e520e5835fc0953f9009da2683f9",
+   "bytes": 9453
+  },
+  {
+   "kind": "code",
+   "path": "scripts/test_stage5_knowledge_mock.py",
+   "sha256": "c23c2ffc9e0068e8310ebe8b4d28b5c81e64bf2a00d656432fd9d7db439e7c07",
+   "bytes": 9204
+  },
+  {
+   "kind": "code",
+   "path": "scripts/test_stage5_interaction_mock.py",
+   "sha256": "7bbd2490fed6a394da63835b531d351bdeea35f04cb6814e36291a2bfa63adc2",
+   "bytes": 3152
+  },
+  {
+   "kind": "code",
+   "path": "scripts/test_stage5_manual_recovery.py",
+   "sha256": "ca05c97ef4bea3eebaf4859c6e2537f2eca6e9b694df97a52892c378a82a93b7",
+   "bytes": 3345
+  },
+  {
+   "kind": "code",
+   "path": "scripts/test_stage5_manual_recovery_e2e.py",
+   "sha256": "389394ee3896b90216beeb8c75d3f2e9fa3e0694b290aec0331103131232a9bd",
+   "bytes": 6736
+  },
+  {
+   "kind": "code",
+   "path": "scripts/test_stage5_os_isolation.py",
+   "sha256": "3fc1f3002c52d684890ac2d5b1bf4f3259e73f202d0bdfcdd82a6e45c750aab6",
+   "bytes": 6055
+  },
+  {
+   "kind": "config",
+   "path": "docs/stage5_appsplus_stage52_20261216/frozen_config.json",
+   "sha256": "99a53e087c9e1a9d9c0d0abc6805b060ceb57dee779e83cc94fac84aa288cedb",
+   "bytes": 4204
+  },
+  {
+   "kind": "config",
+   "path": "docs/stage5_appsplus_manifest_20261216.json",
+   "sha256": "7118ddc76fca4ccae8ddd466fb80d401a69d06aea1b90fabfd6dcae1e5d720e1",
+   "bytes": 154372
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/README.md",
+   "sha256": "a5eeead2f1985bda142845bf47626e630632601de18523f6fb7bc7da0cdd2ba8",
+   "bytes": 9523
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/evidence/bundle_historical_val_fixture.json",
+   "sha256": "55bc5a2ea5e334261b58a52ebc1c4b45cafdf7213eec64f490f40b32af12fad2",
+   "bytes": 1511
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/evidence/crash_after_transport.json",
+   "sha256": "e3df2a2e5cad2b09e605ad98fe550d16b8e0296404b0ba1963e190b3b0a0f82e",
+   "bytes": 286
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/evidence/crash_before_reserve.json",
+   "sha256": "ba23af39d28103f0db800d4647a55cb84be55956782b807128118b0ebedd803b",
+   "bytes": 209
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/evidence/crash_during_commit.json",
+   "sha256": "e6d666fdc06014fcd505d8eb2da70e63186e9e9ee84c74e5aa5f0dd8424065c8",
+   "bytes": 240
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/evidence/parent_chain_A1.json",
+   "sha256": "924a9c7d4e2982cbffac4be7fe8e91e28ca9c30f97d559034d7a66cd15609d43",
+   "bytes": 1869
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/evidence/parent_chain_round2_wire.json",
+   "sha256": "c5a29d4462e43c9599ec5f9240bcf717921557e3e6a61748621f80be79bfa568",
+   "bytes": 320
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/evidence/summary.json",
+   "sha256": "4e52ebc2fcd83f9cb6d99c41cad6b0da265068e8bf4bbe41519311b2864a3aeb",
+   "bytes": 1268
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/evidence/test_access_blocked.json",
+   "sha256": "9fab4c649e7e5789caf46de79dcaf7b3436bd9eca5826b8a624f201c557f6b77",
+   "bytes": 177
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/evidence/test_guard_A1.json",
+   "sha256": "4d859b39642a24faccf8fbf5c1b3657850cfcaf7e721965316c4a384ed42f868",
+   "bytes": 87
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/evidence/wire_ledger_A1_fixture.json",
+   "sha256": "a1c4f2130f9fcf7ee554bd02dd2c6cba56e6cae9b8cfa48ae6e8d0f6f489ce8d",
+   "bytes": 5589
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/evidence/receipts/receipt_A1_accept-A1.json",
+   "sha256": "6c4e3d0e2bc440c96f503685cec049507ba7c5dc7ae98851f9eb9cc072b00041",
+   "bytes": 1804
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/logs/test_stage5_appsplus_prod.py.log",
+   "sha256": "76aada3a8bf06cd2f09ae556d616838b5ea3a60a4a55d790b997106a4524fe59",
+   "bytes": 681
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/logs/test_stage5_interaction_mock.py.log",
+   "sha256": "0866b5193102e64530c4c5c6dbcae4b312fe3ccb37e22ac57a5817e14103d405",
+   "bytes": 473
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/logs/test_stage5_knowledge_mock.py.log",
+   "sha256": "07830f668ea81da2f5fc80c1aa3b3d63b32971cfd97b09dd86fc4b315feceb91",
+   "bytes": 937
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_acceptance_report_20261216/logs/test_stage5_run.py.log",
+   "sha256": "af698b6d19edd6102274037fcfd7e0a310bc813183c742e29902cd9b8888a2af",
+   "bytes": 851
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_stage52_20261216/README.md",
+   "sha256": "eeb0ad6079a1f8c7ecc9dcf43a80e80d558363082fe0df5ad4292d15885efa9d",
+   "bytes": 10891
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_stage52_20261216/budget_recalc.json",
+   "sha256": "8117632a35e6021df76c93ca03dd2543d58ab7218830683c2399f67f802c02ec",
+   "bytes": 4625
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_stage52_20261216/evaluator_parity.json",
+   "sha256": "b6b09c76a20ef267e31e31bf7a8366ad2239115cba6ba54e2746c6700692ae3c",
+   "bytes": 101412
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_stage52_20261216/frozen_config.json",
+   "sha256": "99a53e087c9e1a9d9c0d0abc6805b060ceb57dee779e83cc94fac84aa288cedb",
+   "bytes": 4204
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_stage52_20261216/isolation_test.json",
+   "sha256": "9d6e5c7dd5e706bdcfdf52705d28a7fb9da65bd5aab25f44ff55ca63fa7ccc2d",
+   "bytes": 3903
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_appsplus_stage52_20261216/isolation_test.log",
+   "sha256": "2a57a52ab2425140f7f755dd1932d9c47099a1b0a53ae9c5386c4847a6cd059a",
+   "bytes": 1855
+  },
+  {
+   "kind": "final_deliverable",
+   "path": "docs/stage5_appsplus_final_prod_20261216/AUTHORIZATION_CHECKLIST.md",
+   "sha256": "4221d3264d6f9f06069cedf3d7a6ca460f113a3ea946c7fb85d21640757ae596",
+   "bytes": 3900
+  },
+  {
+   "kind": "final_deliverable",
+   "path": "docs/stage5_appsplus_final_prod_20261216/BUDGET_FINAL.md",
+   "sha256": "f1fae4b82feb5a1c2a998575747f59ba924528eb63e642afdf03d8ec2f3330a1",
+   "bytes": 5063
+  },
+  {
+   "kind": "final_deliverable",
+   "path": "docs/stage5_appsplus_final_prod_20261216/GLM_smallbatch_protocol.md",
+   "sha256": "4570f2aa580da3f1a6a6400bac193050f82de699d6baeba9a40db060883a26da",
+   "bytes": 6694
+  },
+  {
+   "kind": "final_deliverable",
+   "path": "docs/stage5_appsplus_final_prod_20261216/GO_NOGO_DECISION.md",
+   "sha256": "ea7cd00463419e825643cbfbcb54daf8c43df800e6afe2e204fc6f1938ec24f2",
+   "bytes": 3037
+  },
+  {
+   "kind": "final_deliverable",
+   "path": "docs/stage5_appsplus_final_prod_20261216/README.md",
+   "sha256": "85d12705fdb1f3dbe726f3f2b6b1dc0b5d46b66b98563a0ed1ded3224a5ab20a",
+   "bytes": 2238
+  },
+  {
+   "kind": "final_deliverable",
+   "path": "docs/stage5_appsplus_final_prod_20261216/RISK_LIST_FINAL.md",
+   "sha256": "0d0b3d1ca217dbab8d91262ddd058e76b30e9ad4ae58118b17ef6275c4467688",
+   "bytes": 4002
+  },
+  {
+   "kind": "final_deliverable",
+   "path": "docs/stage5_appsplus_final_prod_20261216/SMALLBATCH_22_EXECUTION_SCOPE.md",
+   "sha256": "bfff6cac77afed4587a3e0aba0d1b6cb26f6216c91fc9e9cca80ec4bb114875a",
+   "bytes": 3373
+  },
+  {
+   "kind": "final_deliverable",
+   "path": "docs/stage5_appsplus_final_prod_20261216/STAGE5_STATUS_20261216.md",
+   "sha256": "37fc9ea7fd0d8d6e7d78be98a58b75f24595e1ad267389a5c49ccbdad980d76f",
+   "bytes": 3745
+  },
+  {
+   "kind": "final_deliverable",
+   "path": "docs/stage5_appsplus_final_prod_20261216/network_isolation_acceptance.json",
+   "sha256": "9d6e5c7dd5e706bdcfdf52705d28a7fb9da65bd5aab25f44ff55ca63fa7ccc2d",
+   "bytes": 3903
+  },
+  {
+   "kind": "final_deliverable",
+   "path": "docs/stage5_appsplus_final_prod_20261216/network_isolation_acceptance.log",
+   "sha256": "2a57a52ab2425140f7f755dd1932d9c47099a1b0a53ae9c5386c4847a6cd059a",
+   "bytes": 1855
+  },
+  {
+   "kind": "final_deliverable",
+   "path": "docs/stage5_appsplus_final_prod_20261216/unittest_all.log",
+   "sha256": "e938d0f72426a7055041ad055a790efd68e7717e220f9aad8125e5ce17d6fa9b",
+   "bytes": 239
+  },
+  {
+   "kind": "doc",
+   "path": "docs/stage5_appsplus_preregistration_20261216.md",
+   "sha256": "4fbd64339ff830b51aacbf5d37b08bef4c4c9e826793c0c3a319ec5e59ed4ca8",
+   "bytes": 14297
+  },
+  {
+   "kind": "doc",
+   "path": "docs/stage5_appsplus_historical_audit_20261216.md",
+   "sha256": "12695d05ee837bca69da44ad2192a5bbde169c53061b2f3912e04f60f634cff5",
+   "bytes": 9185
+  },
+  {
+   "kind": "doc",
+   "path": "docs/stage5_appsplus_audit_inventory_20261216.md",
+   "sha256": "3225516c4b07575782ab8816821d80ce0614dd0f8c0acc2f1c881cada8a5445e",
+   "bytes": 4548
+  },
+  {
+   "kind": "doc",
+   "path": "docs/stage5_appsplus_power_revision_20261216.md",
+   "sha256": "f0419379dc5f603cb2e90a5af44e9ee62b1755c01a509f098519d4f801c19392",
+   "bytes": 6060
+  },
+  {
+   "kind": "doc",
+   "path": "docs/stage5_appsplus_interactions_20261216.md",
+   "sha256": "0adbc3a47a451f15a1b071311d6fd6177d87d13f2a102e331cd04aeb27f7b0c5",
+   "bytes": 3939
+  },
+  {
+   "kind": "doc",
+   "path": "docs/stage5_appsplus_prelaunch_acceptance_20261216.md",
+   "sha256": "737b4414f4d039936ca6fb69f85c89c1ccbfc5a5acd834000c1657d4fe2a6c12",
+   "bytes": 6258
+  },
+  {
+   "kind": "doc",
+   "path": "docs/stage5_appsplus_scope_revision_20261216.md",
+   "sha256": "ef92ff25b9d786bdbabd4307e9096929a465162b27f07cd613d886ff0fb3f099",
+   "bytes": 4171
+  },
+  {
+   "kind": "memory",
+   "path": "memory/stage5-appsplus-knowledge-20261216.md",
+   "sha256": "78d55175648bbf5b6c560328aa0cb41f87de9f256bff9996aceb2d56a38122d7",
+   "bytes": 6997
+  },
+  {
+   "kind": "live_code",
+   "path": "scripts/stage5_live.py",
+   "sha256": "8ae98b6165955a1d9ce84a7fa868e8e0f7de8e0c3009bfeb33b1fc02c9f33b04",
+   "bytes": 9113
+  },
+  {
+   "kind": "live_code",
+   "path": "scripts/stage5_live_run.py",
+   "sha256": "c114c950372dca8ab4af0c66bcfae62597e0dac47b95ec21a2c6892df1e2ad3b",
+   "bytes": 14655
+  },
+  {
+   "kind": "live_code",
+   "path": "scripts/stage5_live_exec.py",
+   "sha256": "b3baea5d5c3354c947e1f3c0e86038c983d8a96a0a9e51d96fc7ca0deca81ff2",
+   "bytes": 4485
+  },
+  {
+   "kind": "live_code",
+   "path": "scripts/test_stage5_live.py",
+   "sha256": "0e09441234d71fec89e60ed786f686e012d28b511b16d1bcf70a003307fecfa1",
+   "bytes": 7086
+  },
+  {
+   "kind": "smallbatch_evidence",
+   "path": "docs/stage5_appsplus_smallbatch_20261216/README.md",
+   "sha256": "a5c394ee7f082d359819c1b3be662cf7360caf499dac30b49c644f86c40b628c",
+   "bytes": 7272
+  },
+  {
+   "kind": "smallbatch_evidence",
+   "path": "docs/stage5_appsplus_smallbatch_20261216/receipt_compact.json",
+   "sha256": "fa5046e20fc8cc879ec6b25e90ede85490c81465aa4cc8e0ffa3e4d78ea9fa5c",
+   "bytes": 14209
+  },
+  {
+   "kind": "smallbatch_evidence",
+   "path": "docs/stage5_appsplus_smallbatch_20261216/live_manifest.json",
+   "sha256": "c68de72f84e010fffe344d804965dee59a21934a922d7470bfa66fb515b5fef2",
+   "bytes": 2338
+  },
+  {
+   "kind": "smallbatch_evidence",
+   "path": "docs/stage5_appsplus_smallbatch_20261216/smallbatch_receipt.json",
+   "sha256": "9647aad5c539f6a660d745e6bf4ede203b076e2965f03566fbdf95fd123fc7c5",
+   "bytes": 158371
+  },
+  {
+   "kind": "validator",
+   "path": "scripts/stage5_knowledge_validate.py",
+   "sha256": "d66127b903c226ac4c85433cad2787cdc1650af9cb4e23cfd1860031793faaf5",
+   "bytes": 15030
+  },
+  {
+   "kind": "report",
+   "path": "docs/stage5_overnight_report/README.md",
+   "sha256": "f5fe5cdd83b656f991ad1a7f1051828bc041c483ab245601048a4f9c6677142c",
+   "bytes": 9181
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_overnight_report/1758/validation_result.json",
+   "sha256": "bd3196dd25df77174beb1c856e0018bffae011912d8322442faf4399e424c121",
+   "bytes": 27867
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_overnight_report/1758/journal.sqlite",
+   "sha256": "cf112bdb7015d92ec278695bb5a79bb1d98d45d0cbc200577a8f7a6dcbb67de0",
+   "bytes": 237568
+  },
+  {
+   "kind": "evidence",
+   "path": "docs/stage5_overnight_report/2591/journal.sqlite",
+   "sha256": "5e7d891077faba7a3845e7f54a623986a989904ee29c31c1fca912ce795e7a4b",
+   "bytes": 73728
+  },
+  {
+   "kind": "builder",
+   "path": "scripts/stage5_patch_builder.py",
+   "sha256": "921edb896e0a9e897460ece780207916256c085b76faa3ecb07e68b9ea0c47ee",
+   "bytes": 6979
+  },
+  {
+   "kind": "builder_test",
+   "path": "scripts/test_stage5_patch_builder.py",
+   "sha256": "732a4cc8383ab1f72bf7b81f421cba4a8a7e3737c3cb8be6750f63d1a650730a",
+   "bytes": 6899
+  },
+  {
+   "kind": "prod_v2",
+   "path": "scripts/stage5_prod_v2.py",
+   "sha256": "42177dc1228fae70834b7aee2ebd5ba8bf6d7993d6a2e6a702dad2fabca0148d",
+   "bytes": 9268
+  },
+  {
+   "kind": "prod_v2_test",
+   "path": "scripts/test_stage5_prod_v2.py",
+   "sha256": "38e41a5d5d6537333af974ae8213e235dd8276b9cb1975afb41277f05ab06e6a",
+   "bytes": 5159
+  },
+  {
+   "kind": "readiness",
+   "path": "docs/stage5_core_start_readiness_20261217/README.md",
+   "sha256": "23ffeb90afdc41029951b9e8940d4cf661897e5d642eb9fe83e83056cafc5962",
+   "bytes": 5922
+  },
+  {
+   "kind": "budget",
+   "path": "docs/stage5_core_start_readiness_20261217/budget_aa_two_rounds.json",
+   "sha256": "044bdf3ac521a946a452f8bfbc8522f3973bd1c2b99baae953092222f8257c7e",
+   "bytes": 856
+  }
+ ]
+}

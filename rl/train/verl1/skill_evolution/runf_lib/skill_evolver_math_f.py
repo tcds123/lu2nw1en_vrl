@@ -93,7 +93,9 @@ GATE_MARGIN = 0.03
 # ⚠️ 2026-11-25: LiveMath k=8 (71题×8=568 calls) + paired_rescore (2×量) @ RPM=14 需 ~80min;
 #    900s 致 62/71 abandoned (smoke run_20261125_105336 污染). 提到 5400s (90min) 容 k=8+paired.
 #    AIME 30题×k=8=240 calls @28RPM ~9min, 5400s 对 AIME 仍留 60x 余量, 不影响 AIME 口径.
-EVAL_DEADLINE_S = 5400
+EVAL_DEADLINE_S = int(os.environ.get("EVAL_DEADLINE_S", "5400"))  # 0=禁用批级deadline(修复弃题偏差); 默认5400s
+if EVAL_DEADLINE_S == 0:
+    EVAL_DEADLINE_S = None  # None → as_completed 无 timeout, 不弃题
 
 # Emergent Facet Library (EFL) 全局句柄 (2026-11-24 移植自 AIME). None = --emergent_facets off,
 # classify_failure_type 走原关键词梯 (零回归). LiveMath MCQ taxonomy 未适配 EFL prompt → ON 路径

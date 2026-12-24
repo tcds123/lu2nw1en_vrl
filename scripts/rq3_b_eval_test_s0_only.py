@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ⚠️ HISTORICAL (2026-12-17): one-off refill helper for rq3_b_eval_test_s0.py; superseded by rq3_run_eval_test_s0.py.
 """RQ3-B0 补跑器: 只评测 `--only-ids` 给出的题目, 结果 **合并** 进已有 `test_s0_cache.json`。
 
 为什么单独写 (2026-11-27): `rq3_b_eval_test_s0.py` 的 resume 分支 `todo = items if id not in cache`,

@@ -15,9 +15,10 @@
 ## 🆕 2026-12-23 新增证据（本包正文快照仍为 12-16）
 
 - **Stage 5 正式 v3 两轮（GLM-5.2, 337 Val）**：A1（局部条款 patch）R1 晋升 net=+16（`ccbf651f`）、R2 恢复候选 +9 未超 best；A0（全文重写）R2 晋升 net=+21（`399d041c`）。两臂最终 skill Val 配对差 −5 题，p=0.59 不显著；相对 S₀ 均正 net，真实回归均 29 题。
-- **Stage 5 正式 Test（test2765, GLM-5.2, 同 v3 evaluator 契约）**：S₀ 1607/2765 (0.5812)、A0 1657 (0.5993)、A1 1591 (0.5754)。A0−S₀ +1.81pp [0.22,3.36] p=0.030；A0−A1 +2.39pp [0.76,4.01] p=0.0045；A1−S₀ −0.58pp p=0.51。**仅 GLM-5.2、单模型单协议，不能改写 §RQ8 跨模型结论；SkillOpt 臂运行中。**
+- **Stage 5 正式 Test 四臂完成（test2765, GLM-5.2, 同 v3 evaluator 契约, 12-23 21:38）**：S₀ 1607/2765 (0.5812)、A0 1657 (0.5993)、A1 1591 (0.5754)、**SkillOpt 1888/2765 (0.6831，1 题 infra → 共同有效集 2764)**。配对（n=2764）：**A0−S₀ +1.84pp [0.22,3.44] p=0.026 显著**；A1−S₀ −0.54pp p=0.54；**A1−A0 −2.39pp [−4.02,−0.76] p=0.0045 显著负**；SkillOpt−S₀ +10.20pp p=1.66e-31、−A0 +8.36pp p=3.74e-23、−A1 +10.74pp p=2.34e-35。SkillOpt 最强但每题 6035 tokens vs S₀ 1667。A0 有泛化收益；A1 的知识管理机制未带来优势且显著落后 A0；A1 的 Val 提升未迁移至 Test。**仅 GLM-5.2、单模型单协议，不能改写 §RQ8 跨模型结论。** 统计勘误（McNemar log 空间 + 共同有效集口径）见 `docs/appsplus_stage5_test_final_results_20261224.md`。
+- **Mini Benchmark 冻结（0 API）**：800 题（`s0_only` 分层，dev 559 / verify 241 不相交），最差配对 p90 误差 2.26pp ≤ 3pp；调用节省 71.1%；`docs/mini_benchmark_report.md`。
 - **Flash 原生 Thinking 研究（LiveMath test106, k=3）**：SkillOpt@32K ON +0.170 [0.107,0.239]、Evolver@32K ON +0.110 [0.044,0.176] 显著；增益集中于 Meta 46 题（Non-Meta 60 题 ≈0）；ON/OFF 交互 +0.044/+0.066（增强非替代）；截断只解释 17–28% 收益；64K 消除截断后 Meta +0.297 仍显著。详见 `docs/flash_thinking_research_report_skeleton.md`、`docs/skillopt_gain_audit_report_20261223.md`。
-- **Execution-Guided v2（GLM-5.2, Train-only, 探索性）**：1/24 旧候选诊断 → 方向 A 真实对照（G3 24×2）E2−S₀ +8.33pp [2.08,16.67]，E2−E1 +6.25 [−6.25,16.67] 未分离；未满足十轮入口；P0 跨题复验在运行中（Train only，未读 Test/Val64）。
+- **Execution-Guided v2（GLM-5.2, Train-only, 探索性, 12-24 完成）**：P0 96×2 E2 114/192 vs S₀ 119/192（−2.60pp [−9.38,+4.17]）、E2−E1 +1.56pp、E2−SkillOpt +3.65pp；多稿 48×2 E2−S₀ −6.51pp；未触发十轮。详见 `docs/appsplus_execution_guided_v2_results_20261223.md`。
 
 ## 研究目标
 

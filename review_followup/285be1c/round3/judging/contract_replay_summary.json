@@ -1,0 +1,1712 @@
+{
+  "old_648_hidden_soft_differences": [
+    {
+      "model": "glm-5.2",
+      "step": 19,
+      "id": "2683",
+      "d5": 0.0,
+      "v2": 0.6666666666666666,
+      "contract": 0.6666666666666666,
+      "d5_last_pair_ok": [
+        true,
+        true,
+        false
+      ],
+      "contract_trace": [
+        "pass",
+        "pass",
+        "mismatch"
+      ]
+    }
+  ],
+  "old_648_contract_case_statuses": {
+    "runtime:AttributeError": 790,
+    "runtime:IndexError": 10,
+    "mismatch": 67,
+    "runtime:SyntaxError": 29,
+    "pass": 15,
+    "runtime:ValueError": 7,
+    "missing_result": 6,
+    "runtime:NameError": 3,
+    "runtime:TypeError": 3
+  },
+  "coverage": {
+    "all_answer_rows": 4059,
+    "function_answer_rows": 861,
+    "function_test_instances": 1394,
+    "function_strict_dispatched": 1394,
+    "strict_short_circuit": {},
+    "other_answer_rows": 3198,
+    "other_expected_runtime_cases": 7339,
+    "other_strict_dispatched": 7339
+  },
+  "function_pass": {
+    "stored": 1,
+    "d5": 204,
+    "v2": 213,
+    "contract": 213
+  },
+  "function_d5_vs_v2": {
+    "00": 648,
+    "01": 9,
+    "10": 0,
+    "11": 204
+  },
+  "function_d5_vs_contract": {
+    "00": 648,
+    "01": 9,
+    "10": 0,
+    "11": 204
+  },
+  "function_v2_vs_contract": {
+    "00": 648,
+    "01": 0,
+    "10": 0,
+    "11": 213
+  },
+  "old_137_d5fail_v2pass": {
+    "n": 137,
+    "signature_d5_v2_contract": {
+      "011": 9,
+      "111": 128
+    },
+    "d5_last_same_process_pass": 137
+  },
+  "old_648_common_fail": {
+    "n": 648,
+    "signature_d5_v2_contract": {
+      "000": 648
+    },
+    "d5_last_same_process_pass": 0
+  },
+  "d5_last_patch_scope": {
+    "n": 861,
+    "signature_d5_v2_contract": {
+      "000": 648,
+      "011": 9,
+      "111": 204
+    },
+    "d5_last_same_process_pass": 213
+  },
+  "d5_anomalous_upgrades": [
+    {
+      "model": "glm-5.2",
+      "step": 0,
+      "id": "2683"
+    },
+    {
+      "model": "glm-5.2",
+      "step": 4,
+      "id": "4299"
+    },
+    {
+      "model": "glm-5.2",
+      "step": 5,
+      "id": "4299"
+    },
+    {
+      "model": "glm-5.2",
+      "step": 10,
+      "id": "4299"
+    },
+    {
+      "model": "glm-5.2",
+      "step": 11,
+      "id": "4299"
+    },
+    {
+      "model": "glm-5.2",
+      "step": 14,
+      "id": "4299"
+    },
+    {
+      "model": "glm-5.2",
+      "step": 16,
+      "id": "4299"
+    },
+    {
+      "model": "glm-5.2",
+      "step": 18,
+      "id": "4299"
+    },
+    {
+      "model": "pro",
+      "step": 18,
+      "id": "4870"
+    }
+  ],
+  "old_common_fail_nonzero_verdicts": [],
+  "differing_new_protocols": [
+    {
+      "model": "glm-5.2",
+      "step": 0,
+      "id": "2683",
+      "signature": "011",
+      "d5_last": 1,
+      "traces": {
+        "d5": "unparseable,unparseable,unparseable",
+        "v2": "pass,pass,pass",
+        "contract": "pass,pass,pass"
+      }
+    },
+    {
+      "model": "glm-5.2",
+      "step": 4,
+      "id": "4299",
+      "signature": "011",
+      "d5_last": 1,
+      "traces": {
+        "d5": "unparseable,unparseable,unparseable",
+        "v2": "pass,pass,pass",
+        "contract": "pass,pass,pass"
+      }
+    },
+    {
+      "model": "glm-5.2",
+      "step": 5,
+      "id": "4299",
+      "signature": "011",
+      "d5_last": 1,
+      "traces": {
+        "d5": "unparseable,unparseable,unparseable",
+        "v2": "pass,pass,pass",
+        "contract": "pass,pass,pass"
+      }
+    },
+    {
+      "model": "glm-5.2",
+      "step": 10,
+      "id": "4299",
+      "signature": "011",
+      "d5_last": 1,
+      "traces": {
+        "d5": "unparseable,unparseable,unparseable",
+        "v2": "pass,pass,pass",
+        "contract": "pass,pass,pass"
+      }
+    },
+    {
+      "model": "glm-5.2",
+      "step": 11,
+      "id": "4299",
+      "signature": "011",
+      "d5_last": 1,
+      "traces": {
+        "d5": "unparseable,unparseable,unparseable",
+        "v2": "pass,pass,pass",
+        "contract": "pass,pass,pass"
+      }
+    },
+    {
+      "model": "glm-5.2",
+      "step": 14,
+      "id": "4299",
+      "signature": "011",
+      "d5_last": 1,
+      "traces": {
+        "d5": "unparseable,unparseable,unparseable",
+        "v2": "pass,pass,pass",
+        "contract": "pass,pass,pass"
+      }
+    },
+    {
+      "model": "glm-5.2",
+      "step": 16,
+      "id": "4299",
+      "signature": "011",
+      "d5_last": 1,
+      "traces": {
+        "d5": "unparseable,unparseable,unparseable",
+        "v2": "pass,pass,pass",
+        "contract": "pass,pass,pass"
+      }
+    },
+    {
+      "model": "glm-5.2",
+      "step": 18,
+      "id": "4299",
+      "signature": "011",
+      "d5_last": 1,
+      "traces": {
+        "d5": "unparseable,unparseable,unparseable",
+        "v2": "pass,pass,pass",
+        "contract": "pass,pass,pass"
+      }
+    },
+    {
+      "model": "pro",
+      "step": 18,
+      "id": "4870",
+      "signature": "011",
+      "d5_last": 1,
+      "traces": {
+        "d5": "unparseable,unparseable,unparseable",
+        "v2": "pass,pass,pass",
+        "contract": "pass,pass,pass"
+      }
+    }
+  ],
+  "stdin_stored_contract": {
+    "00": 1260,
+    "01": 0,
+    "10": 0,
+    "11": 1938
+  },
+  "candidates": {
+    "pro": [
+      {
+        "step": 0,
+        "stored": {
+          "fn": 0,
+          "other": 48,
+          "all": 48
+        },
+        "d5": {
+          "fn": 8,
+          "other": 48,
+          "all": 56
+        },
+        "v2": {
+          "fn": 8,
+          "other": 48,
+          "all": 56
+        },
+        "contract": {
+          "fn": 8,
+          "other": 48,
+          "all": 56
+        }
+      },
+      {
+        "step": 1,
+        "stored": {
+          "fn": 0,
+          "other": 50,
+          "all": 50
+        },
+        "d5": {
+          "fn": 7,
+          "other": 50,
+          "all": 57
+        },
+        "v2": {
+          "fn": 7,
+          "other": 50,
+          "all": 57
+        },
+        "contract": {
+          "fn": 7,
+          "other": 50,
+          "all": 57
+        }
+      },
+      {
+        "step": 2,
+        "stored": {
+          "fn": 0,
+          "other": 51,
+          "all": 51
+        },
+        "d5": {
+          "fn": 7,
+          "other": 51,
+          "all": 58
+        },
+        "v2": {
+          "fn": 7,
+          "other": 51,
+          "all": 58
+        },
+        "contract": {
+          "fn": 7,
+          "other": 51,
+          "all": 58
+        }
+      },
+      {
+        "step": 3,
+        "stored": {
+          "fn": 0,
+          "other": 50,
+          "all": 50
+        },
+        "d5": {
+          "fn": 12,
+          "other": 50,
+          "all": 62
+        },
+        "v2": {
+          "fn": 12,
+          "other": 50,
+          "all": 62
+        },
+        "contract": {
+          "fn": 12,
+          "other": 50,
+          "all": 62
+        }
+      },
+      {
+        "step": 4,
+        "stored": {
+          "fn": 0,
+          "other": 51,
+          "all": 51
+        },
+        "d5": {
+          "fn": 4,
+          "other": 51,
+          "all": 55
+        },
+        "v2": {
+          "fn": 4,
+          "other": 51,
+          "all": 55
+        },
+        "contract": {
+          "fn": 4,
+          "other": 51,
+          "all": 55
+        }
+      },
+      {
+        "step": 5,
+        "stored": {
+          "fn": 0,
+          "other": 49,
+          "all": 49
+        },
+        "d5": {
+          "fn": 10,
+          "other": 49,
+          "all": 59
+        },
+        "v2": {
+          "fn": 10,
+          "other": 49,
+          "all": 59
+        },
+        "contract": {
+          "fn": 10,
+          "other": 49,
+          "all": 59
+        }
+      },
+      {
+        "step": 6,
+        "stored": {
+          "fn": 0,
+          "other": 45,
+          "all": 45
+        },
+        "d5": {
+          "fn": 8,
+          "other": 45,
+          "all": 53
+        },
+        "v2": {
+          "fn": 8,
+          "other": 45,
+          "all": 53
+        },
+        "contract": {
+          "fn": 8,
+          "other": 45,
+          "all": 53
+        }
+      },
+      {
+        "step": 7,
+        "stored": {
+          "fn": 0,
+          "other": 48,
+          "all": 48
+        },
+        "d5": {
+          "fn": 7,
+          "other": 48,
+          "all": 55
+        },
+        "v2": {
+          "fn": 7,
+          "other": 48,
+          "all": 55
+        },
+        "contract": {
+          "fn": 7,
+          "other": 48,
+          "all": 55
+        }
+      },
+      {
+        "step": 8,
+        "stored": {
+          "fn": 0,
+          "other": 53,
+          "all": 53
+        },
+        "d5": {
+          "fn": 6,
+          "other": 53,
+          "all": 59
+        },
+        "v2": {
+          "fn": 6,
+          "other": 53,
+          "all": 59
+        },
+        "contract": {
+          "fn": 6,
+          "other": 53,
+          "all": 59
+        }
+      },
+      {
+        "step": 9,
+        "stored": {
+          "fn": 0,
+          "other": 51,
+          "all": 51
+        },
+        "d5": {
+          "fn": 6,
+          "other": 51,
+          "all": 57
+        },
+        "v2": {
+          "fn": 6,
+          "other": 51,
+          "all": 57
+        },
+        "contract": {
+          "fn": 6,
+          "other": 51,
+          "all": 57
+        }
+      },
+      {
+        "step": 10,
+        "stored": {
+          "fn": 0,
+          "other": 51,
+          "all": 51
+        },
+        "d5": {
+          "fn": 6,
+          "other": 51,
+          "all": 57
+        },
+        "v2": {
+          "fn": 6,
+          "other": 51,
+          "all": 57
+        },
+        "contract": {
+          "fn": 6,
+          "other": 51,
+          "all": 57
+        }
+      },
+      {
+        "step": 12,
+        "stored": {
+          "fn": 0,
+          "other": 50,
+          "all": 50
+        },
+        "d5": {
+          "fn": 6,
+          "other": 50,
+          "all": 56
+        },
+        "v2": {
+          "fn": 6,
+          "other": 50,
+          "all": 56
+        },
+        "contract": {
+          "fn": 6,
+          "other": 50,
+          "all": 56
+        }
+      },
+      {
+        "step": 13,
+        "stored": {
+          "fn": 0,
+          "other": 50,
+          "all": 50
+        },
+        "d5": {
+          "fn": 7,
+          "other": 50,
+          "all": 57
+        },
+        "v2": {
+          "fn": 7,
+          "other": 50,
+          "all": 57
+        },
+        "contract": {
+          "fn": 7,
+          "other": 50,
+          "all": 57
+        }
+      },
+      {
+        "step": 14,
+        "stored": {
+          "fn": 0,
+          "other": 53,
+          "all": 53
+        },
+        "d5": {
+          "fn": 7,
+          "other": 53,
+          "all": 60
+        },
+        "v2": {
+          "fn": 7,
+          "other": 53,
+          "all": 60
+        },
+        "contract": {
+          "fn": 7,
+          "other": 53,
+          "all": 60
+        }
+      },
+      {
+        "step": 15,
+        "stored": {
+          "fn": 0,
+          "other": 46,
+          "all": 46
+        },
+        "d5": {
+          "fn": 4,
+          "other": 46,
+          "all": 50
+        },
+        "v2": {
+          "fn": 4,
+          "other": 46,
+          "all": 50
+        },
+        "contract": {
+          "fn": 4,
+          "other": 46,
+          "all": 50
+        }
+      },
+      {
+        "step": 16,
+        "stored": {
+          "fn": 0,
+          "other": 50,
+          "all": 50
+        },
+        "d5": {
+          "fn": 8,
+          "other": 50,
+          "all": 58
+        },
+        "v2": {
+          "fn": 8,
+          "other": 50,
+          "all": 58
+        },
+        "contract": {
+          "fn": 8,
+          "other": 50,
+          "all": 58
+        }
+      },
+      {
+        "step": 17,
+        "stored": {
+          "fn": 0,
+          "other": 48,
+          "all": 48
+        },
+        "d5": {
+          "fn": 9,
+          "other": 48,
+          "all": 57
+        },
+        "v2": {
+          "fn": 9,
+          "other": 48,
+          "all": 57
+        },
+        "contract": {
+          "fn": 9,
+          "other": 48,
+          "all": 57
+        }
+      },
+      {
+        "step": 18,
+        "stored": {
+          "fn": 0,
+          "other": 50,
+          "all": 50
+        },
+        "d5": {
+          "fn": 10,
+          "other": 50,
+          "all": 60
+        },
+        "v2": {
+          "fn": 11,
+          "other": 50,
+          "all": 61
+        },
+        "contract": {
+          "fn": 11,
+          "other": 50,
+          "all": 61
+        }
+      },
+      {
+        "step": 19,
+        "stored": {
+          "fn": 0,
+          "other": 48,
+          "all": 48
+        },
+        "d5": {
+          "fn": 6,
+          "other": 48,
+          "all": 54
+        },
+        "v2": {
+          "fn": 6,
+          "other": 48,
+          "all": 54
+        },
+        "contract": {
+          "fn": 6,
+          "other": 48,
+          "all": 54
+        }
+      },
+      {
+        "step": 20,
+        "stored": {
+          "fn": 0,
+          "other": 49,
+          "all": 49
+        },
+        "d5": {
+          "fn": 8,
+          "other": 49,
+          "all": 57
+        },
+        "v2": {
+          "fn": 8,
+          "other": 49,
+          "all": 57
+        },
+        "contract": {
+          "fn": 8,
+          "other": 49,
+          "all": 57
+        }
+      }
+    ],
+    "glm-5.2": [
+      {
+        "step": 0,
+        "stored": {
+          "fn": 0,
+          "other": 41,
+          "all": 41
+        },
+        "d5": {
+          "fn": 8,
+          "other": 41,
+          "all": 49
+        },
+        "v2": {
+          "fn": 9,
+          "other": 41,
+          "all": 50
+        },
+        "contract": {
+          "fn": 9,
+          "other": 41,
+          "all": 50
+        }
+      },
+      {
+        "step": 1,
+        "stored": {
+          "fn": 0,
+          "other": 43,
+          "all": 43
+        },
+        "d5": {
+          "fn": 6,
+          "other": 43,
+          "all": 49
+        },
+        "v2": {
+          "fn": 6,
+          "other": 43,
+          "all": 49
+        },
+        "contract": {
+          "fn": 6,
+          "other": 43,
+          "all": 49
+        }
+      },
+      {
+        "step": 2,
+        "stored": {
+          "fn": 0,
+          "other": 39,
+          "all": 39
+        },
+        "d5": {
+          "fn": 3,
+          "other": 39,
+          "all": 42
+        },
+        "v2": {
+          "fn": 3,
+          "other": 39,
+          "all": 42
+        },
+        "contract": {
+          "fn": 3,
+          "other": 39,
+          "all": 42
+        }
+      },
+      {
+        "step": 3,
+        "stored": {
+          "fn": 0,
+          "other": 44,
+          "all": 44
+        },
+        "d5": {
+          "fn": 2,
+          "other": 44,
+          "all": 46
+        },
+        "v2": {
+          "fn": 2,
+          "other": 44,
+          "all": 46
+        },
+        "contract": {
+          "fn": 2,
+          "other": 44,
+          "all": 46
+        }
+      },
+      {
+        "step": 4,
+        "stored": {
+          "fn": 0,
+          "other": 46,
+          "all": 46
+        },
+        "d5": {
+          "fn": 2,
+          "other": 46,
+          "all": 48
+        },
+        "v2": {
+          "fn": 3,
+          "other": 46,
+          "all": 49
+        },
+        "contract": {
+          "fn": 3,
+          "other": 46,
+          "all": 49
+        }
+      },
+      {
+        "step": 5,
+        "stored": {
+          "fn": 0,
+          "other": 46,
+          "all": 46
+        },
+        "d5": {
+          "fn": 0,
+          "other": 46,
+          "all": 46
+        },
+        "v2": {
+          "fn": 1,
+          "other": 46,
+          "all": 47
+        },
+        "contract": {
+          "fn": 1,
+          "other": 46,
+          "all": 47
+        }
+      },
+      {
+        "step": 6,
+        "stored": {
+          "fn": 0,
+          "other": 43,
+          "all": 43
+        },
+        "d5": {
+          "fn": 2,
+          "other": 43,
+          "all": 45
+        },
+        "v2": {
+          "fn": 2,
+          "other": 43,
+          "all": 45
+        },
+        "contract": {
+          "fn": 2,
+          "other": 43,
+          "all": 45
+        }
+      },
+      {
+        "step": 7,
+        "stored": {
+          "fn": 0,
+          "other": 40,
+          "all": 40
+        },
+        "d5": {
+          "fn": 0,
+          "other": 40,
+          "all": 40
+        },
+        "v2": {
+          "fn": 0,
+          "other": 40,
+          "all": 40
+        },
+        "contract": {
+          "fn": 0,
+          "other": 40,
+          "all": 40
+        }
+      },
+      {
+        "step": 8,
+        "stored": {
+          "fn": 0,
+          "other": 48,
+          "all": 48
+        },
+        "d5": {
+          "fn": 1,
+          "other": 48,
+          "all": 49
+        },
+        "v2": {
+          "fn": 1,
+          "other": 48,
+          "all": 49
+        },
+        "contract": {
+          "fn": 1,
+          "other": 48,
+          "all": 49
+        }
+      },
+      {
+        "step": 9,
+        "stored": {
+          "fn": 0,
+          "other": 49,
+          "all": 49
+        },
+        "d5": {
+          "fn": 3,
+          "other": 49,
+          "all": 52
+        },
+        "v2": {
+          "fn": 3,
+          "other": 49,
+          "all": 52
+        },
+        "contract": {
+          "fn": 3,
+          "other": 49,
+          "all": 52
+        }
+      },
+      {
+        "step": 10,
+        "stored": {
+          "fn": 0,
+          "other": 39,
+          "all": 39
+        },
+        "d5": {
+          "fn": 2,
+          "other": 39,
+          "all": 41
+        },
+        "v2": {
+          "fn": 3,
+          "other": 39,
+          "all": 42
+        },
+        "contract": {
+          "fn": 3,
+          "other": 39,
+          "all": 42
+        }
+      },
+      {
+        "step": 11,
+        "stored": {
+          "fn": 1,
+          "other": 48,
+          "all": 49
+        },
+        "d5": {
+          "fn": 3,
+          "other": 48,
+          "all": 51
+        },
+        "v2": {
+          "fn": 4,
+          "other": 48,
+          "all": 52
+        },
+        "contract": {
+          "fn": 4,
+          "other": 48,
+          "all": 52
+        }
+      },
+      {
+        "step": 12,
+        "stored": {
+          "fn": 0,
+          "other": 40,
+          "all": 40
+        },
+        "d5": {
+          "fn": 4,
+          "other": 40,
+          "all": 44
+        },
+        "v2": {
+          "fn": 4,
+          "other": 40,
+          "all": 44
+        },
+        "contract": {
+          "fn": 4,
+          "other": 40,
+          "all": 44
+        }
+      },
+      {
+        "step": 13,
+        "stored": {
+          "fn": 0,
+          "other": 42,
+          "all": 42
+        },
+        "d5": {
+          "fn": 4,
+          "other": 42,
+          "all": 46
+        },
+        "v2": {
+          "fn": 4,
+          "other": 42,
+          "all": 46
+        },
+        "contract": {
+          "fn": 4,
+          "other": 42,
+          "all": 46
+        }
+      },
+      {
+        "step": 14,
+        "stored": {
+          "fn": 0,
+          "other": 44,
+          "all": 44
+        },
+        "d5": {
+          "fn": 1,
+          "other": 44,
+          "all": 45
+        },
+        "v2": {
+          "fn": 2,
+          "other": 44,
+          "all": 46
+        },
+        "contract": {
+          "fn": 2,
+          "other": 44,
+          "all": 46
+        }
+      },
+      {
+        "step": 15,
+        "stored": {
+          "fn": 0,
+          "other": 53,
+          "all": 53
+        },
+        "d5": {
+          "fn": 2,
+          "other": 53,
+          "all": 55
+        },
+        "v2": {
+          "fn": 2,
+          "other": 53,
+          "all": 55
+        },
+        "contract": {
+          "fn": 2,
+          "other": 53,
+          "all": 55
+        }
+      },
+      {
+        "step": 16,
+        "stored": {
+          "fn": 0,
+          "other": 49,
+          "all": 49
+        },
+        "d5": {
+          "fn": 2,
+          "other": 49,
+          "all": 51
+        },
+        "v2": {
+          "fn": 3,
+          "other": 49,
+          "all": 52
+        },
+        "contract": {
+          "fn": 3,
+          "other": 49,
+          "all": 52
+        }
+      },
+      {
+        "step": 17,
+        "stored": {
+          "fn": 0,
+          "other": 49,
+          "all": 49
+        },
+        "d5": {
+          "fn": 3,
+          "other": 49,
+          "all": 52
+        },
+        "v2": {
+          "fn": 3,
+          "other": 49,
+          "all": 52
+        },
+        "contract": {
+          "fn": 3,
+          "other": 49,
+          "all": 52
+        }
+      },
+      {
+        "step": 18,
+        "stored": {
+          "fn": 0,
+          "other": 52,
+          "all": 52
+        },
+        "d5": {
+          "fn": 3,
+          "other": 52,
+          "all": 55
+        },
+        "v2": {
+          "fn": 4,
+          "other": 52,
+          "all": 56
+        },
+        "contract": {
+          "fn": 4,
+          "other": 52,
+          "all": 56
+        }
+      },
+      {
+        "step": 19,
+        "stored": {
+          "fn": 0,
+          "other": 46,
+          "all": 46
+        },
+        "d5": {
+          "fn": 3,
+          "other": 46,
+          "all": 49
+        },
+        "v2": {
+          "fn": 3,
+          "other": 46,
+          "all": 49
+        },
+        "contract": {
+          "fn": 3,
+          "other": 46,
+          "all": 49
+        }
+      },
+      {
+        "step": 20,
+        "stored": {
+          "fn": 0,
+          "other": 46,
+          "all": 46
+        },
+        "d5": {
+          "fn": 4,
+          "other": 46,
+          "all": 50
+        },
+        "v2": {
+          "fn": 4,
+          "other": 46,
+          "all": 50
+        },
+        "contract": {
+          "fn": 4,
+          "other": 46,
+          "all": 50
+        }
+      }
+    ]
+  },
+  "winner_sets": {
+    "pro": {
+      "stored": [
+        8,
+        14
+      ],
+      "d5": [
+        3
+      ],
+      "v2": [
+        3
+      ],
+      "contract": [
+        3
+      ]
+    },
+    "glm-5.2": {
+      "stored": [
+        15
+      ],
+      "d5": [
+        15,
+        18
+      ],
+      "v2": [
+        18
+      ],
+      "contract": [
+        18
+      ]
+    }
+  },
+  "contract_loo_winner_sets": {
+    "pro": {
+      "3": 89,
+      "3,18": 10
+    },
+    "glm-5.2": {
+      "18": 93,
+      "15,18": 6
+    }
+  },
+  "contract_sensitivity_excluding_4870_6775": {
+    "pro": {
+      "n": 97,
+      "winners": [
+        3
+      ],
+      "steps": {
+        "0": 55,
+        "1": 56,
+        "2": 57,
+        "3": 62,
+        "4": 54,
+        "5": 58,
+        "6": 52,
+        "7": 54,
+        "8": 58,
+        "9": 56,
+        "10": 56,
+        "12": 55,
+        "13": 56,
+        "14": 59,
+        "15": 49,
+        "16": 58,
+        "17": 56,
+        "18": 60,
+        "19": 53,
+        "20": 57
+      },
+      "pairs": {
+        "3/8": {
+          "n": 97,
+          "both_correct": 50,
+          "both_wrong": 27,
+          "a_only": 12,
+          "b_only": 8,
+          "correct_jaccard": 0.7142857142857143,
+          "rescue_overlap_vs_s0": {
+            "intersection": 6,
+            "union": 17,
+            "jaccard": 0.35294117647058826
+          },
+          "regress_overlap_vs_s0": {
+            "intersection": 2,
+            "union": 11,
+            "jaccard": 0.18181818181818182
+          },
+          "oracle_union": 70,
+          "extra_over_best": 8,
+          "a_only_ids": [
+            "920",
+            "1728",
+            "2009",
+            "2234",
+            "2683",
+            "4003",
+            "4034",
+            "4232",
+            "5261",
+            "5430",
+            "5978",
+            "6683"
+          ],
+          "b_only_ids": [
+            "406",
+            "1051",
+            "2701",
+            "4924",
+            "5213",
+            "5591",
+            "6540",
+            "6666"
+          ]
+        },
+        "3/14": {
+          "n": 97,
+          "both_correct": 49,
+          "both_wrong": 25,
+          "a_only": 13,
+          "b_only": 10,
+          "correct_jaccard": 0.6805555555555556,
+          "rescue_overlap_vs_s0": {
+            "intersection": 5,
+            "union": 19,
+            "jaccard": 0.2631578947368421
+          },
+          "regress_overlap_vs_s0": {
+            "intersection": 2,
+            "union": 11,
+            "jaccard": 0.18181818181818182
+          },
+          "oracle_union": 72,
+          "extra_over_best": 10,
+          "a_only_ids": [
+            "737",
+            "1111",
+            "1728",
+            "2009",
+            "2683",
+            "2780",
+            "4034",
+            "4604",
+            "5235",
+            "5430",
+            "5450",
+            "5978",
+            "6683"
+          ],
+          "b_only_ids": [
+            "406",
+            "1051",
+            "1106",
+            "2701",
+            "3617",
+            "4924",
+            "5213",
+            "5591",
+            "6540",
+            "6666"
+          ]
+        },
+        "3/18": {
+          "n": 97,
+          "both_correct": 52,
+          "both_wrong": 27,
+          "a_only": 10,
+          "b_only": 8,
+          "correct_jaccard": 0.7428571428571429,
+          "rescue_overlap_vs_s0": {
+            "intersection": 8,
+            "union": 16,
+            "jaccard": 0.5
+          },
+          "regress_overlap_vs_s0": {
+            "intersection": 1,
+            "union": 11,
+            "jaccard": 0.09090909090909091
+          },
+          "oracle_union": 70,
+          "extra_over_best": 8,
+          "a_only_ids": [
+            "737",
+            "1728",
+            "2009",
+            "4049",
+            "4232",
+            "5261",
+            "5430",
+            "5866",
+            "5978",
+            "6683"
+          ],
+          "b_only_ids": [
+            "964",
+            "1051",
+            "2701",
+            "4924",
+            "5591",
+            "6540",
+            "6666",
+            "7267"
+          ]
+        },
+        "8/14": {
+          "n": 97,
+          "both_correct": 52,
+          "both_wrong": 32,
+          "a_only": 6,
+          "b_only": 7,
+          "correct_jaccard": 0.8,
+          "rescue_overlap_vs_s0": {
+            "intersection": 5,
+            "union": 12,
+            "jaccard": 0.4166666666666667
+          },
+          "regress_overlap_vs_s0": {
+            "intersection": 2,
+            "union": 8,
+            "jaccard": 0.25
+          },
+          "oracle_union": 65,
+          "extra_over_best": 6,
+          "a_only_ids": [
+            "737",
+            "1111",
+            "2780",
+            "4604",
+            "5235",
+            "5450"
+          ],
+          "b_only_ids": [
+            "920",
+            "1106",
+            "2234",
+            "3617",
+            "4003",
+            "4232",
+            "5261"
+          ]
+        },
+        "15/18": {
+          "n": 97,
+          "both_correct": 44,
+          "both_wrong": 32,
+          "a_only": 5,
+          "b_only": 16,
+          "correct_jaccard": 0.676923076923077,
+          "rescue_overlap_vs_s0": {
+            "intersection": 4,
+            "union": 11,
+            "jaccard": 0.36363636363636365
+          },
+          "regress_overlap_vs_s0": {
+            "intersection": 1,
+            "union": 15,
+            "jaccard": 0.06666666666666667
+          },
+          "oracle_union": 65,
+          "extra_over_best": 5,
+          "a_only_ids": [
+            "3839",
+            "4049",
+            "5261",
+            "5866",
+            "7067"
+          ],
+          "b_only_ids": [
+            "920",
+            "964",
+            "1023",
+            "1111",
+            "1614",
+            "2234",
+            "2608",
+            "2683",
+            "2701",
+            "4003",
+            "4034",
+            "4082",
+            "5235",
+            "6540",
+            "6983",
+            "7267"
+          ]
+        }
+      }
+    },
+    "glm-5.2": {
+      "n": 97,
+      "winners": [
+        18
+      ],
+      "steps": {
+        "0": 49,
+        "1": 48,
+        "2": 41,
+        "3": 46,
+        "4": 48,
+        "5": 47,
+        "6": 44,
+        "7": 40,
+        "8": 49,
+        "9": 51,
+        "10": 41,
+        "11": 51,
+        "12": 43,
+        "13": 45,
+        "14": 46,
+        "15": 54,
+        "16": 51,
+        "17": 51,
+        "18": 55,
+        "19": 48,
+        "20": 49
+      },
+      "pairs": {
+        "3/8": {
+          "n": 97,
+          "both_correct": 42,
+          "both_wrong": 44,
+          "a_only": 4,
+          "b_only": 7,
+          "correct_jaccard": 0.7924528301886793,
+          "rescue_overlap_vs_s0": {
+            "intersection": 6,
+            "union": 10,
+            "jaccard": 0.6
+          },
+          "regress_overlap_vs_s0": {
+            "intersection": 6,
+            "union": 13,
+            "jaccard": 0.46153846153846156
+          },
+          "oracle_union": 53,
+          "extra_over_best": 4,
+          "a_only_ids": [
+            "737",
+            "1681",
+            "2608",
+            "4299"
+          ],
+          "b_only_ids": [
+            "1397",
+            "1728",
+            "2039",
+            "2683",
+            "4049",
+            "4082",
+            "4653"
+          ]
+        },
+        "3/14": {
+          "n": 97,
+          "both_correct": 39,
+          "both_wrong": 44,
+          "a_only": 7,
+          "b_only": 7,
+          "correct_jaccard": 0.7358490566037735,
+          "rescue_overlap_vs_s0": {
+            "intersection": 5,
+            "union": 13,
+            "jaccard": 0.38461538461538464
+          },
+          "regress_overlap_vs_s0": {
+            "intersection": 9,
+            "union": 15,
+            "jaccard": 0.6
+          },
+          "oracle_union": 53,
+          "extra_over_best": 7,
+          "a_only_ids": [
+            "1023",
+            "1184",
+            "1681",
+            "1882",
+            "2608",
+            "2701",
+            "7219"
+          ],
+          "b_only_ids": [
+            "1397",
+            "2039",
+            "4049",
+            "4082",
+            "4232",
+            "5213",
+            "5837"
+          ]
+        },
+        "3/18": {
+          "n": 97,
+          "both_correct": 41,
+          "both_wrong": 37,
+          "a_only": 5,
+          "b_only": 14,
+          "correct_jaccard": 0.6833333333333333,
+          "rescue_overlap_vs_s0": {
+            "intersection": 4,
+            "union": 16,
+            "jaccard": 0.25
+          },
+          "regress_overlap_vs_s0": {
+            "intersection": 5,
+            "union": 12,
+            "jaccard": 0.4166666666666667
+          },
+          "oracle_union": 60,
+          "extra_over_best": 5,
+          "a_only_ids": [
+            "2608",
+            "2701",
+            "4034",
+            "4216",
+            "7219"
+          ],
+          "b_only_ids": [
+            "406",
+            "1106",
+            "1397",
+            "1728",
+            "2683",
+            "4049",
+            "4082",
+            "4199",
+            "4653",
+            "5235",
+            "5450",
+            "5837",
+            "5866",
+            "6983"
+          ]
+        },
+        "8/14": {
+          "n": 97,
+          "both_correct": 41,
+          "both_wrong": 43,
+          "a_only": 8,
+          "b_only": 5,
+          "correct_jaccard": 0.7592592592592593,
+          "rescue_overlap_vs_s0": {
+            "intersection": 7,
+            "union": 11,
+            "jaccard": 0.6363636363636364
+          },
+          "regress_overlap_vs_s0": {
+            "intersection": 6,
+            "union": 15,
+            "jaccard": 0.4
+          },
+          "oracle_union": 54,
+          "extra_over_best": 5,
+          "a_only_ids": [
+            "1023",
+            "1184",
+            "1728",
+            "1882",
+            "2683",
+            "2701",
+            "4653",
+            "7219"
+          ],
+          "b_only_ids": [
+            "737",
+            "4232",
+            "4299",
+            "5213",
+            "5837"
+          ]
+        },
+        "15/18": {
+          "n": 97,
+          "both_correct": 49,
+          "both_wrong": 37,
+          "a_only": 5,
+          "b_only": 6,
+          "correct_jaccard": 0.8166666666666667,
+          "rescue_overlap_vs_s0": {
+            "intersection": 8,
+            "union": 17,
+            "jaccard": 0.47058823529411764
+          },
+          "regress_overlap_vs_s0": {
+            "intersection": 6,
+            "union": 8,
+            "jaccard": 0.75
+          },
+          "oracle_union": 60,
+          "extra_over_best": 5,
+          "a_only_ids": [
+            "2701",
+            "4034",
+            "4216",
+            "4232",
+            "4924"
+          ],
+          "b_only_ids": [
+            "406",
+            "737",
+            "4199",
+            "4299",
+            "5235",
+            "6983"
+          ]
+        }
+      }
+    }
+  }
+}

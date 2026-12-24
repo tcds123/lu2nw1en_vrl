@@ -1,0 +1,709 @@
+{
+  "ts": "20260904_184551",
+  "init_skill": "/data/zhuldz/skillopt/skillopt/envs/livemathematicianbench/skills/initial.md",
+  "init_skill_hash": "68571cb2a6",
+  "ablation": "FULL",
+  "baseline_val": {
+    "pass": 0.2394366197183099,
+    "delta": 0.023474178403755867,
+    "ci": -0.018779342723004695
+  },
+  "iters": [
+    {
+      "t": 1,
+      "facet_tree": true,
+      "secs": 2937.2,
+      "n_active": 3,
+      "n_archive": 7,
+      "best_val_delta": 0.1268,
+      "best_val_ci": 0.0704,
+      "best_n_sec": 4,
+      "best_facet": "overlay",
+      "crossover": null,
+      "overlay": {
+        "delta": 0.1268,
+        "ci": 0.0704,
+        "admitted": true,
+        "became_best": true,
+        "n_axes_combined": 1,
+        "n_sections": 4,
+        "carried_forward": 0
+      },
+      "expand": null,
+      "cumulative_diag": {
+        "best_ratio": 0.6667,
+        "best_native": "overlay",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Regularity / function-space strength (C^{k+1} ⊂ C^k, higher regularity claims)": 1,
+          "Existence vs uniqueness": 3,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 3,
+          "Implication vs biconditional (one-way vs iff)": 1
+        },
+        "Theorem-Level Precision": {
+          "Implication vs biconditional (one-way vs iff)": 2,
+          "Existence vs uniqueness": 4,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 1,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1
+        },
+        "Hypotheses": {
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Existence vs uniqueness": 3,
+          "Implication vs biconditional (one-way vs iff)": 3
+        }
+      }
+    },
+    {
+      "t": 2,
+      "facet_tree": true,
+      "secs": 4651.1,
+      "n_active": 3,
+      "n_archive": 13,
+      "best_val_delta": 0.2254,
+      "best_val_ci": 0.1643,
+      "best_n_sec": 5,
+      "best_facet": "overlay",
+      "crossover": {
+        "parents": [
+          "Option Comparison",
+          "Hypotheses"
+        ],
+        "delta": 0.2207,
+        "ci": 0.1549,
+        "admitted": true,
+        "attempts": []
+      },
+      "overlay": {
+        "delta": 0.2254,
+        "ci": 0.1643,
+        "admitted": true,
+        "became_best": true,
+        "n_axes_combined": 4,
+        "n_sections": 5,
+        "carried_forward": 1
+      },
+      "expand": {
+        "section_name": "Existence vs Uniqueness Distinction",
+        "target_type": "Existence vs uniqueness",
+        "delta": 0.1549,
+        "ci": 0.0986,
+        "admitted": true,
+        "became_best": false,
+        "n_sections_after": 6
+      },
+      "cumulative_diag": {
+        "best_ratio": 0.0,
+        "best_native": "overlay",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Regularity / function-space strength (C^{k+1} ⊂ C^k, higher regularity claims)": 2,
+          "Existence vs uniqueness": 2,
+          "Meta-options ('a stronger result can be proven') decision procedure": 2
+        },
+        "Theorem-Level Precision": {
+          "Implication vs biconditional (one-way vs iff)": 2,
+          "Existence vs uniqueness": 4,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 1,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1
+        },
+        "Hypotheses": {
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Existence vs uniqueness": 3,
+          "Implication vs biconditional (one-way vs iff)": 3
+        }
+      }
+    },
+    {
+      "t": 3,
+      "facet_tree": true,
+      "secs": 3488.8,
+      "n_active": 3,
+      "n_archive": 18,
+      "best_val_delta": 0.2254,
+      "best_val_ci": 0.1643,
+      "best_n_sec": 5,
+      "best_facet": "overlay",
+      "crossover": {
+        "parents": [
+          "Option Comparison",
+          "Existence vs Uniqueness Distinction"
+        ],
+        "delta": 0.1737,
+        "ci": 0.1127,
+        "admitted": true,
+        "attempts": []
+      },
+      "overlay": {
+        "delta": 0.1643,
+        "ci": 0.108,
+        "admitted": true,
+        "became_best": false,
+        "n_axes_combined": 5,
+        "n_sections": 6,
+        "carried_forward": 2
+      },
+      "expand": null,
+      "cumulative_diag": {
+        "best_ratio": 0.0,
+        "best_native": "overlay",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Regularity / function-space strength (C^{k+1} ⊂ C^k, higher regularity claims)": 1,
+          "Existence vs uniqueness": 4,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1
+        },
+        "Theorem-Level Precision": {
+          "Implication vs biconditional (one-way vs iff)": 2,
+          "Existence vs uniqueness": 4,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 1,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1
+        },
+        "Hypotheses": {
+          "Existence vs uniqueness": 3,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Implication vs biconditional (one-way vs iff)": 2,
+          "Classification completeness (all divisors vs exactly two possibilities)": 1
+        }
+      }
+    },
+    {
+      "t": 4,
+      "facet_tree": true,
+      "secs": 4061.7,
+      "n_active": 3,
+      "n_archive": 24,
+      "best_val_delta": 0.2254,
+      "best_val_ci": 0.1596,
+      "best_n_sec": 7,
+      "best_facet": "overlay",
+      "crossover": {
+        "parents": [
+          "Hypotheses",
+          "Existence vs Uniqueness Distinction"
+        ],
+        "delta": 0.1408,
+        "ci": 0.0845,
+        "admitted": true,
+        "attempts": []
+      },
+      "overlay": {
+        "delta": 0.2254,
+        "ci": 0.1596,
+        "admitted": true,
+        "became_best": true,
+        "n_axes_combined": 6,
+        "n_sections": 7,
+        "carried_forward": 3
+      },
+      "expand": {
+        "section_name": "Implication Direction Check",
+        "target_type": "Implication vs biconditional (one-way vs iff)",
+        "delta": 0.1268,
+        "ci": 0.0704,
+        "admitted": true,
+        "became_best": false,
+        "n_sections_after": 8
+      },
+      "cumulative_diag": {
+        "best_ratio": 0.0,
+        "best_native": "overlay",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Regularity / function-space strength (C^{k+1} ⊂ C^k, higher regularity claims)": 1,
+          "Existence vs uniqueness": 4,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1
+        },
+        "Theorem-Level Precision": {
+          "Implication vs biconditional (one-way vs iff)": 2,
+          "Existence vs uniqueness": 4,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 1,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1
+        },
+        "Hypotheses": {
+          "Existence vs uniqueness": 3,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Implication vs biconditional (one-way vs iff)": 2,
+          "Classification completeness (all divisors vs exactly two possibilities)": 1
+        }
+      }
+    },
+    {
+      "t": 5,
+      "facet_tree": true,
+      "secs": 2209.7,
+      "n_active": 3,
+      "n_archive": 28,
+      "best_val_delta": 0.2676,
+      "best_val_ci": 0.1878,
+      "best_n_sec": 4,
+      "best_facet": "Hypotheses",
+      "crossover": {
+        "parents": [
+          "Implication Direction Check",
+          "Existence vs Uniqueness Distinction"
+        ],
+        "admitted": false,
+        "reason": "guard/cohere-fail",
+        "attempts": [
+          [
+            [
+              "Existence, Uniqueness, and Quantifier Analysis",
+              "Hypotheses"
+            ],
+            "guard/cohere-fail"
+          ],
+          [
+            [
+              "Implication Direction Check",
+              "Existence vs Uniqueness Distinction"
+            ],
+            "guard/cohere-fail"
+          ]
+        ]
+      },
+      "overlay": {
+        "delta": 0.2347,
+        "ci": 0.169,
+        "admitted": true,
+        "became_best": false,
+        "n_axes_combined": 7,
+        "n_sections": 8,
+        "carried_forward": 4
+      },
+      "expand": null,
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Hypotheses",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Regularity / function-space strength (C^{k+1} ⊂ C^k, higher regularity claims)": 1,
+          "Existence vs uniqueness": 4,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1
+        },
+        "Theorem-Level Precision": {
+          "Implication vs biconditional (one-way vs iff)": 2,
+          "Existence vs uniqueness": 4,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 1,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1
+        },
+        "Hypotheses": {
+          "Existence vs uniqueness": 3,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Implication vs biconditional (one-way vs iff)": 2,
+          "Classification completeness (all divisors vs exactly two possibilities)": 1
+        }
+      }
+    },
+    {
+      "t": 6,
+      "facet_tree": true,
+      "secs": 3649.6,
+      "n_active": 3,
+      "n_archive": 33,
+      "best_val_delta": 0.3239,
+      "best_val_ci": 0.2441,
+      "best_n_sec": 8,
+      "best_facet": "overlay",
+      "crossover": {
+        "parents": [
+          "Hypotheses & Option Evaluation",
+          "Hypotheses"
+        ],
+        "admitted": false,
+        "reason": "guard/cohere-fail",
+        "attempts": [
+          [
+            [
+              "Implication Direction Check",
+              "Hypotheses"
+            ],
+            "guard/cohere-fail"
+          ],
+          [
+            [
+              "Hypotheses & Option Evaluation",
+              "Hypotheses"
+            ],
+            "guard/cohere-fail"
+          ]
+        ]
+      },
+      "overlay": {
+        "delta": 0.3239,
+        "ci": 0.2441,
+        "admitted": true,
+        "became_best": true,
+        "n_axes_combined": 7,
+        "n_sections": 8,
+        "carried_forward": 4
+      },
+      "expand": {
+        "section_name": "Implication vs Biconditional Verification",
+        "target_type": "Implication vs biconditional (one-way vs iff)",
+        "delta": 0.2582,
+        "ci": 0.1831,
+        "admitted": true,
+        "became_best": false,
+        "n_sections_after": 9
+      },
+      "cumulative_diag": {
+        "best_ratio": 0.0,
+        "best_native": "overlay",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Regularity / function-space strength (C^{k+1} ⊂ C^k, higher regularity claims)": 1,
+          "Existence vs uniqueness": 4,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1
+        },
+        "Theorem-Level Precision": {
+          "Implication vs biconditional (one-way vs iff)": 2,
+          "Existence vs uniqueness": 4,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 1,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1
+        },
+        "Hypotheses": {
+          "Existence vs uniqueness": 2,
+          "Implication vs biconditional (one-way vs iff)": 1,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 3,
+          "Classification completeness (all divisors vs exactly two possibilities)": 1
+        }
+      }
+    },
+    {
+      "t": 7,
+      "facet_tree": true,
+      "secs": 2825.7,
+      "n_active": 3,
+      "n_archive": 37,
+      "best_val_delta": 0.3286,
+      "best_val_ci": 0.2582,
+      "best_n_sec": 4,
+      "best_facet": "Theorem-Level Precision",
+      "crossover": {
+        "parents": [
+          "Existence, Uniqueness, and Quantifier Analysis",
+          "Theorem-Level Precision"
+        ],
+        "admitted": false,
+        "reason": "guard/cohere-fail",
+        "attempts": [
+          [
+            [
+              "Implication vs Biconditional Verification",
+              "Existence vs Uniqueness Distinction"
+            ],
+            "guard/cohere-fail"
+          ],
+          [
+            [
+              "Existence, Uniqueness, and Quantifier Analysis",
+              "Theorem-Level Precision"
+            ],
+            "guard/cohere-fail"
+          ]
+        ]
+      },
+      "overlay": {
+        "delta": 0.2535,
+        "ci": 0.1784,
+        "admitted": true,
+        "became_best": false,
+        "n_axes_combined": 8,
+        "n_sections": 9,
+        "carried_forward": 5
+      },
+      "expand": null,
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Theorem-Level Precision",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Regularity / function-space strength (C^{k+1} ⊂ C^k, higher regularity claims)": 2,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1,
+          "Existence vs uniqueness": 3
+        },
+        "Theorem-Level Precision": {
+          "Existence vs uniqueness": 1,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 1
+        },
+        "Hypotheses": {
+          "Existence vs uniqueness": 2,
+          "Implication vs biconditional (one-way vs iff)": 1,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 3,
+          "Classification completeness (all divisors vs exactly two possibilities)": 1
+        }
+      }
+    },
+    {
+      "t": 8,
+      "facet_tree": true,
+      "secs": 3640.8,
+      "n_active": 3,
+      "n_archive": 42,
+      "best_val_delta": 0.3568,
+      "best_val_ci": 0.2817,
+      "best_n_sec": 4,
+      "best_facet": "Theorem-Level Precision",
+      "crossover": {
+        "parents": [
+          "Existence vs Uniqueness Distinction",
+          "Theorem-Level Precision"
+        ],
+        "admitted": false,
+        "reason": "guard/cohere-fail",
+        "attempts": [
+          [
+            [
+              "Option Comparison",
+              "Existence, Uniqueness, and Quantifier Analysis"
+            ],
+            "guard/cohere-fail"
+          ],
+          [
+            [
+              "Existence vs Uniqueness Distinction",
+              "Theorem-Level Precision"
+            ],
+            "guard/cohere-fail"
+          ]
+        ]
+      },
+      "overlay": {
+        "delta": 0.2676,
+        "ci": 0.1972,
+        "admitted": true,
+        "became_best": false,
+        "n_axes_combined": 8,
+        "n_sections": 9,
+        "carried_forward": 5
+      },
+      "expand": {
+        "section_name": "Quantifier Order and Uniformity",
+        "target_type": "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)",
+        "delta": 0.2723,
+        "ci": 0.1925,
+        "admitted": true,
+        "became_best": false,
+        "n_sections_after": 5
+      },
+      "cumulative_diag": {
+        "best_ratio": 1.0,
+        "best_native": "Theorem-Level Precision",
+        "leaves_ratio_mean": 1.0,
+        "per_leaf": [
+          {
+            "facet": "Option Comparison",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Theorem-Level Precision",
+            "ratio": 1.0
+          },
+          {
+            "facet": "Hypotheses",
+            "ratio": 1.0
+          }
+        ]
+      },
+      "branch_failure_types": {
+        "Option Comparison": {
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 2,
+          "Regularity / function-space strength (C^{k+1} ⊂ C^k, higher regularity claims)": 2,
+          "Meta-options ('a stronger result can be proven') decision procedure": 1,
+          "Existence vs uniqueness": 3
+        },
+        "Theorem-Level Precision": {
+          "Meta-options ('a stronger result can be proven') decision procedure": 1,
+          "Existence vs uniqueness": 1,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 1
+        },
+        "Hypotheses": {
+          "Existence vs uniqueness": 2,
+          "Implication vs biconditional (one-way vs iff)": 1,
+          "Quantifier order and parameter dependence (∀∃ vs ∃∀, uniform vs dependent bounds)": 3,
+          "Classification completeness (all divisors vs exactly two possibilities)": 1
+        }
+      }
+    }
+  ],
+  "args": {
+    "init_skill": "/data/zhuldz/skillopt/skillopt/envs/livemathematicianbench/skills/initial.md",
+    "s0": "/data/zhuldz/skillopt/skillopt/envs/livemathematicianbench/skills/initial.md",
+    "split_dir": "/data/zhuldz/skillopt/outputs/full_seed_0724/_generated_splits/livemathematicianbench_1-3-6_seed42",
+    "s0_cache": "rl/train/verl1/outputs/tf_skill_math_v2/s0_cache_math_1-3-6_k5.json",
+    "iters": 8,
+    "K": 4,
+    "eval_k": 3,
+    "n_parallel": 1,
+    "parallel_diversity": "auto",
+    "n_diag": 8,
+    "train_n": 35,
+    "consolidate_every": 3,
+    "patience": 3,
+    "out_dir": "rl/train/verl1/outputs/skill_evolver_math_3break",
+    "ablate_gepa": false,
+    "ablate_failure": false,
+    "ablate_consolidate": false,
+    "ablate_antideg": false,
+    "select_by_ci": false,
+    "fix_exploration": false,
+    "cache_failures": false,
+    "allow_modify": false,
+    "learn_positive": false,
+    "gate_consolidate": false,
+    "data_driven_focus": false,
+    "coverage_diagnosis": false,
+    "structure_evolution": false,
+    "Kc": 4,
+    "struct_temp": 1.0,
+    "resume": null,
+    "probe_split": false,
+    "probe_ratio": 0.5,
+    "probe_seed": 42,
+    "self_test_facet": false,
+    "facet_tree": true,
+    "facet_axes": "Option Comparison,Theorem-Level Precision,Hypotheses,Final Answer",
+    "freeze_facet": "Final Answer",
+    "failure_modes": "",
+    "no_emergence": false,
+    "bootstrap": true,
+    "crossover": true,
+    "overlay": true,
+    "preserve_extend": false,
+    "probe_replay": false,
+    "expand": true,
+    "expand_every": 2,
+    "expand_candidates": 1,
+    "strengthen": true,
+    "donor_topk": 1,
+    "xo_pair_retries": 0,
+    "xo_cohere_retries": 0,
+    "xo_allow_merge": false,
+    "subset_admit": true
+  },
+  "probe_split": false,
+  "probe_n": 71,
+  "diag_n": 71,
+  "n_select": 71,
+  "crossover_fired": 3,
+  "archive_size": 42
+}

@@ -1,0 +1,1008 @@
+
+# step_0001 from s0: accept_new_best
+--- s0
++++ step_0001
+@@ -0,0 +1,44 @@
++
++
++## Implementation Patterns
++
++### Input Parsing
++- **Bulk-read all input at once** with `data = sys.stdin.read().split()` (or `sys.stdin.buffer.read().split()` for large inputs), then parse tokens by index or iterator. This is faster and simpler than repeated `input()` calls and handles arbitrary whitespace and line breaks robustly.
++```python
++import sys
++data = sys.stdin.read().split()
++idx = 0
++n = int(data[idx]); idx += 1
++# or use an iterator:
++it = iter(data)
++n = int(next(it))
++```
++- **Guard against empty input** immediately after splitting: `if not data: return`.
++- For multi-test-case problems, use an index pointer to walk through `data` sequentially.
++
++### Output
++- **Collect output lines in a list** and write once at the end via `sys.stdout.write("\n".join(out))` rather than printing incrementally. This reduces I/O overhead, especially for large output.
++
++### Code Structure
++- **Wrap solution logic in a `solve()` function** and call it at the bottom of the file. No `if __name__ == '__main__'` guard is needed—the program runs top-to-bottom. This keeps code clean and allows early `return` for edge cases.
++
++## Algorithmic Shortcuts
++
++### Parity Tracking
++When a problem only asks whether a count is odd or even, track parity with XOR (`^ 1`) instead of the full count. For example, reversing a segment of length `L` flips inversion parity by `(L*(L-1)//2) % 2`.
++
++### Deferred State Updates for Grouped Transitions
++When processing items grouped by a key (e.g., edges sorted by weight) where updates within a group must not affect each other, collect updates in a temporary list and apply them only after the entire group is processed:
++```python
++updates = []
++for k in range(i, j):  # same-weight group
++    updates.append((v, dp[u] + 1))
++for v, val in updates:
++    if val > dp[v]:
++        dp[v] = val
++```
++
++## Common Pitfalls Checklist
++- **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.
++- **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
++- **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
+
+# step_0002 from step_0001: reject
+--- step_0001
++++ step_0002
+@@ -15,6 +15,8 @@
+ ```
+ - **Guard against empty input** immediately after splitting: `if not data: return`.
+ - For multi-test-case problems, use an index pointer to walk through `data` sequentially.
++
++- **Line-based parsing**: when input lines contain spaces or structured prefixes (e.g., `A.description`, grid rows), use `sys.stdin.read().splitlines()` to preserve line structure, then parse each line individually. Token-based `.split()` merges across lines and loses structure.
+ 
+ ### Output
+ - **Collect output lines in a list** and write once at the end via `sys.stdout.write("\n".join(out))` rather than printing incrementally. This reduces I/O overhead, especially for large output.
+@@ -40,5 +42,18 @@
+ 
+ ## Common Pitfalls Checklist
+ - **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.
++- **Trailing Newline**: Always output a trailing newline. Prefer `print()` or append `"\n"` to the final output string. Using `sys.stdout.write()` without a final newline may cause mismatches on strict checkers.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+ - **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
++- **No Main Guard**: NEVER use `if __name__ == '__main__':` guard. The program must run top-to-bottom. Using it causes runtime errors in the evaluation environment.
++- **Algorithm Verification**: Before finalizing, manually trace your core algorithm logic against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).
++
++## Input Format Verification
++- **Do not assume input format from problem scaffolds.** LeetCode-style scaffolds (e.g., `class Solution`, function signatures) often do not reflect the actual stdin format. If the problem does not explicitly state the input format, carefully infer it from the examples.
++- **Grid/Matrix inputs**: Unless the problem explicitly states dimensions are given, grids are often provided as raw rows. Do not prepend dimension parsing unless specified in the input description.
++- **String inputs**: If strings can contain spaces, use `sys.stdin.readline()` instead of `split()` to preserve them.
++
++## Defensive Coding for Runtime Safety
++- **Test edge cases mentally before submitting**: Trace through n=1, n=2, n=k, and empty inputs to ensure no index-out-of-bounds or division-by-zero errors occur.
++- **Guard array accesses**: When indexing into arrays (especially with computed indices from binary search or arithmetic), ensure the index is within bounds. For example, after a binary search that may return -1 or n, check bounds before accessing `a[p]` or `dp[p+1]`.
++- **Handle n=k explicitly**: When the problem asks for subsequences of length k and n equals k, there is exactly one subsequence (the whole array). Ensure the DP or combinatorial logic handles this without crashing.
+
+# step_0003 from step_0001: accept_new_best
+--- step_0001
++++ step_0003
+@@ -16,6 +16,8 @@
+ - **Guard against empty input** immediately after splitting: `if not data: return`.
+ - For multi-test-case problems, use an index pointer to walk through `data` sequentially.
+ 
++- **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `["c3", "d4"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.
++
+ ### Output
+ - **Collect output lines in a list** and write once at the end via `sys.stdout.write("\n".join(out))` rather than printing incrementally. This reduces I/O overhead, especially for large output.
+ 
+@@ -28,6 +30,71 @@
+ When a problem only asks whether a count is odd or even, track parity with XOR (`^ 1`) instead of the full count. For example, reversing a segment of length `L` flips inversion parity by `(L*(L-1)//2) % 2`.
+ 
+ ### Deferred State Updates for Grouped Transitions
++
++### Look for Mathematical or Structural Simplifications
++Before implementing a complex simulation, check whether the problem reduces to a simple formula or single-pass observation. Many problems that appear to require DP, graph search, or step-by-step simulation have an O(1) or O(n) closed-form insight:
++- **Pairing/counting**: If items can be combined freely, the answer is often `⌈n/2⌉` or `(n+1)//2`.
++- **Connectivity**: If movement within a group is free, the cost may depend only on whether start and end are in the same group (e.g., check only the two endpoints' labels).
++- **Running extremum**: If each element is constrained by all predecessors, track the running minimum/maximum in a single pass instead of nested loops.
++When you find such a simplification, verify it against ALL provided examples before committing to it.
++
++### Handle Boundary Values Before General Logic
++When a sequence has natural boundaries (e.g., index 0, n=1 with no predecessor, or a value at its minimum/maximum), check these boundary cases explicitly at the top of your logic before applying the general rule. This prevents both crashes (e.g., indexing `a[-2]` when `n==1`) and ambiguous outputs.
++
++### Union-Find with Group Statistics
++When items are linked by constraints (e.g., "must be same color") and you need per-group optimization:
++1. Use union-find with path compression to merge linked items into components.
++2. After all unions, group items by their root.
++3. For each group with more than one member, compute the optimal assignment (e.g., keep the most frequent existing value, change the rest) and sum the costs.
++```python
++parent = list(range(n + 1))
++def find(x):
++    while parent[x] != x:
++        parent[x] = parent[parent[x]]
++        x = parent[x]
++    return x
++# union, then group by find(i), then compute per-group stats
++```
++
++### Huge Number Modular Arithmetic
++When an input number K can have up to 10^5+ digits (too large for standard integer parsing), process it as a string:
++- **K mod N**: iterate digit-by-digit: `k_mod = (k_mod * 10 + int(ch)) % N`
++- **K parity**: check the last digit: `k_parity = int(k_str[-1]) & 1`
++- Derive quotient parity from dividend parity and remainder parity: `q_parity = k_parity ^ (r & 1)`
++
++### Greedy Matching by Complementary Signatures
++When pairing items such that their combination satisfies a constraint (e.g., two bracket sequences concatenate to a valid sequence):
++1. Reduce each item to a numeric signature (e.g., unmatched open count or unmatched close count).
++2. Discard items that can never participate in a valid pair (both open and close unmatched).
++3. Count items by signature using a dictionary.
++4. Match items with signature `k` against items with complementary signature `k` (or `-k`), taking `min(count_k, count_complement)`.
++5. Self-complementary items (signature 0) pair among themselves: `count_0 // 2`.
++
++### Phase-Tracking State Machine
++When validating a sequence that must pass through ordered phases (e.g., strictly increasing → constant → strictly decreasing), use sequential `while` loops that advance a shared index. Each loop handles one phase; if the index reaches the end after all phases, the sequence is valid:
++```python
++i = 0
++while i + 1 < n and a[i] < a[i+1]: i += 1
++while i + 1 < n and a[i] == a[i+1]: i += 1
++while i + 1 < n and a[i] > a[i+1]: i += 1
++valid = (i == n - 1)
++```
++
++### Combinatorial Counting via Category Products
++When counting pairs/substrings where validity depends only on the endpoints' categories (e.g., start ≠ end), the answer is the product of category counts rather than an O(n²) enumeration:
++```python
++ans = count_0 * count_1  # pairs where endpoints differ
++```
++
++### Space-Optimized 1D DP (Knapsack Style)
++When a DP transition uses `dp[i][j] = dp[i-1][j] + dp[i-1][j-1] * w`, use a 1D array and iterate `j` **descending** to avoid overwriting values from the previous iteration:
++```python
++dp = [0] * (m + 1)
++dp[0] = 1
++for item in items:
++    for j in range(m, 0, -1):
++        dp[j] = (dp[j] + dp[j-1] * weight) % MOD
++```
+ When processing items grouped by a key (e.g., edges sorted by weight) where updates within a group must not affect each other, collect updates in a temporary list and apply them only after the entire group is processed:
+ ```python
+ updates = []
+@@ -40,5 +107,8 @@
+ 
+ ## Common Pitfalls Checklist
+ - **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.
++- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`.
++- **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+ - **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
++- **Algorithm Verification**: Before finalizing, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).
+
+# step_0004 from step_0003: accept_new_best
+--- step_0003
++++ step_0004
+@@ -81,6 +81,31 @@
+ ```
+ 
+ ### Combinatorial Counting via Category Products
++
++### Brute-Force Enumeration for Small or Bounded State Spaces
++When the problem has a small parameter (e.g., n ≤ 7) or a provably small upper bound on the search space (e.g., the answer is guaranteed ≤ 475 distinct states due to modular arithmetic), prefer direct brute-force enumeration over complex greedy, DP, or closed-form derivation. Two common forms:
++
++**Base-N encoding** for assignments (feasible when `base ** n` is small, e.g., 6^7 ≈ 280K):
++```python
++for mask in range(base ** n):
++    vals = [0] * n
++    t = mask
++    for i in range(n):
++        vals[i] = t % base
++        t //= base
++    # evaluate this assignment
++```
++
++**Bounded-range search** when problem structure limits the candidate range:
++```python
++for hacks in range(476):       # bounded by problem structure
++    for unhacks in range(476):
++        s = x + 100*hacks - 50*unhacks
++        if s >= y and check(s):
++            print(hacks); return
++```
++
++Always check constraints to confirm the search space is tractable before committing to brute force.
+ When counting pairs/substrings where validity depends only on the endpoints' categories (e.g., start ≠ end), the answer is the product of category counts rather than an O(n²) enumeration:
+ ```python
+ ans = count_0 * count_1  # pairs where endpoints differ
+@@ -107,8 +132,13 @@
+ 
+ ## Common Pitfalls Checklist
+ - **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.
+-- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`.
++- **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `["ana"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.
++- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+ - **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
+-- **Algorithm Verification**: Before finalizing, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).
++- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).
++- **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
++- **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
++
++- **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.
+
+# step_0005 from step_0004: reject
+--- step_0004
++++ step_0005
+@@ -30,6 +30,19 @@
+ When a problem only asks whether a count is odd or even, track parity with XOR (`^ 1`) instead of the full count. For example, reversing a segment of length `L` flips inversion parity by `(L*(L-1)//2) % 2`.
+ 
+ ### Deferred State Updates for Grouped Transitions
++
++### Lazy Global Offset for Mixed Bulk/Point Operations
++When operations include both "add to all elements" and "set single element", avoid O(n) per bulk operation by tracking a running global offset. Store adjusted values (value - offset) for individual elements, and compute actual value as `stored + offset` at query time:
++```python
++add = 0  # global offset
++# set a[v] = x: store x - add so that a[v] + add == x
++a[v] = x - add
++# add y to all: just update offset
++add += y
++# query a[q]: return a[q] + add
++result = a[q] + add
++```
++This makes all three operation types O(1).
+ 
+ ### Look for Mathematical or Structural Simplifications
+ Before implementing a complex simulation, check whether the problem reduces to a simple formula or single-pass observation. Many problems that appear to require DP, graph search, or step-by-step simulation have an O(1) or O(n) closed-form insight:
+@@ -137,8 +150,12 @@
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+ - **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
+-- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).
++- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by hand, computing the expected output step-by-step. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Switch to a brute-force simulation or a different algorithmic approach. Common errors include: off-by-one in loop bounds, incorrect inequality direction (strict vs non-strict), missing edge cases (n=1, empty input), algebraic simplifications that lose information, and overlooking constraints (e.g., 'each flavour must be used' implies a minimum quantity of 1 per item, not just selecting the cheapest). When a problem involves simulation with stacking effects or time-based events, simulate the first few steps explicitly rather than relying on a closed-form formula.
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
++- **Runtime Safety**: Ensure the program does not crash on any valid input. Common crash causes: (1) Index out of bounds when parsing input (check `len(data)` before indexing). (2) Division by zero. (3) Calling `int()` on a non-numeric string. (4) Recursion depth exceeded (use iterative BFS/DFS for large trees). (5) `KeyError` when accessing dictionaries with missing keys (use `.get(key, default)`). Wrap risky parsing in try/except or add explicit length checks. If the problem has multiple test cases, ensure the parsing loop correctly advances the index pointer by the right number of tokens per case.
++
+ - **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.
++
++- **Floating-Point Precision**: When the problem specifies a precision tolerance (e.g., `10^{-6}`), output with sufficient decimal places. Use `print(f"{result:.10f}")` or `print("{:.10f}".format(result))` to ensure enough digits. Do NOT round to 7 decimal places if the expected output has more. If the problem does not specify precision, print the full float or use `repr()` for exact representation. When computing distances, use `math.sqrt()` or `** 0.5` but be aware of floating-point accumulation errors in iterative computations.
+
+# step_0006 from step_0004: reject
+--- step_0004
++++ step_0006
+@@ -17,6 +17,8 @@
+ - For multi-test-case problems, use an index pointer to walk through `data` sequentially.
+ 
+ - **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `["c3", "d4"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.
++
++- **LeetCode-style multi-value inputs**: When a LeetCode problem provides a single array argument (e.g., `A: List[int]`), the stdin may contain the array elements as space-separated integers on one or more lines. Read ALL tokens with `data = sys.stdin.read().split()` and parse them all as the array: `A = list(map(int, data))`. Do NOT assume only the first token is the input. Conversely, if the problem takes a single scalar (e.g., `N: int`), read only the first token.
+ 
+ ### Output
+ - **Collect output lines in a list** and write once at the end via `sys.stdout.write("\n".join(out))` rather than printing incrementally. This reduces I/O overhead, especially for large output.
+@@ -63,6 +65,37 @@
+ - Derive quotient parity from dividend parity and remainder parity: `q_parity = k_parity ^ (r & 1)`
+ 
+ ### Greedy Matching by Complementary Signatures
++
++### GCD Reduction for Common Divisor Problems
++When asked to find a number that divides all elements of an array, compute the GCD of all elements. If GCD > 1, the answer is the smallest prime factor of the GCD (found by trial division up to √GCD). If GCD == 1, no common divisor > 1 exists.
++```python
++import math
++g = 0
++for x in arr:
++    g = math.gcd(g, x)
++if g > 1:
++    ans = g
++    d = 2
++    while d * d <= g:
++        if g % d == 0:
++            ans = d
++            break
++        d += 1
++else:
++    ans = -1
++```
++
++### Counter-Based Multiset Difference
++When comparing two lists where elements may have duplicates (e.g., finding which element was removed), use `collections.Counter` instead of sets. Iterate over the larger Counter's items and find the key whose count differs:
++```python
++from collections import Counter
++ca, cb = Counter(a), Counter(b)
++for k, v in ca.items():
++    if v != cb.get(k, 0):
++        removed = k
++        break
++```
++This correctly handles cases where the same value appears multiple times and only one instance is removed.
+ When pairing items such that their combination satisfies a constraint (e.g., two bracket sequences concatenate to a valid sequence):
+ 1. Reduce each item to a numeric signature (e.g., unmatched open count or unmatched close count).
+ 2. Discard items that can never participate in a valid pair (both open and close unmatched).
+@@ -137,8 +170,10 @@
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+ - **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
+-- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).
++- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by hand, computing the expected output step-by-step. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Switch to a brute-force simulation or a different algorithmic approach. Common errors include: off-by-one in loop bounds, incorrect inequality direction (strict vs non-strict), missing edge cases (n=1, empty input), algebraic simplifications that lose information, and overlooking constraints. When a problem involves simulation with stacking effects or time-based events, simulate the first few steps explicitly rather than relying on a closed-form formula. If a greedy approach fails on any example, immediately switch to a more robust method (e.g., DP, simulation with correct state, or brute-force enumeration if the search space is small enough).
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
++- **Final Verification Pass**: After filling, assigning, or modifying values in a grid/array, do a separate pass to verify all constraints hold (e.g., strictly increasing rows/columns, no overlaps, all values in range) before outputting the answer. This catches bugs in the assignment logic that might otherwise produce silently wrong results.
++
+ - **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.
+
+# step_0007 from step_0004: reject
+--- step_0004
++++ step_0007
+@@ -121,6 +121,19 @@
+         dp[j] = (dp[j] + dp[j-1] * weight) % MOD
+ ```
+ When processing items grouped by a key (e.g., edges sorted by weight) where updates within a group must not affect each other, collect updates in a temporary list and apply them only after the entire group is processed:
++
++### In-Place DP State Update Safety
++When updating a DP array in-place (e.g., `dp[i] = f(dp[i-1], dp[i+1])`), you MUST snapshot the previous state before modifying it. Reading from array positions that have already been overwritten in the current iteration is a common source of silent logic errors. Use a temporary copy or tuple unpacking to hold the previous iteration's values:
++```python
++# WRONG: dp[0] is overwritten, then dp[1] reads the NEW dp[0]
++dp[0] = dp[1] + dp[2]
++dp[1] = dp[0] + dp[2]  # reads new dp[0], not old
++
++# CORRECT: snapshot all values first
++a, e, i, o, u = dp  # tuple unpacking captures old values
++dp[0] = (e + i + u) % MOD
++dp[1] = (a + i) % MOD  # reads old 'a', not new dp[0]
++```
+ ```python
+ updates = []
+ for k in range(i, j):  # same-weight group
+@@ -136,8 +149,10 @@
+ - **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
++
++- **Complexity Budget Check**: Before committing to an approach, multiply the input size by your algorithm's complexity factor. For Python, ~10^7 operations per second is a safe budget. If n=10^5 and your approach is O(n^2), that's 10^10 operations — it WILL timeout. If you cannot find an O(n log n) or O(n) approach, look for structural simplifications (e.g., prefix/suffix arrays, difference arrays, sliding windows) that reduce the complexity.
+ - **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
+-- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).
++- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by hand, computing the expected output step-by-step. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Switch to a brute-force simulation or a different algorithmic approach. Common errors include: off-by-one in loop bounds, incorrect inequality direction (strict vs non-strict), missing edge cases (n=1, empty input), algebraic simplifications that lose information, and overlooking constraints. When a problem involves simulation with stacking effects or time-based events, simulate the first few steps explicitly rather than relying on a closed-form formula. If a greedy approach fails on any example, immediately switch to a more robust method (e.g., DP, simulation with correct state, or brute-force enumeration if the search space is small enough).
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
+
+# step_0008 from step_0004: accept_new_best
+--- step_0004
++++ step_0008
+@@ -17,6 +17,8 @@
+ - For multi-test-case problems, use an index pointer to walk through `data` sequentially.
+ 
+ - **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `["c3", "d4"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.
++
++- **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.
+ 
+ ### Output
+ - **Collect output lines in a list** and write once at the end via `sys.stdout.write("\n".join(out))` rather than printing incrementally. This reduces I/O overhead, especially for large output.
+@@ -133,11 +135,13 @@
+ ## Common Pitfalls Checklist
+ - **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.
+ - **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `["ana"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.
++
++- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.
+ - **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+ - **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
+-- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples. Pay special attention to ordering rules (e.g., priority queues, tie-breaking), mathematical definitions (e.g., proper factors exclude 1 and the number itself unless specified), and simulation state transitions. If the output does not match, debug the core logic before submitting. Do not assume complex algebraic shortcuts are correct without verification. If a greedy approach fails on an example, switch to a more robust method (e.g., DP, simulation with correct state).
++- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Common errors: (1) Oversimplified greedy that ignores a constraint (e.g., assuming max degree equals max antimatching without checking if all edges share a common vertex). (2) Incorrect split point assumption (e.g., assuming `t = s + s'` splits at `len(t)//2` when `s'` is derived by removing specific characters from `s`, so the split point depends on the count of those characters). (3) Wrong direction priority for lexicographic minimization (e.g., trying 'D' before 'L' when 'D' < 'L' alphabetically but 'L' should be tried first if it leads to a valid path). When a greedy or closed-form approach fails on any example, immediately switch to a more robust method (DP, simulation, or brute-force if the search space is small).
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
+
+# step_0009 from step_0008: accept_new_best
+--- step_0008
++++ step_0009
+@@ -109,11 +109,77 @@
+ 
+ Always check constraints to confirm the search space is tractable before committing to brute force.
+ When counting pairs/substrings where validity depends only on the endpoints' categories (e.g., start ≠ end), the answer is the product of category counts rather than an O(n²) enumeration:
++
++### Total Minus Violations (Complementary Counting)
++When counting combinations that satisfy a primary constraint but must NOT satisfy a secondary constraint, compute the total satisfying the primary constraint via a simple formula, then subtract those that also violate the secondary constraint:
++1. Compute the total valid under the primary constraint (e.g., all triples with distinct colors = `count_R * count_G * count_B`).
++2. Enumerate only the violations of the secondary constraint (e.g., equally-spaced triples where `j - i == k - j`).
++3. Answer = total - violations.
++This avoids O(n³) enumeration when the violation set is sparse or has structure (e.g., O(n²) or O(n log n) to enumerate violations).
++```python
++total = cnt['R'] * cnt['G'] * cnt['B']  # all distinct-color triples
++bad = 0
++for j in range(1, n - 1):  # only equally-spaced triples
++    d = 1
++    while j - d >= 0 and j + d < n:
++        if s[j-d] != s[j] and s[j] != s[j+d] and s[j-d] != s[j+d]:
++            bad += 1
++        d += 1
++ans = total - bad
++```
+ ```python
+ ans = count_0 * count_1  # pairs where endpoints differ
+ ```
+ 
+ ### Space-Optimized 1D DP (Knapsack Style)
++
++### Binary Search on Answer with Greedy Feasibility
++When asked to find the minimum/maximum value satisfying a monotonic condition, binary search on the answer and verify feasibility with a linear or greedy check. If the problem asks "find the minimum day/step/cost such that X is possible," and feasibility is monotonic (if day `d` works, day `d+1` also works), use binary search:
++```python
++lo, hi = 1, n
++ans = -1
++while lo <= hi:
++    mid = (lo + hi) // 2
++    if feasible(mid):  # greedy check: can we achieve goal by day `mid`?
++        ans = mid
++        hi = mid - 1
++    else:
++        lo = mid + 1
++```
++The feasibility check is often a single-pass greedy simulation (e.g., scan days, accumulate preparation credits, spend them on exam days). This converts an O(n²) search into O(n log n).
++
++### Bitmask Subset DP for Small Category Counts
++When the number of distinct categories is small (≤ ~20) and you need to find an optimal ordering of categories, use DP over bitmask subsets. Precompute pairwise costs between categories, then:
++```python
++dp = [INF] * (1 << m)
++dp[0] = 0
++for mask in range(1 << m):
++    for c in range(m):
++        if not (mask & (1 << c)):
++            dp[mask | (1 << c)] = min(dp[mask | (1 << c)], dp[mask] + cost[c][mask])
++```
++`cost[c][mask]` = cost of placing category `c` after all categories in `mask` (e.g., inversion count). Complexity is O(m · 2^m), feasible for m ≤ 20.
++
++### Simulation with Cycle Detection
++When a process transforms state deterministically and the state space is bounded (e.g., values < 100²), simulate step-by-step while tracking visited states in a set. Stop when you revisit a state (cycle detected) or can no longer proceed. Track the optimal value encountered and the step count at which it was achieved:
++```python
++visited = set()
++visited.add((a, b))
++best_val, best_step = start_val, 0
++step = 0
++while True:
++    # apply transformation to get (next_a, next_b)
++    step += 1
++    val = next_a * 100 + next_b
++    if val > best_val:
++        best_val, best_step = val, step
++    if (next_a, next_b) in visited:
++        break
++    visited.add((next_a, next_b))
++```
++
++### Telescoping Sum Simplification
++When a problem involves a sum of differences between adjacent terms (e.g., `(x₁-x₂)+(x₂-x₃)+...+(xₙ₋₁-xₙ)`), expand and cancel: the result telescopes to `x₁ - xₙ`. Only the boundary terms matter. Before implementing complex logic, check whether the objective function simplifies to a boundary-only expression. This applies to sums of consecutive differences, running sums with cancellation, and similar telescoping structures.
+ When a DP transition uses `dp[i][j] = dp[i-1][j] + dp[i-1][j-1] * w`, use a 1D array and iterate `j` **descending** to avoid overwriting values from the previous iteration:
+ ```python
+ dp = [0] * (m + 1)
+@@ -141,7 +207,7 @@
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+ - **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
+-- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. Common errors: (1) Oversimplified greedy that ignores a constraint (e.g., assuming max degree equals max antimatching without checking if all edges share a common vertex). (2) Incorrect split point assumption (e.g., assuming `t = s + s'` splits at `len(t)//2` when `s'` is derived by removing specific characters from `s`, so the split point depends on the count of those characters). (3) Wrong direction priority for lexicographic minimization (e.g., trying 'D' before 'L' when 'D' < 'L' alphabetically but 'L' should be tried first if it leads to a valid path). When a greedy or closed-form approach fails on any example, immediately switch to a more robust method (DP, simulation, or brute-force if the search space is small).
++- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
+
+# step_0010 from step_0009: reject
+--- step_0009
++++ step_0010
+@@ -19,6 +19,8 @@
+ - **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `["c3", "d4"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.
+ 
+ - **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.
++
++- **LeetCode-style grid/matrix inputs**: When a LeetCode problem takes a 2D grid (e.g., `obstacleGrid: List[List[int]]`), the stdin typically contains the grid rows as space-separated integers, one row per line, WITHOUT prepended dimensions. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line as a row: `grid = [list(map(int, line.split())) for line in lines if line.strip()]`. Do NOT assume `m` and `n` are given on the first line unless the problem explicitly states so.
+ 
+ ### Output
+ - **Collect output lines in a list** and write once at the end via `sys.stdout.write("\n".join(out))` rather than printing incrementally. This reduces I/O overhead, especially for large output.
+@@ -207,8 +209,11 @@
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+ - **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
+-- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.
++- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. (6) Wrong traversal direction for pattern generation (e.g., zigzag/anti-diagonal fill — verify which direction each diagonal goes by checking specific values in the example). (7) Incomplete state tracking — when a process has multiple interacting phases (e.g., cutting leaves in rounds where new leaves appear), simulate all rounds rather than assuming a single pass suffices. (8) Off-by-one errors in derived formulas — verify the formula against ALL examples; if it matches some but not all, re-examine for missing constants or offsets (e.g., distance from floor `f` to origin is `f - 1` if origin is floor `1`, not `f`). When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
++- **Implement and Test a Brute-Force Baseline First**: When the problem has small constraints or a straightforward brute-force solution (even if too slow for full marks), implement and test it FIRST before attempting an optimized approach. This verifies your understanding of the problem and provides a reference to check your optimized solution against. Do NOT spend excessive time reasoning about the optimal approach without writing any code — a working brute-force solution that passes small cases is better than an unfinished optimized solution that crashes.
++- **Time-Box Your Reasoning**: If you have spent significant reasoning exploring multiple approaches without converging on a solution, STOP and implement the simplest correct approach you can think of, even if it is O(n^2) or brute-force. A correct but slow solution that passes small test cases is strictly better than an incomplete or crashing solution. You can optimize later if needed.
++
+ - **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.
+
+# step_0011 from step_0009: reject
+--- step_0009
++++ step_0011
+@@ -200,10 +200,13 @@
+ 
+ ## Common Pitfalls Checklist
+ - **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.
+-- **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `["ana"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.
+-
+-- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.
+-- **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.
++- **LeetCode-style Output Format (CRITICAL)**: When a problem provides a LeetCode-style scaffold (e.g., `class Solution`), the expected output format is almost always the Python `repr()` of the return value, wrapped in brackets. Before writing output, check the expected output in the examples:
++  - **Single integer**: If expected output is `[3]` or `[9]`, output `print(f'[{result}]')`, NOT `print(result)`.
++  - **Boolean**: If expected output is `[True]` or `[False]`, output `print(f'[{result}]')` (Python capitalized). If expected is `true`/`false` (lowercase), output `print('true' if result else 'false')`.
++  - **String**: If expected output is `["bab"]` or `['x']`, output `print('[' + repr(result) + ']')`.
++  - **List of integers**: If expected output is `[1,2,3]`, output `print('[' + ','.join(map(str, result)) + ']')`.
++  - **List of strings**: If expected output is `["ana","bx"]`, output `print('[' + ','.join(repr(s) for s in result) + ']')`.
++  - **Default rule**: If the problem has a `class Solution` scaffold and the expected output has brackets, ALWAYS wrap your output in brackets matching the `repr()` format. When in doubt, use `print(repr(result))`.
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+ - **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
+@@ -211,4 +214,27 @@
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
++- **Keep Code Concise — Avoid Truncation**: Your output is limited in length. If your reasoning is too long, the code block will be truncated mid-line, causing a SyntaxError and zero score. Keep reasoning brief (under ~200 words). Prefer simple, direct implementations over long derivations with inline comments. If a problem requires complex math, state the key formula in 1-2 lines and implement it directly — do not derive it step-by-step in the response. A short correct solution always beats a long incomplete one.
++- **Integer vs Float Output**: When the problem asks for a number and all inputs are integers, check whether the expected output is an integer (e.g., `0`, `1`) rather than a float (e.g., `0.0`, `1.0`). If the answer is mathematically an integer, print it as an integer: `print(int(result))` or `print(result)` if result is already an int. Only use float formatting when the problem explicitly requires decimal output or the answer can be non-integer.
++- **Implement Brute-Force Baseline First**: When the problem has small constraints or a straightforward brute-force solution (even if too slow for full marks), implement and test it FIRST before attempting an optimized approach. This verifies your understanding of the problem and provides a reference to check your optimized solution against. A working brute-force solution that passes small cases is better than an unfinished optimized solution that crashes or produces wrong answers.
++- **Time-Box Your Reasoning**: If you have spent significant reasoning exploring multiple approaches without converging on a solution, STOP and implement the simplest correct approach you can think of, even if it is O(n^2) or brute-force. A correct but slow solution that passes small test cases is strictly better than an incomplete or crashing solution.
++- **Verify Greedy Choice Against All Examples**: Before committing to a greedy or heuristic approach (e.g., alternating placement, picking local optimum), manually trace it on ALL provided examples. If the greedy choice is ambiguous at any step (e.g., two options seem equally good), the greedy is likely wrong — switch to a more robust method (DP, brute-force for small n, or exhaustive search). Common greedy failures: (1) Alternating-index placement that ignores wrap-around adjacency. (2) Choosing the larger/smaller dimension without checking feasibility against the previous choice. (3) Assuming a simple sort-and-place strategy works for circular arrangements.
++
+ - **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.
++
++### Iterative Tree DP (Avoid Recursion)
++For tree DP on large trees (n up to 3·10⁵), use iterative DFS with an explicit stack to build a traversal order, then process nodes in reverse order (leaves to root). This avoids Python's recursion limit and is often faster:
++```python
++parent = [0] * (n + 1)
++order = []
++visited = [False] * (n + 1)
++stack = [1]; visited[1] = True
++while stack:
++    v = stack.pop(); order.append(v)
++    for u in adj[v]:
++        if not visited[u]:
++            visited[u] = True; parent[u] = v; stack.append(u)
++# Process in reverse (bottom-up)
++for v in reversed(order):
++    # compute dp[v] from children (u where parent[u] == v)
++```
+
+# step_0012 from step_0009: reject
+--- step_0009
++++ step_0012
+@@ -179,6 +179,66 @@
+ ```
+ 
+ ### Telescoping Sum Simplification
++
++### Prefix Sum for Range Queries
++When answering multiple range-sum queries (e.g., sum of elements from index Q1 to Q2), precompute a prefix sum array in O(n) and answer each query in O(1): `prefix[i] = prefix[i-1] + a[i]`, then `sum(l, r) = prefix[r] - prefix[l-1]`. This converts O(n) per query to O(1). Handle queries where Q1 > Q2 by normalizing: `l, r = min(q1, q2), max(q1, q2)`.
++
++### Interval Overlap Feasibility Check
++When checking whether two ranges [lo1, hi1] and [lo2, hi2] can simultaneously be satisfied (e.g., total weight falls in both a computed range and a given range), test for overlap: ranges overlap iff `lo1 <= hi2 and lo2 <= hi1`. This avoids enumerating all possible values. Common application: each item has range [a-b, a+b], total range is [n*(a-b), n*(a+b)], check if this overlaps with the target range [c-d, c+d].
++
++### Modular Inverse and Combinatorial Sums
++When computing sums involving binomial coefficients modulo a prime, use Fermat's little theorem for modular inverse: `inv(x) = pow(x, MOD-2, MOD)`. Compute C(n, k) iteratively: `C(n, k+1) = C(n, k) * (n-k) * inv(k+1) % MOD`. For sums of the form `S = sum_{j=0}^{K} C(n, j) * w^j`, iterate j from 0 to K, maintaining running `comb` and `pow_w` values. **Guard degenerate cases** before computing inverses: if a parameter value makes the inverse undefined (e.g., M-1 = 0 when M=1), handle that case separately before the general formula.
++
++### Bit-Decomposition for Pairwise XOR/AND/OR Sums
++When computing `sum of f(A_i, A_j)` over all pairs where `f` is a bitwise operation (XOR, AND, OR), decompose by bit position. For each bit `k`, count how many numbers have bit `k` set (`cnt1`). The contribution of bit `k` to the XOR pair sum is `cnt1 * (n - cnt1) * 2^k` (pairs where exactly one has the bit set). Sum contributions over all bits, applying modular arithmetic per bit:
++```python
++for k in range(60):
++    cnt1 = sum(1 for x in a if x & (1 << k))
++    cnt0 = n - cnt1
++    total = (total + cnt0 * cnt1 % MOD * pow(2, k, MOD)) % MOD
++```
++This reduces O(n^2) pairwise computation to O(n * bits).
++
++### Sort + Single-Pass Adjacent Scan
++When finding the minimum difference between any pair of elements (or counting pairs with minimum difference), sort the array first. The minimum difference is always between adjacent elements in sorted order. Scan adjacent pairs in one pass, tracking the running minimum and count:
++```python
++a.sort()
++min_dist = a[1] - a[0]
++count = 1
++for i in range(1, n - 1):
++    d = a[i + 1] - a[i]
++    if d < min_dist:
++        min_dist = d
++        count = 1
++    elif d == min_dist:
++        count += 1
++```
++This converts an O(n^2) all-pairs comparison into O(n log n).
++
++### Set-Based Structural Validation
++When validating whether a set of points/elements matches an expected structural pattern (e.g., a 3x3 grid with center removed), use set operations:
++1. Extract distinct coordinate values and check they match the expected count (e.g., exactly 3 distinct x-values and 3 distinct y-values).
++2. Build the expected set of all required points.
++3. Verify every expected point exists in the input set and any excluded point does NOT exist.
++```python
++s = set(pts)
++for i in range(3):
++    for j in range(3):
++        if (i, j) == excluded: continue
++        if (xs[i], ys[j]) not in s: return False
++if excluded_point in s: return False
++```
++This is O(n) with hash sets and avoids complex geometric reasoning.
++
++### Split-Point Enumeration for Partition Problems
++When an array must be partitioned into a prefix and suffix such that different properties hold in each part (e.g., prefix keeps all 0s, suffix keeps all 1s), iterate over all n+1 split points. For each split point `i`, count valid elements in `s[0:i]` (matching prefix property) plus valid elements in `s[i:n]` (matching suffix property), and take the maximum:
++```python
++best = 0
++for i in range(n + 1):
++    cnt = sum(1 for j in range(i) if s[j] == 0) + sum(1 for j in range(i, n) if s[j] == 1)
++    best = max(best, cnt)
++```
++This is O(n^2) for small n, or O(n) with prefix sums for larger n. It handles the boundary cases (i=0: all suffix, i=n: all prefix) naturally.
+ When a problem involves a sum of differences between adjacent terms (e.g., `(x₁-x₂)+(x₂-x₃)+...+(xₙ₋₁-xₙ)`), expand and cancel: the result telescopes to `x₁ - xₙ`. Only the boundary terms matter. Before implementing complex logic, check whether the objective function simplifies to a boundary-only expression. This applies to sums of consecutive differences, running sums with cancellation, and similar telescoping structures.
+ When a DP transition uses `dp[i][j] = dp[i-1][j] + dp[i-1][j-1] * w`, use a 1D array and iterate `j` **descending** to avoid overwriting values from the previous iteration:
+ ```python
+@@ -203,6 +263,8 @@
+ - **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `["ana"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.
+ 
+ - **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.
++- **String return value LeetCode output**: When a LeetCode problem returns a string (e.g., `def convert(self, s: str, ...) -> str`) and the expected output shows `['"PAHNAPLSIIGYIR"']` or `['x']`, you MUST output the bracketed repr format: `print('[' + repr(result) + ']')`. Do NOT print the raw string. The expected format wraps the string in Python `repr()` (with quotes) inside square brackets.
++- **General LeetCode output rule**: If the problem has a `class Solution` scaffold, the expected output is almost always the Python `repr()` of the return value, wrapped in brackets. When in doubt, use `print(repr(result))` or match the exact bracketed format shown in the examples.
+ - **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+@@ -211,4 +273,7 @@
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
++- **Implement Brute-Force Baseline First**: When the problem has small constraints or a straightforward brute-force solution (even if too slow for full marks), implement and test it FIRST before attempting an optimized approach. This verifies your understanding of the problem and provides a reference to check your optimized solution against. A working brute-force solution that passes small cases is better than an unfinished optimized solution that crashes.
++- **Time-Box Your Reasoning**: If you have spent significant reasoning exploring multiple approaches without converging on a solution, STOP and implement the simplest correct approach you can think of, even if it is O(n^2) or brute-force. A correct but slow solution that passes small test cases is strictly better than an incomplete or crashing solution.
++
+ - **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.
+
+# step_0013 from step_0009: reject
+--- step_0009
++++ step_0013
+@@ -73,6 +73,33 @@
+ 5. Self-complementary items (signature 0) pair among themselves: `count_0 // 2`.
+ 
+ ### Phase-Tracking State Machine
++
++### Stack-Based Pattern Removal
++
++### Extremal Dominance in Games
++
++### Running Remainder for Sequential Capacity Problems
++When items are placed into fixed-capacity containers (e.g., pages, buckets) across multiple groups/days, and leftover capacity carries over, track only the running remainder instead of simulating each container:
++```python
++rem = 0
++for x in items:
++    total = rem + x
++    turns = total // capacity
++    rem = total % capacity
++    out.append(turns)
++```
++This computes per-group overflow (page turns, bucket fills) in O(n) without tracking individual containers.
++In competitive games where each player holds a set of items and the player with the larger item wins each round (items are reusable), the player holding the global maximum item always wins. Since the maximum item can be replayed every turn and never lost, that player captures all opponent items eventually. The answer reduces to comparing who holds `max(all_items)` — no game simulation needed.
++When a problem requires repeatedly removing a fixed-length substring or pattern from a string (e.g., remove all "abc" substrings, re-scanning after each removal), use a single-pass stack instead of repeated string scanning. After pushing each character, check if the top of the stack matches the target pattern; if so, pop those elements:
++```python
++stack = []
++for ch in s:
++    stack.append(ch)
++    if len(stack) >= 3 and stack[-3] == 'a' and stack[-2] == 'b' and stack[-1] == 'c':
++        stack.pop(); stack.pop(); stack.pop()
++result = ''.join(stack)
++```
++This is O(n) and handles nested/cascading removals correctly in a single pass.
+ When validating a sequence that must pass through ordered phases (e.g., strictly increasing → constant → strictly decreasing), use sequential `while` loops that advance a shared index. Each loop handles one phase; if the index reaches the end after all phases, the sequence is valid:
+ ```python
+ i = 0
+
+# step_0014 from step_0009: reject
+--- step_0009
++++ step_0014
+@@ -19,6 +19,8 @@
+ - **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `["c3", "d4"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.
+ 
+ - **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.
++
++- **LeetCode-style array + scalar inputs**: When a LeetCode problem takes an array and a scalar (e.g., `cardPoints: List[int], k: int` or `nums: List[int], S: int`), the stdin typically contains ONLY the array elements followed by the scalar, with NO length prefix. Read all tokens: `data = sys.stdin.read().split()`, then `arr = list(map(int, data[:-1]))` and `scalar = int(data[-1])`. Do NOT assume `data[0]` is the array length — it is the first array element. A common crash is `n = int(data[0])` followed by reading `n` elements, which misparses the input and causes an index error on the scalar.
+ 
+ ### Output
+ - **Collect output lines in a list** and write once at the end via `sys.stdout.write("\n".join(out))` rather than printing incrementally. This reduces I/O overhead, especially for large output.
+@@ -202,7 +204,7 @@
+ - **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.
+ - **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `["ana"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.
+ 
+-- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.
++- **Single-value LeetCode output (CRITICAL)**: When a problem has a `class Solution` scaffold, the expected output is almost ALWAYS the Python `repr()` of the return value, wrapped in brackets. For a single integer: `print(f'[{result}]')` (e.g., `print(2)` is wrong when expected is `[2]`). For a single string: `print('[' + repr(result) + ']')`. For a boolean: `print('[' + str(result) + ']')` (Python capitalized `True`/`False`). Do NOT print the raw value. This is the #1 most common output format error — when in doubt with a LeetCode scaffold, ALWAYS wrap in brackets.
+ - **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+
+# step_0015 from step_0009: accept_new_best
+--- step_0009
++++ step_0015
+@@ -65,6 +65,18 @@
+ - Derive quotient parity from dividend parity and remainder parity: `q_parity = k_parity ^ (r & 1)`
+ 
+ ### Greedy Matching by Complementary Signatures
++
++### Mapping Array for Batch Operations on Small Domains
++When a sequence of operations (e.g., swaps, replacements) is applied to elements from a small fixed domain (e.g., lowercase letters, digits 0-9), maintain a direct mapping array and update it per operation, then apply the final mapping in a single pass over the data. This avoids O(n*m) repeated scanning of the full dataset:
++```python
++mapping = {chr(ord('a') + i): chr(ord('a') + i) for i in range(26)}
++for x, y in operations:
++    for c in mapping:
++        if mapping[c] == x: mapping[c] = y
++        elif mapping[c] == y: mapping[c] = x
++result = ''.join(mapping[c] for c in data_string)
++```
++This is O(domain_size * num_operations + data_size) instead of O(num_operations * data_size).
+ When pairing items such that their combination satisfies a constraint (e.g., two bracket sequences concatenate to a valid sequence):
+ 1. Reduce each item to a numeric signature (e.g., unmatched open count or unmatched close count).
+ 2. Discard items that can never participate in a valid pair (both open and close unmatched).
+@@ -211,4 +223,6 @@
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
++- **Time-Box Your Reasoning — Write Code Early**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing NO code and scoring zero. Keep reasoning concise (under ~150 words). If the problem is complex, state the key insight in 1-2 sentences and immediately write a working solution — even if it is brute-force or O(n^2). A correct but slow solution that passes small cases is strictly better than an incomplete solution that never gets written. Do NOT derive step-by-step proofs in your response.
++
+ - **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.
+
+# step_0016 from step_0015: reject
+--- step_0015
++++ step_0016
+@@ -173,6 +173,83 @@
+ `cost[c][mask]` = cost of placing category `c` after all categories in `mask` (e.g., inversion count). Complexity is O(m · 2^m), feasible for m ≤ 20.
+ 
+ ### Simulation with Cycle Detection
++
++### Batch-Round Simulation with Shrinking Item Set
++When a cyclic process (e.g., visiting booths in a circle) repeats over items but some items become unaffordable/unusable each round, avoid simulating every individual step. Instead, each iteration: (1) filter to only usable items, (2) compute their sum, (3) use integer division to skip full rounds at once (`rounds = T // s`), (4) do one partial pass for the remainder. Repeat until no items remain. This converges in O(n log n) because each iteration either removes an item or completes multiple rounds:
++```python
++while T > 0:
++    a = [x for x in a if x <= T]
++    if not a: break
++    s = sum(a)
++    rounds = T // s
++    result += rounds * len(a)
++    T -= rounds * s
++    for x in a:  # partial pass for remainder
++        if T >= x:
++            T -= x; result += 1
++```
++
++### Functional Graph Cycle for Zero-Sum Subsets
++When each element `i` maps to another element in a bounded range (e.g., `f(i) = i - a[i]` where constraints guarantee `1 ≤ f(i) ≤ n`), the resulting functional graph always contains a cycle. A cycle `i₁ → i₂ → ... → i_k → i₁` means `a[i₁] + ... + a[i_k]` telescopes to zero. Use visited-state tracking (0=unvisited, 1=visiting, 2=done) to find cycles in O(n):
++```python
++visited = [0] * (n + 1)
++for start in range(1, n + 1):
++    if visited[start]: continue
++    path = []
++    cur = start
++    while visited[cur] == 0:
++        visited[cur] = 1
++        path.append(cur)
++        cur = cur - a[cur]  # or whatever the mapping is
++    if visited[cur] == 1:  # found cycle
++        cycle_start = cur
++        # extract cycle nodes
++        break
++    for node in path:
++        visited[node] = 2
++```
++This applies to any problem where a bounded-range self-mapping exists and a zero-sum or self-consistent subset is needed.
++
++### Divisor Enumeration via Square Root
++To find the largest (or smallest) divisor of N satisfying a constraint, iterate `i` from 1 to `√N`. For each `i` that divides N, check both `i` and `N//i` as candidates. This finds all divisors in O(√N) time:
++```python
++best = 1
++i = 1
++while i * i <= n:
++    if n % i == 0:
++        d1, d2 = i, n // i
++        if d1 <= limit and d1 > best:
++            best = d1
++        if d2 <= limit and d2 > best:
++            best = d2
++    i += 1
++```
++Common applications: maximize GCD of a distribution (largest divisor ≤ N/S where S = minimum sum), find smallest prime factor, or check if a number is prime.
++
++### Sliding Window Minimum DP with Monotonic Deque
++When `dp[j]` depends on `min(dp[i])` over a sliding window `[j-k, j-1]` (possibly with a category constraint like same parity), use a monotonic deque per category. The deque stores indices with non-decreasing `dp` values; the front always holds the minimum:
++```python
++from collections import deque
++win = [deque(), deque()]  # one per category (e.g., parity 0 and 1)
++for j in range(n):
++    cat = category[j]
++    dq = win[cat]
++    # Remove indices outside window [j-k, j-1]
++    while dq and dq[0] < j - k:
++        dq.popleft()
++    if j < k:  # base case: first jump can reach any cell in [0, k-1]
++        dp[j] = 1
++    elif dq:
++        dp[j] = dp[dq[0]] + 1
++    else:
++        dp[j] = INF  # unreachable
++    # Insert j into deque, maintaining monotonic increasing by dp value
++    if dp[j] != INF:
++        while dq and dp[dq[-1]] >= dp[j]:
++            dq.pop()
++        dq.append(j)
++```
++This achieves O(n) total for problems with bounded-range transitions (e.g., jump games with step limit ≤ K).
+ When a process transforms state deterministically and the state space is bounded (e.g., values < 100²), simulate step-by-step while tracking visited states in a set. Stop when you revisit a state (cycle detected) or can no longer proceed. Track the optimal value encountered and the step count at which it was achieved:
+ ```python
+ visited = set()
+@@ -223,6 +300,6 @@
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
+-- **Time-Box Your Reasoning — Write Code Early**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing NO code and scoring zero. Keep reasoning concise (under ~150 words). If the problem is complex, state the key insight in 1-2 sentences and immediately write a working solution — even if it is brute-force or O(n^2). A correct but slow solution that passes small cases is strictly better than an incomplete solution that never gets written. Do NOT derive step-by-step proofs in your response.
++- **Time-Box Your Reasoning — Write Code Early (CRITICAL)**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing TRUNCATED code that crashes with SyntaxError and scores ZERO. Keep reasoning under 100 words. State the key insight in 1-2 sentences and IMMEDIATELY write a working solution. Prefer a short brute-force or O(n^2) solution over a long optimized one — a correct but slow solution that passes small cases is strictly better than truncated code. Do NOT derive step-by-step proofs or explore multiple approaches in your response.
+ 
+ - **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.
+
+# step_0017 from step_0015: reject
+--- step_0015
++++ step_0017
+@@ -19,6 +19,8 @@
+ - **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `["c3", "d4"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.
+ 
+ - **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.
++
++- **LeetCode-style multi-array inputs**: When a LeetCode problem takes multiple array arguments (e.g., `startTime: List[int], endTime: List[int], profit: List[int]`), the stdin typically contains each array on a separate line as space-separated integers, with NO length prefix. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line: `arr1 = list(map(int, lines[0].split()))`, `arr2 = list(map(int, lines[1].split()))`, etc. Do NOT assume `data[0]` is the array length — it is the first element. A common crash is reading all tokens with `.split()` and then guessing how to split them into arrays, which misparses multi-line inputs.
+ 
+ ### Output
+ - **Collect output lines in a list** and write once at the end via `sys.stdout.write("\n".join(out))` rather than printing incrementally. This reduces I/O overhead, especially for large output.
+@@ -212,6 +214,9 @@
+ 
+ ## Common Pitfalls Checklist
+ - **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.
++
++- **Integer vs Float Output**: When the expected output is a plain integer (e.g., `72090`, not `72090.0000`), print it as an integer: `print(int(ans))` or `print(ans)`. Only apply float formatting (`{:.4f}`) when the problem explicitly requires decimal output or the answer can be non-integer. If the problem says "output to within X decimal digits" but the answer is mathematically an integer, printing the integer is usually accepted — but match the example format exactly.
++- **Float Precision Matching**: When the problem specifies a precision tolerance (e.g., `10^{-9}`) and the examples show a specific number of decimal places (e.g., `0.125`, `1.000000000000`), match the example format exactly. If the example shows 12 decimal places, use `f"{result:.12f}"`. If the example shows fewer places (e.g., `0.125`), use `print(result)` or match the exact format. Do NOT print more decimal places than the expected output shows when the checker does exact string comparison.
+ - **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `["ana"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.
+ 
+ - **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.
+
+# step_0018 from step_0015: reject
+--- step_0015
++++ step_0018
+@@ -219,10 +219,10 @@
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+ - **Edge Cases**: Handle edge cases such as n=0, n=1, maximum constraints, and negative values explicitly.
+-- **Algorithm Verification (Mandatory)**: Before writing code, manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step on paper. If your formula or greedy logic does not match ANY example output, it is WRONG — do not submit it. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. When a greedy or closed-form approach fails on any example, immediately switch to a more robust method.
++- **Algorithm Verification (Mandatory — Do Not Skip)**: Before writing code, you MUST manually trace your core algorithm against ALL provided examples by computing the expected output step-by-step. Write down the intermediate values for each example. If your formula, greedy, or closed-form logic does not match ANY example output, it is WRONG — do not submit it. **If you notice a mismatch while reasoning, STOP immediately and switch to a different approach.** Do NOT submit a formula you already know is wrong. **Do NOT reverse-engineer a formula from examples** (e.g., guessing `m^(n-1)` from 3 data points) — this is almost always wrong. Instead, derive the formula from first principles or use a robust algorithm (DP, simulation, or brute-force if the search space is small). Common errors: (1) Oversimplified greedy that ignores a constraint. (2) Incorrect split point assumption. (3) Wrong direction priority for lexicographic minimization. (4) Missing edge cases — explicitly test n=0, n=1, and boundary values (e.g., all zeros, all identical elements) against your formula before committing. (5) Using `abs(diff)` per element instead of tracking cumulative prefix balance for adjacent-move problems. (6) Incorrect mathematical identity or decomposition — verify any algebraic identity (e.g., Fibonacci, modular arithmetic) on small cases before using it. (7) Wrong game-theory parity analysis — when players remove items alternately and the winner depends on a parity condition, trace through who controls the last move and what parity they can force, considering both odd and even item counts. (8) Wrong mapping of problem entities to code variables (e.g., confusing which lane goes to which part in a traffic simulation — re-read the problem statement carefully for the exact relationship). When a greedy or closed-form approach fails on any example, immediately switch to a more robust method (DP, simulation, or brute-force).
+ - **Validate Recursive Formulas**: When deriving a recurrence (e.g., `dp[i] = f(dp[j])`), verify that the state `j` fully captures all necessary information. If the transition depends on more than just `dp[j]` (e.g., the specific path taken, or a range of values), the recurrence is incomplete and will produce wrong results. Trace through a small example to confirm the recurrence holds.
+ - **Pre-Submission Checklist**: Before writing the final code block, explicitly verify: (1) Trace the algorithm on ALL provided examples and confirm outputs match exactly. (2) State the time complexity and confirm it fits within constraints (e.g., n=2*10^5 requires O(n log n) or better, not O(n^2)). (3) Scan the code for any variable used before assignment or defined in a different function scope. (4) Confirm all helper functions and data structures (e.g., inverse arrays, adjacency lists) are initialized before use.
+ 
+-- **Time-Box Your Reasoning — Write Code Early**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing NO code and scoring zero. Keep reasoning concise (under ~150 words). If the problem is complex, state the key insight in 1-2 sentences and immediately write a working solution — even if it is brute-force or O(n^2). A correct but slow solution that passes small cases is strictly better than an incomplete solution that never gets written. Do NOT derive step-by-step proofs in your response.
++- **Time-Box Your Reasoning — Write Code Early (CRITICAL)**: Your output is length-limited. If you spend too many tokens on reasoning, you will run out of budget before writing the code block, producing TRUNCATED code that crashes with SyntaxError and scores ZERO. Keep reasoning under 100 words. State the key insight in 1-2 sentences and IMMEDIATELY write a working solution. Prefer a short brute-force or O(n^2) solution over a long optimized one — a correct but slow solution that passes small cases is strictly better than truncated code. Do NOT derive step-by-step proofs, explore multiple failed approaches, or repeat the same observation multiple times in your response. Once you have a working approach, write the code.
+ 
+ - **Line-based parsing for mixed-type rows**: When input rows contain integers followed by a string with spaces (e.g., `1 1 WhoDoesntLoveChefBook`), use `sys.stdin.read().split('\n')` to preserve line structure, then split each line individually and join the string portion: `parts = line.split(); f = int(parts[0]); p = int(parts[1]); s = ' '.join(parts[2:])`. Token-based `.split()` on the entire input loses line boundaries and merges string content across rows.
+
+# step_0019 from step_0015: reject
+--- step_0015
++++ step_0019
+@@ -19,6 +19,11 @@
+ - **Infer stdin format from examples, not scaffolds**: LeetCode-style scaffolds (e.g., `class Solution`, function signatures) do not reflect the actual stdin format. Carefully infer the input format from the provided examples. Common patterns: a single integer on one line; an array as space-separated values on one line (possibly preceded by its length); multiple arrays on separate lines. If the examples show `nums = [1,3], n = 6`, try reading all tokens and mapping them to the function parameters directly (e.g., `nums = list(map(int, data[:-1])), n = int(data[-1])`). Do not assume dimensions are prepended to grids/arrays unless explicitly shown. If the input is a list of strings (e.g., `["c3", "d4"]`), read the raw line and parse it safely (e.g., `json.loads` or manual stripping), do not use `eval()`.
+ 
+ - **LeetCode-style string arguments**: When a LeetCode problem takes string arguments (e.g., `version1: str, version2: str`), the stdin typically contains the strings on separate lines. Use `sys.stdin.read().splitlines()` or `sys.stdin.readline()` to read them, NOT `split()` which breaks strings containing spaces or dots. For a single string argument (e.g., `s: str`), read the first line with `sys.stdin.readline().strip()`. Do NOT assume a length prefix precedes the string. For two string arguments, read two separate lines.
++
++- **LeetCode-style array inputs (NO length prefix)**: When a LeetCode problem takes a single array argument (e.g., `nums: List[int]`), the stdin contains ONLY the array elements as space-separated integers, with NO length prefix. Read all tokens: `nums = list(map(int, sys.stdin.read().split()))`. Do NOT treat `data[0]` as the array length.
++- **LeetCode-style grid/matrix inputs (NO dimension prefix)**: When a LeetCode problem takes a 2D grid (e.g., `dungeon: List[List[int]]`), the stdin contains grid rows as space-separated integers, one row per line, WITHOUT `m` and `n` on the first line. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line: `grid = [list(map(int, line.split())) for line in lines if line.strip()]`. Do NOT assume dimensions are given. For a grid + list input (e.g., `graph` + `initial`), the grid rows come first, then the list on the last line.
++- **LeetCode-style multi-array inputs**: When a LeetCode problem takes multiple array arguments (e.g., `nums1: List[int], nums2: List[int]`), the stdin typically contains each array on a separate line. Read with `lines = sys.stdin.read().strip().splitlines()` and parse each line as a separate array. Do NOT assume length prefixes precede each array.
++- **LeetCode-style array + scalar inputs**: When a LeetCode problem takes an array and a scalar (e.g., `nums: List[int], p: int`), the stdin contains the array elements followed by the scalar, with NO length prefix. Read all tokens: `data = sys.stdin.read().split()`, then `arr = list(map(int, data[:-1]))` and `scalar = int(data[-1])`.
+ 
+ ### Output
+ - **Collect output lines in a list** and write once at the end via `sys.stdout.write("\n".join(out))` rather than printing incrementally. This reduces I/O overhead, especially for large output.
+@@ -214,7 +219,7 @@
+ - **Output Format**: Ensure the output format matches the expected format exactly. For floating-point numbers, if the expected output is `166.0`, do not print `166.000000` unless specified. Use `print()` without extra formatting if the problem does not specify precision.
+ - **Python Repr Output (LeetCode-style)**: Some problems expect stdout to match the Python `repr()` of the return value, not the raw value. If the expected output shows `[2]`, `[True]`, `["ana"]`, or `['x']`, use `print(repr(result))` or manually format with brackets and quotes. For a list of integers: `print('[' + ','.join(map(str, result)) + ']')`. For a list of strings: `print('[' + ','.join(repr(s) for s in result) + ']')`. For a single boolean: `print('[' + str(result) + ']')` if expected `[True]`/`[False]`, or `print(str(result))` if expected `True`/`False`.
+ 
+-- **Single-value LeetCode output**: When a LeetCode problem returns a single integer or scalar and the expected output shows it wrapped in brackets (e.g., `[9]`, `[30]`), you MUST output the bracketed format: `print(f'[{result}]')`. Do NOT print the raw value. Check the expected output format in the examples carefully — if it has brackets, include them.
++- **Single-value LeetCode output (CRITICAL — most common error)**: When a problem has a `class Solution` scaffold, the expected output is almost ALWAYS the Python `repr()` of the return value, wrapped in brackets. Before writing output, CHECK the expected output in the examples: if it shows `[9]`, `[0]`, `[1]`, `[False]`, `[True]`, you MUST output `print(f'[{result}]')` for integers/booleans, NOT `print(result)`. For a string return: `print('[' + repr(result) + ']')`. This is the #1 most common output format error — when in doubt with a LeetCode scaffold, ALWAYS wrap in brackets.
+ - **Boolean Output**: When a problem expects a boolean result, match the exact casing shown in the examples. LeetCode-style problems typically use lowercase `true`/`false`. Python `print(True)` outputs `True`/`False` (capitalized), so explicitly convert: `print('true' if result else 'false')`. If the expected output is `[True]` or `[False]`, output that exact bracketed format.
+ - **Trailing Newline**: Always emit a trailing newline. When using `sys.stdout.write()`, append `"\n"` to the final output. When using `print()`, the newline is automatic.
+ - **Efficiency**: For large inputs, ensure the solution runs within time limits. Avoid O(n^2) or higher complexity when O(n log n) or O(n) is feasible.
+
+# step_0020 from step_0015: reject
+--- step_0015
++++ step_0020
+@@ -173,6 +173,55 @@
+ `cost[c][mask]` = cost of placing category `c` after all categories in `mask` (e.g., inversion count). Complexity is O(m · 2^m), feasible for m ≤ 20.
+ 
+ ### Simulation with Cycle Detection
++
++### Segment Tree with Level-Dependent Operations
++When a sequence of 2^n elements is repeatedly combined pairwise (e.g., alternating OR/XOR layers), use a segment tree where each level applies a different operation. For point updates, update the leaf then recompute all ancestors up to the root, applying the correct operation based on the node's depth:
++```python
++size = 1 << n
++tree = [0] * (2 * size)
++# build: for level in 1..n, combine children with OR if level odd, XOR if even
++# update: set leaf, then walk up applying level-based op
++tree[size + p] = b
++idx = (size + p) // 2
++level = 1
++while idx >= 1:
++    op_is_or = (level % 2 == 1)
++    tree[idx] = (tree[2*idx] | tree[2*idx+1]) if op_is_or else (tree[2*idx] ^ tree[2*idx+1])
++    idx //= 2; level += 1
++```
++This handles m=10^5 updates in O(m·n) time.
++
++### Bounded Enumeration with Overflow Guard
++When generating all values of the form p1^a · p2^b · ... within [l, r], use nested loops with division-based overflow checks instead of multiplication checks:
++```python
++v = 1
++while v <= r:
++    w = v
++    while w <= r:
++        if w >= l: count += 1
++        if w > r // 3: break  # prevents w*3 from overflowing
++        w *= 3
++    if v > r // 2: break
++    v *= 2
++```
++The `> r // base` check before multiplying avoids integer overflow in languages with fixed-width ints and is cleaner than post-multiply comparison.
++
++### BFS + DP Over Mode State for Sequential Traversal
++When traversing targets in order on a small graph (≤ ~100 nodes) with multiple movement modes (e.g., chess pieces), precompute BFS distances from every node for each mode, then use DP tracking which mode is active:
++```python
++dp = [(0, 0)] * num_modes  # (steps, replacements) at current target
++for t in range(1, T):
++    new_dp = [(INF, INF)] * num_modes
++    for q in range(num_modes):  # ending mode
++        for p in range(num_modes):  # starting mode
++            if p == q:
++                cost = dist[p][A][B]
++            else:
++                cost = 1 + min(dist[p][A][X] + dist[q][X][B] for X in range(M))
++            new_dp[q] = min(new_dp[q], (dp[p][0] + cost, dp[p][1] + (p != q)))
++    dp = new_dp
++```
++This handles mode switches as part of the DP state, optimizing both steps and switches lexicographically.
+ When a process transforms state deterministically and the state space is bounded (e.g., values < 100²), simulate step-by-step while tracking visited states in a set. Stop when you revisit a state (cycle detected) or can no longer proceed. Track the optimal value encountered and the step count at which it was achieved:
+ ```python
+ visited = set()
+@@ -191,6 +240,49 @@
+ ```
+ 
+ ### Telescoping Sum Simplification
++
++### Difference Array with Event-Based Sweep for Range Operations
++When multiple range operations (add, multiply) are applied over positions and you need per-position final values, use a difference array or event lists instead of O(n*m) per-operation updates. For range multiply where each position's value is a product of all covering multipliers:
++1. Create event lists: `events_add[pos]` and `events_rem[pos+1]` for each range [i,j] with multiplier k.
++2. Sweep left to right, maintaining a running product. At each position, apply additions (multiply product by k) and removals (divide product by k).
++3. Accumulate per-position results during the sweep.
++```python
++events_add = [[] for _ in range(N + 2)]
++events_rem = [[] for _ in range(N + 2)]
++for i, j, k in queries:
++    events_add[i].append(k)
++    events_rem[j + 1].append(k)
++product = initial_value
++total = 0
++for r in range(1, N + 1):
++    for k in events_add[r]: product *= k
++    for k in events_rem[r]: product //= k
++    total += product
++```
++This is O(N + M) instead of O(N*M). Use Python's big integers for exact arithmetic when products are large.
++
++### 0-1 BFS on Modular State Space
++When finding shortest path under cyclic constraints (e.g., traffic lights with green/red cycles), model state as (position, time_mod_cycle). Use 0-1 BFS with a deque: transitions that stay within the same cycle (cost 0 in terms of cycle count) go to the front, transitions that cross a cycle boundary (cost 1) go to the back. This finds the minimum number of cycle crossings, from which total time is computed:
++```python
++from collections import deque
++dist = [[INF] * g for _ in range(m)]  # dist[island][time_in_cycle]
++dist[start][0] = 0
++dq = deque([(start, 0)])
++while dq:
++    pos, t = dq.popleft()
++    for nxt in neighbors(pos):
++        cost = move_cost(pos, nxt)
++        new_t = t + cost
++        if new_t < g:  # same cycle, 0-cost edge
++            if dist[pos][t] < dist[nxt][new_t]:
++                dist[nxt][new_t] = dist[pos][t]
++                dq.appendleft((nxt, new_t))
++        elif new_t == g:  # crosses cycle boundary, 1-cost edge
++            if dist[pos][t] + 1 < dist[nxt][0]:
++                dist[nxt][0] = dist[pos][t] + 1
++                dq.append((nxt, 0))
++```
++State space is O(positions × cycle_length). Total time = red_waits × (g + r) + final_time_in_cycle.
+ When a problem involves a sum of differences between adjacent terms (e.g., `(x₁-x₂)+(x₂-x₃)+...+(xₙ₋₁-xₙ)`), expand and cancel: the result telescopes to `x₁ - xₙ`. Only the boundary terms matter. Before implementing complex logic, check whether the objective function simplifies to a boundary-only expression. This applies to sums of consecutive differences, running sums with cancellation, and similar telescoping structures.
+ When a DP transition uses `dp[i][j] = dp[i-1][j] + dp[i-1][j-1] * w`, use a 1D array and iterate `j` **descending** to avoid overwriting values from the previous iteration:
+ ```python

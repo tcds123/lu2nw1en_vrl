@@ -1,0 +1,1407 @@
+{
+ "n_selection_questions": 99,
+ "n_special": 21,
+ "excluded_ids_in_selection": [
+  "131",
+  "737",
+  "920",
+  "964",
+  "1111",
+  "1914",
+  "2009",
+  "2234",
+  "2683",
+  "2688",
+  "3617",
+  "4003",
+  "4299",
+  "4604",
+  "4849",
+  "4870",
+  "5266",
+  "5430",
+  "5978",
+  "6775",
+  "7267"
+ ],
+ "entry_kind_counts": {
+  "class_method": 15,
+  "standalone_function": 6
+ },
+ "order_changed_count": 21,
+ "n_pairs_raw_total": 34,
+ "n_pairs_runtime_total": 34,
+ "rows": [
+  {
+   "id": "1111",
+   "question_sha256": "c82f9e92f59dad4accaf1887bb6622adb8a1db4954a9761369297ecc89a4620c",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 1381,
+   "split_question_len": 1461,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def shipWithinDays(self, weights: List[int], D: int) -> int:\n        ",
+   "canonical_solution_md5": "5c6da080f1",
+   "raw_solution_md5": "5c6da080f1",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     5
+    ],
+    [
+     15
+    ]
+   ],
+   "runtime_first_pair": [
+    "[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5]",
+    "[15]"
+   ],
+   "runtime_test_code_sha256": "edf022f9aacbcabb469acb7c8609838f6fbfe6fc6b749613c32fcafb00a294dc",
+   "test_code_sha256": "0ccbc24d4bd2c773f6f7955c8dc59fe1041ad678c8b35d0b6d445b4ddf3676f2",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "shipWithinDays",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "weights",
+     "D"
+    ],
+    "ret": "int",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": 1,
+     "first_output": "[15]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "multi_arg_method_binding_requires_check"
+    ]
+   }
+  },
+  {
+   "id": "131",
+   "question_sha256": "591660431d8da66f0e3abc81d3ff70b43a8a3e2257bf672f31af4ab90df9d618",
+   "question_first_line": "def mix(s1, s2):",
+   "raw_prompt_len": 2357,
+   "split_question_len": 2373,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\ndef mix(s1, s2):\n\t",
+   "canonical_solution_md5": "8889dd6a71",
+   "raw_solution_md5": "8889dd6a71",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 3,
+   "n_pairs_runtime": 3,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": true,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     "\"looping is fun but dangerous\"",
+     "\"less dangerous than coding\""
+    ],
+    [
+     "\"1:ooo/1:uuu/2:sss/=:nnn/1:ii/2:aa/2:dd/2:ee/=:gg\""
+    ]
+   ],
+   "runtime_first_pair": [
+    "['\"Lords of the Fallen\"', '\"gamekult\"']",
+    "['\"1:ee/1:ll/1:oo\"']"
+   ],
+   "runtime_test_code_sha256": "9159af23267ba545fcbf2941a84855592dca7c58b2e5c08b2ea1406c900c34d8",
+   "test_code_sha256": "bee81b13308ab243d666c61db689a33d297a253887ef7bcea3b51d45f73dfd9a",
+   "contract": {
+    "entry_kind": "standalone_function",
+    "entry_name": "mix",
+    "class_name": null,
+    "params": [
+     "s1",
+     "s2"
+    ],
+    "ret": "",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "str",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 3,
+     "n_outputs": 3,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[\"\\\"1:ooo/1:uuu/2:sss/=:nnn/1:ii/2:aa/2:dd/2:ee/=:gg\\\"\"]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "standalone_function_signature"
+    ]
+   }
+  },
+  {
+   "id": "1914",
+   "question_sha256": "461f1db69fbce05109a6eac34b2ad85eb29c09305b695e56d1f858bf0b62d386",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 770,
+   "split_question_len": 839,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def findMinFibonacciNumbers(self, k: int) -> int:\n        ",
+   "canonical_solution_md5": "d315020e68",
+   "raw_solution_md5": "d315020e68",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     7
+    ],
+    [
+     2
+    ]
+   ],
+   "runtime_first_pair": [
+    "[7]",
+    "[2]"
+   ],
+   "runtime_test_code_sha256": "ef234ff117873df535a1563b10f6e8e39b945e76fc2a236a53107e2bbe76a051",
+   "test_code_sha256": "f44a967b0a2aa1b5cfe289db01bdefc40e0b7d0bd2b0626aafa02d55fdbb89fb",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "findMinFibonacciNumbers",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "k"
+    ],
+    "ret": "int",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[2]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "single_arg_method_but_first_input_not_wrapped_list"
+    ]
+   }
+  },
+  {
+   "id": "2009",
+   "question_sha256": "896c65042bb3ec050ab369171acf802e9bfa0b845782d49bd1715f03bb6e83c1",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 775,
+   "split_question_len": 840,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        ",
+   "canonical_solution_md5": "54eadeec54",
+   "raw_solution_md5": "54eadeec54",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     3,
+     7
+    ],
+    [
+     28
+    ]
+   ],
+   "runtime_first_pair": [
+    "[3, 7]",
+    "[28]"
+   ],
+   "runtime_test_code_sha256": "733f1a77bbf056effe05b69c8363726518d92a8af59e8fb3b1b6fb7ed752293c",
+   "test_code_sha256": "84a0b76e8d83da502a49186d3d65b50707918f9a0b6ae776eef5e1b9355dd723",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "uniquePaths",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "m",
+     "n"
+    ],
+    "ret": "int",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[28]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "multi_arg_method_binding_requires_check"
+    ]
+   }
+  },
+  {
+   "id": "2234",
+   "question_sha256": "6d473b81ef45a5fc019c73f56b2d4f76fff78434b361eb502683c8370fedc2e4",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 432,
+   "split_question_len": 506,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def countNumbersWithUniqueDigits(self, n: int) -> int:\n        ",
+   "canonical_solution_md5": "65e00c113a",
+   "raw_solution_md5": "65e00c113a",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     2
+    ],
+    [
+     91
+    ]
+   ],
+   "runtime_first_pair": [
+    "[2]",
+    "[91]"
+   ],
+   "runtime_test_code_sha256": "a2c8cb2588848aab742ad41356e55b482bdd90a3348d0773daf14eb4453977bd",
+   "test_code_sha256": "9e5a0d3598b889898c7dd8651b463b95e411c59f2f471eed5da683744d66271d",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "countNumbersWithUniqueDigits",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "n"
+    ],
+    "ret": "int",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[91]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "single_arg_method_but_first_input_not_wrapped_list"
+    ]
+   }
+  },
+  {
+   "id": "2683",
+   "question_sha256": "95687bf97d369cd1610730ced5e260ee148c401a875413cd1f90393103aac522",
+   "question_first_line": "def survivor(zombies):",
+   "raw_prompt_len": 1426,
+   "split_question_len": 1448,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\ndef survivor(zombies):\n\t",
+   "canonical_solution_md5": "07e4902c5b",
+   "raw_solution_md5": "07e4902c5b",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 3,
+   "n_pairs_runtime": 3,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": true,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     [
+      2,
+      10
+     ]
+    ],
+    [
+     -1
+    ]
+   ],
+   "runtime_first_pair": [
+    "[[1]]",
+    "[0]"
+   ],
+   "runtime_test_code_sha256": "cd62a8aa0a0e32d7d0c7acd25a9d6dd0566f7716dead1ce1235309f5ad7a864d",
+   "test_code_sha256": "6dbb87076e389883ee9b2cd451f2796517b72f84e476233b08cae375214894b1",
+   "contract": {
+    "entry_kind": "standalone_function",
+    "entry_name": "survivor",
+    "class_name": null,
+    "params": [
+     "zombies"
+    ],
+    "ret": "",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 3,
+     "n_outputs": 3,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": true,
+     "first_input_N": 2,
+     "first_output": "[-1]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "standalone_function_signature"
+    ]
+   }
+  },
+  {
+   "id": "2688",
+   "question_sha256": "eaa3602588c333d840a97f901cb577f1bd6b0e1c72beaa38eeb6de982be1f179",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 1381,
+   "split_question_len": 1439,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def knightDialer(self, n: int) -> int:\n        ",
+   "canonical_solution_md5": "2f7920dc57",
+   "raw_solution_md5": "2f7920dc57",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     1
+    ],
+    [
+     10
+    ]
+   ],
+   "runtime_first_pair": [
+    "[1]",
+    "[10]"
+   ],
+   "runtime_test_code_sha256": "c8c0da6cb3867dfd1e9491cef347f1ecf410e70a814f439ed8448f11d3e6476d",
+   "test_code_sha256": "461097aa1c10aead0fe21f372fbf28bb131f1d1aaeeef59427f10e666e27db1f",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "knightDialer",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "n"
+    ],
+    "ret": "int",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[10]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "single_arg_method_but_first_input_not_wrapped_list"
+    ]
+   }
+  },
+  {
+   "id": "3617",
+   "question_sha256": "9cce8dfcfe0b69e0716ede7279516a822f69a680da927dcb864d51f991388a8d",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 534,
+   "split_question_len": 603,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def longestValidParentheses(self, s: str) -> int:\n        ",
+   "canonical_solution_md5": "109a2e71ea",
+   "raw_solution_md5": "109a2e71ea",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 3,
+   "n_pairs_runtime": 3,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": true,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     "\"(()\""
+    ],
+    [
+     2
+    ]
+   ],
+   "runtime_first_pair": [
+    "['\"\"']",
+    "[0]"
+   ],
+   "runtime_test_code_sha256": "ebfab067b6d42aeae516b3e33a86e2b5bd79f5f5cc58b644208034ec0fbc4949",
+   "test_code_sha256": "4cc57c1d8d16399898e519e46eb119010925ba46aa4622da036f7f189de7c317",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "longestValidParentheses",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "s"
+    ],
+    "ret": "int",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 3,
+     "n_outputs": 3,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[2]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "single_arg_method_but_first_input_not_wrapped_list"
+    ]
+   }
+  },
+  {
+   "id": "4003",
+   "question_sha256": "600d457a18495f03f4a212cc816dee2b69dcf267ec9157415d0bb9e6e332045f",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 1444,
+   "split_question_len": 1516,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def PredictTheWinner(self, nums: List[int]) -> bool:\n        ",
+   "canonical_solution_md5": "d126dfaf22",
+   "raw_solution_md5": "d126dfaf22",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     [
+      1,
+      5,
+      2
+     ]
+    ],
+    [
+     false
+    ]
+   ],
+   "runtime_first_pair": [
+    "[[1, 5, 2]]",
+    "[False]"
+   ],
+   "runtime_test_code_sha256": "ddfa5c7514b062673b21b6de630a2f8ab9ad0c4a45db06f563a13efbea1ee90f",
+   "test_code_sha256": "784078564280a527927fe28c8e7ae75ce7afb7cf28119f8cc564645d27222fd4",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "PredictTheWinner",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "nums"
+    ],
+    "ret": "bool",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "bool",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": true,
+     "first_input_N": 1,
+     "first_output": "[false]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "single_arg_method_but_first_input_not_wrapped_list"
+    ]
+   }
+  },
+  {
+   "id": "4299",
+   "question_sha256": "b5fe1628aa2c37eb9e8f535c75d80dc630b2a3e502210c57175ccbe861686399",
+   "question_first_line": "def who_is_winner(pieces_position_list):",
+   "raw_prompt_len": 873,
+   "split_question_len": 913,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\ndef who_is_winner(pieces_position_list):\n\t",
+   "canonical_solution_md5": "528c118846",
+   "raw_solution_md5": "528c118846",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 3,
+   "n_pairs_runtime": 3,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": true,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     [
+      "C_Yellow",
+      "B_Red",
+      "B_Yellow",
+      "E_Red",
+      "D_Yellow",
+      "G_Red",
+      "B_Yellow",
+      "G_Red",
+      "E_Yellow",
+      "A_Red",
+      "G_Yellow",
+      "C_Red",
+      "A_Yellow",
+      "A_Red",
+      "D_Yellow",
+      "B_Red",
+      "G_Yellow",
+      "A_Red",
+      "F_Yellow",
+      "B_Red",
+      "D_Yellow",
+      "A_Red",
+      "F_Yellow",
+      "F_Red",
+      "B_Yellow",
+      "F_Red",
+      "F_Yellow",
+      "G_Red",
+      "A_Yellow",
+      "F_Red",
+      "C_Yellow",
+      "C_Red",
+      "G_Yellow",
+      "C_Red",
+      "D_Yellow",
+      "D_Red",
+      "E_Yellow",
+      "D_Red",
+      "E_Yellow",
+      "C_Red",
+      "E_Yellow",
+      "E_Red"
+     ]
+    ],
+    [
+     "\"Yellow\""
+    ]
+   ],
+   "runtime_first_pair": [
+    "[['A_Red', 'B_Yellow', 'A_Red', 'B_Yellow', 'A_Red', 'B_Yellow', 'G_Red', 'B_Yellow']]",
+    "['\"Yellow\"']"
+   ],
+   "runtime_test_code_sha256": "18d95da3f343be369bb5898ffd1d1b9a9667578fecd53d93408d15e8d2fea7b3",
+   "test_code_sha256": "53369c885d78e99ebb1cea594c75061e728b6da9f161072530f096a8e060c630",
+   "contract": {
+    "entry_kind": "standalone_function",
+    "entry_name": "who_is_winner",
+    "class_name": null,
+    "params": [
+     "pieces_position_list"
+    ],
+    "ret": "",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "str",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 3,
+     "n_outputs": 3,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": true,
+     "first_input_N": "C_Yellow",
+     "first_output": "[\"\\\"Yellow\\\"\"]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "standalone_function_signature"
+    ]
+   }
+  },
+  {
+   "id": "4604",
+   "question_sha256": "304d6b58ab9e48ffa3031187407c2488df4077fd85636cbe7c69f8037aa54843",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 822,
+   "split_question_len": 895,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def longestArithSeqLength(self, A: List[int]) -> int:\n        ",
+   "canonical_solution_md5": "1424c07879",
+   "raw_solution_md5": "1424c07879",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     [
+      3,
+      6,
+      9,
+      12
+     ]
+    ],
+    [
+     4
+    ]
+   ],
+   "runtime_first_pair": [
+    "[[3, 6, 9, 12]]",
+    "[4]"
+   ],
+   "runtime_test_code_sha256": "95c49a97644582609fec55f57e4a305d8ccc9c4fb8ab89cd65ea6371c2df0316",
+   "test_code_sha256": "37ed580acc280218d1384e8b69d3007ccfef716acb9da60858df5f19dd809aed",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "longestArithSeqLength",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "A"
+    ],
+    "ret": "int",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": true,
+     "first_input_N": 3,
+     "first_output": "[4]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "single_arg_method_but_first_input_not_wrapped_list"
+    ]
+   }
+  },
+  {
+   "id": "4849",
+   "question_sha256": "993a1c188f76858dfe086eb5dc75c155f8009c312234ea530a560fa603453038",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 1940,
+   "split_question_len": 2048,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def minRefuelStops(self, target: int, startFuel: int, stations: List[List[int]]) -> int:\n        ",
+   "canonical_solution_md5": "04373ee6f5",
+   "raw_solution_md5": "04373ee6f5",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     1,
+     1,
+     [
+      [],
+      []
+     ]
+    ],
+    [
+     0
+    ]
+   ],
+   "runtime_first_pair": [
+    "[1, 1, [[], []]]",
+    "[0]"
+   ],
+   "runtime_test_code_sha256": "e507a8deb8fa7795d547b4cb94acaef1316038266d9f738cf73d3887367e43b4",
+   "test_code_sha256": "a447457f1f71bc707a13aa31ece78595ee93bedf449fd00e09edf0cddd5b896f",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "minRefuelStops",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "target",
+     "startFuel",
+     "stations"
+    ],
+    "ret": "int",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[0]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "multi_arg_method_binding_requires_check"
+    ]
+   }
+  },
+  {
+   "id": "4870",
+   "question_sha256": "2cfdb128565487cbf246d54a2bae6e722a8f99b2a286ab64fe2528cf555daff0",
+   "question_first_line": "def is_polydivisible(s, b):",
+   "raw_prompt_len": 3460,
+   "split_question_len": 3487,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\ndef is_polydivisible(s, b):\n\t",
+   "canonical_solution_md5": "2150225c8f",
+   "raw_solution_md5": "2150225c8f",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 3,
+   "n_pairs_runtime": 3,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": true,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     "\"203230\"",
+     6
+    ],
+    [
+     true
+    ]
+   ],
+   "runtime_first_pair": [
+    "['\"123\"', 10]",
+    "[True]"
+   ],
+   "runtime_test_code_sha256": "348c6dd4b19343602ef67e925e9de4c486a9da8f1763bf0a2dc3061cc52cf085",
+   "test_code_sha256": "968f1b4b6b40920a85010490143d78e0879660e3c25023ceef822da87dd75800",
+   "contract": {
+    "entry_kind": "standalone_function",
+    "entry_name": "is_polydivisible",
+    "class_name": null,
+    "params": [
+     "s",
+     "b"
+    ],
+    "ret": "",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "bool",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 3,
+     "n_outputs": 3,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[true]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "standalone_function_signature"
+    ]
+   }
+  },
+  {
+   "id": "5266",
+   "question_sha256": "9786e2e4651fe43f747f6bcfb2f0927b18646d44dbdfd39785a5b5af14d5bfc9",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 325,
+   "split_question_len": 388,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def longestPalindrome(self, s: str) -> str:\n        ",
+   "canonical_solution_md5": "ce562c46f1",
+   "raw_solution_md5": "ce562c46f1",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     "\"babad\""
+    ],
+    [
+     "\"bab\""
+    ]
+   ],
+   "runtime_first_pair": [
+    "['\"babad\"']",
+    "['\"bab\"']"
+   ],
+   "runtime_test_code_sha256": "b867cb62720014fe31ea81ba62072daacb97d1d537bf0858a90e20a123b1e7de",
+   "test_code_sha256": "3d00ce076044f6c823f3cd5e3f1bfb7531335d9c8ea7148f869dab2b76087d92",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "longestPalindrome",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "s"
+    ],
+    "ret": "str",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "str",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[\"\\\"bab\\\"\"]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "single_arg_method_but_first_input_not_wrapped_list"
+    ]
+   }
+  },
+  {
+   "id": "5430",
+   "question_sha256": "35f0439f0b2302a55f3a066c1f0f69c553073364772355df0eaf5ccc32ebd872",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 453,
+   "split_question_len": 512,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def lastSubstring(self, s: str) -> str:\n        ",
+   "canonical_solution_md5": "574773f579",
+   "raw_solution_md5": "574773f579",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     "\"abab\""
+    ],
+    [
+     "\"bab\""
+    ]
+   ],
+   "runtime_first_pair": [
+    "['\"abab\"']",
+    "['\"bab\"']"
+   ],
+   "runtime_test_code_sha256": "686620c85df9cb27d2e83088c7304cc2734319a88b98ba88889573a440ba4c71",
+   "test_code_sha256": "700ffd8746d5e3d429e0f81521f4f5dd852205b05a824747654b399374cbd9c3",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "lastSubstring",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "s"
+    ],
+    "ret": "str",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "str",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[\"\\\"bab\\\"\"]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "single_arg_method_but_first_input_not_wrapped_list"
+    ]
+   }
+  },
+  {
+   "id": "5978",
+   "question_sha256": "90e58ae10b6266da164e9573b3c51ff6d1c6b9afc46ca1853608a83cacaf2d16",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 1338,
+   "split_question_len": 1409,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def getWinner(self, arr: List[int], k: int) -> int:\n        ",
+   "canonical_solution_md5": "6226446a20",
+   "raw_solution_md5": "6226446a20",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     [
+      5,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7
+     ],
+     2
+    ],
+    [
+     5
+    ]
+   ],
+   "runtime_first_pair": [
+    "[[5, 1, 2, 3, 4, 6, 7], 2]",
+    "[5]"
+   ],
+   "runtime_test_code_sha256": "1748ebde15148142311965f44eb2bce33c8582d789bbc258ed96709195d41fe9",
+   "test_code_sha256": "fba3259ae6a730aa4461934db24062409baaf9de9f9957c77a4e1377adc1ee4a",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "getWinner",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "arr",
+     "k"
+    ],
+    "ret": "int",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": 5,
+     "first_output": "[5]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "multi_arg_method_binding_requires_check"
+    ]
+   }
+  },
+  {
+   "id": "6775",
+   "question_sha256": "844c73987682de789ceb2738960d620d89c31f3236e7ad5f7f4828cac8453a3f",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 466,
+   "split_question_len": 537,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:\n        ",
+   "canonical_solution_md5": "419ef3335e",
+   "raw_solution_md5": "419ef3335e",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     [
+      [
+       "\"1\"",
+       "\"1\"",
+       "\"1\"",
+       "\"1\"",
+       "\"0\""
+      ],
+      [
+       "\"1\"",
+       "\"1\"",
+       "\"0\"",
+       "\"1\"",
+       "\"0\""
+      ],
+      [
+       "\"1\"",
+       "\"1\"",
+       "\"0\"",
+       "\"0\"",
+       "\"0\""
+      ],
+      [
+       "\"0\"",
+       "\"0\"",
+       "\"0\"",
+       "\"0\"",
+       "\"0\""
+      ],
+      [],
+      []
+     ]
+    ],
+    [
+     0
+    ]
+   ],
+   "runtime_first_pair": [
+    "[[['\"1\"', '\"1\"', '\"1\"', '\"1\"', '\"0\"'], ['\"1\"', '\"1\"', '\"0\"', '\"1\"', '\"0\"'], ['\"1\"', '\"1\"', '\"0\"', '\"0\"', '\"0\"'], ['\"0\"', '\"0\"', '\"0\"', '\"0\"', '\"0\"'], [], []]]",
+    "[0]"
+   ],
+   "runtime_test_code_sha256": "bc0a014b30831451922e97d6e4edbcee0c1e3803e3114cb55dc30c027e3e0e75",
+   "test_code_sha256": "20252b8ebbd17d2a6e1a1c245da7e6b7ad160e903e1166a045b8246df928ac14",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "numIslands",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "grid"
+    ],
+    "ret": "int",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": true,
+     "first_input_N": [
+      "\"1\"",
+      "\"1\"",
+      "\"1\"",
+      "\"1\"",
+      "\"0\""
+     ],
+     "first_output": "[0]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": []
+   }
+  },
+  {
+   "id": "7267",
+   "question_sha256": "4db8b70c7c295fe0655610ed1c283d823c6871cdad3caad0613015f49d253812",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 1155,
+   "split_question_len": 1233,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def maxDistance(self, position: List[int], m: int) -> int:\n        ",
+   "canonical_solution_md5": "0ca7e38aeb",
+   "raw_solution_md5": "0ca7e38aeb",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     [
+      1,
+      2,
+      3,
+      4,
+      7
+     ],
+     3
+    ],
+    [
+     3
+    ]
+   ],
+   "runtime_first_pair": [
+    "[[1, 2, 3, 4, 7], 3]",
+    "[3]"
+   ],
+   "runtime_test_code_sha256": "c5c59277abcf7beddfa05ffe071370f3124b0fb7d96013df7405e08b6aa705e4",
+   "test_code_sha256": "f4d5c0ba4e67f5941a313c74739d0bd12fd8a133f8cb7e2bf569f84ed75b665a",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "maxDistance",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "position",
+     "m"
+    ],
+    "ret": "int",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "int",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": 1,
+     "first_output": "[3]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "multi_arg_method_binding_requires_check"
+    ]
+   }
+  },
+  {
+   "id": "737",
+   "question_sha256": "3bcc85fb2006e705459778375c41d4df51783d9c6df499a179c8a0a359204ad6",
+   "question_first_line": "def b91decode(strng):",
+   "raw_prompt_len": 666,
+   "split_question_len": 687,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\ndef b91decode(strng):\n\t",
+   "canonical_solution_md5": "e72d15c5b7",
+   "raw_solution_md5": "e72d15c5b7",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 2,
+   "n_pairs_runtime": 2,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": true,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     "\">OwJh>Io0Tv!8PE\""
+    ],
+    [
+     "\"Hello World!\""
+    ]
+   ],
+   "runtime_first_pair": [
+    "['\"fPNKd\"']",
+    "['\"test\"']"
+   ],
+   "runtime_test_code_sha256": "4c8c6582b11a701413acb0d8d97820a862b42b804f909d87b031471bd1928027",
+   "test_code_sha256": "5c8db978a1a354cfb573a11ed65102164bbc89ab805d4a3de2161495ac81afba",
+   "contract": {
+    "entry_kind": "standalone_function",
+    "entry_name": "b91decode",
+    "class_name": null,
+    "params": [
+     "strng"
+    ],
+    "ret": "",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "str",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 2,
+     "n_outputs": 2,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[\"\\\"Hello World!\\\"\"]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "standalone_function_signature"
+    ]
+   }
+  },
+  {
+   "id": "920",
+   "question_sha256": "b230d07fef9fbd13317227041fc19a3784df7cd2aa199cc7dc2d225565762c78",
+   "question_first_line": "class Solution:",
+   "raw_prompt_len": 980,
+   "split_question_len": 1048,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\nclass Solution:\n    def isSubsequence(self, s: str, t: str) -> bool:\n        ",
+   "canonical_solution_md5": "f21c012e1f",
+   "raw_solution_md5": "f21c012e1f",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 1,
+   "n_pairs_runtime": 1,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": false,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     "\"abc\"",
+     "\"ahbgdc\""
+    ],
+    [
+     true
+    ]
+   ],
+   "runtime_first_pair": [
+    "['\"abc\"', '\"ahbgdc\"']",
+    "[True]"
+   ],
+   "runtime_test_code_sha256": "47ca2cab4f01f06ca38a2394ff4f3eddc10dbae585acf0e80052717760b81f77",
+   "test_code_sha256": "a2c88c479351a032b63bc87344ae33314520538b8b0ec4531b359fe37378ba93",
+   "contract": {
+    "entry_kind": "class_method",
+    "entry_name": "isSubsequence",
+    "class_name": "Solution",
+    "params": [
+     "self",
+     "s",
+     "t"
+    ],
+    "ret": "bool",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "bool",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 1,
+     "n_outputs": 1,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[true]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "multi_arg_method_binding_requires_check"
+    ]
+   }
+  },
+  {
+   "id": "964",
+   "question_sha256": "66a0f1da1cd6c6a90e6f4c9dd311b0df58ec7896b000104c95c163b0f3246ef5",
+   "question_first_line": "def string_func(s, n):",
+   "raw_prompt_len": 1431,
+   "split_question_len": 1453,
+   "split_question_equals_prompt_plus_starter": true,
+   "starter_code": "\ndef string_func(s, n):\n\t",
+   "canonical_solution_md5": "7d76d75d85",
+   "raw_solution_md5": "7d76d75d85",
+   "canonical_equals_raw_solution": true,
+   "raw_test_code_equals_data_with_id": true,
+   "n_pairs_raw": 3,
+   "n_pairs_runtime": 3,
+   "truncate_changed_order_or_pairs": true,
+   "truncate_changed_str_pair_order": true,
+   "truncate_same_multiset": true,
+   "raw_first_pair": [
+    [
+     "\"Ohh Man God Damn\"",
+     7
+    ],
+    [
+     "\" nGOnmohaadhMD  \""
+    ]
+   ],
+   "runtime_first_pair": [
+    "['\"Ohh Man God Damn\"', 7]",
+    "['\" nGOnmohaadhMD  \"']"
+   ],
+   "runtime_test_code_sha256": "68642848489638e5c7612157ed678cda2748fd5774862c6e24bd4d3aefc8749e",
+   "test_code_sha256": "80ba539f94d341f6e1b3cd49f85ad322ea33a3978b40256a9fa0b356f273ec39",
+   "contract": {
+    "entry_kind": "standalone_function",
+    "entry_name": "string_func",
+    "class_name": null,
+    "params": [
+     "s",
+     "n"
+    ],
+    "ret": "",
+    "n_def_in_question": 2,
+    "return_value_source": "first_output_element_of_outputs (N,False,arg) vs first_input_N",
+    "return_type_inferred": "str",
+    "comparison_rule": "exact value equality; bool != int (D5) ; expected serialized [[value]] or [[false]] etc.",
+    "shape": {
+     "n_inputs": 3,
+     "n_outputs": 3,
+     "first_input_is_list": true,
+     "first_input_is_wrapped_args": false,
+     "first_input_N": null,
+     "first_output": "[\"\\\" nGOnmohaadhMD  \\\"\"]",
+     "first_output_type": "list",
+     "all_inputs_are_arg_lists": true
+    },
+    "ambiguity_flags": [
+     "standalone_function_signature"
+    ]
+   }
+  }
+ ]
+}

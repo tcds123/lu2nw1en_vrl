@@ -1,0 +1,1687 @@
+{
+  "jail": "stage5 uid=65534 network=blocked /data=absent /proc=absent",
+  "schema": "hard order: D5, v2, independent",
+  "n": 23,
+  "fixtures": [
+    {
+      "id": "patterns_P",
+      "pattern": "P",
+      "expected": [
+        1,
+        1,
+        1
+      ],
+      "actual": [
+        1,
+        1,
+        1
+      ],
+      "d5": {
+        "hard": 1,
+        "pass_rate": 1.0,
+        "error_type": "",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 1,
+        "pass_rate": 1.0,
+        "error_type": "",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 1,
+        "n_expected": 1,
+        "n_dispatched": 1,
+        "status": [
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_F",
+      "pattern": "F",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.0,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.0,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 1,
+        "n_dispatched": 1,
+        "status": [
+          "mismatch"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_PP",
+      "pattern": "PP",
+      "expected": [
+        1,
+        1,
+        1
+      ],
+      "actual": [
+        1,
+        1,
+        1
+      ],
+      "d5": {
+        "hard": 1,
+        "pass_rate": 1.0,
+        "error_type": "",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 1,
+        "pass_rate": 1.0,
+        "error_type": "",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 1,
+        "n_expected": 2,
+        "n_dispatched": 2,
+        "status": [
+          "pass",
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_PF",
+      "pattern": "PF",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.5,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.5,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 2,
+        "n_dispatched": 2,
+        "status": [
+          "pass",
+          "mismatch"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_FP",
+      "pattern": "FP",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.5,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.5,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 2,
+        "n_dispatched": 2,
+        "status": [
+          "mismatch",
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_FF",
+      "pattern": "FF",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.0,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.0,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 2,
+        "n_dispatched": 2,
+        "status": [
+          "mismatch",
+          "mismatch"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_PPP",
+      "pattern": "PPP",
+      "expected": [
+        1,
+        1,
+        1
+      ],
+      "actual": [
+        1,
+        1,
+        1
+      ],
+      "d5": {
+        "hard": 1,
+        "pass_rate": 1.0,
+        "error_type": "",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 1,
+        "pass_rate": 1.0,
+        "error_type": "",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 1,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_PPF",
+      "pattern": "PPF",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "pass",
+          "pass",
+          "mismatch"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_PFP",
+      "pattern": "PFP",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "pass",
+          "mismatch",
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_PFF",
+      "pattern": "PFF",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.3333333333333333,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.3333333333333333,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "pass",
+          "mismatch",
+          "mismatch"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_FPP",
+      "pattern": "FPP",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "mismatch",
+          "pass",
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_FPF",
+      "pattern": "FPF",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.3333333333333333,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.3333333333333333,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "mismatch",
+          "pass",
+          "mismatch"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_FFP",
+      "pattern": "FFP",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.3333333333333333,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.3333333333333333,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "mismatch",
+          "mismatch",
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "patterns_FFF",
+      "pattern": "FFF",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.0,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.0,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "mismatch",
+          "mismatch",
+          "mismatch"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "first_exception_then_correct",
+      "pattern": "EP",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.5,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "runtime:ValueError",
+            "last_ok": null,
+            "whole_ok": null,
+            "stdout_lines": 0
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.5,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "runtime:ValueError",
+            "last_ok": null,
+            "whole_ok": null,
+            "stdout_lines": 0
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 2,
+        "n_dispatched": 2,
+        "status": [
+          "runtime:ValueError",
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "first_correct_then_exception",
+      "pattern": "PE",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.5,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "runtime:ValueError",
+            "last_ok": null,
+            "whole_ok": null,
+            "stdout_lines": 0
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.5,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "runtime:ValueError",
+            "last_ok": null,
+            "whole_ok": null,
+            "stdout_lines": 0
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 2,
+        "n_dispatched": 2,
+        "status": [
+          "pass",
+          "runtime:ValueError"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "timeout_then_correct",
+      "pattern": "TP",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.5,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "timeout",
+            "last_ok": null,
+            "whole_ok": null
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.5,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "timeout",
+            "last_ok": null,
+            "whole_ok": null
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 2,
+        "n_dispatched": 2,
+        "status": [
+          "timeout",
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "pollution_with_correct_return",
+      "pattern": "DPP",
+      "expected": [
+        0,
+        1,
+        1
+      ],
+      "actual": [
+        0,
+        1,
+        1
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "unparseable",
+            "last_ok": true,
+            "whole_ok": null,
+            "stdout_lines": 2
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 1,
+        "pass_rate": 1.0,
+        "error_type": "",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": null,
+            "stdout_lines": 2
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 1,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "pollution_does_not_fix_wrong_return",
+      "pattern": "FDP",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.3333333333333333,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "unparseable",
+            "last_ok": true,
+            "whole_ok": null,
+            "stdout_lines": 2
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": null,
+            "stdout_lines": 2
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "mismatch",
+          "pass",
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "missing_middle_process_result",
+      "pattern": "PMP",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "unparseable",
+            "last_ok": null,
+            "whole_ok": null,
+            "stdout_lines": 0
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "unparseable",
+            "last_ok": null,
+            "whole_ok": null,
+            "stdout_lines": 0
+          },
+          {
+            "case": 2,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "pass",
+          "missing_result",
+          "pass"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "missing_late_process_result",
+      "pattern": "PPM",
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "unparseable",
+            "last_ok": null,
+            "whole_ok": null,
+            "stdout_lines": 0
+          }
+        ]
+      },
+      "v2": {
+        "hard": 0,
+        "pass_rate": 0.6666666666666666,
+        "error_type": "PartialFailure",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 1,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          },
+          {
+            "case": 2,
+            "status": "unparseable",
+            "last_ok": null,
+            "whole_ok": null,
+            "stdout_lines": 0
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 3,
+        "n_dispatched": 3,
+        "status": [
+          "pass",
+          "pass",
+          "missing_result"
+        ],
+        "short_circuit": null
+      }
+    },
+    {
+      "id": "missing_expected_pair",
+      "pattern": "PP",
+      "expected": [
+        1,
+        1,
+        0
+      ],
+      "actual": [
+        1,
+        1,
+        0
+      ],
+      "d5": {
+        "hard": 1,
+        "pass_rate": 1.0,
+        "error_type": "",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 1,
+        "pass_rate": 1.0,
+        "error_type": "",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 2,
+        "n_dispatched": 0,
+        "status": [],
+        "short_circuit": "missing_expected_pair"
+      }
+    },
+    {
+      "id": "bool_instead_of_integer",
+      "pattern": "B",
+      "expected": [
+        0,
+        1,
+        0
+      ],
+      "actual": [
+        0,
+        1,
+        0
+      ],
+      "d5": {
+        "hard": 0,
+        "pass_rate": 0.0,
+        "error_type": "PartialFailure",
+        "route": null,
+        "attempts": [
+          {
+            "case": 0,
+            "status": "mismatch",
+            "last_ok": false,
+            "whole_ok": false,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "v2": {
+        "hard": 1,
+        "pass_rate": 1.0,
+        "error_type": "",
+        "route": "fncall_def",
+        "attempts": [
+          {
+            "case": 0,
+            "status": "pass",
+            "last_ok": true,
+            "whole_ok": true,
+            "stdout_lines": 1
+          }
+        ]
+      },
+      "contract": {
+        "hard": 0,
+        "n_expected": 1,
+        "n_dispatched": 1,
+        "status": [
+          "mismatch"
+        ],
+        "short_circuit": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+ "schema": "stage5-appsplus-frozen-config-v1",
+ "frozen_at": "2026-12-16",
+ "paid_authorized": false,
+ "templates": {
+  "a1_distill_system": {
+   "sha256": "9c8704dc149c83a40c3d7ec99ea410f9e4865847464a0228c0333927707625f2",
+   "bytes": 391
+  },
+  "a1_merge_system": {
+   "sha256": "3be99a5afa919f5a95185bd42536ad7f70ea6ee1c4402914309ad2b1faf15259",
+   "bytes": 386
+  },
+  "a1_compose_system": {
+   "sha256": "ff311a00a47db738de7151f360903a08e8341d87684c00fe1b4d5bd094c89e1c",
+   "bytes": 423
+  },
+  "solver_system_template": {
+   "sha256": "6511438e29be656882a58adcf9bf07e8f7b2e50a6e0687ac4077ff1b7c55fe8d",
+   "bytes": 259
+  },
+  "solver_user_template": {
+   "sha256": "257d6a4fbeffa26679d268fb215efadffeab23e63e5789a0323016ee191d0983",
+   "bytes": 291
+  }
+ },
+ "legacy_rewriter_system_sha256": "515bd8e4e74b4fc27c49460adcdda5ae19b472f07bfed67ef094c77d3207fd16",
+ "legacy_rewriter_system_bytes": 232,
+ "wire": {
+  "model": "glm-5.2",
+  "route": "fixture://glm",
+  "response_models": [
+   "fixture-glm"
+  ],
+  "stream": true,
+  "enable_thinking": false,
+  "request_temperature": null,
+  "role_caps_temps": {
+   "rewrite": {
+    "max_tokens": 4096,
+    "temperature": null
+   },
+   "train": {
+    "max_tokens": 16384,
+    "temperature": 0.0
+   },
+   "parent": {
+    "max_tokens": 16384,
+    "temperature": 0.0
+   },
+   "distill": {
+    "max_tokens": 1500,
+    "temperature": 0.3
+   },
+   "merge": {
+    "max_tokens": 2000,
+    "temperature": 0.3
+   },
+   "compose": {
+    "max_tokens": 4096,
+    "temperature": 0.3
+   },
+   "gate": {
+    "max_tokens": 16384,
+    "temperature": 0.0
+   },
+   "audit": {
+    "max_tokens": 16384,
+    "temperature": 0.0
+   },
+   "skillopt": {
+    "max_tokens": 16384,
+    "temperature": 0.0
+   },
+   "ablation": {
+    "max_tokens": 16384,
+    "temperature": 0.0
+   },
+   "audit_s0": {
+    "max_tokens": 16384,
+    "temperature": 0.0
+   }
+  },
+  "rewrite_temps_by_slot": [
+   0.7,
+   0.8,
+   0.9,
+   0.7
+  ],
+  "hint_mode": "generic",
+  "max_attempts_manifest_key": "max_attempts",
+  "max_reserved_tokens_manifest_key": "max_reserved_tokens",
+  "attempt_recording": "every attempt is reserved in sqlite before the transport call; reserved rows without receipt fail closed (no auto replay)",
+  "retry_policy": "none in runner revision; per-solver infra retry not implemented"
+ },
+ "arm_bindings": {
+  "A0": {
+   "path": "legacy distill/merge/compose v2=False, parent-fed (full rewrite of current parent)",
+   "templates": [
+    "legacy GROUP_ADVANTAGE_TEMPLATE",
+    "legacy CROSS_PROBLEM_MERGE_TEMPLATE",
+    "REWRITER_SYSTEM"
+   ],
+   "fidelity_note": "A0 is a PARENT-FED variant: it inherits the committed parent each round and is NOT byte-identical to the historical original A0 run. Historical A0 is only a descriptive anchor."
+  },
+  "A1": {
+   "path": "evidence-anchored distill + merge dispositions + local patch ops",
+   "templates": [
+    "a1_distill_system",
+    "a1_merge_system",
+    "a1_compose_system"
+   ]
+  }
+ },
+ "evaluator": {
+  "package": "skillopt.envs.appsplus.evaluator",
+  "stage5_adapter": "scripts/stage5_os_sandbox.py::evaluate_isolated",
+  "sandbox": "chroot jail + nobody (uid/gid 65534), no repo/Test path visible",
+  "jail_path": "outputs/stage5_appsplus_jail_20261216",
+  "timeout_seconds": 6.0,
+  "contract": "hard=1 iff pass_rate==1 and not infra; infra explicit; agent_ok false on infra"
+ },
+ "sources_sha256": {
+  "legacy_engine": "25721084e1fcc5e2772e457f3edc9c42885559f2732bc46e06916c4d5cbce120",
+  "templates_module": "c92e1ba343fb6faf772f8890964c53d625ffc5b9d349328d6a6495a72f47c3ff",
+  "stage5_run": "3a0b859e6420e59be0bde2b4245aa0effba9222538d0e79afe39742752d52759",
+  "stage5_appsplus_prod": "c145f5ad795c8506e155b1b0163b7509472031f54a1ae21e84918949ac9989f3",
+  "stage5_os_sandbox": "51f6ed01173661292612ffaf2c00c8fb137c9637fc2659b1b6db23be934c5c3e",
+  "stage5_knowledge_mock": "552ae62f5320968ea236ab2dc8b2f03974539e4969e88f87b0e8b290a6e0e930"
+ },
+ "data_sources_sha256": {
+  "train_source": "2fd2b35456b699c708c8850980c45ebc2cab097471cf08051ede674efa932019",
+  "val_source": "556675327782f80027bfb161f65e9c701eb4ca176aa06b4b2bac7ab57039d54c",
+  "s0_source": "40c8886cc6889c009f1dcfb0f163b497659bf1ce50a79debbbc7a917d671f4d2"
+ }
+}

@@ -10,6 +10,108 @@
 
 ---
 
+## 2026-12-23: Flash G1/G2 同样触发冻结 editor 请求字节上限
+
+**症状**：G1/A、G2/A、G2/B 超过 40,000 字节 editor 护栏；Flash 正常结束调度，无任何完整组。409 有效回执、846,302 实耗 tokens，0 infra/未决。G1 B/C、G2 C 完成且无接受。GLM G2/A 同样未完成；两模型未跑终评、G3、H。
+
+**处置**：保留既有比较协议与局部产物，不截证据、不调高上限、不拿不完整组排名。问题在真实证据规模与预注册请求 envelope，不是并发。下一版需先预注册可比较的证据大小处理并重新证明最坏预算，或用允许的累计预留策略设计新运行。
+
+## 2026-12-23: GLM G1/A 第 2 轮触发冻结 editor 请求字节上限
+
+**症状**：`bum84i7qu` 退出 1；日志首个原因是 `native/steps/step_0002/rollout/analyst/2` 超过 40,000 字节的冻结 editor 请求上限。A 账本有 46 条有效回执、预留 1,033,976 tokens，无 infra、无未决；失败请求未发。这不是网关限流或 720 万累计 cap。
+
+**处置**：保留 A 的阻塞标记和所有回执，不放宽上限、不截断证据、不重发 A。使用原运行窗口和相同入口恢复余下独立任务（`b4zy908ky`）；G1 缺 A 不能作完整终评比较，G2 政策不看 G1 分数。Flash 未受该故障影响。
+
+## 2026-12-23: 新 GLM 调度入口的 transport 引用错误
+
+**症状**：`bt27rjcs3` 在预飞创建窗口后因 `skill_nonempty_night` 无 `make_transport` 退出，未预约、未发请求。Flash 不受影响。
+
+**根因/处理**：transport 位于已冻结的 `skill_e2e_compare` 模块；修正包装器引用为 `Q.Q.make_transport()`，不改冻结模块。复用同一 GLM 窗口，`bum84i7qu` 成功发出 G1/A 首批请求。随后遵循 [新版动态并发规范](research_model_concurrency.md)，下方的共享余量证明要求仅是已结束历史窗口的规则。
+
+## 2026-12-23: 非空续跑容量核验发现同网关 Pro 并发上界不能按 8 计算
+
+**症状**：两条既有 GLM Stage 5 进程各为同步单 worker；另见同网关、不同路由的 Pro/Livemath 作业。启动脚本传 `--max_api_workers=8`，实际 Livemath rollout 使用 `ThreadPoolExecutor(max_workers=workers)`，启动为 12。未找到生效的 8 路全局信号量，也未取得服务端路由隔离证明。
+
+**根因/处理**：本地 socket 瞬时计数不能代替共享上界；12 是客户端 rollout 上界而非实际在途。新隔离入口保留原协议，在线前需要共享其它客户端上界 ≤10 才能以 2 路开始。现状立即报告，不更动他人进程、不出站、不重验旧套件。
+
+## 2026-12-23: 非空夜间队列整窗未核实共享 GLM 资源
+
+**症状**：非空队列验收后进入 `waiting_resource`；03:13:30 新组截止后，03:17:37 正常交接（exit 0）。三组题单完整，但无组启动、无 API 请求或未决槽。
+
+**根因/处理**：既有 Stage 5 GLM 进程到交接仍存在，没有可靠的当前共享并发数。队列遵守未知占用不叠加，未操作既有进程。下轮须在新时间窗前核实共享余量与授权；不能拿进程数估计并发、不能原样重启已过期入口，也不能从本轮缺结果推断算法优劣。
+
+## 2026-12-22: 非空夜间队列重试通过工具审核，但离线冻结仍持有实例锁
+
+**症状**：`bfsxyma2a` 进入后台后在 `supervisor.lock` 收到 `BlockingIOError: [Errno 11]`，无出站。持锁者为正在写 v2 新冻结清单的 `--prepare`（PID 31693），不是旧空 pilot。
+
+**根因/处理**：同目录准备与运行共用单实例锁，这是预期保护。等待离线冻结任务 `bcflcbf33` 自然退出，不删锁、不干预旧进程，再提交同一 `--execute`。
+
+## 2026-12-22: 非空三臂夜间队列一次性线上提交被拦截
+
+**症状**：用户要求集中审核整个队列后，`skill_nonempty_night.py --execute` 被 Auto mode `[Data Exfiltration]` 拒绝，未发任何新 API。零网络原生四轮验收已通过；曾在合成夹具中遇到 native rollout `str` 路径及报告轮次目录未创建，修复后 5 项通过。
+
+**根因/处理**：配置的信任边界未包含目标 `aimpapi.midea.com`，即使项目使用内部 AIMP 也不能继承旧任务许可。通过直接权限提示一次审核整个固定命令；离线 v2 冻结继续。禁止换端点、拆任务或让定时器代为启动。
+
+## 2026-12-22: 非空三臂夜间队列的原生四轮验收曾被拒绝
+
+**症状**：非空队列的零网络 `test_skill_nonempty_night.py` 整套验收被 Auto mode `[Code from External]` 拒绝；尚未执行原生四轮验收，也无新实验 API 回执。
+
+**根因/处理**：用假回执不等于免除执行单独 checkout 的授权。需批准 `/data/zhuldz/skillopt` 固定 HEAD `50fed2958b71ae24266a179ba8e791b4e00007bd`（包含本地改动）的执行；在线还需单独核实新载荷出站及共享余量。其余不执行外部 checkout 的夹具和 Train 冻结继续，拒绝不绕过。
+
+## 2026-12-22: 三臂线上 pilot 在 C 臂本地模板导入中断
+
+**症状**：任务 `b6qc8s0gm` 原生两轮离线 smoke 和 11 项夹具通过，真实 A（48 回执）和 B（34 回执）均完成；进入 C 时 `ModuleNotFoundError: No module named 'experience'`。C 账本无请求，未运行开发终评。
+
+**根因/处理**：直接运行 `scripts/skill_e2e_compare.py` 的模块路径不含项目根；`unittest discover` 的路径行为未覆盖该差异。已零出站验证显式项目根 `PYTHONPATH=/data/zhuldz/lunwen` 可正常解析仓库模板。恢复用同一冻结 runner、manifest、账本和 A/B finished.json，不改历史配置，不重发 82 个已完成槽。
+
+## 2026-12-22: SkillOpt 外部 checkout 运行态导入被 Auto mode 拒绝
+
+**症状**：项目虚拟环境默认无 `skillopt` 模块；尝试从 `/data/zhuldz/skillopt` 导入原生 trainer 以做 mock smoke，被 `[Code from External]` 拒绝。只读源代码不受影响；没有原生训练、没有 API。
+
+**根因/处理**：单独 checkout 有本地修改，必须显式允许运行此 checkout，不能把源码可读当作执行许可。保留原文件，新增桥接和本仓库离线 11 项夹具；启动命令、checkout HEAD/脏树和外发明细见 [小试报告](skill_e2e_full_contract_20261222.md)。不改工具或切片执行被拒的导入。前一次测试文件残留 heredoc 标记 `PY` 造成 `NameError`，移除后全过。
+
+## 2026-12-22: 完整用例下独立函数配额不足／历史 prelude 自动补导入
+
+**症状**：初次冻结目标要求 4 道独立函数，参考完整判分后仅够 2 道；未落盘、无调用。Round 3 strict 的历史兼容头会让缺失 `List` 导入的候选错误通过。
+
+**根因/处理**：调整冻结面板为 train1/selection 各 1 道独立函数，开发终评另补类方法，不借 Test/Val，不丢单题用例。统一评测实例关掉函数兼容头，缺失导入夹具确认 `NameError`；只允许参考预检兼容。判题保序全部用例，正式 48 题 / 103 对冻结通过，历史输出未改。
+
+## 2026-12-21: 最近所有接触 ID 排除导致 Train 面板不足
+
+**症状**：第一次离线 freeze 将 S₀-only 探测、未执行候选的保留组、题面适用性初筛也当成候选设计/筛选排除，785 道仅余 86，道路配额未达（只找到 7 类方法/1 独立函数）；未写冻结面板、未发请求。
+
+**根因/处理**：按用户的「未参与近期候选设计和筛选」区分接触层级。保守保留旧局部进化整组排除；执行证据线排除真实修复来源，单题线排除真实 editor/初筛/复核 ID，行为线排除参考审校和打分面板。S₀-only 或仅题面筛查可进入，但在新冻结名单逐题标注。不放宽到历史 rollout 未见，不借用 Val/Test。第二次预检可用池 307，参考通过仅 27 类方法、2 独立函数，原 40/14/10 无法满足；无面板落盘。优先保住互斥和 64+64，配额改 50/13/1，函数层仅案例级。另一次诊断命令 `from scripts import ...` 命中环境同名 `site-packages/scripts`，正式路径入口及 `unittest discover -s scripts` 不受影响。
+
+## 2026-12-21: 夜间代码行为代理遗漏链式读取并遇到空值汇总
+
+**症状**：直接匹配 `.read().split()` 漏掉 `.read().strip().split()`（Pro 初始臂从 15/48 修正到 44/48）；改为 AST 子树后，截断/语法失败为未知 `None`，第一个单测报 `TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'`。
+
+**根因/处理**：布尔命中与不可解析必须分开。改为查 `.split()` 接收端 AST 中的 stdin `.read()`，汇总仅计 `is True`，另报可解析分母/未知。保留第一版离线产物，新版写 `_v2`；行为代理仍不是完整数据流分析，不能据此宣称规则介导准确率。
+
+## 2026-12-21: 夜间历史技能外围对照被 Auto mode 拦截
+
+**症状**：640 回执身份逐条校验通过；启动 `scripts/skill_overnight.py --authorized-internal --through all` 被 `[Data Exfiltration]` 拒绝。没有启动后台实验或发出新请求。
+
+**根因**：Auto mode 未将 `aimpapi.midea.com` 的两条模型 API 路由列为可接收私有历史技能原文/Train 题面的可信目标。用户的实验授权没有消除平台的权限决定。
+
+**处理**：不切工具、不拆分重试；仅继续离线分析、面板冻结和队列夹具。出站需在非 Auto mode 直接审核路由和载荷后批准；请求只发送题面、外壳与技能，评测输入/期望输出和凭据文件均留在本地（认证头仅发对应路由）。另查明两历史训练的训练 rollout ID 各覆盖 785/785 当前 Train，所有后续互斥 Train 面板均只能称开发复核。
+
+## 2026-12-21: Pro 共享网关回显触发冻结正对照中止
+
+**症状**：平台允许原命令后，`bhuo6ku5a` 在 `response model mismatch` 中止。8 个分片各保存 7 个回执，共 GLM 48、Pro 路由 8，56 条均 stop、无未决预留。未产出完成版判分，不启动附加 160。
+
+**根因**：客户端要求响应标签逐字等于请求模型名。共享 `/t-aigc/llm-openai-api` 请求 `deepseek-v4-pro` 回显 `deepseek_v4`；12-15/16 手册内已有同端点探针确认该标签惯例，不能用同名回显独立证明底层模型。原请求与回执未修改。
+
+**处理**：保全停止快照。恢复时只在冻结端点×请求标签下接受该已见别名，保留回显；逐条对齐旧请求与 judge，兼容的 56 条无需重发。随后按用户明确授权修复并启动恢复链 `b81w0e0mi`；启动前夹具验证正确端点别名接受、未知标签及错误端点拒绝。原 manifest 不改，停止快照留在恢复审计元数据，生成与判题配置不变。
+
+## 2026-12-21: 历史完整技能正对照未获 Auto mode 出站许可
+
+**症状**：40 道 Bolton Train 的离线参考预检和请求体夹具已通过；启动 `skill_historical_positive_control.py --authorized-internal` 被 `[Data Exfiltration]` 拒绝，0 请求发出。
+
+**根因**：命令会向内部 AIMP（`aimpapi.midea.com`）提交未公开技能原文和 Train 题面；服务在当前工具信任边界之外。历史内部零计费与模型可用性不是本次出站工具授权。
+
+**处理**：保留冻结资产、面板和原命令；用户要求权限审查通过后继续时再次调用原命令，平台仍拦截。未切换工具、未缩小请求以绕过。需由用户在非 Auto mode 下直接审查平台权限。预检扫描另外排除了 8 个参考解未全过的例子，不将其算作模型失败或补用 Val/Test。详见 [REVIEW_PROGRESS](../REVIEW_PROGRESS.md)。
+
 ## 2026-07-23: DeepSeek-V3.2 API key 失效 (免训练线阻塞)
 
 **症状**: 免训练线 `tf_skill_optimizer.py` 冒烟跑通一轮后, 后续所有 `chat_target` 调用 (rewriter + B 评测) 均返回 `HTTP 401: {"code":401,"message":"key认证失败"}`。curl 直连确认两个 base_url (`/t-aigc/aimp-deepseek/v1` 和 `/v1`) 都 401, `/v1` 返回 404。
@@ -5904,3 +6006,308 @@ python eval_L2_L3_test.py <RUN_DIR>
   4. `running-v32-s0-arm` 置 `completed_not_in_package`，注明输出在包外原始 repo。
   5. 重生成后相对人工校正态仅 9 处刻意差异、0 个空 result_file 哈希；`verify_offline.py` 27/0、`offline_check.py` 29/0/1 全绿。
 - **教训**：MANIFEST 一旦有人工校正，生成脚本必须把校正回灌进脚本本身（否则下次重生成即丢失）；进程状态条目以 `ps -p <pid>` + 产物 mtime 实测为准，不凭快照文本；cache 路径显式给出，勿用字符串替换派生。
+
+## 2026-12-16：Stage 5.2 离线补充（无产品故障，记录两类环境/口径问题）
+
+- **环境**：chroot jail 建在 `/tmp` 或 `/dev/shm` 时目录树在跨调用间消失/不完整（tmpfs/清理）；改到 `outputs/stage5_appsplus_jail_20261216`（JuiceFS）后可重复构建。`unshare -m` 与 landlock 在本机不可用（errno 38 / Operation not permitted），故隔离用 root + `chroot --userspec=65534`（本机 CAP_SYS_CHROOT 可用），**chroot 不隔离网络**。
+- **口径**：历史 `s0_cache_val_d5.json` 与 `calls_val_s0.jsonl` 存在 20 条差异（均为 57 个 fn-call 的 d5 版本 0→1），Stage 5 只用 337 个 legacy_harness 可计分题，不受影响；99 条存储 façade S0 响应（`_s0_val_raw.json`）不含 infra 样例，infra 分类需另行覆盖。
+- **人工恢复**：`Journal.spent` 原先把 voided 行计入，已改为排除 voided；reserved 无回执默认 fail closed，需 `stage5_manual_recovery.record_decision` 后方可 replay 一次（新 key `#r2`）。
+
+## 2026-12-16：Stage 5 最终生产准备（隔离 shim、分类对齐、预算口径）
+
+- **seccomp no-net**：本机 unshare/landlock 不可用；用 gcc 编译 LD_PRELOAD seccomp shim（`scripts/stage5_nonet.c`）放入 jail `/usr/lib/stage5/libstage5_nonet.so`，`STAGE5_NONET=1` 时 startup 安装 filter，失败 `_exit(99)` fail closed。所有 socket 家族 + raw syscall 实测 EPERM，子进程（含 env={}）继承。LD_PRELOAD 由 host 侧 chroot 进程传入会在 host loader 打一行 warning（无害）。
+- **分类对齐**：`evaluate_isolated` 初版把 per-case crash/timeout 标 infra，与真实 evaluator 不一致；真实规则是完成部分用例一律 PartialFailure，infra 仅当 pass_rate<0（EmptyCode -3 / NoTests -3 / 整题 Timeout -1）。已修正，9 扩展样例 hard/pass_rate/error_type 全匹配。
+- **耗时**：337 题隔离评测 77.4s（0.23s/题，trivial `print(0)`）。
+- **预算口径**：3,422 重试 = train 1120 + parent 280 + gate 1348 + ablation 674（solver-only）；rewrite/distill/merge/compose 不重试。
+
+## 2026-12-16：A 项小批执行中的 live transport 回执形状 bug（已修复，1 次调用可复用）
+
+- **症状**：首轮 live 执行第 1 次调用（parent/1）返回后 `BatchStop: finish_reason missing`。根因：`stage5_live.make_transport` 返回的是 SSE 聚合后的 OpenAI choices 形状（`choices[0].message.content`），而 `stage5_live_run.do_call` 期望扁平字段（`content`/`finish_reason`/`reasoning_content`）。
+- **处理**：修复 transport 返回扁平字段；journal 中已计费的第 1 条记录不重发（在 do_call 中把旧 choices 形状归一化为扁平）；续跑后 22/22 完成，无重复计费（journal 22 行）。API key 从未打印/落盘。
+- **教训**：live transport 回执字段应与 fixture transport 的 response schema 一致并在 dry-run 用 mock transport 校验；本次 offline dry-run 用过 mock 所以没暴露，实际 transport 输出形状漏检。
+
+## 2026-12-16：知识验证中两处非产品问题（评测器分歧、验证 prompt 缺字段）
+
+- **症状1**：run1 distill 返回 `[]`。**根因**：验证脚本 rollouts 未传候选 skill 文本（生产 `a1_distill` 传 'skill'）。修正后 run2 GLM 正常产出 3 条非空知识。
+- **症状2**：run2 仍无 evidence。**根因**：QID 4367 在沙箱 evaluator 下 S0 hard=1（历史 S0 缓存记 hard=0，且 `Evidence` 要求非空 failure_reason）。同题在两评测器下结论不一致——影响训练失败池口径，待裁决（建议用沙箱 evaluator 0 API 重算失败池）。
+- **症状3**：Evidence 校验抛出“missing evidence”，因为 parent 通过时 reason 为空；验证脚本应预先筛 S0-fail 题。
+- **教训**：真实知识验证须先确认 parent 在该评测器下 fail，再锚定 rescue；rollouts 必须携带生产同款字段。
+
+## 2026-12-16 夜：A1 compose 补丁 operand 不合规（真实阻断点）
+
+- **症状**：QID 1758 真实失败→2 条知识→merge 正确，但 compose 输出的 add 操作带非空 `sources`/`before_hashes`、`after_id` 自指、`clause_id` 用 `s0/6`，被 `apply_patches` 以 “invalid operation” 拒绝，未提交。
+- **根因**：compose 提示仅列出字段名，未给出各 action 的字段约束（add 需 sources=[]、before_hashes=[]、after_id 为可选锚点；输出 ID 用 new/…）。GLM 按“直觉”填写引用字段。
+- **验证**：0 API 将同一补丁的 operand 规范化后 `accepted_patch` 成功（新 SHA a8128f39…），证明语义正确、校验规则本身没错。
+- **处理**：未放宽校验（不允许把非法补丁“修正后”自动接受并充数）。待授权在 compose 提示中加入 schema 约束后重测。
+
+## 2026-12-17：20261216 Codex 评审复核出的 6 处文稿/口径错误（待修，非代码 bug）
+
+- **来源**：`for_review/for_review_gpt_result.zip` → `incoming/20261216_codex/REVIEW.md`；隔离副本重跑 `audit.py` 全部核心数字复现。
+- **事实修正**（按严重度）：
+  1. **Run E 归属错**：`archive/20261202/outputs/fullrun_livemath/run_e/best_skill_evolved.md`（2,938 字符）截去 `## Meta-Option Literal-Text Matching` 整节后与 S₀ 逐字相同；Run E 开了 facet_tree+expand 且唯一 expand 晋升（dev +9.39pp，下界 +1.88pp）。→ 不能把 Run E 写成「单链 local patch」。
+  2. **meta 题数 43→46**：`is_meta_item` 在 177 题里命中 85 道正确选项、0 道错误选项；train/val/test=12/27/46。README §3.9 的 43 错。
+  3. **普通题 60 题（180 次采样）10 行 L2 差值 95% 区间全含 0**；特殊题净增 12–28/138 → 增益集中在固定句式题（「其他选项之一正确，但可以证明更强结果」）。
+  4. **Thinking V3.2 15/65→14/65**：`s0_results.jsonl` 66 行 65 qid，`202512:25` 重复两行；末条口径 14/65=21.54%，ct 1,321,066 吻合 requests 摘要。
+  5. **GLM Routed 全缓存 0.6429**（0.6452 只对共同 2,748 题）；Soft−S₀ 区间上限 +1.45pp；`glm_soft_vs_routed_paired.json` 同口径应为 +5.07 而非 +4.09，缺定义前不得引用。
+  6. **P0-D hash 可复现**：文件 md5 `785ad8170f2a`，strip 后内容 md5 `94031ea359d1`（入口 `eval_skillopt_baseline.py:49` 读后 strip）→ 撤回「无法复现哈希」。
+- **归属错**：Run E v3 47 条已评 = 43 facet_edit + 4 expand + 2 overlay，不是「47 个均为 facet_edit」。
+- **结构风险**：`run_f.py:170` 未透传两个切分开关 → 默认诊断与计分重叠 71 题；两开关全开时后一步覆盖前一步、重叠 23 题。需断言诊断/选择/测试三份 ID 两两互斥。
+- **机制假说（未验证，不得写进论文结论）**：SkillOpt 在 stdin 为 list 的题上系统性退步（GLM −14.43pp 4/46、Pro −8.62pp 12/37；290 题里 39/33 题错误摘要含 `NameError: name 'Solution'`），疑似最优文本「从示例推断 stdin、弱化脚手架」与 D5 判题对 list 输入实例化 `Solution` 冲突。需脱敏夹具验证三入口（标准输入/类方法/独立函数）。
+- **教训**：所有跨表数字须以四份 cache 重建为准，且注明「全缓存 vs 共同题集」；同一 run 的最终文本必须做「与 S₀ 差分」核对，避免把「加了专节」误写成「单链 patch」。
+- **产物**：`for_review/docs/review-20261216-gpt-rebuttal-and-actions.md`（逐条回应 + 四周方案）。
+
+## 2026-12-17：Flash Evolver paired eval 5400s deadline 大规模弃题 → 评价偏差
+
+- **症状**：Flash Thinking 短轮 Evolver (iters=2, n_par=2, k=3, 32K) 的 `eval_paired` 触发 `EVAL_DEADLINE_S=5400s` (tf_global_v2_math.py:96)，`evolver_facet_paired_base` abandon 45/71 题，`evolver_facet_paired_leaf_base` abandon 21/71 题。被弃题按 `pass_rate=0.0` (base) 或直接 drop (paired delta 不计) 处理。
+- **根因**：Flash 原生 Thinking 下数学推理单题耗时极长 (样本级 P95 dt 达 1559s)，71 题 × k=3 的 paired eval 两批 (base+cand) 在 5400s 内无法完成。32K cap 下 ~25% 截断率 + 长推理 → 单题 wall 时间远超并发吞吐。
+- **系统性偏差** (abandon_bias_analysis.py)：被弃题 S₀ any-trunc=53.3% vs 未弃题 19.2% (2.8×)，推理长度长 18%。deadline 系统性丢弃长推理/高截断难题 → gate delta/CI 仅在易题上计算 → 进化信号偏向易题。传导链：计算瓶颈 → 评测不完整 → gate 信号偏差 → 进化方向偏离难题。
+- **处理**：(1) 不改算法逻辑，仅调执行/调度配置：正式运行提高 deadline (或设为 None=不限)，降并发 worker 数减少单题竞争，分批评测。(2) 候选 a650639fd7 用无 deadline 独立重测验证 (`verify_candidate.py`)。(3) RQ1 结论 (paired eval 占 85.8% 计算成本) 已足以支撑，不必跑长轮。
+- **教训**：Thinking 模型下评测 deadline 必须与单题推理时间匹配；5400s 适用于非 Thinking (单题 <30s)，不适用于 Flash Thinking (单题 P95 1559s)。正式 Evolver 运行前必须解除 deadline 约束。
+
+## 2026-12-17：verify_candidate.py max_tokens 被默认 8000 截断 (v1 结果无效)
+
+- **症状**：候选核实 v1 重测 base_pass=0.0282（异常低，S₀ cache=0.2066），trace 显示 finish_reason=length 183/213（86%），completion_tokens mean=7533 max=8000，response_chars=0（正文未写即截断）。
+- **根因**：`qwen_backend.py:184` `max_tokens=_parse_int(_role_env(role,"MAX_TOKENS","8000"),8000)` — TARGET_CONFIG 在 import 时用默认 8000 初始化。`_chat_messages_impl:465` `token_limit=min(max_completion_tokens, config.max_tokens)=min(32768,8000)=8000`。`verify_candidate.py` 在 main() 里设 `os.environ["QWEN_CHAT_MAX_TOKENS"]` 太晚（import 后），config 单例已锁定 8000。
+- **影响**：v1 验证结果全部无效（86% 截断，S₀ 无法答题）。初评 vs 重测对比（Δ 0.258→0.080）的"缩水"主要是 max_tokens 差异（初评 evolver 用 32768，重测 v1 用 8000），非真实采样波动。
+- **修复**：(1) 在 import qwen_backend 之前设 `QWEN_CHAT_MAX_TOKENS=32768` env；(2) import 后直接设 `TARGET_CONFIG.max_tokens=32768` 单例；(3) v2 重跑确认 max_tokens=32768 生效（trace 第一条 stop/1497ct/18 response_chars）。
+- **教训**：qwen_backend 的 config 单例在 import 时从 env 初始化，之后设 env 无效。任何 max_tokens 覆盖必须在 import 前 set env 或 import 后改单例。S₀ ledger/evolver 因 launcher 在 bash 层 export env（python 启动前）所以没问题；python 内部设 env 的脚本必须注意时序。
+
+## 2026-12-17：离线评审旧适配器重复执行先前用例 driver；两道 Val 参考契约需区分
+
+- **症状**：第二轮报告把 137 条 D5/v2 不一致归因为 D5 按题解析多行 JSON；严格参考校验首先在 4870、6775 失败。
+- **根因**：D5/v2 的生产源码都单用例启动进程且按题 AND。旧 `b2_fixtures.py` 枚举临时目录里所有其他 `.py`，旧 `isolated_eval.py` 在执行当前 driver 前 `exec` 了先前用例的 driver，干扰 stdout 及退出状态。另，4870 的存储期待为布尔而参考解返回整数 0/1；6775 的存储期待 0 与题面/解码后网格（1 个岛）及参考解矛盾。
+- **处理**：本轮执行器限定单个 driver 与 solution；在相同 D5 进程 stdout 上测解析反事实，逐用例审计；冻结历史结果，另列去除 4870/6775 的敏感性，不以历史 Val 改写 Test。详见 `review_followup/285be1c/round3/judging/multicase_semantics.md` 和 `historical_impact.md`。
+- **复核结果**：861/861 条函数回答全量重判，先前 137 条差异中 128 条为旧适配器错误、9 条确认为候选 stdout 污染；648 条未出现 hard 差异，但有 1 条软分差异。另发现论文评审包把 Flash 正式 Arm1 错绑到 11 月 13 日先导轨迹，Pro formal Evolved 外发技能哈希与 Dec 恢复记录不一致；在影响清单标为待核而不改冻结成绩。
+- **教训**：沙箱适配器自身必须做多用例黄金夹具，验证执行边界而不只看硬判；固定输入上重构的判题协议须以题面、存储值、参考解三者交叉校准。
+
+## 2026-12-17：局部技能 pilot v2 的 AIMP 金额核算阻塞（待审批）
+
+- **症状**：GLM-5.2 有历史 token 用量，但无法由本地材料确认实际收费金额或缓存折扣。
+- **根因**：路由凭据配置不含费率；Stage 5 回执不含金额，已查 compact 回执的缓存计数均为 0。已知项目预算文档也明确缺当前网关实际单价。
+- **处理**：不调用付费 API 探价、不借用其他网关费率。待审批人确认账户费率（或可承诺的收费上界）和人民币总限额；v2 发新请求前保守按未缓存输入和最大输出累计挂账，缺回执不退还预留。不把本地挂账当作供应商账单硬限额。
+- **教训**：token 回执用于量测，金额仍需账户账单口径；预计耗量不能充作硬限额。
+
+## 2026-12-17：夜间自动队列被权限模式拦截
+
+- **症状**：v3 已在运行，但启动 `scripts/skill_local_night.py` 的工具请求被 Auto mode 拒绝；夜间队列没有启动，也没有新增夜间模型调用。
+- **原因**：队列会向内部 AIMP 发送 Train/Val 题面和编辑器诊断、技能材料，当前权限模式未把该目的地视为受信任。
+- **处理**：不拆分启动、不改走其他工具或会话；保留 v3 原进程。等待用户在非 Auto 权限模式下审查同一调用。编译通过；无网络 jail/data 预检尚在运行，未据此宣称端到端通过。
+- **教训**：模型调用授权与发送研究数据的工具权限独立，不能互相替代。夜间队列预检是本地步骤，不能代表实际服务可用。
+
+## 2026-12-17：v3 筛选 q3309 S0 缺回执用量且无法判分
+
+- **症状**：105 次请求中 1 次筛选请求记录 `transport_failure`（q3309，共同 S0）；筛选配对覆盖 11/12，复核齐全 32/32。
+- **根因**：冻结传输把网络/流错误/请求超时归为同一标签，不能区分具体根因；该请求无可用 usage。
+- **处理**：按 v3 原协议不重试、不填零。筛选缺覆盖触发不晋升；SkillOpt 代理在已配对题上净增也为 0，独立不达门槛。复核照常完成。
+- **教训**：单列覆盖和用量缺失，不能把失败回执算作模型错误或从账本省略。
+
+## 2026-12-17：夜间 Train 预检低估可判题覆盖
+
+- **症状**：第一版本地预检诊断池只有 20 题，达不到计划下限，未发任何请求。
+- **根因**：多条 Train stdin 参考解只定义了单一无参入口，但没有调用；按脚本直接跑会输出空内容，不能据此断定用例损坏。
+- **处理**：只在已验证 jail 的参考解预检中，对顶层仅含 import 和一个无参函数定义的形态尝试调用该入口，仍须原用例全部通过；不修改参考解文件、生成解或正式判题。按新夜间设计重做有限预检。旧历史 S0 若 solver prompt 不同不复用答卷。
+
+## 2026-12-18：夜间结果汇总监听的 pidfd 接口不可用
+
+- **症状**：只读汇总监听任务 `bk7rhxp1m` 以 `OSError: [Errno 38] Function not implemented` 结束；真实评价进程仍在运行。
+- **处理**：替换为阻塞等待现有 `supervisor.lock` 的共享锁；释放后仅在确认 76 题全部完成时离线汇总。未重启队列，未改冻结配置或发出额外请求。新的汇总任务 `b2hajq0uw`。
+- **教训**：复用实验已有锁作完成信号，不依赖运行环境可能不支持的 pidfd。
+
+## 2026-12-18：收益可靠性轮采样完成，汇总失败后离线恢复
+
+- **症状**：2,128 个新请求均已判分；自动汇总写出前因 NumPy `int64` JSON 序列化失败。周末等待脚本的共享锁等待另返回 `OSError [Errno 512]`。
+- **根因**：冲突判定计数从 NumPy 比较结果累加成 NumPy 整型；锁错误的底层原因未确认。
+- **处理**：从完整 2,912 条矩阵离线重算 `receipt_checks.json`、`statistics.json`、`strategies.json`，写到 `outputs/skill_weekend_20261218/reliability_recovery/`；零新增 API，保留原始状态和冻结输入。入口对该计数转换为 Python `int`；不重新启动旧配置。
+- **教训**：离线夹具除了计算，还应校验产物可直接 JSON 序列化。
+
+## 2026-12-21：执行证据队列预检与启动权限
+
+- 本地机制夹具发现 `NameError: re`；补齐导入后，分组及 JSON 汇总夹具通过，未发模型请求。
+- 启动 `scripts/skill_execution_evidence.py` 被 Auto mode 以 `[Data Exfiltration]` 拒绝：未公开技能与 Train 诊断材料将发送到当前信任边界之外的 AIMP。未绕过，等待用户直接审查同一命令。
+
+## 2026-12-18：操作约束/充分性实验启动被 Auto mode 拦截
+
+- **确认**：前轮 shell 已结束，10 个相关锁文件存在且均可获取；76 题结果与报告完整，旧账本无保留请求。
+- **症状及原因**：新入口 `scripts/skill_operation_round.py` 的后台启动被 `[Data Exfiltration]` 拦截，AIMP 不在当前配置的信任边界内，命令会发送未公开技能和诊断证据。
+- **处理**：未启动、未发调用、未绕过；等待用户在非 Auto 权限模式直接审查该命令及数据传输。原版与操作约束版都拒绝已有规则下的 append，动作夹具通过；不得把新对照写成原版没有校验。
+
+## 2026-12-17：第三轮评审后的论文材料溯源更正（Flash Arm1 轨迹 / Pro 正式技能）
+
+- **症状**：评审包中 Flash 正式 Arm1 的「进化轨迹」被绑到 11-13 先导 run（A/A/A，iter3 `3abc15e8cf1a`），实际正式 Arm1 是 11-18 D5 后 run（A/K/K，只晋升 iter1，`9cd6d602e4e6`）。Pro formal Evolved 臂包内 skills 文件 `238530fa93b1`（3494 字符，Nov 25 被拒 iter3）与正式 run 日志 `skill=skill_iter3.md(3525B)` 不一致。
+- **根因**：① 打包时把 11-13 的 `tf_run_log.json` 当成了正式 Arm1 的日志（两者 args 只差 out_dir/ablation_arm）；② 打包 Pro skill 时选了 Nov 25 arm1 run 目录（run 日志 accepted=[T,F,F]，iter3 未采纳），而正式 run 的 `--skill skill_iter3.md` 相对路径指向 Dec restart run 的 `run_20261207_174036/skill_iter3.md`；③ runner 日志里 `len(skill)` 是**字符数**不是字节数（3525 字符/3552 字节），逐字比对时会误判。
+- **解决**：包内文档/清单/脚本全部改指正确文件；错绑原件保留改名；`MANIFEST.retractions` 补两条；`build_manifest.py` 同步（重生成不再退回旧值）。详见 `for_review/docs/review_round3_flash_pro_trace_correction_20261217.md`。
+- **遗留（UNRESOLVED-high-confidence）**：Pro formal run 未落 prompt_bytes 哈希（runner 只写 skill_bytes=len(str)，且 evolved arm 无 summary json），没有逐字节收据；证据为 launch log 字符数 + 时间线 + iter3_state accepted。
+- **教训**：① 打包前对同一 run 的 `tf_run_log.json` 做「与 out_dir 一致性」断言，别只看文件名/时间；② 选冻结 skill 时以该 run 自己的 `tf_global_skill.md`（best）为准，不要另挑迭代目录；③ 日志里的 `(NNNNB)` 先查明是字符还是字节。
+
+## 2026-12-21: Flash Evolver iter2 vsG 全局重评分 deadline 弃题 22/71
+
+**症状**：Flash Evolver iter2 crossover 阶段，vsG 全局重评分（eval_on）触发 `EVAL_DEADLINE_S=5400s` deadline，22/71 题被弃（treated as 0 pass）。首个 crossover 组合 `Option Comparison×Hypotheses delta=+0.075 CI=-0.023` 因 CI<0 未采纳。
+
+**根因**：与 [[flash-rq1-abandon-bias-20261217]] 同源 — Flash Thinking 单题推理可达 800s+（P95=1559s），5400s 批级 deadline 对 71 题 × k 并发不足。vsG 重评分是全局门控，弃题让 pass 率失真，可能误判 crossover 增益显著性（CI 被弃题拉低）。
+
+**影响**：Evolver 内部 gate 信号被 deadline bias 污染，crossover 采纳决策可能偏保守。但这**不影响 Phase B 独立评估** — Phase B 用 `run_one`（无批级 deadline，单次 TF_RUN_ONE_TIMEOUT=1800s），且 infra_fail 题排除出 delta（见 [[flash-weekend-infra-hardening-20261221]]）。
+
+**解决（已落实）**：
+1. Phase B `unified_eval_3arm.py` 不用 eval_on/eval_paired，直接用 run_one → 无批级 deadline
+2. infra_fail 区分：异常/全采样失败标 infra_fail=True，配对比较排除
+3. 累积进化诊断 `cumulative_diag_summary.py` 同样排除 infra_fail
+
+**遗留**：Evolver 自身的 EVAL_DEADLINE_S=5400s 问题未修（用户要求不干预 Evolver、不调整算法）。iter2 的 leaf-eval vsL delta（+0.188/+0.155）系统性高估，Phase D 诊断将量化 leaf-global 偏离。
+
+**教训**：deadline 弃题是"基础设施弃题"非"数学错误"，评估口径必须区分；leaf-eval 在诊断子集（失败题）上高估是选择可靠性问题的核心证据。
+
+## 2026-12-21: 编排器 Phase A 验证1 门控 bug — TREE-BEST 标记字符串不匹配 + grep -c 陷阱
+
+**症状**：编排器 (PID 69833) 日志显示 `验证1: TREE-BEST iter2 标记 = 0\n0`（裸 0 换行再 0），随后仍判定"三重验证通过"并推进到 Phase B。验证1 本应检测 Evolver 是否正常完成 TREE-BEST iter2 判定，但 grep 计数为 0 时仍放行。
+
+**根因（双重 bug）**：
+1. **字符串不匹配**：编排器 `grep -c "TREE-BEST iter2" launch.log`，但 Evolver 实际完成标记是 `✅ Facet-Tree done. init val delta=... → best val delta=...`，日志中无 "TREE-BEST iter2" 字面字符串 → grep 永远 0 匹配。
+2. **`grep -c || echo 0` 陷阱**：`grep -c` 在 0 匹配时退出码=1，触发 `|| echo 0`，使 `TB="0\n0"`（含换行）。后续 `[ "$TB" -eq 0 ]` 因 "0\n0" 非整数报错 → 软警告分支 `if [ "$TB" -eq 0 ]; then log "⚠..."` 从未触发。
+3. **设计缺陷**：验证1 本身只是 `log "⚠"` 软警告，非阻断门（不像验证2/3 在文件/哈希失败时进 `A_FAILED`）。即便触发也只是打印警告，不阻止推进。
+
+**影响**：本案例无实质危害 — Evolver 确实正常完成（Facet-Tree done, skill hash=37d2bfcc5a 一致），三重验证的验证2(文件存在)+验证3(哈希非空)真实通过，Phase B 用的 skill 正确。但若 Evolver 异常退出（未达 Facet-Tree done），验证1 无法捕获，编排器仍会推进，可能用兜底 iter1 skill 跑 Phase B 而不自知。
+
+**解决（待落实）**：
+1. 验证1 grep 字符串改为 `Facet-Tree done`（匹配真实标记），或同时匹配多个候选标记。
+2. `grep -c` 用 `2>/dev/null; TB=${TB:-0}` 或 `TB=$(grep -c ... || true)` 避免换行污染，再做 `[ "$TB" -ge 1 ]` 正向断言。
+3. 验证1 升级为阻断门：无完成标记时进 `A_FAILED`（与用户要求"必须确认最终 TREE-BEST 判定才能启动 Phase B"一致）。
+4. 当前 Phase B 不中断（skill 已验证正确），bug 留待本轮结束后修。
+
+**教训**：① shell 里 `grep -c "pat" file || echo 0` 会因 0 匹配退出码 1 产生 `"0\n0"` 污染变量，必须用 `|| true` + 默认值兜底；② "三重验证"中任何一重若只是软警告而非阻断，等于没验证；③ grep 标记字符串必须以真实日志为准核对，不能凭设想。
+
+## 2026-12-22: Phase B 离线审计 — 收益来源是 Meta 题策略, 非普适推理改进
+
+**背景**: Phase B 运行中并行执行离线审计 (scripts/flash_study/audit_offline.py), 核验三臂九配置完整性、逐题配对 bootstrap CI、Meta/Non-Meta 分解、样本级翻转。审计不改算法不干预运行。
+
+**关键发现 (改变结论解读)**:
+1. **SkillOpt 三预算均 CI>0 显著优于 S0** (@16K Δ+0.101 CI+0.031, @32K Δ+0.170 CI+0.107, @64K Δ+0.157 CI+0.094) — 稳健。
+2. **Evolver@16K 不显著优于 S0** (Δ+0.035 CI**-0.022** 跨0) — 之前"Evolver>S0"的描述基于点估计无 CI, 不成立。
+3. **★★ 收益几乎全部来自 Meta 题 (46/106=43.4%)**:
+   - SkillOpt-S0 @16K: Meta Δ+0.290 CI+0.188 ✓, NonMeta Δ**-0.044** CI-0.117 ✗
+   - SkillOpt-S0 @32K: Meta Δ+0.377 ✓, NonMeta Δ+0.011 CI跨0 ✗
+   - Evolver-S0 @16K: Meta Δ+0.159 ✓, NonMeta Δ**-0.061** ✗
+   - 两臂 skill 都含 meta-option 默认策略 (SkillOpt "default to the meta-option"; Evolver "select the meta-option unless..."), 教会模型识别选 meta 选项, 非 meta 题无实质推理改进甚至负。
+4. **frontier 前移**: SkillOpt@32K 显著超 S0@64K (Δ+0.079 CI+0.009); SkillOpt@16K 追平 S0@32K 但不显著超 (Δ=0.000 CI-0.072)。
+5. **排名修正**: 之前"SkillOpt>Evolver>S0 所有预算成立"不成立 — @32K Evolver(22题部分0.5455) 反超 SkillOpt(0.5252), 但仅22题样本, 须等完整106题复核。
+
+**影响**: 报告须明确"收益来源是 Meta-option 策略识别, 非 meta 题无普适改进" — 这与历史 [[flash-verify-candidate-a650639fd7-20261217]] "收益全来自Meta题" 一致, 跨臂复现。SkillOpt frontier 前移仍成立但须标注"主要在 Meta 子集"。排名/机制解释暂记为待验证假设, 审计完成后冻结跨模型协议。
+
+**教训**: ① 点估计排序无 CI 不可靠, 之前汇报"三臂排序所有预算成立"过早; ② 收益来源分解 (Meta/NonMeta) 是必做项, 否则把"学会选 meta 选项"误读为"推理能力提升"; ③ 部分样本(22题)的排名不可与完整(106题)直接比。
+
+## 2026-12-22: Flash Thinking OFF 历史溯源 — LiveMathBench 从未跑过 Flash OFF, OFF 六臂须从头跑
+
+**背景**: 用户要求确认当前是否在跑 Thinking ON, 以及之前是否跑过本数据集 (LiveMathBench) 的 Thinking OFF, 以判断能否复用历史 OFF 对照数据。
+
+**溯源结论 (改变实验设计)**: **不存在 Flash + LiveMathBench + Thinking OFF 的三臂实验**, 当前 Phase B2 (Thinking OFF 六臂) 须从头跑, 无历史数据可复用。
+
+| 时段 | 模型 | 数据集 | Thinking | 可复用? |
+|------|------|--------|----------|---------|
+| 11-02~10 | Flash | AIME24/25、LCB | OFF (`enable_thinking=false`) | ❌ 数据集不同 |
+| 11-26~29 | **V3.2** | LiveMathBench | V3.2 无原生 Thinking | ❌ 模型不同 |
+| 12-14 起 | Flash | LiveMathBench | **全 ON** | — |
+
+**关键澄清**: 11-04 Flash AIME/LCB 虽标 "Thinking OFF", 但 `enable_thinking=false` 是 GLM 字段, 对 Flash 共享网关无效, 当年"关了输出仍长"实为开关没真关。当前 OFF 探针用正确字段 `thinking:{type:disabled}` 验证 (reason_chars=0 vs ON 25K~34K), 确认真关闭。
+
+**开关/路由证据链 (可复现性)**:
+1. 当前 Phase B 走**共享网关** `llm-openai-api` + `deepseek-v4-flash` (回显 `deepseek_v4`), 开关 = 顶层 `thinking:{type:enabled/disabled}` + 流式。
+2. 开关依据是 `docs/flash_thinking_verified_20261214.md` 行21-22 (Flash 代码库证据, 验过 ON+OFF) + `scripts/flash_thinking_patch.py` 行79, **不是手册 §2.3** (§2.3 验的是**专属路由** `aimp-deepseek-v4-flash` + `reasoning_effort`, 参数体系不同)。
+3. 手册 §10.3 行953 明确"共享网关未验证显式 OFF" — 探针补上了这个缺口。
+4. ON 实测: Phase B trace `reasoning_content` 非空 (1139字符); OFF 实测: 探针 reason_chars=0。
+5. ★ 部署行为: OFF 模式正文仍含推导 (写进 content 不是 reasoning_content, 手册 §2.3 行189 已记录), 正式 OFF 评估须计入 content 截断, 不可误读为"OFF 仍有原生推理"。
+
+**影响**: Phase B2 (OFF 六臂 @32K test106 k=3) 必须从头跑, 不能复用任何历史数据。实验价值: 区分模型自身推理能力提升 vs 外部 Skill 知识提升, 判断原生 Thinking 增强/替代/干扰 Skill 优化。
+
+**教训**: ① 三条验收 (专属路由 §2.3 / 共享网关借Pro §10.3 / Flash代码库证据) 路由与参数体系不同, 勿混用; ② 判 Thinking 是否真关看 `reasoning_content` 是否为空, 不是看 content 长度; ③ 历史标 "OFF" 的实验须核验开关字段是否对该路由有效。
+
+## 2026-12-22: LiveMathBench 跨模型三臂盘点 — Pro/GLM 在 LiveMath 无三臂, V3.2 完整可复用
+
+**背景**: 用户要求专项检索 LiveMathBench 历史, 确认 Pro/GLM-5.2/V3.2 是否已有 S₀/SkillOpt/Evolver 三臂, 核对六维度 (划分/Thinking/预算/k/算法版本/可复用性), Flash 完成后优先补齐, 符合协议不重跑, 不启动其他数据集。
+
+**盘点结论**:
+1. **V3.2**: 三臂完整可复用 — test106 k=3, Evolver v2-full (facet_tree), reasoning_effort=high/32K。SkillOpt Δ+7.23pp CI+0.006 显著; LEAF2 Δ+8.18pp CI+3.46 显著。skill + 评测 + L3 meta/non-meta 拆解全在 for_review/results/livemath_v32/。**不重跑**。
+2. **GLM-5.2**: LiveMathBench 上仅 S₀ 基线 (select71 k=3, 0.202, 12-14 cache 完整)。evolver v2-full 12-14 启动但止于 iter1 放弃 (无 test106, 无 checkpoint 落盘); **SkillOpt 从未在 LiveMathBench 上跑过** (GLM SkillOpt/Routed/Soft 全在 APPS-Plus 代码线 2765 split)。→ 三臂须从头跑, 仅 S₀ cache 可复用。
+3. **Pro**: LiveMathBench 上**无任何实验** — Pro 的 S₀/Evolver/SkillOpt 全在 APPS-Plus 代码线 (2765/boltonsplit/appsplus skills)。12-16 总结"Pro evolver 未完成(仅S₀缓存)"指代码线 val394, 非 LiveMath。→ 三臂须从头跑, Thinking 开关验收 (thinking.type, 共享网关) 可复用。
+4. **Flash**: 当前 Phase B 是 Flash 在 LiveMathBench 上的首次完整三臂。
+
+**关键区分 (勿混)**:
+- **数学线 (LiveMathBench test106/select71)** vs **代码线 (APPS-Plus 2765/boltonsplit)**: Pro/GLM 的三臂结论 (+2.79/+8.83pp) 全在代码线, 不能当 LiveMathBench 三臂复用。
+- **Thinking 开关体系不同**: V3.2=reasoning_effort (aimp-deepseek/v1); Flash/Pro=thinking.type (共享网关); GLM=enable_thinking (aimp-glm/v1)。三套不能混。
+
+**补齐优先级 (Flash Phase B + OFF 完成后)**:
+1. Pro LiveMathBench 三臂 (0→完整, API 最多): S₀+SkillOpt+Evolver, test106 k=3, thinking.type ON
+2. GLM LiveMathBench 三臂 (S₀已有→补 SkillOpt+Evolver+test106): 复用 S₀ select71 cache
+3. V3.2: 已完整, 不重跑
+4. 不启动其他数据集 (用户明确)
+
+**持久化**: memory/crossmodel-livemath-inventory-20261222.md (完整盘点矩阵 + 证据路径)。
+
+## 2026-12-22: 整夜编排准备 — 三项关键 bug 发现与修复
+
+### Bug 1: EVAL_DEADLINE_S 硬编码, env 覆盖无效
+**症状**: Pro/GLM evolver 脚本设 `export EVAL_DEADLINE_S=0` 试图禁用 deadline, 但代码里是 `EVAL_DEADLINE_S = 5400` 硬编码, 不读 env.
+**根因**: `skill_evolver_math_f.py:96` 模块级常量, 无 env 读取.
+**修复**: 改为 `EVAL_DEADLINE_S = int(os.environ.get("EVAL_DEADLINE_S", "5400"))`, 且 `==0` 时转 `None` (走 `as_completed` 无 timeout 分支, 不弃题). 默认仍 5400 (向后兼容, 不影响其他实验).
+**验证**: env=0 → None ✓; 默认 → 5400 ✓.
+**影响**: Pro/GLM evolver 现在能真正禁用 deadline 弃题偏差.
+
+### Bug 2: EVAL_DEADLINE_S=0 会立即超时 (0≠None)
+**症状**: 若直接传 `eval_deadline_s=0` 给 `as_completed(futs, timeout=0)`, 会立即 TimeoutError 把所有题 abandon.
+**根因**: `tf_global_v2_math.py:529` 的 `if eval_deadline_s is None` 分支只认 None, 不认 0.
+**修复**: 在 `skill_evolver_math_f.py` 把 0 转 None (上面 Bug 1 修复一并处理).
+**教训**: timeout=0 在 concurrent.futures 里是"立即超时"不是"无超时", 禁用必须用 None.
+
+### Bug 3: SkillOpt config 结构不匹配 train.py 期望
+**症状**: Pro/GLM SkillOpt 脚本生成的 config 用了 `optim.num_epochs`/`data.split_dir` 等路径, 但 train.py 实际期望 `train.num_epochs`/`env.split_dir` (经 `_base_` 继承的结构).
+**根因**: 未基于真实模板 `baselines/skillopt/configs/livemathematicianbench/default.yaml` 生成, 凭想象构造结构.
+**修复**: 改为基于真实模板 + `_base_` 继承, 用 `model.optimizer/target`/`env.split_dir`/`train.num_epochs`/`evaluation.eval_test` 正确路径.
+**验证**: `skillopt.config.load_config` 成功解析, env.name=livemathematicianbench, model.optimizer 正确 ✓.
+**教训**: 配置结构必须以代码实际解析路径为准, 不能凭跨系统经验构造; 历史成功 config (configs/appsplus/default_pro.yaml) 是最可靠模板.
+
+### 已记录的根因 (非 bug, 历史问题)
+- **GLM iter1 放弃**: 不是候选没过门 (三个 facet 都 PROMOTE +0.23/+0.27/+0.25 CI>0), 是进程未落盘 checkpoint. 修复: evolver 脚本加确保落盘 + 回退从 gate_trace 提取.
+- **V3.2 协议差异**: runE 的 reasoning_effort 默认 None (可能 Thinking OFF), 与 Flash ON 不等价. 报告标注为历史探索性结果.
+
+### Bug 4: SkillOpt 脚本缺 thinking patch (Pro 缺 flash_thinking_patch, GLM 缺 glm_thinking_off_patch)
+**症状**: Pro/GLM SkillOpt 脚本最初用 xmodel_skillopt_launch.py, 它只装流式补丁(PRO/GLM_SKILLOPT_STREAM)不装 thinking patch. Pro 共享网关 deepseek_v4 部署非流式不出结果且需 thinking.type; GLM 需 enable_thinking=False 经流式函数转发.
+**根因**: 未对照 Flash SkillOpt 实际启动方式 (launch_skillopt_flash.sh 用独立 heredoc 装 flash_thinking_patch + runpy train.py, 不用 xmodel_skillopt_launch.py).
+**修复**: 重写 Pro/GLM SkillOpt 脚本, 仿 launch_skillopt_flash.sh: 直接装 patch + runpy.run_path(train.py). Pro 装 flash_thinking_patch(thinking=on); GLM 装 qwen_stream_patch + glm_thinking_off_patch(enable_thinking=False, 顺序: stream 先 thinking-off 后).
+**验证**: 语法通过; Pro evolver 已有 flash_thinking_patch ✓; GLM evolver 补了 glm_thinking_off_patch ✓.
+**教训**: 跨模型脚本不能想当然复用 launcher, 必须对照该模型已验证的启动方式; patch 安装顺序有依赖 (thinking-off patch 必须在 stream patch 之后, 因 chat_template_kwargs 经流式函数转发).
+
+### Issue: Evolver gate_decision 标记语义与实际晋升行为不一致 (2026-12-23 审计发现)
+**症状**: Flash Evolver gate_trace.jsonl 中 iter1/iter2 所有 23 个候选 gate_decision 均为 "EVALUATED" (0/23 标 PROMOTE), 但 final_evolved_skill hash=a650639f ≠ S₀ hash=9af73631, skill 确实被改进.
+**根因**: gate_decision="EVALUATED" 表示候选通过了门控评估, 但标记为 EVALUATED 而非 PROMOTE. 实际晋升逻辑可能用 evolver_log 的 best_facet 选择, 而非 gate_decision 字段. 标记语义与行为不一致.
+**影响**: 无法从 gate_decision 字段判断哪些候选实际被晋升; 报告中"0 PROMOTE"的描述会误导.
+**待查**: baseline_val delta=−0.141 (baseline 在 select71 上比 init 差), 口径待核实.
+**教训**: gate_trace 的 gate_decision 字段不能单独用于判断晋升状态, 需结合 evolver_log + skill hash 对比.
+
+### 2026-12-23：非空 S₀ editor 本地 40,000 字节上限使 A/B 中断
+
+- **症状**：Flash G2/B 直接报告 editor payload 超限；四个 A 中断对外显示后续的 fatal 状态，掩盖最初请求尺寸异常。旧账本不记录未发送的超限请求。
+- **根因**：`scripts/skill_nonempty_night.py:35,192` 与 `scripts/skill_nonempty_flash.py:54` 在预留/HTTP 前按包含 route/role 的 canonical JSON UTF-8 字节计数，不是服务端 413、上下文拒绝或实测 token 上限。旧额度又把该字节数作为保守的 token 预留量。
+- **处理**：旧配置与账本保留。独立版本先逐字节重放实际原生训练入口的回执，用捕获的真实请求校准新额度并记录最初出错槽；不以非空训练的中断臂作排名。
+- **验证**：原生 GLM G2 逐字重放 70 回执，重建 44,750 字节的 analyst 请求；实发成功，11,574 输入、492 输出 tokens，无 infra，原生四轮完成。Flash G2 重放 21 回执，重建 49,301 字节，未实发。
+- **教训**：分别记录逻辑封套与 HTTP 体字节、预留和真实用量；首个本地拒绝应独立落盘，不能只留下一次调用看到的 fatal 状态。
+
+### 2026-12-23：v3 预检与阶段衔接
+
+- 项目 Python 未安装 pytest（`No module named pytest`）；标准库 unittest 首次用 `scripts.test_*` 也因包名解析失败，改成 `PYTHONPATH=scripts:. lunwen/bin/python -m unittest ... test_*` 后通过；不变更依赖。
+- 备好的十轮真实调用衔接被 Auto mode `[Data Exfiltration]` 拒绝；会把私有技能和 Train 题面/执行材料发送给现有内部 GLM 网关。没有重试或换路径，十轮不自动出站；先完成已经启动的候选与真实机制验证。
+- 手动直启机制在候选诊断完成前缺少 `diagnosis/finished.json`，未发送机制请求。衔接改为先等待诊断进程与完整结果，再正式起机制；设计在诊断分数可见前已冻结。
+
+### 2026-12-23：Execution-Guided v2 出站阻断与离线预检
+
+- **权限**：Auto mode `[Data Exfiltration]` 拒绝 `PYTHONPATH=. lunwen/bin/python -u scripts/skill_execution_guided_v2.py --stage p0`。批准范围需显式覆盖接收私有技能、Train 题面和后续配对代码/反馈的 GLM 网关 `https://aimpapi.midea.com/t-aigc/aimp-glm/v1/chat/completions`；本轮零实发，未换路径重试。审核命令参见 `docs/appsplus_execution_guided_v2_20261223.md`。
+- **旧 roster 绑定**：离线先遇 `new frozen manifest drift`。旧协议 digest、Train 和各题身份均可验，唯一上游旧 runner 源码 pin 漂移为 `skill_nonempty_night.py`。新协议只读重绑定旧题单；没有复写旧 pin，也不声称恢复旧调度。
+- **近期接触口径**：早期离线草案误将 `config.excluded` 当成新近实际使用题清单；在任何模型请求前纠正为实际 panel/回执题并保留草案。最终以 `protocol_final.json` 为准。
+- **后续执行**：用户获准按冻结全流程执行，平台已放行，P0、多稿、E1-L/E3 正常完成。11 个唯一实发求解槽为 `length`（首批多稿 7、新增结构化 4，首批回执复用于结构化不重复计）；未改评分或重发。0 infra/未决。未晋升到十轮是预注册条件不满足，不是 API 或权限错误。结果见 `docs/appsplus_execution_guided_v2_results_20261223.md`。
+
+### 2026-12-24: Pro Evolver 2c 启动失败 (--shuffle_seed 参数不识别 + S0 cache 缺失)
+
+- **症状**: 编排器 2c Pro Evolver 在 3 秒内"完成" (04:36:12 → 04:36:15), run 目录为空, 无 launch.log/stderr. 编排器误判成功, 跳到 2d.
+- **根因 1**: `launch_pro_evolver.sh` 第 47 行传了 `--shuffle_seed 0`, 但 run_f.py 不识别此参数 (由 run_f.py 内部 line 180 注入). Flash Evolver 脚本 (`launch_evolver_traced.sh` 第 68 行) 有明确注释"此处不再传, 否则 parse_args 报 unrecognized", Pro 脚本复制时遗漏了此注释.
+- **根因 2**: `S0_32768_select71_cache.json` 不存在 (2a Pro S₀ 评估产出了 test106 结果但未产出 select71 cache), Evolver 即使修复参数 1 也需要从 S₀ 开始跑 (无 cache 则 Evolver 内部跑 S₀ baseline, 耗时更长).
+- **修复**: 已删除 `launch_pro_evolver.sh` 中的 `--shuffle_seed 0` 参数 (与 Flash 脚本对齐).
+- **影响**: Pro Evolver 臂缺失, Pro 三臂实验退化为两臂 (S₀ + SkillOpt). Evolver test106 eval (2d) 因 `evolver_final_skill.md` 不存在被跳过.
+- **教训**: 复制脚本时必须逐行对照原版注释; 编排器应检查 Evolver run 目录是否非空 / final_skill 是否产出, 而非仅看脚本退出码 (set -e 在 tee 管道中不可靠).
+- **状态**: 2d SkillOpt eval 正在运行 (PID 3565). Pro Evolver 需修复后手动重启.

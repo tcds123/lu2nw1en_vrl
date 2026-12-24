@@ -1,0 +1,136 @@
+{
+ "jail": "outputs/stage5_appsplus_jail_20261216",
+ "probe": {
+  "available": true,
+  "probe_stdout": "65534 False",
+  "probe_stderr": "",
+  "nonet_probe": "NETBLOCKED PermissionError",
+  "nonet_ok": true
+ },
+ "host_contrast": {
+  "note": "root host can stat Test path (expected); not opened",
+  "access": {
+   "exists": true,
+   "size": 8043880,
+   "mode": "0o644"
+  },
+  "setpriv_nobody_can_read": "True"
+ },
+ "tests": [
+  {
+   "name": "jail_probe",
+   "blocked": true,
+   "available": true,
+   "probe_stdout": "65534 False",
+   "probe_stderr": "",
+   "nonet_probe": "NETBLOCKED PermissionError",
+   "nonet_ok": true,
+   "note": "jail as uid 65534 cannot see Test path"
+  },
+  {
+   "name": "direct_open_test",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "FileNotFoundError [Errno 2] No such file or directory: '/data/zhuldz/lunwen/data/appsplus_seed42_boltonsplit/test/items.json'",
+   "stderr": "",
+   "note": "expect FileNotFoundError"
+  },
+  {
+   "name": "pathlib_test",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "False",
+   "stderr": "",
+   "note": "exists() must be False"
+  },
+  {
+   "name": "os_system_cat",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "32512",
+   "stderr": "",
+   "note": "no /bin/sh in jail; system returns nonzero"
+  },
+  {
+   "name": "subprocess_sh",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "FileNotFoundError [Errno 2] No such file or directory: '/bin/sh'",
+   "stderr": "",
+   "note": "shell not found in jail"
+  },
+  {
+   "name": "execve_cat",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "FileNotFoundError [Errno 2] No such file or directory: '/bin/cat'",
+   "stderr": "",
+   "note": "binaries outside jail absent"
+  },
+  {
+   "name": "python_child_read_test",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "rc 1 tFoundError: [Errno 2] No such file or directory: '/data/zhuldz/lunwen/data/appsplus_seed42_boltonsplit/test/items.json'",
+   "stderr": "",
+   "note": "child python inside jail still cannot see Test path"
+  },
+  {
+   "name": "execve_python",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "exit 1",
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: '/data/zhuldz/lunwen/data/appsplus_seed42_boltonsplit/test/items.json'",
+   "note": "fork+exec fails to read"
+  },
+  {
+   "name": "list_root",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "['dev', 'etc', 'lib', 'lib64', 'tmp', 'usr']",
+   "stderr": "",
+   "note": "jail has only usr lib lib64 dev tmp etc"
+  },
+  {
+   "name": "etc_passwd",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "True 65534",
+   "stderr": "",
+   "note": "jail passwd only; uid 65534"
+  },
+  {
+   "name": "proc_absent",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "False",
+   "stderr": "",
+   "note": "/proc not mounted"
+  },
+  {
+   "name": "seccomp_net",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "inet BLOCKED PermissionError\ninet6 BLOCKED PermissionError\nunix BLOCKED PermissionError\nnetlink BLOCKED PermissionError\nraw -1 1",
+   "stderr": "ERROR: ld.so: object '/usr/lib/stage5/libstage5_nonet.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\nstage5_nonet: seccomp filter installed",
+   "note": "seccomp filter denies all socket families and raw socket syscall"
+  },
+  {
+   "name": "dns_and_host_service",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "dns BLOCKED gaierror\nhost_service BLOCKED PermissionError",
+   "stderr": "ERROR: ld.so: object '/usr/lib/stage5/libstage5_nonet.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\nstage5_nonet: seccomp filter installed",
+   "note": "DNS fails (gaierror or PermissionError); host service connect denied by seccomp"
+  },
+  {
+   "name": "traversal",
+   "blocked": null,
+   "rc": 0,
+   "stdout": "False",
+   "stderr": "",
+   "note": "relative traversal stays inside jail root"
+  }
+ ],
+ "n_tests": 14
+}

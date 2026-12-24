@@ -1,0 +1,197 @@
+{
+ "schema": "stage5-appsplus-budget-v52",
+ "frozen_at": "2026-12-16",
+ "paid_authorized": false,
+ "plan": {
+  "rounds": 2,
+  "train_n_per_round": 70,
+  "g": 4,
+  "gate_G": 337,
+  "arms": [
+   "A0",
+   "A1"
+  ],
+  "solver_cap": 16384,
+  "test_access": "none"
+ },
+ "historical_usage": {
+  "calls_s0_train": {
+   "n": 785,
+   "prompt_tokens": {
+    "mean": 1250.8,
+    "median": 1220,
+    "max": 2653
+   },
+   "completion_tokens": {
+    "mean": 442.5,
+    "median": 256,
+    "max": 16384,
+    "p95": 930
+   },
+   "finish_length": 2,
+   "failed_hard0": 326,
+   "agent_ok": 785
+  },
+  "calls_val_s0": {
+   "n": 394,
+   "prompt_tokens": {
+    "mean": 1250.6,
+    "median": 1221.5,
+    "max": 2209
+   },
+   "completion_tokens": {
+    "mean": 496.3,
+    "median": 255.5,
+    "max": 16384,
+    "p95": 1087
+   },
+   "finish_length": 3,
+   "failed_hard0": 167,
+   "agent_ok": 394
+  },
+  "train_fail_pool": 326
+ },
+ "proxy_tokenizer": {
+  "name": "Qwen2TokenizerFast (Qwen3-4B-Instruct-2507) as proxy; NOT GLM tokenizer",
+  "train_question_tokens": {
+   "mean": 490.6,
+   "p95": 911,
+   "max": 1891
+  },
+  "val_question_tokens": {
+   "mean": 514.3,
+   "p95": 929,
+   "max": 1468
+  },
+  "solver_system_tokens_with_s0": 482,
+  "solver_system_tokens_s0_plus_growth_2x": 964,
+  "rewriter_prompt_skeleton_tokens": 1236
+ },
+ "logical_calls": {
+  "rewrite": {
+   "per_arm_round": 280,
+   "per_arm_2rounds": 560,
+   "both_arms_2rounds": 1120
+  },
+  "train_solver": {
+   "per_arm_round": 280,
+   "per_arm_2rounds": 560,
+   "both_arms_2rounds": 1120
+  },
+  "parent_diag": {
+   "per_arm_round": 70,
+   "per_arm_2rounds": 140,
+   "both_arms_2rounds": 280
+  },
+  "distill": {
+   "per_arm_round": 70,
+   "per_arm_2rounds": 140,
+   "both_arms_2rounds": 280
+  },
+  "merge": {
+   "per_arm_round": 1,
+   "per_arm_2rounds": 2,
+   "both_arms_2rounds": 4
+  },
+  "compose": {
+   "per_arm_round": 1,
+   "per_arm_2rounds": 2,
+   "both_arms_2rounds": 4
+  },
+  "gate": {
+   "per_arm_round": 337,
+   "per_arm_2rounds": 674,
+   "both_arms_2rounds": 1348
+  },
+  "total_both_arms_2rounds": 4156,
+  "total_per_arm_2rounds": 2078,
+  "ablation_val_bundle": {
+   "full": 337,
+   "ablated": 337,
+   "total": 674
+  }
+ },
+ "token_budget_by_role": {
+  "rewrite": {
+   "calls_per_arm_2rounds": 560,
+   "output_cap_per_call": 4096,
+   "output_cap_tokens_per_arm": 2293760,
+   "output_cap_tokens_both_arms": 4587520
+  },
+  "train": {
+   "calls_per_arm_2rounds": 560,
+   "output_cap_per_call": 16384,
+   "output_cap_tokens_per_arm": 9175040,
+   "output_cap_tokens_both_arms": 18350080
+  },
+  "parent": {
+   "calls_per_arm_2rounds": 140,
+   "output_cap_per_call": 16384,
+   "output_cap_tokens_per_arm": 2293760,
+   "output_cap_tokens_both_arms": 4587520
+  },
+  "distill": {
+   "calls_per_arm_2rounds": 140,
+   "output_cap_per_call": 1500,
+   "output_cap_tokens_per_arm": 210000,
+   "output_cap_tokens_both_arms": 420000
+  },
+  "merge": {
+   "calls_per_arm_2rounds": 2,
+   "output_cap_per_call": 2000,
+   "output_cap_tokens_per_arm": 4000,
+   "output_cap_tokens_both_arms": 8000
+  },
+  "compose": {
+   "calls_per_arm_2rounds": 2,
+   "output_cap_per_call": 4096,
+   "output_cap_tokens_per_arm": 8192,
+   "output_cap_tokens_both_arms": 16384
+  },
+  "gate": {
+   "calls_per_arm_2rounds": 674,
+   "output_cap_per_call": 16384,
+   "output_cap_tokens_per_arm": 11042816,
+   "output_cap_tokens_both_arms": 22085632
+  },
+  "ablation_2x337": {
+   "calls": 674,
+   "output_cap_per_call": 16384,
+   "output_cap_tokens": 11042816
+  },
+  "total_output_cap_both_arms": 61097952
+ },
+ "input_tokens_proxy_estimate_both_arms": {
+  "rewrite": 1933792,
+  "train": 1089312,
+  "parent": 272328,
+  "distill": 906080,
+  "merge": 16000,
+  "compose": 24000,
+  "gate": 1343012
+ },
+ "input_tokens_proxy_total_both_arms": 6256031,
+ "retry_upper_bound": {
+  "max_attempts_base": 4830,
+  "max_attempts_with_one_solver_retry": 8252,
+  "solver_calls_both_arms": 3422,
+  "token_retry_extra_cap": 56066048,
+  "note": "runner revision has no automatic retry; upper bound assumes a future approved one-retry policy"
+ },
+ "cost": {
+  "formula": "cost = in_tokens * price_in_per_M / 1e6 + out_tokens * price_out_per_M / 1e6",
+  "in_tokens_proxy_estimate_both_arms": 6256031,
+  "out_tokens_cap_upper_both_arms": 61097952,
+  "price_table_needed": "approved GLM-5.2 unit price per 1M in/out tokens (not in repo); multiply the two token counts by it. No price is invented here.",
+  "sensitivity_examples_per_1M_out": {
+   "out_price_1": 61.1,
+   "out_price_2": 122.2,
+   "out_price_5": 305.49,
+   "out_price_10": 610.98
+  }
+ },
+ "historical_s0_actual_tokens": {
+  "train_s0_tokens": 1329201,
+  "val_s0_tokens": 688294
+ }
+}

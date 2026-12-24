@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ⚠️ HISTORICAL v1 (2026-12-17): superseded by scripts/p0_val395_s0_runner_v2.py (evaluator v2, per-item persistence). Do not use for new runs.
 """P0-3: val 395 全量 S₀ 评测 runner (0 API 就绪, 本轮不发请求).
 
 背景 (docs/p0_3_train_val_expansion_recommendation.md §6/§7): 门控分辨率受 val cache 只覆盖 100/395

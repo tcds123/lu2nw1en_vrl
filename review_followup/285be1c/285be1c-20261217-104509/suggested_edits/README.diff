@@ -1,0 +1,10 @@
+--- a/for_review/README.md	2026-12-17 12:29:34.205390318 +0800
++++ b/for_review/README.md	2026-12-17 12:29:34.205390318 +0800
+@@ -137,6 +137,7 @@
+   - Evolver 多条线显著 > S₀（Run B +6.60 / Run E +6.92 / G₃ +5.66 / LEAF1/2 +5.66~+8.18，CI>0）；但**排除回顾择优叶节点后的正式结果比较**中，点估计 SkillOpt **+7.23 最高**（LEAF2 +8.18 为历史 L2 补评的回顾择优叶节点，作不同基线批次旁证保留）；共享基线后 LEAF2 无法与 G₁/G₃ 区分 → **Evolver 无可靠优势于 SkillOpt**。增益集中在 meta 子集（n46），非 meta 60 题 CI 全跨 0。Run E v3 温启动 0 晋升、无新增收益。
+ - **3.3.2 APPS-Plus × GLM-5.2（test2765, McNemar + bootstrap seed42）** → `EXPERIMENTS.md` 3.3.2
+   - 排序 **SkillOpt(.686) > Routed(.645) > S₀(.596) ≈ Soft(.593)**；Routed vs SkillOpt −4.22（旧"Routed > SkillOpt"已撤回：Soft 误标）。
++  - （2026-12-17 离线复核）SkillOpt 的 99 题 selection_eval 记录由原生 stdin 判题器产生（truncate 后列表参数被 str 化当 stdin）：21 道类/函数题 861 条记录仅 1 条通过（GLM step11 q4003），其代码是读 stdin 括号列表的 solve()、并非题面要求的 Solution 类方法；在 D5 契约 harness 下同为 0（NameError: Solution）。六臂交集 2667 题上，GLM SkillOpt 字符串层净 +266（393 救/127 退）、列表层净 −42（4/46）；Pro SkillOpt 字符串层净 −24（155/179）、列表层净 −25（12/37）；跨模型排序反转发生在字符串层。
+ - **3.3.3 APPS-Plus × DeepSeek-V4-Pro（三臂）** → `EXPERIMENTS.md` 3.3.3
+   - **Evolver vs SkillOpt +2.79pp（p=1.5e-4，两两集 n=2689；三臂集 n=2672 为 +2.66）显著**；**Evolver vs S₀ +0.79pp（p=0.28）未显著**；SkillOpt vs S₀ −1.82pp（p=0.015）显著↓。排序 **Evolver(.805) ≈ S₀(.797) > SkillOpt(.777)**。
+ - **3.3.4 APPS-Plus × Flash（thinking-off）** → `EXPERIMENTS.md` 3.3.4
