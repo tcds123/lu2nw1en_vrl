@@ -142,3 +142,37 @@ for_review_aime_standalone/.venv/
 for_review_aime_standalone/__pycache__/
 for_review_aime_standalone/**/__pycache__/
 for_review_aime_standalone/agent/
+
+# 2026-12-28: 过程数据 (outputs/) 入库例外 — 仅以下 12-24~12-28 的实验过程数据入 GitHub, 其余 outputs/ 仍忽略
+# (含 ledger/journal sqlite; *.lock 不含)
+!outputs/
+!outputs/offline_20261228_appsplus/
+!outputs/offline_20261228_appsplus/**
+!outputs/flash_appsplus_c0_20261227/
+!outputs/flash_appsplus_c0_20261227/**
+!outputs/weekend_20261226/
+!outputs/weekend_20261226/**
+!outputs/stage5_a2_main_v1/
+!outputs/stage5_a2_main_v1/**
+!outputs/stage5_a2_ext_v1/
+!outputs/stage5_a2_ext_v1/**
+!outputs/stage5_agent_a/
+!outputs/stage5_agent_a/**
+!outputs/stage5_formal_20261219/
+!outputs/stage5_formal_20261219/**
+!outputs/math_dual_20261228/
+!outputs/math_dual_20261228/**
+!outputs/flash_thinking_study_20261216/evolver_ar/cs/
+!outputs/flash_thinking_study_20261216/evolver_ar/cs/**
+!outputs/flash_thinking_study_20261216/truncation_rebuild/
+!outputs/flash_thinking_study_20261216/truncation_rebuild/**
+!outputs/flash_thinking_study_20261216/glm_smoke_20261228/
+!outputs/flash_thinking_study_20261216/glm_smoke_20261228/**
+!outputs/flash_thinking_study_20261216/meta_set.json
+!outputs/flash_thinking_study_20261216/meta_set_full177.json
+!outputs/flash_thinking_study_20261216/evolve_v2/
+!outputs/flash_thinking_study_20261216/evolve_v2/**
+
+# 过程数据中的锁文件 / 缓存不入库
+outputs/**/*.lock
+outputs/**/__pycache__/

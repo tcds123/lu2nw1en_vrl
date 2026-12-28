@@ -1,0 +1,224 @@
+{
+  "ts": "2026-12-25 21:44:45",
+  "parent_jsonl": "/data/zhuldz/lunwen/outputs/flash_thinking_study_20261216/evolve_v2/EvolverParent_val53_32768.jsonl",
+  "results": {
+    "AR1": {
+      "label": "AR1",
+      "cand_overall_mean": 0.42138364779874204,
+      "parent_overall_mean": 0.4716981132075471,
+      "cand_strat": {
+        "overall": {
+          "n": 53,
+          "mean": 0.42138364779874204,
+          "any_pass": 29
+        },
+        "meta": {
+          "n": 27,
+          "mean": 0.37037037037037035,
+          "any_pass": 14
+        },
+        "normal": {
+          "n": 26,
+          "mean": 0.4743589743589744,
+          "any_pass": 15
+        }
+      },
+      "parent_strat": {
+        "overall": {
+          "n": 53,
+          "mean": 0.4716981132075471,
+          "any_pass": 33
+        },
+        "meta": {
+          "n": 27,
+          "mean": 0.4691358024691358,
+          "any_pass": 18
+        },
+        "normal": {
+          "n": 26,
+          "mean": 0.4743589743589744,
+          "any_pass": 15
+        }
+      },
+      "paired": {
+        "n_paired": 53,
+        "mean_delta": -0.050314465408805034,
+        "ci_lower": -0.12578616352201258,
+        "ci_upper": 0.018867924528301896,
+        "n_pass_cand": 67,
+        "n_pass_parent": 75,
+        "net_pass": -8,
+        "rescued": [
+          "202512:38",
+          "202601:3",
+          "202601:46",
+          "202601:39"
+        ],
+        "regressed": [
+          "202512:46",
+          "202602:8",
+          "202602:6",
+          "202512:50",
+          "202601:38",
+          "202601:19",
+          "202511:4",
+          "202601:31"
+        ],
+        "n_rescued": 4,
+        "n_regressed": 8,
+        "meta_mean_delta": -0.09876543209876543,
+        "meta_ci_lower": -0.22222222222222218,
+        "normal_mean_delta": -2.135044278125301e-18,
+        "normal_ci_lower": -0.07692307692307691,
+        "meta_n": 27,
+        "normal_n": 26
+      },
+      "cand_truncation": {
+        "n_trunc": 10,
+        "trunc_rate": 0.18867924528301888,
+        "trunc_ids": [
+          "202512:38",
+          "202512:46",
+          "202602:8",
+          "202512:33",
+          "202602:6",
+          "202602:12",
+          "202512:26",
+          "202601:46",
+          "202601:39",
+          "202512:32"
+        ],
+        "total_completion_tokens": 3185210
+      },
+      "parent_truncation": {
+        "n_trunc": 10,
+        "trunc_rate": 0.18867924528301888,
+        "trunc_ids": [
+          "202512:38",
+          "202512:46",
+          "202512:33",
+          "202601:45",
+          "202602:12",
+          "202601:42",
+          "202512:26",
+          "202601:46",
+          "202601:39",
+          "202512:32"
+        ],
+        "total_completion_tokens": 2630345
+      },
+      "promoted": false,
+      "promotion_basis": "overall_mean_strict_gt_parent (paired 95% CI recorded, not a gate)"
+    },
+    "AR2": {
+      "label": "AR2",
+      "cand_overall_mean": 0.4716981132075471,
+      "parent_overall_mean": 0.4716981132075471,
+      "cand_strat": {
+        "overall": {
+          "n": 53,
+          "mean": 0.4716981132075471,
+          "any_pass": 32
+        },
+        "meta": {
+          "n": 27,
+          "mean": 0.3827160493827161,
+          "any_pass": 13
+        },
+        "normal": {
+          "n": 26,
+          "mean": 0.5641025641025641,
+          "any_pass": 19
+        }
+      },
+      "parent_strat": {
+        "overall": {
+          "n": 53,
+          "mean": 0.4716981132075471,
+          "any_pass": 33
+        },
+        "meta": {
+          "n": 27,
+          "mean": 0.4691358024691358,
+          "any_pass": 18
+        },
+        "normal": {
+          "n": 26,
+          "mean": 0.4743589743589744,
+          "any_pass": 15
+        }
+      },
+      "paired": {
+        "n_paired": 53,
+        "mean_delta": 0.0,
+        "ci_lower": -0.08176100628930817,
+        "ci_upper": 0.0880503144654088,
+        "n_pass_cand": 75,
+        "n_pass_parent": 75,
+        "net_pass": 0,
+        "rescued": [
+          "202511:18",
+          "202512:4",
+          "202601:3",
+          "202602:10",
+          "202601:46"
+        ],
+        "regressed": [
+          "202512:46",
+          "202602:6",
+          "202512:50",
+          "202602:32",
+          "202601:19",
+          "202511:4"
+        ],
+        "n_rescued": 5,
+        "n_regressed": 6,
+        "meta_mean_delta": -0.08641975308641975,
+        "meta_ci_lower": -0.19753086419753085,
+        "normal_mean_delta": 0.08974358974358972,
+        "normal_ci_lower": -0.01282051282051283,
+        "meta_n": 27,
+        "normal_n": 26
+      },
+      "cand_truncation": {
+        "n_trunc": 10,
+        "trunc_rate": 0.18867924528301888,
+        "trunc_ids": [
+          "202512:38",
+          "202512:46",
+          "202512:33",
+          "202602:6",
+          "202511:17",
+          "202602:12",
+          "202601:24",
+          "202512:26",
+          "202601:39",
+          "202601:14"
+        ],
+        "total_completion_tokens": 3092296
+      },
+      "parent_truncation": {
+        "n_trunc": 10,
+        "trunc_rate": 0.18867924528301888,
+        "trunc_ids": [
+          "202512:38",
+          "202512:46",
+          "202512:33",
+          "202601:45",
+          "202602:12",
+          "202601:42",
+          "202512:26",
+          "202601:46",
+          "202601:39",
+          "202512:32"
+        ],
+        "total_completion_tokens": 2630345
+      },
+      "promoted": false,
+      "promotion_basis": "overall_mean_strict_gt_parent (paired 95% CI recorded, not a gate)"
+    }
+  },
+  "promoted_labels": [],
+  "winner": null,
+  "parent_path": "/data/zhuldz/lunwen/outputs/flash_thinking_study_20261216/stage1_evolver/evolution_tree_flash_stage1_evolver/blobs/a650639fd7.md"
+}

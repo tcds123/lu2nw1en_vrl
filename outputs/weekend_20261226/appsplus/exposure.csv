@@ -1,0 +1,8 @@
+set,n,exposure_note
+train_evidence,24,A0fix main_v1 R2 parent calls; all from Train785; disjoint from Gate337/Mini/Test
+gate337,337,historical Val subset; used for training-promotion decision only
+mini559,559,Mini dev; heavy development exposure (P 347 historical; AR1 one-shot)
+mini241,241,Mini verify; NOT used for any candidate selection; first slice of the formal eval batch
+test1965,1965,Test2765 minus Mini800; nominal development-unexposed but still Test; used for formal result
+test559_rt,559,formal K=1 re-test of Mini800 (separate arm; never used to choose)
+historical_exposure,0,Mini559 was designed via dev/verify split from Test N800 candidates; SkillOpt/A0/S0 historically evaluated on full Test2765 => all 2765 disclosed as historically exposed to baselines; AR1/P exposures differ

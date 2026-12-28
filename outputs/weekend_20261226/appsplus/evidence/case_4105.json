@@ -1,0 +1,68 @@
+{
+ "qid": "4105",
+ "category": "hard",
+ "question": "def itoGf():\n    \"\"\"Let’s define a grid to be a set of tiles with 2 rows and 13 columns. Each tile has an English letter written in it. The letters don't have to be unique: there might be two or more tiles with the same letter written on them. Here is an example of a grid: ABCDEFGHIJKLM\n\nNOPQRSTUVWXYZ \n\nWe say that two tiles are adjacent if they share a side or a corner. In the example grid above, the tile with the letter 'A' is adjacent only to the tiles with letters 'B', 'N', and 'O'. A tile is not adjacent to itself.\n\nA sequence of tiles is called a path if each tile in the sequence is adjacent to the tile which follows it (except for the last tile in the sequence, which of course has no successor). In this example, \"ABC\" is a path, and so is \"KXWIHIJK\". \"MAB\" is not a path because 'M' is not adjacent to 'A'. A single tile can be used more than once by a path (though the tile cannot occupy two consecutive places in the path because no tile is adjacent to itself).\n\nYou’re given a string s which consists of 27 upper-case English letters. Each English letter occurs at least once in s. Find a grid that contains a path whose tiles, viewed in the order that the path visits them, form the string s. If there’s no solution, print \"Impossible\" (without the quotes).\n\n\n-----Input-----\n\nThe only line of the input contains the string s, consisting of 27 upper-case English letters. Each English letter occurs at least once in s.\n\n\n-----Output-----\n\nOutput two lines, each consisting of 13 upper-case English characters, representing the rows of the grid. If there are multiple solutions, print any of them. If there is no solution print \"Impossible\".\n\n\n-----Examples-----\nInput\nABCDEFGHIJKLMNOPQRSGTUVWXYZ\n\nOutput\nYXWVUTGHIJKLM\nZABCDEFSRQPON\n\nInput\nBUVTYZFQSNRIWOXXGJLKACPEMDH\n\nOutput\nImpossible\n    \"\"\"\n\ndef itoGf():",
+ "parent": {
+  "hard": 0,
+  "soft": 0.0,
+  "finish": "stop",
+  "code": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    # Find a pair of identical letters at distance d with 2 <= d <= 13.\n    # If found, we can construct a valid grid.\n    for i in range(n):\n        for j in range(i + 1, n):\n            if s[i] == s[j]:\n                d = j - i\n                if 2 <= d <= 13:\n                    # Construct the grid\n                    # Row 1: s[i+1 ... j-1] reversed, then s[j ... i+12]\n                    # Row 2: s[i+13 ... i-1] (wrapping around), then s[i]\n                    row1 = s[i+1:j][::-1] + s[j:i+13]\n                    row2 = s[i+13:i][::-1] + s[i]\n                    sys.stdout.write(row1 + \"\\n\" + row2 + \"\\n\")\n                    return\n    sys.stdout.write(\"Impossible\\n\")\n\nsolve()\n```",
+  "code_chars": 783,
+  "usage": {
+   "completion_tokens": 225,
+   "prompt_tokens": 1401,
+   "total_tokens": 1626
+  }
+ },
+ "variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    if not s:\n        return\n    \n    # Find the repeated character\n    pos = {}\n    dup = None\n    for idx, ch in enumerate(s):\n        if ch in pos:\n            dup = (pos[ch], idx)\n            break\n        pos[ch] = idx\n    \n    i, j = dup\n    d = j - i\n    \n    # Feasibility: d must be odd (bipartite graph argument)\n    if d % 2 == 0:\n        print(\"Impossible\")\n        return\n    \n    # Construction: place s[i..j-1] in a snake pattern, then wrap the rest\n    # The middle segment has odd length d, so it fills an odd number of cells\n    # in the snake, ending in the opposite row from where it started.\n    # This makes the last cell of the middle adjacent to the first cell of the suffix.\n    \n    mid = s[i:j]  # length d (odd)\n    rest = s[j:] + s[:i]  # length 27 - d\n    \n    grid = [[''] * 13 for _ in range(2)]\n    \n    # Place middle segment in snake pattern starting at (0, 0)\n    for k, ch in enumerate(mid):\n        if k < 13:\n            grid[0][k] = ch\n        else:\n            grid[1][26 - k] = ch  # k=13 -> col 13, k=14 -> col 12, ...\n    \n    # Place rest in snake pattern starting at (1, 0)\n    for k, ch in enumerate(rest):\n        if k < 13:\n            grid[1][k] = ch\n        else:\n            grid[0][26 - k] = ch  # k=13 -> col 13, k=14 -> col 12, ...\n    \n    print(''.join(grid[0]))\n    print(''.join(grid[1]))\n\nsolve()\n```",
+   "code_chars": 1432,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "```python\nimport sys\n\ndef solve():\n    s = sys.stdin.readline().strip()\n    n = len(s)\n    # Find a pair of identical letters at distance d with 2 <= d <= 6\n    pos = {}\n    found = -1\n    for i, ch in enumerate(s):\n        if ch in pos:\n            d = i - pos[ch]\n            if 2 <= d <= 6:\n                found = pos[ch]\n                break\n        pos[ch] = i\n    \n    if found == -1:\n        print(\"Impossible\")\n        return\n    \n    # Build the grid\n    grid = [[''] * 13 for _ in range(2)]\n    idx = found\n    for j in range(13):\n        grid[0][j] = s[idx]\n        idx = (idx + 1) % n\n    for j in range(12, -1, -1):\n        grid[1][j] = s[idx]\n        idx = (idx + 1) % n\n    \n    print(''.join(grid[0]))\n    print(''.join(grid[1]))\n\nsolve()\n```",
+   "code_chars": 760,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 3,
+   "hard": 0,
+   "pass": 0.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/4105/-",
+  "variant_calls": [
+   "A0fix/2/train/4105/0",
+   "A0fix/2/train/4105/1"
+  ]
+ }
+}

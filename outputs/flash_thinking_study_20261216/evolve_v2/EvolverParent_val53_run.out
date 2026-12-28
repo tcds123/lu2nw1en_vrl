@@ -1,0 +1,21 @@
+[2026-12-25 14:45:13] === Evolver-AR 阶段A: 父本 Val53 基线 ===
+parent: outputs/flash_thinking_study_20261216/stage1_evolver/evolution_tree_flash_stage1_evolver/blobs/a650639fd7.md (1823B)
+[14:45:18] curl HTTP=200
+[14:45:18] ✓ API鉴权通过
+[flash-thinking-patch] installed (thinking=on, stream=True)
+[unified-eval] EVAL_TEMP=0.3 (显式设置)
+[unified-eval] arm=EvolverParent budget=32768 k=3 split=val n=53 skill=1791c workers=15
+[unified-eval] TARGET_CONFIG.max_tokens=32768 use_max_completion_tokens=True
+[unified-eval] EvolverParent/32768 1/53 202512:25 pass=1.00 trunc=False ct=25058 888s
+[unified-eval] EvolverParent/32768 2/53 202512:41 pass=1.00 trunc=False ct=24720 898s
+[unified-eval] EvolverParent/32768 3/53 202512:24 pass=0.00 trunc=False ct=26923 921s
+[unified-eval] EvolverParent/32768 4/53 202602:46 pass=1.00 trunc=False ct=27509 1018s
+[unified-eval] EvolverParent/32768 5/53 202602:16 pass=1.00 trunc=False ct=27620 1054s
+[unified-eval] EvolverParent/32768 10/53 202512:37 pass=1.00 trunc=False ct=2288 1971s
+[unified-eval] EvolverParent/32768 20/53 202601:14 pass=0.67 trunc=False ct=52649 3103s
+[unified-eval] EvolverParent/32768 30/53 202601:20 pass=0.00 trunc=False ct=18441 4712s
+[unified-eval] EvolverParent/32768 40/53 202511:19 pass=1.00 trunc=False ct=6744 5865s
+[unified-eval] EvolverParent/32768 50/53 202602:4 pass=0.67 trunc=False ct=72527 6935s
+
+[unified-eval] DONE arm=EvolverParent budget=32768 n=53 mean_pass=0.4717 any_pass=33 trunc=10/53(18.87%) infra_fail=0 total_ct=2630345 mean_ct=49629 wall=7653s
+[2026-12-25 16:52:53] === 阶段A完成 ===

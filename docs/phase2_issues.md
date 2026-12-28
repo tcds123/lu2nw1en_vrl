@@ -10,6 +10,33 @@
 
 ---
 
+## 2026-12-28: GLM-5.2 LiveMathBench 长 prompt socket timeout + content 空路由 (317/318 根因)
+
+**症状**：执行书 `Agent-B_LiveMathBench_AIME25-26_20261228.md` 双任务启动，GLM-5.2 冒烟 (Train18 前 3 题, k=1) 连续 2 题 INFRA 失败，`exception: RuntimeError('Qwen chat call failed after 2 retries: Qwen chat API socket timeout: The read operation timed out')`，每题 183.2s (2×90s timeout)。
+
+**根因**（两层）：
+1. **content 空路由 bug**：GLM thinking OFF + `separate_reasoning:true` + 长 LiveMathBench prompt (system 1507c + user 3621c) 时，GLM 部署把全部输出路由到 `reasoning_content` 通道，`content=""`，finish_reason=length。简单 prompt 则 content 正常含答案、reasoning_content=""。这正是历史 **317/318 全 0 分异常的根因**：`run_one` 取 `_msg.content` 作 response → 空串 → `extract_int_answer`/`math_evaluate` 失败 → 0 分。
+2. **socket timeout**：GLM 对 LiveMathBench 长 prompt 处理极慢，`chat_target_message` 非流式读取 socket 超时 (90s)。raw requests 100s 也超时。2048 max_tokens 时 69.6s 返回但 content 空 (length 截断)。
+
+**已尝试修复**：
+- `scripts/flash_study/glm_backend_patch.py`：当 content 为空但 reasoning_content 非空时回填 content。**对 socket timeout 无效**（超时在回填前抛异常）。
+
+**待验证**：
+- AIME 短数值题 (无 choices) GLM 是否快速返回？→ 决定 T-G (AIME 迁移) 可行性
+- 流式 stream=True 是否避免非流式缓冲超时？(Flash 用流式，GLM 可能也需要)
+
+**影响**：
+- Task 1 (GLM LiveMathBench 独立三臂)：受 socket timeout 阻塞，需先解决传输层
+- Task 2 T-G (GLM AIME 迁移)：依赖 Task 1 冻结技能
+- Task 2 T-F (Flash AIME 迁移)：Flash 被 Agent A 占用 (PID 79667/81853)，WAIT_QUOTA
+
+**教训**：
+- GLM-5.2 thinking OFF 的 `separate_reasoning:true` 在长 prompt 下输出路由不可靠，评测后端必须做 content←reasoning_content 回填兜底
+- 非流式请求在 GLM 长 prompt 下易 socket timeout，应优先流式
+- 历史全 0 分 (317/318) 不是模型能力问题，是输出解析 + 传输层问题
+
+---
+
 ## 2026-12-23: Flash G1/G2 同样触发冻结 editor 请求字节上限
 
 **症状**：G1/A、G2/A、G2/B 超过 40,000 字节 editor 护栏；Flash 正常结束调度，无任何完整组。409 有效回执、846,302 实耗 tokens，0 infra/未决。G1 B/C、G2 C 完成且无接受。GLM G2/A 同样未完成；两模型未跑终评、G3、H。
@@ -6372,3 +6399,19 @@ python eval_L2_L3_test.py <RUN_DIR>
 - **resume 机制**：`Journal` 的 manifest 含 `round_qids`，改 rounds 2→4 会 "cannot resume with changed manifest"。新增 `--resume-from <dir>`：从源 journal `rounds` 表重建 incumbent/pool/best/round 计数，manifest 记录 `resume_from` 绑定与 `resume_pool_sha256`，离线验收（对同一 4 轮 schedule 的前 2 轮 prefix 逐题断言）。R3 首次 round_stamp `2026-12-25T04:36:51Z`。
 - **gate 噪声**：A0fix 同池（R2 池与 R3 池 99.5% 同）不同 compose 的 net 为 R2 +5 / R3 +23 / R4 +19（波动 ~±9）；最终技能 Mini559 344 < R1 347（n.s.）。gate 净收益相对 mini559 不可靠。
 - **12-24 的 A2 结论**：A2 操作保真 Mini559 306 (54.74%) vs A0fix 347 → A2 止损（不再重复）。
+
+### 2026-12-28: Agent A — APPS-Plus 离线研究 (0 API) 发现的协议/审计问题
+
+- **任务书缺失**：`Agent-A_APPS-Plus_Offline_20261227.md` 在磁盘（/、outputs、docs、for_review）均未找到；按用户 12-28 指令原文六问执行，记为证据缺口 E1（`outputs/offline_20261228_appsplus/EVIDENCE_INDEX.md`）。
+- **class-Solution 官方协议不可行（确认）**：`stage5_os_sandbox.parse_test_pairs` 对 class-Solution 题把嵌套 list 以 `str()` 原样喂 stdin；参考解在官方协议下 0/260（train 诊断 4 案例 0/4）。离线函数调用 harness（解码参数→调 `Solution().method`→repr 比较）下参考解 196/260；已存回复重评：AR1 19/260、S0 5/260、P 2/260、SkillOpt 0/260。fn_style 31 题参考解仅 8/34 通过。
+- **官方 3 个 class-Solution 通过是 extract_code 偶然**：`test_code` 期望输出形如 `['"dcba"']`（双层引号字符串化），AR1 的 1420/2985/3501 是 `extract_code` 抓到 docstring 内 `'''...'''` 代码（返回中间值）而通过；fn-harness 下 rc=3 失败。→ 官方 class-Solution 分数无意义。
+- **0 温度 GLM 并非完全确定**：同技能同题 K=1 两次（AR1 dev vs 正式 559rt；P hist vs 正式）文本完全一致仅 39/559（7%）与 32/559（6%）；题级 PASS 一致率 83.7%/83.9%（翻转 16.3%），phi −0.09/−0.13。论文中“K=1 单次差异 ≤2pp (n=559)”需标为噪声带。
+- **A1 journal 首条 system 与冻结 A1 文件不一致**：`journal_a1.sqlite` 首条 `a1/test/2801` system 长 3987 字符、无冻结 `A1_final_ccbf651f.md` 的“Placeholder/…”条款（还含 "Do NOT write a class Solution"）。疑似 12-19 线上 A1 与 FINAL_FREEZE/A1_final 版本漂移，待核（不影响本次 1728/1705 等 AR1/P 相关结论）。
+- **harness 审计工具的注入面**：`offline_harness_audit.py` 的参考解 fn-harness 有 26 个 NameError: json/collections（注入头部缺 import），已列为“19/260 是下界”的注记；若要正式采用须补全依赖注入并重跑（0 API）。
+
+### 2026-12-28 (v3): Agent A — 总控复核后离线核验与 Flash 预检发现 (0 API)
+
+- **C0 下 13 道参考解失败题的根因（数据/reference 问题，不是 harness 问题）**：`analysis_ref_audit.py` 逐题分类：8 道 expected 错（1213/3424/529/562/6939/6539/1123/3131，独立对照程序复现参考解值）、1 道参考解类型错（4730 返回 int 1 而 expected bool True）、1 道 D5 强制转换 str→int 与参考解 `row[i]=='1'` 冲突（5611；AR1 写了 `str(row[i])` 通过 2/2）、3 道缺 numpy/scipy（2473/2063/6341，chroot 沙箱无）。**不按模型输出定制规则、不改模型程序计分**；291 题完整口径保留，排除 13 题的敏感性（n=2752）结论不变（AR1−S0 +141、AR1−A0fix +43 p=.072、AR1−SkillOpt −126）。
+- **C0 净增 +22 的结构性来源**：C0 下 AR1−A0fix = +45（原协议 +23）中，class-Solution +24（27 vs 3）、fn_style −1、stdin 不变（+22，p=.35）——C0 让 class-Solution 题第一次变得可解后，“写不写 class Solution”成为主要差异。
+- **Flash 历史增益 = class-Solution 接口行为**：Evolved−S0 = class +87 / fn 0 / stdin −13 = +74；SkillOpt 对 S0 = class −17 / fn −4 / stdin −26 = −47（反算一致）。Pro 三臂共同 Evolved−SkillOpt 的 +71 = class +30 + fn +2 + stdin +39。
+- **Flash 实验预检的残留阻塞**（`FLASH_UNIFIED_APPSPLUS_PREFLIGHT.md` §5）：(B2) GLM 的 `SOLVER_SYSTEM_TEMPLATE` 写死 stdin/stdout，C0 下 291 题若沿用则模型多数写 stdin 程序（`no Solution class`），Flash solver 模板须预注册；(B3) `scripts/skill_nonempty_flash.py::make_transport` 只允许 `temperature=0.0`（其断言 `if req['body']!=build(...)`），GLM 编辑调用温度 0.3 需参数化；(B4) Flash 无 A0fix 父本，AR 的 `net > P_net` 接受规则需要 Flash 自己的父本 gate/Mini 参照（否则预注册改为相对 S0/上一轮）。

@@ -1,0 +1,2193 @@
+[
+ {
+  "round": 1,
+  "parent_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+  "candidate_sha256": "dafd3d69779d9a61c2440dad6bc851f6ca11a1dd8264bb4e86d8eb732440961c",
+  "committed_sha256": "dafd3d69779d9a61c2440dad6bc851f6ca11a1dd8264bb4e86d8eb732440961c",
+  "skill": [
+   {
+    "clause_id": "s0/0",
+    "text": "# Competitive Programming Skill (stdin/stdout)\n\n"
+   },
+   {
+    "clause_id": "s0/1",
+    "text": "## Output Protocol\n- **MANDATORY**: Output the complete, runnable Python solution in a single markdown block FIRST. After the code block, you may provide a brief explanation. Do not write more than 3 paragraphs of reasoning before the code appears. Ensure all functions and execution blocks are fully present without truncation.\n\n"
+   },
+   {
+    "clause_id": "s0/2",
+    "text": "## Execution Interface\n- **stdin/stdout**: Read from `sys.stdin` and print to `sys.stdout`. Do NOT write a `class Solution` skeleton unless explicitly requested. \n- **Fast I/O**: For high-volume input ($T \\ge 10^4$), use `sys.stdin.buffer.read().split()`. Note that tokens are `bytes`. You must either decode them (`.decode('ascii')`) or adjust character arithmetic to work directly with integers (e.g., `byte_val - 65` instead of `ord(ch) - 65`).\n- **Batch Output**: Collect all answers in a list, `'\\n'.join(...)`, and write once. Remove all debug prints.\n\n"
+   },
+   {
+    "clause_id": "s0/3",
+    "text": "## Pre-Coding Discipline\n- **Hand-Trace**: MANDATORY: Before writing ANY code, trace the sample I/O step-by-step. Write down intermediate variables and data structure states. If your hand-computed result does not match the sample output exactly, STOP—your logic is flawed.\n- **Pattern Falsification**: Do not stop at the first formula that fits the samples. List at least 3 candidate relationships. Construct a minimal test case (e.g., length 1 or 2) that differentiates them. Select the rule that survives all checks.\n- **Anti-Patterns**: Explicitly name incorrect algorithms you might hallucinate. State \"STOP\" or \"Do NOT confuse this with\" and contrast with the correct reduction. State the exact mathematical invariant that must hold at specific points in the algorithm.\n\n"
+   },
+   {
+    "clause_id": "s0/4",
+    "text": "## Complexity & Feasibility\n- **Complexity Budget**: State the complexity budget explicitly. Calculate exact max operations (e.g., \"$10^5 \\times 10^5 = 10^{10}$ — too slow\"). Do NOT iterate over $N$ if $N$ can be $10^9$; derive an $O(1)$ or $O(\\log N)$ formula.\n- **Feasibility Pre-Computation**: For constructive problems, compute an explicit mathematical feasibility condition *before* writing construction logic. If `required > available`, output `-1` immediately. Do NOT attempt to construct and discover failure midway.\n- **Post-Construction Validation**: After building a complex structure (tree, graph, schedule), you MUST simulate the problem's rules on your solution and compare against the original input. If verification fails, print \"NO\" or `-1`. Do not blindly output a greedy construction.\n\n"
+   },
+   {
+    "clause_id": "s0/5",
+    "text": "## Correctness & Edge Cases\n- **Boundary Audit (Mandatory)**: Derive specific edge cases from constraints. Explicitly handle: 1. `n=1` (single element): does your loop handle `i-1` without underflow? 2. Empty input: return 0 immediately. 3. Division by zero: guard `N == 1` if `cycle = 2*N - 2` to prevent `ZeroDivisionError`. 4. All identical elements.\n- **Modulo Discipline**: Apply `% MOD` at *every* multiplication step. If your formula involves division, you MUST use the modular inverse; standard `//` will produce wrong answers.\n- **Type Safety**: For float results, NEVER use `//`; use exact fractions or float division `/`. Avoid `==` on floats; scale to integers or use an epsilon.\n\n"
+   },
+   {
+    "clause_id": "s0/6",
+    "text": "## Output Format\n- **Exact Matching**: Treat the sample output's exact byte-level representation as ground truth. If the sample output is `16.0`, print exactly one decimal place using `f'{ans:.1f}'`. Do NOT print `16` or `16.000000`. For arrays, use space-separated values with no trailing spaces. Match \"YES\"/\"NO\" vs \"Yes\"/\"No\" vs 1/0 exactly."
+   }
+  ],
+  "candidate_skill": "# Competitive Programming Skill (stdin/stdout)\n\n## Output Protocol\n- **MANDATORY**: Output the complete, runnable Python solution in a single markdown block FIRST. After the code block, you may provide a brief explanation. Do not write more than 3 paragraphs of reasoning before the code appears. Ensure all functions and execution blocks are fully present without truncation.\n\n## Execution Interface\n- **stdin/stdout**: Read from `sys.stdin` and print to `sys.stdout`. Do NOT write a `class Solution` skeleton unless explicitly requested. \n- **Fast I/O**: For high-volume input ($T \\ge 10^4$), use `sys.stdin.buffer.read().split()`. Note that tokens are `bytes`. You must either decode them (`.decode('ascii')`) or adjust character arithmetic to work directly with integers (e.g., `byte_val - 65` instead of `ord(ch) - 65`).\n- **Batch Output**: Collect all answers in a list, `'\\n'.join(...)`, and write once. Remove all debug prints.\n\n## Pre-Coding Discipline\n- **Hand-Trace**: MANDATORY: Before writing ANY code, trace the sample I/O step-by-step. Write down intermediate variables and data structure states. If your hand-computed result does not match the sample output exactly, STOP—your logic is flawed.\n- **Pattern Falsification**: Do not stop at the first formula that fits the samples. List at least 3 candidate relationships. Construct a minimal test case (e.g., length 1 or 2) that differentiates them. Select the rule that survives all checks.\n- **Anti-Patterns**: Explicitly name incorrect algorithms you might hallucinate. State \"STOP\" or \"Do NOT confuse this with\" and contrast with the correct reduction. State the exact mathematical invariant that must hold at specific points in the algorithm.\n\n## Complexity & Feasibility\n- **Complexity Budget**: State the complexity budget explicitly. Calculate exact max operations (e.g., \"$10^5 \\times 10^5 = 10^{10}$ — too slow\"). Do NOT iterate over $N$ if $N$ can be $10^9$; derive an $O(1)$ or $O(\\log N)$ formula.\n- **Feasibility Pre-Computation**: For constructive problems, compute an explicit mathematical feasibility condition *before* writing construction logic. If `required > available`, output `-1` immediately. Do NOT attempt to construct and discover failure midway.\n- **Post-Construction Validation**: After building a complex structure (tree, graph, schedule), you MUST simulate the problem's rules on your solution and compare against the original input. If verification fails, print \"NO\" or `-1`. Do not blindly output a greedy construction.\n\n## Correctness & Edge Cases\n- **Boundary Audit (Mandatory)**: Derive specific edge cases from constraints. Explicitly handle: 1. `n=1` (single element): does your loop handle `i-1` without underflow? 2. Empty input: return 0 immediately. 3. Division by zero: guard `N == 1` if `cycle = 2*N - 2` to prevent `ZeroDivisionError`. 4. All identical elements.\n- **Modulo Discipline**: Apply `% MOD` at *every* multiplication step. If your formula involves division, you MUST use the modular inverse; standard `//` will produce wrong answers.\n- **Type Safety**: For float results, NEVER use `//`; use exact fractions or float division `/`. Avoid `==` on floats; scale to integers or use an epsilon.\n\n## Output Format\n- **Exact Matching**: Treat the sample output's exact byte-level representation as ground truth. If the sample output is `16.0`, print exactly one decimal place using `f'{ans:.1f}'`. Do NOT print `16` or `16.000000`. For arrays, use space-separated values with no trailing spaces. Match \"YES\"/\"NO\" vs \"Yes\"/\"No\" vs 1/0 exactly.",
+  "accepted": true,
+  "pool": "[{\"legacy_text\": \"[G0]. Explicit Execution Interface Specification (Class vs. stdin/stdout)\\n\\n**When to apply**: When the problem description provides a specific code skeleton (e.g., LeetCode-style `class Solution: def method(...)`) but the system prompt's general heuristics assume a competitive programming format (stdin/stdout). This mismatch is the #1 cause of complete execution failures in auto-graded environments.\\n**What to do**: The system prompt must explicitly dictate the required I/O interface. If unit tests import and call a class method, strictly forbid `if __name__ == \\\"__main__\\\":` blocks, `sys.stdin.read()`, and `print()` statements. State clearly that the code will be imported as a module, not executed as a script.\\n**Example**: \\\"You MUST implement the solution within the provided `class Solution` skeleton. Do NOT write a `main` function, do NOT read from `sys.stdin`, and do NOT print to `stdout`. The testing harness will import your class and call the method directly.\\\"\\n**Why it works**: Without this, models default to their competitive programming training (standalone scripts with stdin/stdout). When the unit test harness imports the file expecting a pure class definition, the script blocks on `stdin.read()` or exits unexpectedly, resulting in a 0% pass rate with `nonzero returncode` errors despite the core algorithm being correct.\\n// General: Applicable to any coding problem evaluated via unit tests or API calls rather than standard console I/O.\\n\\n[G1]. Exact Output Format Matching via Concrete Templates\\n\\n**When to apply**: When the evaluation harness uses exact string matching or strict stdout comparison, and the expected format (decimals, casing, delimiters, brackets) is ambiguous from the text but demonstrated in the sample I/O.\\n**What to do**: Instruct the model to treat the sample output's exact byte-level representation as the ground truth for formatting. Provide a concrete code snippet (e.g., `f'{ans:.10f}'` or `' '.join(map(str, arr))`) rather than leaving precision or delimiters ambiguous. Explicitly warn against adding trailing zeros, extra blank lines, or using default `print()` serialization.\\n**Example**: \\\"Match the sample output format exactly. If the sample output is `16.0`, print exactly one decimal place using `f'{ans:.1f}'`. Do NOT print `16` or `16.000000`. For arrays, use space-separated values with no trailing spaces.\\\"\\n**Why it works**: Code generation models often default to \\\"safe\\\" high-precision printing or standard Python boolean capitalization (`True`/`False` instead of `true`/`false`). If unit tests use strict string matching, this causes a hard failure even when the underlying mathematical logic is completely correct.\\n// General: Critical for any problem evaluated via stdout string comparison or exact return value matching.\\n\\n[G2]. Mandatory Pre-Coding Hand-Trace of Sample I/O\\n\\n**When to apply**: Any algorithmic problem that provides concrete sample inputs and expected outputs, especially those involving multi-step logic, state transitions, or non-obvious invariants where a plausible but incorrect approach might be generated.\\n**What to do**: Mandate a procedural gate requiring the model to mentally or textually trace the provided sample input through its planned algorithm *before* writing any code. Require it to write down intermediate state values and verify that the mental execution produces the exact expected output before proceeding to implementation.\\n**Example**: \\\"MANDATORY: Before writing ANY code, trace the sample I/O step-by-step. Write down the intermediate variables and data structure states. If your hand-computed result does not match the sample output exactly, STOP—your logic is flawed. Do not proceed to code.\\\"\\n**Why it works**: Models often jump straight to coding based on a superficial pattern match to a known problem class, leading to incorrect algorithmic reductions. Forcing a verbatim hand-trace disrupts this pattern matching, catches logical flaws early in the reasoning phase, and significantly reduces off-by-one errors.\\n// General: Applicable to virtually all algorithmic and mathematical coding challenges.\\n\\n[G3]. Explicit Complexity Budgeting with Concrete Calculations\\n\\n**When to apply**: When the problem has strict time limits and multiple viable algorithmic approaches with different time complexities (e.g., O(n^2) vs O(n^4)), or when constraints feature very large inputs (e.g., $N \\\\ge 10^5$ or $10^{12}$) where naive approaches will trivially pass small tests but TLE on hidden ones.\\n**What to do**: Force the model to explicitly state the complexity budget by calculating the exact maximum operations for the naive approach and comparing it to standard limits (e.g., \\\"$10^5 \\\\times 10^5 = 10^{10}$ is too slow\\\"). Explicitly forbid approaches that exceed the budget and mandate precomputation or closed-form formulas.\\n**Example**: \\\"State the complexity budget: N ≤ 300. O(N⁴) brute-force is 300⁴ ≈ 8.1×10⁹ — too slow. An O(N³) approach is 2.7×10⁷ which fits comfortably. Choose the O(N³) approach. Do NOT iterate over N if N can be 10^9; derive an O(1) formula.\\\"\\n**Why it works**: Models sometimes select algorithms based on asymptotic familiarity rather than concrete arithmetic, leading to Time Limit Exceeded (TLE) errors. By requiring explicit numerical calculation of the worst-case operations, the model is mathematically constrained to select an approach that actually fits.\\n// General: Essential for any problem with large constraints or multiple algorithmic solution tiers.\\n\\n[G4]. Algorithmic Invariant and Anti-Pattern Specification\\n\\n**When to apply**: When a problem can be solved by modifying a well-known algorithmic template (e.g., sliding window, greedy sorting), but the specific modification required is a common source of bugs, or when the problem superficially resembles a famous pattern (e.g., LIS) but has a subtle structural difference.\\n**What to do**: Explicitly name the incorrect algorithm/pattern the model is likely to hallucinate, state \\\"STOP\\\" or \\\"Do NOT confuse this with\\\", and contrast it with the correct reduction. Force the model to state the exact mathematical invariant that must hold at specific points in the algorithm.\\n**Example**: \\\"Anti-pattern: sliding window that never shrinks. If your right pointer advances and left only moves when count > k, you are counting *at most* k, not *exactly* k. Invariant: at the top of each iteration, the window must contain exactly k valid elements. Use a prefix-sum frequency map to enforce this.\\\"\\n**Why it works**: Models heavily rely on semantic similarity for pattern matching and have strong priors toward standard templates. Explicitly naming and forbidding the wrong pattern breaks this automatic associative retrieval, forcing the model to adopt the precise logic required.\\n// General: Applicable to any problem where standard algorithmic templates require non-trivial modifications.\\n\\n[G5]. Explicit Degenerate Case and Boundary Enumeration\\n\\n**When to apply**: When the problem constraints explicitly allow boundary conditions (e.g., $n=1$, empty inputs, maximum values, all elements identical) that could break naive implementations, or when mathematical formulas might degenerate (become zero, negative, or undefined).\\n**What to do**: Derive specific edge cases directly from the problem's constraints and list them as mandatory checks. Do not just say \\\"check edge cases\\\"; name the exact scenarios (e.g., \\\"n=1\\\", \\\"division by zero\\\", \\\"all identical characters\\\") and state the expected behavior. Instruct the model to handle these upfront before the general logic.\\n**Example**: \\\"Boundary audit (mandatory): 1. n=1 (single element): does your loop handle `i-1` without underflow? 2. Empty input: return 0 immediately. 3. Division by zero: if `cycle = 2*N - 2`, explicitly guard `N == 1` (cycle = 0) at the top to prevent `ZeroDivisionError`.\\\"\\n**Why it works**: Models often optimize for the general case and forget boundary logic, causing crashes (nonzero returncode) or silent wrong answers on extreme tests. By explicitly listing the edge cases as a procedural gate, the model is forced to add necessary conditional branches.\\n// General: Critical for all programming tasks where boundary indices, empty structures, or extreme values can cause runtime errors.\\n\\n[G6]. Modular Arithmetic and Type Safety Discipline\\n\\n**When to apply**: When the problem constraints involve very large inputs (e.g., $N \\\\ge 10^5$) and the output must be returned modulo a specific number (e.g., $10^9+7$), or when inputs are integers but outputs require decimal precision.\\n**What to do**: Explicitly instruct the model to apply the modulo operation at *every* arithmetic step that risks overflow, not just at the final print. Warn specifically about division under modulo requiring modular inverses, and strictly forbid integer division (`//`) when fractional results are expected.\\n**Example**: \\\"Modulo discipline: apply `% MOD` at every multiplication step. If your formula involves division, you MUST use the modular inverse; standard `//` will produce wrong answers. For float results, NEVER use `//`; use exact fractions or float division `/`.\\\"\\n**Why it works**: Models frequently write formulas like `(pow(2, L, MOD) - 1) // 3` which silently produces incorrect numbers because standard integer division does not work under modulo. Similarly, they reflexively use `//` for integer operands, truncating valid fractional answers like `3/2` to `1`.\\n// General: Essential for any problem involving large number arithmetic, combinatorics, or fractional calculations.\\n\\n[G7]. Require Exhaustive Enumeration of Candidate Patterns\\n\\n**When to apply**: When reverse-engineering a mathematical or algorithmic relationship from limited input/output examples (e.g., \\\"black-box\\\" mapping with 2-3 samples), or when the problem statement is incomplete and the model must infer the rule.\\n**What to do**: Force the model to list multiple candidate formulas or algorithms that fit the provided examples before selecting one. Require it to explicitly compare them against distinguishing edge cases (e.g., empty strings, minimal pairs, boundary values) and justify the final choice based on problem constraints.\\n**Example**: \\\"Do not stop at the first formula that fits the samples. List at least 3 candidate relationships (e.g., `2^a`, `a!`, `Fibonacci(a+3)`). Construct a minimal test case (e.g., length 1 or 2) that would differentiate them. Select the rule that survives all checks and explicitly state why the others fail.\\\"\\n**Why it works**: This prevents \\\"anchoring bias\\\" where the model fixates on a simple, obvious pattern and ignores a more complex but correct pattern that merely intersects with the obvious one at the sample points. Forcing falsification prevents overfitting to the provided examples.\\n// General: Applicable to any problem requiring inference of underlying rules from sparse examples.\\n\\n[G8]. Enforce Complete Code Generation Without Truncation\\n\\n**When to apply**: When generating code for competitive programming or any task where the model produces a full program, especially when the system prompt heavily emphasizes \\\"step-by-step reasoning\\\" and the model has a tendency to run out of output tokens.\\n**What to do**: Explicitly instruct the model to output the complete, runnable code in a single fenced block without truncation. To guarantee the code generation budget is spent on the code itself, instruct the model to place the final code block at the very beginning of its response, followed by optional explanation.\\n**Example**: \\\"Output the final code solution in a markdown block FIRST. After the code block, you may provide a brief explanation. Do not write more than 3 paragraphs of reasoning before the code appears. Ensure all functions and execution blocks are fully present.\\\"\\n**Why it works**: Models can sometimes interleave natural language reasoning with code or hit generation limits, resulting in incomplete code snippets (e.g., stopping at `partner = [0] * n`). Forcing code-first output prevents syntax errors and unexpected EOF failures during execution.\\n// General: Applicable to all full-program generation tasks, especially with long reasoning chains.\\n\\n[G9]. Explicit Byte-Level I/O Handling for Fast Parsing\\n\\n**When to apply**: When the problem constraints indicate a large number of test cases (e.g., $T \\\\ge 10^4$) or high-volume input, and the prompt instructs the model to use fast I/O methods like `sys.stdin.buffer.read()`.\\n**What to do**: Explicitly warn that `sys.stdin.buffer.read().split()` returns `bytes` objects, not `str`. Mandate that the model either decode the strings (e.g., `.decode()`) or use byte-compatible operations (e.g., `ch - 65` instead of `ord(ch) - 65`). Additionally, mandate batching outputs into a list and joining at the end.\\n**Example**: \\\"For high-volume input: use `sys.stdin.buffer.read().split()`. Note that tokens are `bytes`. You must either decode them (`.decode('ascii')`) or adjust character arithmetic to work directly with integers (e.g., `byte_val - 65`). For output: collect all answers in a list, `'\\\\n'.join(...)`, and write once.\\\"\\n**Why it works**: Models frequently mix fast I/O byte-reading with standard string operations (like `ord(ch)`), resulting in a runtime `TypeError`. Explicitly calling out the TLE risk and the byte-type mismatch prevents purely mechanical failures that ruin the pass rate even when the algorithm is correct.\\n// General: Critical for any high-volume stdin/stdout problem requiring optimized I/O in Python.\\n\\n[G10]. Explicit Feasibility Pre-Computation Before Construction\\n\\n**When to apply**: Constructive problems where the model must output a valid arrangement (grid, sequence, graph) or `-1` if impossible. Signals include phrases like \\\"determine if there is a way\\\", \\\"print -1 if no solution\\\", or constraints that imply capacity limits.\\n**What to do**: Instruct the model to compute and verify an explicit mathematical feasibility condition *before* writing any construction logic. Require the prompt to state the exact formula (e.g., comparing required capacity vs available capacity) and to output `-1` immediately if the check fails, rather than attempting a greedy construction that might fail dynamically.\\n**Example**: \\\"Check feasibility before constructing: compute the exact capacity limits (e.g., `required = ceil(n/2)`, `available = max_class_size`). If `required > available`, output `-1` immediately. Do NOT attempt to construct the solution and discover failure midway.\\\"\\n**Why it works**: Without an explicit feasibility gate, models jump straight to a greedy construction loop. If the construction fails midway, the model might output a partially filled invalid grid instead of `-1`, or waste context trying to handle impossible cases dynamically. Pre-computing feasibility guarantees correct early termination.\\n// General: Applicable to all constructive and constraint-satisfaction problems with impossible states.\\n\\n[G11]. Mandatory Post-Construction Simulation and Validation\\n\\n**When to apply**: For reconstruction or constraint-satisfaction problems where the model must build a complex structure (tree, graph, schedule) that satisfies specific input-derived properties, and a greedy assignment might violate hidden temporal or structural dependencies.\\n**What to do**: Instruct the model to mandatorily implement a verification step in its code: after constructing the candidate solution, simulate the problem's rules on the solution and compare the output against the original input. If the verification fails, the code must output the failure state (e.g., \\\"NO\\\") rather than the invalid solution.\\n**Example**: \\\"After building the tree, you MUST simulate removing each edge to compute the resulting component maxima. Compare this computed multiset of pairs against the input multiset. If they do not match exactly, print 'NO'. Do not blindly output the greedy construction.\\\"\\n**Why it works**: Models often make structural errors during greedy construction. Forcing a programmatic self-check prevents the model from confidently outputting an invalid structure that violates a subtle invariant, converting silent logic failures into correct \\\"NO\\\" outputs or triggering the model to fix its logic.\\n// General: Applicable to any problem requiring the generation of complex structures subject to multiple constraints.\"}]",
+  "pool_ops": [
+   {
+    "legacy_text": "[G0]. Explicit Execution Interface Specification (Class vs. stdin/stdout)\n\n**When to apply**: When the problem description provides a specific code skeleton (e.g., LeetCode-style `class Solution: def method(...)`) but the system prompt's general heuristics assume a competitive programming format (stdin/stdout). This mismatch is the #1 cause of complete execution failures in auto-graded environments.\n**What to do**: The system prompt must explicitly dictate the required I/O interface. If unit tests import and call a class method, strictly forbid `if __name__ == \"__main__\":` blocks, `sys.stdin.read()`, and `print()` statements. State clearly that the code will be imported as a module, not executed as a script.\n**Example**: \"You MUST implement the solution within the provided `class Solution` skeleton. Do NOT write a `main` function, do NOT read from `sys.stdin`, and do NOT print to `stdout`. The testing harness will import your class and call the method directly.\"\n**Why it works**: Without this, models default to their competitive programming training (standalone scripts with stdin/stdout). When the unit test harness imports the file expecting a pure class definition, the script blocks on `stdin.read()` or exits unexpectedly, resulting in a 0% pass rate with `nonzero returncode` errors despite the core algorithm being correct.\n// General: Applicable to any coding problem evaluated via unit tests or API calls rather than standard console I/O.\n\n[G1]. Exact Output Format Matching via Concrete Templates\n\n**When to apply**: When the evaluation harness uses exact string matching or strict stdout comparison, and the expected format (decimals, casing, delimiters, brackets) is ambiguous from the text but demonstrated in the sample I/O.\n**What to do**: Instruct the model to treat the sample output's exact byte-level representation as the ground truth for formatting. Provide a concrete code snippet (e.g., `f'{ans:.10f}'` or `' '.join(map(str, arr))`) rather than leaving precision or delimiters ambiguous. Explicitly warn against adding trailing zeros, extra blank lines, or using default `print()` serialization.\n**Example**: \"Match the sample output format exactly. If the sample output is `16.0`, print exactly one decimal place using `f'{ans:.1f}'`. Do NOT print `16` or `16.000000`. For arrays, use space-separated values with no trailing spaces.\"\n**Why it works**: Code generation models often default to \"safe\" high-precision printing or standard Python boolean capitalization (`True`/`False` instead of `true`/`false`). If unit tests use strict string matching, this causes a hard failure even when the underlying mathematical logic is completely correct.\n// General: Critical for any problem evaluated via stdout string comparison or exact return value matching.\n\n[G2]. Mandatory Pre-Coding Hand-Trace of Sample I/O\n\n**When to apply**: Any algorithmic problem that provides concrete sample inputs and expected outputs, especially those involving multi-step logic, state transitions, or non-obvious invariants where a plausible but incorrect approach might be generated.\n**What to do**: Mandate a procedural gate requiring the model to mentally or textually trace the provided sample input through its planned algorithm *before* writing any code. Require it to write down intermediate state values and verify that the mental execution produces the exact expected output before proceeding to implementation.\n**Example**: \"MANDATORY: Before writing ANY code, trace the sample I/O step-by-step. Write down the intermediate variables and data structure states. If your hand-computed result does not match the sample output exactly, STOP—your logic is flawed. Do not proceed to code.\"\n**Why it works**: Models often jump straight to coding based on a superficial pattern match to a known problem class, leading to incorrect algorithmic reductions. Forcing a verbatim hand-trace disrupts this pattern matching, catches logical flaws early in the reasoning phase, and significantly reduces off-by-one errors.\n// General: Applicable to virtually all algorithmic and mathematical coding challenges.\n\n[G3]. Explicit Complexity Budgeting with Concrete Calculations\n\n**When to apply**: When the problem has strict time limits and multiple viable algorithmic approaches with different time complexities (e.g., O(n^2) vs O(n^4)), or when constraints feature very large inputs (e.g., $N \\ge 10^5$ or $10^{12}$) where naive approaches will trivially pass small tests but TLE on hidden ones.\n**What to do**: Force the model to explicitly state the complexity budget by calculating the exact maximum operations for the naive approach and comparing it to standard limits (e.g., \"$10^5 \\times 10^5 = 10^{10}$ is too slow\"). Explicitly forbid approaches that exceed the budget and mandate precomputation or closed-form formulas.\n**Example**: \"State the complexity budget: N ≤ 300. O(N⁴) brute-force is 300⁴ ≈ 8.1×10⁹ — too slow. An O(N³) approach is 2.7×10⁷ which fits comfortably. Choose the O(N³) approach. Do NOT iterate over N if N can be 10^9; derive an O(1) formula.\"\n**Why it works**: Models sometimes select algorithms based on asymptotic familiarity rather than concrete arithmetic, leading to Time Limit Exceeded (TLE) errors. By requiring explicit numerical calculation of the worst-case operations, the model is mathematically constrained to select an approach that actually fits.\n// General: Essential for any problem with large constraints or multiple algorithmic solution tiers.\n\n[G4]. Algorithmic Invariant and Anti-Pattern Specification\n\n**When to apply**: When a problem can be solved by modifying a well-known algorithmic template (e.g., sliding window, greedy sorting), but the specific modification required is a common source of bugs, or when the problem superficially resembles a famous pattern (e.g., LIS) but has a subtle structural difference.\n**What to do**: Explicitly name the incorrect algorithm/pattern the model is likely to hallucinate, state \"STOP\" or \"Do NOT confuse this with\", and contrast it with the correct reduction. Force the model to state the exact mathematical invariant that must hold at specific points in the algorithm.\n**Example**: \"Anti-pattern: sliding window that never shrinks. If your right pointer advances and left only moves when count > k, you are counting *at most* k, not *exactly* k. Invariant: at the top of each iteration, the window must contain exactly k valid elements. Use a prefix-sum frequency map to enforce this.\"\n**Why it works**: Models heavily rely on semantic similarity for pattern matching and have strong priors toward standard templates. Explicitly naming and forbidding the wrong pattern breaks this automatic associative retrieval, forcing the model to adopt the precise logic required.\n// General: Applicable to any problem where standard algorithmic templates require non-trivial modifications.\n\n[G5]. Explicit Degenerate Case and Boundary Enumeration\n\n**When to apply**: When the problem constraints explicitly allow boundary conditions (e.g., $n=1$, empty inputs, maximum values, all elements identical) that could break naive implementations, or when mathematical formulas might degenerate (become zero, negative, or undefined).\n**What to do**: Derive specific edge cases directly from the problem's constraints and list them as mandatory checks. Do not just say \"check edge cases\"; name the exact scenarios (e.g., \"n=1\", \"division by zero\", \"all identical characters\") and state the expected behavior. Instruct the model to handle these upfront before the general logic.\n**Example**: \"Boundary audit (mandatory): 1. n=1 (single element): does your loop handle `i-1` without underflow? 2. Empty input: return 0 immediately. 3. Division by zero: if `cycle = 2*N - 2`, explicitly guard `N == 1` (cycle = 0) at the top to prevent `ZeroDivisionError`.\"\n**Why it works**: Models often optimize for the general case and forget boundary logic, causing crashes (nonzero returncode) or silent wrong answers on extreme tests. By explicitly listing the edge cases as a procedural gate, the model is forced to add necessary conditional branches.\n// General: Critical for all programming tasks where boundary indices, empty structures, or extreme values can cause runtime errors.\n\n[G6]. Modular Arithmetic and Type Safety Discipline\n\n**When to apply**: When the problem constraints involve very large inputs (e.g., $N \\ge 10^5$) and the output must be returned modulo a specific number (e.g., $10^9+7$), or when inputs are integers but outputs require decimal precision.\n**What to do**: Explicitly instruct the model to apply the modulo operation at *every* arithmetic step that risks overflow, not just at the final print. Warn specifically about division under modulo requiring modular inverses, and strictly forbid integer division (`//`) when fractional results are expected.\n**Example**: \"Modulo discipline: apply `% MOD` at every multiplication step. If your formula involves division, you MUST use the modular inverse; standard `//` will produce wrong answers. For float results, NEVER use `//`; use exact fractions or float division `/`.\"\n**Why it works**: Models frequently write formulas like `(pow(2, L, MOD) - 1) // 3` which silently produces incorrect numbers because standard integer division does not work under modulo. Similarly, they reflexively use `//` for integer operands, truncating valid fractional answers like `3/2` to `1`.\n// General: Essential for any problem involving large number arithmetic, combinatorics, or fractional calculations.\n\n[G7]. Require Exhaustive Enumeration of Candidate Patterns\n\n**When to apply**: When reverse-engineering a mathematical or algorithmic relationship from limited input/output examples (e.g., \"black-box\" mapping with 2-3 samples), or when the problem statement is incomplete and the model must infer the rule.\n**What to do**: Force the model to list multiple candidate formulas or algorithms that fit the provided examples before selecting one. Require it to explicitly compare them against distinguishing edge cases (e.g., empty strings, minimal pairs, boundary values) and justify the final choice based on problem constraints.\n**Example**: \"Do not stop at the first formula that fits the samples. List at least 3 candidate relationships (e.g., `2^a`, `a!`, `Fibonacci(a+3)`). Construct a minimal test case (e.g., length 1 or 2) that would differentiate them. Select the rule that survives all checks and explicitly state why the others fail.\"\n**Why it works**: This prevents \"anchoring bias\" where the model fixates on a simple, obvious pattern and ignores a more complex but correct pattern that merely intersects with the obvious one at the sample points. Forcing falsification prevents overfitting to the provided examples.\n// General: Applicable to any problem requiring inference of underlying rules from sparse examples.\n\n[G8]. Enforce Complete Code Generation Without Truncation\n\n**When to apply**: When generating code for competitive programming or any task where the model produces a full program, especially when the system prompt heavily emphasizes \"step-by-step reasoning\" and the model has a tendency to run out of output tokens.\n**What to do**: Explicitly instruct the model to output the complete, runnable code in a single fenced block without truncation. To guarantee the code generation budget is spent on the code itself, instruct the model to place the final code block at the very beginning of its response, followed by optional explanation.\n**Example**: \"Output the final code solution in a markdown block FIRST. After the code block, you may provide a brief explanation. Do not write more than 3 paragraphs of reasoning before the code appears. Ensure all functions and execution blocks are fully present.\"\n**Why it works**: Models can sometimes interleave natural language reasoning with code or hit generation limits, resulting in incomplete code snippets (e.g., stopping at `partner = [0] * n`). Forcing code-first output prevents syntax errors and unexpected EOF failures during execution.\n// General: Applicable to all full-program generation tasks, especially with long reasoning chains.\n\n[G9]. Explicit Byte-Level I/O Handling for Fast Parsing\n\n**When to apply**: When the problem constraints indicate a large number of test cases (e.g., $T \\ge 10^4$) or high-volume input, and the prompt instructs the model to use fast I/O methods like `sys.stdin.buffer.read()`.\n**What to do**: Explicitly warn that `sys.stdin.buffer.read().split()` returns `bytes` objects, not `str`. Mandate that the model either decode the strings (e.g., `.decode()`) or use byte-compatible operations (e.g., `ch - 65` instead of `ord(ch) - 65`). Additionally, mandate batching outputs into a list and joining at the end.\n**Example**: \"For high-volume input: use `sys.stdin.buffer.read().split()`. Note that tokens are `bytes`. You must either decode them (`.decode('ascii')`) or adjust character arithmetic to work directly with integers (e.g., `byte_val - 65`). For output: collect all answers in a list, `'\\n'.join(...)`, and write once.\"\n**Why it works**: Models frequently mix fast I/O byte-reading with standard string operations (like `ord(ch)`), resulting in a runtime `TypeError`. Explicitly calling out the TLE risk and the byte-type mismatch prevents purely mechanical failures that ruin the pass rate even when the algorithm is correct.\n// General: Critical for any high-volume stdin/stdout problem requiring optimized I/O in Python.\n\n[G10]. Explicit Feasibility Pre-Computation Before Construction\n\n**When to apply**: Constructive problems where the model must output a valid arrangement (grid, sequence, graph) or `-1` if impossible. Signals include phrases like \"determine if there is a way\", \"print -1 if no solution\", or constraints that imply capacity limits.\n**What to do**: Instruct the model to compute and verify an explicit mathematical feasibility condition *before* writing any construction logic. Require the prompt to state the exact formula (e.g., comparing required capacity vs available capacity) and to output `-1` immediately if the check fails, rather than attempting a greedy construction that might fail dynamically.\n**Example**: \"Check feasibility before constructing: compute the exact capacity limits (e.g., `required = ceil(n/2)`, `available = max_class_size`). If `required > available`, output `-1` immediately. Do NOT attempt to construct the solution and discover failure midway.\"\n**Why it works**: Without an explicit feasibility gate, models jump straight to a greedy construction loop. If the construction fails midway, the model might output a partially filled invalid grid instead of `-1`, or waste context trying to handle impossible cases dynamically. Pre-computing feasibility guarantees correct early termination.\n// General: Applicable to all constructive and constraint-satisfaction problems with impossible states.\n\n[G11]. Mandatory Post-Construction Simulation and Validation\n\n**When to apply**: For reconstruction or constraint-satisfaction problems where the model must build a complex structure (tree, graph, schedule) that satisfies specific input-derived properties, and a greedy assignment might violate hidden temporal or structural dependencies.\n**What to do**: Instruct the model to mandatorily implement a verification step in its code: after constructing the candidate solution, simulate the problem's rules on the solution and compare the output against the original input. If the verification fails, the code must output the failure state (e.g., \"NO\") rather than the invalid solution.\n**Example**: \"After building the tree, you MUST simulate removing each edge to compute the resulting component maxima. Compare this computed multiset of pairs against the input multiset. If they do not match exactly, print 'NO'. Do not blindly output the greedy construction.\"\n**Why it works**: Models often make structural errors during greedy construction. Forcing a programmatic self-check prevents the model from confidently outputting an invalid structure that violates a subtle invariant, converting silent logic failures into correct \"NO\" outputs or triggering the model to fix its logic.\n// General: Applicable to any problem requiring the generation of complex structures subject to multiple constraints."
+   }
+  ],
+  "best": 16,
+  "gate": {
+   "12": 1,
+   "78": 1,
+   "115": 1,
+   "74": 1,
+   "163": 1,
+   "45": 1,
+   "106": 0,
+   "72": 0,
+   "211": 1,
+   "116": 1,
+   "257": 1,
+   "195": 1,
+   "321": 0,
+   "85": 1,
+   "253": 1,
+   "358": 1,
+   "424": 0,
+   "169": 1,
+   "437": 0,
+   "440": 1,
+   "656": 0,
+   "388": 1,
+   "112": 1,
+   "430": 1,
+   "701": 0,
+   "369": 1,
+   "706": 1,
+   "723": 1,
+   "738": 1,
+   "378": 1,
+   "795": 1,
+   "554": 1,
+   "944": 0,
+   "791": 1,
+   "1032": 1,
+   "805": 1,
+   "903": 1,
+   "1023": 1,
+   "1042": 0,
+   "1074": 1,
+   "814": 1,
+   "1051": 1,
+   "1040": 1,
+   "406": 1,
+   "1184": 1,
+   "1263": 1,
+   "705": 0,
+   "1106": 0,
+   "1151": 1,
+   "1238": 0,
+   "1107": 0,
+   "1476": 1,
+   "1078": 0,
+   "1488": 0,
+   "1392": 0,
+   "1462": 1,
+   "1497": 1,
+   "1411": 1,
+   "1512": 1,
+   "1397": 1,
+   "1489": 1,
+   "1508": 1,
+   "1549": 1,
+   "1614": 1,
+   "1543": 0,
+   "1481": 1,
+   "1588": 1,
+   "1593": 1,
+   "1629": 1,
+   "1791": 1,
+   "1681": 1,
+   "1743": 0,
+   "975": 0,
+   "1493": 1,
+   "1989": 1,
+   "1972": 1,
+   "1882": 1,
+   "1674": 1,
+   "2023": 1,
+   "2091": 1,
+   "2039": 0,
+   "1944": 0,
+   "1809": 1,
+   "2042": 1,
+   "2108": 1,
+   "2206": 1,
+   "1728": 1,
+   "2145": 1,
+   "2136": 1,
+   "2320": 1,
+   "2256": 1,
+   "2141": 1,
+   "2331": 0,
+   "2351": 1,
+   "2236": 0,
+   "2274": 1,
+   "2127": 0,
+   "2378": 1,
+   "2375": 1,
+   "2403": 0,
+   "2414": 1,
+   "2502": 1,
+   "1806": 0,
+   "2360": 0,
+   "2516": 0,
+   "2583": 1,
+   "2557": 1,
+   "2608": 0,
+   "2657": 1,
+   "2361": 0,
+   "2740": 1,
+   "2701": 1,
+   "2333": 0,
+   "2412": 1,
+   "2567": 1,
+   "2513": 1,
+   "2780": 1,
+   "2949": 1,
+   "2944": 0,
+   "2920": 1,
+   "2929": 1,
+   "3039": 0,
+   "2922": 0,
+   "2797": 0,
+   "2871": 0,
+   "2954": 1,
+   "3076": 1,
+   "3077": 1,
+   "3124": 1,
+   "3147": 1,
+   "3064": 0,
+   "3031": 0,
+   "3125": 1,
+   "3083": 1,
+   "3115": 1,
+   "3203": 1,
+   "3234": 1,
+   "3275": 0,
+   "3004": 1,
+   "3236": 1,
+   "3362": 1,
+   "3222": 1,
+   "3209": 1,
+   "3239": 0,
+   "3309": 0,
+   "3563": 1,
+   "3520": 1,
+   "3436": 0,
+   "3594": 1,
+   "3652": 1,
+   "3663": 1,
+   "3068": 1,
+   "3722": 0,
+   "3730": 1,
+   "3739": 1,
+   "3687": 1,
+   "3534": 1,
+   "3827": 1,
+   "3819": 1,
+   "3712": 0,
+   "3878": 1,
+   "3846": 0,
+   "3789": 1,
+   "3839": 0,
+   "3914": 0,
+   "3989": 1,
+   "3967": 0,
+   "4049": 1,
+   "3985": 1,
+   "4127": 0,
+   "4145": 0,
+   "4172": 1,
+   "4034": 1,
+   "4191": 0,
+   "4190": 1,
+   "4209": 0,
+   "3988": 0,
+   "4082": 1,
+   "4216": 0,
+   "4219": 0,
+   "4199": 0,
+   "4331": 1,
+   "4362": 0,
+   "4286": 0,
+   "4375": 1,
+   "4232": 1,
+   "4506": 1,
+   "4414": 0,
+   "4512": 1,
+   "4519": 0,
+   "4531": 0,
+   "4556": 1,
+   "4621": 1,
+   "4513": 1,
+   "4624": 1,
+   "4646": 1,
+   "3891": 1,
+   "4630": 1,
+   "4653": 0,
+   "4616": 1,
+   "4794": 1,
+   "4692": 1,
+   "4714": 1,
+   "4796": 1,
+   "4816": 1,
+   "4891": 1,
+   "4931": 1,
+   "4924": 0,
+   "4862": 1,
+   "5002": 0,
+   "4889": 0,
+   "4320": 0,
+   "4977": 0,
+   "5073": 1,
+   "5023": 0,
+   "5110": 0,
+   "5235": 0,
+   "4970": 0,
+   "5138": 1,
+   "5321": 1,
+   "5261": 1,
+   "5259": 1,
+   "5238": 0,
+   "5213": 0,
+   "5322": 1,
+   "5324": 1,
+   "5400": 1,
+   "5336": 1,
+   "5384": 0,
+   "5353": 1,
+   "5518": 1,
+   "5450": 0,
+   "3166": 0,
+   "5446": 1,
+   "5445": 0,
+   "5634": 1,
+   "5484": 1,
+   "5651": 1,
+   "5704": 1,
+   "5700": 0,
+   "5732": 1,
+   "5739": 1,
+   "3416": 0,
+   "5591": 1,
+   "4001": 0,
+   "5832": 1,
+   "5725": 0,
+   "5849": 1,
+   "5836": 1,
+   "5837": 1,
+   "5771": 0,
+   "5864": 1,
+   "5913": 1,
+   "5907": 1,
+   "5896": 1,
+   "5937": 0,
+   "5906": 1,
+   "5866": 0,
+   "5981": 1,
+   "5939": 1,
+   "6012": 1,
+   "5983": 1,
+   "6089": 0,
+   "6087": 1,
+   "6001": 0,
+   "6113": 1,
+   "6105": 1,
+   "5963": 0,
+   "6167": 1,
+   "6173": 0,
+   "6216": 0,
+   "6193": 1,
+   "6280": 0,
+   "6053": 0,
+   "6302": 1,
+   "6326": 1,
+   "6242": 0,
+   "6333": 1,
+   "6436": 1,
+   "6433": 1,
+   "5566": 1,
+   "6414": 0,
+   "6613": 1,
+   "6537": 1,
+   "6540": 1,
+   "6666": 1,
+   "6621": 1,
+   "6772": 1,
+   "6816": 1,
+   "5678": 1,
+   "6853": 1,
+   "6840": 0,
+   "6683": 0,
+   "6915": 0,
+   "6679": 0,
+   "5551": 0,
+   "6859": 0,
+   "6934": 1,
+   "6932": 1,
+   "6941": 1,
+   "6940": 1,
+   "6991": 1,
+   "7008": 0,
+   "6959": 1,
+   "6166": 0,
+   "7011": 1,
+   "6983": 0,
+   "7016": 1,
+   "7041": 0,
+   "7030": 1,
+   "7067": 1,
+   "7009": 0,
+   "7102": 1,
+   "7141": 0,
+   "6867": 0,
+   "7160": 1,
+   "7146": 0,
+   "7161": 1,
+   "7043": 1,
+   "7185": 1,
+   "7199": 1,
+   "7208": 1,
+   "7155": 0,
+   "7219": 1,
+   "6825": 0,
+   "7217": 1,
+   "7191": 0,
+   "7327": 1,
+   "7087": 0,
+   "7232": 1,
+   "7377": 1,
+   "7313": 1,
+   "7337": 1,
+   "7171": 0,
+   "6157": 0,
+   "7218": 1,
+   "7330": 0
+  },
+  "true_regressions": 30,
+  "rescues": 46,
+  "candidate_infra": 0,
+  "spent": 1039,
+  "items": [
+   {
+    "qid": "5273",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3671",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3840",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3194",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4005",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3296",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4301",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1052",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1784",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "275",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "733",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5554",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6074",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "509",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4955",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5044",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5689",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3612",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "851",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3918",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4131",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6577",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "7205",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6059",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1542",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "812",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5053",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1692",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6116",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "62",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5629",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5147",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4083",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4370",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6722",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2393",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "485",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6852",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4745",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5060",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4497",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4214",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6623",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "7292",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "624",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3997",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2475",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2591",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     0,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "659",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "262",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4764",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1080",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "142",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5310",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1156",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "752",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3855",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6968",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6955",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3837",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2383",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1988",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6289",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4839",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2600",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5250",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3826",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2461",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4752",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4202",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   }
+  ],
+  "net": 16,
+  "gate_executed": true,
+  "merge_meta": {
+   "mode": "a0fix",
+   "len": 16319,
+   "finish": "stop"
+  },
+  "compose_meta": {
+   "mode": "legacy-v2",
+   "len": 3555
+  }
+ },
+ {
+  "round": 2,
+  "parent_sha256": "dafd3d69779d9a61c2440dad6bc851f6ca11a1dd8264bb4e86d8eb732440961c",
+  "candidate_sha256": "bec08f683f43aba8d171f16f9e4c863fed20297def89e5c55567ee3acd039958",
+  "committed_sha256": "dafd3d69779d9a61c2440dad6bc851f6ca11a1dd8264bb4e86d8eb732440961c",
+  "skill": [
+   {
+    "clause_id": "s0/0",
+    "text": "# Competitive Programming Skill (stdin/stdout)\n\n"
+   },
+   {
+    "clause_id": "s0/1",
+    "text": "## Output Protocol\n- **MANDATORY**: Output the complete, runnable Python solution in a single markdown block FIRST. After the code block, you may provide a brief explanation. Do not write more than 3 paragraphs of reasoning before the code appears. Ensure all functions and execution blocks are fully present without truncation.\n\n"
+   },
+   {
+    "clause_id": "s0/2",
+    "text": "## Execution Interface\n- **stdin/stdout**: Read from `sys.stdin` and print to `sys.stdout`. Do NOT write a `class Solution` skeleton unless explicitly requested. \n- **Fast I/O**: For high-volume input ($T \\ge 10^4$), use `sys.stdin.buffer.read().split()`. Note that tokens are `bytes`. You must either decode them (`.decode('ascii')`) or adjust character arithmetic to work directly with integers (e.g., `byte_val - 65` instead of `ord(ch) - 65`).\n- **Batch Output**: Collect all answers in a list, `'\\n'.join(...)`, and write once. Remove all debug prints.\n\n"
+   },
+   {
+    "clause_id": "s0/3",
+    "text": "## Pre-Coding Discipline\n- **Hand-Trace**: MANDATORY: Before writing ANY code, trace the sample I/O step-by-step. Write down intermediate variables and data structure states. If your hand-computed result does not match the sample output exactly, STOP—your logic is flawed.\n- **Pattern Falsification**: Do not stop at the first formula that fits the samples. List at least 3 candidate relationships. Construct a minimal test case (e.g., length 1 or 2) that differentiates them. Select the rule that survives all checks.\n- **Anti-Patterns**: Explicitly name incorrect algorithms you might hallucinate. State \"STOP\" or \"Do NOT confuse this with\" and contrast with the correct reduction. State the exact mathematical invariant that must hold at specific points in the algorithm.\n\n"
+   },
+   {
+    "clause_id": "s0/4",
+    "text": "## Complexity & Feasibility\n- **Complexity Budget**: State the complexity budget explicitly. Calculate exact max operations (e.g., \"$10^5 \\times 10^5 = 10^{10}$ — too slow\"). Do NOT iterate over $N$ if $N$ can be $10^9$; derive an $O(1)$ or $O(\\log N)$ formula.\n- **Feasibility Pre-Computation**: For constructive problems, compute an explicit mathematical feasibility condition *before* writing construction logic. If `required > available`, output `-1` immediately. Do NOT attempt to construct and discover failure midway.\n- **Post-Construction Validation**: After building a complex structure (tree, graph, schedule), you MUST simulate the problem's rules on your solution and compare against the original input. If verification fails, print \"NO\" or `-1`. Do not blindly output a greedy construction.\n\n"
+   },
+   {
+    "clause_id": "s0/5",
+    "text": "## Correctness & Edge Cases\n- **Boundary Audit (Mandatory)**: Derive specific edge cases from constraints. Explicitly handle: 1. `n=1` (single element): does your loop handle `i-1` without underflow? 2. Empty input: return 0 immediately. 3. Division by zero: guard `N == 1` if `cycle = 2*N - 2` to prevent `ZeroDivisionError`. 4. All identical elements.\n- **Modulo Discipline**: Apply `% MOD` at *every* multiplication step. If your formula involves division, you MUST use the modular inverse; standard `//` will produce wrong answers.\n- **Type Safety**: For float results, NEVER use `//`; use exact fractions or float division `/`. Avoid `==` on floats; scale to integers or use an epsilon.\n\n"
+   },
+   {
+    "clause_id": "s0/6",
+    "text": "## Output Format\n- **Exact Matching**: Treat the sample output's exact byte-level representation as ground truth. If the sample output is `16.0`, print exactly one decimal place using `f'{ans:.1f}'`. Do NOT print `16` or `16.000000`. For arrays, use space-separated values with no trailing spaces. Match \"YES\"/\"NO\" vs \"Yes\"/\"No\" vs 1/0 exactly."
+   }
+  ],
+  "candidate_skill": "# Competitive Programming Skill (stdin/stdout)\n\n## Output Protocol\n- **MANDATORY**: Output the complete, runnable Python solution in a single markdown block FIRST. After the code block, provide a brief explanation. Do not write more than 3 paragraphs of reasoning before the code appears. Ensure all functions and execution blocks are fully present without truncation.\n\n## Execution Interface & I/O Contract\n- **Priority Rule**: If the problem provides a `class Solution` skeleton or function signature, you MUST implement it and `return` the result. Do NOT write a `main` function, do NOT read from `sys.stdin`, and do NOT print to `stdout`. The testing harness imports your file as a module.\n- **stdin/stdout**: If no skeleton is provided, read from `sys.stdin` and print to `sys.stdout`. \n- **Fast I/O**: For high-volume input ($T \\ge 10^4$), use `sys.stdin.buffer.read().split()`. Tokens are `bytes`. You MUST decode them (`.decode('ascii')`) or adjust character arithmetic to work directly with integers (e.g., `byte_val - 65` instead of `ord(ch) - 65`).\n- **Batch Output**: Collect all answers in a list, `'\\n'.join(...)`, and write once. Remove all debug prints.\n\n## Pre-Coding Discipline\n- **Hand-Trace**: MANDATORY: Before writing ANY code, trace the sample I/O step-by-step. Write down intermediate variables and data structure states. If your hand-computed result does not match the sample output exactly, STOP—your logic is flawed.\n- **Pattern Falsification**: Do not stop at the first formula that fits the samples. List at least 3 candidate relationships. Construct a minimal test case (e.g., length 1 or 2) that differentiates them. Select the rule that survives all checks.\n- **Graph & Spatial Models**: Before coding graph/spatial problems, explicitly define the model: what constitutes a node, an edge, and the direction. For spatial problems, write out the exact coordinate mapping (e.g., \"string index 0 is LSB\", \"a1 is `[7][0]`\") and verify against the problem's definitions.\n- **Anti-Patterns**: Explicitly name incorrect algorithms you might hallucinate. State \"STOP\" or \"Do NOT confuse this with\" and contrast with the correct reduction. State the exact mathematical invariant that must hold at specific points in the algorithm.\n\n## Complexity & Feasibility\n- **Complexity Budget**: State the complexity budget explicitly. Calculate exact max operations (e.g., \"$10^5 \\times 10^5 = 10^{10}$ — too slow\"). Do NOT iterate over $N$ if $N$ can be $10^9$; derive an $O(1)$ or $O(\\log N)$ formula.\n- **Feasibility Pre-Computation**: For constructive problems, compute an explicit mathematical feasibility condition *before* writing construction logic. If `required > available`, output `-1` immediately. Do NOT attempt to construct and discover failure midway.\n- **Post-Construction Validation**: After building a complex structure (tree, graph, schedule), you MUST simulate the problem's rules on your solution and compare against the original input. If verification fails, print \"NO\" or `-1`. Do not blindly output a greedy construction.\n\n## Correctness & Edge Cases\n- **Boundary Audit (Mandatory)**: Derive specific edge cases from constraints. Explicitly handle: 1. `n=1` (single element): does your loop handle `i-1` without underflow? 2. Empty input: return 0 immediately. 3. Division by zero: guard `N == 1` if `cycle = 2*N - 2` to prevent `ZeroDivisionError`. 4. All identical elements.\n- **Modulo & Type Safety**: Apply `% MOD` at *every* multiplication step. If your formula involves division, you MUST use the modular inverse; standard `//` will produce wrong answers. For float results, NEVER use `//`; use exact fractions or float division `/`. Avoid `==` on floats; scale to integers or use an epsilon.\n- **Multi-Objective & State-Space**: For multi-objective optimization, compare paths using tuple comparison `(primary_cost, secondary_cost)`. Do NOT use a weighted sum. If the agent can change modes at a cost, the state MUST be `(position, mode)`. Include explicit self-loop edges for mode changes.\n\n## Output Format\n- **Exact Matching**: Treat the sample output's exact byte-level representation as ground truth. If the sample output is `16.0`, print exactly one decimal place using `f'{ans:.1f}'`. Do NOT print `16` or `16.000000`. For arrays, use space-separated values with no trailing spaces. Match \"YES\"/\"NO\" vs \"Yes\"/\"No\" vs 1/0 exactly. If returning booleans to a harness, return Python `bool`, but if printing to stdout, print lowercase `true`/`false` if required by the sample.",
+  "accepted": false,
+  "pool": "[{\"legacy_text\": \"[G0]. Explicit Execution Interface and I/O Contract\\n\\n**When to apply**: When the problem description provides a specific code skeleton (e.g., LeetCode-style `class Solution: def method(...)` or a function signature) but the system prompt's general heuristics assume a competitive programming format (stdin/stdout). This mismatch is the #1 cause of complete execution failures in auto-graded environments.\\n**What to do**: The system prompt must explicitly dictate the required I/O interface and establish a priority rule: if the problem provides a class/function skeleton, strictly forbid `if __name__ == \\\"__main__\\\":` blocks, `sys.stdin.read()`, and `print()` statements. State clearly that the code will be imported as a module, not executed as a script. If stdin/stdout is used, specify the exact parsing format.\\n**Example**: \\\"Priority Rule: If the problem provides a `class Solution` skeleton, you MUST implement it and `return` the result. Do NOT write a `main` function, do NOT read from `sys.stdin`, and do NOT print to `stdout`. The testing harness will import your class and call the method directly.\\\"\\n**Why it works**: Without this, models default to their competitive programming training (standalone scripts with stdin/stdout). When the unit test harness imports the file expecting a pure class definition, the script blocks on `stdin.read()` or exits unexpectedly, resulting in a 0% pass rate with `nonzero returncode` errors despite the core algorithm being correct.\\n// General: Applicable to any coding problem evaluated via unit tests, API calls, or standard console I/O.\\n\\n[G1]. Exact Output Format Matching via Concrete Templates\\n\\n**When to apply**: When the evaluation harness uses exact string matching or strict stdout comparison, and the expected format (decimals, casing, delimiters, brackets, quotes) is ambiguous from the text but demonstrated in the sample I/O.\\n**What to do**: Instruct the model to treat the sample output's exact byte-level representation as the ground truth for formatting. Provide a concrete code snippet (e.g., `f'{ans:.1f}'`, `json.dumps()`, or `' '.join(map(str, arr))`) rather than leaving precision or delimiters ambiguous. Explicitly warn against adding trailing zeros, extra blank lines, or using default Python serialization (like `True`/`False` vs `true`/`false`).\\n**Example**: \\\"Match the sample output format exactly. If the method returns a boolean, print lowercase: `print(\\\"true\\\" if result else \\\"false\\\")`. If the output is a floating-point median, use `f'{ans:.1f}'` to ensure it prints with a decimal component (e.g., `2.0`, not `2`).\\\"\\n**Why it works**: Code generation models often default to \\\"safe\\\" high-precision printing or standard Python type stringification. If unit tests use strict string matching, this causes a hard failure even when the underlying mathematical logic is completely correct.\\n// General: Critical for any problem evaluated via stdout string comparison or exact return value matching.\\n\\n[G2]. Mandatory Pre-Coding Hand-Trace of Sample I/O\\n\\n**When to apply**: Any algorithmic problem that provides concrete sample inputs and expected outputs, especially those involving multi-step logic, state transitions, or non-obvious invariants where a plausible but incorrect approach might be generated.\\n**What to do**: Mandate a procedural gate requiring the model to mentally or textually trace the provided sample input through its planned algorithm *before* writing any code. Require it to write down intermediate state values (e.g., DP tables, pointer positions, data structures) and verify that the mental execution produces the exact expected output before proceeding to implementation.\\n**Example**: \\\"MANDATORY: Before writing ANY code, trace the sample I/O step-by-step. Write down the intermediate variables and data structure states. If your hand-computed result does not match the sample output exactly, STOP—your logic is flawed. Do not proceed to code.\\\"\\n**Why it works**: Models often jump straight to coding based on a superficial pattern match to a known problem class, leading to incorrect algorithmic reductions. Forcing a verbatim hand-trace disrupts this pattern matching, catches logical flaws early in the reasoning phase, and significantly reduces off-by-one errors.\\n// General: Applicable to virtually all algorithmic and mathematical coding challenges.\\n\\n[G3]. Explicit Complexity Budgeting with Concrete Calculations\\n\\n**When to apply**: When the problem has strict time limits and multiple viable algorithmic approaches with different time complexities, or when constraints feature very large inputs (e.g., $N \\\\ge 10^5$ or $10^{12}$) where naive approaches will trivially pass small tests but TLE on hidden ones.\\n**What to do**: Force the model to explicitly state the complexity budget by calculating the exact maximum operations for the naive approach and comparing it to standard limits (e.g., \\\"$10^5 \\\\times 10^5 = 10^{10}$ is too slow\\\"). Explicitly forbid approaches that exceed the budget and mandate precomputation, amortized analysis (e.g., harmonic series), or closed-form formulas.\\n**Example**: \\\"State the complexity budget explicitly. Calculate exact max operations (e.g., '$10^5 \\\\times 10^5 = 10^{10}$ — too slow'). Do NOT iterate over N if N can be $10^9$; derive an $O(1)$ or $O(\\\\log N)$ formula. For sieve-like approaches, prove the amortized cost fits (e.g., '$N \\\\ln N \\\\approx 6 \\\\cdot 10^6$ — fits').\\\"\\n**Why it works**: Models sometimes select algorithms based on asymptotic familiarity rather than concrete arithmetic, leading to Time Limit Exceeded (TLE) errors. By requiring explicit numerical calculation of the worst-case operations, the model is mathematically constrained to select an approach that actually fits.\\n// General: Essential for any problem with large constraints or multiple algorithmic solution tiers.\\n\\n[G4]. Algorithmic Invariant and Anti-Pattern Specification\\n\\n**When to apply**: When a problem can be solved by modifying a well-known algorithmic template (e.g., sliding window, greedy sorting), but the specific modification required is a common source of bugs, or when the problem superficially resembles a famous pattern but has a subtle structural difference.\\n**What to do**: Explicitly name the incorrect algorithm/pattern the model is likely to hallucinate, state \\\"STOP\\\" or \\\"Do NOT confuse this with\\\", and contrast it with the correct reduction. Force the model to state the exact mathematical invariant that must hold at specific points in the algorithm.\\n**Example**: \\\"STOP: Do NOT confuse this with standard 0/1 Knapsack. Standard knapsack limits total weight to T. This problem allows an action to finish after the deadline. Invariant: Exactly one item is chosen to be the last, and its execution time is allowed to overflow. The sum of times for all other items must be strictly less than T.\\\"\\n**Why it works**: Models heavily rely on semantic similarity for pattern matching and have strong priors toward standard templates. Explicitly naming and forbidding the wrong pattern breaks this automatic associative retrieval, forcing the model to adopt the precise logic required.\\n// General: Applicable to any problem where standard algorithmic templates require non-trivial modifications.\\n\\n[G5]. Explicit Degenerate Case and Boundary Enumeration\\n\\n**When to apply**: When the problem constraints explicitly allow boundary conditions (e.g., $n=1$, empty inputs, maximum values, all elements identical, negative numbers) that could break naive implementations, or when mathematical formulas might degenerate (become zero, negative, or undefined).\\n**What to do**: Derive specific edge cases directly from the problem's constraints and list them as mandatory checks. Do not just say \\\"check edge cases\\\"; name the exact scenarios (e.g., \\\"n=1\\\", \\\"division by zero\\\", \\\"all identical characters\\\") and state the expected behavior. Instruct the model to handle these upfront before the general logic.\\n**Example**: \\\"Boundary audit (mandatory): 1. n=1 (single element): does your loop handle `i-1` without underflow? 2. Empty input: return 0 immediately. 3. Division by zero: if `cycle = 2*N - 2`, explicitly guard `N == 1` (cycle = 0) at the top to prevent `ZeroDivisionError`. 4. Sign-aware branching: for negative numbers, deleting a digit makes the value *less negative*; do not apply a 'maximize absolute value' heuristic blindly.\\\"\\n**Why it works**: Models often optimize for the general case and forget boundary logic, causing crashes (nonzero returncode) or silent wrong answers on extreme tests. By explicitly listing the edge cases as a procedural gate, the model is forced to add necessary conditional branches.\\n// General: Critical for all programming tasks where boundary indices, empty structures, or extreme values can cause runtime errors.\\n\\n[G6]. Modular Arithmetic and Type Safety Discipline\\n\\n**When to apply**: When the problem constraints involve very large inputs (e.g., $N \\\\ge 10^5$) and the output must be returned modulo a specific number (e.g., $10^9+7$), or when inputs are integers but outputs require decimal precision, or when using fast I/O methods that return `bytes` instead of `str`.\\n**What to do**: Explicitly instruct the model to apply the modulo operation at *every* arithmetic step that risks overflow, not just at the final print. Warn specifically about division under modulo requiring modular inverses, and strictly forbid integer division (`//`) when fractional results are expected. If using `sys.stdin.buffer.read()`, mandate decoding bytes to strings immediately to prevent `TypeError` when comparing to string literals.\\n**Example**: \\\"Modulo discipline: apply `% MOD` at every multiplication step. If your formula involves division, you MUST use the modular inverse; standard `//` will produce wrong answers. For fast I/O: `sys.stdin.buffer.read().split()` returns `bytes`. You MUST decode them (`.decode('ascii')`) before comparing to string characters (e.g., `grid[nr][nc] != '.'`).\\\"\\n**Why it works**: Models frequently write formulas like `(pow(2, L, MOD) - 1) // 3` which silently produces incorrect numbers because standard integer division does not work under modulo. Similarly, they mix fast I/O byte-reading with standard string operations, resulting in runtime crashes.\\n// General: Essential for any problem involving large number arithmetic, combinatorics, fractional calculations, or high-volume stdin parsing.\\n\\n[G7]. Require Exhaustive Enumeration of Candidate Patterns\\n\\n**When to apply**: When reverse-engineering a mathematical or algorithmic relationship from limited input/output examples (e.g., \\\"black-box\\\" mapping with 2-3 samples), or when the problem statement is incomplete and the model must infer the rule.\\n**What to do**: Force the model to list multiple candidate formulas or algorithms that fit the provided examples before selecting one. Require it to explicitly compare them against distinguishing edge cases (e.g., empty strings, minimal pairs, boundary values) and justify the final choice based on problem constraints.\\n**Example**: \\\"Do not stop at the first formula that fits the samples. List at least 3 candidate relationships (e.g., `2^a`, `a!`, `Fibonacci(a+3)`). Construct a minimal test case (e.g., length 1 or 2) that would differentiate them. Select the rule that survives all checks and explicitly state why the others fail.\\\"\\n**Why it works**: This prevents \\\"anchoring bias\\\" where the model fixates on a simple, obvious pattern and ignores a more complex but correct pattern that merely intersects with the obvious one at the sample points. Forcing falsification prevents overfitting to the provided examples.\\n// General: Applicable to any problem requiring inference of underlying rules from sparse examples.\\n\\n[G8]. Enforce Complete Code Generation Without Truncation\\n\\n**When to apply**: When generating code for competitive programming or any task where the model produces a full program, especially when the system prompt heavily emphasizes \\\"step-by-step reasoning\\\" and the model has a tendency to run out of output tokens.\\n**What to do**: Explicitly instruct the model to output the complete, runnable code in a single fenced block without truncation. To guarantee the code generation budget is spent on the code itself, instruct the model to place the final code block at the very beginning of its response, followed by optional explanation.\\n**Example**: \\\"MANDATORY: Output the complete, runnable Python solution in a single markdown block FIRST. After the code block, you may provide a brief explanation. Do not write more than 3 paragraphs of reasoning before the code appears. Ensure all functions and execution blocks are fully present without truncation.\\\"\\n**Why it works**: Models can sometimes interleave natural language reasoning with code or hit generation limits, resulting in incomplete code snippets (e.g., stopping at `partner = [0] * n`). Forcing code-first output prevents syntax errors and unexpected EOF failures during execution.\\n// General: Applicable to all full-program generation tasks, especially with long reasoning chains.\\n\\n[G9]. Explicit Feasibility Pre-Computation Before Construction\\n\\n**When to apply**: Constructive problems where the model must output a valid arrangement (grid, sequence, graph) or `-1` if impossible. Signals include phrases like \\\"determine if there is a way\\\", \\\"print -1 if no solution\\\", or constraints that imply capacity limits.\\n**What to do**: Instruct the model to compute and verify an explicit mathematical feasibility condition *before* writing any construction logic. Require the prompt to state the exact formula (e.g., comparing required capacity vs available capacity) and to output `-1` immediately if the check fails, rather than attempting a greedy construction that might fail dynamically.\\n**Example**: \\\"Check feasibility before constructing: compute the exact capacity limits (e.g., `required = ceil(n/2)`, `available = max_class_size`). If `required > available`, output `-1` immediately. Do NOT attempt to construct the solution and discover failure midway.\\\"\\n**Why it works**: Without an explicit feasibility gate, models jump straight to a greedy construction loop. If the construction fails midway, the model might output a partially filled invalid grid instead of `-1`, or waste context trying to handle impossible cases dynamically. Pre-computing feasibility guarantees correct early termination.\\n// General: Applicable to all constructive and constraint-satisfaction problems with impossible states.\\n\\n[G10]. Mandatory Post-Construction Simulation and Validation\\n\\n**When to apply**: For reconstruction or constraint-satisfaction problems where the model must build a complex structure (tree, graph, schedule) that satisfies specific input-derived properties, and a greedy assignment might violate hidden temporal or structural dependencies.\\n**What to do**: Instruct the model to mandatorily implement a verification step in its code: after constructing the candidate solution, simulate the problem's rules on the solution and compare the output against the original input. If the verification fails, the code must output the failure state (e.g., \\\"NO\\\") rather than the invalid solution.\\n**Example**: \\\"After building the tree, you MUST simulate removing each edge to compute the resulting component maxima. Compare this computed multiset of pairs against the input multiset. If they do not match exactly, print 'NO'. Do not blindly output the greedy construction.\\\"\\n**Why it works**: Models often make structural errors during greedy construction. Forcing a programmatic self-check prevents the model from confidently outputting an invalid structure that violates a subtle invariant, converting silent logic failures into correct \\\"NO\\\" outputs or triggering the model to fix its logic.\\n// General: Applicable to any problem requiring the generation of complex structures subject to multiple constraints.\\n\\n[G11]. Explicit Graph and Spatial Model Verification\\n\\n**When to apply**: When the problem can be modeled as a graph (trees, DAGs, networks) or involves spatial/geometric relationships (grid rotations, intersections), but the exact nodes, edges, edge directions, or coordinate mappings are ambiguous or easily reversed.\\n**What to do**: Add a pre-coding gate that requires the model to explicitly define the graph or spatial model before writing any construction logic. Specify that it must state what constitutes a node, what constitutes a directed edge, and what the direction means. For spatial problems, force the model to write out the exact coordinate mapping (e.g., \\\"string index 0 corresponds to LSB\\\") and verify it against the problem's definitions.\\n**Example**: \\\"Before coding, explicitly state the DAG you are building: nodes are the men who appear as some $a_i$, and the directed edge $u \\\\to v$ means '$u$ must appear before $v$ in the list.' Confirm this is acyclic; if a cycle exists, output `-1`. For spatial problems, explicitly map indices: `a1` is bottom-left, but in a 0-indexed 8x8 array, `a1` is `[7][0]`.\\\"\\n**Why it works**: Graph and spatial problems frequently fail because the model reverses edge directions (e.g., creating edges $i \\\\to a_i$ instead of $a_i \\\\to i$) or confuses coordinate systems (e.g., MSB vs LSB, row 0 at top vs bottom). Forcing an explicit, verbal definition of the model acts as a structural blueprint, preventing the model from writing code with inverted logic.\\n// General: Applicable to all graph theory, tree, geometric, and grid-based mapping problems.\\n\\n[G12]. Multi-Objective and State-Space Expansion Constraints\\n\\n**When to apply**: When the problem asks to optimize multiple criteria simultaneously (e.g., \\\"minimize X, then among those minimize Y\\\"), or when the problem allows actions that change the \\\"mode\\\" or \\\"state\\\" of the agent at the same physical location before moving (e.g., changing a vehicle type, swapping a tool).\\n**What to do**: Explicitly instruct the model to use a tuple-based comparison that strictly enforces the lexicographic priority of the objectives, warning against incorrectly summing the secondary objective into the primary cost. For state changes, explicitly instruct the model to include the mode/tool in the state representation and to generate self-loop transitions with the appropriate cost.\\n**Example**: \\\"For multi-objective optimization, you MUST compare paths using tuple comparison `(primary_cost, secondary_cost)`. Do NOT use a weighted sum like `primary * 1000 + secondary`. If the agent can change modes at a cost, the state MUST be `(position, mode)`. Include explicit self-loop edges for mode changes: `(r, c, mode1) -> (r, c, mode2)`.\\\"\\n**Why it works**: Models frequently attempt to flatten multi-objective Dijkstra/BFS states into a single integer by multiplying the primary cost by a large constant, which fails if the secondary objective exceeds that constant. Similarly, they decompose problems into independent sub-problems, missing optimal paths that switch states at intermediate locations.\\n// General: Applicable to any pathfinding, scheduling, or optimization problem involving hierarchical costs or mode-switching.\"}]",
+  "pool_ops": [
+   {
+    "legacy_text": "[G0]. Explicit Execution Interface and I/O Contract\n\n**When to apply**: When the problem description provides a specific code skeleton (e.g., LeetCode-style `class Solution: def method(...)` or a function signature) but the system prompt's general heuristics assume a competitive programming format (stdin/stdout). This mismatch is the #1 cause of complete execution failures in auto-graded environments.\n**What to do**: The system prompt must explicitly dictate the required I/O interface and establish a priority rule: if the problem provides a class/function skeleton, strictly forbid `if __name__ == \"__main__\":` blocks, `sys.stdin.read()`, and `print()` statements. State clearly that the code will be imported as a module, not executed as a script. If stdin/stdout is used, specify the exact parsing format.\n**Example**: \"Priority Rule: If the problem provides a `class Solution` skeleton, you MUST implement it and `return` the result. Do NOT write a `main` function, do NOT read from `sys.stdin`, and do NOT print to `stdout`. The testing harness will import your class and call the method directly.\"\n**Why it works**: Without this, models default to their competitive programming training (standalone scripts with stdin/stdout). When the unit test harness imports the file expecting a pure class definition, the script blocks on `stdin.read()` or exits unexpectedly, resulting in a 0% pass rate with `nonzero returncode` errors despite the core algorithm being correct.\n// General: Applicable to any coding problem evaluated via unit tests, API calls, or standard console I/O.\n\n[G1]. Exact Output Format Matching via Concrete Templates\n\n**When to apply**: When the evaluation harness uses exact string matching or strict stdout comparison, and the expected format (decimals, casing, delimiters, brackets, quotes) is ambiguous from the text but demonstrated in the sample I/O.\n**What to do**: Instruct the model to treat the sample output's exact byte-level representation as the ground truth for formatting. Provide a concrete code snippet (e.g., `f'{ans:.1f}'`, `json.dumps()`, or `' '.join(map(str, arr))`) rather than leaving precision or delimiters ambiguous. Explicitly warn against adding trailing zeros, extra blank lines, or using default Python serialization (like `True`/`False` vs `true`/`false`).\n**Example**: \"Match the sample output format exactly. If the method returns a boolean, print lowercase: `print(\"true\" if result else \"false\")`. If the output is a floating-point median, use `f'{ans:.1f}'` to ensure it prints with a decimal component (e.g., `2.0`, not `2`).\"\n**Why it works**: Code generation models often default to \"safe\" high-precision printing or standard Python type stringification. If unit tests use strict string matching, this causes a hard failure even when the underlying mathematical logic is completely correct.\n// General: Critical for any problem evaluated via stdout string comparison or exact return value matching.\n\n[G2]. Mandatory Pre-Coding Hand-Trace of Sample I/O\n\n**When to apply**: Any algorithmic problem that provides concrete sample inputs and expected outputs, especially those involving multi-step logic, state transitions, or non-obvious invariants where a plausible but incorrect approach might be generated.\n**What to do**: Mandate a procedural gate requiring the model to mentally or textually trace the provided sample input through its planned algorithm *before* writing any code. Require it to write down intermediate state values (e.g., DP tables, pointer positions, data structures) and verify that the mental execution produces the exact expected output before proceeding to implementation.\n**Example**: \"MANDATORY: Before writing ANY code, trace the sample I/O step-by-step. Write down the intermediate variables and data structure states. If your hand-computed result does not match the sample output exactly, STOP—your logic is flawed. Do not proceed to code.\"\n**Why it works**: Models often jump straight to coding based on a superficial pattern match to a known problem class, leading to incorrect algorithmic reductions. Forcing a verbatim hand-trace disrupts this pattern matching, catches logical flaws early in the reasoning phase, and significantly reduces off-by-one errors.\n// General: Applicable to virtually all algorithmic and mathematical coding challenges.\n\n[G3]. Explicit Complexity Budgeting with Concrete Calculations\n\n**When to apply**: When the problem has strict time limits and multiple viable algorithmic approaches with different time complexities, or when constraints feature very large inputs (e.g., $N \\ge 10^5$ or $10^{12}$) where naive approaches will trivially pass small tests but TLE on hidden ones.\n**What to do**: Force the model to explicitly state the complexity budget by calculating the exact maximum operations for the naive approach and comparing it to standard limits (e.g., \"$10^5 \\times 10^5 = 10^{10}$ is too slow\"). Explicitly forbid approaches that exceed the budget and mandate precomputation, amortized analysis (e.g., harmonic series), or closed-form formulas.\n**Example**: \"State the complexity budget explicitly. Calculate exact max operations (e.g., '$10^5 \\times 10^5 = 10^{10}$ — too slow'). Do NOT iterate over N if N can be $10^9$; derive an $O(1)$ or $O(\\log N)$ formula. For sieve-like approaches, prove the amortized cost fits (e.g., '$N \\ln N \\approx 6 \\cdot 10^6$ — fits').\"\n**Why it works**: Models sometimes select algorithms based on asymptotic familiarity rather than concrete arithmetic, leading to Time Limit Exceeded (TLE) errors. By requiring explicit numerical calculation of the worst-case operations, the model is mathematically constrained to select an approach that actually fits.\n// General: Essential for any problem with large constraints or multiple algorithmic solution tiers.\n\n[G4]. Algorithmic Invariant and Anti-Pattern Specification\n\n**When to apply**: When a problem can be solved by modifying a well-known algorithmic template (e.g., sliding window, greedy sorting), but the specific modification required is a common source of bugs, or when the problem superficially resembles a famous pattern but has a subtle structural difference.\n**What to do**: Explicitly name the incorrect algorithm/pattern the model is likely to hallucinate, state \"STOP\" or \"Do NOT confuse this with\", and contrast it with the correct reduction. Force the model to state the exact mathematical invariant that must hold at specific points in the algorithm.\n**Example**: \"STOP: Do NOT confuse this with standard 0/1 Knapsack. Standard knapsack limits total weight to T. This problem allows an action to finish after the deadline. Invariant: Exactly one item is chosen to be the last, and its execution time is allowed to overflow. The sum of times for all other items must be strictly less than T.\"\n**Why it works**: Models heavily rely on semantic similarity for pattern matching and have strong priors toward standard templates. Explicitly naming and forbidding the wrong pattern breaks this automatic associative retrieval, forcing the model to adopt the precise logic required.\n// General: Applicable to any problem where standard algorithmic templates require non-trivial modifications.\n\n[G5]. Explicit Degenerate Case and Boundary Enumeration\n\n**When to apply**: When the problem constraints explicitly allow boundary conditions (e.g., $n=1$, empty inputs, maximum values, all elements identical, negative numbers) that could break naive implementations, or when mathematical formulas might degenerate (become zero, negative, or undefined).\n**What to do**: Derive specific edge cases directly from the problem's constraints and list them as mandatory checks. Do not just say \"check edge cases\"; name the exact scenarios (e.g., \"n=1\", \"division by zero\", \"all identical characters\") and state the expected behavior. Instruct the model to handle these upfront before the general logic.\n**Example**: \"Boundary audit (mandatory): 1. n=1 (single element): does your loop handle `i-1` without underflow? 2. Empty input: return 0 immediately. 3. Division by zero: if `cycle = 2*N - 2`, explicitly guard `N == 1` (cycle = 0) at the top to prevent `ZeroDivisionError`. 4. Sign-aware branching: for negative numbers, deleting a digit makes the value *less negative*; do not apply a 'maximize absolute value' heuristic blindly.\"\n**Why it works**: Models often optimize for the general case and forget boundary logic, causing crashes (nonzero returncode) or silent wrong answers on extreme tests. By explicitly listing the edge cases as a procedural gate, the model is forced to add necessary conditional branches.\n// General: Critical for all programming tasks where boundary indices, empty structures, or extreme values can cause runtime errors.\n\n[G6]. Modular Arithmetic and Type Safety Discipline\n\n**When to apply**: When the problem constraints involve very large inputs (e.g., $N \\ge 10^5$) and the output must be returned modulo a specific number (e.g., $10^9+7$), or when inputs are integers but outputs require decimal precision, or when using fast I/O methods that return `bytes` instead of `str`.\n**What to do**: Explicitly instruct the model to apply the modulo operation at *every* arithmetic step that risks overflow, not just at the final print. Warn specifically about division under modulo requiring modular inverses, and strictly forbid integer division (`//`) when fractional results are expected. If using `sys.stdin.buffer.read()`, mandate decoding bytes to strings immediately to prevent `TypeError` when comparing to string literals.\n**Example**: \"Modulo discipline: apply `% MOD` at every multiplication step. If your formula involves division, you MUST use the modular inverse; standard `//` will produce wrong answers. For fast I/O: `sys.stdin.buffer.read().split()` returns `bytes`. You MUST decode them (`.decode('ascii')`) before comparing to string characters (e.g., `grid[nr][nc] != '.'`).\"\n**Why it works**: Models frequently write formulas like `(pow(2, L, MOD) - 1) // 3` which silently produces incorrect numbers because standard integer division does not work under modulo. Similarly, they mix fast I/O byte-reading with standard string operations, resulting in runtime crashes.\n// General: Essential for any problem involving large number arithmetic, combinatorics, fractional calculations, or high-volume stdin parsing.\n\n[G7]. Require Exhaustive Enumeration of Candidate Patterns\n\n**When to apply**: When reverse-engineering a mathematical or algorithmic relationship from limited input/output examples (e.g., \"black-box\" mapping with 2-3 samples), or when the problem statement is incomplete and the model must infer the rule.\n**What to do**: Force the model to list multiple candidate formulas or algorithms that fit the provided examples before selecting one. Require it to explicitly compare them against distinguishing edge cases (e.g., empty strings, minimal pairs, boundary values) and justify the final choice based on problem constraints.\n**Example**: \"Do not stop at the first formula that fits the samples. List at least 3 candidate relationships (e.g., `2^a`, `a!`, `Fibonacci(a+3)`). Construct a minimal test case (e.g., length 1 or 2) that would differentiate them. Select the rule that survives all checks and explicitly state why the others fail.\"\n**Why it works**: This prevents \"anchoring bias\" where the model fixates on a simple, obvious pattern and ignores a more complex but correct pattern that merely intersects with the obvious one at the sample points. Forcing falsification prevents overfitting to the provided examples.\n// General: Applicable to any problem requiring inference of underlying rules from sparse examples.\n\n[G8]. Enforce Complete Code Generation Without Truncation\n\n**When to apply**: When generating code for competitive programming or any task where the model produces a full program, especially when the system prompt heavily emphasizes \"step-by-step reasoning\" and the model has a tendency to run out of output tokens.\n**What to do**: Explicitly instruct the model to output the complete, runnable code in a single fenced block without truncation. To guarantee the code generation budget is spent on the code itself, instruct the model to place the final code block at the very beginning of its response, followed by optional explanation.\n**Example**: \"MANDATORY: Output the complete, runnable Python solution in a single markdown block FIRST. After the code block, you may provide a brief explanation. Do not write more than 3 paragraphs of reasoning before the code appears. Ensure all functions and execution blocks are fully present without truncation.\"\n**Why it works**: Models can sometimes interleave natural language reasoning with code or hit generation limits, resulting in incomplete code snippets (e.g., stopping at `partner = [0] * n`). Forcing code-first output prevents syntax errors and unexpected EOF failures during execution.\n// General: Applicable to all full-program generation tasks, especially with long reasoning chains.\n\n[G9]. Explicit Feasibility Pre-Computation Before Construction\n\n**When to apply**: Constructive problems where the model must output a valid arrangement (grid, sequence, graph) or `-1` if impossible. Signals include phrases like \"determine if there is a way\", \"print -1 if no solution\", or constraints that imply capacity limits.\n**What to do**: Instruct the model to compute and verify an explicit mathematical feasibility condition *before* writing any construction logic. Require the prompt to state the exact formula (e.g., comparing required capacity vs available capacity) and to output `-1` immediately if the check fails, rather than attempting a greedy construction that might fail dynamically.\n**Example**: \"Check feasibility before constructing: compute the exact capacity limits (e.g., `required = ceil(n/2)`, `available = max_class_size`). If `required > available`, output `-1` immediately. Do NOT attempt to construct the solution and discover failure midway.\"\n**Why it works**: Without an explicit feasibility gate, models jump straight to a greedy construction loop. If the construction fails midway, the model might output a partially filled invalid grid instead of `-1`, or waste context trying to handle impossible cases dynamically. Pre-computing feasibility guarantees correct early termination.\n// General: Applicable to all constructive and constraint-satisfaction problems with impossible states.\n\n[G10]. Mandatory Post-Construction Simulation and Validation\n\n**When to apply**: For reconstruction or constraint-satisfaction problems where the model must build a complex structure (tree, graph, schedule) that satisfies specific input-derived properties, and a greedy assignment might violate hidden temporal or structural dependencies.\n**What to do**: Instruct the model to mandatorily implement a verification step in its code: after constructing the candidate solution, simulate the problem's rules on the solution and compare the output against the original input. If the verification fails, the code must output the failure state (e.g., \"NO\") rather than the invalid solution.\n**Example**: \"After building the tree, you MUST simulate removing each edge to compute the resulting component maxima. Compare this computed multiset of pairs against the input multiset. If they do not match exactly, print 'NO'. Do not blindly output the greedy construction.\"\n**Why it works**: Models often make structural errors during greedy construction. Forcing a programmatic self-check prevents the model from confidently outputting an invalid structure that violates a subtle invariant, converting silent logic failures into correct \"NO\" outputs or triggering the model to fix its logic.\n// General: Applicable to any problem requiring the generation of complex structures subject to multiple constraints.\n\n[G11]. Explicit Graph and Spatial Model Verification\n\n**When to apply**: When the problem can be modeled as a graph (trees, DAGs, networks) or involves spatial/geometric relationships (grid rotations, intersections), but the exact nodes, edges, edge directions, or coordinate mappings are ambiguous or easily reversed.\n**What to do**: Add a pre-coding gate that requires the model to explicitly define the graph or spatial model before writing any construction logic. Specify that it must state what constitutes a node, what constitutes a directed edge, and what the direction means. For spatial problems, force the model to write out the exact coordinate mapping (e.g., \"string index 0 corresponds to LSB\") and verify it against the problem's definitions.\n**Example**: \"Before coding, explicitly state the DAG you are building: nodes are the men who appear as some $a_i$, and the directed edge $u \\to v$ means '$u$ must appear before $v$ in the list.' Confirm this is acyclic; if a cycle exists, output `-1`. For spatial problems, explicitly map indices: `a1` is bottom-left, but in a 0-indexed 8x8 array, `a1` is `[7][0]`.\"\n**Why it works**: Graph and spatial problems frequently fail because the model reverses edge directions (e.g., creating edges $i \\to a_i$ instead of $a_i \\to i$) or confuses coordinate systems (e.g., MSB vs LSB, row 0 at top vs bottom). Forcing an explicit, verbal definition of the model acts as a structural blueprint, preventing the model from writing code with inverted logic.\n// General: Applicable to all graph theory, tree, geometric, and grid-based mapping problems.\n\n[G12]. Multi-Objective and State-Space Expansion Constraints\n\n**When to apply**: When the problem asks to optimize multiple criteria simultaneously (e.g., \"minimize X, then among those minimize Y\"), or when the problem allows actions that change the \"mode\" or \"state\" of the agent at the same physical location before moving (e.g., changing a vehicle type, swapping a tool).\n**What to do**: Explicitly instruct the model to use a tuple-based comparison that strictly enforces the lexicographic priority of the objectives, warning against incorrectly summing the secondary objective into the primary cost. For state changes, explicitly instruct the model to include the mode/tool in the state representation and to generate self-loop transitions with the appropriate cost.\n**Example**: \"For multi-objective optimization, you MUST compare paths using tuple comparison `(primary_cost, secondary_cost)`. Do NOT use a weighted sum like `primary * 1000 + secondary`. If the agent can change modes at a cost, the state MUST be `(position, mode)`. Include explicit self-loop edges for mode changes: `(r, c, mode1) -> (r, c, mode2)`.\"\n**Why it works**: Models frequently attempt to flatten multi-objective Dijkstra/BFS states into a single integer by multiplying the primary cost by a large constant, which fails if the secondary objective exceeds that constant. Similarly, they decompose problems into independent sub-problems, missing optimal paths that switch states at intermediate locations.\n// General: Applicable to any pathfinding, scheduling, or optimization problem involving hierarchical costs or mode-switching."
+   }
+  ],
+  "best": 16,
+  "gate": {
+   "78": 1,
+   "12": 1,
+   "45": 1,
+   "85": 1,
+   "163": 1,
+   "116": 1,
+   "72": 0,
+   "74": 1,
+   "211": 1,
+   "106": 1,
+   "257": 1,
+   "195": 0,
+   "321": 1,
+   "358": 1,
+   "115": 1,
+   "169": 1,
+   "253": 1,
+   "378": 1,
+   "112": 1,
+   "424": 0,
+   "388": 1,
+   "440": 1,
+   "437": 0,
+   "656": 0,
+   "369": 0,
+   "554": 1,
+   "706": 1,
+   "701": 0,
+   "738": 1,
+   "723": 1,
+   "795": 1,
+   "705": 0,
+   "430": 1,
+   "903": 1,
+   "791": 1,
+   "1032": 1,
+   "975": 0,
+   "1023": 1,
+   "814": 0,
+   "805": 0,
+   "1042": 0,
+   "944": 0,
+   "1074": 1,
+   "1184": 0,
+   "1151": 1,
+   "1040": 0,
+   "1263": 1,
+   "1051": 1,
+   "1238": 0,
+   "1392": 1,
+   "406": 1,
+   "1397": 1,
+   "1476": 1,
+   "1411": 0,
+   "1078": 0,
+   "1488": 1,
+   "1489": 0,
+   "1497": 1,
+   "1512": 1,
+   "1549": 1,
+   "1493": 0,
+   "1543": 0,
+   "1508": 0,
+   "1593": 1,
+   "1481": 0,
+   "1614": 1,
+   "1588": 1,
+   "1629": 1,
+   "1681": 1,
+   "1674": 1,
+   "1791": 1,
+   "1462": 1,
+   "1743": 1,
+   "1809": 0,
+   "1989": 1,
+   "1728": 0,
+   "1882": 1,
+   "1972": 1,
+   "1944": 0,
+   "2091": 1,
+   "2042": 1,
+   "2108": 0,
+   "2023": 1,
+   "1806": 0,
+   "2127": 0,
+   "2136": 1,
+   "2206": 1,
+   "2141": 0,
+   "2236": 1,
+   "2256": 1,
+   "2274": 1,
+   "2145": 1,
+   "2320": 1,
+   "2331": 0,
+   "2333": 1,
+   "2351": 1,
+   "2039": 1,
+   "2378": 1,
+   "2414": 1,
+   "2375": 1,
+   "2361": 0,
+   "2502": 1,
+   "2403": 0,
+   "2360": 0,
+   "2516": 0,
+   "2557": 1,
+   "2513": 0,
+   "2583": 1,
+   "2608": 0,
+   "2567": 0,
+   "2657": 1,
+   "2740": 1,
+   "2701": 1,
+   "2780": 1,
+   "2920": 0,
+   "2871": 0,
+   "2922": 0,
+   "2949": 1,
+   "2944": 1,
+   "3004": 0,
+   "2929": 1,
+   "3031": 0,
+   "2954": 1,
+   "3039": 0,
+   "2412": 1,
+   "3076": 1,
+   "3068": 0,
+   "3083": 0,
+   "3064": 1,
+   "3124": 1,
+   "3077": 1,
+   "3115": 1,
+   "3147": 0,
+   "3203": 1,
+   "2797": 0,
+   "3222": 0,
+   "3234": 1,
+   "3125": 1,
+   "3275": 0,
+   "3166": 0,
+   "3236": 1,
+   "3362": 1,
+   "3520": 1,
+   "3436": 1,
+   "3309": 0,
+   "3563": 1,
+   "3239": 0,
+   "3416": 1,
+   "3594": 1,
+   "3652": 1,
+   "3712": 0,
+   "3534": 1,
+   "3687": 1,
+   "3722": 1,
+   "3739": 1,
+   "3730": 1,
+   "3663": 0,
+   "3819": 1,
+   "3827": 1,
+   "3846": 1,
+   "3789": 1,
+   "3209": 1,
+   "3878": 1,
+   "3914": 1,
+   "3839": 0,
+   "3985": 0,
+   "3988": 0,
+   "3989": 1,
+   "4001": 0,
+   "3967": 0,
+   "4034": 0,
+   "4082": 1,
+   "4049": 1,
+   "4172": 1,
+   "4145": 0,
+   "4190": 0,
+   "4199": 0,
+   "3891": 0,
+   "4219": 0,
+   "4191": 0,
+   "4232": 0,
+   "4216": 0,
+   "1106": 0,
+   "4209": 0,
+   "4320": 0,
+   "4286": 0,
+   "4362": 1,
+   "4331": 1,
+   "4512": 1,
+   "4513": 1,
+   "4506": 1,
+   "4375": 1,
+   "4621": 1,
+   "4519": 1,
+   "4556": 1,
+   "4624": 1,
+   "4414": 1,
+   "4616": 0,
+   "4646": 1,
+   "4714": 1,
+   "4653": 0,
+   "4794": 1,
+   "4630": 1,
+   "4531": 0,
+   "4796": 1,
+   "4891": 1,
+   "4692": 1,
+   "4931": 1,
+   "4862": 1,
+   "4816": 1,
+   "5002": 0,
+   "4924": 0,
+   "5073": 1,
+   "5138": 0,
+   "4970": 0,
+   "4889": 0,
+   "5238": 0,
+   "5235": 1,
+   "5213": 0,
+   "4977": 0,
+   "5261": 1,
+   "5321": 1,
+   "5023": 0,
+   "5322": 1,
+   "5259": 1,
+   "5400": 1,
+   "5324": 1,
+   "5336": 1,
+   "5353": 1,
+   "1107": 0,
+   "5446": 1,
+   "5445": 0,
+   "5384": 0,
+   "5484": 1,
+   "5450": 1,
+   "5566": 0,
+   "5591": 1,
+   "5634": 1,
+   "5651": 1,
+   "5704": 1,
+   "5732": 1,
+   "5700": 0,
+   "5110": 0,
+   "5739": 0,
+   "5551": 0,
+   "5832": 1,
+   "5518": 1,
+   "5678": 1,
+   "5849": 1,
+   "5864": 0,
+   "5866": 0,
+   "5837": 0,
+   "5906": 1,
+   "5896": 1,
+   "5913": 1,
+   "5907": 1,
+   "5836": 0,
+   "5939": 1,
+   "5937": 1,
+   "5981": 1,
+   "5771": 0,
+   "5983": 1,
+   "5963": 0,
+   "6089": 0,
+   "6105": 1,
+   "6087": 1,
+   "6113": 1,
+   "6012": 1,
+   "6001": 1,
+   "4127": 1,
+   "6193": 1,
+   "6216": 1,
+   "6166": 0,
+   "6157": 0,
+   "6242": 0,
+   "6167": 1,
+   "6302": 1,
+   "6173": 0,
+   "6433": 1,
+   "6333": 1,
+   "6053": 0,
+   "6436": 1,
+   "6280": 1,
+   "6666": 1,
+   "6613": 1,
+   "6621": 0,
+   "6540": 1,
+   "6816": 1,
+   "6772": 0,
+   "6414": 1,
+   "6853": 1,
+   "6840": 1,
+   "6683": 1,
+   "6867": 0,
+   "6915": 1,
+   "6679": 0,
+   "6932": 1,
+   "6934": 1,
+   "6940": 1,
+   "6941": 1,
+   "6991": 1,
+   "6959": 1,
+   "7008": 0,
+   "6983": 0,
+   "7011": 1,
+   "7016": 1,
+   "7009": 1,
+   "7030": 1,
+   "7041": 0,
+   "7043": 0,
+   "7102": 1,
+   "7067": 0,
+   "7141": 0,
+   "7155": 0,
+   "7087": 0,
+   "7160": 1,
+   "7146": 0,
+   "7161": 0,
+   "7185": 1,
+   "7199": 1,
+   "7208": 1,
+   "7171": 1,
+   "7217": 0,
+   "7219": 1,
+   "7218": 0,
+   "7191": 1,
+   "7232": 1,
+   "7327": 1,
+   "7337": 1,
+   "7377": 1,
+   "7313": 1,
+   "7330": 0,
+   "6537": 1,
+   "6326": 0,
+   "6859": 1,
+   "5725": 0,
+   "6825": 0
+  },
+  "true_regressions": 34,
+  "rescues": 39,
+  "candidate_infra": 0,
+  "spent": 2078,
+  "items": [
+   {
+    "qid": "4367",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "7394",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4261",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1714",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2856",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2208",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "7058",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3069",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3210",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5697",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2128",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "197",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1348",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2189",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3273",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4054",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1230",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1895",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2158",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4717",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "619",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6750",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2259",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "7001",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1352",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2295",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1700",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4949",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6202",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5829",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5320",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1430",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1927",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4818",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "686",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1537",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "7315",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "7373",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3769",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3079",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2987",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "244",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6978",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2162",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "261",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3924",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5726",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3035",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5395",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1606",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5729",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6085",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1002",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5584",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6396",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "707",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "7157",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2912",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "7180",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3865",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5599",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6864",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6207",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5363",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5656",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "4105",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "991",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3053",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3427",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "714",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   }
+  ],
+  "net": 5,
+  "gate_executed": true,
+  "merge_meta": {
+   "mode": "a0fix",
+   "len": 19097,
+   "finish": "stop"
+  },
+  "compose_meta": {
+   "mode": "legacy-v2",
+   "len": 4522
+  }
+ }
+]

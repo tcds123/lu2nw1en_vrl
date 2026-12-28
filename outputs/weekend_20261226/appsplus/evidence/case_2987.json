@@ -1,0 +1,71 @@
+{
+ "qid": "2987",
+ "category": "protect",
+ "question": "def vBueX():\n    \"\"\"In this problem we are concerned with words constructed using the lowercase letters of the English alphabet - that is, a,b,c,…,z. These words need not necessarily be meaningful: any sequence of letters forms a word. For example, abbca is a word.\nWe say that we can \"hop\" from the word $w_1$ to the word $w_2$ if they are \"sufficiently close\". We define $w_2$ to be sufficiently close to $w_1$ if one of the following holds:\n- $w_2$ is obtained from $w_1$ by deleting one letter.\n- $w_2$ is obtained from $w_1$ by replacing one of the letters in $w_1$ by some letter that appears to its right in $w_1$ and which is also to its right in alphabetical order.\nFor example, we can hop from abbca to abca by deleting the second (or third letter). We can hop from aabca to abbca by replacing the a in the second position by the letter b that appears to the right of the a in aabca and which is also to its right in alphabetical order. On the other hand we cannot hop from abbca to aabca since we would need to replace the b in the second position by a, but a is to the left of b in alphabetical order.\nYou will be given a collection of words $W$. Your task is to find the length of the longest sequence $w_1, w_2, \\ldots $ of distinct words from $W$ such that we may hop from $w_1$ to $w_2$, $w_2$ to $w_3$ and so on. We call this the hopping number for this set.\nFor example, if\n$W$ = {abacd, bcdada, dd, abcd,bcdd, adcd, addd, aa, ccd, add, ad}\nthen, the hopping number is 7 corresponding to the sequence\nabacd, abcd, adcd, addd, add, ad, dd\n\n-----Input Format:-----\n- The first line of the input contains one integer $N$ indicating the number of words in the input. \n- This is followed by $N$ lines of input, lines 2, 3,…, $N$+1, each containing one word over the letters {a,b,…, z}.\n\n-----Output Format:-----\nThe output should be a single integer, indicating the hopping number of the given set of words.\n\n-----Test Data:-----\n- $N \\leq 100$\n- You may assume that each word has at most 10 letters.\n\n-----Sample Input:-----\n11\nabacd\nbcdada\ndd\nabcd\nbcdd\nadcd\naddd\naa\nccd\nadd\nad\n\n-----Sample Output:-----\n7\n    \"\"\"\n\ndef vBueX():",
+ "parent": {
+  "hard": 1,
+  "soft": 1.0,
+  "finish": "stop",
+  "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    words = data[1:1+n]\n    \n    # Build directed graph: edge w1 -> w2 if we can hop from w1 to w2\n    # Hop conditions:\n    # 1) w2 obtained from w1 by deleting one letter\n    # 2) w2 obtained from w1 by replacing a letter at position i with a letter\n    #    that appears to the right of position i in w1 AND is alphabetically greater\n    \n    adj = [[] for _ in range(n)]\n    \n    for i in range(n):\n        w1 = words[i]\n        L1 = len(w1)\n        # Condition 1: deletion\n        for j in range(L1):\n            w2 = w1[:j] + w1[j+1:]\n            # find w2 in words\n            for k in range(n):\n                if k != i and words[k] == w2:\n                    adj[i].append(k)\n        \n        # Condition 2: replacement\n        for j in range(L1):\n            old_ch = w1[j]\n            # find a letter to the right of j in w1 that is alphabetically greater\n            for r in range(j+1, L1):\n                new_ch = w1[r]\n                if new_ch > old_ch:\n                    w2 = w1[:j] + new_ch + w1[j+1:]\n                    for k in range(n):\n                        if k != i and words[k] == w2:\n                            adj[i].append(k)\n    \n    # Remove duplicate edges\n    for i in range(n):\n        adj[i] = list(set(adj[i]))\n    \n    # Find longest path in DAG using DFS with memoization\n    # First check if graph is a DAG (it should be by problem structure)\n    # Length decreases or letter increases, but let's use memoization with cycle detection\n    \n    memo = [-1] * n\n    visiting = [False] * n\n    \n    def dfs(u):\n        if memo[u] != -1:\n            return memo[u]\n        visiting[u] = True\n        best = 1\n        for v in adj[u]:\n            if not visiting[v]:\n                best = max(best, 1 + dfs(v))\n        visiting[u] = False\n        memo[u] = best\n        return best\n    \n    ans = 0\n    for i in range(n):\n        ans = max(ans, dfs(i))\n    \n    print(ans)\n\nsolve()\n```",
+  "code_chars": 2050,
+  "usage": {
+   "completion_tokens": 546,
+   "prompt_tokens": 1570,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 2116
+  }
+ },
+ "variants": [
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "Looking at this problem, I need to find the longest path in a directed graph where words are nodes and edges represent valid \"hops\" (deletion or replacement with a larger letter to the right).\n\n**Key observations:**\n1. **Deletion**: w2 from w1 by removing one character (|w1| - |w2| = 1)\n2. **Replacement**: w2 from w1 by replacing position i with a letter that exists to the right of position i in w1 AND is alphabetically larger\n\n**Critical insight about the DAG property:** For replacement, the new character must be alphabetically larger than the old one. This means the sum of character values strictly increases. For deletion, length strictly decreases. \n\nTo establish a topological order: consider the tuple `(length, -sum_of_char_values)`. \n- Deletion: length decreases by 1, so tuple strictly decreases.\n- Replacement: length stays same, sum increases, so `-sum` decreases, so tuple strictly decreases.\n\nThis makes the graph a DAG, enabling longest path via DP in topological order.\n\n**Verification with sample:** abacd→abcd (delete 'a' at pos 1), abcd→adcd (replace 'b' with 'd'—d is at pos 3, right of b, and d>b alphabetically), adcd→addd (replace 'c' with 'd'), addd→add (delete), add→ad (delete), ad→dd (replace 'a' with 'd'). Length 7. ✓\n\n```python\nimport sys\n\ndef can_hop(w1, w2):\n    n1, n2 = len(w1), len(w2)\n    if n1 - n2 == 1:\n        # Deletion: w2 obtained by deleting one letter from w1\n        for i in range(n1):\n            if w1[:i] + w1[i+1:] == w2:\n                retur\n...[truncated 1784 chars; full text in source journal]",
+   "code_chars": 3284,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0,
+   "delta": 1.0,
+   "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    words = data[1:1+n]\n    \n    # Deduplicate words since sequence requires distinct words\n    words = list(dict.fromkeys(words))\n    m = len(words)\n    \n    if m == 0:\n        print(0)\n        return\n    \n    # Precompute for each word: for each position i, the set of characters\n    # that appear to the right (at index j > i) in the original word.\n    right_chars = []\n    for w in words:\n        L = len(w)\n        rc = [set() for _ in range(L)]\n        for i in range(L):\n            for j in range(i+1, L):\n                rc[i].add(w[j])\n        right_chars.append(rc)\n    \n    # Build directed graph: edge from u to v if we can hop from words[u] to words[v]\n    adj = [[] for _ in range(m)]\n    for u in range(m):\n        w1 = words[u]\n        L1 = len(w1)\n        for v in range(m):\n            if u == v:\n                continue\n            w2 = words[v]\n            L2 = len(w2)\n            if L2 == L1 - 1:\n                # Deletion: w2 obtained by deleting one letter from w1\n                # Find the first mismatch position\n                i = 0\n                while i < L2 and w1[i] == w2[i]:\n                    i += 1\n                # Delete position i in w1, rest must match\n                ok = True\n                for k in range(i, L2):\n                    if w1[k+1] != w2[k]:\n                        ok = False\n                        break\n     \n...[truncated 1420 chars; full text in source journal]",
+   "code_chars": 2920,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 3,
+   "hard": 1,
+   "pass": 1.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/2987/-",
+  "variant_calls": [
+   "A0fix/2/train/2987/1",
+   "A0fix/2/train/2987/0"
+  ]
+ }
+}

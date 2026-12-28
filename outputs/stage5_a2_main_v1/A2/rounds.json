@@ -1,0 +1,2324 @@
+[
+ {
+  "round": 1,
+  "parent_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+  "candidate_sha256": "63a0604e2dc8d0921ddd393cfea9556534dfba27ed952326e4a550ed6bf333e0",
+  "committed_sha256": "63a0604e2dc8d0921ddd393cfea9556534dfba27ed952326e4a550ed6bf333e0",
+  "skill": [
+   {
+    "clause_id": "s0/0",
+    "text": "# Competitive Programming Heuristics\n\n"
+   },
+   {
+    "clause_id": "s0/1",
+    "text": "## Input Parsing\n- Read the problem carefully: how many test cases per run? Is the first token `n` (size) or `t` (number of queries)? Misreading this is the #1 cause of wrong-answer.\n- Parse multi-line / multi-token input robustly: read all tokens once into a list, then index, rather than interleaving `input()` calls that assume line boundaries.\n- Decide input types up front: integers vs floats vs strings. Cast once, reuse.\n\n"
+   },
+   {
+    "clause_id": "s0/2",
+    "text": "## Output Format\n- Match the exact output spec: one answer per line vs space-separated; \"YES\"/\"NO\" vs \"Yes\"/\"No\" vs 1/0; trailing spaces; decimal precision.\n- When the spec is ambiguous, follow the sample I/O literally — it is ground truth for format.\n\n"
+   },
+   {
+    "clause_id": "s0/3",
+    "text": "## Execution Environment & I/O Mode\n- **Condition**: The task provides a class/method skeleton (e.g., `class Solution: def solve(self, args) -> ReturnType`) instead of standard stdin/stdout instructions.\n  **Action**: Implement the solution strictly within the provided class and method signature, returning the result using the `return` keyword. Do NOT write a standalone script with `if __name__ == '__main__':`, do NOT read from `sys.stdin`, and do NOT use `print()`.\n  *Example*: \n  ```python\n  class Solution:\n      def solve(self, nums: List[int]) -> int:\n          # algorithm logic here\n          return ans\n  ```\n- **Condition**: The testing harness reports a stdout mismatch where the expected output is a Python list literal (e.g., `--- want --- [2]`).\n  **Action**: Recognize that the evaluation environment is likely executing your code via `eval()` or comparing the stringified result of a function call. Return the value directly from the specified class method. If console output is strictly required, format the output exactly as a Python literal (e.g., `print([result])`).\n\n"
+   },
+   {
+    "clause_id": "s0/4",
+    "text": "## Correctness Discipline\n- **Condition**: Solving any competitive programming problem, especially before writing the core algorithm or when dealing with complex mathematical formulas and edge cases.\n  **Action**: Mandatorily hand-trace the provided sample input/output on paper before writing any code. Map the input to the proposed model, manually simulate the algorithm step-by-step recording intermediate values, and verify the expected output is reproduced exactly.\n  *Example*: Before coding a DP transition, write down the state arrays for the first 2-3 steps of the sample input. Confirm the mathematical operations (e.g., modular inverse, range updates) match the intended probabilities.\n- Check edge cases: empty input, n=1, n=2, all-equal values, negative numbers, maximum n, already-sorted input.\n- Verify the algorithm's correctness argument (greedy choice / invariant / monotonicity) — not just that it \"feels right\".\n- Confirm complexity fits the constraints: n ≤ 10^5 ⇒ O(n log n) is safe, O(n^2) is not; n ≤ 20 ⇒ exponential is fine.\n\n"
+   },
+   {
+    "clause_id": "s0/5",
+    "text": "## Common Pitfalls\n- Off-by-one in loops and ranges: `range(n)` vs `range(1, n+1)`; half-open vs closed intervals.\n- Using `==` on floats; scale to integers or use an epsilon when the problem allows.\n- Mutating a shared structure across test cases inside one run — reinitialise per case.\n- Forgetting to flush or printing debug output to stdout (it corrupts the answer stream). Remove all debug prints.\n\n"
+   },
+   {
+    "clause_id": "s0/6",
+    "text": "## Algorithmic Patterns\n\n### Sliding Window & Two Pointers\n- **Condition**: Solving a sliding window or two-pointer problem where the window validity depends on an order statistic condition after inserting a value K (e.g., K becomes the 2nd largest).\n  **Action**: Translate the order statistic condition into a counting constraint on the original array elements. For K to be the j-th largest after insertion, the subarray must contain exactly j-1 elements strictly greater than K. Elements equal to K do not push K to a lower rank. Implement the sliding window shrinking only when this count exceeds j-1.\n  *Example*: Condition: K is 2nd largest. Constraint: subarray has exactly 1 element > K. Sliding window tracks `count_gt_k`. Shrink while `count_gt_k > 1`.\n\n### Array Extrema & Triples\n- **Condition**: Solving a problem that asks to find any triple (i, j, k) in a sorted array satisfying or violating a monotonic condition (e.g., triangle inequality).\n  **Action**: Exploit the sorted order to test the extreme candidate first. For violation problems, the triple (1, 2, n) is the most likely to violate the property because it maximizes the largest element and minimizes the sum of the two smaller ones. Check this single triple in O(1) before attempting any complex search.\n  *Example*: To find a triple violating the triangle inequality: check if `a[0] + a[1] <= a[n-1]`. If true, output `1 2 n`.\n\n### Grid & Tiling Problems\n- **Condition**: Solving a grid coloring/tiling problem where the output must be lexicographically minimum in row-major scan order.\n  **Action**: Prioritize minimizing the earliest cells in scan order above all else. Use a greedy cell-by-cell approach: for each cell, try letters from 'A' upwards, and commit to the first letter that does not violate the square-region constraint. 1x1 squares are always valid; prefer them if they allow a smaller letter at the current cell than extending a larger square would.\n  *Example*: At cell (0,1), placing 'B' (a 1x1 square) gives prefix 'AB'. Placing 'A' to extend a 2x2 square gives 'AA'. Since 'AB' < 'AA' at the second position, choose 'B'.\n- **Condition**: Solving a partition or assignment problem on a grid where items must be placed such that no two items of the same class share an edge.\n  **Action**: Model the grid as a bipartite graph using the parity of (row + col). The grid splits into two independent sets: cells where (i+j) is even, and cells where (i+j) is odd. Assign one class of items entirely to the even-parity cells and the other class to the odd-parity cells. A valid assignment exists if and only if the size of each class is ≤ the size of its corresponding parity set.\n  *Example*: For a 2x2 grid, even-parity cells are (0,0) and (1,1) [count=2], odd-parity cells are (0,1) and (1,0) [count=1]. Assign Democrats to even cells, Republicans to odd cells. Fill remaining cells with 0.\n\n### Constraint Minimization\n- **Condition**: Solving a problem where the answer involves minimizing the sum of two variables (e.g., X + Y) subject to a constraint array, and a larger X relaxes the requirement on Y.\n  **Action**: Iterate the primary variable (X) from its maximum possible value down to 0. Maintain a running suffix maximum of the required secondary variable (Y). At each step, the cost is `X + current_suffix_max_of_Y`. The answer is the minimum cost encountered. This correctly captures the tradeoff because choosing a specific X means you must also satisfy the Y-requirements of all smaller X values.\n  *Example*: \n  ```python\n  suffix_max = 0\n  for dx in range(MAX_COORD, -1, -1):\n      suffix_max = max(suffix_max, req_y[dx])\n      ans = min(ans, dx + suffix_max)\n  ```\n\n### Graph Problems\n- **Condition**: Solving a 'maximum weight subgraph' problem where the objective is to maximize (sum of selected edge weights) - (sum of selected vertex weights), and all edge weights are positive.\n  **Action**: Recognize this as a classic minimum-cut / maximum-closure problem. Build a flow network: Source S connects to each edge-node with capacity = edge weight. Each edge-node connects to its two endpoint vertex-nodes with capacity = infinity. Each vertex-node connects to Sink T with capacity = vertex weight. The maximum subgraph weight = (sum of all edge weights) - (min S-T cut).\n  *Example*: For a graph with edges (u,v,w), build network: S->edge_i (cap w_i), edge_i->u (cap INF), edge_i->v (cap INF), v_i->T (cap a_i). Answer = total_edge_weight - maxflow(S,T).\n- **Condition**: Solving a graph partition problem where the target structure is a complete multipartite graph (e.g., partitioning vertices into k independent sets that are pairwise fully connected).\n  **Action**: Exploit the complement graph. In a complete multipartite graph, two vertices are in the same part if and only if they are NOT connected by an edge. Thus, the parts correspond exactly to the connected components of the complement graph. Build the complement graph, find its connected components, and if there are exactly k non-empty components, assign each component a distinct label.\n  *Example*: To partition into 3 sets: build complement graph (edges exist where the original graph has none), find its connected components. If exactly 3 components exist, output the component ID for each vertex; else output -1.\n\n### Dynamic Programming & Knapsack\n- **Condition**: Solving a problem that asks to count elements that are 'unnecessary' or 'redundant' for achieving a threshold sum (e.g., subset sum >= K), where elements can be large but the threshold K is small.\n  **Action**: Cap the knapsack DP array at K. An element a_i is NECESSARY if there exists a subset of the *other* elements with sum S < K such that S + a_i >= K. Query the DP for any sum in the range [K - a_i, K - 1]. If no such sum exists, the element is unnecessary. Handle items >= K separately as they trivially reach the target.\n  *Example*: \n  ```python\n  if ai >= K:\n      # handle as immediate success\n  else:\n      necessary = any(dp[s] for s in range(K - ai, K))\n      if not necessary: ans += 1\n  ```\n\n### Data Structures\n- **Condition**: Solving a problem that requires maintaining a dynamic subset of elements (insertions and deletions) that needs to repeatedly yield its minimum or maximum value (e.g., dynamic median, dynamic top-k, sliding window extrema).\n  **Action**: Use lazy deletion: maintain a separate dictionary or multiset (`deleted_counts`) of elements pending removal. When querying the top of the heap, pop elements while they exist in the deletion map, decrementing the count. Alternatively, use a balanced BST or an order-statistics tree if available.\n  *Example*: \n  ```python\n  deleted = collections.Counter()\n  # To delete x: deleted[x] += 1\n  # To get min:\n  while heap and deleted[heap[0]] > 0:\n      deleted[heappop(heap)] -= 1\n  minimum = heap[0]\n  ```\n\n"
+   },
+   {
+    "clause_id": "s0/7",
+    "text": "## Final Check\n- Before submitting, trace the smallest non-trivial case and one boundary case through your code, and confirm the output matches the expected format exactly."
+   }
+  ],
+  "candidate_skill": "# Competitive Programming Heuristics\n\n## Input Parsing\n- Read the problem carefully: how many test cases per run? Is the first token `n` (size) or `t` (number of queries)? Misreading this is the #1 cause of wrong-answer.\n- Parse multi-line / multi-token input robustly: read all tokens once into a list, then index, rather than interleaving `input()` calls that assume line boundaries.\n- Decide input types up front: integers vs floats vs strings. Cast once, reuse.\n\n## Output Format\n- Match the exact output spec: one answer per line vs space-separated; \"YES\"/\"NO\" vs \"Yes\"/\"No\" vs 1/0; trailing spaces; decimal precision.\n- When the spec is ambiguous, follow the sample I/O literally — it is ground truth for format.\n\n## Execution Environment & I/O Mode\n- **Condition**: The task provides a class/method skeleton (e.g., `class Solution: def solve(self, args) -> ReturnType`) instead of standard stdin/stdout instructions.\n  **Action**: Implement the solution strictly within the provided class and method signature, returning the result using the `return` keyword. Do NOT write a standalone script with `if __name__ == '__main__':`, do NOT read from `sys.stdin`, and do NOT use `print()`.\n  *Example*: \n  ```python\n  class Solution:\n      def solve(self, nums: List[int]) -> int:\n          # algorithm logic here\n          return ans\n  ```\n- **Condition**: The testing harness reports a stdout mismatch where the expected output is a Python list literal (e.g., `--- want --- [2]`).\n  **Action**: Recognize that the evaluation environment is likely executing your code via `eval()` or comparing the stringified result of a function call. Return the value directly from the specified class method. If console output is strictly required, format the output exactly as a Python literal (e.g., `print([result])`).\n\n## Correctness Discipline\n- **Condition**: Solving any competitive programming problem, especially before writing the core algorithm or when dealing with complex mathematical formulas and edge cases.\n  **Action**: Mandatorily hand-trace the provided sample input/output on paper before writing any code. Map the input to the proposed model, manually simulate the algorithm step-by-step recording intermediate values, and verify the expected output is reproduced exactly.\n  *Example*: Before coding a DP transition, write down the state arrays for the first 2-3 steps of the sample input. Confirm the mathematical operations (e.g., modular inverse, range updates) match the intended probabilities.\n- Check edge cases: empty input, n=1, n=2, all-equal values, negative numbers, maximum n, already-sorted input.\n- Verify the algorithm's correctness argument (greedy choice / invariant / monotonicity) — not just that it \"feels right\".\n- Confirm complexity fits the constraints: n ≤ 10^5 ⇒ O(n log n) is safe, O(n^2) is not; n ≤ 20 ⇒ exponential is fine.\n\n## Common Pitfalls\n- Off-by-one in loops and ranges: `range(n)` vs `range(1, n+1)`; half-open vs closed intervals.\n- Using `==` on floats; scale to integers or use an epsilon when the problem allows.\n- Mutating a shared structure across test cases inside one run — reinitialise per case.\n- Forgetting to flush or printing debug output to stdout (it corrupts the answer stream). Remove all debug prints.\n\n## Algorithmic Patterns\n\n### Sliding Window & Two Pointers\n- **Condition**: Solving a sliding window or two-pointer problem where the window validity depends on an order statistic condition after inserting a value K (e.g., K becomes the 2nd largest).\n  **Action**: Translate the order statistic condition into a counting constraint on the original array elements. For K to be the j-th largest after insertion, the subarray must contain exactly j-1 elements strictly greater than K. Elements equal to K do not push K to a lower rank. Implement the sliding window shrinking only when this count exceeds j-1.\n  *Example*: Condition: K is 2nd largest. Constraint: subarray has exactly 1 element > K. Sliding window tracks `count_gt_k`. Shrink while `count_gt_k > 1`.\n\n### Array Extrema & Triples\n- **Condition**: Solving a problem that asks to find any triple (i, j, k) in a sorted array satisfying or violating a monotonic condition (e.g., triangle inequality).\n  **Action**: Exploit the sorted order to test the extreme candidate first. For violation problems, the triple (1, 2, n) is the most likely to violate the property because it maximizes the largest element and minimizes the sum of the two smaller ones. Check this single triple in O(1) before attempting any complex search.\n  *Example*: To find a triple violating the triangle inequality: check if `a[0] + a[1] <= a[n-1]`. If true, output `1 2 n`.\n\n### Grid & Tiling Problems\n- **Condition**: Solving a grid coloring/tiling problem where the output must be lexicographically minimum in row-major scan order.\n  **Action**: Prioritize minimizing the earliest cells in scan order above all else. Use a greedy cell-by-cell approach: for each cell, try letters from 'A' upwards, and commit to the first letter that does not violate the square-region constraint. 1x1 squares are always valid; prefer them if they allow a smaller letter at the current cell than extending a larger square would.\n  *Example*: At cell (0,1), placing 'B' (a 1x1 square) gives prefix 'AB'. Placing 'A' to extend a 2x2 square gives 'AA'. Since 'AB' < 'AA' at the second position, choose 'B'.\n- **Condition**: Solving a partition or assignment problem on a grid where items must be placed such that no two items of the same class share an edge.\n  **Action**: Model the grid as a bipartite graph using the parity of (row + col). The grid splits into two independent sets: cells where (i+j) is even, and cells where (i+j) is odd. Assign one class of items entirely to the even-parity cells and the other class to the odd-parity cells. A valid assignment exists if and only if the size of each class is ≤ the size of its corresponding parity set.\n  *Example*: For a 2x2 grid, even-parity cells are (0,0) and (1,1) [count=2], odd-parity cells are (0,1) and (1,0) [count=1]. Assign Democrats to even cells, Republicans to odd cells. Fill remaining cells with 0.\n\n### Constraint Minimization\n- **Condition**: Solving a problem where the answer involves minimizing the sum of two variables (e.g., X + Y) subject to a constraint array, and a larger X relaxes the requirement on Y.\n  **Action**: Iterate the primary variable (X) from its maximum possible value down to 0. Maintain a running suffix maximum of the required secondary variable (Y). At each step, the cost is `X + current_suffix_max_of_Y`. The answer is the minimum cost encountered. This correctly captures the tradeoff because choosing a specific X means you must also satisfy the Y-requirements of all smaller X values.\n  *Example*: \n  ```python\n  suffix_max = 0\n  for dx in range(MAX_COORD, -1, -1):\n      suffix_max = max(suffix_max, req_y[dx])\n      ans = min(ans, dx + suffix_max)\n  ```\n\n### Graph Problems\n- **Condition**: Solving a 'maximum weight subgraph' problem where the objective is to maximize (sum of selected edge weights) - (sum of selected vertex weights), and all edge weights are positive.\n  **Action**: Recognize this as a classic minimum-cut / maximum-closure problem. Build a flow network: Source S connects to each edge-node with capacity = edge weight. Each edge-node connects to its two endpoint vertex-nodes with capacity = infinity. Each vertex-node connects to Sink T with capacity = vertex weight. The maximum subgraph weight = (sum of all edge weights) - (min S-T cut).\n  *Example*: For a graph with edges (u,v,w), build network: S->edge_i (cap w_i), edge_i->u (cap INF), edge_i->v (cap INF), v_i->T (cap a_i). Answer = total_edge_weight - maxflow(S,T).\n- **Condition**: Solving a graph partition problem where the target structure is a complete multipartite graph (e.g., partitioning vertices into k independent sets that are pairwise fully connected).\n  **Action**: Exploit the complement graph. In a complete multipartite graph, two vertices are in the same part if and only if they are NOT connected by an edge. Thus, the parts correspond exactly to the connected components of the complement graph. Build the complement graph, find its connected components, and if there are exactly k non-empty components, assign each component a distinct label.\n  *Example*: To partition into 3 sets: build complement graph (edges exist where the original graph has none), find its connected components. If exactly 3 components exist, output the component ID for each vertex; else output -1.\n\n### Dynamic Programming & Knapsack\n- **Condition**: Solving a problem that asks to count elements that are 'unnecessary' or 'redundant' for achieving a threshold sum (e.g., subset sum >= K), where elements can be large but the threshold K is small.\n  **Action**: Cap the knapsack DP array at K. An element a_i is NECESSARY if there exists a subset of the *other* elements with sum S < K such that S + a_i >= K. Query the DP for any sum in the range [K - a_i, K - 1]. If no such sum exists, the element is unnecessary. Handle items >= K separately as they trivially reach the target.\n  *Example*: \n  ```python\n  if ai >= K:\n      # handle as immediate success\n  else:\n      necessary = any(dp[s] for s in range(K - ai, K))\n      if not necessary: ans += 1\n  ```\n\n### Data Structures\n- **Condition**: Solving a problem that requires maintaining a dynamic subset of elements (insertions and deletions) that needs to repeatedly yield its minimum or maximum value (e.g., dynamic median, dynamic top-k, sliding window extrema).\n  **Action**: Use lazy deletion: maintain a separate dictionary or multiset (`deleted_counts`) of elements pending removal. When querying the top of the heap, pop elements while they exist in the deletion map, decrementing the count. Alternatively, use a balanced BST or an order-statistics tree if available.\n  *Example*: \n  ```python\n  deleted = collections.Counter()\n  # To delete x: deleted[x] += 1\n  # To get min:\n  while heap and deleted[heap[0]] > 0:\n      deleted[heappop(heap)] -= 1\n  minimum = heap[0]\n  ```\n\n## Final Check\n- Before submitting, trace the smallest non-trivial case and one boundary case through your code, and confirm the output matches the expected format exactly.",
+  "accepted": true,
+  "pool": "[{\"when\": \"A competitive programming task provides a class/method skeleton (e.g., `class Solution: def method(self, args) -> ReturnType`) instead of standard stdin/stdout instructions.\", \"do\": \"Implement the solution strictly within the provided class and method signature, returning the result using the `return` keyword. Do NOT write a standalone script with `if __name__ == '__main__':`, do NOT read from `sys.stdin`, and do NOT use `print()`.\", \"example\": \"class Solution:\\n    def solve(self, nums: List[int]) -> int:\\n        # algorithm logic here\\n        return ans\", \"avoid\": \"Writing standalone scripts that read from `sys.stdin.read()` and `print()` the output, which causes a runtime error or stdout mismatch because the judge expects a function return value.\"}, {\"when\": \"Solving any competitive programming problem, especially before writing the core algorithm or when dealing with complex mathematical formulas and edge cases.\", \"do\": \"Mandatorily hand-trace the provided sample input/output on paper before writing any code. Map the input to the proposed model, manually simulate the algorithm step-by-step recording intermediate values, and verify the expected output is reproduced exactly.\", \"example\": \"Before coding a DP transition, write down the state arrays for the first 2-3 steps of the sample input. Confirm the mathematical operations (e.g., modular inverse, range updates) match the intended probabilities.\", \"avoid\": \"Jumping straight to coding based on a high-level understanding without hand-verifying against the sample, leading to fundamental modeling errors, off-by-one mistakes, or unhandled edge cases going unnoticed.\"}, {\"when\": \"Solving a sliding window or two-pointer problem where the window validity depends on an order statistic condition after inserting a value K (e.g., K becomes the 2nd largest).\", \"do\": \"Translate the order statistic condition into a counting constraint on the original array elements. For K to be the j-th largest after insertion, the subarray must contain exactly j-1 elements strictly greater than K. Elements equal to K do not push K to a lower rank. Implement the sliding window shrinking only when this count exceeds j-1.\", \"example\": \"Condition: K is 2nd largest. Constraint: subarray has exactly 1 element > K. Sliding window tracks `count_gt_k`. Shrink while `count_gt_k > 1`.\", \"avoid\": \"Conflating 'greater than K' with 'greater than or equal to K' (`>= K`). This incorrectly shrinks the window on elements equal to K, causing the algorithm to miss the longest valid segment.\"}, {\"when\": \"Solving a problem that asks to find any triple (i, j, k) in a sorted array satisfying or violating a monotonic condition (e.g., triangle inequality).\", \"do\": \"Exploit the sorted order to test the extreme candidate first. For violation problems, the triple (1, 2, n) is the most likely to violate the property because it maximizes the largest element and minimizes the sum of the two smaller ones. Check this single triple in O(1) before attempting any complex search.\", \"example\": \"To find a triple violating the triangle inequality: check if `a[0] + a[1] <= a[n-1]`. If true, output `1 2 n`.\", \"avoid\": \"Iterating only over consecutive triples (i, i+1, i+2) and reporting the first violation. This misses valid non-consecutive triples and can produce wrong output when the extreme indices provide the answer directly.\"}, {\"when\": \"Solving a grid coloring/tiling problem where the output must be lexicographically minimum in row-major scan order.\", \"do\": \"Prioritize minimizing the earliest cells in scan order above all else. Use a greedy cell-by-cell approach: for each cell, try letters from 'A' upwards, and commit to the first letter that does not violate the square-region constraint. 1x1 squares are always valid; prefer them if they allow a smaller letter at the current cell than extending a larger square would.\", \"example\": \"At cell (0,1), placing 'B' (a 1x1 square) gives prefix 'AB'. Placing 'A' to extend a 2x2 square gives 'AA'. Since 'AB' < 'AA' at the second position, choose 'B'.\", \"avoid\": \"Committing to a rigid tiling pattern (like repeating 2x2 blocks yielding 'AABBCC...') for the entire grid without checking if 1x1 squares yield a lexicographically smaller prefix. 'ABAB...' is lex-smaller than 'AABB...'.\"}, {\"when\": \"Solving a problem where the answer involves minimizing the sum of two variables (e.g., X + Y) subject to a constraint array, and a larger X relaxes the requirement on Y.\", \"do\": \"Iterate the primary variable (X) from its maximum possible value down to 0. Maintain a running suffix maximum of the required secondary variable (Y). At each step, the cost is `X + current_suffix_max_of_Y`. The answer is the minimum cost encountered. This correctly captures the tradeoff because choosing a specific X means you must also satisfy the Y-requirements of all smaller X values.\", \"example\": \"suffix_max = 0\\nfor dx in range(MAX_COORD, -1, -1):\\n    suffix_max = max(suffix_max, req_y[dx])\\n    ans = min(ans, dx + suffix_max)\", \"avoid\": \"Iterating X from 0 to MAX_COORD and using a prefix maximum, which incorrectly assumes that choosing a larger X requires satisfying the Y-constraints of smaller X values, leading to overcounting and wrong answers.\"}, {\"when\": \"Solving a 'maximum weight subgraph' problem where the objective is to maximize (sum of selected edge weights) - (sum of selected vertex weights), and all edge weights are positive.\", \"do\": \"Recognize this as a classic minimum-cut / maximum-closure problem. Build a flow network: Source S connects to each edge-node with capacity = edge weight. Each edge-node connects to its two endpoint vertex-nodes with capacity = infinity. Each vertex-node connects to Sink T with capacity = vertex weight. The maximum subgraph weight = (sum of all edge weights) - (min S-T cut).\", \"example\": \"For a graph with edges (u,v,w), build network: S->edge_i (cap w_i), edge_i->u (cap INF), edge_i->v (cap INF), v_i->T (cap a_i). Answer = total_edge_weight - maxflow(S,T).\", \"avoid\": \"Greedy local selection like 'include vertex v if a_v < half the sum of incident edge weights'. This fails because it ignores whether neighboring vertices are actually selected, leading to counting edge weights that are never realized.\"}, {\"when\": \"Solving a problem that asks to count elements that are 'unnecessary' or 'redundant' for achieving a threshold sum (e.g., subset sum >= K), where elements can be large but the threshold K is small.\", \"do\": \"Cap the knapsack DP array at K. An element a_i is NECESSARY if there exists a subset of the *other* elements with sum S < K such that S + a_i >= K. Query the DP for any sum in the range [K - a_i, K - 1]. If no such sum exists, the element is unnecessary. Handle items >= K separately as they trivially reach the target.\", \"example\": \"if ai >= K: handle as immediate success\\nelse:\\n    necessary = any(dp[s] for s in range(K - ai, K))\\n    if not necessary: ans += 1\", \"avoid\": \"Assuming a_i < K and only checking if the sum of *all* other remaining items is small enough, which misses intermediate subset sums that make the item necessary. Also avoid adding large items (>= K) directly into a DP array of size K without bounds checking.\"}, {\"when\": \"Solving a problem hosted on an online judge platform that expects a function return value, and the testing harness reports a stdout mismatch where the expected output is a Python list literal (e.g., `--- want --- [2]`).\", \"do\": \"Recognize that the evaluation environment is likely executing your code via `eval()` or comparing the stringified result of a function call. Return the value directly from the specified class method. If console output is strictly required, format the output exactly as a Python literal (e.g., `print([result])`).\", \"example\": \"# If console output is somehow required:\\nprint(f\\\"[{result}]\\\")\\n# But ideally, just return the value:\\nclass Solution:\\n    def solve(self, nums):\\n        return result\", \"avoid\": \"Printing bare integer or string results (e.g., `print(2)`) when the evaluation environment expects the string representation of a Python list (e.g., `[2]`).\"}, {\"when\": \"Solving a partition or assignment problem on a grid where items must be placed such that no two items of the same class share an edge.\", \"do\": \"Model the grid as a bipartite graph using the parity of (row + col). The grid splits into two independent sets: cells where (i+j) is even, and cells where (i+j) is odd. Assign one class of items entirely to the even-parity cells and the other class to the odd-parity cells. A valid assignment exists if and only if the size of each class is ≤ the size of its corresponding parity set.\", \"example\": \"For a 2x2 grid, even-parity cells are (0,0) and (1,1) [count=2], odd-parity cells are (0,1) and (1,0) [count=1]. Assign Democrats to even cells, Republicans to odd cells. Fill remaining cells with 0.\", \"avoid\": \"Treating the grid as a generic 2D array and attempting greedy placement or backtracking without recognizing the underlying bipartite structure, which leads to complex and potentially incorrect logic.\"}, {\"when\": \"Solving a problem that requires maintaining a dynamic subset of elements (insertions and deletions) that needs to repeatedly yield its minimum or maximum value (e.g., dynamic median, dynamic top-k, sliding window extrema).\", \"do\": \"Use lazy deletion: maintain a separate dictionary or multiset (`deleted_counts`) of elements pending removal. When querying the top of the heap, pop elements while they exist in the deletion map, decrementing the count. Alternatively, use a balanced BST or an order-statistics tree if available.\", \"example\": \"deleted = collections.Counter()\\n# To delete x: deleted[x] += 1\\n# To get min:\\nwhile heap and deleted[heap[0]] > 0:\\n    deleted[heappop(heap)] -= 1\\nminimum = heap[0]\", \"avoid\": \"Using `heap.remove(x)` followed by `heappop` or `heapify` to handle deletions, as this degrades to O(N) time and often breaks heap invariants if not carefully re-heapified.\"}, {\"when\": \"Solving a graph partition problem where the target structure is a complete multipartite graph (e.g., partitioning vertices into k independent sets that are pairwise fully connected).\", \"do\": \"Exploit the complement graph. In a complete multipartite graph, two vertices are in the same part if and only if they are NOT connected by an edge. Thus, the parts correspond exactly to the connected components of the complement graph. Build the complement graph, find its connected components, and if there are exactly k non-empty components, assign each component a distinct label.\", \"example\": \"To partition into 3 sets: build complement graph (edges exist where the original graph has none), find its connected components. If exactly 3 components exist, output the component ID for each vertex; else output -1.\", \"avoid\": \"Attempting to find non-adjacent vertices and propagate labels via BFS on the original graph, which risks incomplete assignment logic, incorrect early termination, or failing to group all mutually non-adjacent vertices together.\"}]",
+  "pool_ops": [
+   {
+    "when": "A competitive programming task provides a class/method skeleton (e.g., `class Solution: def method(self, args) -> ReturnType`) instead of standard stdin/stdout instructions.",
+    "do": "Implement the solution strictly within the provided class and method signature, returning the result using the `return` keyword. Do NOT write a standalone script with `if __name__ == '__main__':`, do NOT read from `sys.stdin`, and do NOT use `print()`.",
+    "example": "class Solution:\n    def solve(self, nums: List[int]) -> int:\n        # algorithm logic here\n        return ans",
+    "avoid": "Writing standalone scripts that read from `sys.stdin.read()` and `print()` the output, which causes a runtime error or stdout mismatch because the judge expects a function return value."
+   },
+   {
+    "when": "Solving any competitive programming problem, especially before writing the core algorithm or when dealing with complex mathematical formulas and edge cases.",
+    "do": "Mandatorily hand-trace the provided sample input/output on paper before writing any code. Map the input to the proposed model, manually simulate the algorithm step-by-step recording intermediate values, and verify the expected output is reproduced exactly.",
+    "example": "Before coding a DP transition, write down the state arrays for the first 2-3 steps of the sample input. Confirm the mathematical operations (e.g., modular inverse, range updates) match the intended probabilities.",
+    "avoid": "Jumping straight to coding based on a high-level understanding without hand-verifying against the sample, leading to fundamental modeling errors, off-by-one mistakes, or unhandled edge cases going unnoticed."
+   },
+   {
+    "when": "Solving a sliding window or two-pointer problem where the window validity depends on an order statistic condition after inserting a value K (e.g., K becomes the 2nd largest).",
+    "do": "Translate the order statistic condition into a counting constraint on the original array elements. For K to be the j-th largest after insertion, the subarray must contain exactly j-1 elements strictly greater than K. Elements equal to K do not push K to a lower rank. Implement the sliding window shrinking only when this count exceeds j-1.",
+    "example": "Condition: K is 2nd largest. Constraint: subarray has exactly 1 element > K. Sliding window tracks `count_gt_k`. Shrink while `count_gt_k > 1`.",
+    "avoid": "Conflating 'greater than K' with 'greater than or equal to K' (`>= K`). This incorrectly shrinks the window on elements equal to K, causing the algorithm to miss the longest valid segment."
+   },
+   {
+    "when": "Solving a problem that asks to find any triple (i, j, k) in a sorted array satisfying or violating a monotonic condition (e.g., triangle inequality).",
+    "do": "Exploit the sorted order to test the extreme candidate first. For violation problems, the triple (1, 2, n) is the most likely to violate the property because it maximizes the largest element and minimizes the sum of the two smaller ones. Check this single triple in O(1) before attempting any complex search.",
+    "example": "To find a triple violating the triangle inequality: check if `a[0] + a[1] <= a[n-1]`. If true, output `1 2 n`.",
+    "avoid": "Iterating only over consecutive triples (i, i+1, i+2) and reporting the first violation. This misses valid non-consecutive triples and can produce wrong output when the extreme indices provide the answer directly."
+   },
+   {
+    "when": "Solving a grid coloring/tiling problem where the output must be lexicographically minimum in row-major scan order.",
+    "do": "Prioritize minimizing the earliest cells in scan order above all else. Use a greedy cell-by-cell approach: for each cell, try letters from 'A' upwards, and commit to the first letter that does not violate the square-region constraint. 1x1 squares are always valid; prefer them if they allow a smaller letter at the current cell than extending a larger square would.",
+    "example": "At cell (0,1), placing 'B' (a 1x1 square) gives prefix 'AB'. Placing 'A' to extend a 2x2 square gives 'AA'. Since 'AB' < 'AA' at the second position, choose 'B'.",
+    "avoid": "Committing to a rigid tiling pattern (like repeating 2x2 blocks yielding 'AABBCC...') for the entire grid without checking if 1x1 squares yield a lexicographically smaller prefix. 'ABAB...' is lex-smaller than 'AABB...'."
+   },
+   {
+    "when": "Solving a problem where the answer involves minimizing the sum of two variables (e.g., X + Y) subject to a constraint array, and a larger X relaxes the requirement on Y.",
+    "do": "Iterate the primary variable (X) from its maximum possible value down to 0. Maintain a running suffix maximum of the required secondary variable (Y). At each step, the cost is `X + current_suffix_max_of_Y`. The answer is the minimum cost encountered. This correctly captures the tradeoff because choosing a specific X means you must also satisfy the Y-requirements of all smaller X values.",
+    "example": "suffix_max = 0\nfor dx in range(MAX_COORD, -1, -1):\n    suffix_max = max(suffix_max, req_y[dx])\n    ans = min(ans, dx + suffix_max)",
+    "avoid": "Iterating X from 0 to MAX_COORD and using a prefix maximum, which incorrectly assumes that choosing a larger X requires satisfying the Y-constraints of smaller X values, leading to overcounting and wrong answers."
+   },
+   {
+    "when": "Solving a 'maximum weight subgraph' problem where the objective is to maximize (sum of selected edge weights) - (sum of selected vertex weights), and all edge weights are positive.",
+    "do": "Recognize this as a classic minimum-cut / maximum-closure problem. Build a flow network: Source S connects to each edge-node with capacity = edge weight. Each edge-node connects to its two endpoint vertex-nodes with capacity = infinity. Each vertex-node connects to Sink T with capacity = vertex weight. The maximum subgraph weight = (sum of all edge weights) - (min S-T cut).",
+    "example": "For a graph with edges (u,v,w), build network: S->edge_i (cap w_i), edge_i->u (cap INF), edge_i->v (cap INF), v_i->T (cap a_i). Answer = total_edge_weight - maxflow(S,T).",
+    "avoid": "Greedy local selection like 'include vertex v if a_v < half the sum of incident edge weights'. This fails because it ignores whether neighboring vertices are actually selected, leading to counting edge weights that are never realized."
+   },
+   {
+    "when": "Solving a problem that asks to count elements that are 'unnecessary' or 'redundant' for achieving a threshold sum (e.g., subset sum >= K), where elements can be large but the threshold K is small.",
+    "do": "Cap the knapsack DP array at K. An element a_i is NECESSARY if there exists a subset of the *other* elements with sum S < K such that S + a_i >= K. Query the DP for any sum in the range [K - a_i, K - 1]. If no such sum exists, the element is unnecessary. Handle items >= K separately as they trivially reach the target.",
+    "example": "if ai >= K: handle as immediate success\nelse:\n    necessary = any(dp[s] for s in range(K - ai, K))\n    if not necessary: ans += 1",
+    "avoid": "Assuming a_i < K and only checking if the sum of *all* other remaining items is small enough, which misses intermediate subset sums that make the item necessary. Also avoid adding large items (>= K) directly into a DP array of size K without bounds checking."
+   },
+   {
+    "when": "Solving a problem hosted on an online judge platform that expects a function return value, and the testing harness reports a stdout mismatch where the expected output is a Python list literal (e.g., `--- want --- [2]`).",
+    "do": "Recognize that the evaluation environment is likely executing your code via `eval()` or comparing the stringified result of a function call. Return the value directly from the specified class method. If console output is strictly required, format the output exactly as a Python literal (e.g., `print([result])`).",
+    "example": "# If console output is somehow required:\nprint(f\"[{result}]\")\n# But ideally, just return the value:\nclass Solution:\n    def solve(self, nums):\n        return result",
+    "avoid": "Printing bare integer or string results (e.g., `print(2)`) when the evaluation environment expects the string representation of a Python list (e.g., `[2]`)."
+   },
+   {
+    "when": "Solving a partition or assignment problem on a grid where items must be placed such that no two items of the same class share an edge.",
+    "do": "Model the grid as a bipartite graph using the parity of (row + col). The grid splits into two independent sets: cells where (i+j) is even, and cells where (i+j) is odd. Assign one class of items entirely to the even-parity cells and the other class to the odd-parity cells. A valid assignment exists if and only if the size of each class is ≤ the size of its corresponding parity set.",
+    "example": "For a 2x2 grid, even-parity cells are (0,0) and (1,1) [count=2], odd-parity cells are (0,1) and (1,0) [count=1]. Assign Democrats to even cells, Republicans to odd cells. Fill remaining cells with 0.",
+    "avoid": "Treating the grid as a generic 2D array and attempting greedy placement or backtracking without recognizing the underlying bipartite structure, which leads to complex and potentially incorrect logic."
+   },
+   {
+    "when": "Solving a problem that requires maintaining a dynamic subset of elements (insertions and deletions) that needs to repeatedly yield its minimum or maximum value (e.g., dynamic median, dynamic top-k, sliding window extrema).",
+    "do": "Use lazy deletion: maintain a separate dictionary or multiset (`deleted_counts`) of elements pending removal. When querying the top of the heap, pop elements while they exist in the deletion map, decrementing the count. Alternatively, use a balanced BST or an order-statistics tree if available.",
+    "example": "deleted = collections.Counter()\n# To delete x: deleted[x] += 1\n# To get min:\nwhile heap and deleted[heap[0]] > 0:\n    deleted[heappop(heap)] -= 1\nminimum = heap[0]",
+    "avoid": "Using `heap.remove(x)` followed by `heappop` or `heapify` to handle deletions, as this degrades to O(N) time and often breaks heap invariants if not carefully re-heapified."
+   },
+   {
+    "when": "Solving a graph partition problem where the target structure is a complete multipartite graph (e.g., partitioning vertices into k independent sets that are pairwise fully connected).",
+    "do": "Exploit the complement graph. In a complete multipartite graph, two vertices are in the same part if and only if they are NOT connected by an edge. Thus, the parts correspond exactly to the connected components of the complement graph. Build the complement graph, find its connected components, and if there are exactly k non-empty components, assign each component a distinct label.",
+    "example": "To partition into 3 sets: build complement graph (edges exist where the original graph has none), find its connected components. If exactly 3 components exist, output the component ID for each vertex; else output -1.",
+    "avoid": "Attempting to find non-adjacent vertices and propagate labels via BFS on the original graph, which risks incomplete assignment logic, incorrect early termination, or failing to group all mutually non-adjacent vertices together."
+   }
+  ],
+  "best": 2,
+  "gate": {
+   "78": 1,
+   "112": 1,
+   "45": 1,
+   "163": 1,
+   "85": 1,
+   "72": 0,
+   "74": 1,
+   "116": 1,
+   "106": 1,
+   "211": 1,
+   "257": 1,
+   "115": 1,
+   "12": 1,
+   "169": 0,
+   "321": 1,
+   "195": 1,
+   "358": 1,
+   "424": 0,
+   "253": 0,
+   "378": 0,
+   "388": 1,
+   "440": 1,
+   "554": 1,
+   "369": 0,
+   "430": 0,
+   "701": 0,
+   "706": 1,
+   "723": 1,
+   "738": 1,
+   "406": 0,
+   "791": 1,
+   "437": 1,
+   "795": 1,
+   "903": 1,
+   "1023": 1,
+   "1032": 1,
+   "805": 1,
+   "656": 0,
+   "1051": 1,
+   "975": 1,
+   "1040": 0,
+   "1074": 1,
+   "944": 1,
+   "1078": 0,
+   "1042": 0,
+   "705": 0,
+   "1184": 1,
+   "1106": 0,
+   "1151": 1,
+   "1263": 1,
+   "1392": 1,
+   "1476": 1,
+   "1397": 1,
+   "1481": 1,
+   "1488": 1,
+   "1411": 1,
+   "1107": 0,
+   "1512": 1,
+   "1497": 1,
+   "1549": 1,
+   "1493": 0,
+   "1489": 1,
+   "1238": 0,
+   "1614": 1,
+   "1588": 1,
+   "1593": 1,
+   "1543": 1,
+   "1508": 0,
+   "1629": 1,
+   "1681": 0,
+   "1791": 1,
+   "1674": 1,
+   "1806": 0,
+   "1743": 1,
+   "1972": 1,
+   "1989": 1,
+   "1882": 1,
+   "1809": 1,
+   "2091": 1,
+   "2023": 1,
+   "2042": 1,
+   "1944": 0,
+   "2136": 1,
+   "2145": 1,
+   "1728": 1,
+   "2108": 1,
+   "2256": 1,
+   "2206": 1,
+   "2127": 0,
+   "2039": 0,
+   "2320": 1,
+   "2236": 1,
+   "2331": 1,
+   "2351": 1,
+   "2274": 1,
+   "2141": 0,
+   "2333": 0,
+   "2378": 1,
+   "2360": 0,
+   "2414": 1,
+   "2403": 0,
+   "2502": 1,
+   "2516": 0,
+   "2513": 0,
+   "2557": 0,
+   "2375": 1,
+   "1462": 1,
+   "2608": 0,
+   "2657": 1,
+   "2583": 1,
+   "2740": 1,
+   "2780": 1,
+   "2701": 1,
+   "2567": 0,
+   "2920": 1,
+   "2871": 0,
+   "2361": 1,
+   "2949": 1,
+   "3004": 0,
+   "2954": 1,
+   "2797": 1,
+   "2929": 1,
+   "3031": 0,
+   "3039": 0,
+   "3068": 0,
+   "3076": 1,
+   "814": 1,
+   "3077": 1,
+   "3124": 1,
+   "2412": 1,
+   "3083": 1,
+   "3125": 1,
+   "3166": 0,
+   "3115": 1,
+   "3203": 1,
+   "3234": 1,
+   "3222": 0,
+   "3275": 0,
+   "3064": 0,
+   "3236": 1,
+   "3239": 0,
+   "3362": 1,
+   "3147": 1,
+   "3309": 0,
+   "3520": 1,
+   "3436": 1,
+   "3652": 1,
+   "3594": 1,
+   "3563": 1,
+   "3416": 0,
+   "3687": 1,
+   "3722": 0,
+   "3663": 0,
+   "3712": 0,
+   "3534": 1,
+   "3730": 1,
+   "3739": 1,
+   "3819": 1,
+   "3827": 1,
+   "3209": 1,
+   "3846": 0,
+   "3878": 1,
+   "3839": 0,
+   "3891": 0,
+   "3914": 1,
+   "3789": 1,
+   "3989": 1,
+   "3985": 0,
+   "3967": 0,
+   "3988": 0,
+   "4049": 1,
+   "4034": 0,
+   "4082": 1,
+   "4172": 1,
+   "4145": 0,
+   "4190": 0,
+   "4127": 1,
+   "4191": 0,
+   "4219": 0,
+   "4209": 0,
+   "4199": 0,
+   "4286": 0,
+   "4232": 0,
+   "4362": 1,
+   "4375": 1,
+   "4331": 1,
+   "4320": 0,
+   "4216": 1,
+   "4001": 0,
+   "4414": 0,
+   "4512": 1,
+   "4556": 1,
+   "4506": 1,
+   "4621": 1,
+   "4519": 1,
+   "4646": 1,
+   "4616": 0,
+   "4624": 1,
+   "2944": 1,
+   "4794": 1,
+   "4714": 1,
+   "4630": 0,
+   "4692": 1,
+   "4816": 1,
+   "4796": 0,
+   "4862": 1,
+   "4891": 1,
+   "4513": 1,
+   "4531": 0,
+   "5002": 0,
+   "4653": 0,
+   "4931": 0,
+   "4924": 0,
+   "5073": 1,
+   "5138": 1,
+   "4970": 0,
+   "5110": 0,
+   "5238": 0,
+   "5213": 0,
+   "5235": 0,
+   "5023": 0,
+   "4889": 0,
+   "5321": 1,
+   "5259": 1,
+   "5322": 1,
+   "5336": 1,
+   "5384": 1,
+   "5324": 1,
+   "5353": 1,
+   "5400": 1,
+   "5445": 0,
+   "5450": 0,
+   "5484": 1,
+   "5446": 1,
+   "5566": 0,
+   "5518": 1,
+   "5634": 1,
+   "5651": 1,
+   "5591": 1,
+   "5551": 0,
+   "5704": 1,
+   "5700": 0,
+   "5739": 1,
+   "5732": 1,
+   "5725": 0,
+   "5261": 1,
+   "5832": 1,
+   "5836": 0,
+   "5849": 1,
+   "5771": 0,
+   "5678": 0,
+   "5906": 1,
+   "5864": 1,
+   "5896": 1,
+   "5913": 1,
+   "5866": 0,
+   "5837": 0,
+   "5937": 1,
+   "5907": 1,
+   "5983": 1,
+   "5939": 1,
+   "6001": 0,
+   "5981": 1,
+   "5963": 1,
+   "6087": 1,
+   "6089": 0,
+   "6113": 1,
+   "6012": 1,
+   "6157": 0,
+   "6173": 0,
+   "6105": 1,
+   "6193": 1,
+   "6166": 0,
+   "6167": 0,
+   "6216": 1,
+   "6053": 0,
+   "6326": 0,
+   "6302": 1,
+   "6242": 0,
+   "6333": 1,
+   "6436": 1,
+   "6414": 0,
+   "6613": 0,
+   "6433": 1,
+   "6537": 0,
+   "6683": 0,
+   "6280": 0,
+   "6772": 1,
+   "6666": 1,
+   "6540": 1,
+   "6816": 1,
+   "6825": 0,
+   "6859": 1,
+   "6853": 1,
+   "6679": 0,
+   "6621": 0,
+   "6915": 1,
+   "6934": 1,
+   "6941": 1,
+   "6932": 1,
+   "6940": 1,
+   "6991": 1,
+   "7008": 0,
+   "6959": 0,
+   "6840": 0,
+   "7009": 0,
+   "6983": 0,
+   "7011": 1,
+   "7030": 1,
+   "7016": 1,
+   "7041": 0,
+   "7043": 1,
+   "7102": 0,
+   "7141": 1,
+   "7067": 0,
+   "7087": 0,
+   "7160": 1,
+   "7146": 0,
+   "7161": 0,
+   "7185": 1,
+   "7199": 1,
+   "7208": 1,
+   "6867": 0,
+   "7217": 0,
+   "7155": 1,
+   "2922": 0,
+   "7191": 0,
+   "7218": 0,
+   "7232": 1,
+   "7327": 1,
+   "7171": 1,
+   "7219": 1,
+   "7313": 0,
+   "7377": 1,
+   "7337": 1,
+   "7330": 0,
+   "4977": 0
+  },
+  "true_regressions": 38,
+  "rescues": 40,
+  "candidate_infra": 0,
+  "spent": 1039,
+  "items": [
+   {
+    "qid": "5273",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "3671",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "3840",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "3194",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "4005",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "3296",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "4301",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1052",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "1784",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "275",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     0,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "733",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "5554",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "6074",
+    "parent_hard": 0,
+    "parent_soft": 0.5,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "509",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "4955",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "5044",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "5689",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "3612",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "851",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "3918",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "4131",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "6577",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "7205",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "6059",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "1542",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "812",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "5053",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "1692",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "6116",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "62",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "5629",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "5147",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "4083",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "4370",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "6722",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "2393",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "485",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "6852",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "4745",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "5060",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "4497",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "4214",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "6623",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "7292",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "624",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "3997",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "2475",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "2591",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     0,
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "659",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "262",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "4764",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "1080",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "142",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "5310",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "1156",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "752",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "3855",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "6968",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "6955",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "3837",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "2383",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "1988",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "6289",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "4839",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "2600",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "5250",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "3826",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "2461",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "4752",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "4202",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   }
+  ],
+  "net": 2,
+  "gate_executed": true,
+  "merge_meta": {
+   "n_in": 160,
+   "n_out": 12,
+   "finish": "stop"
+  },
+  "compose_meta": {
+   "len": 10279,
+   "finish": "stop"
+  }
+ },
+ {
+  "round": 2,
+  "parent_sha256": "63a0604e2dc8d0921ddd393cfea9556534dfba27ed952326e4a550ed6bf333e0",
+  "candidate_sha256": "a44edc132ffcb201d31b0c2aaba874d0e91d7730a4a7bc64aafc7d286b955428",
+  "committed_sha256": "a44edc132ffcb201d31b0c2aaba874d0e91d7730a4a7bc64aafc7d286b955428",
+  "skill": [
+   {
+    "clause_id": "s0/0",
+    "text": "# Competitive Programming Heuristics\n\n"
+   },
+   {
+    "clause_id": "s0/1",
+    "text": "## Input Parsing\n- Read the problem carefully: how many test cases per run? Is the first token `n` (size) or `t` (number of queries)? Misreading this is the #1 cause of wrong-answer.\n- Parse multi-line / multi-token input robustly: read all tokens once into a list, then index, rather than interleaving `input()` calls that assume line boundaries.\n- Decide input types up front: integers vs floats vs strings. Cast once, reuse.\n- **Condition**: A problem involves massive test case counts or total input sizes (e.g., `t` or `n` up to 10^6).\n  **Action**: Use fast I/O by reading the entire input at once via `sys.stdin.buffer.read().split()` and processing tokens sequentially. Avoid per-test-case overhead like redundant list copies or function calls in tight loops.\n  *Example*: \n  ```python\n  import sys\n  def solve():\n      data = sys.stdin.buffer.read().split()\n      t = int(data[0])\n      idx = 1\n      out = []\n      for _ in range(t):\n          n = int(data[idx]); idx += 1\n          a = list(map(int, data[idx:idx+n])); idx += n\n          # process and append to out\n      sys.stdout.write('\\n'.join(out))\n  ```\n  **Avoid**: Using `input()` in a loop for massive inputs, which causes Time Limit Exceeded (TLE) due to I/O overhead.\n\n"
+   },
+   {
+    "clause_id": "s0/2",
+    "text": "## Output Format\n- Match the exact output spec: one answer per line vs space-separated; \"YES\"/\"NO\" vs \"Yes\"/\"No\" vs 1/0; trailing spaces; decimal precision.\n- When the spec is ambiguous, follow the sample I/O literally — it is ground truth for format.\n\n"
+   },
+   {
+    "clause_id": "s0/3",
+    "text": "## Execution Environment & I/O Mode\n- **Condition**: The task provides a class/method skeleton (e.g., `class Solution: def solve(self, args) -> ReturnType`) instead of standard stdin/stdout instructions.\n  **Action**: Implement the solution strictly within the provided class and method signature, returning the result using the `return` keyword. Do NOT write a standalone script with `if __name__ == '__main__':`, do NOT read from `sys.stdin`, and do NOT use `print()`.\n  *Example*: \n  ```python\n  class Solution:\n      def solve(self, nums: List[int]) -> int:\n          # algorithm logic here\n          return ans\n  ```\n  **Avoid**: Writing standalone scripts that read from `sys.stdin.read()` and `print()` the output, which causes a runtime error or stdout mismatch because the judge expects a function return value.\n- **Condition**: The task provides a bare function skeleton (e.g., `def solve():` or `def solve(args):`) without standard I/O instructions, and the testing harness evaluates the function's return value.\n  **Action**: Implement the solution strictly within the provided function signature. If the function takes parameters, use them directly. If it takes no parameters, read from `sys.stdin` inside the function. Return the final result using the `return` keyword.\n  *Example*: \n  ```python\n  def solve(n: int, m: int, a: int) -> int:\n      # Use n, m, a directly from the signature\n      return ((n + a - 1) // a) * ((m + a - 1) // a)\n  ```\n  **Avoid**: Ignoring the provided function parameters and attempting to parse input via `sys.stdin.read()`, or writing a standalone script with `if __name__ == '__main__':`, which causes a crash or timeout when the harness imports and calls the function directly.\n- **Condition**: The testing harness reports a stdout mismatch where the expected output is a Python list literal (e.g., `--- want --- [2]` or `['\"210\"']`) for a function or class skeleton task.\n  **Action**: Recognize that the evaluation environment is likely executing your code via `eval()` or a custom wrapper that expects the method to return the exact Python object. Return the native object (e.g., a list, string, or integer) directly rather than printing a string representation.\n  *Example*: \n  ```python\n  # If the expected output is [9] but your method returns 9:\n  class Solution:\n      def solve(self, s: str) -> int:\n          ans = 0\n          # ... logic ...\n          return [ans]  # Match the expected list format\n  ```\n  **Avoid**: Printing results line-by-line or as formatted strings (e.g., `print(1)` producing `1`) when the harness expects a Python object return value, leading to a stdout mismatch.\n\n"
+   },
+   {
+    "clause_id": "s0/4",
+    "text": "## Correctness Discipline\n- **Condition**: Solving any competitive programming problem, especially before writing the core algorithm or when dealing with complex mathematical formulas and edge cases.\n  **Action**: Mandatorily hand-trace the provided sample input/output on paper before writing any code. Map the input to the proposed model, manually simulate the algorithm step-by-step recording intermediate values, and verify the expected output is reproduced exactly.\n  *Example*: Before coding a DP transition, write down the state arrays for the first 2-3 steps of the sample input. Confirm the mathematical operations (e.g., modular inverse, range updates) match the intended probabilities.\n  **Avoid**: Jumping straight to coding based on a high-level understanding without hand-verifying against the sample, leading to fundamental modeling errors, off-by-one mistakes, or unhandled edge cases going unnoticed.\n- Check edge cases: empty input, n=1, n=2, all-equal values, negative numbers, maximum n, already-sorted input.\n- Verify the algorithm's correctness argument (greedy choice / invariant / monotonicity) — not just that it \"feels right\".\n- Confirm complexity fits the constraints: n ≤ 10^5 ⇒ O(n log n) is safe, O(n^2) is not; n ≤ 20 ⇒ exponential is fine.\n\n"
+   },
+   {
+    "clause_id": "s0/5",
+    "text": "## Common Pitfalls\n- Off-by-one in loops and ranges: `range(n)` vs `range(1, n+1)`; half-open vs closed intervals.\n- Using `==` on floats; scale to integers or use an epsilon when the problem allows.\n- Mutating a shared structure across test cases inside one run — reinitialise per case.\n- Forgetting to flush or printing debug output to stdout (it corrupts the answer stream). Remove all debug prints.\n\n"
+   },
+   {
+    "clause_id": "s0/6",
+    "text": "## Algorithmic Patterns\n\n### Sliding Window & Two Pointers\n- **Condition**: Solving a sliding window or two-pointer problem where the window validity depends on an order statistic condition after inserting a value K (e.g., K becomes the 2nd largest).\n  **Action**: Translate the order statistic condition into a counting constraint on the original array elements. For K to be the j-th largest after insertion, the subarray must contain exactly j-1 elements strictly greater than K. Elements equal to K do not push K to a lower rank. Implement the sliding window shrinking only when this count exceeds j-1.\n  *Example*: Condition: K is 2nd largest. Constraint: subarray has exactly 1 element > K. Sliding window tracks `count_gt_k`. Shrink while `count_gt_k > 1`.\n  **Avoid**: Conflating 'greater than K' with 'greater than or equal to K' (`>= K`). This incorrectly shrinks the window on elements equal to K, causing the algorithm to miss the longest valid segment.\n\n### Array Extrema & Triples\n- **Condition**: Solving a problem that asks to find any triple (i, j, k) in a sorted array satisfying or violating a monotonic condition (e.g., triangle inequality).\n  **Action**: Exploit the sorted order to test the extreme candidate first. For violation problems, the triple (1, 2, n) is the most likely to violate the property because it maximizes the largest element and minimizes the sum of the two smaller ones. Check this single triple in O(1) before attempting any complex search.\n  *Example*: To find a triple violating the triangle inequality: check if `a[0] + a[1] <= a[n-1]`. If true, output `1 2 n`.\n  **Avoid**: Iterating only over consecutive triples (i, i+1, i+2) and reporting the first violation. This misses valid non-consecutive triples and can produce wrong output when the extreme indices provide the answer directly.\n\n### Grid & Tiling Problems\n- **Condition**: Solving a grid coloring/tiling problem where the output must be lexicographically minimum in row-major scan order.\n  **Action**: Prioritize minimizing the earliest cells in scan order above all else. Use a greedy cell-by-cell approach: for each cell, try letters from 'A' upwards, and commit to the first letter that does not violate the square-region constraint. 1x1 squares are always valid; prefer them if they allow a smaller letter at the current cell than extending a larger square would.\n  *Example*: At cell (0,1), placing 'B' (a 1x1 square) gives prefix 'AB'. Placing 'A' to extend a 2x2 square gives 'AA'. Since 'AB' < 'AA' at the second position, choose 'B'.\n- **Condition**: Solving a partition or assignment problem on a grid where items must be placed such that no two items of the same class share an edge.\n  **Action**: Model the grid as a bipartite graph using the parity of (row + col). The grid splits into two independent sets: cells where (i+j) is even, and cells where (i+j) is odd. Assign one class of items entirely to the even-parity cells and the other class to the odd-parity cells. A valid assignment exists if and only if the size of each class is ≤ the size of its corresponding parity set.\n  *Example*: For a 2x2 grid, even-parity cells are (0,0) and (1,1) [count=2], odd-parity cells are (0,1) and (1,0) [count=1]. Assign Democrats to even cells, Republicans to odd cells. Fill remaining cells with 0.\n  **Avoid**: Treating the grid as a generic 2D array and attempting greedy placement or backtracking without recognizing the underlying bipartite structure, which leads to complex and potentially incorrect logic.\n\n### Constraint Minimization\n- **Condition**: Solving a problem where the answer involves minimizing the sum of two variables (e.g., X + Y) subject to a constraint array, and a larger X relaxes the requirement on Y.\n  **Action**: Iterate the primary variable (X) from its maximum possible value down to 0. Maintain a running suffix maximum of the required secondary variable (Y). At each step, the cost is `X + current_suffix_max_of_Y`. The answer is the minimum cost encountered. This correctly captures the tradeoff because choosing a specific X means you must also satisfy the Y-requirements of all smaller X values.\n  *Example*: \n  ```python\n  suffix_max = 0\n  for dx in range(MAX_COORD, -1, -1):\n      suffix_max = max(suffix_max, req_y[dx])\n      ans = min(ans, dx + suffix_max)\n  ```\n\n### Graph Problems\n- **Condition**: Solving a 'maximum weight subgraph' problem where the objective is to maximize (sum of selected edge weights) - (sum of selected vertex weights), and all edge weights are positive.\n  **Action**: Recognize this as a classic minimum-cut / maximum-closure problem. Build a flow network: Source S connects to each edge-node with capacity = edge weight. Each edge-node connects to its two endpoint vertex-nodes with capacity = infinity. Each vertex-node connects to Sink T with capacity = vertex weight. The maximum subgraph weight = (sum of all edge weights) - (min S-T cut).\n  *Example*: For a graph with edges (u,v,w), build network: S->edge_i (cap w_i), edge_i->u (cap INF), edge_i->v (cap INF), v_i->T (cap a_i). Answer = total_edge_weight - maxflow(S,T).\n  **Avoid**: Greedy local selection like 'include vertex v if a_v < half the sum of incident edge weights'. This fails because it ignores whether neighboring vertices are actually selected, leading to counting edge weights that are never realized.\n- **Condition**: Solving a graph partition problem where the target structure is a complete multipartite graph (e.g., partitioning vertices into k independent sets that are pairwise fully connected).\n  **Action**: Exploit the complement graph. In a complete multipartite graph, two vertices are in the same part if and only if they are NOT connected by an edge. Thus, the parts correspond exactly to the connected components of the complement graph. Build the complement graph, find its connected components, and if there are exactly k non-empty components, assign each component a distinct label.\n  *Example*: To partition into 3 sets: build complement graph (edges exist where the original graph has none), find its connected components. If exactly 3 components exist, output the component ID for each vertex; else output -1.\n  **Avoid**: Attempting to find non-adjacent vertices and propagate labels via BFS on the original graph, which risks incomplete assignment logic, incorrect early termination, or failing to group all mutually non-adjacent vertices together.\n\n### Dynamic Programming & Knapsack\n- **Condition**: Solving a problem that asks to count elements that are 'unnecessary' or 'redundant' for achieving a threshold sum (e.g., subset sum >= K), where elements can be large but the threshold K is small.\n  **Action**: Cap the knapsack DP array at K. An element a_i is NECESSARY if there exists a subset of the *other* elements with sum S < K such that S + a_i >= K. Query the DP for any sum in the range [K - a_i, K - 1]. If no such sum exists, the element is unnecessary. Handle items >= K separately as they trivially reach the target.\n  *Example*: \n  ```python\n  if ai >= K:\n      # handle as immediate success\n  else:\n      necessary = any(dp[s] for s in range(K - ai, K))\n      if not necessary: ans += 1\n  ```\n  **Avoid**: Assuming a_i < K and only checking if the sum of *all* other remaining items is small enough, which misses intermediate subset sums that make the item necessary. Also avoid adding large items (>= K) directly into a DP array of size K without bounds checking.\n\n### Data Structures\n- **Condition**: Solving a problem that requires maintaining a dynamic subset of elements (insertions and deletions) that needs to repeatedly yield its minimum or maximum value (e.g., dynamic median, dynamic top-k, sliding window extrema).\n  **Action**: Use lazy deletion: maintain a separate dictionary or multiset (`deleted_counts`) of elements pending removal. When querying the top of the heap, pop elements while they exist in the deletion map, decrementing the count. Alternatively, use a balanced BST or an order-statistics tree if available.\n  *Example*: \n  ```python\n  deleted = collections.Counter()\n  # To delete x: deleted[x] += 1\n  # To get min:\n  while heap and deleted[heap[0]] > 0:\n      deleted[heappop(heap)] -= 1\n  minimum = heap[0]\n  ```\n  **Avoid**: Using `heap.remove(x)` followed by `heappop` or `heapify` to handle deletions, as this degrades to O(N) time and often breaks heap invariants if not carefully re-heapified.\n\n"
+   },
+   {
+    "clause_id": "s0/7",
+    "text": "## Final Check\n- Before submitting, trace the smallest non-trivial case and one boundary case through your code, and confirm the output matches the expected format exactly."
+   }
+  ],
+  "candidate_skill": "# Competitive Programming Heuristics\n\n## Input Parsing\n- Read the problem carefully: how many test cases per run? Is the first token `n` (size) or `t` (number of queries)? Misreading this is the #1 cause of wrong-answer.\n- Parse multi-line / multi-token input robustly: read all tokens once into a list, then index, rather than interleaving `input()` calls that assume line boundaries.\n- Decide input types up front: integers vs floats vs strings. Cast once, reuse.\n- **Condition**: A problem involves massive test case counts or total input sizes (e.g., `t` or `n` up to 10^6).\n  **Action**: Use fast I/O by reading the entire input at once via `sys.stdin.buffer.read().split()` and processing tokens sequentially. Avoid per-test-case overhead like redundant list copies or function calls in tight loops.\n  *Example*: \n  ```python\n  import sys\n  def solve():\n      data = sys.stdin.buffer.read().split()\n      t = int(data[0])\n      idx = 1\n      out = []\n      for _ in range(t):\n          n = int(data[idx]); idx += 1\n          a = list(map(int, data[idx:idx+n])); idx += n\n          # process and append to out\n      sys.stdout.write('\\n'.join(out))\n  ```\n  **Avoid**: Using `input()` in a loop for massive inputs, which causes Time Limit Exceeded (TLE) due to I/O overhead.\n\n## Output Format\n- Match the exact output spec: one answer per line vs space-separated; \"YES\"/\"NO\" vs \"Yes\"/\"No\" vs 1/0; trailing spaces; decimal precision.\n- When the spec is ambiguous, follow the sample I/O literally — it is ground truth for format.\n\n## Execution Environment & I/O Mode\n- **Condition**: The task provides a class/method skeleton (e.g., `class Solution: def solve(self, args) -> ReturnType`) instead of standard stdin/stdout instructions.\n  **Action**: Implement the solution strictly within the provided class and method signature, returning the result using the `return` keyword. Do NOT write a standalone script with `if __name__ == '__main__':`, do NOT read from `sys.stdin`, and do NOT use `print()`.\n  *Example*: \n  ```python\n  class Solution:\n      def solve(self, nums: List[int]) -> int:\n          # algorithm logic here\n          return ans\n  ```\n  **Avoid**: Writing standalone scripts that read from `sys.stdin.read()` and `print()` the output, which causes a runtime error or stdout mismatch because the judge expects a function return value.\n- **Condition**: The task provides a bare function skeleton (e.g., `def solve():` or `def solve(args):`) without standard I/O instructions, and the testing harness evaluates the function's return value.\n  **Action**: Implement the solution strictly within the provided function signature. If the function takes parameters, use them directly. If it takes no parameters, read from `sys.stdin` inside the function. Return the final result using the `return` keyword.\n  *Example*: \n  ```python\n  def solve(n: int, m: int, a: int) -> int:\n      # Use n, m, a directly from the signature\n      return ((n + a - 1) // a) * ((m + a - 1) // a)\n  ```\n  **Avoid**: Ignoring the provided function parameters and attempting to parse input via `sys.stdin.read()`, or writing a standalone script with `if __name__ == '__main__':`, which causes a crash or timeout when the harness imports and calls the function directly.\n- **Condition**: The testing harness reports a stdout mismatch where the expected output is a Python list literal (e.g., `--- want --- [2]` or `['\"210\"']`) for a function or class skeleton task.\n  **Action**: Recognize that the evaluation environment is likely executing your code via `eval()` or a custom wrapper that expects the method to return the exact Python object. Return the native object (e.g., a list, string, or integer) directly rather than printing a string representation.\n  *Example*: \n  ```python\n  # If the expected output is [9] but your method returns 9:\n  class Solution:\n      def solve(self, s: str) -> int:\n          ans = 0\n          # ... logic ...\n          return [ans]  # Match the expected list format\n  ```\n  **Avoid**: Printing results line-by-line or as formatted strings (e.g., `print(1)` producing `1`) when the harness expects a Python object return value, leading to a stdout mismatch.\n\n## Correctness Discipline\n- **Condition**: Solving any competitive programming problem, especially before writing the core algorithm or when dealing with complex mathematical formulas and edge cases.\n  **Action**: Mandatorily hand-trace the provided sample input/output on paper before writing any code. Map the input to the proposed model, manually simulate the algorithm step-by-step recording intermediate values, and verify the expected output is reproduced exactly.\n  *Example*: Before coding a DP transition, write down the state arrays for the first 2-3 steps of the sample input. Confirm the mathematical operations (e.g., modular inverse, range updates) match the intended probabilities.\n  **Avoid**: Jumping straight to coding based on a high-level understanding without hand-verifying against the sample, leading to fundamental modeling errors, off-by-one mistakes, or unhandled edge cases going unnoticed.\n- Check edge cases: empty input, n=1, n=2, all-equal values, negative numbers, maximum n, already-sorted input.\n- Verify the algorithm's correctness argument (greedy choice / invariant / monotonicity) — not just that it \"feels right\".\n- Confirm complexity fits the constraints: n ≤ 10^5 ⇒ O(n log n) is safe, O(n^2) is not; n ≤ 20 ⇒ exponential is fine.\n\n## Common Pitfalls\n- Off-by-one in loops and ranges: `range(n)` vs `range(1, n+1)`; half-open vs closed intervals.\n- Using `==` on floats; scale to integers or use an epsilon when the problem allows.\n- Mutating a shared structure across test cases inside one run — reinitialise per case.\n- Forgetting to flush or printing debug output to stdout (it corrupts the answer stream). Remove all debug prints.\n\n## Algorithmic Patterns\n\n### Sliding Window & Two Pointers\n- **Condition**: Solving a sliding window or two-pointer problem where the window validity depends on an order statistic condition after inserting a value K (e.g., K becomes the 2nd largest).\n  **Action**: Translate the order statistic condition into a counting constraint on the original array elements. For K to be the j-th largest after insertion, the subarray must contain exactly j-1 elements strictly greater than K. Elements equal to K do not push K to a lower rank. Implement the sliding window shrinking only when this count exceeds j-1.\n  *Example*: Condition: K is 2nd largest. Constraint: subarray has exactly 1 element > K. Sliding window tracks `count_gt_k`. Shrink while `count_gt_k > 1`.\n  **Avoid**: Conflating 'greater than K' with 'greater than or equal to K' (`>= K`). This incorrectly shrinks the window on elements equal to K, causing the algorithm to miss the longest valid segment.\n\n### Array Extrema & Triples\n- **Condition**: Solving a problem that asks to find any triple (i, j, k) in a sorted array satisfying or violating a monotonic condition (e.g., triangle inequality).\n  **Action**: Exploit the sorted order to test the extreme candidate first. For violation problems, the triple (1, 2, n) is the most likely to violate the property because it maximizes the largest element and minimizes the sum of the two smaller ones. Check this single triple in O(1) before attempting any complex search.\n  *Example*: To find a triple violating the triangle inequality: check if `a[0] + a[1] <= a[n-1]`. If true, output `1 2 n`.\n  **Avoid**: Iterating only over consecutive triples (i, i+1, i+2) and reporting the first violation. This misses valid non-consecutive triples and can produce wrong output when the extreme indices provide the answer directly.\n\n### Grid & Tiling Problems\n- **Condition**: Solving a grid coloring/tiling problem where the output must be lexicographically minimum in row-major scan order.\n  **Action**: Prioritize minimizing the earliest cells in scan order above all else. Use a greedy cell-by-cell approach: for each cell, try letters from 'A' upwards, and commit to the first letter that does not violate the square-region constraint. 1x1 squares are always valid; prefer them if they allow a smaller letter at the current cell than extending a larger square would.\n  *Example*: At cell (0,1), placing 'B' (a 1x1 square) gives prefix 'AB'. Placing 'A' to extend a 2x2 square gives 'AA'. Since 'AB' < 'AA' at the second position, choose 'B'.\n- **Condition**: Solving a partition or assignment problem on a grid where items must be placed such that no two items of the same class share an edge.\n  **Action**: Model the grid as a bipartite graph using the parity of (row + col). The grid splits into two independent sets: cells where (i+j) is even, and cells where (i+j) is odd. Assign one class of items entirely to the even-parity cells and the other class to the odd-parity cells. A valid assignment exists if and only if the size of each class is ≤ the size of its corresponding parity set.\n  *Example*: For a 2x2 grid, even-parity cells are (0,0) and (1,1) [count=2], odd-parity cells are (0,1) and (1,0) [count=1]. Assign Democrats to even cells, Republicans to odd cells. Fill remaining cells with 0.\n  **Avoid**: Treating the grid as a generic 2D array and attempting greedy placement or backtracking without recognizing the underlying bipartite structure, which leads to complex and potentially incorrect logic.\n\n### Constraint Minimization\n- **Condition**: Solving a problem where the answer involves minimizing the sum of two variables (e.g., X + Y) subject to a constraint array, and a larger X relaxes the requirement on Y.\n  **Action**: Iterate the primary variable (X) from its maximum possible value down to 0. Maintain a running suffix maximum of the required secondary variable (Y). At each step, the cost is `X + current_suffix_max_of_Y`. The answer is the minimum cost encountered. This correctly captures the tradeoff because choosing a specific X means you must also satisfy the Y-requirements of all smaller X values.\n  *Example*: \n  ```python\n  suffix_max = 0\n  for dx in range(MAX_COORD, -1, -1):\n      suffix_max = max(suffix_max, req_y[dx])\n      ans = min(ans, dx + suffix_max)\n  ```\n\n### Graph Problems\n- **Condition**: Solving a 'maximum weight subgraph' problem where the objective is to maximize (sum of selected edge weights) - (sum of selected vertex weights), and all edge weights are positive.\n  **Action**: Recognize this as a classic minimum-cut / maximum-closure problem. Build a flow network: Source S connects to each edge-node with capacity = edge weight. Each edge-node connects to its two endpoint vertex-nodes with capacity = infinity. Each vertex-node connects to Sink T with capacity = vertex weight. The maximum subgraph weight = (sum of all edge weights) - (min S-T cut).\n  *Example*: For a graph with edges (u,v,w), build network: S->edge_i (cap w_i), edge_i->u (cap INF), edge_i->v (cap INF), v_i->T (cap a_i). Answer = total_edge_weight - maxflow(S,T).\n  **Avoid**: Greedy local selection like 'include vertex v if a_v < half the sum of incident edge weights'. This fails because it ignores whether neighboring vertices are actually selected, leading to counting edge weights that are never realized.\n- **Condition**: Solving a graph partition problem where the target structure is a complete multipartite graph (e.g., partitioning vertices into k independent sets that are pairwise fully connected).\n  **Action**: Exploit the complement graph. In a complete multipartite graph, two vertices are in the same part if and only if they are NOT connected by an edge. Thus, the parts correspond exactly to the connected components of the complement graph. Build the complement graph, find its connected components, and if there are exactly k non-empty components, assign each component a distinct label.\n  *Example*: To partition into 3 sets: build complement graph (edges exist where the original graph has none), find its connected components. If exactly 3 components exist, output the component ID for each vertex; else output -1.\n  **Avoid**: Attempting to find non-adjacent vertices and propagate labels via BFS on the original graph, which risks incomplete assignment logic, incorrect early termination, or failing to group all mutually non-adjacent vertices together.\n\n### Dynamic Programming & Knapsack\n- **Condition**: Solving a problem that asks to count elements that are 'unnecessary' or 'redundant' for achieving a threshold sum (e.g., subset sum >= K), where elements can be large but the threshold K is small.\n  **Action**: Cap the knapsack DP array at K. An element a_i is NECESSARY if there exists a subset of the *other* elements with sum S < K such that S + a_i >= K. Query the DP for any sum in the range [K - a_i, K - 1]. If no such sum exists, the element is unnecessary. Handle items >= K separately as they trivially reach the target.\n  *Example*: \n  ```python\n  if ai >= K:\n      # handle as immediate success\n  else:\n      necessary = any(dp[s] for s in range(K - ai, K))\n      if not necessary: ans += 1\n  ```\n  **Avoid**: Assuming a_i < K and only checking if the sum of *all* other remaining items is small enough, which misses intermediate subset sums that make the item necessary. Also avoid adding large items (>= K) directly into a DP array of size K without bounds checking.\n\n### Data Structures\n- **Condition**: Solving a problem that requires maintaining a dynamic subset of elements (insertions and deletions) that needs to repeatedly yield its minimum or maximum value (e.g., dynamic median, dynamic top-k, sliding window extrema).\n  **Action**: Use lazy deletion: maintain a separate dictionary or multiset (`deleted_counts`) of elements pending removal. When querying the top of the heap, pop elements while they exist in the deletion map, decrementing the count. Alternatively, use a balanced BST or an order-statistics tree if available.\n  *Example*: \n  ```python\n  deleted = collections.Counter()\n  # To delete x: deleted[x] += 1\n  # To get min:\n  while heap and deleted[heap[0]] > 0:\n      deleted[heappop(heap)] -= 1\n  minimum = heap[0]\n  ```\n  **Avoid**: Using `heap.remove(x)` followed by `heappop` or `heapify` to handle deletions, as this degrades to O(N) time and often breaks heap invariants if not carefully re-heapified.\n\n## Final Check\n- Before submitting, trace the smallest non-trivial case and one boundary case through your code, and confirm the output matches the expected format exactly.",
+  "accepted": true,
+  "pool": "[{\"when\": \"A competitive programming task provides a class/method skeleton (e.g., `class Solution: def method(self, args) -> ReturnType`) instead of standard stdin/stdout instructions.\", \"do\": \"Implement the solution strictly within the provided class and method signature, returning the result using the `return` keyword. Do NOT write a standalone script with `if __name__ == '__main__':`, do NOT read from `sys.stdin`, and do NOT use `print()`.\", \"example\": \"class Solution:\\n    def solve(self, nums: List[int]) -> int:\\n        # algorithm logic here\\n        return ans\", \"avoid\": \"Writing standalone scripts that read from `sys.stdin.read()` and `print()` the output, which causes a runtime error or stdout mismatch because the judge expects a function return value.\"}, {\"when\": \"A competitive programming task provides a bare function skeleton (e.g., `def solve():` or `def solve(args):`) without standard I/O instructions, and the testing harness evaluates the function's return value.\", \"do\": \"Implement the solution strictly within the provided function signature. If the function takes parameters, use them directly. If it takes no parameters, read from `sys.stdin` inside the function. Return the final result using the `return` keyword.\", \"example\": \"def solve(n: int, m: int, a: int) -> int:\\n    # Use n, m, a directly from the signature\\n    return ((n + a - 1) // a) * ((m + a - 1) // a)\", \"avoid\": \"Ignoring the provided function parameters and attempting to parse input via `sys.stdin.read()`, or writing a standalone script with `if __name__ == '__main__':`, which causes a crash or timeout when the harness imports and calls the function directly.\"}, {\"when\": \"The testing harness reports a stdout mismatch where the expected output is a Python list literal (e.g., `--- want --- [2]` or `['\\\"210\\\"']`) for a function or class skeleton task.\", \"do\": \"Recognize that the evaluation environment is likely executing your code via `eval()` or a custom wrapper that expects the method to return the exact Python object. Return the native object (e.g., a list, string, or integer) directly rather than printing a string representation.\", \"example\": \"# If the expected output is [9] but your method returns 9:\\nclass Solution:\\n    def solve(self, s: str) -> int:\\n        ans = 0\\n        # ... logic ...\\n        return [ans]  # Match the expected list format\", \"avoid\": \"Printing results line-by-line or as formatted strings (e.g., `print(1)` producing `1`) when the harness expects a Python object return value, leading to a stdout mismatch.\"}, {\"when\": \"Solving any competitive programming problem, especially before writing the core algorithm or when dealing with complex mathematical formulas and edge cases.\", \"do\": \"Mandatorily hand-trace the provided sample input/output on paper before writing any code. Map the input to the proposed model, manually simulate the algorithm step-by-step recording intermediate values, and verify the expected output is reproduced exactly.\", \"example\": \"Before coding a DP transition, write down the state arrays for the first 2-3 steps of the sample input. Confirm the mathematical operations (e.g., modular inverse, range updates) match the intended probabilities.\", \"avoid\": \"Jumping straight to coding based on a high-level understanding without hand-verifying against the sample, leading to fundamental modeling errors, off-by-one mistakes, or unhandled edge cases going unnoticed.\"}, {\"when\": \"Solving a sliding window or two-pointer problem where the window validity depends on an order statistic condition after inserting a value K (e.g., K becomes the 2nd largest).\", \"do\": \"Translate the order statistic condition into a counting constraint on the original array elements. For K to be the j-th largest after insertion, the subarray must contain exactly j-1 elements strictly greater than K. Elements equal to K do not push K to a lower rank. Implement the sliding window shrinking only when this count exceeds j-1.\", \"example\": \"Condition: K is 2nd largest. Constraint: subarray has exactly 1 element > K. Sliding window tracks `count_gt_k`. Shrink while `count_gt_k > 1`.\", \"avoid\": \"Conflating 'greater than K' with 'greater than or equal to K' (`>= K`). This incorrectly shrinks the window on elements equal to K, causing the algorithm to miss the longest valid segment.\"}, {\"when\": \"Solving a problem that asks to find any triple (i, j, k) in a sorted array satisfying or violating a monotonic condition (e.g., triangle inequality).\", \"do\": \"Exploit the sorted order to test the extreme candidate first. For violation problems, the triple (1, 2, n) is the most likely to violate the property because it maximizes the largest element and minimizes the sum of the two smaller ones. Check this single triple in O(1) before attempting any complex search.\", \"example\": \"To find a triple violating the triangle inequality: check if `a[0] + a[1] <= a[n-1]`. If true, output `1 2 n`.\", \"avoid\": \"Iterating only over consecutive triples (i, i+1, i+2) and reporting the first violation. This misses valid non-consecutive triples and can produce wrong output when the extreme indices provide the answer directly.\"}, {\"when\": \"Solving a problem that requires maintaining a dynamic subset of elements (insertions and deletions) that needs to repeatedly yield its minimum or maximum value (e.g., dynamic median, dynamic top-k, sliding window extrema).\", \"do\": \"Use lazy deletion: maintain a separate dictionary or multiset (`deleted_counts`) of elements pending removal. When querying the top of the heap, pop elements while they exist in the deletion map, decrementing the count. Alternatively, use a balanced BST or an order-statistics tree if available.\", \"example\": \"deleted = collections.Counter()\\n# To delete x: deleted[x] += 1\\n# To get min:\\nwhile heap and deleted[heap[0]] > 0:\\n    deleted[heappop(heap)] -= 1\\nminimum = heap[0]\", \"avoid\": \"Using `heap.remove(x)` followed by `heappop` or `heapify` to handle deletions, as this degrades to O(N) time and often breaks heap invariants if not carefully re-heapified.\"}, {\"when\": \"Solving a 'maximum weight subgraph' problem where the objective is to maximize (sum of selected edge weights) - (sum of selected vertex weights), and all edge weights are positive.\", \"do\": \"Recognize this as a classic minimum-cut / maximum-closure problem. Build a flow network: Source S connects to each edge-node with capacity = edge weight. Each edge-node connects to its two endpoint vertex-nodes with capacity = infinity. Each vertex-node connects to Sink T with capacity = vertex weight. The maximum subgraph weight = (sum of all edge weights) - (min S-T cut).\", \"example\": \"For a graph with edges (u,v,w), build network: S->edge_i (cap w_i), edge_i->u (cap INF), edge_i->v (cap INF), v_i->T (cap a_i). Answer = total_edge_weight - maxflow(S,T).\", \"avoid\": \"Greedy local selection like 'include vertex v if a_v < half the sum of incident edge weights'. This fails because it ignores whether neighboring vertices are actually selected, leading to counting edge weights that are never realized.\"}, {\"when\": \"Solving a partition or assignment problem on a grid where items must be placed such that no two items of the same class share an edge.\", \"do\": \"Model the grid as a bipartite graph using the parity of (row + col). The grid splits into two independent sets: cells where (i+j) is even, and cells where (i+j) is odd. Assign one class of items entirely to the even-parity cells and the other class to the odd-parity cells. A valid assignment exists if and only if the size of each class is ≤ the size of its corresponding parity set.\", \"example\": \"For a 2x2 grid, even-parity cells are (0,0) and (1,1) [count=2], odd-parity cells are (0,1) and (1,0) [count=1]. Assign Democrats to even cells, Republicans to odd cells. Fill remaining cells with 0.\", \"avoid\": \"Treating the grid as a generic 2D array and attempting greedy placement or backtracking without recognizing the underlying bipartite structure, which leads to complex and potentially incorrect logic.\"}, {\"when\": \"Solving a graph partition problem where the target structure is a complete multipartite graph (e.g., partitioning vertices into k independent sets that are pairwise fully connected).\", \"do\": \"Exploit the complement graph. In a complete multipartite graph, two vertices are in the same part if and only if they are NOT connected by an edge. Thus, the parts correspond exactly to the connected components of the complement graph. Build the complement graph, find its connected components, and if there are exactly k non-empty components, assign each component a distinct label.\", \"example\": \"To partition into 3 sets: build complement graph (edges exist where the original graph has none), find its connected components. If exactly 3 components exist, output the component ID for each vertex; else output -1.\", \"avoid\": \"Attempting to find non-adjacent vertices and propagate labels via BFS on the original graph, which risks incomplete assignment logic, incorrect early termination, or failing to group all mutually non-adjacent vertices together.\"}, {\"when\": \"Solving a problem that asks to count elements that are 'unnecessary' or 'redundant' for achieving a threshold sum (e.g., subset sum >= K), where elements can be large but the threshold K is small.\", \"do\": \"Cap the knapsack DP array at K. An element a_i is NECESSARY if there exists a subset of the *other* elements with sum S < K such that S + a_i >= K. Query the DP for any sum in the range [K - a_i, K - 1]. If no such sum exists, the element is unnecessary. Handle items >= K separately as they trivially reach the target.\", \"example\": \"if ai >= K: handle as immediate success\\nelse:\\n    necessary = any(dp[s] for s in range(K - ai, K))\\n    if not necessary: ans += 1\", \"avoid\": \"Assuming a_i < K and only checking if the sum of *all* other remaining items is small enough, which misses intermediate subset sums that make the item necessary. Also avoid adding large items (>= K) directly into a DP array of size K without bounds checking.\"}, {\"when\": \"A problem involves massive test case counts or total input sizes (e.g., `t` or `n` up to 10^6).\", \"do\": \"Use fast I/O by reading the entire input at once via `sys.stdin.buffer.read().split()` and processing tokens sequentially. Avoid per-test-case overhead like redundant list copies or function calls in tight loops.\", \"example\": \"import sys\\ndef solve():\\n    data = sys.stdin.buffer.read().split()\\n    t = int(data[0])\\n    idx = 1\\n    out = []\\n    for _ in range(t):\\n        n = int(data[idx]); idx += 1\\n        a = list(map(int, data[idx:idx+n])); idx += n\\n        # process and append to out\\n    sys.stdout.write('\\\\n'.join(out))\", \"avoid\": \"Using `input()` in a loop for massive inputs, which causes Time Limit Exceeded (TLE) due to I/O overhead.\"}]",
+  "pool_ops": [
+   {
+    "when": "A competitive programming task provides a class/method skeleton (e.g., `class Solution: def method(self, args) -> ReturnType`) instead of standard stdin/stdout instructions.",
+    "do": "Implement the solution strictly within the provided class and method signature, returning the result using the `return` keyword. Do NOT write a standalone script with `if __name__ == '__main__':`, do NOT read from `sys.stdin`, and do NOT use `print()`.",
+    "example": "class Solution:\n    def solve(self, nums: List[int]) -> int:\n        # algorithm logic here\n        return ans",
+    "avoid": "Writing standalone scripts that read from `sys.stdin.read()` and `print()` the output, which causes a runtime error or stdout mismatch because the judge expects a function return value."
+   },
+   {
+    "when": "A competitive programming task provides a bare function skeleton (e.g., `def solve():` or `def solve(args):`) without standard I/O instructions, and the testing harness evaluates the function's return value.",
+    "do": "Implement the solution strictly within the provided function signature. If the function takes parameters, use them directly. If it takes no parameters, read from `sys.stdin` inside the function. Return the final result using the `return` keyword.",
+    "example": "def solve(n: int, m: int, a: int) -> int:\n    # Use n, m, a directly from the signature\n    return ((n + a - 1) // a) * ((m + a - 1) // a)",
+    "avoid": "Ignoring the provided function parameters and attempting to parse input via `sys.stdin.read()`, or writing a standalone script with `if __name__ == '__main__':`, which causes a crash or timeout when the harness imports and calls the function directly."
+   },
+   {
+    "when": "The testing harness reports a stdout mismatch where the expected output is a Python list literal (e.g., `--- want --- [2]` or `['\"210\"']`) for a function or class skeleton task.",
+    "do": "Recognize that the evaluation environment is likely executing your code via `eval()` or a custom wrapper that expects the method to return the exact Python object. Return the native object (e.g., a list, string, or integer) directly rather than printing a string representation.",
+    "example": "# If the expected output is [9] but your method returns 9:\nclass Solution:\n    def solve(self, s: str) -> int:\n        ans = 0\n        # ... logic ...\n        return [ans]  # Match the expected list format",
+    "avoid": "Printing results line-by-line or as formatted strings (e.g., `print(1)` producing `1`) when the harness expects a Python object return value, leading to a stdout mismatch."
+   },
+   {
+    "when": "Solving any competitive programming problem, especially before writing the core algorithm or when dealing with complex mathematical formulas and edge cases.",
+    "do": "Mandatorily hand-trace the provided sample input/output on paper before writing any code. Map the input to the proposed model, manually simulate the algorithm step-by-step recording intermediate values, and verify the expected output is reproduced exactly.",
+    "example": "Before coding a DP transition, write down the state arrays for the first 2-3 steps of the sample input. Confirm the mathematical operations (e.g., modular inverse, range updates) match the intended probabilities.",
+    "avoid": "Jumping straight to coding based on a high-level understanding without hand-verifying against the sample, leading to fundamental modeling errors, off-by-one mistakes, or unhandled edge cases going unnoticed."
+   },
+   {
+    "when": "Solving a sliding window or two-pointer problem where the window validity depends on an order statistic condition after inserting a value K (e.g., K becomes the 2nd largest).",
+    "do": "Translate the order statistic condition into a counting constraint on the original array elements. For K to be the j-th largest after insertion, the subarray must contain exactly j-1 elements strictly greater than K. Elements equal to K do not push K to a lower rank. Implement the sliding window shrinking only when this count exceeds j-1.",
+    "example": "Condition: K is 2nd largest. Constraint: subarray has exactly 1 element > K. Sliding window tracks `count_gt_k`. Shrink while `count_gt_k > 1`.",
+    "avoid": "Conflating 'greater than K' with 'greater than or equal to K' (`>= K`). This incorrectly shrinks the window on elements equal to K, causing the algorithm to miss the longest valid segment."
+   },
+   {
+    "when": "Solving a problem that asks to find any triple (i, j, k) in a sorted array satisfying or violating a monotonic condition (e.g., triangle inequality).",
+    "do": "Exploit the sorted order to test the extreme candidate first. For violation problems, the triple (1, 2, n) is the most likely to violate the property because it maximizes the largest element and minimizes the sum of the two smaller ones. Check this single triple in O(1) before attempting any complex search.",
+    "example": "To find a triple violating the triangle inequality: check if `a[0] + a[1] <= a[n-1]`. If true, output `1 2 n`.",
+    "avoid": "Iterating only over consecutive triples (i, i+1, i+2) and reporting the first violation. This misses valid non-consecutive triples and can produce wrong output when the extreme indices provide the answer directly."
+   },
+   {
+    "when": "Solving a problem that requires maintaining a dynamic subset of elements (insertions and deletions) that needs to repeatedly yield its minimum or maximum value (e.g., dynamic median, dynamic top-k, sliding window extrema).",
+    "do": "Use lazy deletion: maintain a separate dictionary or multiset (`deleted_counts`) of elements pending removal. When querying the top of the heap, pop elements while they exist in the deletion map, decrementing the count. Alternatively, use a balanced BST or an order-statistics tree if available.",
+    "example": "deleted = collections.Counter()\n# To delete x: deleted[x] += 1\n# To get min:\nwhile heap and deleted[heap[0]] > 0:\n    deleted[heappop(heap)] -= 1\nminimum = heap[0]",
+    "avoid": "Using `heap.remove(x)` followed by `heappop` or `heapify` to handle deletions, as this degrades to O(N) time and often breaks heap invariants if not carefully re-heapified."
+   },
+   {
+    "when": "Solving a 'maximum weight subgraph' problem where the objective is to maximize (sum of selected edge weights) - (sum of selected vertex weights), and all edge weights are positive.",
+    "do": "Recognize this as a classic minimum-cut / maximum-closure problem. Build a flow network: Source S connects to each edge-node with capacity = edge weight. Each edge-node connects to its two endpoint vertex-nodes with capacity = infinity. Each vertex-node connects to Sink T with capacity = vertex weight. The maximum subgraph weight = (sum of all edge weights) - (min S-T cut).",
+    "example": "For a graph with edges (u,v,w), build network: S->edge_i (cap w_i), edge_i->u (cap INF), edge_i->v (cap INF), v_i->T (cap a_i). Answer = total_edge_weight - maxflow(S,T).",
+    "avoid": "Greedy local selection like 'include vertex v if a_v < half the sum of incident edge weights'. This fails because it ignores whether neighboring vertices are actually selected, leading to counting edge weights that are never realized."
+   },
+   {
+    "when": "Solving a partition or assignment problem on a grid where items must be placed such that no two items of the same class share an edge.",
+    "do": "Model the grid as a bipartite graph using the parity of (row + col). The grid splits into two independent sets: cells where (i+j) is even, and cells where (i+j) is odd. Assign one class of items entirely to the even-parity cells and the other class to the odd-parity cells. A valid assignment exists if and only if the size of each class is ≤ the size of its corresponding parity set.",
+    "example": "For a 2x2 grid, even-parity cells are (0,0) and (1,1) [count=2], odd-parity cells are (0,1) and (1,0) [count=1]. Assign Democrats to even cells, Republicans to odd cells. Fill remaining cells with 0.",
+    "avoid": "Treating the grid as a generic 2D array and attempting greedy placement or backtracking without recognizing the underlying bipartite structure, which leads to complex and potentially incorrect logic."
+   },
+   {
+    "when": "Solving a graph partition problem where the target structure is a complete multipartite graph (e.g., partitioning vertices into k independent sets that are pairwise fully connected).",
+    "do": "Exploit the complement graph. In a complete multipartite graph, two vertices are in the same part if and only if they are NOT connected by an edge. Thus, the parts correspond exactly to the connected components of the complement graph. Build the complement graph, find its connected components, and if there are exactly k non-empty components, assign each component a distinct label.",
+    "example": "To partition into 3 sets: build complement graph (edges exist where the original graph has none), find its connected components. If exactly 3 components exist, output the component ID for each vertex; else output -1.",
+    "avoid": "Attempting to find non-adjacent vertices and propagate labels via BFS on the original graph, which risks incomplete assignment logic, incorrect early termination, or failing to group all mutually non-adjacent vertices together."
+   },
+   {
+    "when": "Solving a problem that asks to count elements that are 'unnecessary' or 'redundant' for achieving a threshold sum (e.g., subset sum >= K), where elements can be large but the threshold K is small.",
+    "do": "Cap the knapsack DP array at K. An element a_i is NECESSARY if there exists a subset of the *other* elements with sum S < K such that S + a_i >= K. Query the DP for any sum in the range [K - a_i, K - 1]. If no such sum exists, the element is unnecessary. Handle items >= K separately as they trivially reach the target.",
+    "example": "if ai >= K: handle as immediate success\nelse:\n    necessary = any(dp[s] for s in range(K - ai, K))\n    if not necessary: ans += 1",
+    "avoid": "Assuming a_i < K and only checking if the sum of *all* other remaining items is small enough, which misses intermediate subset sums that make the item necessary. Also avoid adding large items (>= K) directly into a DP array of size K without bounds checking."
+   },
+   {
+    "when": "A problem involves massive test case counts or total input sizes (e.g., `t` or `n` up to 10^6).",
+    "do": "Use fast I/O by reading the entire input at once via `sys.stdin.buffer.read().split()` and processing tokens sequentially. Avoid per-test-case overhead like redundant list copies or function calls in tight loops.",
+    "example": "import sys\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    t = int(data[0])\n    idx = 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        a = list(map(int, data[idx:idx+n])); idx += n\n        # process and append to out\n    sys.stdout.write('\\n'.join(out))",
+    "avoid": "Using `input()` in a loop for massive inputs, which causes Time Limit Exceeded (TLE) due to I/O overhead."
+   }
+  ],
+  "best": 4,
+  "gate": {
+   "78": 1,
+   "112": 0,
+   "45": 1,
+   "12": 1,
+   "163": 1,
+   "116": 1,
+   "85": 1,
+   "74": 1,
+   "211": 1,
+   "257": 1,
+   "106": 0,
+   "195": 1,
+   "169": 0,
+   "253": 1,
+   "72": 0,
+   "321": 1,
+   "358": 1,
+   "378": 1,
+   "369": 1,
+   "115": 0,
+   "440": 1,
+   "406": 0,
+   "554": 1,
+   "701": 0,
+   "437": 0,
+   "388": 1,
+   "430": 1,
+   "706": 1,
+   "723": 1,
+   "738": 1,
+   "424": 1,
+   "795": 1,
+   "814": 0,
+   "656": 0,
+   "791": 1,
+   "1032": 1,
+   "1023": 1,
+   "903": 1,
+   "944": 1,
+   "975": 0,
+   "1074": 1,
+   "805": 1,
+   "1040": 0,
+   "1042": 0,
+   "1078": 0,
+   "1151": 1,
+   "1184": 1,
+   "1051": 1,
+   "1263": 1,
+   "1238": 0,
+   "1476": 1,
+   "1397": 1,
+   "1106": 0,
+   "1488": 0,
+   "1489": 0,
+   "1392": 1,
+   "1462": 1,
+   "1107": 0,
+   "1411": 1,
+   "1497": 1,
+   "1512": 1,
+   "1493": 0,
+   "1549": 1,
+   "1481": 0,
+   "1629": 1,
+   "1593": 0,
+   "1508": 1,
+   "1614": 1,
+   "1681": 1,
+   "1791": 1,
+   "1588": 1,
+   "1543": 1,
+   "1674": 1,
+   "1809": 1,
+   "1806": 0,
+   "1743": 1,
+   "1989": 1,
+   "1944": 0,
+   "1972": 0,
+   "2091": 1,
+   "2023": 1,
+   "2042": 1,
+   "1728": 1,
+   "2136": 1,
+   "2145": 0,
+   "1882": 0,
+   "2236": 1,
+   "2206": 1,
+   "2256": 0,
+   "2108": 1,
+   "2039": 1,
+   "2320": 1,
+   "2331": 0,
+   "2333": 1,
+   "2351": 1,
+   "2141": 0,
+   "2274": 1,
+   "2378": 1,
+   "2403": 1,
+   "2414": 1,
+   "2375": 0,
+   "2502": 1,
+   "2516": 0,
+   "2361": 1,
+   "2412": 1,
+   "2513": 1,
+   "2583": 1,
+   "2657": 1,
+   "2608": 1,
+   "2701": 1,
+   "2780": 1,
+   "2740": 1,
+   "2360": 0,
+   "2557": 1,
+   "2871": 0,
+   "2920": 0,
+   "2922": 0,
+   "2567": 1,
+   "2949": 1,
+   "2929": 1,
+   "2954": 1,
+   "3004": 0,
+   "2944": 1,
+   "3076": 1,
+   "3039": 1,
+   "2797": 1,
+   "3077": 1,
+   "2127": 0,
+   "3124": 1,
+   "3031": 0,
+   "3068": 0,
+   "3125": 1,
+   "3083": 0,
+   "3064": 0,
+   "3147": 1,
+   "3115": 1,
+   "3203": 1,
+   "3234": 1,
+   "3222": 0,
+   "3275": 0,
+   "3239": 0,
+   "3362": 1,
+   "3236": 1,
+   "3520": 1,
+   "3436": 1,
+   "3416": 0,
+   "3563": 1,
+   "3652": 1,
+   "705": 0,
+   "3209": 1,
+   "3712": 0,
+   "3594": 1,
+   "3534": 1,
+   "3309": 0,
+   "3722": 1,
+   "3663": 1,
+   "3739": 1,
+   "3730": 1,
+   "3789": 1,
+   "3819": 1,
+   "3827": 1,
+   "3878": 1,
+   "3914": 0,
+   "3687": 1,
+   "3839": 1,
+   "3846": 0,
+   "3989": 1,
+   "3985": 1,
+   "4001": 0,
+   "4049": 1,
+   "3988": 0,
+   "3967": 0,
+   "4127": 1,
+   "4172": 1,
+   "3891": 0,
+   "4145": 0,
+   "4082": 1,
+   "4190": 1,
+   "4191": 0,
+   "4209": 0,
+   "4286": 0,
+   "3166": 1,
+   "4320": 0,
+   "4216": 1,
+   "4034": 0,
+   "4362": 0,
+   "4232": 0,
+   "4414": 1,
+   "4512": 1,
+   "4513": 1,
+   "4375": 1,
+   "4219": 0,
+   "4506": 1,
+   "4556": 1,
+   "4331": 1,
+   "4621": 1,
+   "4531": 0,
+   "4624": 1,
+   "4646": 1,
+   "4519": 1,
+   "4714": 1,
+   "4794": 1,
+   "4692": 1,
+   "4630": 0,
+   "4616": 1,
+   "4862": 1,
+   "4653": 0,
+   "4891": 1,
+   "4796": 1,
+   "4970": 0,
+   "5002": 1,
+   "4924": 0,
+   "4816": 0,
+   "5073": 1,
+   "4931": 0,
+   "5023": 0,
+   "4889": 0,
+   "4977": 0,
+   "5238": 0,
+   "5110": 0,
+   "5138": 1,
+   "5259": 1,
+   "5322": 1,
+   "5213": 0,
+   "5235": 1,
+   "5324": 1,
+   "5321": 1,
+   "5400": 1,
+   "5261": 1,
+   "5336": 1,
+   "5384": 0,
+   "5353": 1,
+   "5450": 0,
+   "5445": 0,
+   "5446": 1,
+   "5551": 0,
+   "5566": 0,
+   "5484": 1,
+   "5704": 1,
+   "5678": 1,
+   "5634": 1,
+   "5651": 1,
+   "5700": 0,
+   "5732": 1,
+   "5591": 0,
+   "5832": 1,
+   "5739": 0,
+   "5849": 1,
+   "5771": 0,
+   "5836": 1,
+   "5866": 0,
+   "5906": 1,
+   "5896": 1,
+   "5913": 1,
+   "5837": 0,
+   "5518": 1,
+   "5937": 1,
+   "5907": 1,
+   "5864": 0,
+   "5939": 0,
+   "6001": 1,
+   "5983": 1,
+   "6012": 1,
+   "6053": 0,
+   "6087": 1,
+   "5981": 1,
+   "6105": 1,
+   "6089": 0,
+   "6113": 1,
+   "6193": 1,
+   "6173": 0,
+   "6157": 0,
+   "5963": 0,
+   "6216": 1,
+   "6166": 0,
+   "6167": 0,
+   "6242": 0,
+   "6333": 0,
+   "6280": 0,
+   "6436": 1,
+   "6326": 0,
+   "6433": 1,
+   "5725": 1,
+   "6537": 0,
+   "6613": 0,
+   "6302": 1,
+   "6666": 1,
+   "6772": 1,
+   "6679": 0,
+   "6621": 0,
+   "6853": 1,
+   "6840": 1,
+   "6816": 1,
+   "6859": 1,
+   "4199": 0,
+   "6825": 0,
+   "6934": 1,
+   "6932": 1,
+   "6941": 1,
+   "6940": 0,
+   "6959": 1,
+   "6991": 1,
+   "7008": 0,
+   "7011": 1,
+   "6983": 0,
+   "7009": 0,
+   "7041": 0,
+   "7016": 1,
+   "6540": 1,
+   "6414": 0,
+   "7030": 1,
+   "7043": 0,
+   "7087": 0,
+   "7141": 0,
+   "7102": 1,
+   "7160": 1,
+   "6867": 0,
+   "7161": 1,
+   "7171": 1,
+   "7185": 1,
+   "7208": 1,
+   "7199": 1,
+   "7146": 0,
+   "7218": 0,
+   "7219": 0,
+   "7191": 1,
+   "6915": 0,
+   "7232": 1,
+   "7327": 1,
+   "7217": 1,
+   "7313": 0,
+   "7377": 1,
+   "7337": 0,
+   "7155": 1,
+   "7330": 0,
+   "6683": 0,
+   "7067": 0
+  },
+  "true_regressions": 32,
+  "rescues": 36,
+  "candidate_infra": 0,
+  "spent": 2078,
+  "items": [
+   {
+    "qid": "4367",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "7394",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "4261",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "1714",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "2856",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "2208",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "7058",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "3069",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "3210",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "5697",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "2128",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "197",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "1348",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2189",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "3273",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "4054",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "1230",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "1895",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "2158",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "4717",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "619",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "6750",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "2259",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "7001",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "1352",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "2295",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "1700",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "4949",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "6202",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "5829",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "5320",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "1430",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "1927",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "4818",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "686",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "1537",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "7315",
+    "parent_hard": 0,
+    "parent_soft": 0.6666666666666666,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "7373",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "3769",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "3079",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "2987",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "244",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "6978",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "2162",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "261",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "3924",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "5726",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     0,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "3035",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "5395",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "1606",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "5729",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "6085",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "1002",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "5584",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "6396",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "707",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 0
+   },
+   {
+    "qid": "7157",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "2912",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 1
+   },
+   {
+    "qid": "7180",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "3865",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "5599",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "6864",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "6207",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "5363",
+    "parent_hard": 1,
+    "parent_soft": 1.0,
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "5656",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "4105",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 3
+   },
+   {
+    "qid": "991",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "3053",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "3427",
+    "parent_hard": 0,
+    "parent_soft": 0.0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   },
+   {
+    "qid": "714",
+    "parent_hard": 0,
+    "parent_soft": 0.3333333333333333,
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "n_ops": 2
+   }
+  ],
+  "net": 4,
+  "gate_executed": true,
+  "merge_meta": {
+   "n_in": 145,
+   "n_out": 12,
+   "finish": "stop"
+  },
+  "compose_meta": {
+   "len": 14461,
+   "finish": "stop"
+  }
+ }
+]

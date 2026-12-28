@@ -1,0 +1,421 @@
+round,qid,g,title,n_op_tokens,n_code_literals,tokens_in_pool,tokens_in_final,has_operation,stage,sample_tokens
+1,5273,1,Explicit Operator and Boundary Condition Disambiguation,2,9,0,0,1,merge,<;<=
+1,5273,2,Mandatory Pre-Coding Manual Trace of Samples,2,0,2,1,1,retained,greedy;stack
+1,5273,3,Explicit Invariant Declaration as a Coding Constraint,3,0,2,1,1,retained,monotonic;stack;two-pointer
+1,3671,1,Explicit Mathematical Invariant Specification,4,4,1,1,1,retained,"(a_i, a_j, a_k);i < j < k;a_i + a_j > a_k;modular"
+1,3671,2,Mandatory Pre-Coding Hand-Trace of Sample I/O,0,0,0,0,0,no_op,
+1,3671,3,Explicit Output Format and Indexing Disambiguation,2,3,0,0,1,merge,-1;-1 -1 -1
+1,3840,1,Concrete Example Substitution Verification,0,0,0,0,0,no_op,
+1,3840,2,Boundary Value and Edge Case Enumeration,1,1,1,0,1,in_pool_only,2^0 = 1
+1,3840,3,Explicit Derivation Articulation Before Coding,0,0,0,0,0,no_op,
+1,3194,1,Inject Problem-Specific Algorithmic Insights as Hints,0,0,0,0,0,no_op,
+1,3194,2,Explicit Complexity Constraints with Concrete Bounds,0,0,0,0,0,no_op,
+1,3194,3,Domain-Specific Formula and Orientation Discipline,1,1,0,0,1,merge,|Σ(x_i·y_{i+1} − x_{i+1}·y_i)| / 2
+1,4005,1,Explicitly Mandate Articulation of Inferred Invariants,0,0,0,0,0,no_op,
+1,4005,2,Direct Specification of Structural Properties to Enumerate,0,0,0,0,0,no_op,
+1,4005,3,Explicit Output Format Specification via Direct Injection,0,0,0,0,0,no_op,
+1,3296,1,Explicit Output Format Specification with Verbatim Keywords,0,0,0,0,0,no_op,
+1,3296,2,Mandatory Hand-Trace of Sample I/O Before Coding,0,0,0,0,0,no_op,
+1,3296,3,Explicit Invariant Declaration for State Transitions,2,2,1,1,1,retained,<=;==
+1,4301,1,Match I/O Heuristics to Actual Execution Context,0,0,0,0,0,no_op,
+1,4301,2,Explicit Degenerate and Edge-Case Guards,1,1,1,0,1,in_pool_only,0 == 0
+1,4301,3,Explicit Unordered Input Handling Instructions,2,2,0,0,1,merge,arr[i];arr[i+1]
+1,1052,1,Task-Specific Strategy Section with Algorithmic Skeleton,1,0,1,1,1,retained,greedy
+1,1052,2,Enumerate Core Invariants as Explicit Constraints,0,0,0,0,0,no_op,
+1,1052,3,Prioritize Domain Strategy Over Generic I/O Boilerplate,1,0,1,1,1,retained,greedy
+1,1784,1,Explicit Mathematical Decomposition Before Implementation,0,0,0,0,0,no_op,
+1,1784,2,Step-by-Step Sample Verification Protocol,1,0,1,1,1,retained,modular
+1,1784,3,Constraint-Driven Complexity Gating,0,0,0,0,0,no_op,
+1,275,1,Provide Explicit Algorithmic Sub-Steps for the Core Logic,2,0,1,1,1,retained,greedy;prefix
+1,275,2,Define Precise Categorical Classifications with Mathematical Conditions,2,2,0,0,1,merge,prefix_min >= 0;total_balance == 0
+1,275,3,Mandate Hand-Tracing of Sample I/O with Extracted Features,1,1,0,0,1,merge,"(prefix_min, total_balance)"
+1,733,1,Match Prompt Context to Execution Environment,1,1,1,0,1,in_pool_only,main()
+1,733,2,Provide Explicit Anti-Patterns for Common Errors,4,4,3,1,1,retained,"O(N^2);O(N);sum(|freq_s[c] - freq_t[c]|);sum(max(0, freq_..."
+1,733,3,Mandate Pre-Coding Hand-Traces with Specific Invariants,1,0,1,1,1,retained,greedy
+1,5554,1,Explicit Fast I/O Instruction for Large Input Constraints,2,4,1,1,1,retained,sys.stdin.buffer.read().split();input()
+1,5554,2,Mandatory Pre-Coding Hand-Trace Protocol,0,0,0,0,0,no_op,
+1,5554,3,Crystallize Logical Invariants as Explicit Predicates,0,0,0,0,0,no_op,
+1,6074,1,Avoid Hard-Coding Domain-Specific Solutions in System Prompts,1,0,1,1,1,retained,greedy
+1,6074,2,Enforce Mandatory Pre-Coding Hand-Traces,0,0,0,0,0,no_op,
+1,6074,3,Specify Algorithmic Complexity Constraints Explicitly,0,0,0,0,0,no_op,
+1,509,1,Match I/O Format to Execution Environment,1,1,0,0,1,merge,if __name__ == '__main__':
+1,509,2,Explicit Empty-Output Edge Case Specification,2,2,0,0,1,merge,[];-1
+1,509,3,Algorithmic Invariant and Termination Verification,5,4,0,0,1,merge,while left <= right:;while left < right:;left = mid + 1;left = mid
+1,4955,1,Enforce Explicit Output Format Constraints,0,0,0,0,0,no_op,
+1,4955,2,Mandate Pre-Coding Hand-Traces for Index Logic,2,1,1,1,1,retained,2*R - 2;modular
+1,4955,3,Enumerate Specific Failure Modes and Anti-Patterns,4,7,0,0,1,merge,numRows == 1;L = 2*numRows - 2;numRows > 1;numRows >= len(s)
+1,5044,1,Explicit Modulo Application Timing Rules,1,1,1,1,1,retained,% MOD
+1,5044,2,Concrete Enumeration of Labeling/Mapping Schemes,1,0,0,0,1,merge,parity
+1,5044,3,Mandatory Hand-Tracing of Sample I/O Pre-Coding,0,0,0,0,0,no_op,
+1,5689,1,Explicitly Tabulate Sample Input-to-Output Mappings,0,0,0,0,0,no_op,
+1,5689,2,Mandate Structural Property Counting Before Loop Design,1,1,0,0,1,merge,for i in range(K)
+1,5689,3,Require Universal Rule Verification Across All Samples,0,0,0,0,0,no_op,
+1,3612,1,Inject Problem-Specific Constraints into Parsing Instructions,0,0,0,0,0,no_op,
+1,3612,2,Mandate Explicit Two-Phase Decomposition for Coupled Objectives,0,0,0,0,0,no_op,
+1,3612,3,Require Explicit Enumeration of Extremal Configurations,0,0,0,0,0,no_op,
+1,851,1,Explicitly Map Problem Statement to Core Logic,0,0,0,0,0,no_op,
+1,851,2,Warn Against False Symmetry and Independent Counting,0,0,0,0,0,no_op,
+1,851,3,Provide Complexity-Aware Data Structure Directives,4,4,0,0,1,merge,rank[i][j];preferences[i];preferences[x];list.index()
+1,3918,1,Problem-Specific Constraint Injection for Mathematical Derivation,0,0,0,0,0,no_op,
+1,3918,2,Mandatory Pre-Coding Hand-Tracing of Sample I/O,0,0,0,0,0,no_op,
+1,3918,3,Explicit Problem-Specific Parameter Typing,0,0,0,0,0,no_op,
+1,4131,1,Explicitly Decompose the Exact-Count via Cumulative Subtraction,1,1,0,0,1,merge,Count(exact = X) = Count(≤ X) - Count(≤ X-1)
+1,4131,2,Mandate Hand-Tracing the Sample Before Coding,0,0,0,0,0,no_op,
+1,4131,3,Disambiguate Equality Conditions for Counted Entities,0,0,0,0,0,no_op,
+1,6577,1,Explicit Output Format Specification with Concrete Formatting Rules,0,0,0,0,0,no_op,
+1,6577,2,Mandatory Hand-Trace Protocol with Intermediate State Verification,0,0,0,0,0,no_op,
+1,6577,3,Explicit Algorithmic Invariant and Correctness Argumentation,1,0,1,1,1,retained,greedy
+1,7205,1,Explicitly Enforce Provided Function Signatures Over I/O Formats,3,3,2,1,1,retained,"def longestSubarray(self, nums: List[int]) -> int;input();print()"
+1,7205,2,Enumerate Critical Edge Cases as Pre-Coding Traces,4,4,0,0,1,merge,"[1,1,1];len-1;[0,0,0];[1]"
+1,7205,3,Explicitly State Core Algorithmic Invariants,0,0,0,0,0,no_op,
+1,6059,1,Domain-Specific Correctness Discipline Over Generic Checklists,0,0,0,0,0,no_op,
+1,6059,2,Explicitly Forbid Computationally Infeasible Naive Approaches,1,1,0,0,1,merge,for _ in range(steps):
+1,6059,3,Guide Algorithmic Reasoning via Structural Invariants,0,0,0,0,0,no_op,
+1,1542,1,Inject Abstract Problem-Class Reduction Heuristics,0,0,0,0,0,no_op,
+1,1542,2,Mandate Dominance Pruning for Constraint Batches,1,0,1,1,1,retained,monotonic
+1,1542,3,Provide Domain-Agnostic Algorithmic Scaffolding Over Generic Advice,0,0,0,0,0,no_op,
+1,812,1,Match I/O Paradigm to Problem Format,5,5,2,1,1,retained,"Solution.solve();input();print();def uniqueLetterString(self, s: str) -> int:"
+1,812,2,Provide Step-by-Step Algorithmic Scaffolding,0,0,0,0,0,no_op,
+1,812,3,Specify Exact Modulo Application Timing,2,2,0,0,1,merge,10^9 + 7;% (10**9 + 7)
+1,5053,1,Embed Concrete Sample I/O Traces as Pre-Coding Requirements,1,0,1,1,1,retained,dp
+1,5053,2,Restate Problem Constraints Using Explicit Negation,2,0,2,1,1,retained,monotonic;stack
+1,5053,3,Specify Intermediate Computation Handling for Numeric Bounds,0,0,0,0,0,no_op,
+1,1692,1,Explicitly Disambiguate Mixed-Type Adjacent Inputs,2,2,0,0,1,merge,sys.stdin.read().split();int()
+1,1692,2,Mandate Pre-Coding Hand-Traces for Algorithmic Invariants,0,0,0,0,0,no_op,
+1,1692,3,Require Explicit Invariant Comments Before Logic,0,0,0,0,0,no_op,
+1,6116,1,Task-Specific Input Schema Specification,0,0,0,0,0,no_op,
+1,6116,2,Exact Output Format and Literal Enforcement,1,1,0,0,1,merge,"f""{ans:.1f}"""
+1,6116,3,Mandatory Algebraic Derivation Over Simulation,1,1,0,0,1,merge,dt = 0.1
+1,62,1,Explicit Empty-Solution Validity Check,0,0,0,0,0,no_op,
+1,62,2,Domain-Agnostic Objective Decomposition,1,0,1,1,1,retained,greedy
+1,62,3,Mandatory Pre-Coding Hand-Trace Protocol,0,0,0,0,0,no_op,
+1,5629,1,Match I/O Paradigm to Problem Interface,2,2,1,1,1,retained,"def minMoves2(self, nums: List[int]) -> int;input()"
+1,5629,2,Avoid Hardcoding Worked Examples as Invariants,2,2,0,0,1,merge,"[1, 2, 3];[1, 2, 100]"
+1,5629,3,Enforce Complete Output Generation,0,0,0,0,0,no_op,
+1,5147,1,Explicitly Enumerate the Counting Semantics and Overlap Hazards,1,0,0,0,1,merge,suffix
+1,5147,2,Mandate Pre-Coding Hand-Traces with Concrete Enumeration,1,0,1,1,1,retained,dp
+1,5147,3,Specify Granular Modular Arithmetic Invariants,2,1,2,2,1,retained,% m;dp
+1,4083,1,Explicit Core Invariant Specification Before Coding,1,1,0,0,1,merge,t1 + t2
+1,4083,2,Mandatory Hand-Trace of Sample I/O,0,0,0,0,0,no_op,
+1,4083,3,Explicit Enumeration of Unknown Decision Boundaries,1,1,0,0,1,merge,|t|+1
+1,4370,1,Match Prompt Context to Target Execution Environment,2,3,2,2,1,retained,stdin/stdout;input()
+1,4370,2,Explicitly Name and Resolve Silent Failure Modes,1,1,0,0,1,merge,"""10"" < ""2"""
+1,4370,3,Mandate Pre-Coding Hand-Traces for Algorithmic Logic,0,0,0,0,0,no_op,
+1,6722,1,Explicit Output Format Specification for Toleranced Answers,3,4,0,0,1,merge,"f""{ans:.15f}"";print(float);%.2f"
+1,6722,2,Mandate Hand-Tracing of Sample I/O,0,0,0,0,0,no_op,
+1,6722,3,Explicitly Identify Forward-Backward State Coupling,1,0,1,1,1,retained,greedy
+1,2393,1,Hand-Trace Sample I/O Before Coding,0,0,0,0,0,no_op,
+1,2393,2,Explicitly State Derived Formulas in Comments,0,0,0,0,0,no_op,
+1,2393,3,Proceduralize Multi-Step Decomposition with Explicit Subgoals,0,0,0,0,0,no_op,
+1,485,1,Problem-Specific Mathematical Case Analysis Before Coding,2,0,1,1,1,retained,parity;dp
+1,485,2,Constraint-Aware Complexity Budgeting and Anti-Simulation,2,1,1,1,1,retained,input();sieve
+1,485,3,Explicit Output Format Specification via Sample I/O,0,0,0,0,0,no_op,
+1,6852,1,Explicit Output Format Specification with Concrete Examples,0,0,0,0,0,no_op,
+1,6852,2,Mandatory Pre-Coding Hand-Tracing of Sample I/O,0,0,0,0,0,no_op,
+1,6852,3,Explicit Invariant and Capacity Constraint Articulation,2,0,0,0,1,merge,bipartite;knapsack
+1,4745,1,Explicit Output Format Specification with Concrete Examples,1,2,0,0,1,merge,-1
+1,4745,2,Mandatory Pre-Coding Hand-Trace of Sample I/O,1,0,1,1,1,retained,greedy
+1,4745,3,Explicit Feasibility Gate for Early Termination,2,3,1,1,1,retained,-1;greedy
+1,5060,1,Procedural Hand-Trace Before Code Generation,0,0,0,0,0,no_op,
+1,5060,2,Explicit Mathematical Translation of Problem Logic,2,2,0,0,1,merge,"min(|x|,|y|) >= min(|x-y|,|x+y|);max(|x|,|y|) <= max(|x-y|,|x+y|)"
+1,5060,3,Constraint-Aware Complexity Verification,0,0,0,0,0,no_op,
+1,4497,1,Explicit Pre-Coding Simulation Trace Requirement,3,0,2,1,1,retained,stack;prefix;greedy
+1,4497,2,Concrete Algorithmic Invariant Specification,1,0,1,0,1,in_pool_only,stack
+1,4497,3,Explicit Greedy Choice and Construction Strategy,2,0,2,1,1,retained,greedy;stack
+1,4214,1,Explicit Output Format Specification with Concrete Examples,1,1,0,0,1,merge,-1
+1,4214,2,Mandating Data Structure Selection for Performance Constraints,1,1,1,1,1,retained,input()
+1,4214,3,Deriving Structural Invariants Before Coding,0,0,0,0,0,no_op,
+1,6623,1,Avoid Over-Specifying Algorithmic Reframes in System Prompts,1,0,1,1,1,retained,greedy
+1,6623,2,Prefer General Correctness Heuristics Over Problem-Specific Protocols,0,0,0,0,0,no_op,
+1,6623,3,Include Data-Range Safety Warnings for Large Inputs,0,0,0,0,0,no_op,
+1,7292,1,Constraint-Aware Complexity Bounds Enforcement,0,0,0,0,0,no_op,
+1,7292,2,Mandatory Hand-Trace with Specific Test Cases,0,0,0,0,0,no_op,
+1,7292,3,Concrete Core Failure Mode Identification,0,0,0,0,0,no_op,
+1,624,1,Problem-Specific Algorithmic Insight Injection,3,2,1,1,1,retained,n/k;n - sum(top k frequencies);greedy
+1,624,2,Explicit Critical Subtlety and Trap Warnings,1,1,0,0,1,merge,if n % k != 0: continue
+1,624,3,I/O Optimization Directives for Large Constraints,3,4,1,1,1,retained,input();sys.stdin.read().split();for _ in range(int(input()))
+1,3997,1,Explicit Data Type and Overflow Boundary Specification,0,0,0,0,0,no_op,
+1,3997,2,Algorithmic Complexity Constraints via Closed-Form Mandate,1,0,1,1,1,retained,greedy
+1,3997,3,Multi-Resource Binding Constraint Articulation,1,0,1,1,1,retained,greedy
+1,2475,1,Explicit Degenerate Case and Constraint Boundary Handling,0,0,0,0,0,no_op,
+1,2475,2,Algorithmic Insight Injection via Candidate Enumeration,0,0,0,0,0,no_op,
+1,2475,3,Baseline Validity Guarantee for Optimization Problems,1,1,0,0,1,merge,|x1-x2| + |y1-y2|
+1,2591,1,Problem-Specific Structural Invariant Injection,0,0,0,0,0,no_op,
+1,2591,2,Explicit Output Format and Validation Rules,0,0,0,0,0,no_op,
+1,2591,3,Robust Token-Based Input Parsing Directive,2,2,2,1,1,retained,input();readline()
+1,659,1,Mathematical Structure Summary Before Coding,1,0,0,0,1,merge,suffix
+1,659,2,Explicit Identification of Edge Case Invariants,1,1,0,0,1,merge,if/else
+1,659,3,Mandatory Hand-Trace of Sample I/O,0,0,0,0,0,no_op,
+1,262,1,Explicit Token-Based Parsing with Variable-Arity Discrimination,2,3,1,1,1,retained,input();input().split()
+1,262,2,Formal Invariant Definition for Complex Conditions,2,2,0,0,1,merge,a[j] > a[A];a[k] != a[j]
+1,262,3,Mandatory Pre-Coding Hand-Trace with Output Verification,0,0,0,0,0,no_op,
+1,4764,1,Problem-Specific Core Insight Extraction,0,0,0,0,0,no_op,
+1,4764,2,Mandatory Hand-Tracing of Sample I/O,0,0,0,0,0,no_op,
+1,4764,3,Explicit Tie-Breaking and Multi-Objective Prioritization,0,0,0,0,0,no_op,
+1,1080,1,Explicit Regime Boundary Specification for Conditional Logic,3,2,0,0,1,merge,a²·b/2;x < a²·b/2;parity
+1,1080,2,Mandatory Step-by-Step Intermediate Calculation Tracing,0,0,0,0,0,no_op,
+1,1080,3,Explicit Type Casting at Arithmetic Boundaries,2,2,2,1,1,retained,/;//
+1,142,1,Match I/O Paradigm to Problem's Execution Context,1,1,0,0,1,merge,class Solution: def method(...)
+1,142,2,Avoid Contradictory Execution Constraints,0,0,0,0,0,no_op,
+1,142,3,Preserve Provided Boilerplate and Function Signatures,1,1,0,0,1,merge,"def containsCycle(self, grid: List[List[str]]) -> bool:"
+1,5310,1,Problem-Specific Invariant Extraction,0,0,0,0,0,no_op,
+1,5310,2,Mandatory Procedural Hand-Tracing Steps,1,0,1,1,1,retained,greedy
+1,5310,3,Domain-Specific Constraint Amplification over Generic Checklists,1,0,0,0,1,merge,prefix
+1,1156,1,Guide Pattern Derivation Without Hardcoding the Rule,0,0,0,0,0,no_op,
+1,1156,2,Mandate Exhaustive Hand-Tracing of Sample I/O,0,0,0,0,0,no_op,
+1,1156,3,Specify Output Block Boundaries Explicitly,0,0,0,0,0,no_op,
+1,752,1,Explicit Multi-Test-Case Output Boundary Specification,0,0,0,0,0,no_op,
+1,752,2,Procedural Hand-Trace Mandate with Domain-Specific Mechanics,0,0,0,0,0,no_op,
+1,752,3,Mandatory Invariant Articulation for Extremum Problems,0,0,0,0,0,no_op,
+1,3855,1,Prefer General Heuristics Over Problem-Specific Algorithmic Guidance,1,0,1,1,1,retained,greedy
+1,3855,2,Avoid Incomplete or Truncated Instructions in Prompts,0,0,0,0,0,no_op,
+1,3855,3,Maintain Baseline Heuristics Without Adding Unproven Task-Specific Constraints,0,0,0,0,0,no_op,
+1,6968,1,Explicit Output Delimiter Specification with Code Snippets,2,2,0,0,1,merge,"'\t'.join(map(str, row));' '.join(...)"
+1,6968,2,Mandatory Pre-Coding Hand-Trace of Sample I/O,0,0,0,0,0,no_op,
+1,6968,3,Task-Specific Procedure Decomposition with State Tracking,0,0,0,0,0,no_op,
+1,6955,1,Explicitly Specify the Core Data Transformation Pipeline,2,2,0,0,1,merge,min_cost[k];min_cost[k] ≤ c_i
+1,6955,2,Mandate Post-Processing for Required Mathematical Properties,7,5,1,1,1,retained,min_cost[k];best[k] = min(min_cost[j] for j >= k);best[k];binary search
+1,6955,3,Provide Concrete Complexity Bounds and Constraints,4,1,1,1,1,retained,min_cost[k];dp;binary search;prefix
+1,3837,1,Explicit Algorithmic Strategy Specification,2,0,2,2,1,retained,dp;greedy
+1,3837,2,Explicit Core Invariant and Edge Case Definition,3,2,1,1,1,retained,"hi < 0;max(0, lo);greedy"
+1,3837,3,Task-Specific Context Adaptation of General Heuristics,3,3,3,3,1,retained,(;);*
+1,2383,1,Match I/O Paradigm to Problem Format,2,2,1,1,1,retained,"def mirrorReflection(self, p: int, q: int) -> int:;input()"
+1,2383,2,Explicitly Warn Against Domain-Specific Anti-Patterns,0,0,0,0,0,no_op,
+1,2383,3,Mandate Invariant Articulation Before Implementation,3,0,2,2,1,retained,greedy;prefix;flow
+1,1988,1,Specify Exact Input Schema and Indexing Conventions Upfront,0,0,0,0,0,no_op,
+1,1988,2,Provide Explicit Output Formatting and Arithmetic Constraints,2,1,1,1,1,retained,print();modular
+1,1988,3,Mandate Algorithmic Reformulation Over Brute Force for Intractable Constraints,0,0,0,0,0,no_op,
+1,6289,1,Explicit Output Format Disambiguation for Method-Based Problems,0,0,0,0,0,no_op,
+1,6289,2,Mandatory Pre-Coding Hand-Trace for Small Inputs,0,0,0,0,0,no_op,
+1,6289,3,Explicit Structural Invariant Definition,0,0,0,0,0,no_op,
+1,4839,1,Domain-Specific Correctness Sections for Structured Guidance,1,3,0,0,1,merge,a+b
+1,4839,2,Explicitly Mandating Hand-Traces with Concrete Output Artifacts,0,0,0,0,0,no_op,
+1,4839,3,Procedural Sub-Steps for Handling Input Edge Cases and Duplicates,2,2,0,0,1,merge,set(A);set(B)
+1,2600,1,Explicit Mathematical Reduction Before Coding,2,0,0,0,1,merge,gcd;lcm
+1,2600,2,Procedural Hand-Tracing of Sample I/O,1,0,1,1,1,retained,greedy
+1,2600,3,Domain-Specific Failure Mode Warnings,1,1,0,0,1,merge,sqrt(n)
+1,5250,1,Explicit Output Format Specification for Single-Value Results,1,1,0,0,1,merge,"print(f""Answer: {ans}"")"
+1,5250,2,Generalize Heuristics Over Problem-Specific Hardcoding,1,0,0,0,1,merge,parity
+1,5250,3,Invariant Abstraction via Mathematical Restatement,3,0,2,2,1,retained,parity;greedy;dp
+1,3826,1,Match Prompt Paradigm to Target Execution Environment,3,4,1,1,1,retained,"stdin/stdout;solve();if __name__ == ""__main__"""
+1,3826,2,Prohibit Problem-Specific Algorithmic Spoilers,3,2,0,0,1,merge,freq = {0: 1};freq[prefix[r] - k];prefix
+1,3826,3,Enforce Procedural Verification Over Abstract Invariants,0,0,0,0,0,no_op,
+1,2461,1,Provide Concrete Algorithmic Invariants Over Abstract Directives,2,1,1,1,1,retained,(X ⊕ Z) < (Y ⊕ Z);dp
+1,2461,2,Mandate Combinatorial Counting Over Iterative Simulation,2,0,1,1,1,retained,dp;prefix
+1,2461,3,Specify Exact Hand-Tracing Procedures for Validation,1,0,0,0,1,merge,xor
+1,4752,1,Constraint-Specific Complexity Verification,0,0,0,0,0,no_op,
+1,4752,2,Domain-Aware Hand-Trace Simulation,1,1,0,0,1,merge,k=1
+1,4752,3,Explicit Invariant Articulation for Greedy/Simulation,1,0,1,1,1,retained,greedy
+1,4202,1,Embed Concrete Hand-Tracing of Sample I/O,1,0,1,1,1,retained,greedy
+1,4202,2,Explicitly Enumerate Degenerate Sub-Cases and Edge Cases,0,0,0,0,0,no_op,
+1,4202,3,Warn Against Specific Algorithmic Anti-Patterns,0,0,0,0,0,no_op,
+2,4367,1,Domain-Specific Output Format Specification,0,0,0,0,0,no_op,
+2,4367,2,Domain-Specific Hand-Trace Intermediate States,0,0,0,0,0,no_op,
+2,4367,3,Domain-Specific Invariant Articulation,0,0,0,0,0,no_op,
+2,7394,1,Explicit Feasibility Invariant Verification Before Construction,3,0,1,1,1,retained,bipartite;parity;greedy
+2,7394,2,Explicit Anti-Brute-Force Complexity Constraints,0,0,0,0,0,no_op,
+2,7394,3,Strict Output Format Enforcement via Sample I/O,0,0,0,0,0,no_op,
+2,4261,1,Constraint-Specific Complexity Verification Over Generic Examples,1,0,1,1,1,retained,dp
+2,4261,2,Concrete Hand-Trace State Specification,2,0,2,1,1,retained,dp;stack
+2,4261,3,Explicit Output Pollution Prohibition,1,1,0,0,1,merge,print()
+2,1714,1,Constraint-Specific Complexity Budgeting,0,0,0,0,0,no_op,
+2,1714,2,Domain-Specific Procedural Sub-Step Decomposition,0,0,0,0,0,no_op,
+2,1714,3,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,2856,1,Problem-Specific Invariant Injection via Domain Keywords,1,0,0,0,1,merge,prefix
+2,2856,2,Mandatory Pre-Coding Hand-Trace with Output Verification,0,0,0,0,0,no_op,
+2,2856,3,Explicit Sentinel Value Specification in Output Format,2,2,0,0,1,merge,-1;-INF
+2,2208,1,Explicit Constraint-to-Complexity Mapping Enforcement,1,1,0,0,1,merge,for i in range(k):
+2,2208,2,Mandatory Pre-Coding Hand-Trace with Sample I/O,0,0,0,0,0,no_op,
+2,2208,3,Granular Modular Arithmetic Operation Discipline,3,3,1,1,1,retained,% MOD;return (a * b * c) % MOD;return (a - b) % MOD
+2,7058,1,Problem-Specific Hand-Trace Anchoring,0,0,0,0,0,no_op,
+2,7058,2,Algorithmic Invariant Articulation,1,0,1,1,1,retained,greedy
+2,7058,3,Constraint-Driven Complexity Verification,0,0,0,0,0,no_op,
+2,3069,1,Explicit Multi-Objective Optimization Verification,1,0,1,1,1,retained,greedy
+2,3069,2,Procedural Sub-Step Decomposition for Complex Logic,0,0,0,0,0,no_op,
+2,3069,3,Explicit Invariant Declaration Before Stateful Coding,2,0,2,1,1,retained,monotonic;stack
+2,3210,1,Problem-Specific Input Parsing and Edge Case Specification,0,0,0,0,0,no_op,
+2,3210,2,Anti-Simulation Guidance for Mathematical Reductions,1,0,1,1,1,retained,greedy
+2,3210,3,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,5697,1,Explicit Constraint-to-Complexity Mapping with Fatal Warnings,0,0,0,0,0,no_op,
+2,5697,2,Mandatory Pre-Coding Hand-Trace Enforcement,1,0,1,1,1,retained,greedy
+2,5697,3,Explicit Large Integer Type Parsing Directives,0,0,0,0,0,no_op,
+2,2128,1,Explicit Output Format Specification with Exact Casing,0,0,0,0,0,no_op,
+2,2128,2,Domain-Specific Constraint Articulation for Bounds and Types,0,0,0,0,0,no_op,
+2,2128,3,Mandatory Pre-Coding Hand-Trace Gate,1,0,1,1,1,retained,greedy
+2,197,1,Explicit Output Format Constraints for Reconstruction Tasks,0,0,0,0,0,no_op,
+2,197,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,197,3,Explicit Invariant Articulation for Construction Problems,0,0,0,0,0,no_op,
+2,1348,1,Explicit Degenerate Input and Base Case Specification,2,5,0,0,1,merge,"[];[""""]"
+2,1348,2,Prohibit Hardcoded Structural Assumptions,0,0,0,0,0,no_op,
+2,1348,3,Explicit Mutable State Copying in Generators,2,2,0,0,1,merge,.copy();.clone()
+2,2189,1,Closed-Form Mandate for Extreme Constraints,1,1,0,0,1,merge,"for i in range(a, b):"
+2,2189,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,2189,3,Flat Tokenization for Robust Input Parsing,2,4,2,1,1,retained,input();readline()
+2,3273,1,Explicit I/O Paradigm Specification (No stdin/stdout),2,3,1,0,1,in_pool_only,main();if __name__ == '__main__': N = int(input())
+2,3273,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,3273,3,Articulation of Core Invariants and Failure Modes,0,0,0,0,0,no_op,
+2,4054,1,Explicit Anti-Pattern Warnings for Complexity Traps,2,2,1,0,1,in_pool_only,O(K);O(1)
+2,4054,2,Mandatory Pre-Coding Hand-Trace as Validation Gate,0,0,0,0,0,no_op,
+2,4054,3,Concrete Output Format Specification via Literal Constraints,0,0,0,0,0,no_op,
+2,1230,1,Domain-Specific Hand-Trace Instantiation,0,0,0,0,0,no_op,
+2,1230,2,Procedural Sub-Step Decomposition for Complex Logic,1,0,1,1,1,retained,modular
+2,1230,3,Explicit Invariant Articulation via Programmatic Predicates,0,0,0,0,0,no_op,
+2,1895,1,Explicit Interface Alignment for Execution Environment,1,1,0,0,1,merge,"def solve(self, n: int, data: List[int]) -> int:"
+2,1895,2,Problem-Specific Invariant Articulation,0,0,0,0,0,no_op,
+2,1895,3,Domain-Specific Hand-Trace Gating,0,0,0,0,0,no_op,
+2,2158,1,Explicit Sign-Aware Degenerate Guards,0,0,0,0,0,no_op,
+2,2158,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,2158,3,Explicit Invariant and Predicate Specification,0,0,0,0,0,no_op,
+2,4717,1,Domain-Specific Parsing and Output Format Specification,0,0,0,0,0,no_op,
+2,4717,2,Concrete Intermediate State Tracing Requirements,0,0,0,0,0,no_op,
+2,4717,3,Mandating Formal Correctness Argument Articulation,1,0,1,1,1,retained,greedy
+2,619,1,Avoid Over-Specifying Output Format from Problem Title Alone,1,0,0,0,1,merge,prefix
+2,619,2,Generalize Algorithmic Correctness Instructions,2,0,2,1,1,retained,monotonic;stack
+2,619,3,Frame Complexity Verification as a General Constraint Check,0,0,0,0,0,no_op,
+2,6750,1,Domain-Specific Input Parsing Heuristics,0,0,0,0,0,no_op,
+2,6750,2,Avoid Over-Specifying Output Formatting Constraints,0,0,0,0,0,no_op,
+2,6750,3,Abstract Algorithmic Invariant Articulation,1,0,0,0,1,merge,parity
+2,2259,1,Problem-Specific Output Format Specification,0,0,0,0,0,no_op,
+2,2259,2,Constraint-Driven Complexity Bounds Specification,0,0,0,0,0,no_op,
+2,2259,3,Constraint-Aware Implementation Guardrails,1,0,1,0,1,in_pool_only,stack
+2,7001,1,Explicit Big-Integer Overflow Warning with Concrete Bounds,2,1,1,1,1,retained,int();modular
+2,7001,2,Mandatory Pre-Coding Hand-Trace Enforcement,0,0,0,0,0,no_op,
+2,7001,3,Constraint-Aware Complexity Verification,0,0,0,0,0,no_op,
+2,1352,1,Explicit Execution Interface Specification,1,3,1,0,1,in_pool_only,main()
+2,1352,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,1352,3,Problem Reframing and Anti-Pattern Warnings,1,0,1,1,1,retained,greedy
+2,2295,1,Domain-Specific Sub-Step Decomposition in Prompt,1,0,1,1,1,retained,greedy
+2,2295,2,Explicit Invariant Articulation Requirement,3,2,1,1,1,retained,if remaining == 0;if remaining == total_children;greedy
+2,2295,3,Domain-Adapted Hand-Trace Directives,0,0,0,0,0,no_op,
+2,1700,1,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,1700,2,Explicit Algorithmic Invariant Articulation,1,0,1,1,1,retained,greedy
+2,1700,3,Constraint-Driven Complexity Verification,0,0,0,0,0,no_op,
+2,4949,1,Problem-Specific Constraint Injection and Anti-Trap Warnings,0,0,0,0,0,no_op,
+2,4949,2,Problem-Specific Hand-Trace Gate with Expected Intermediate States,2,1,1,1,1,retained,"(N=2, K=4);dp"
+2,4949,3,Explicit Complexity Budgeting Against Naive Solutions,4,3,1,1,1,retained,O(T * N);O(T * N * K);O(2^N);dp
+2,6202,1,Explicit Output Ordering Invariant Specification,0,0,0,0,0,no_op,
+2,6202,2,Constraint-Aware Complexity Guardrails,2,0,0,0,1,merge,two-pointer;binary search
+2,6202,3,Explicit Boundary and Edge-Case Enumeration,2,2,0,0,1,merge,i-1;i+1
+2,5829,1,Explicit Execution Interface and Anti-Scaffolding Constraints,1,1,1,0,1,in_pool_only,main()
+2,5829,2,Mandatory Pre-Coding Hand-Trace as a Validation Gate,1,0,1,1,1,retained,dp
+2,5829,3,Constraint-Driven Complexity and Memory Bounds,1,0,0,0,1,merge,binary search
+2,5320,1,Mandatory Pre-Coding Hand-Trace as a Verification Gate,0,0,0,0,0,no_op,
+2,5320,2,Explicit Invariant and Predicate Articulation,1,0,0,0,1,merge,two-pointer
+2,5320,3,Domain-Agnostic Failure Mode Warnings via Abstracted Logic,0,0,0,0,0,no_op,
+2,1430,1,Explicit Execution Interface Isolation,2,3,1,0,1,in_pool_only,"main();def numSub(self, s: str) -> int"
+2,1430,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,1430,3,Constraint-Driven Complexity Verification,0,0,0,0,0,no_op,
+2,1927,1,Explicit Output Format Specification for Sequences,0,0,0,0,0,no_op,
+2,1927,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,1927,3,Explicit Invariant Articulation for State Transitions,0,0,0,0,0,no_op,
+2,4818,1,Exploit Small Input Constraints as Algorithmic Hints,0,0,0,0,0,no_op,
+2,4818,2,Explicitly Articulate Core Validity Conditions,1,0,0,0,1,merge,parity
+2,4818,3,Mandate Hand-Trace as a Hard Pre-Coding Gate,0,0,0,0,0,no_op,
+2,686,1,Explicitly Articulate Stateful Data Structure Invariants,3,3,0,0,1,merge,left[i];right[i];match[i]
+2,686,2,Warn Against Naive Iteration for Large Operations,0,0,0,0,0,no_op,
+2,686,3,Mandate Step-by-Step State Tracing for Simulations,0,0,0,0,0,no_op,
+2,1537,1,Explicit I/O Paradigm and Interface Alignment,1,1,1,0,1,in_pool_only,main()
+2,1537,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,1537,3,Anticipatory Edge-Case and Trap Specification,1,0,1,1,1,retained,dp
+2,7315,1,Generalize Encrypted Input Handling Over Specific Decryption Rules,1,1,0,0,1,merge,(a_i + j) mod 10^6 + 1
+2,7315,2,Abstract Algorithmic Anti-Patterns Over Concrete Complexity Bounds,2,2,0,0,1,merge,n <= 10^5;t <= 10^6
+2,7315,3,Enforce Hand-Trace Verification Without Hardcoding Intermediate Values,0,0,0,0,0,no_op,
+2,7373,1,Explicit Circular Output Format Specification,1,1,0,1,1,retained,n+1
+2,7373,2,Domain-Specific Output Constraint Reminders,3,3,0,1,1,retained,print();n-1;n+1
+2,7373,3,Constraint-Driven Type and Bit-Width Specification,0,0,0,0,0,no_op,
+2,3769,1,Explicit Complexity Bounds Mapping,0,0,0,0,0,no_op,
+2,3769,2,Articulate Core Invariants as Pre-Coding Comments,0,0,0,0,0,no_op,
+2,3769,3,Mandatory Step-by-Step Hand-Trace Gate,0,0,0,0,0,no_op,
+2,3079,1,Explicit Failure-Output Specification via Literal Examples,2,5,0,0,1,merge,:(;-1
+2,3079,2,Mandatory Pre-Coding Hand-Trace Enforcement,0,0,0,0,0,no_op,
+2,3079,3,Explicit Structural Invariant Declaration,0,0,0,0,0,no_op,
+2,2987,1,Task-Specific Input/Output Contract Specification,0,0,0,0,0,no_op,
+2,2987,2,Concrete Hand-Trace Gate with Expected Output,0,0,0,0,0,no_op,
+2,2987,3,Explicit Invariant Articulation via Problem Rewriting,0,0,0,0,0,no_op,
+2,244,1,Explicit Constraint-Specific Type Handling Directives,1,1,0,0,1,merge,int(input())
+2,244,2,Constraint-Bound Complexity Calculation Directives,0,0,0,0,0,no_op,
+2,244,3,Stateful Hand-Tracing with Intermediate Variable Tracking,1,0,1,1,1,retained,greedy
+2,6978,1,Problem-Specific Invariant Articulation via Placeholder Directives,0,0,0,0,0,no_op,
+2,6978,2,Contextualized Hand-Trace with Intermediate State Specification,0,0,0,0,0,no_op,
+2,6978,3,Explicit Output Specification via Literal Sample Ground-Truthing,1,1,0,0,1,merge,print()
+2,2162,1,Problem-Specific Complexity Constraint Injection,0,0,0,0,0,no_op,
+2,2162,2,Multi-Sample Hand-Trace with Anti-Overcounting Checks,0,0,0,0,0,no_op,
+2,2162,3,Explicit Output Format Specification via Sample Ground Truth,0,0,0,0,0,no_op,
+2,261,1,Explicit Execution Interface and I/O Prohibition,4,5,2,1,1,retained,"main();print();input();def solve(self, matrix: List[List[int]]) -> int"
+2,261,2,Mandatory Pre-Coding Hand-Trace Gates,0,0,0,0,0,no_op,
+2,261,3,Explicit Algorithmic Invariant Declaration,0,0,0,0,0,no_op,
+2,3924,1,Generalized Correctness Discipline Over Problem-Specific Gates,0,0,0,0,0,no_op,
+2,3924,2,Standardized Output Format Over Problem-Specific Formatting,1,3,0,0,1,merge,-1
+2,3924,3,Comprehensive Common Pitfalls Over Truncated Heuristics,0,0,0,0,0,no_op,
+2,5726,1,Problem-Specific Bit-Order and Indexing Disambiguation,0,0,0,0,0,no_op,
+2,5726,2,Domain-Specific Invariant Articulation Templates,1,0,1,1,1,retained,greedy
+2,5726,3,Output Format Specification via Problem Abstraction,1,1,0,0,1,merge,f(x)
+2,3035,1,Explicit I/O Paradigm and Interface Enforcement,2,2,1,1,1,retained,input();print()
+2,3035,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,3035,3,Explicit Edge Case and Degenerate Input Guards,0,0,0,0,0,no_op,
+2,5395,1,Explicit I/O Paradigm and Interface Enforcement,3,4,2,1,1,retained,"main();def minSwap(self, A: List[int], B: List[int]) -> int:;input()"
+2,5395,2,Mandatory Pre-Coding Hand-Trace as a Logic Gate,0,0,0,0,0,no_op,
+2,5395,3,Explicit Invariant and Predicate Articulation,4,5,0,0,1,merge,<;<=;A[i-1] < A[i];B[i-1] < B[i]
+2,1606,1,Constraint-Aware Anti-Pattern Warnings,5,6,3,2,1,retained,total length ≤ 5 * 10^6;O(n^2);O(2^n);O(n log n)
+2,1606,2,Mandatory Pre-Coding Hand-Trace Gate,1,0,1,1,1,retained,modular
+2,1606,3,Exact Output Format Specification via I/O Ground Truth,0,0,0,0,0,no_op,
+2,5729,1,Explicit Interface Paradigm Enforcement,3,4,2,1,1,retained,main();input();print()
+2,5729,2,Mandatory Pre-Coding Hand-Trace Gating,0,0,0,0,0,no_op,
+2,5729,3,Strict Complexity Constraint Enforcement,1,0,0,0,1,merge,two-pointer
+2,6085,1,Generalized Complexity Constraints Over Problem-Specific Formulas,2,2,0,0,1,merge,2^D - 1;A * D - (2^D - 1)
+2,6085,2,Abstract Behavioral Directives Over Problem-Specific Anti-Patterns,1,0,0,0,1,merge,binary search
+2,6085,3,Concise Hand-Trace Directives Without Problem-Specific Scaffolding,0,0,0,0,0,no_op,
+2,1002,1,Explicit Interface Isolation (No stdin/stdout),2,2,1,0,1,in_pool_only,"def solve(self, A: List[str]) -> int;main()"
+2,1002,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,1002,3,Explicit Anti-Pattern Warnings for Stateful Logic,2,0,1,1,1,retained,greedy;prefix
+2,5584,1,Explicit Domain Invariant Articulation,0,0,0,0,0,no_op,
+2,5584,2,Mandatory Pre-Coding Hand-Trace as a Gate,0,0,0,0,0,no_op,
+2,5584,3,Problem-Specific Failure Mode Warnings,1,0,1,1,1,retained,flow
+2,6396,1,Flat-List Token Parsing for Robust Input Handling,3,4,2,1,1,retained,input();readline();input().split()
+2,6396,2,Mandatory Pre-Coding Hand-Trace as a Correctness Gate,1,0,1,1,1,retained,greedy
+2,6396,3,Explicit Invariant and Predicate Articulation,2,0,1,1,1,retained,binary search;greedy
+2,707,1,Explicit Degenerate Boundary Handling Instructions,5,6,1,1,1,retained,k = 0;k = n;if a_i < b_i;0 < k < n
+2,707,2,Concrete Constraint-to-Complexity Mapping,2,3,2,1,1,retained,O(n log n);O(n^2)
+2,707,3,Explicit Algorithmic Invariant Articulation,1,0,1,1,1,retained,greedy
+2,7157,1,Explicit Lexicographic Ordering and Sign Convention Guard,1,1,0,0,1,merge,0 -1 -2
+2,7157,2,Output Format Specification via Direct Sample Alignment,0,0,0,0,0,no_op,
+2,7157,3,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,2912,1,Explicit I/O Paradigm and Interface Enforcement,2,4,1,0,1,in_pool_only,"main();def solve(self, n: int) -> int"
+2,2912,2,Constraint-Aware Complexity and Overflow Pre-Computation,2,2,1,1,1,retained,n + 1;dp
+2,2912,3,Mandatory Pre-Coding Hand-Trace Gate,1,0,1,1,1,retained,greedy
+2,7180,1,Constraint-Specific Complexity Verification with Explicit Thresholds,0,0,0,0,0,no_op,
+2,7180,2,Mandatory Pre-Coding Hand-Trace as a Procedural Gate,0,0,0,0,0,no_op,
+2,7180,3,Explicit Output Format Specification via Sample I/O Ground Truth,0,0,0,0,0,no_op,
+2,3865,1,Domain-Specific Output Format Specification,0,0,0,0,0,no_op,
+2,3865,2,Complexity Constraint Verification,3,3,0,0,1,merge,O(n*m);O(k);O(k * n * m)
+2,3865,3,Algorithmic Invariant Articulation,2,0,0,0,1,merge,parity;bipartite
+2,5599,1,Constraint-Driven Complexity Gate,0,0,0,0,0,no_op,
+2,5599,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,5599,3,Explicit Invariant Articulation via Comments,0,0,0,0,0,no_op,
+2,6864,1,Domain-Specific Hand-Trace Anchoring,0,0,0,0,0,no_op,
+2,6864,2,Constraint-Specific Complexity and Type Verification,0,0,0,0,0,no_op,
+2,6864,3,Explicit Structural Invariant Articulation,0,0,0,0,0,no_op,
+2,6207,1,Explicit Complexity Budgeting with Fatal-Threshold Warning,0,0,0,0,0,no_op,
+2,6207,2,Boundary Condition Extraction via Strict Inequality Emphasis,7,10,1,0,1,in_pool_only,<;>;<=;>=
+2,6207,3,Procedural Hand-Trace Gate for Stateful Transformations,0,0,0,0,0,no_op,
+2,5363,1,Explicit Output Format Disambiguation,0,0,0,0,0,no_op,
+2,5363,2,Explicit 1-Based to 0-Based Index Mapping,0,0,0,0,0,no_op,
+2,5363,3,Constraint-Aware Complexity Thresholds,0,0,0,0,0,no_op,
+2,5656,1,Problem-Specific Constraint Injection via Algebraic Derivation,3,3,0,0,1,merge,S(n);(a_{2k-1} + a_{2k});prefix
+2,5656,2,Mandatory Pre-Coding Hand-Trace Gate,3,3,0,0,1,merge,S(l-1);S(r);S(r) - S(l-1)
+2,5656,3,Explicit Anti-Pattern Warnings with Severity Tags,1,1,1,1,1,retained,input()
+2,4105,1,Explicit Output Format Verification for Grids,0,0,0,0,0,no_op,
+2,4105,2,Strict Hand-Trace Gate as a Pre-Coding Halt Condition,0,0,0,0,0,no_op,
+2,4105,3,Explicit Boundary and Degenerate Case Enumeration,0,0,0,0,0,no_op,
+2,991,1,Explicit Closed-Form Derivation Mandate for Large Constraints,0,0,0,0,0,no_op,
+2,991,2,Mandatory Pre-Coding Hand-Trace Execution,0,0,0,0,0,no_op,
+2,991,3,Robust Token-Based Input Parsing Over Line-Based Assumptions,2,3,2,1,1,retained,input();readline()
+2,3053,1,Mathematical Reduction and Complexity Gate,0,0,0,0,0,no_op,
+2,3053,2,Mandatory Pre-Coding Hand-Trace Gate,0,0,0,0,0,no_op,
+2,3053,3,Exact Output Format and Count Disambiguation,2,3,0,0,1,merge,"I_2 = ;[1, 1, 2]"
+2,3427,1,Explicit Execution Interface and I/O Paradigm Alignment,3,4,2,1,1,retained,main();def pawn_move_tracker(moves):;input()
+2,3427,2,Mandatory Pre-Coding Hand-Trace as a Logic Gate,0,0,0,0,0,no_op,
+2,3427,3,Explicit Coordinate System and Data Mapping Specification,3,3,0,0,1,merge,board[row][col];col = ord(file_letter) - ord('a');row = 8 - rank_digit
+2,714,1,Explicit Floating-Point Output Formatting Constraints,0,0,0,0,0,no_op,
+2,714,2,Structured Execution Gates for Algorithm Verification,1,0,1,1,1,retained,greedy
+2,714,3,Proactive 64-Bit Integer Overflow Guarding,1,0,0,0,1,merge,prefix

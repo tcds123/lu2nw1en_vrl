@@ -1,0 +1,71 @@
+{
+ "qid": "6978",
+ "category": "rescue",
+ "question": "def DGBzC():\n    \"\"\"\"Don't Drink and Drive, but when you do, Better Call Saul.\"\nOnce Jesse and Walter were fighting over extra cash, and Saul decided to settle it with a game of stone piles whose winner gets the extra money. The game is described as follows :\nThere are N$N$ piles of stones with A$A$1$1$,$,$ A$A$2$2$,$,$ ...$...$ A$A$N$N$ stones in each pile. \nJesse and Walter move alternately, and in one move, they remove one pile entirely. \nAfter a total of X$X$ moves, if the Sum of all the remaining piles is odd, Walter wins the game and gets the extra cash, else Jesse is the winner.\nWalter moves first. \nDetermine the winner of the game if both of them play optimally. \n\n-----Input:-----\n- The first line will contain T$T$, number of testcases. T$T$ testcases follow : \n- The first line of each testcase contains two space-separated integers N,X$N, X$. \n- The second line of each testcase contains N$N$ space-separated integers A$A$1$1$,$,$ A$A$2$2$,$,$ ...,$...,$A$A$N$N$.\n\n-----Output:-----\nFor each test case, print a single line containing the string \"Jesse\" (without quotes), if Jesse wins the game or \"Walter\" (without quotes) if Walter wins.\n\n-----Constraints-----\n- 1≤T≤104$1 \\leq T \\leq 10^4$\n- 2≤N≤105$2 \\leq N \\leq 10^5$\n- 1≤X≤N−1$1 \\leq X \\leq N-1$\n- 1≤A$1 \\leq A$i$i$ ≤100$ \\leq 100$\n- The sum of N$N$ over all test cases does not exceed 106$10^6$\n\n-----Sample Input:-----\n2\n5 3\n4 4 4 3 4\n7 4\n3 3 1 1 1 2 4\n\n-----Sample Output:-----\nJesse\nWalter\n\n-----EXPLANATION:-----\n- \nFor Test Case 1 : Playing optimally, Walter removes 4. Jesse removes 3 and then Walter removes 4. Jesse wins as 4+4=8$4 + 4 = 8$ is even.\n- \nFor Test Case 2 : Playing optimally, Walter removes 4, Jesse removes 3, Walter removes 2 and Jesse removes 1. Walter wins as  3+3+1=7$3 + 3 + 1 = 7$ is odd.\n    \"\"\"\n\ndef DGBzC():",
+ "parent": {
+  "hard": 0,
+  "soft": 0.0,
+  "finish": "length",
+  "code": "Looking at this problem, I need to analyze the game theory carefully.\n\n**Key insight**: The total sum S is fixed. After X moves, X piles are removed. The remaining sum = S - (sum of removed piles). Walter wins if remaining sum is odd, i.e., (S - removed_sum) is odd, i.e., removed_sum has different parity from S.\n\nLet me define:\n- `odd` = count of odd piles, `even` = count of even piles\n- `S` = total sum parity (0 if even, 1 if odd)\n- Walter wants removed_sum parity = 1 - S (different from S)\n- Jesse wants removed_sum parity = S (same as S)\n\n**Parity analysis**: Removing an even pile doesn't change removed_sum parity. Removing an odd pile flips it. So removed_sum parity = (number of odd piles removed) mod 2.\n\nWalter wants (odd_removed mod 2) = 1 - S. Jesse wants (odd_removed mod 2) = S.\n\n**Game mechanics**: Walter moves first, they alternate. Walter makes moves 1,3,5,... and Jesse makes moves 2,4,6,... Each player on their turn chooses to remove an odd pile (flip parity) or even pile (keep parity), if available.\n\n**Hand-trace sample 1**: N=5, X=3, A=[4,4,4,3,4]. odd=1, even=4, S=19 (odd). Walter wants odd_removed odd, Jesse wants even. Walter moves 1,3; Jesse moves 2. Walter must remove the only odd pile on move 1 (else Jesse removes it, making odd_removed=0=even, Jesse wins). Then odd=0, all remaining moves keep parity even. Jesse wins. ✓\n\n**Hand-trace sample 2**: N=7, X=4, A=[3,3,1,1,1,2,4]. odd=5, even=2, S=15 (odd). Walter wants odd_removed odd, Jesse wants even. Walter moves 1,3; Jesse moves 2,4. With odd=5, even=2: Walter removes even (move1), Jesse removes even (move2, even=0), Walter removes odd (move3, parity=odd), Jesse removes odd (move4, parity=even). Wait, that gives Jesse the win, but expected is Walter.\n\nLet me reconsider: Walter removes even(1), Jesse removes odd(2, parity=odd), Walter removes odd(3, parity=even), Jesse removes odd(4, parity=odd). Walter wins! Jesse can't avoid this because even=2 gets exhausted and Jesse is forced to remove odd piles. ✓\n\n**Pattern**: This is about whether a player can be \"forced\" into an unfavorable move. The key is whether the player who wants to maintain parity can always find even piles, or whether the opponent can exhaust them.\n\nLet me think about it as: Walter wants final parity = odd_removed mod 2 = 1-S. The player who moves last (move X) has final control if both parities are still available. If X is odd, Walter moves last; if X is even, Jesse moves last.\n\n**Critical insight**: If both odd and even piles remain available when a player needs a specific choice, they can control parity. The game becomes about exhausting one type. The player who wants to flip/maintain can be forced if the \"safe\" pile type runs out.\n\nAfter careful analysis, the winner depends on: the parity of S, who moves last (X mod 2), and whether the counts of odd/even piles allow the last mover to be forced.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    t = int(data[idx]); id\n...[truncated 44297 chars; full text in source journal]",
+  "code_chars": 47297,
+  "usage": {
+   "completion_tokens": 16384,
+   "prompt_tokens": 1559,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 17943
+  }
+ },
+ "variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0,
+   "delta": 1.0,
+   "code": "Looking at this problem, I need to determine the winner of a game where players remove piles optimally.\n\n**Key Insight:** The final sum's parity depends only on how many odd piles remain. Let `count_odd` be the number of odd piles. After X removals, N-X piles remain. Walter wins iff the remaining sum is odd, which requires an odd number of odd piles to remain.\n\n**Game Theory Analysis:**\n- If `count_odd == 0`: All piles even → final sum always even → Jesse wins\n- If `count_odd > X`: Walter can always ensure at least one odd pile remains (he removes odd piles when possible, and Jesse can't remove all remaining odds). With `count_odd - X` odd piles remaining and Walter controlling parity, Walter wins.\n- If `count_odd <= X`: All odd piles can be removed. Jesse (moving second) can always respond to remove the last odd pile, making final sum even → Jesse wins.\n\n**Verification with samples:**\n- Test 1: N=5, X=3, count_odd=1. Since 1 ≤ 3, Jesse wins ✓\n- Test 2: N=7, X=4, count_odd=5. Since 5 > 4, Walter wins ✓\n\nThe critical insight is that when `count_odd > X`, Walter (first player) can always maintain control over the parity of remaining odd piles by strategic removal.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); x = int(data[idx+1]); idx += 2\n        count_odd = 0\n        for i in range(n):\n            if int(data[idx + i]) & 1:\n            \n...[truncated 258 chars; full text in source journal]",
+   "code_chars": 1758,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "Looking at this problem, I need to analyze the game theory carefully.\n\n**Key observations:**\n- Total sum parity = (number of odd piles) mod 2\n- After X moves, N-X piles remain. Walter wants odd remaining sum, Jesse wants even.\n- Walter gets `ceil(X/2)` moves, Jesse gets `floor(X/2)` moves.\n\n**Hand-tracing samples:**\n- Sample 1: N=5, X=3, odd=1, even=4. Walter gets 2 moves, Jesse gets 1. Walter wants to remove the 1 odd pile (making remaining even → Jesse wins) OR keep it (remaining odd → Walter wins). But Jesse has 1 move and can remove the odd pile if Walter doesn't. Since Walter moves first, if he doesn't remove the odd pile, Jesse will. So the odd pile gets removed → remaining is even → **Jesse wins**. ✓\n- Sample 2: N=7, X=4, odd=5, even=2. Walter gets 2 moves, Jesse gets 2 moves. Walter wants odd remaining (needs odd number of odd piles to survive). Jesse wants even remaining. Walter removes evens to preserve odds; Jesse removes odds. Walter removes 2 evens (all evens gone), Jesse removes 2 odds → 3 odd piles remain → odd sum → **Walter wins**. ✓\n\n**The invariant:** Let `w = ceil(X/2)`, `j = floor(X/2)`. \n- If total odd count is even (Jesse-favored initially): Walter must remove an odd number of odd piles. Jesse can remove up to `j` odd piles. Walter can remove up to `w` odd piles. Walter wins iff he can remove an odd number of odds while Jesse can't prevent it: needs `odd_count > j` (so at least one odd survives after Jesse's best effort) AND Walter can remove an odd cou\n...[truncated 1809 chars; full text in source journal]",
+   "code_chars": 3309,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 1,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 3,
+   "hard": 1,
+   "pass": 1.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/6978/-",
+  "variant_calls": [
+   "A0fix/2/train/6978/0",
+   "A0fix/2/train/6978/2"
+  ]
+ }
+}

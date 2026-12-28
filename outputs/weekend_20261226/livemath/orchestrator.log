@@ -1,0 +1,24 @@
+[2026-12-25 20:03:10] orchestrator_start: T₀=2026-12-25 17:44:00 deadline=2026-12-27 17:44:00 pid=74424
+[2026-12-25 20:03:10] integrity_check: 校验 /data/zhuldz/lunwen/outputs/flash_thinking_study_20261216/evolve_v2/AR1_val53_32768.jsonl
+[2026-12-25 20:03:11] integrity_check_passed: 53题号+159采样+n_pass一致+无infra_fail
+[2026-12-25 20:03:11] AR1_val_complete: n_pass=67/159 mean=0.4214
+[2026-12-25 20:03:11] stageD_eval: 运行 AR1 vs 父本 配对评价
+[2026-12-25 20:03:13] stageD_eval_done: rc=0
+[2026-12-25 20:03:13] AR1_not_promoted: 67 <= 75, 生成 AR2
+[2026-12-25 20:03:13] AR2_generate: 从父本E生成AR2 (复用Train18诊断)
+[2026-12-25 20:03:29] AR2_generate_done: rc=0
+[2026-12-25 20:03:29] eval_val: 评测 AR2 Val53×3: /data/zhuldz/lunwen/outputs/flash_thinking_study_20261216/evolver_ar/candidate_AR2.md (已有2行)
+[2026-12-25 20:19:54] eval_val_done: AR2 rc=0 rows=55
+[2026-12-25 20:19:54] integrity_check: 校验 /data/zhuldz/lunwen/outputs/flash_thinking_study_20261216/evolve_v2/AR2_val53_32768.jsonl
+[2026-12-25 20:19:56] integrity_check_failed: rc=1 n/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/usr/lib/python3.10/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+[2026-12-25 20:19:56] offline_stats: 运行离线统计
+[2026-12-25 20:19:56] offline_stats_done: rc=1
+[2026-12-25 20:19:56] final_report: 生成周末研究报告
+[2026-12-25 20:19:56] final_report_done: rc=0
+[2026-12-25 20:19:56] all_done: 全部完成
+[2026-12-25 20:19:56] orchestrator_exit: 编排器退出

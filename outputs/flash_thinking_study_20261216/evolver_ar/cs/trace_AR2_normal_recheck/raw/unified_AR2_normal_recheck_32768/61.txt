@@ -1,0 +1,24 @@
+The no-jump comparison process \(Y\) satisfies
+\[
+dY_t=(bY_t-c)\,dt+\kappa\sigma Y_t\,dW_t,\qquad b=\kappa a+r(1-\kappa).
+\]
+Its scale density is proportional to
+\[
+x^{-2b/(\kappa^2\sigma^2)}e^{-2c/(\kappa^2\sigma^2 x)}
+=x^{-2\gamma}e^{-2c/(\kappa^2\sigma^2 x)}.
+\]
+Since \(\gamma>1\), the scale function is finite at infinity, and the ruin probability of \(Y\) satisfies
+\[
+\Psi_Y(u)\sim C u^{-(2\gamma-1)},\qquad C>0.
+\]
+Because the jumps \(\xi_i\) are positive, the original process dominates \(Y\) pathwise, so
+\[
+\Psi(u)\le \Psi_Y(u)=O\!\left(u^{-(2\gamma-1)}\right).
+\]
+Since \(2\gamma-1>\gamma-1\) (and also \(2\gamma-1>\gamma\) for \(\gamma>1\)), the asymptotic statements with exponents \(\gamma-1\) or \(\gamma\) and positive constants are false. However, for some \(\varepsilon>0\),
+\[
+\Psi(u)=O\!\left(u^{-\gamma+1-\varepsilon}\right)
+\]
+is provable, and this is stronger than the plain \(O(u^{-\gamma+1})\) statement.
+
+<answer>B</answer>

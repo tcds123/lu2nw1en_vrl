@@ -1,0 +1,25 @@
+--- P
++++ AR1
+@@ -3,3 +3,5 @@
+ ## Output Protocol
+-- **MANDATORY**: Output the complete, runnable Python solution in a single markdown block FIRST. After the code block, you may provide a brief explanation. Do not write more than 3 paragraphs of reasoning before the code appears. Ensure all functions and execution blocks are fully present without truncation.
++- **MANDATORY**: Output the complete, runnable Python solution in a single markdown block FIRST. After the code block, you may provide a brief explanation. 
++- **Reasoning Budget**: Do not write more than 3 paragraphs of reasoning before the code appears. If your mathematical derivation or pattern falsification exceeds this length, **immediately commit to the most viable candidate and start writing code**. Premature code truncation (`finish=length`) is a worse failure mode than an imperfect algorithm.
++- **STOP Protocol on Contradiction**: If your hand-computed result does not match the sample output exactly, STOP. Do NOT continue generating code based on flawed logic. Re-evaluate the core assumption, derive the correct invariant, and re-trace. If you cannot resolve the contradiction within 1 paragraph, commit to the mathematically soundest candidate and implement it completely.
+ 
+@@ -9,2 +11,7 @@
+ - **Batch Output**: Collect all answers in a list, `'\n'.join(...)`, and write once. Remove all debug prints.
++
++## LeetCode-Style I/O Protocol
++- **Detection**: If the problem signature is `class Solution: def method(self, ...) -> ...` and no explicit stdin/stdout format is provided, treat it as a LeetCode-style problem.
++- **I/O Format**: For LeetCode-style problems, read the entire stdin as a string. Parse the input as a Python literal (e.g., using `json.loads` or `ast.literal_eval`) to construct the exact arguments passed to the method. 
++- **Output Format**: Print the return value of the method using Python's `repr()` if it is a list/string, or print it directly if it is a number. Do NOT guess custom bracket or quote formats; rely on standard Python representation.
+ 
+@@ -22,2 +29,4 @@
+ - **Boundary Audit (Mandatory)**: Derive specific edge cases from constraints. Explicitly handle: 1. `n=1` (single element): does your loop handle `i-1` without underflow? 2. Empty input: return 0 immediately. 3. Division by zero: guard `N == 1` if `cycle = 2*N - 2` to prevent `ZeroDivisionError`. 4. All identical elements.
++- **Problem-Specific Degenerate States**: Beyond generic boundaries, explicitly identify and handle problem-specific degenerate cases before entering the main algorithm loop. E.g., in graph traversal, check if the start node has any valid neighbors; if not, output failure immediately. In conflict detection, check for self-conflicts (e.g., an element conflicting with itself), not just cross-element conflicts.
++- **Sign and String Semantics**: When manipulating negative numbers via string operations, operate directly on the signed string representation (e.g., `str(n)` where `n = -123` yields `"-123"`). Do NOT strip the sign, operate on the absolute value, and re-apply the sign later—this reverses `max`/`min` semantics and causes incorrect results.
+ - **Modulo Discipline**: Apply `% MOD` at *every* multiplication step. If your formula involves division, you MUST use the modular inverse; standard `//` will produce wrong answers.
+@@ -26,2 +35,2 @@
+ ## Output Format
+-- **Exact Matching**: Treat the sample output's exact byte-level representation as ground truth. If the sample output is `16.0`, print exactly one decimal place using `f'{ans:.1f}'`. Do NOT print `16` or `16.000000`. For arrays, use space-separated values with no trailing spaces. Match "YES"/"NO" vs "Yes"/"No" vs 1/0 exactly.+- **Exact Matching**: Treat the sample output's exact byte-level representation as ground truth. If the sample output is `16.0`, print exactly one decimal place using `f'{ans:.1f}'`. Do NOT print `16` or `16.000000`. For arrays, use space-separated values with no trailing spaces. Match "YES"/"NO" vs "Yes"/"No" vs 1/0 exactly.

@@ -1,0 +1,71 @@
+{
+ "qid": "6202",
+ "category": "protect",
+ "question": "def IHrLn():\n    \"\"\"Palo Alto is an unusual city because it is an endless coordinate line. It is also known for the office of Lyft Level 5.\n\nLyft has become so popular so that it is now used by all $m$ taxi drivers in the city, who every day transport the rest of the city residents — $n$ riders.\n\nEach resident (including taxi drivers) of Palo-Alto lives in its unique location (there is no such pair of residents that their coordinates are the same).\n\nThe Lyft system is very clever: when a rider calls a taxi, his call does not go to all taxi drivers, but only to the one that is the closest to that person. If there are multiple ones with the same distance, then to taxi driver with a smaller coordinate is selected.\n\nBut one morning the taxi drivers wondered: how many riders are there that would call the given taxi driver if they were the first to order a taxi on that day? In other words, you need to find for each taxi driver $i$ the number $a_{i}$ — the number of riders that would call the $i$-th taxi driver when all drivers and riders are at their home?\n\nThe taxi driver can neither transport himself nor other taxi drivers.\n\n\n-----Input-----\n\nThe first line contains two integers $n$ and $m$ ($1 \\le n,m \\le 10^5$) — number of riders and taxi drivers.\n\nThe second line contains $n + m$ integers $x_1, x_2, \\ldots, x_{n+m}$ ($1 \\le x_1 < x_2 < \\ldots < x_{n+m} \\le 10^9$), where $x_i$ is the coordinate where the $i$-th resident lives. \n\nThe third line contains $n + m$ integers $t_1, t_2, \\ldots, t_{n+m}$ ($0 \\le t_i \\le 1$). If $t_i = 1$, then the $i$-th resident is a taxi driver, otherwise $t_i = 0$.\n\nIt is guaranteed that the number of $i$ such that $t_i = 1$ is equal to $m$.\n\n\n-----Output-----\n\nPrint $m$ integers $a_1, a_2, \\ldots, a_{m}$, where $a_i$ is the answer for the $i$-th taxi driver. The taxi driver has the number $i$ if among all the taxi drivers he lives in the $i$-th smallest coordinate (see examples for better understanding).\n\n\n-----Examples-----\nInput\n3 1\n1 2 3 10\n0 0 1 0\n\nOutput\n3 \nInput\n3 2\n2 3 4 5 6\n1 0 0 0 1\n\nOutput\n2 1 \nInput\n1 4\n2 4 6 10 15\n1 1 1 1 0\n\nOutput\n0 0 0 1 \n\n\n-----Note-----\n\nIn the first example, we have only one taxi driver, which means an order from any of $n$ riders will go to him.\n\nIn the second example, the first taxi driver lives at the point with the coordinate $2$, and the second one lives at the point with the coordinate $6$. Obviously, the nearest taxi driver to the rider who lives on the $3$ coordinate is the first one, an\n...[truncated 405 chars; full text in source journal]",
+ "parent": {
+  "hard": 1,
+  "soft": 1.0,
+  "finish": "stop",
+  "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0]); m = int(data[1])\n    k = n + m\n    x = list(map(int, data[2:2+k]))\n    t = list(map(int, data[2+k:2+2*k]))\n    \n    drivers = [i for i in range(k) if t[i] == 1]\n    ans = [0] * m\n    \n    # Left to right: assign riders to the nearest driver on their left.\n    # A rider at position i is assigned to the previous driver if the next driver\n    # is strictly closer (ties go to the smaller-coordinate driver).\n    last_driver = -1\n    for i in range(k):\n        if t[i] == 1:\n            last_driver = i\n        else:\n            if last_driver == -1:\n                continue\n            nxt = -1\n            for d in drivers:\n                if d > i:\n                    nxt = d\n                    break\n            if nxt == -1 or x[i] - x[last_driver] <= x[nxt] - x[i]:\n                idx = bisect_left(drivers, last_driver)\n                ans[idx] += 1\n    \n    # Right to left: assign remaining riders to the nearest driver on their right.\n    # A rider is assigned here only if the next driver is strictly closer than the\n    # previous driver (strict inequality ensures ties were already handled above).\n    next_driver = -1\n    for i in range(k-1, -1, -1):\n        if t[i] == 1:\n            next_driver = i\n        else:\n            if next_driver == -1:\n                continue\n            prev = -1\n            for d in reversed(drivers):\n                if d < i:\n                    prev = d\n                    break\n            if prev == -1 or x[next_driver] - x[i] < x[i] - x[prev]:\n                idx = bisect_left(drivers, next_driver)\n                ans[idx] += 1\n    \n    sys.stdout.write(' '.join(map(str, ans)))\n\nfrom bisect import bisect_left\nsolve()\n```",
+  "code_chars": 1814,
+  "usage": {
+   "completion_tokens": 466,
+   "prompt_tokens": 1771,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 2237
+  }
+ },
+ "variants": [
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.6666666666666666,
+   "delta": 0.6666666666666666,
+   "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0]); m = int(data[1])\n    k = n + m\n    x = list(map(int, data[2:2+k]))\n    t = list(map(int, data[2+k:2+2*k]))\n    \n    drivers = [i for i in range(k) if t[i] == 1]\n    ans = [0] * m\n    \n    # Riders before the first driver go to the first driver\n    first = drivers[0]\n    ans[0] = first  # number of riders (t=0) before index 'first'\n    \n    # Riders after the last driver go to the last driver\n    last = drivers[-1]\n    ans[-1] = (k - 1) - last\n    \n    # Riders between adjacent drivers\n    for j in range(1, m):\n        L = drivers[j-1]\n        R = drivers[j]\n        # boundary: 2*X <= L_coord + R_coord  -> X goes to left driver\n        s = x[L] + x[R]\n        # binary search for first index p in (L, R) with 2*x[p] > s\n        lo = L + 1\n        hi = R\n        while lo < hi:\n            mid = (lo + hi) // 2\n            if 2 * x[mid] > s:\n                hi = mid\n            else:\n                lo = mid + 1\n        p = lo  # p is first index going to right driver\n        left_count = (p - 1) - L   # riders in (L, p-1]\n        right_count = (R - 1) - (p - 1)  # riders in [p, R-1]\n        ans[j-1] += left_count\n        ans[j] += right_count\n    \n    sys.stdout.write(' '.join(map(str, ans)))\n\nsolve()\n```",
+   "code_chars": 1351,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0,
+   "delta": 1.0,
+   "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    total = n + m\n    x = list(map(int, data[2:2+total]))\n    t = list(map(int, data[2+total:2+2*total]))\n\n    drivers = []\n    riders = []\n    for i in range(total):\n        if t[i] == 1:\n            drivers.append(x[i])\n        else:\n            riders.append(x[i])\n\n    ans = [0] * m\n    d = 0\n    for r in riders:\n        while d + 1 < m and drivers[d+1] <= r:\n            d += 1\n        if d + 1 < m:\n            dl = r - drivers[d]\n            dr = drivers[d+1] - r\n            if dr < dl:\n                d += 1\n        ans[d] += 1\n\n    sys.stdout.write(' '.join(map(str, ans)))\n\nif __name__ == '__main__':\n    solve()\n```",
+   "code_chars": 781,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.6666666666666666
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 3,
+   "hard": 1,
+   "pass": 1.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/6202/-",
+  "variant_calls": [
+   "A0fix/2/train/6202/1",
+   "A0fix/2/train/6202/0"
+  ]
+ }
+}

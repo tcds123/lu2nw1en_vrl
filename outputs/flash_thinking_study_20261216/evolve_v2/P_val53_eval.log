@@ -1,0 +1,16 @@
+[flash-thinking-patch] installed (thinking=on, stream=True)
+[unified-eval] EVAL_TEMP=0.3 (显式设置)
+[unified-eval] arm=P budget=32768 k=3 split=val n=53 skill=9036c workers=15
+[unified-eval] TARGET_CONFIG.max_tokens=32768 use_max_completion_tokens=True
+[unified-eval] P/32768 1/53 202512:41 pass=1.00 trunc=False ct=9071 193s
+[unified-eval] P/32768 2/53 202512:24 pass=0.00 trunc=False ct=24867 492s
+[unified-eval] P/32768 3/53 202602:46 pass=1.00 trunc=False ct=25715 541s
+[unified-eval] P/32768 4/53 202602:16 pass=1.00 trunc=False ct=29427 650s
+[unified-eval] P/32768 5/53 202602:45 pass=0.00 trunc=False ct=28780 674s
+[unified-eval] P/32768 10/53 202512:16 pass=0.67 trunc=True ct=62345 1151s
+[unified-eval] P/32768 20/53 202601:24 pass=1.00 trunc=False ct=29242 1765s
+[unified-eval] P/32768 30/53 202511:1 pass=0.33 trunc=False ct=58383 2198s
+[unified-eval] P/32768 40/53 202511:18 pass=0.00 trunc=False ct=6634 3405s
+[unified-eval] P/32768 50/53 202512:5 pass=1.00 trunc=False ct=35971 4414s
+
+[unified-eval] DONE arm=P budget=32768 n=53 mean_pass=0.4528 any_pass=32 trunc=11/53(20.75%) infra_fail=0 total_ct=2446278 mean_ct=46156 wall=5778s

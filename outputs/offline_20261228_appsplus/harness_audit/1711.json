@@ -1,0 +1,20 @@
+{
+ "qid": "1711",
+ "kind": "fn_style",
+ "name": "find_spec_prod_part",
+ "n_cases": 3,
+ "question_head": "def find_spec_prod_part(n, com):\\n\t    \"\"\"We are given a certain number ```n``` and we do the product partitions of it.\\n```[59, 3, 2, 2, 2]``` is a product partition of ```1416``` because:\\n```\\n59 * 3 *",
+ "ref_official": {
+  "hard": 0,
+  "pass_rate": 0.0,
+  "err": "stdout mismatch:\n--- got ---\n\n--- want ---\n[[[708, 2], 1420]]"
+ },
+ "ref_fncall": {
+  "fn_pass": 2,
+  "fn_total": 3,
+  "fn_hard": 0,
+  "fn_err": "NameError: name 'json' is not defined"
+ },
+ "stdin_head": "[1416, '\"max\"']",
+ "stdout_head": "[[[708, 2], 1420]]"
+}

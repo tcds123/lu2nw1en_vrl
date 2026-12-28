@@ -1,0 +1,155 @@
+{
+ "rounds": [
+  {
+   "arm": "A1",
+   "round": 1,
+   "parent_sha256": "607686d272ae",
+   "candidate_sha256": "ccbf651f3ac6",
+   "committed_sha256": "ccbf651f3ac6",
+   "accepted": true,
+   "states": {
+    "current_fail": 55,
+    "current_pass": 15
+   },
+   "current_fail_to_candidate_pass": 23,
+   "current_pass_to_candidate_pass": 15,
+   "candidate_rescue_slots_cf": 51,
+   "gate_executed": true,
+   "gate_n": 337,
+   "gate_stats": {
+    "rescue": 45,
+    "regress": 29,
+    "uncertain": 0,
+    "net": 16
+   },
+   "best_after": 16,
+   "merge_error": null,
+   "patch_error": null,
+   "n_validated_evidence": 48,
+   "patch_ops": 2
+  },
+  {
+   "arm": "A1",
+   "round": 2,
+   "parent_sha256": "ccbf651f3ac6",
+   "candidate_sha256": "ccbf651f3ac6",
+   "committed_sha256": "ccbf651f3ac6",
+   "accepted": false,
+   "states": {
+    "current_pass": 22,
+    "current_fail": 48
+   },
+   "current_fail_to_candidate_pass": 22,
+   "current_pass_to_candidate_pass": 22,
+   "candidate_rescue_slots_cf": 48,
+   "gate_executed": false,
+   "gate_n": 0,
+   "gate_stats": null,
+   "best_after": 16,
+   "merge_error": null,
+   "patch_error": "PatchIntentError: clause text over 1600 bytes",
+   "n_validated_evidence": 43,
+   "patch_ops": 0
+  },
+  {
+   "arm": "A0",
+   "round": 1,
+   "parent_sha256": "607686d272ae",
+   "candidate_sha256": "a08d1babcc56",
+   "committed_sha256": "607686d272ae",
+   "accepted": false,
+   "states": {
+    "current_fail": 49,
+    "current_pass": 21
+   },
+   "current_fail_to_candidate_pass": 18,
+   "current_pass_to_candidate_pass": 17,
+   "candidate_rescue_slots_cf": 34,
+   "gate_executed": true,
+   "gate_n": 337,
+   "gate_stats": {
+    "rescue": 35,
+    "regress": 36,
+    "uncertain": 0,
+    "net": -1
+   },
+   "best_after": 0,
+   "merge_error": null,
+   "patch_error": null,
+   "n_validated_evidence": 0,
+   "patch_ops": 0
+  },
+  {
+   "arm": "A0",
+   "round": 2,
+   "parent_sha256": "607686d272ae",
+   "candidate_sha256": "399d041c7d33",
+   "committed_sha256": "399d041c7d33",
+   "accepted": true,
+   "states": {
+    "current_fail": 51,
+    "current_pass": 19
+   },
+   "current_fail_to_candidate_pass": 23,
+   "current_pass_to_candidate_pass": 17,
+   "candidate_rescue_slots_cf": 55,
+   "gate_executed": true,
+   "gate_n": 337,
+   "gate_stats": {
+    "rescue": 50,
+    "regress": 29,
+    "uncertain": 0,
+    "net": 21
+   },
+   "best_after": 21,
+   "merge_error": null,
+   "patch_error": null,
+   "n_validated_evidence": 0,
+   "patch_ops": 0
+  },
+  {
+   "arm": "A1",
+   "round": "2_recovery",
+   "parent_sha256": "ccbf651f3ac6",
+   "candidate_sha256": "ad100aa18338",
+   "committed_sha256": "ccbf651f3ac6",
+   "accepted": false,
+   "gate_executed": true,
+   "gate_n": 337,
+   "gate_stats": {
+    "rescue": 34,
+    "regress": 25,
+    "uncertain": 0,
+    "net": 9
+   },
+   "best_after": 16,
+   "patch_error": null,
+   "patch_ops": 0
+  }
+ ],
+ "paired_final": {
+  "A1": "ccbf651f3ac6",
+  "A0": "399d041c7d33",
+  "A1_only_pass": 25,
+  "A0_only_pass": 30,
+  "both_pass": 198,
+  "neither": 84,
+  "diff": -5,
+  "mcnemar_exact_p_two_sided": 0.5901,
+  "S0_pass_kept": {
+   "A1": 178,
+   "A0": 178,
+   "of": 207
+  },
+  "S0_fail_rescued": {
+   "A1": 45,
+   "A0": 50,
+   "of": 130
+  }
+ },
+ "calls": {
+  "A1": 1706,
+  "A0": 2080,
+  "A1_r2_compose_recovery": 337
+ }
+}

@@ -1,0 +1,12 @@
+[12:48:48] API key len=68 base=https://aimpapi.midea.com/t-aigc/llm-openai-api model=deepseek-v4-flash
+[12:48:48] curl 验证 API...
+[12:48:49] curl HTTP=200
+[12:48:49] ✓ API 鉴权通过, 启动 P/R 评测
+[12:48:49] P eval PID=104809
+[12:48:49] R eval PID=104811
+[12:48:49] P/R 评测已启动, 等待完成...
+[14:25:09] P/R 评测都已完成
+P (SkillOpt): mean=0.4528 正确=72/159
+R (anti-ov):  mean=0.5535 正确=88/159
+R-P: Δ=+0.1006 [+0.0377,+0.1635]
+救回=18 回退=5

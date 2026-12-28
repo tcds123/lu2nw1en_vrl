@@ -1,0 +1,91 @@
+{
+ "counts": {
+  "PP": 394,
+  "AA": 402,
+  "P1A1": 401,
+  "P1A2": 396,
+  "P2A1": 405,
+  "P2A2": 400
+ },
+ "mix_mean": 400.561175,
+ "replay": {
+  "ties->P": 354,
+  "ties->A": 354,
+  "both->A,none->P": 355,
+  "both->P,none->A": 353
+ },
+ "replay_selection": {
+  "A": 54,
+  "P": 40,
+  "ties_or_none": 465
+ },
+ "random_equal_ratio_control": {
+  "mean": 351.6357,
+  "sd": 4.696124520282655,
+  "p_ge_replay_sel_count": 0.4258
+ },
+ "random_fixed_count_control": {
+  "mean": 351.0841,
+  "sd": 2.9055166821066436,
+  "p_ge_replay_sel_count": 0.1989
+ },
+ "advantage_persistence": {
+  "P": {
+   "n": 40,
+   "round2_P": 24,
+   "round2_A": 22,
+   "same_skill_wins": 8,
+   "other_skill_wins": 6
+  },
+  "A": {
+   "n": 54,
+   "round2_P": 27,
+   "round2_A": 30,
+   "same_skill_wins": 10,
+   "other_skill_wins": 7
+  }
+ },
+ "state_matrix_rows_round1_cols_round2": [
+  [
+   125,
+   27,
+   6
+  ],
+  [
+   27,
+   31,
+   36
+  ],
+  [
+   7,
+   39,
+   261
+  ]
+ ]
+}
+{
+"P": {
+"P": 8,
+"A": 6,
+"both": 16,
+"none": 10
+},
+"A": {
+"P": 7,
+"A": 10,
+"both": 20,
+"none": 17
+},
+"both": {
+"P": 19,
+"A": 20,
+"both": 261,
+"none": 7
+},
+"none": {
+"P": 14,
+"A": 13,
+"both": 6,
+"none": 125
+}
+}

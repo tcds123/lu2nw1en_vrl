@@ -1,0 +1,58 @@
+{
+ "evidence": {
+  "n": 24,
+  "meta_sha256": "dd0f1202f51f0c8c7cbf9cb4a98520d9fba885898f1e059e3827ddd9f6bf0e93",
+  "at": "2026-12-25T10:10:56Z"
+ },
+ "updated": "2026-12-26T02:46:49Z",
+ "T0_utc": "2026-12-25T10:17:00Z",
+ "T0_cst": "2026-12-25 18:17:00 CST",
+ "deadline_utc": "2026-12-27T10:25:00Z",
+ "phase": "STARTED",
+ "candidate": {
+  "ident": {
+   "text_sha256": "39bfe7c19d2e653cf3d64caea8dc42cc21d0decc240da5ee4929c3afa1788060",
+   "chars": 5557,
+   "bytes": 5563,
+   "clause_sha256": "66617bd4c3591fac378794a319289515232716290236b996a70d3657a71c195e",
+   "clauses": 8,
+   "system_prompt_sha256": "38f485d8d1547ca233bd69957a5e8aca1a6d10e04c1565b06881f341ab128824",
+   "system_len": 5811
+  },
+  "same_as_P": false,
+  "ok": true,
+  "at": "2026-12-25T10:29:43Z"
+ },
+ "steps_done": [
+  "analyze",
+  "diagnose",
+  "direct",
+  "evidence",
+  "freeze",
+  "gate",
+  "mini559",
+  "parent_control",
+  "revise",
+  "select",
+  "test",
+  "verify241"
+ ],
+ "controller_pid": 41970,
+ "controller_state": "finished",
+ "current_phase": "analyze",
+ "last_ok": "2026-12-26T02:46:49Z",
+ "selection": {
+  "winner": "AR1",
+  "rule": "Gate promoted AND Mini559 361 > P 347",
+  "tier": "mini_355_364_partial",
+  "direct_eligible": false
+ },
+ "mini559_ar1": 361,
+ "frozen": {
+  "winner": "AR1",
+  "at": "2026-12-25T13:01:38Z",
+  "sha256": "39bfe7c19d2e653cf3d64caea8dc42cc21d0decc240da5ee4929c3afa1788060",
+  "direct_eligible": false
+ },
+ "finished_utc": "2026-12-26T02:49:42Z"
+}

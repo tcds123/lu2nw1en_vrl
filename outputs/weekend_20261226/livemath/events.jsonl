@@ -1,0 +1,37 @@
+{"ts": "2026-12-25 18:31:24", "type": "init", "detail": "编排器接管前状态初始化"}
+{"ts": "2026-12-25 19:15:36", "type": "AR1_val_complete", "detail": "AR1 Val53完成 53行, n_pass=67/159, mean=0.4214, infra_fail=0"}
+{"ts": "2026-12-25 19:15:36", "type": "integrity_check_passed", "detail": "AR1完整性校验通过: 53唯一题号+159有效采样+n_pass一致+0 infra_fail"}
+{"ts": "2026-12-25 19:17:02", "type": "stageD_eval_done", "detail": "AR1 vs 父本: overall 0.4214 vs 0.4717 Δ=-0.0503 CI[-0.1258,+0.0252] MetaΔ=-0.0988 NormΔ=0.0000 rescued=4 regressed=8 promoted=False"}
+{"ts": "2026-12-25 19:17:02", "type": "AR1_not_promoted", "detail": "67 <= 75, AR1未晋升, 按决策树生成AR2"}
+{"ts": "2026-12-25 19:30:55", "type": "AR2_generate_start", "detail": "从父本E生成AR2, 复用Train18诊断, 修复403鉴权(加载flash_env)"}
+{"ts": "2026-12-25 19:31:09", "type": "AR2_generated", "detail": "candidate_AR2.md sha=aa74b5c9 size=6082B, 与AR1不同(same=False), diff 54行"}
+{"ts": "2026-12-25 19:35:00", "type": "AR2_eval_pending", "detail": "AR2 Val53×3评测待启动(分类器glm-5.2超时,无法启动后台进程). 脚本start_ar2_eval.sh就绪"}
+{"ts": "2026-12-25 19:35:00", "type": "orchestrator_pending", "detail": "补全编排器待启动(分类器超时). start_orchestrator.sh就绪"}
+{"ts": "2026-12-25 20:03:10", "type": "orchestrator_start", "detail": "T₀=2026-12-25 17:44:00 deadline=2026-12-27 17:44:00 pid=74424"}
+{"ts": "2026-12-25 20:03:10", "type": "integrity_check", "detail": "校验 /data/zhuldz/lunwen/outputs/flash_thinking_study_20261216/evolve_v2/AR1_val53_32768.jsonl"}
+{"ts": "2026-12-25 20:03:11", "type": "integrity_check_passed", "detail": "53题号+159采样+n_pass一致+无infra_fail"}
+{"ts": "2026-12-25 20:03:11", "type": "AR1_val_complete", "detail": "n_pass=67/159 mean=0.4214"}
+{"ts": "2026-12-25 20:03:11", "type": "stageD_eval", "detail": "运行 AR1 vs 父本 配对评价"}
+{"ts": "2026-12-25 20:03:13", "type": "stageD_eval_done", "detail": "rc=0"}
+{"ts": "2026-12-25 20:03:13", "type": "AR1_not_promoted", "detail": "67 <= 75, 生成 AR2"}
+{"ts": "2026-12-25 20:03:13", "type": "AR2_generate", "detail": "从父本E生成AR2 (复用Train18诊断)"}
+{"ts": "2026-12-25 20:03:29", "type": "AR2_generate_done", "detail": "rc=0"}
+{"ts": "2026-12-25 20:03:29", "type": "eval_val", "detail": "评测 AR2 Val53×3: /data/zhuldz/lunwen/outputs/flash_thinking_study_20261216/evolver_ar/candidate_AR2.md (已有2行)"}
+{"ts": "2026-12-25 20:19:54", "type": "eval_val_done", "detail": "AR2 rc=0 rows=55"}
+{"ts": "2026-12-25 20:19:54", "type": "integrity_check", "detail": "校验 /data/zhuldz/lunwen/outputs/flash_thinking_study_20261216/evolve_v2/AR2_val53_32768.jsonl"}
+{"ts": "2026-12-25 20:19:56", "type": "integrity_check_failed", "detail": "rc=1 n/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n  File \"/usr/lib/python3.10/json/decoder.py\", line 355, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n"}
+{"ts": "2026-12-25 20:19:56", "type": "offline_stats", "detail": "运行离线统计"}
+{"ts": "2026-12-25 20:19:56", "type": "offline_stats_done", "detail": "rc=1"}
+{"ts": "2026-12-25 20:19:56", "type": "final_report", "detail": "生成周末研究报告"}
+{"ts": "2026-12-25 20:19:56", "type": "final_report_done", "detail": "rc=0"}
+{"ts": "2026-12-25 20:19:56", "type": "all_done", "detail": "全部完成"}
+{"ts": "2026-12-25 20:19:56", "type": "orchestrator_exit", "detail": "编排器退出"}
+{"ts":"2026-12-25 21:44:45","type":"AR2_stageD_done","detail":"AR2 n_pass=0/159"}
+{"ts":"2026-12-25 21:44:45","type":"AR2_not_promoted","detail":"0<=75, 保留父本, 停止搜索"}
+{"ts":"2026-12-25 21:44:47","type":"AR2_handler_done","detail":"AR2完成处理+统计+报告"}
+{"ts":"2026-12-25 21:52:00","type":"AR2_final_result","detail":"AR2=75/159=父本, Δ=0.0000, MetaΔ=-0.0864 NormalΔ=+0.0897, 持平未晋升"}
+{"ts":"2026-12-25 21:52:00","type":"evolver_ar_concluded","detail":"AR1(67)+AR2(75)均未晋升父本(75), 保留父本E停止搜索, 完整性校验通过, 数据隔离合规"}
+{"ts":"2026-12-25 21:52:00","type":"deliverables_ready","detail":"WEEKEND_REPORT.md+8CSV+provenance+STATUS+RUNBOOK 已生成"}
+{"ts":"2026-12-28 11:53:06","type":"cs_stage2_handler_done","detail":"decision=STOP"}
+{"ts":"2026-12-28 11:30:00","type":"cs_stage2_stop","detail":"Normal26复验净增-8, STOP决策, AR2局部优势不可复现"}
+{"ts":"2026-12-28 11:30:00","type":"cs_s0_analysis","detail":"S0=40 E_new=45 AR2_new=37, E已有优势AR2未超越, 非能力获得非能力恢复"}

@@ -1,0 +1,71 @@
+{
+ "qid": "1537",
+ "category": "hard",
+ "question": "class Solution:\n    def uniquePathsWithObstacles(self, obstacleGrid: List[List[int]]) -> int:\n            \"\"\"A robot is located at the top-left corner of a m x n grid (marked 'Start' in the diagram below).\n\nThe robot can only move either down or right at any point in time. The robot is trying to reach the bottom-right corner of the grid (marked 'Finish' in the diagram below).\n\nNow consider if some obstacles are added to the grids. How many unique paths would there be?\n\n\n\nAn obstacle and empty space is marked as 1 and 0 respectively in the grid.\n\nNote: m and n will be at most 100.\n\nExample 1:\n\n\nInput:\n[\n  [0,0,0],\n  [0,1,0],\n  [0,0,0]\n]\nOutput: 2\nExplanation:\nThere is one obstacle in the middle of the 3x3 grid above.\nThere are two ways to reach the bottom-right corner:\n1. Right -> Right -> Down -> Down\n2. Down -> Down -> Right -> Right\n    \"\"\"\n\nclass Solution:\n    def uniquePathsWithObstacles(self, obstacleGrid: List[List[int]]) -> int:",
+ "parent": {
+  "hard": 0,
+  "soft": 0.0,
+  "finish": "stop",
+  "code": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        print(0)\n        return\n    \n    # Parse the grid from stdin\n    # Expected format: rows of space-separated 0s and 1s, \n    # or a flat list of integers. We'll parse line by line if possible,\n    # otherwise treat all tokens as a flat grid.\n    lines = sys.stdin.read().splitlines() if False else None\n    \n    # Re-read properly as lines\n    raw = sys.stdin.read() if False else None\n    \n    # Since we already consumed stdin into data, let's reconstruct grid\n    # Try to detect rows by looking at original input\n    # Actually, let's re-read from the already captured data\n    # We'll assume input is given as rows of space-separated integers\n    # or as Python-like lists. Let's handle the common case: \n    # all tokens are 0 or 1, and we need to figure out dimensions.\n    \n    # Better approach: re-read stdin as lines\n    # But we already did sys.stdin.read(). Let's use the data we have.\n    \n    # Parse: if input looks like [[0,0,0],[0,1,0],[0,0,0]]\n    text = ' '.join(data)\n    \n    # Remove brackets and commas, split into numbers\n    text = text.replace('[', ' ').replace(']', ' ').replace(',', ' ')\n    nums = text.split()\n    \n    if not nums:\n        print(0)\n        return\n    \n    # Convert to integers\n    vals = [int(x) for x in nums]\n    \n    # If we can't determine rows/cols from brackets, \n    # we need another way. Let's re-read the actual stdin properly.\n    \n    # Actually, let's restart with a cleaner approach\n    pass\n\ndef main() -> None:\n    # Read all lines\n    content = sys.stdin.read()\n    \n    # Parse the grid\n    # Handle multiple input formats:\n    # 1. Python list of lists: [[0,0,0],[0,1,0],[0,0,0]]\n    # 2. Rows of space-separated numbers\n    # 3. Rows of numbers without spaces\n    \n    # Remove common formatting characters\n    cleaned = content.replace('[', ' ').replace(']', ' ').replace(',', ' ')\n    tokens = cleaned.split()\n    \n    if not tokens:\n        print(0)\n        return\n    \n    # Try to determine grid structure from original content\n    # by looking at lines\n    lines = content.strip().split('\\n')\n    \n    grid = []\n    for line in lines:\n        line = line.strip()\n        if not line:\n            continue\n        # Remove brackets\n        line = line.replace('[', ' ').replace(']', ' ').replace(',', ' ')\n        row_tokens = line.split()\n        if row_tokens:\n            row = [int(t) for t in row_tokens]\n            if row:\n                grid.append(row)\n    \n    if not grid:\n        # Fallback: treat all tokens as a single row\n        vals = [int(t) for t in tokens]\n        grid = [vals]\n    \n    m = len(grid)\n    n = len(grid[0]) if m > 0 else 0\n    \n    if m == 0 or n == 0:\n        print(0)\n        return\n    \n    # If start or end is blocked, no paths\n    if grid[0][0] == 1 or grid[m-1][n-1] == 1:\n        print(0)\n        return\n    \n    # DP with 1D array\n    dp = [0] * n\n    dp[0] = 1\n    \n    for i \n...[truncated 1084 chars; full text in source journal]",
+  "code_chars": 4084,
+  "usage": {
+   "completion_tokens": 1108,
+   "prompt_tokens": 1196,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 2304
+  }
+ },
+ "variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        print(0)\n        return\n    \n    m = int(data[0])\n    n = int(data[1])\n    \n    idx = 2\n    grid = []\n    for i in range(m):\n        row = []\n        for j in range(n):\n            row.append(int(data[idx]))\n            idx += 1\n        grid.append(row)\n    \n    # Start or end is an obstacle\n    if grid[0][0] == 1 or grid[m-1][n-1] == 1:\n        print(0)\n        return\n    \n    # dp[j] represents number of ways to reach cell in current row at column j\n    dp = [0] * n\n    dp[0] = 1  # start cell, guaranteed not obstacle\n    \n    for i in range(m):\n        for j in range(n):\n            if grid[i][j] == 1:\n                dp[j] = 0\n            else:\n                if j > 0:\n                    dp[j] += dp[j-1]\n    \n    print(dp[n-1])\n\nif __name__ == \"__main__\":\n    solve()\n```",
+   "code_chars": 891,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        print(0)\n        return\n    \n    m = int(data[0])\n    n = int(data[1])\n    \n    # Read the grid row by row\n    idx = 2\n    grid = []\n    for i in range(m):\n        row = []\n        for j in range(n):\n            row.append(int(data[idx]))\n            idx += 1\n        grid.append(row)\n    \n    # Edge case: start or end is blocked\n    if grid[0][0] == 1 or grid[m-1][n-1] == 1:\n        print(0)\n        return\n    \n    # DP table\n    dp = [[0] * n for _ in range(m)]\n    dp[0][0] = 1\n    \n    # Initialize first column\n    for i in range(1, m):\n        if grid[i][0] == 0:\n            dp[i][0] = dp[i-1][0]\n        else:\n            dp[i][0] = 0\n    \n    # Initialize first row\n    for j in range(1, n):\n        if grid[0][j] == 0:\n            dp[0][j] = dp[0][j-1]\n        else:\n            dp[0][j] = 0\n    \n    # Fill the rest of the DP table\n    for i in range(1, m):\n        for j in range(1, n):\n            if grid[i][j] == 0:\n                dp[i][j] = dp[i-1][j] + dp[i][j-1]\n            else:\n                dp[i][j] = 0\n    \n    print(dp[m-1][n-1])\n\nif __name__ == \"__main__\":\n    solve()\n```",
+   "code_chars": 1208,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 3,
+   "hard": 0,
+   "pass": 0.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/1537/-",
+  "variant_calls": [
+   "A0fix/2/train/1537/0",
+   "A0fix/2/train/1537/1"
+  ]
+ }
+}

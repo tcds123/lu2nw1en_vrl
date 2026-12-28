@@ -1,0 +1,13 @@
+For constant random variables, the Ky Fan metric is
+\[
+\rho(X_n,X_*)=\min\{d(x_n,x_*),1\}\le d(x_n,x_*).
+\]
+Hence, for every \(\varepsilon>0\),
+\[
+\{n:\rho(X_n,X_*)\ge r+\varepsilon\}
+\subseteq
+\{n:d(x_n,x_*)\ge r+\varepsilon\}\in\mathcal I.
+\]
+Thus the inclusion in E holds and implies \(X_n\xrightarrow[r]{\mathcal I^{\mathbb P}}X_*\). Equality in D can fail when \(r+\varepsilon>1\), and B would require a single ideal set covering all levels, which need not exist. A is not universally valid for arbitrary ideals.
+
+<answer>E</answer>

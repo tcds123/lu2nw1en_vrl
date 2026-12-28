@@ -1,0 +1,21 @@
+tier,arm,n,hard,rate,source
+dev_mini559,s0,559,325,0.5814,mini_dev (559) + historical baselines/P
+dev_mini559,a0,559,329,0.5886,mini_dev (559) + historical baselines/P
+dev_mini559,P,559,347,0.6208,mini_dev (559) + historical baselines/P
+dev_mini559,skillopt,559,388,0.6941,mini_dev (559) + historical baselines/P
+dev_mini559,AR1,559,361,0.6458,mini_dev (559) + historical baselines/P
+verify_mini241,s0,241,140,0.5809,mini_verify (241) frozen replay
+verify_mini241,a0,241,132,0.5477,mini_verify (241) frozen replay
+verify_mini241,P,241,143,0.5934,mini_verify (241) frozen replay
+verify_mini241,AR1,241,154,0.639,mini_verify (241) frozen replay
+verify_mini241,skillopt,241,163,0.6763,mini_verify (241) frozen replay
+test2765_full,AR1,2765,1728,0.625,AR1: mini241 + test1965 + AR1r on 559 (formal re-test)
+test1965_nonMini800,AR1,1965,1222,0.6219,AR1 on 1965 non-Mini800
+test559_formal_retest,AR1r,559,352,0.6297,AR1 formal K=1 re-test on Mini800 559
+dev_mini559,AR1_dev,559,361,0.6458,development score on 559 (selection set; not formal)
+test559_formal_retest,S0_hist_on559,559,325,0.5814,historical arm on Mini800 559 (same qids; from Test result_*.json)
+test559_formal_retest,A0_hist_on559,559,329,0.5886,historical arm on Mini800 559 (same qids; from Test result_*.json)
+test559_formal_retest,SkillOpt_hist_on559,559,388,0.6941,historical arm on Mini800 559 (same qids; from Test result_*.json)
+test2765_full,s0,2765,1607,0.5812,formal Test2765 (historical result or P control)
+test2765_full,a0,2765,1657,0.5993,formal Test2765 (historical result or P control)
+test2765_full,P,2765,1705,0.6166,formal Test2765 (historical result or P control)

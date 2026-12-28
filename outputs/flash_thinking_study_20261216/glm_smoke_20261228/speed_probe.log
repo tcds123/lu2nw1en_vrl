@@ -1,0 +1,16 @@
+[18:23:37] === Test 1: AIME 短 prompt (数值题, 无 choices) ===
+[18:24:27] [AIME-short-4096] OK status=200 dt=49.7s content_len=4771 reasoning_len=0 finish=stop ct=2001
+[18:24:27]   content_tail='}$. Since $448 / 56 = 8$, $17_{49}$ divides $97_{49}$.\n\nThe sum of all such integer bases is $21 + 49 = 70$.\n\n\\boxed{70}'
+[18:24:27] === Test 2: AIME 短 prompt, max_tokens=8192, timeout=120 ===
+[18:25:14] [AIME-short-8192] OK status=200 dt=47.1s content_len=4200 reasoning_len=0 finish=stop ct=1651
+[18:25:14]   content_tail='an the base, so both are valid bases. \n\nFinally, we find the sum of all such integer bases:\n$$21 + 49 = 70$$\n\n\\boxed{70}'
+[18:25:14] === Test 3: LiveMathBench 长 prompt, max_tokens=4096, timeout=180 ===
+[18:27:50] [LMB-long-4096] OK status=200 dt=155.2s content_len=11903 reasoning_len=0 finish=length ct=4096
+[18:27:50]   content_tail="ures \\(\\|\\nabla u\\|_{L∞}^1\\) integrable? Let's derive global bounds.\n\nKnown global strong solutions for compressible Nav"
+[18:27:50] === Test 4: LiveMathBench 长 prompt, max_tokens=2048, timeout=120 ===
+[18:29:08] [LMB-long-2048] OK status=200 dt=77.5s content_len=6288 reasoning_len=0 finish=length ct=2048
+[18:29:08]   content_tail='quad u_t\\in L^\\infty(0,T;L^2)\\cap L^2(0,T;H^1).\n\\]\nMaybe there is a "ν" variable not defined due to typo? Could be Greek'
+[18:29:08] === Test 5: LiveMathBench 长 prompt, stream=True, max_tokens=4096, timeout=180 ===
+[18:31:36] [LMB-stream-4096] OK dt=148.7s content_len=10674 reasoning_len=0 finish=length ct=4096
+[18:31:36]   content_tail='vier-Stokes with constant viscosity" plus heat equation? The global theorem may rely on that.\n\nLet\'s not overcomplicate.'
+[18:31:36] === 速度诊断完成 ===

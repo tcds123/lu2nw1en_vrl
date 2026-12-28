@@ -1,0 +1,71 @@
+{
+ "qid": "2128",
+ "category": "rescue",
+ "question": "def tFrTw():\n    \"\"\"There is a grass field that stretches infinitely.\nIn this field, there is a negligibly small cow. Let (x, y) denote the point that is x\\ \\mathrm{cm} south and y\\ \\mathrm{cm} east of the point where the cow stands now. The cow itself is standing at (0, 0).\nThere are also N north-south lines and M east-west lines drawn on the field. The i-th north-south line is the segment connecting the points (A_i, C_i) and (B_i, C_i), and the j-th east-west line is the segment connecting the points (D_j, E_j) and (D_j, F_j).\nWhat is the area of the region the cow can reach when it can move around as long as it does not cross the segments (including the endpoints)? If this area is infinite, print INF instead.\n\n-----Constraints-----\n - All values in input are integers between -10^9 and 10^9  (inclusive).\n - 1 \\leq N, M \\leq 1000\n - A_i < B_i\\ (1 \\leq i \\leq N)\n - E_j < F_j\\ (1 \\leq j \\leq M)\n - The point (0, 0) does not lie on any of the given segments.\n\n-----Input-----\nInput is given from Standard Input in the following format:\nN M\nA_1 B_1 C_1\n:\nA_N B_N C_N\nD_1 E_1 F_1\n:\nD_M E_M F_M\n\n-----Output-----\nIf the area of the region the cow can reach is infinite, print INF; otherwise, print an integer representing the area in \\mathrm{cm^2}.\n(Under the constraints, it can be proved that the area of the region is always an integer if it is not infinite.)\n\n-----Sample Input-----\n5 6\n1 2 0\n0 1 1\n0 2 2\n-3 4 -1\n-2 6 3\n1 0 1\n0 1 2\n2 0 2\n-1 -4 5\n3 -2 4\n1 2 4\n\n-----Sample Output-----\n13\n\nThe area of the region the cow can reach is 13\\ \\mathrm{cm^2}.\n    \"\"\"\n\ndef tFrTw():",
+ "parent": {
+  "hard": 0,
+  "soft": 0.6666666666666666,
+  "finish": "stop",
+  "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    M = int(next(it))\n    \n    V = []\n    H = []\n    \n    for _ in range(N):\n        a = int(next(it)); b = int(next(it)); c = int(next(it))\n        V.append((a, b, c))\n    for _ in range(M):\n        d = int(next(it)); e = int(next(it)); f = int(next(it))\n        H.append((d, e, f))\n    \n    xs = {0}\n    ys = {0}\n    for a, b, c in V:\n        xs.add(a); xs.add(b); ys.add(c)\n    for d, e, f in H:\n        ys.add(e); ys.add(f); xs.add(d)\n    \n    X = sorted(xs)\n    Y = sorted(ys)\n    nx = len(X)\n    ny = len(Y)\n    \n    x_to_i = {x: i for i, x in enumerate(X)}\n    y_to_j = {y: j for j, y in enumerate(Y)}\n    \n    # cell (i, j) is bounded by X[i] <= x <= X[i+1], Y[j] <= y <= Y[j+1]\n    # vertical wall on edge x=X[i+1] of cell (i, j): mark wall[i][j]\n    wall_v = [[False] * (ny - 1) for _ in range(nx - 1)]\n    # horizontal wall on edge y=Y[j+1] of cell (i, j): mark wall_h[i][j]\n    wall_h = [[False] * (ny - 1) for _ in range(nx - 1)]\n    \n    for a, b, c in V:\n        j = y_to_j[c]\n        ia = x_to_i[a]\n        ib = x_to_i[b]\n        for i in range(ia, ib):\n            wall_v[i][j] = True\n    \n    for d, e, f in H:\n        i = x_to_i[d]\n        je = y_to_j[e]\n        jf = y_to_j[f]\n        for j in range(je, jf):\n            wall_h[i][j] = True\n    \n    # BFS over cells\n    from collections import deque\n    visited = [[False] * (ny - 1) for _ in range(nx - 1)]\n    q = deque()\n    \n    # Find cell containing (0, 0)\n    # x in [X[i], X[i+1]], y in [Y[j], Y[j+1]]\n    # Since 0 is in X and Y, find its index\n    i0 = x_to_i[0]\n    j0 = y_to_j[0]\n    \n    # The cell containing (0,0) is either (i0-1, j0-1), (i0-1, j0), (i0, j0-1), or (i0, j0)\n    # But (0,0) is a grid point, so it's on the corner of 4 cells.\n    # We need to start BFS from all 4 cells around (0,0) that are valid.\n    # Actually, since the cow is at (0,0) which is a grid point, it can move into any of the 4 adjacent cells.\n    # But wait, the cow is at (0,0), and can move in any direction. So we should start from all 4 cells.\n    # However, if a wall blocks entry to a cell, we can't enter it.\n    \n    # Let's start BFS from all 4 cells around (0,0)\n    start_cells = []\n    for di in [-1, 0]:\n        for dj in [-1, 0]:\n            ci, cj = i0 + di, j0 + dj\n            if 0 <= ci < nx - 1 and 0 <= cj < ny - 1:\n                start_cells.append((ci, cj))\n    \n    # But we need to check if the cow can actually enter these cells from (0,0).\n    # The cow is at the corner (0,0). To enter cell (ci, cj), it needs to move into the interior.\n    # Since (0,0) is a corner, the cow can enter any of the 4 cells unless walls block all paths.\n    # Actually, the cow can always enter at least one cell because (0,0) is not on any segment.\n    # But to be safe, let's just start BFS from all 4 cells and let the wall checks handle connectivity.\n    \n    # Wait,\n...[truncated 2046 chars; full text in source journal]",
+  "code_chars": 5046,
+  "usage": {
+   "completion_tokens": 1648,
+   "prompt_tokens": 1459,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 3107
+  }
+ },
+ "variants": [
+  {
+   "slot": 1,
+   "hard": 1,
+   "pass": 1.0,
+   "delta": 1.0,
+   "code": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    N = int(data[idx]); idx += 1\n    M = int(data[idx]); idx += 1\n    \n    NS = []\n    EW = []\n    xs = [0]\n    ys = [0]\n    \n    for _ in range(N):\n        a = int(data[idx]); b = int(data[idx+1]); c = int(data[idx+2]); idx += 3\n        NS.append((a, b, c))\n        xs.append(a); xs.append(b); ys.append(c)\n    \n    for _ in range(M):\n        d = int(data[idx]); e = int(data[idx+1]); f = int(data[idx+2]); idx += 3\n        EW.append((d, e, f))\n        ys.append(e); ys.append(f); xs.append(d)\n    \n    xs = sorted(set(xs))\n    ys = sorted(set(ys))\n    \n    x_to_idx = {x: i for i, x in enumerate(xs)}\n    y_to_idx = {y: i for i, y in enumerate(ys)}\n    \n    R = len(ys) - 1\n    C = len(xs) - 1\n    \n    # h_blocked[r][c] = True means cannot move vertically between row r-1 and r in column c\n    h_blocked = [[False] * C for _ in range(R + 1)]\n    # v_blocked[r][c] = True means cannot move horizontally between col c-1 and c in row r\n    v_blocked = [[False] * (C + 1) for _ in range(R)]\n    \n    for a, b, c in NS:\n        ca = x_to_idx[a]\n        cb = x_to_idx[b]\n        rc = y_to_idx[c]\n        for c_col in range(ca, cb):\n            h_blocked[rc][c_col] = True\n    \n    for d, e, f in EW:\n        re = y_to_idx[e]\n        rf = y_to_idx[f]\n        cc = x_to_idx[d]\n        for r_row in range(re, rf):\n            v_blocked[r_row][cc] = True\n    \n    # Find starting cell co\n...[truncated 1398 chars; full text in source journal]",
+   "code_chars": 2898,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.6666666666666666,
+   "delta": 0.6666666666666666,
+   "code": "```python\nimport sys\nfrom collections import deque\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    N = int(next(it))\n    M = int(next(it))\n    \n    NS = []\n    for _ in range(N):\n        A = int(next(it)); B = int(next(it)); C = int(next(it))\n        NS.append((A, B, C))\n    EW = []\n    for _ in range(M):\n        D = int(next(it)); E = int(next(it)); F = int(next(it))\n        EW.append((D, E, F))\n    \n    X_set = {0}\n    Y_set = {0}\n    for A, B, C in NS:\n        X_set.add(A); X_set.add(B); Y_set.add(C)\n    for D, E, F in EW:\n        X_set.add(D); Y_set.add(E); Y_set.add(F)\n    \n    X = sorted(X_set)\n    Y = sorted(Y_set)\n    nx = len(X)\n    ny = len(Y)\n    \n    X_idx = {v: i for i, v in enumerate(X)}\n    Y_idx = {v: i for i, v in enumerate(Y)}\n    \n    # v_wall[i][j] is True if there is a vertical wall on the line x=X[i] between Y[j] and Y[j+1]\n    v_wall = [[False] * (ny - 1) for _ in range(nx)]\n    for A, B, C in NS:\n        i = X_idx[A]\n        j = Y_idx[C]\n        if i < nx - 1 and X[i + 1] == B:\n            v_wall[i][j] = True\n    \n    # h_wall[i][j] is True if there is a horizontal wall on the line y=Y[j] between X[i] and X[i+1]\n    h_wall = [[False] * ny for _ in range(nx - 1)]\n    for D, E, F in EW:\n        i = X_idx[D]\n        j = Y_idx[E]\n        if j < ny - 1 and Y[j + 1] == F:\n            h_wall[i][j] = True\n    \n    start_i = X_idx[0]\n    start_j = Y_idx[0]\n    \n    visited = [[False] * ny for _ in\n...[truncated 1215 chars; full text in source journal]",
+   "code_chars": 2715,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.6666666666666666
+  },
+  {
+   "slot": 1,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 3,
+   "hard": 0,
+   "pass": 0.6666666666666666
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/2128/-",
+  "variant_calls": [
+   "A0fix/2/train/2128/1",
+   "A0fix/2/train/2128/0"
+  ]
+ }
+}

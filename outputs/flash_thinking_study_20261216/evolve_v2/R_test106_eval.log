@@ -1,0 +1,21 @@
+[flash-thinking-patch] installed (thinking=on, stream=True)
+[unified-eval] EVAL_TEMP=0.3 (显式设置)
+[unified-eval] arm=R budget=32768 k=3 split=test n=106 skill=12669c workers=15
+[unified-eval] TARGET_CONFIG.max_tokens=32768 use_max_completion_tokens=True
+[unified-eval] R/32768 1/106 202601:43 pass=1.00 trunc=False ct=1329 75s
+[unified-eval] R/32768 2/106 202511:5 pass=1.00 trunc=False ct=3853 146s
+[unified-eval] R/32768 3/106 202512:35 pass=1.00 trunc=False ct=5398 165s
+[unified-eval] R/32768 4/106 202602:21 pass=0.00 trunc=False ct=13166 508s
+[unified-eval] R/32768 5/106 202512:23 pass=0.00 trunc=False ct=14190 543s
+[unified-eval] R/32768 10/106 202511:22 pass=0.00 trunc=False ct=1257 1212s
+[unified-eval] R/32768 20/106 202602:29 pass=0.67 trunc=False ct=71294 2541s
+[unified-eval] R/32768 30/106 202601:2 pass=0.00 trunc=False ct=34232 3060s
+[unified-eval] R/32768 40/106 202601:30 pass=0.67 trunc=False ct=30812 4213s
+[unified-eval] R/32768 50/106 202601:12 pass=1.00 trunc=False ct=12093 5409s
+[unified-eval] R/32768 60/106 202601:11 pass=1.00 trunc=False ct=13899 6145s
+[unified-eval] R/32768 70/106 202602:42 pass=1.00 trunc=False ct=735 7721s
+[unified-eval] R/32768 80/106 202601:34 pass=0.00 trunc=True ct=62023 9742s
+[unified-eval] R/32768 90/106 202602:48 pass=1.00 trunc=False ct=55557 11175s
+[unified-eval] R/32768 100/106 202512:31 pass=0.00 trunc=True ct=98304 12182s
+
+[unified-eval] DONE arm=R budget=32768 n=106 mean_pass=0.5629 any_pass=71 trunc=12/106(11.32%) infra_fail=0 total_ct=4427123 mean_ct=41765 wall=13176s

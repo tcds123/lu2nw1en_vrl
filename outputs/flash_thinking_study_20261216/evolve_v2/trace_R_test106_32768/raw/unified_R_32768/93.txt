@@ -1,0 +1,12 @@
+The sharp known lower bound for the largest element of a dissociated set of size \(k\) is of order \(2^k/k^{1/3}\). Thus, if all elements are at most \(n\),
+\[
+2^k \lesssim n\,k^{1/3},
+\]
+so
+\[
+k\le \log_2 n+\frac13\log_2 k+O(1)
+  =\log_2 n+\frac13\log_2\log_2 n+O(1).
+\]
+This matches choice D and is stronger than the bounds in A, B, while C and E are not currently provable.
+
+<answer>D</answer>

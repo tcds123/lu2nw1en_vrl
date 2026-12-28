@@ -1,0 +1,236 @@
+{
+ "started": "2026-12-28T08:34:35Z",
+ "calls": [
+  {
+   "name": "solver_stdin",
+   "key": "SMOKE/solver/stdin/-",
+   "ok": true,
+   "infra": null,
+   "model": "deepseek_v4",
+   "finish_reason": "stop",
+   "usage": {
+    "completion_tokens": 62,
+    "completion_tokens_details": null,
+    "prompt_tokens": 245,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0
+    },
+    "reasoning_tokens": 0,
+    "total_tokens": 307
+   },
+   "temperature_sent": 0.0,
+   "max_tokens": 16384,
+   "reasoning_effort": "none",
+   "content_chars": 206,
+   "latency_s": 26.54,
+   "reasoning_tokens": 0,
+   "judge": {
+    "hard": 1,
+    "reason": "",
+    "route": "stdin"
+   }
+  },
+  {
+   "name": "solver_class",
+   "key": "SMOKE/solver/class/-",
+   "ok": true,
+   "infra": null,
+   "model": "deepseek_v4",
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 268,
+    "total_tokens": 299,
+    "completion_tokens": 31,
+    "prompt_tokens_details": {
+     "cached_tokens": 128,
+     "created_cache_tokens": 0
+    },
+    "reasoning_tokens": 0,
+    "completion_tokens_details": null
+   },
+   "temperature_sent": 0.0,
+   "max_tokens": 16384,
+   "reasoning_effort": "none",
+   "content_chars": 95,
+   "latency_s": 2.27,
+   "reasoning_tokens": 0,
+   "judge": {
+    "hard": 1,
+    "reason": "",
+    "route": "fn_call"
+   }
+  },
+  {
+   "name": "solver_fn",
+   "key": "SMOKE/solver/fn/-",
+   "ok": true,
+   "infra": null,
+   "model": "deepseek_v4",
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 235,
+    "total_tokens": 260,
+    "completion_tokens": 25,
+    "prompt_tokens_details": {
+     "cached_tokens": 128,
+     "created_cache_tokens": 0
+    },
+    "reasoning_tokens": 0,
+    "completion_tokens_details": null
+   },
+   "temperature_sent": 0.0,
+   "max_tokens": 16384,
+   "reasoning_effort": "none",
+   "content_chars": 72,
+   "latency_s": 1.95,
+   "reasoning_tokens": 0,
+   "judge": {
+    "hard": 1,
+    "reason": "",
+    "route": "fn_call"
+   }
+  },
+  {
+   "name": "editor_diagnose",
+   "key": "SMOKE/editor/diagnose/-",
+   "ok": true,
+   "infra": null,
+   "model": "deepseek_v4",
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 97,
+    "total_tokens": 436,
+    "completion_tokens": 339,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0
+    },
+    "reasoning_tokens": 0,
+    "completion_tokens_details": null
+   },
+   "temperature_sent": 0.3,
+   "max_tokens": 16384,
+   "reasoning_effort": "none",
+   "content_chars": 1513,
+   "latency_s": 11.73,
+   "reasoning_tokens": 0
+  },
+  {
+   "name": "editor_revise",
+   "key": "SMOKE/editor/revise/-",
+   "ok": true,
+   "infra": null,
+   "model": "deepseek_v4",
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 68,
+    "total_tokens": 116,
+    "completion_tokens": 48,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0
+    },
+    "reasoning_tokens": 0,
+    "completion_tokens_details": null
+   },
+   "temperature_sent": 0.3,
+   "max_tokens": 16384,
+   "reasoning_effort": "none",
+   "content_chars": 208,
+   "latency_s": 1.61,
+   "reasoning_tokens": 0
+  },
+  {
+   "name": "solver_long_context",
+   "key": "SMOKE/solver/long/-",
+   "ok": true,
+   "infra": null,
+   "model": "deepseek_v4",
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 18238,
+    "total_tokens": 18293,
+    "completion_tokens": 55,
+    "prompt_tokens_details": {
+     "cached_tokens": 128,
+     "created_cache_tokens": 0
+    },
+    "reasoning_tokens": 0,
+    "completion_tokens_details": null
+   },
+   "temperature_sent": 0.0,
+   "max_tokens": 16384,
+   "reasoning_effort": "none",
+   "content_chars": 190,
+   "latency_s": 2.75,
+   "reasoning_tokens": 0,
+   "judge": {
+    "hard": 1,
+    "reason": "",
+    "route": "stdin"
+   }
+  },
+  {
+   "name": "solver_class2",
+   "key": "SMOKE/solver/class2/-",
+   "ok": true,
+   "infra": null,
+   "model": "deepseek_v4",
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 249,
+    "total_tokens": 292,
+    "completion_tokens": 43,
+    "prompt_tokens_details": {
+     "cached_tokens": 128,
+     "created_cache_tokens": 0
+    },
+    "reasoning_tokens": 0,
+    "completion_tokens_details": null
+   },
+   "temperature_sent": 0.0,
+   "max_tokens": 16384,
+   "reasoning_effort": "none",
+   "content_chars": 137,
+   "latency_s": 4.39,
+   "reasoning_tokens": 0,
+   "judge": {
+    "hard": 1,
+    "reason": "",
+    "route": "fn_call"
+   }
+  }
+ ],
+ "finished": "2026-12-28T08:35:10Z",
+ "n_new_outbound": 6,
+ "all_ok": true,
+ "thinking_off_all": true,
+ "temperatures": [
+  0.0,
+  0.3
+ ],
+ "quota": {
+  "requests": 7,
+  "tokens": 20003,
+  "reserved_tokens_inflight": 0,
+  "reserved_requests_inflight": 0,
+  "by_role": {
+   "solve": {
+    "requests": 5,
+    "tokens": 19451
+   },
+   "diagnose": {
+    "requests": 1,
+    "tokens": 436
+   },
+   "revise": {
+    "requests": 1,
+    "tokens": 116
+   }
+  },
+  "started_utc": null,
+  "t0_iso": "2026-12-28T08:32:07Z",
+  "t0_epoch": 1798446727.977155
+ }
+}

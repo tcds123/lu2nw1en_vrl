@@ -1,9 +1,16 @@
 # lunwen 项目记忆索引
 
+- [GLM socket timeout + 317/318根因 2026-12-28](memory/glm-socket-timeout-20261228.md) — GLM-5.2 长LiveMathBench prompt socket timeout; thinking OFF时content空路由到reasoning_content (317/318全0分根因); Agent A占用Flash(PID79667); glm_backend_patch回填无效(超时在回填前); 双任务执行书启动中.
+- [数学线最终勘误 2026-12-28](memory/livemath-errata-20261228.md) — CS-Human收益修正-5.03pp; 截断12组重建; Skill SHA修正(Flash b6e74a10/9039B); Test题号202601:26审计(输入隔离合规标记不确定); Thinking DID跨零不显著; 跨模型矩阵完成; Pro预算受限停止.
+- [跨模型实验矩阵 2026-12-28](MATH_CROSS_MODEL_EXPERIMENT_MATRIX.md) — 完整三臂仅Flash; V3.2已恢复(S0/SkillOpt/LEAF2,待核实S0口径); Pro 2臂+Evolver无晋升; GLM预检完成待授权; AIME 24正文/25附录/26正文.
+- [数学线归档 2026-12-28](memory/livemath-archive-20261228.md) — 统一科研报告LIVEMATHBENCH_FINAL_RESEARCH_REPORT.md完成; AR/CS最终归档; Pro(运行中)/GLM(失败待授权)/V3.2核查; Flash资源已释放; 3处R历史错误引用纠正; GLM三臂待在线授权.
+- [CS阶段二STOP](memory/cs-stage2-stop-20261228.md) — Normal26复验净增-8(原+7翻转), 改善重合1/6, STOP决策; S0补测S0=40/E_new=45/AR2_new=37, 非能力获得非能力恢复; CS候选资格复验未通过.
+- [CS阶段一离线审计](memory/cs-stage1-audit-20261228.md) — Skill-Evolver-CS条件化技能演化; AR2协议合规(输入纯Train18); E/AR2互补(Normal AR2+7 Meta E+7); CS-Human=82/159=51.57%(+7); 阶段二Normal26复验进行中(PID14157).
 - [周末 LiveMathBench 接管](memory/weekend-livemath-takeover-20261225.md) — Agent-B 48h自主实验; W=outputs/weekend_20261226/livemath; 停用旧链14699, 补全编排器接管; 完整性校验器+AR2+消融+离线统计脚本就绪.
 - [Evolver-AR 最终结果](memory/evolver-ar-final-result-20261225.md) — AR1=67/159 AR2=75/159 均未晋升父本75/159; AR2持平(Δ=0, MetaΔ=-0.086 NormalΔ=+0.090 抵消); 保留父本E停止搜索; 完整性校验通过; 数据隔离合规.
 - [Evolver-AR StageD+AR2](memory/evolver-ar-stageD-ar2-20261225.md) — AR1=67/159未晋升(Δ=-0.0503, MetaΔ=-0.0987, ProcedureM过度选meta); AR2候选aa74b5c9(6082B,更谨慎ProcedureM)生成, Val53评测中(PID24922); 修复stageD拼写/403鉴权/token字段bug.
 - [APPS-Plus 周末 A0fix-AR1 启动](memory/appsplus-weekend-a0fix-ar1-20261225.md) — W=outputs/weekend_20261226/appsplus; 控制器脚本; P=dafd3d69779d; AR1=39bfe7c19d2e (诊断class-Solution协议缺失等); gate 进行中.。终态 12-26 10:48: AR1 冻结 39bfe7c19d2e；Test2765 AR1 1728 vs P 1705 (+23,p=.33) vs S0 +121 vs SkillOpt −161（SkillOpt 68.31%）。
+- [APPS-Plus 离线机制/互补性/跨模型机制 (2026-12-28, 0 API)](memory/appsplus-offline-mechanism-complementarity-20261228.md) — 两份报告 `outputs/offline_20261228_appsplus/APPSPLUS_FINAL_MECHANISM_AND_COMPLEMENTARITY.md` / `APPSPLUS_CROSS_MODEL_WINNING_MECHANISM.md`；**12-28 v3 总控复核后**: C0 总 1626/1723/1768/1891 与反算一致; C0 AR1−A0fix +45 p=.060 (+24 class, stdin +22), −S0 +142, −SkillOpt −124; 13 题审计 8 expected 错/1 类型/1 转换/3 缺库; Flash 分解 class+87/others−13; 预检 `FLASH_UNIFIED_APPSPLUS_PREFLIGHT.md` (最小 ~5.2k 调用/12–18h, 建议启动, 5 阻塞项; 未启动);AR1−P +23 p=.33；class-Solution fn-harness AR1 19/260 vs 官方 3；K=1 两次采样翻转 16.3%；Flash SkillOpt 增益 96% 来自 Meta；**12-28 v2 复核**: phi 修正 0.636/0.671; Test2206 AR1−P +1.0pp p=.30; Oracle Pass@2 等预算无互补优势 (PP394/AA402/混合400.5); harness_v2 (D5 语义) class 参考解 249/260, AR1 27/260; 报告2 改为 APPS-Plus 版 (Flash/Pro 用 D5 fn-call 路由, GLM 用 stdin → 不可比); Unified v1 不采用; 不启动 C1/K=3。
 
 - [阶段进展汇报 2026-12-24 已交付](memory/progress-report-20261224.md) — docs/进展汇报_2026-12-24.md，承接 11-15 汇报，覆盖数学/代码/算法三主线，数据已逐项复核，0 新 API。
 
@@ -15,9 +22,9 @@
 - [Pro SkillOpt完成+Evolver失败](memory/pro-skillopt-complete-20261224.md) — Pro test 0.245→0.538(+0.293), 5accept/7reject, 27.8h; Pro Evolver 2c因--shuffle_seed参数错误启动失败,已修复.
 - [评审修正版三项诊断](memory/review-fix-diagnostics-20261224.md) — 截断末次覆盖bug确认/NonMeta均值bug修正/Evo-Opt全配置负且区间下界接近零; 整数计数与评审表吻合(32K ON S0=113 Opt=167 Evo=148).
 - [主算法收敛实验Evolve v2](memory/evolve-v2-anti-override-20261224.md) — 从SkillOpt赢家P继续演化, 诊断Meta题过度自信override, 候选R(anti-override+truncation-fallback)在Val53对比P; Evolver父本a650639f(1823B)确认, V3.2历史资产完整.
-- [Evolve v2 Val53显著结果](memory/evolve-v2-val53-result-20261224.md) — R在Val53显著超越P +0.1006 CI[+0.038,+0.164], 救回18回退5; Val53全普通题→R不依赖Meta策略; test106终评进行中.
+- [Evolve v2 Val53显著结果](memory/evolve-v2-val53-result-20261224.md) — ⚠️R因test106诊断污染标记探索性(12-28勘误); 原文R在Val53显著超P+0.1006 CI[+0.038,+0.164], 但R诊断用test106错误模式→非无偏泛化估计; 正式结果为原始Evolver E(37d2bfcc), AR1/AR2未晋升, CS-Auto未开展.
 - [进展汇报复核验证](memory/review-verification-20261224.md) — 四要点核实: R父本=SkillOpt赢家P(b6e74a10, R前20行与P一致); 诊断来源=12配置samples.jsonl重建; Val53=0/53 Meta; test106@86题 RΔ+0.035(Meta+0.148/Normal-0.047); 截断bug再次验证(R bool7 vs 重建19); 跨模型Pro缺Evolver/GLM仅S0.
-- [Evolve v2 test106终评结果](memory/evolve-v2-test106-result-20261224.md) — R=0.5629点估计超SkillOpt P=0.5252(+0.0377, CI跨零不显著); Meta+0.130强正/Normal-0.033回退; R截断0.245<P0.358; Val53显著+test106点估计正→"持平或超过"目标达成(点估计层面).
+- [Evolve v2 test106终评结果](memory/evolve-v2-test106-result-20261224.md) — ⚠️R因test106诊断污染标记为探索性(12-28勘误); 原文R=0.5629超P(+0.0377,CI跨零); 正式结果为原始Evolver E(37d2bfcc, test106=0.4654); AR1/AR2均未晋升, CS-Auto未开展.
 - [Flash线论文交付物](memory/flash-deliverables-20261224.md) — 主表/frontier/REPORT/parent_and_candidate已生成(evolve_v2/); R-S0=+0.2075显著(最大增益); R@32K≈SkillOpt@64K计算效率论据; 截断口径已修正; 模块消融待启动.
 - [Meta标签审计](memory/meta-label-audit-20261225.md) — meta_set.json只有test46(缺train12+val27); 重新分类得85题; Val53实际27 Meta非0; R在Val53增益84%来自Meta(非"不依赖Meta"); 完整meta_set_full177.json已生成.
 - [Task1父本核查](memory/task1-parent-audit-20261225.md) — Evolver真父本=a650639fd7(1823B,37d2bfcc,test106=148/318=0.4654); R错用SkillOpt父本b6e74a10(违反Agent-B§3); 无Evolver二次演化; Evolver-AR需新建.

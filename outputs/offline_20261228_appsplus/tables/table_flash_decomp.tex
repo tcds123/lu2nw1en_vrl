@@ -1,0 +1,17 @@
+\begin{table}[t]\centering\scriptsize
+\caption{Historical Flash APPS-Plus (D5 judging, 2765 items) gain decomposition by task interface. class\_solution / fn\_style under D5 measure class/function implementation correctness; stdin = 2474 standard items.}
+\begin{tabular}{llrrrrrll}\toprule
+Comparison & Interface & $n$ & a\_only & b\_only & Net & $\Delta$ & 95\% CI & McNemar $p$ \\ \midrule
+Evolved $-$ S0 & class\_solution (260) & 260 & 88 & 1 & +87 & +33.46 pp & [+27.69, +39.23] & 2.9e-25 \\
+Evolved $-$ S0 & fn\_style (31) & 31 & 2 & 2 & +0 & +0.00 pp & [-12.90, +12.90] & 1 \\
+Evolved $-$ S0 & stdin (2474) & 2474 & 185 & 198 & -13 & -0.53 pp & [-2.06, +1.09] & 0.54 \\
+Evolved $-$ S0 & all (2765) & 2765 & 275 & 201 & +74 & +2.68 pp & [+1.16, +4.23] & 0.0008 \\
+Evolved $-$ SkillOpt & class\_solution (260) & 260 & 105 & 1 & +104 & +40.00 pp & [+34.23, +46.15] & 2.6e-30 \\
+Evolved $-$ SkillOpt & fn\_style (31) & 31 & 5 & 1 & +4 & +12.90 pp & [+0.00, +29.03] & 0.22 \\
+Evolved $-$ SkillOpt & stdin (2474) & 2474 & 189 & 176 & +13 & +0.53 pp & [-0.97, +2.02] & 0.53 \\
+Evolved $-$ SkillOpt & all (2765) & 2765 & 299 & 178 & +121 & +4.38 pp & [+2.82, +5.90] & 3.3e-08 \\
+S0 $-$ SkillOpt & class\_solution (260) & 260 & 24 & 7 & +17 & +6.54 pp & [+2.69, +10.77] & 0.0033 \\
+S0 $-$ SkillOpt & fn\_style (31) & 31 & 5 & 1 & +4 & +12.90 pp & [+0.00, +29.03] & 0.22 \\
+S0 $-$ SkillOpt & stdin (2474) & 2474 & 186 & 160 & +26 & +1.05 pp & [-0.44, +2.55] & 0.18 \\
+S0 $-$ SkillOpt & all (2765) & 2765 & 215 & 168 & +47 & +1.70 pp & [+0.36, +3.07] & 0.019 \\
+\bottomrule\end{tabular}\end{table}

@@ -1,0 +1,20 @@
+{
+ "qid": "3740",
+ "kind": "fn_style",
+ "name": "converter",
+ "n_cases": 3,
+ "question_head": "def converter(n, decimals=0, base=pi):\\n\t    \"\"\"I started this as a joke among friends, telling that converting numbers to other integer bases is for n00bs, while an actual coder at least converts numb",
+ "ref_official": {
+  "hard": 0,
+  "pass_rate": 0.0,
+  "err": "stdout mismatch:\n--- got ---\n\n--- want ---\n['\"5.5\"']"
+ },
+ "ref_fncall": {
+  "fn_pass": 0,
+  "fn_total": 3,
+  "fn_hard": 0,
+  "fn_err": "NameError: name 'json' is not defined"
+ },
+ "stdin_head": "[5.5, 1, 10]",
+ "stdout_head": "['\"5.5\"']"
+}

@@ -1,0 +1,71 @@
+{
+ "qid": "244",
+ "category": "protect",
+ "question": "def kTSEi():\n    \"\"\"Chef Zidane likes the number 9. He has a number N, and he wants to turn it into a multiple of 9. He cannot add or remove digits, and he can only change one digit at a time. The only allowed operation is to increment or decrement a digit by one, and doing this takes exactly one second. Note that he cannot increase a digit 9 or decrease a digit 0, and the resulting number must not contain any leading zeroes unless N has a single digit.\n\nChef Zidane wants to know the minimum amount of time (in seconds) needed to accomplish this. Please help him, before his kitchen gets overwhelmed with mist!\n\n-----Input-----\nThe first line of the input contains an integer T denoting the number of test cases. The description of T test cases follows.\nEach test case consists of one line containing a single positive integer N.\n\n-----Output-----\nFor each test case, output a single line containing the answer.\n\n-----Constraints-----\n- 1 ≤ T ≤ 105\n- 1 ≤ N ≤ 10105\n- N will not contain leading zeroes.\n- Each test file is at most 3Mb in size.\n\n-----Example-----\nInput:4\n1989\n86236\n90210\n99999999999999999999999999999999999999988\n\nOutput:0\n2\n3\n2\n\n-----Explanation-----\nExample case 1. 1989 is already divisible by 9, so no operations are needed to be performed.\nExample case 2. 86236 can be turned into a multiple of 9 by incrementing the first and third digit (from the left), to get 96336. This takes 2 seconds.\nExample case 3. 90210 can be turned into a multiple of 9 by decrementing the third digit twice and the fourth digit once, to get 90000. This takes 3 seconds.\n    \"\"\"\n\ndef kTSEi():",
+ "parent": {
+  "hard": 1,
+  "soft": 1.0,
+  "finish": "stop",
+  "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        s = data[i].decode('ascii')\n        n = len(s)\n        digits = [ord(c) - 48 for c in s]\n        total = sum(digits)\n        r = total % 9\n        \n        if r == 0:\n            out.append(\"0\")\n            continue\n        \n        # Cost to make digit d become value v (0 <= v <= 9)\n        # cost = abs(d - v)\n        # We want to change the sum by delta = v - d.\n        # delta can range from -d to 9 - d.\n        \n        # We need to find the minimum cost to achieve a total change in sum that is congruent to -r mod 9.\n        # Let target_delta = -r + 9 * k for some integer k.\n        # Since each digit can change its contribution by at most 9 (from -9 to +9),\n        # and we only care about the sum modulo 9, we can restrict target_delta to:\n        #   -r (if r != 0, this is negative, meaning we decrease the sum)\n        #   9 - r (this is positive, meaning we increase the sum)\n        # Any larger multiple of 9 would require changing a digit by more than 9, which is impossible.\n        \n        dec_target = -r          # we want to decrease the sum by r\n        inc_target = 9 - r       # we want to increase the sum by 9 - r\n        \n        # For the decrease path, we need to select a subset of digits to decrease.\n        # The sum of their decreases must be exactly r.\n        # The cost is the sum of the decrease amounts.\n        # To minimize cost, we should greedily pick digits that can be decreased by the largest amounts first.\n        # This is because decreasing a digit by x costs x, and contributes x to the required sum r.\n        # The \"efficiency\" (contribution per unit cost) is always 1, so we just want to minimize the number of operations.\n        # Wait, the cost IS the sum of decreases, which equals r if we can exactly achieve it.\n        # So the cost for the decrease path is exactly r, IF it's possible to achieve a total decrease of r.\n        # It's possible if the sum of all possible decreases (sum of all digit values) >= r.\n        \n        # For the increase path, we need to select a subset of digits to increase.\n        # The sum of their increases must be exactly 9 - r.\n        # The cost is the sum of the increase amounts, which equals 9 - r if achievable.\n        # It's possible if the sum of all possible increases (sum of (9 - d) for all d) >= 9 - r.\n        \n        # However, there are constraints:\n        # 1. No leading zeroes (unless n == 1).\n        # 2. We cannot increase a 9 or decrease a 0.\n        \n        # Let's re-evaluate. The cost is indeed the sum of absolute changes.\n        # If we only decrease, cost = r. If we only increase, cost = 9 - r.\n        # But we might need to mix increases and decreases if one path is blocked.\n        # Or, a single digit might need to change by more than r if we can't split it.\n        # Act\n...[truncated 17088 chars; full text in source journal]",
+  "code_chars": 20088,
+  "usage": {
+   "completion_tokens": 6193,
+   "prompt_tokens": 1360,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 7553
+  }
+ },
+ "variants": [
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "Looking at this problem, I need to find the minimum cost to make a number divisible by 9 by incrementing/decrementing digits (cost 1 per unit change), with constraints:\n- Can't increase 9 or decrease 0\n- No leading zeros (unless single digit)\n\n**Key insight**: A number is divisible by 9 iff its digit sum is divisible by 9. If current sum mod 9 is `r`, I need to change the sum by `delta = (9-r) mod 9` (where delta=0 means already divisible).\n\n**Hand-trace sample 2** (86236): sum=25, r=7, delta=2. Increment digit 8→9 (cost 1, can't go to 10) and increment digit 2→3 (cost 1). Total=2. ✓\n\n**Hand-trace sample 3** (90210): sum=12, r=3, delta=6. Decrement 2→0 (cost 2) and decrement 1→0 (cost 1). Total=3. ✓ (Note: delta=6 but we can achieve it with cost 3 by decrementing, since 6≡-3 mod 9)\n\n**Algorithm**: For each digit, compute the cost to change it by +1,+2,...,+8 and -1,-2,...,-8 (respecting boundaries). For each target delta d in 1..8, find minimum cost to achieve sum change ≡ d (mod 9). This is a shortest-path problem on 9 states using Dijkstra, where each digit offers 9 possible moves (including staying).\n\n**STOP**: Do NOT greedily pick the cheapest single digit modification. The optimal might combine multiple digits (like sample 2 and 3). Must use Dijkstra over mod-9 states.\n\n**Complexity**: O(T × |N| × 9 × log(9)) which is fine for 3Mb input.\n\n```python\nimport sys\nimport heapq\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int\n...[truncated 1595 chars; full text in source journal]",
+   "code_chars": 3095,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0,
+   "delta": 1.0,
+   "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        s = data[i].decode('ascii')\n        n = len(s)\n        digits = [ord(c) - 48 for c in s]\n        total = sum(digits)\n        r = total % 9\n        if r == 0:\n            out.append('0')\n            continue\n        # cost to make divisible by 9 by only decrementing\n        dec_cost = r\n        # cost to make divisible by 9 by only incrementing\n        inc_cost = 9 - r\n        if n == 1:\n            out.append(str(min(dec_cost, inc_cost)))\n            continue\n        # For multi-digit numbers, check if we can achieve inc_cost\n        # by incrementing a non-leading digit that is not 9.\n        # If not, we must increment the leading digit (if not 9) costing inc_cost + 1.\n        # Otherwise, inc_cost is impossible, so answer is dec_cost.\n        can_inc_non_lead = False\n        for j in range(1, n):\n            if digits[j] != 9:\n                can_inc_non_lead = True\n                break\n        if can_inc_non_lead:\n            best_inc = inc_cost\n        elif digits[0] != 9:\n            best_inc = inc_cost + 1\n        else:\n            best_inc = float('inf')\n        out.append(str(min(dec_cost, best_inc)))\n    sys.stdout.write('\\n'.join(out))\n\nsolve()\n```",
+   "code_chars": 1360,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 3,
+   "hard": 1,
+   "pass": 1.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/244/-",
+  "variant_calls": [
+   "A0fix/2/train/244/1",
+   "A0fix/2/train/244/0"
+  ]
+ }
+}

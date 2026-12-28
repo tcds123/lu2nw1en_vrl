@@ -1,0 +1,273 @@
+{
+ "arm": "A0",
+ "rounds": 2,
+ "round_summary": [
+  {
+   "round": 1,
+   "accepted": false,
+   "net": -1,
+   "rescues": 35,
+   "true_regressions": 36,
+   "best": 0,
+   "n_items": 70,
+   "parent_states": {
+    "current_fail": 49,
+    "current_pass": 21
+   },
+   "rescue_slots": 82,
+   "q_with_rescue": 35,
+   "committed_sha": "607686d272ae"
+  },
+  {
+   "round": 2,
+   "accepted": true,
+   "net": 21,
+   "rescues": 50,
+   "true_regressions": 29,
+   "best": 21,
+   "n_items": 70,
+   "parent_states": {
+    "current_fail": 51,
+    "current_pass": 19
+   },
+   "rescue_slots": 99,
+   "q_with_rescue": 40,
+   "committed_sha": "399d041c7d33"
+  }
+ ],
+ "distill": {
+  "1": {
+   "items": 3,
+   "concrete": 3,
+   "qids": 1,
+   "rollout_delta_pos": 140,
+   "rollout_delta_zero": 140,
+   "rollout_n": 280
+  },
+  "2": {
+   "items": 3,
+   "concrete": 3,
+   "qids": 1,
+   "rollout_delta_pos": 158,
+   "rollout_delta_zero": 122,
+   "rollout_n": 280
+  }
+ },
+ "merge": {
+  "1": {
+   "base": {
+    "finish": "length",
+    "content_len": 9930,
+    "has_close_tag": false,
+    "n_tags": 8,
+    "extracted_len": 9930,
+    "extracted_items": 8
+   },
+   "-#c2": {
+    "finish": "stop",
+    "content_len": 15614,
+    "has_close_tag": true,
+    "n_tags": 12,
+    "extracted_len": 15587,
+    "extracted_items": 12
+   }
+  },
+  "2": {
+   "base": {
+    "finish": "length",
+    "content_len": 10058,
+    "has_close_tag": false,
+    "n_tags": 8,
+    "extracted_len": 10058,
+    "extracted_items": 8
+   },
+   "-#c2": {
+    "finish": "stop",
+    "content_len": 15614,
+    "has_close_tag": true,
+    "n_tags": 12,
+    "extracted_len": 15587,
+    "extracted_items": 12
+   }
+  }
+ },
+ "pool_equal_round1_round2": true,
+ "composed": {
+  "1": [
+   {
+    "len": 2941,
+    "finish": "stop"
+   }
+  ],
+  "2": [
+   {
+    "len": 3526,
+    "finish": "stop"
+   }
+  ]
+ },
+ "coverage": {
+  "1": {
+   "used_pool_items": 0,
+   "composed_len": 2941,
+   "coverage": []
+  },
+  "2": {
+   "used_pool_items": 12,
+   "composed_len": 3526,
+   "coverage": [
+    {
+     "title": "Mandatory Pre-Coding Hand-Trace of Sample I/O",
+     "frac_bigrams_in_skill": 0.13333333333333333,
+     "title_in_skill": false
+    },
+    {
+     "title": "Match I/O Paradigm to Execution Environment",
+     "frac_bigrams_in_skill": 0.04597701149425287,
+     "title_in_skill": false
+    },
+    {
+     "title": "Constraint-Aware Complexity Verification",
+     "frac_bigrams_in_skill": 0.1797752808988764,
+     "title_in_skill": false
+    },
+    {
+     "title": "Explicit Output Format and Indexing Disambiguation",
+     "frac_bigrams_in_skill": 0.14814814814814814,
+     "title_in_skill": false
+    },
+    {
+     "title": "Explicit Invariant and Predicate Articulation",
+     "frac_bigrams_in_skill": 0.11392405063291139,
+     "title_in_skill": false
+    },
+    {
+     "title": "Explicit Edge Case and Degenerate Guard Specification",
+     "frac_bigrams_in_skill": 0.08139534883720931,
+     "title_in_skill": false
+    },
+    {
+     "title": "Granular Modular Arithmetic and Type Safety",
+     "frac_bigrams_in_skill": 0.11904761904761904,
+     "title_in_skill": false
+    },
+    {
+     "title": "Prefer General Heuristics Over Problem-Specific Spoilers",
+     "frac_bigrams_in_skill": 0.05952380952380952,
+     "title_in_skill": false
+    },
+    {
+     "title": "Robust Token-Based Input Parsing",
+     "frac_bigrams_in_skill": 0.28888888888888886,
+     "title_in_skill": false
+    },
+    {
+     "title": "Explicit Anti-Pattern and Trap Warnings",
+     "frac_bigrams_in_skill": 0.13157894736842105,
+     "title_in_skill": false
+    },
+    {
+     "title": "Procedural Sub-Step Decomposition for Complex Logic",
+     "frac_bigrams_in_skill": 0.08333333333333333,
+     "title_in_skill": false
+    },
+    {
+     "title": "Mathematical Reduction and Closed-Form Mandate",
+     "frac_bigrams_in_skill": 0.10526315789473684,
+     "title_in_skill": true
+    }
+   ]
+  }
+ },
+ "stage_concrete": {
+  "r1_distill": {
+   "n": 3,
+   "concrete": 3
+  },
+  "r2_distill": {
+   "n": 3,
+   "concrete": 3
+  },
+  "r1_pool": {
+   "n": 12,
+   "concrete": 12
+  },
+  "r2_pool": {
+   "n": 12,
+   "concrete": 12
+  }
+ },
+ "committed_sections": {
+  "n": 9,
+  "n_with_code": 3
+ },
+ "concrete_item_fate": [
+  {
+   "round": 1,
+   "qid": "distill",
+   "title": "Embed Concrete Hand-Tracing of Sample I/O",
+   "n_backtick": 0,
+   "example_bigrams_in_pool": 19,
+   "example_bigrams_in_skill": 6,
+   "example_frac_pool": 0.311,
+   "example_frac_skill": 0.098,
+   "example_head": "\"Before writing any code, manually compute the answer for the smallest non-trivial cases using your planned formula. For ordered-triples-counting problems: Case"
+  },
+  {
+   "round": 1,
+   "qid": "distill",
+   "title": "Explicitly Enumerate Degenerate Sub-Cases and Edge Cases",
+   "n_backtick": 0,
+   "example_bigrams_in_pool": 6,
+   "example_bigrams_in_skill": 0,
+   "example_frac_pool": 0.14,
+   "example_frac_skill": 0.0,
+   "example_head": "\"Explicitly enumerate the degenerate sub-cases the formula must handle: If any two of N1, N2, N3 equal 1 and the third is also 1 -> answer is 0. If N1=1, N2=1, "
+  },
+  {
+   "round": 1,
+   "qid": "distill",
+   "title": "Warn Against Specific Algorithmic Anti-Patterns",
+   "n_backtick": 0,
+   "example_bigrams_in_pool": 23,
+   "example_bigrams_in_skill": 2,
+   "example_frac_pool": 0.418,
+   "example_frac_skill": 0.036,
+   "example_head": "\"Sign-error in inclusion-exclusion is the #1 failure mode here. Write the formula as: total − (pairs equal) + (all three equal), then expand each term to confir"
+  },
+  {
+   "round": 2,
+   "qid": "distill",
+   "title": "Explicit Floating-Point Output Formatting Constraints",
+   "n_backtick": 0,
+   "example_bigrams_in_pool": 6,
+   "example_bigrams_in_skill": 1,
+   "example_frac_pool": 0.167,
+   "example_frac_skill": 0.028,
+   "example_head": "\"For floating-point answers with a required precision (e.g., 1e-4), explicitly print with sufficient decimal places (e.g., 10 decimal places) to avoid truncatio"
+  },
+  {
+   "round": 2,
+   "qid": "distill",
+   "title": "Structured Execution Gates for Algorithm Verification",
+   "n_backtick": 0,
+   "example_bigrams_in_pool": 30,
+   "example_bigrams_in_skill": 5,
+   "example_frac_pool": 0.789,
+   "example_frac_skill": 0.132,
+   "example_head": "\"### Gate 1: Hand-Trace Sample I/O (Mandatory Pre-Coding). Before writing any code, manually compute the expected output for the provided samples using your pla"
+  },
+  {
+   "round": 2,
+   "qid": "distill",
+   "title": "Proactive 64-Bit Integer Overflow Guarding",
+   "n_backtick": 0,
+   "example_bigrams_in_pool": 6,
+   "example_bigrams_in_skill": 12,
+   "example_frac_pool": 0.261,
+   "example_frac_skill": 0.522,
+   "example_head": "\"Decide input types up front: integers vs floats vs strings. Cast once, reuse. Parse all integers as 64-bit to be safe against overflow.\""
+  }
+ ],
+ "pool_generality_words": 10
+}

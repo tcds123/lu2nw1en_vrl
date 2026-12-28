@@ -1,0 +1,71 @@
+{
+ "qid": "2162",
+ "category": "rescue",
+ "question": "def pELQd():\n    \"\"\"You are given a binary string $s$ (recall that a string is binary if each character is either $0$ or $1$).\n\nLet $f(t)$ be the decimal representation of integer $t$ written in binary form (possibly with leading zeroes). For example $f(011) = 3, f(00101) = 5, f(00001) = 1, f(10) = 2, f(000) = 0$ and $f(000100) = 4$.\n\nThe substring $s_{l}, s_{l+1}, \\dots , s_{r}$ is good if $r - l + 1 = f(s_l \\dots s_r)$.\n\nFor example string $s = 1011$ has $5$ good substrings: $s_1 \\dots s_1 = 1$, $s_3 \\dots s_3 = 1$, $s_4 \\dots s_4 = 1$, $s_1 \\dots s_2 = 10$ and $s_2 \\dots s_4 = 011$. \n\nYour task is to calculate the number of good substrings of string $s$.\n\nYou have to answer $t$ independent queries.\n\n\n-----Input-----\n\nThe first line contains one integer $t$ ($1 \\le t \\le 1000$) — the number of queries.\n\nThe only line of each query contains string $s$ ($1 \\le |s| \\le 2 \\cdot 10^5$), consisting of only digits $0$ and $1$.\n\nIt is guaranteed that $\\sum\\limits_{i=1}^{t} |s_i| \\le 2 \\cdot 10^5$.\n\n\n-----Output-----\n\nFor each query print one integer — the number of good substrings of string $s$.\n\n\n-----Example-----\nInput\n4\n0110\n0101\n00001000\n0001000\n\nOutput\n4\n3\n4\n3\n    \"\"\"\n\ndef pELQd():",
+ "parent": {
+  "hard": 0,
+  "soft": 0.0,
+  "finish": "stop",
+  "code": "For each starting position `i` where `s[i] == '1'`, the substring `s[i..j]` has value `2^(j-i) + (lower bits)`. Since the value grows exponentially, the length of any good substring is at most `log2(n) + 1 ≈ 18`. So for each `1`, we only check the next ~18 positions and verify if the length equals the binary value.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    t = int(data[0])\n    out = []\n    idx = 1\n    for _ in range(t):\n        s = data[idx].decode()\n        idx += 1\n        n = len(s)\n        ans = 0\n        max_len = n.bit_length() + 1\n        for i in range(n):\n            if s[i] == '0':\n                continue\n            val = 0\n            limit = min(n, i + max_len)\n            for j in range(i, limit):\n                val = (val << 1) | (1 if s[j] == '1' else 0)\n                length = j - i + 1\n                if val == length:\n                    ans += 1\n                elif val > max_len:\n                    break\n        out.append(str(ans))\n    sys.stdout.write('\\n'.join(out))\n\nsolve()\n```",
+  "code_chars": 1062,
+  "usage": {
+   "completion_tokens": 295,
+   "prompt_tokens": 1388,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 1683
+  }
+ },
+ "variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0,
+   "delta": 1.0,
+   "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        s = data[i]\n        n = len(s)\n        ans = 0\n        # For each ending position r, we look back at starting positions l.\n        # The value f(s[l..r]) grows exponentially with the number of '1's,\n        # so the valid length (r - l + 1) is at most ~18 for values <= 2*10^5.\n        # We iterate backwards from r, accumulating the binary value.\n        for r in range(n):\n            val = 0\n            # l goes from r down to max(0, r - 20)\n            for l in range(r, max(-1, r - 21), -1):\n                # s[l] is a byte, so we use arithmetic on integers directly\n                bit = s[l] - 48\n                if bit == 1:\n                    # The bit at position (r - l) contributes 2^(r-l)\n                    val += 1 << (r - l)\n                length = r - l + 1\n                if val == length:\n                    ans += 1\n                # If value exceeds maximum possible length, no point continuing\n                # Since max length is n, and val grows fast, we can break early\n                if val > n:\n                    break\n        out.append(str(ans))\n    sys.stdout.write('\\n'.join(out))\n\nsolve()\n```",
+   "code_chars": 1285,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "A good substring has length equal to its binary value. Single `1`s always count (value 1, length 1). For longer substrings, the value grows exponentially, so the valid length is bounded by ~log2(N). We iterate from each starting `1`, accumulate the binary value, and count matches where value equals length. Leading zeros before a `1` are handled by tracking the distance to the previous `1`.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    t = int(data[0])\n    out = []\n    for i in range(1, t + 1):\n        s = data[i]\n        n = len(s)\n        ans = 0\n        prev_one = -1\n        for j in range(n):\n            if s[j] == 49:  # '1'\n                if prev_one != -1:\n                    ans += 1\n                val = 1\n                length = 1\n                k = j + 1\n                while k < n and val <= n:\n                    val = val * 2 + (s[k] - 48)\n                    length += 1\n                    if val == length:\n                        ans += 1\n                    k += 1\n                prev_one = j\n            else:\n                if prev_one != -1:\n                    zeros = j - prev_one\n                    val = 1\n                    length = 1 + zeros\n                    if val == length:\n                        ans += 1\n                    k = j + 1\n                    while k < n and val <= n:\n                        val = val * 2 + (s[k] - 48)\n                        length += 1\n                        if val == length\n...[truncated 148 chars; full text in source journal]",
+   "code_chars": 1648,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 2,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 3,
+   "hard": 0,
+   "pass": 0.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/2162/-",
+  "variant_calls": [
+   "A0fix/2/train/2162/0",
+   "A0fix/2/train/2162/1"
+  ]
+ }
+}

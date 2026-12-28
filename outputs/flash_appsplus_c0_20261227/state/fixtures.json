@@ -1,0 +1,156 @@
+{
+ "n": 15,
+ "all_ok": true,
+ "cases": [
+  {
+   "name": "class_correct",
+   "qid": "6809",
+   "shape": "class_solution",
+   "expect_hard": 1,
+   "hard": 1,
+   "ok": true,
+   "reason": "",
+   "route": "fn_call"
+  },
+  {
+   "name": "class_wrong_value",
+   "qid": "6809",
+   "shape": "class_solution",
+   "expect_hard": 0,
+   "hard": 0,
+   "ok": true,
+   "reason": "rc=0 out={\"ok\": true, \"repr\": \"4\"}",
+   "route": "fn_call"
+  },
+  {
+   "name": "class_stdin_style",
+   "qid": "6809",
+   "shape": "class_solution",
+   "expect_hard": 0,
+   "hard": 0,
+   "ok": true,
+   "reason": "no Solution class",
+   "route": "fn_call"
+  },
+  {
+   "name": "class_quoted_args",
+   "qid": "1626",
+   "shape": "class_solution",
+   "expect_hard": 1,
+   "hard": 1,
+   "ok": true,
+   "reason": "",
+   "route": "fn_call"
+  },
+  {
+   "name": "class_bool_strict",
+   "qid": "2126",
+   "shape": "class_solution",
+   "expect_hard": 1,
+   "hard": 1,
+   "ok": true,
+   "reason": "",
+   "route": "fn_call"
+  },
+  {
+   "name": "class_bool_int_not_bool",
+   "qid": "2126",
+   "shape": "class_solution",
+   "expect_hard": 0,
+   "hard": 0,
+   "ok": true,
+   "reason": "rc=0 out={\"ok\": true, \"repr\": \"0\"}",
+   "route": "fn_call"
+  },
+  {
+   "name": "fn_correct",
+   "qid": "954",
+   "shape": "fn_style",
+   "expect_hard": 1,
+   "hard": 1,
+   "ok": true,
+   "reason": "",
+   "route": "fn_call"
+  },
+  {
+   "name": "fn_wrong",
+   "qid": "954",
+   "shape": "fn_style",
+   "expect_hard": 0,
+   "hard": 0,
+   "ok": true,
+   "reason": "rc=0 out={\"ok\": true, \"repr\": \"0\"}",
+   "route": "fn_call"
+  },
+  {
+   "name": "fn_extract_failure_empty",
+   "qid": "954",
+   "shape": "fn_style",
+   "expect_hard": 0,
+   "hard": 0,
+   "ok": true,
+   "reason": "empty",
+   "route": "fn_call"
+  },
+  {
+   "name": "fn_syntax_error",
+   "qid": "954",
+   "shape": "fn_style",
+   "expect_hard": 0,
+   "hard": 0,
+   "ok": true,
+   "reason": "syntax:'(' was never closed",
+   "route": "fn_call"
+  },
+  {
+   "name": "fn_timeout",
+   "qid": "954",
+   "shape": "fn_style",
+   "expect_hard": 0,
+   "hard": 0,
+   "ok": true,
+   "reason": "timeout",
+   "route": "fn_call"
+  },
+  {
+   "name": "fn_prose_around_code",
+   "qid": "954",
+   "shape": "fn_style",
+   "expect_hard": 1,
+   "hard": 1,
+   "ok": true,
+   "reason": "",
+   "route": "fn_call"
+  },
+  {
+   "name": "stdin_wrong",
+   "qid": "2801",
+   "shape": "stdin",
+   "expect_hard": 0,
+   "hard": 0,
+   "ok": true,
+   "reason": "stdout mismatch:\n--- got ---\n0\n--- want ---\n2\n1",
+   "route": "stdin"
+  },
+  {
+   "name": "stdin_extra_output",
+   "qid": "2801",
+   "shape": "stdin",
+   "expect_hard": 0,
+   "hard": 0,
+   "ok": true,
+   "reason": "stdout mismatch:\n--- got ---\n2\n1\nextra\n--- want ---\n2\n1",
+   "route": "stdin"
+  },
+  {
+   "name": "stdin_empty",
+   "qid": "2801",
+   "shape": "stdin",
+   "expect_hard": null,
+   "hard": null,
+   "ok": true,
+   "reason": "EmptyCode: extraction failed",
+   "route": "stdin"
+  }
+ ]
+}

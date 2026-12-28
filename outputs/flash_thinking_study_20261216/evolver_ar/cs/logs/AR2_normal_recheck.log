@@ -1,0 +1,14 @@
+[flash-thinking-patch] installed (thinking=on, stream=True)
+[unified-eval] EVAL_TEMP=0.3 (显式设置)
+[unified-eval] arm=AR2_normal_recheck budget=32768 k=3 split=val n=53 skill=7466c workers=12
+[unified-eval] items 白名单: 26 ids → 匹配 26 题
+[unified-eval] TARGET_CONFIG.max_tokens=32768 use_max_completion_tokens=True
+[unified-eval] AR2_normal_recheck/32768 1/26 202512:37 pass=1.00 trunc=False ct=3173 124s
+[unified-eval] AR2_normal_recheck/32768 2/26 202601:24 pass=0.67 trunc=False ct=51131 1051s
+[unified-eval] AR2_normal_recheck/32768 3/26 202602:46 pass=1.00 trunc=False ct=35108 1052s
+[unified-eval] AR2_normal_recheck/32768 4/26 202512:21 pass=0.00 trunc=False ct=36980 1143s
+[unified-eval] AR2_normal_recheck/32768 5/26 202602:16 pass=1.00 trunc=False ct=38628 1237s
+[unified-eval] AR2_normal_recheck/32768 10/26 202602:41 pass=0.00 trunc=False ct=65106 1825s
+[unified-eval] AR2_normal_recheck/32768 20/26 202601:3 pass=0.33 trunc=False ct=48681 2432s
+
+[unified-eval] DONE arm=AR2_normal_recheck budget=32768 n=26 mean_pass=0.4744 any_pass=16 trunc=3/26(11.54%) infra_fail=0 total_ct=1227692 mean_ct=47219 wall=3201s

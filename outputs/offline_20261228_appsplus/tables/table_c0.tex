@@ -1,0 +1,14 @@
+\begin{table}[t]\centering\small
+\caption{GLM A0fix-AR1 paired comparisons under the original official protocol and the C0 protocol (official for 2474 stdin items; harness\_v2 fn-call evaluation for 291 non-stdin items). Four cells: a\_only = AR1 pass / baseline fail; b\_only = baseline pass / AR1 fail. Paired bootstrap 95\% CI (10000 resamples, seed 42); exact two-sided McNemar.}\label{tab:c0-final}
+\begin{tabular}{llrrrrrrrll}\toprule
+Protocol & Pair & $n$ & AR1 & Base & a\_only & b\_only & Net & $\Delta$ & 95\% CI & McNemar $p$ \\
+\midrule
+orig & AR1-S0 & 2765 & 1728 & 1607 & 331 & 210 & +121 & +4.38 pp & [+2.75, +5.97] & 2.2e-7 \\
+orig & AR1-A0 & 2765 & 1728 & 1657 & 307 & 236 & +71 & +2.57 pp & [+0.94, +4.27] & 0.0026 \\
+orig & AR1-A0fix & 2765 & 1728 & 1705 & 266 & 243 & +23 & +0.83 pp & [-0.80, +2.46] & 0.3295 \\
+orig & AR1-SkillOpt & 2764 & 1727 & 1888 & 182 & 343 & -161 & -5.82 pp & [-7.45, -4.23] & 2.0e-12 \\
+c0 & AR1-S0 & 2765 & 1768 & 1626 & 359 & 217 & +142 & +5.14 pp & [+3.44, +6.80] & 3.5e-9 \\
+c0 & AR1-A0 & 2765 & 1768 & 1670 & 337 & 239 & +98 & +3.54 pp & [+1.84, +5.24] & 5.1e-5 \\
+c0 & AR1-A0fix & 2765 & 1768 & 1723 & 296 & 251 & +45 & +1.63 pp & [-0.04, +3.29] & 0.0598 \\
+c0 & AR1-SkillOpt & 2764 & 1767 & 1891 & 221 & 345 & -124 & -4.49 pp & [-6.15, -2.82] & 2.1e-7 \\
+\bottomrule\end{tabular}\end{table}

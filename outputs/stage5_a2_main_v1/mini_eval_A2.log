@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/data/zhuldz/lunwen/scripts/stage5_agent_a/mini_eval_parallel.py", line 134, in <module>
+    main()
+  File "/data/zhuldz/lunwen/scripts/stage5_agent_a/mini_eval_parallel.py", line 130, in main
+    run_eval(a.skill, a.subset, a.out_root, a.name, a.workers)
+  File "/data/zhuldz/lunwen/scripts/stage5_agent_a/mini_eval_parallel.py", line 74, in run_eval
+    with R.locked(db):
+  File "/usr/lib/python3.10/contextlib.py", line 135, in __enter__
+    return next(self.gen)
+  File "/data/zhuldz/lunwen/scripts/stage5_run.py", line 250, in locked
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable

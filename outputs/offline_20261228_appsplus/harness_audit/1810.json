@@ -1,0 +1,20 @@
+{
+ "qid": "1810",
+ "kind": "fn_style",
+ "name": "traverse_TCP_states",
+ "n_cases": 3,
+ "question_head": "def traverse_TCP_states(events):\\n\t    \"\"\"Automatons, or Finite State Machines (FSM), are extremely useful to programmers when it comes to software design. You will be given a simplistic version of an ",
+ "ref_official": {
+  "hard": 0,
+  "pass_rate": 0.0,
+  "err": "stdout mismatch:\n--- got ---\n\n--- want ---\n['\"FIN_WAIT_1\"']"
+ },
+ "ref_fncall": {
+  "fn_pass": 0,
+  "fn_total": 3,
+  "fn_hard": 0,
+  "fn_err": "NameError: name 'json' is not defined"
+ },
+ "stdin_head": "[['APP_ACTIVE_OPEN', 'RCV_SYN_ACK', 'APP_CLOSE']]",
+ "stdout_head": "['\"FIN_WAIT_1\"']"
+}

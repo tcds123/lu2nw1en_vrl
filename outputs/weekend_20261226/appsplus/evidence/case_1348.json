@@ -1,0 +1,71 @@
+{
+ "qid": "1348",
+ "category": "hard",
+ "question": "class Solution:\n    def letterCombinations(self, digits: str) -> List[str]:\n            \"\"\"Given a string containing digits from 2-9 inclusive, return all possible letter combinations that the number could represent.\n\nA mapping of digit to letters (just like on the telephone buttons) is given below. Note that 1 does not map to any letters.\n\n\n\nExample:\n\n\nInput: \"23\"\nOutput: [\"ad\", \"ae\", \"af\", \"bd\", \"be\", \"bf\", \"cd\", \"ce\", \"cf\"].\n\n\nNote:\n\nAlthough the above answer is in lexicographical order, your answer could be in any order you want.\n    \"\"\"\n\nclass Solution:\n    def letterCombinations(self, digits: str) -> List[str]:",
+ "parent": {
+  "hard": 0,
+  "soft": 0.0,
+  "finish": "stop",
+  "code": "```python\nimport sys\n\ndef letterCombinations(digits: str):\n    if not digits:\n        return []\n    mapping = {\n        '2': 'abc', '3': 'def', '4': 'ghi', '5': 'jkl',\n        '6': 'mno', '7': 'pqrs', '8': 'tuv', '9': 'wxyz'\n    }\n    result = []\n    n = len(digits)\n    def backtrack(index, current):\n        if index == n:\n            result.append(current)\n            return\n        for ch in mapping[digits[index]]:\n            backtrack(index + 1, current + ch)\n    backtrack(0, \"\")\n    return result\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        print(\"[]\")\n        return\n    digits = data[0]\n    ans = letterCombinations(digits)\n    if not ans:\n        print(\"[]\")\n    else:\n        print(\"[\" + \", \".join('\"' + s + '\"' for s in ans) + \"]\")\n\nif __name__ == \"__main__\":\n    main()\n```",
+  "code_chars": 819,
+  "usage": {
+   "completion_tokens": 232,
+   "prompt_tokens": 1102,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 1334
+  }
+ },
+ "variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "```python\nimport sys\nfrom typing import List\n\n\nclass Solution:\n    def letterCombinations(self, digits: str) -> List[str]:\n        if not digits:\n            return []\n\n        mapping = {\n            '2': 'abc',\n            '3': 'def',\n            '4': 'ghi',\n            '5': 'jkl',\n            '6': 'mno',\n            '7': 'pqrs',\n            '8': 'tuv',\n            '9': 'wxyz',\n        }\n\n        result = []\n        n = len(digits)\n\n        def backtrack(index: int, current: List[str]) -> None:\n            if index == n:\n                result.append(''.join(current))\n                return\n            for ch in mapping[digits[index]]:\n                current.append(ch)\n                backtrack(index + 1, current)\n                current.pop()\n\n        backtrack(0, [])\n        return result\n\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read()\n    digits = data.strip()\n    print(Solution().letterCombinations(digits))\n```",
+   "code_chars": 940,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "```python\nimport sys\nfrom typing import List\n\nclass Solution:\n    def letterCombinations(self, digits: str) -> List[str]:\n        if not digits:\n            return []\n        mapping = {\n            '2': 'abc', '3': 'def', '4': 'ghi', '5': 'jkl',\n            '6': 'mno', '7': 'pqrs', '8': 'tuv', '9': 'wxyz'\n        }\n        result = []\n        n = len(digits)\n        def backtrack(idx, current):\n            if idx == n:\n                result.append(''.join(current))\n                return\n            for ch in mapping[digits[idx]]:\n                current.append(ch)\n                backtrack(idx + 1, current)\n                current.pop()\n        backtrack(0, [])\n        return result\n\nif __name__ == \"__main__\":\n    data = sys.stdin.read().strip()\n    sol = Solution()\n    ans = sol.letterCombinations(data)\n    print(ans)\n```",
+   "code_chars": 837,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 3,
+   "hard": 0,
+   "pass": 0.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/1348/-",
+  "variant_calls": [
+   "A0fix/2/train/1348/0",
+   "A0fix/2/train/1348/1"
+  ]
+ }
+}

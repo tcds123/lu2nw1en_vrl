@@ -1,0 +1,9 @@
+The condition defines a bipartite matching between quadratic residues (including \(0\)) and quadratic non-residues (including \(c\)). A matching with pairwise distinct lengths must use the edge to \(c\) of length \(0\) and all finite lengths \(1,\dots,(p-1)/2\).
+
+- A fails because translating the partner of \(c\) through all \(t\in\mathbb F_p\) cannot keep it a quadratic residue for every \(t\).
+- B fails for small primes such as \(p=5\), where repeated lengths can occur.
+- C fails already for \(p=5\): \(c\) can be matched to \(1\) in a distinct-length matching.
+- D is the strongest valid existence statement: such a distinct-length matching exists for every odd prime \(p\).
+- E is strictly weaker than D.
+
+<answer>D</answer>

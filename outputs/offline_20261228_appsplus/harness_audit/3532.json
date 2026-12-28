@@ -1,0 +1,20 @@
+{
+ "qid": "3532",
+ "kind": "fn_style",
+ "name": "to_chinese_numeral",
+ "n_cases": 3,
+ "question_head": "def to_chinese_numeral(n):\\n\t    \"\"\"Create a function that takes a Number as its argument and returns a Chinese numeral string. You don't need to validate the input argument, it will always be a Number",
+ "ref_official": {
+  "hard": 0,
+  "pass_rate": 0.0,
+  "err": "stdout mismatch:\n--- got ---\n\n--- want ---\n['\"一万零三百零六\"']"
+ },
+ "ref_fncall": {
+  "fn_pass": 0,
+  "fn_total": 3,
+  "fn_hard": 0,
+  "fn_err": "NameError: name 'json' is not defined"
+ },
+ "stdin_head": "[10306]",
+ "stdout_head": "['\"一万零三百零六\"']"
+}

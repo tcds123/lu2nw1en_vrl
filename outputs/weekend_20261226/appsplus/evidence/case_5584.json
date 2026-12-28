@@ -1,0 +1,58 @@
+{
+ "qid": "5584",
+ "category": "rescue",
+ "question": "def ZYhkJ():\n    \"\"\"Sagheer is walking in the street when he comes to an intersection of two roads. Each road can be represented as two parts where each part has 3 lanes getting into the intersection (one for each direction) and 3 lanes getting out of the intersection, so we have 4 parts in total. Each part has 4 lights, one for each lane getting into the intersection (l — left, s — straight, r — right) and a light p for a pedestrian crossing.  [Image] \n\nAn accident is possible if a car can hit a pedestrian. This can happen if the light of a pedestrian crossing of some part and the light of a lane that can get to or from that same part are green at the same time.\n\nNow, Sagheer is monitoring the configuration of the traffic lights. Your task is to help him detect whether an accident is possible.\n\n\n-----Input-----\n\nThe input consists of four lines with each line describing a road part given in a counter-clockwise order.\n\nEach line contains four integers l, s, r, p — for the left, straight, right and pedestrian lights, respectively. The possible values are 0 for red light and 1 for green light.\n\n\n-----Output-----\n\nOn a single line, print \"YES\" if an accident is possible, and \"NO\" otherwise.\n\n\n-----Examples-----\nInput\n1 0 0 1\n0 1 0 0\n0 0 1 0\n0 0 0 1\n\nOutput\nYES\n\nInput\n0 1 1 0\n1 0 1 0\n1 1 0 0\n0 0 0 1\n\nOutput\nNO\n\nInput\n1 0 0 0\n0 0 0 1\n0 0 0 0\n1 0 1 0\n\nOutput\nNO\n\n\n\n-----Note-----\n\nIn the first example, some accidents are possible because cars of part 1 can hit pedestrians of parts 1 and 4. Also, cars of parts 2 and 3 can hit pedestrians of part 4.\n\nIn the second example, no car can pass the pedestrian crossing of part 4 which is the only green pedestrian light. So, no accident can occur.\n    \"\"\"\n\ndef ZYhkJ():",
+ "parent": {
+  "hard": 0,
+  "soft": 0.3333333333333333,
+  "finish": "stop",
+  "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    parts = []\n    idx = 0\n    for _ in range(4):\n        l, s, r, p = map(int, data[idx:idx+4])\n        parts.append((l, s, r, p))\n        idx += 4\n    \n    # For part i, the three car lights are l, s, r.\n    # l goes to part (i+3)%4, s goes to part (i+1)%4, r goes to part (i+2)%4.\n    # Accident if part i has a green car light AND the destination part has green pedestrian light.\n    # Also if part i has green pedestrian light AND a car light from some part j going to i is green.\n    # These are equivalent: for each i, check if any of its green car lights points to a part with green p.\n    \n    for i in range(4):\n        l, s, r, p = parts[i]\n        if l and parts[(i + 3) % 4][3]:\n            print(\"YES\")\n            return\n        if s and parts[(i + 1) % 4][3]:\n            print(\"YES\")\n            return\n        if r and parts[(i + 2) % 4][3]:\n            print(\"YES\")\n            return\n    \n    print(\"NO\")\n\nsolve()\n```",
+  "code_chars": 1048,
+  "usage": {
+   "completion_tokens": 310,
+   "prompt_tokens": 1430,
+   "total_tokens": 1740
+  }
+ },
+ "variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0,
+   "delta": 1.0,
+   "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    parts = []\n    idx = 0\n    for i in range(4):\n        l, s, r, p = int(data[idx]), int(data[idx+1]), int(data[idx+2]), int(data[idx+3])\n        parts.append((l, s, r, p))\n        idx += 4\n    \n    # For part i (0-indexed), the lane destinations are:\n    # left  -> (i + 3) % 4\n    # straight -> (i + 2) % 4\n    # right -> (i + 1) % 4\n    # A car from part i can hit a pedestrian on part j if:\n    #   - j is one of the destinations of i's green lanes, OR\n    #   - i == j and any of i's lanes is green (car starts on part i)\n    # So for each part j with p[j] == 1, check all parts i whose\n    # green lanes route into j, plus i == j.\n    \n    for j in range(4):\n        if parts[j][3] == 1:\n            # check part j itself\n            if parts[j][0] == 1 or parts[j][1] == 1 or parts[j][2] == 1:\n                print(\"YES\")\n                return\n            # check parts that route into j\n            # i such that (i+3)%4 == j  => i == (j+1)%4  (left lane)\n            i_left = (j + 1) % 4\n            if parts[i_left][0] == 1:\n                print(\"YES\")\n                return\n            # i such that (i+2)%4 == j  => i == (j+2)%4  (straight lane)\n            i_straight = (j + 2) % 4\n            if parts[i_straight][1] == 1:\n                print(\"YES\")\n                return\n            # i such that (i+1)%4 == j  => i == (j+3)%4  (right lane)\n            i_right = (j\n...[truncated 134 chars; full text in source journal]",
+   "code_chars": 1634,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 1,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 2,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 3,
+   "hard": 1,
+   "pass": 1.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/5584/-",
+  "variant_calls": [
+   "A0fix/2/train/5584/0"
+  ]
+ }
+}

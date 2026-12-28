@@ -1,0 +1,15 @@
+model,benchmark,pipeline,arm,skill_bytes,optimizer,test_n,metric,score
+GLM-5.2,APPS-Plus,Evolver(A0fix),S0,1811,baseline,2765,hard,0.5812
+GLM-5.2,APPS-Plus,Evolver(A0fix),A0,3565,Evolver,2765,hard,0.5993
+GLM-5.2,APPS-Plus,Evolver(A0fix),P(A0fix R1),3559,Evolver,2765,hard,0.6166
+GLM-5.2,APPS-Plus,Evolver(A0fix),AR1,5563,Evolver-AR,2765,hard,0.625
+GLM-5.2,APPS-Plus,SkillOpt,SkillOpt,17658,SkillOpt,2764,hard,0.6831
+DeepSeek-V4-Flash,LiveMathBench,Thinking 32K k=3,S0,1017,baseline,106,mean_pass,0.3553
+DeepSeek-V4-Flash,LiveMathBench,Thinking 32K k=3,Evolver,1791,Evolver,106,mean_pass,0.4654
+DeepSeek-V4-Flash,LiveMathBench,Thinking 32K k=3,"R(anti-override,exploratory)",12692,Evolver-from-skillopt,106,mean_pass,0.5629
+DeepSeek-V4-Flash,LiveMathBench,Thinking 32K k=3,SkillOpt,9037,SkillOpt,106,mean_pass,0.5252
+DeepSeek-V4-Pro,LiveMathBench,Thinking OFF 32K k=3,S0,1017,baseline,106,mean_pass,0.2987
+DeepSeek-V4-Pro,LiveMathBench,Thinking OFF 32K k=3,SkillOpt,8280,SkillOpt,106,mean_pass,0.5283
+DeepSeek-V4-Flash,LiveMathBench,Off 32K k=3,S0,1017,baseline,106,mean_pass,0.3931
+DeepSeek-V4-Flash,LiveMathBench,Off 32K k=3,Evolver,1791,Evolver,106,mean_pass,0.4371
+DeepSeek-V4-Flash,LiveMathBench,Off 32K k=3,SkillOpt,9037,SkillOpt,106,mean_pass,0.5189

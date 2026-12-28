@@ -1,0 +1,334 @@
+[2026-12-25T10:29:53Z] controller start pid=40493 workers=8
+[2026-12-25T10:29:53Z] RUN gate: /usr/bin/python3 /data/zhuldz/lunwen/scripts/weekend_appsplus.py gate --workers 8
+[gate] n=337 done=0 todo=337 workers=8
+Traceback (most recent call last):
+  File "/data/zhuldz/lunwen/scripts/weekend_appsplus.py", line 613, in <module>
+    main()
+  File "/data/zhuldz/lunwen/scripts/weekend_appsplus.py", line 601, in main
+    elif a.cmd == 'gate': run_gate(Path(a.cand), Path(a.out), workers=a.workers)
+  File "/data/zhuldz/lunwen/scripts/weekend_appsplus.py", line 425, in run_gate
+    qid, res = fut.result(); scores[qid] = res; done_n += 1
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+    return self.__get_result()
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.10/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/data/zhuldz/lunwen/scripts/weekend_appsplus.py", line 416, in one
+    qid = str(g['id']); it = items[qid]
+KeyError: '723'
+[2026-12-25T10:29:54Z] END gate: rc=1 wall=0s
+[2026-12-25T10:29:54Z] phase gate not done (attempt 1), backoff
+[2026-12-25T10:30:19Z] controller start pid=41970 workers=8
+[2026-12-25T10:30:19Z] RUN gate: /usr/bin/python3 /data/zhuldz/lunwen/scripts/weekend_appsplus.py gate --workers 8
+[gate] n=337 done=0 todo=337 workers=8
+[gate] 20/337 elapsed=165s
+[gate] 40/337 elapsed=339s
+[gate] 60/337 elapsed=510s
+[gate] 80/337 elapsed=638s
+[gate] 100/337 elapsed=801s
+[gate] 120/337 elapsed=937s
+[gate] 140/337 elapsed=1124s
+[gate] 160/337 elapsed=1272s
+[gate] 180/337 elapsed=1562s
+[gate] 200/337 elapsed=1770s
+[gate] 220/337 elapsed=2034s
+[gate] 240/337 elapsed=2246s
+[gate] 260/337 elapsed=2397s
+[gate] 280/337 elapsed=2554s
+[gate] 300/337 elapsed=2701s
+[gate] 320/337 elapsed=2853s
+[gate] 337/337 elapsed=3943s
+Traceback (most recent call last):
+  File "/data/zhuldz/lunwen/scripts/weekend_appsplus.py", line 620, in <module>
+    elif a.cmd == 'status': print(json.dumps(load_json(W / 'state.json', {}), ensure_ascii=False, indent=1)[:2000])
+  File "/data/zhuldz/lunwen/scripts/weekend_appsplus.py", line 608, in main
+    elif a.cmd == 'direct': cmd_direct(Path(a.ev), Path(a.out))
+  File "/data/zhuldz/lunwen/scripts/weekend_appsplus.py", line 440, in run_gate
+    update_state(gate={k: row[k] for k in ('n', 'hard_pass', 'rescues', 'regressions', 'uncertain', 'net', 'promoted', 'promoted_reason')})
+  File "/data/zhuldz/lunwen/scripts/weekend_appsplus.py", line 440, in <dictcomp>
+    update_state(gate={k: row[k] for k in ('n', 'hard_pass', 'rescues', 'regressions', 'uncertain', 'net', 'promoted', 'promoted_reason')})
+KeyError: 'promoted_reason'
+[2026-12-25T11:36:02Z] END gate: rc=1 wall=3943s
+[2026-12-25T11:36:02Z] phase gate not done (attempt 1), backoff
+[2026-12-25T11:37:02Z] phase gate DONE
+[2026-12-25T11:37:02Z] RUN mini559: /usr/bin/python3 /data/zhuldz/lunwen/scripts/weekend_appsplus.py mini --arm AR1 --subset mini_dev --skill /data/zhuldz/lunwen/outputs/weekend_20261226/appsplus/diagnosis/candidate_AR1.md --out /data/zhuldz/lunwen/outputs/weekend_20261226/appsplus/mini559/AR1 --workers 8
+[AR1] mini subset=mini_dev n=559 done=0 todo=559 workers=8
+[AR1] mini 25/559 elapsed=220s
+[AR1] mini 50/559 elapsed=394s
+[AR1] mini 75/559 elapsed=579s
+[AR1] mini 100/559 elapsed=773s
+[AR1] mini 125/559 elapsed=954s
+[AR1] mini 150/559 elapsed=1141s
+[AR1] mini 175/559 elapsed=1336s
+[AR1] mini 200/559 elapsed=1521s
+[AR1] mini 225/559 elapsed=1710s
+[AR1] mini 250/559 elapsed=1911s
+[AR1] mini 275/559 elapsed=2091s
+[AR1] mini 300/559 elapsed=2300s
+[AR1] mini 325/559 elapsed=2492s
+[AR1] mini 350/559 elapsed=2709s
+[AR1] mini 375/559 elapsed=2883s
+[AR1] mini 400/559 elapsed=3085s
+[AR1] mini 425/559 elapsed=3261s
+[AR1] mini 450/559 elapsed=3474s
+[AR1] mini 475/559 elapsed=3694s
+[AR1] mini 500/559 elapsed=3898s
+[AR1] mini 525/559 elapsed=4106s
+[AR1] mini 550/559 elapsed=4372s
+[AR1] mini 559/559 elapsed=5076s
+[AR1] mini done n=559 ok=559 hard=361 rate=0.6458
+[2026-12-25T13:01:38Z] END mini559: rc=0 wall=5076s
+[2026-12-25T13:01:38Z] phase mini559 DONE
+[2026-12-25T13:01:38Z] RUN select: /usr/bin/python3 /data/zhuldz/lunwen/scripts/weekend_appsplus.py select --gate /data/zhuldz/lunwen/outputs/weekend_20261226/appsplus/gate/gate_row.json --mini /data/zhuldz/lunwen/outputs/weekend_20261226/appsplus/mini559/AR1/result.json --out /data/zhuldz/lunwen/outputs/weekend_20261226/appsplus/selection.json
+{"winner": "AR1", "rule": "Gate promoted AND Mini559 361 > P 347", "tier": "mini_355_364_partial", "direct_eligible": false}
+[2026-12-25T13:01:38Z] END select: rc=0 wall=0s
+[2026-12-25T13:01:38Z] phase select DONE
+[2026-12-25T13:01:38Z] phase freeze DONE
+[AR1] mini subset=mini_verify n=241 done=0 todo=241 workers=8
+[AR1] mini 25/241 elapsed=199s
+[AR1] mini 50/241 elapsed=406s
+[AR1] mini 75/241 elapsed=615s
+[AR1] mini 100/241 elapsed=811s
+[AR1] mini 125/241 elapsed=1039s
+[AR1] mini 150/241 elapsed=1263s
+[AR1] mini 175/241 elapsed=1458s
+[AR1] mini 200/241 elapsed=1726s
+[AR1] mini 225/241 elapsed=1898s
+[AR1] mini 241/241 elapsed=2567s
+[AR1] mini done n=241 ok=241 hard=154 rate=0.6390
+[2026-12-25T13:44:25Z] phase verify241 DONE
+[AR1] test subset=test1965 n=1965 done=0 todo=1965 workers=8
+[AR1] test 25/1965 elapsed=236s
+[AR1] test 50/1965 elapsed=443s
+[AR1] test 75/1965 elapsed=647s
+[AR1] test 100/1965 elapsed=895s
+[AR1] test 125/1965 elapsed=1167s
+[AR1] test 150/1965 elapsed=1339s
+[AR1] test 175/1965 elapsed=1518s
+[AR1] test 200/1965 elapsed=1700s
+[AR1] test 225/1965 elapsed=1897s
+[AR1] test 250/1965 elapsed=2088s
+[AR1] test 275/1965 elapsed=2266s
+[AR1] test 300/1965 elapsed=2458s
+[AR1] test 325/1965 elapsed=2654s
+[AR1] test 350/1965 elapsed=2835s
+[AR1] test 375/1965 elapsed=3043s
+[AR1] test 400/1965 elapsed=3244s
+[AR1] test 425/1965 elapsed=3543s
+[AR1] test 450/1965 elapsed=3761s
+[AR1] test 475/1965 elapsed=3975s
+[AR1] test 500/1965 elapsed=4204s
+[AR1] test 525/1965 elapsed=4407s
+[AR1] test 550/1965 elapsed=4549s
+[AR1] test 575/1965 elapsed=4747s
+[AR1] test 600/1965 elapsed=4932s
+[AR1] test 625/1965 elapsed=5123s
+[AR1] test 650/1965 elapsed=5379s
+[AR1] test 675/1965 elapsed=5531s
+[AR1] test 700/1965 elapsed=5738s
+[AR1] test 725/1965 elapsed=5918s
+[AR1] test 750/1965 elapsed=6111s
+[AR1] test 775/1965 elapsed=6288s
+[AR1] test 800/1965 elapsed=6496s
+[AR1] test 825/1965 elapsed=6659s
+[AR1] test 850/1965 elapsed=6890s
+[AR1] test 875/1965 elapsed=7079s
+[AR1] test 900/1965 elapsed=7280s
+[AR1] test 925/1965 elapsed=7515s
+[AR1] test 950/1965 elapsed=7688s
+[AR1] test 975/1965 elapsed=7879s
+[AR1] test 1000/1965 elapsed=8067s
+[AR1] test 1025/1965 elapsed=8257s
+[AR1] test 1050/1965 elapsed=8433s
+[AR1] test 1075/1965 elapsed=8627s
+[AR1] test 1100/1965 elapsed=8831s
+[AR1] test 1125/1965 elapsed=9036s
+[AR1] test 1150/1965 elapsed=9231s
+[AR1] test 1175/1965 elapsed=9442s
+[AR1] test 1200/1965 elapsed=9634s
+[AR1] test 1225/1965 elapsed=9808s
+[AR1] test 1250/1965 elapsed=9985s
+[AR1] test 1275/1965 elapsed=10187s
+[AR1] test 1300/1965 elapsed=10391s
+[AR1] test 1325/1965 elapsed=10561s
+[AR1] test 1350/1965 elapsed=10755s
+[AR1] test 1375/1965 elapsed=10959s
+[AR1] test 1400/1965 elapsed=11140s
+[AR1] test 1425/1965 elapsed=11377s
+[AR1] test 1450/1965 elapsed=11581s
+[AR1] test 1475/1965 elapsed=11860s
+[AR1] test 1500/1965 elapsed=12094s
+[AR1] test 1525/1965 elapsed=12318s
+[AR1] test 1550/1965 elapsed=12507s
+[AR1] test 1575/1965 elapsed=12692s
+[AR1] test 1600/1965 elapsed=12895s
+[AR1] test 1625/1965 elapsed=13171s
+[AR1] test 1650/1965 elapsed=13373s
+[AR1] test 1675/1965 elapsed=13587s
+[AR1] test 1700/1965 elapsed=13809s
+[AR1] test 1725/1965 elapsed=14061s
+[AR1] test 1750/1965 elapsed=14289s
+[AR1] test 1775/1965 elapsed=14471s
+[AR1] test 1800/1965 elapsed=14731s
+[AR1] test 1825/1965 elapsed=14979s
+[AR1] test 1850/1965 elapsed=15165s
+[AR1] test 1875/1965 elapsed=15356s
+[AR1] test 1900/1965 elapsed=15555s
+[AR1] test 1925/1965 elapsed=15750s
+[AR1] test 1950/1965 elapsed=15989s
+[AR1] test 1965/1965 elapsed=16514s
+[AR1] test done n=1965 ok=1965 hard=1222 rate=0.6219
+[2026-12-25T18:19:40Z] EXC in test: TypeError: unsupported operand type(s) for +: 'PosixPath' and 'str'
+[2026-12-25T18:19:40Z] phase test not done (attempt 1), backoff
+[AR1r] test subset=test559rt n=559 done=0 todo=559 workers=8
+[AR1r] test 25/559 elapsed=207s
+[AR1r] test 50/559 elapsed=393s
+[AR1r] test 75/559 elapsed=574s
+[AR1r] test 100/559 elapsed=769s
+[AR1r] test 125/559 elapsed=964s
+[AR1r] test 150/559 elapsed=1161s
+[AR1r] test 175/559 elapsed=1334s
+[AR1r] test 200/559 elapsed=1512s
+[AR1r] test 225/559 elapsed=1713s
+[AR1r] test 250/559 elapsed=1922s
+[AR1r] test 275/559 elapsed=2089s
+[AR1r] test 300/559 elapsed=2286s
+[AR1r] test 325/559 elapsed=2484s
+[AR1r] test 350/559 elapsed=2670s
+[AR1r] test 375/559 elapsed=2843s
+[AR1r] test 400/559 elapsed=3105s
+[AR1r] test 425/559 elapsed=3265s
+[AR1r] test 450/559 elapsed=3473s
+[AR1r] test 475/559 elapsed=3638s
+[AR1r] test 500/559 elapsed=3839s
+[AR1r] test 525/559 elapsed=4070s
+[AR1r] test 550/559 elapsed=4533s
+[AR1r] test 559/559 elapsed=5024s
+[AR1r] test done n=559 ok=559 hard=352 rate=0.6297
+[2026-12-25T19:44:25Z] phase test DONE
+[P] mini subset=mini_verify n=241 done=0 todo=241 workers=8
+[P] mini 25/241 elapsed=186s
+[P] mini 50/241 elapsed=404s
+[P] mini 75/241 elapsed=608s
+[P] mini 100/241 elapsed=798s
+[P] mini 125/241 elapsed=997s
+[P] mini 150/241 elapsed=1280s
+[P] mini 175/241 elapsed=1465s
+[P] mini 200/241 elapsed=1844s
+[P] mini 225/241 elapsed=2075s
+[P] mini 241/241 elapsed=2703s
+[P] mini done n=241 ok=241 hard=143 rate=0.5934
+[P] test subset=test1965 n=1965 done=0 todo=1965 workers=8
+[P] test 25/1965 elapsed=243s
+[P] test 50/1965 elapsed=426s
+[P] test 75/1965 elapsed=636s
+[P] test 100/1965 elapsed=854s
+[P] test 125/1965 elapsed=1037s
+[P] test 150/1965 elapsed=1214s
+[P] test 175/1965 elapsed=1406s
+[P] test 200/1965 elapsed=1581s
+[P] test 225/1965 elapsed=1783s
+[P] test 250/1965 elapsed=2039s
+[P] test 275/1965 elapsed=2259s
+[P] test 300/1965 elapsed=2435s
+[P] test 325/1965 elapsed=2623s
+[P] test 350/1965 elapsed=2806s
+[P] test 375/1965 elapsed=3044s
+[P] test 400/1965 elapsed=3274s
+[P] test 425/1965 elapsed=3599s
+[P] test 450/1965 elapsed=3771s
+[P] test 475/1965 elapsed=3953s
+[P] test 500/1965 elapsed=4195s
+[P] test 525/1965 elapsed=4589s
+[P] test 550/1965 elapsed=4907s
+[P] test 575/1965 elapsed=5110s
+[P] test 600/1965 elapsed=5295s
+[P] test 625/1965 elapsed=5493s
+[P] test 650/1965 elapsed=5694s
+[P] test 675/1965 elapsed=5901s
+[P] test 700/1965 elapsed=6132s
+[P] test 725/1965 elapsed=6357s
+[P] test 750/1965 elapsed=6545s
+[P] test 775/1965 elapsed=6740s
+[P] test 800/1965 elapsed=6965s
+[P] test 825/1965 elapsed=7127s
+[P] test 850/1965 elapsed=7353s
+[P] test 875/1965 elapsed=7555s
+[P] test 900/1965 elapsed=7777s
+[P] test 925/1965 elapsed=7994s
+[P] test 950/1965 elapsed=8170s
+[P] test 975/1965 elapsed=8399s
+[P] test 1000/1965 elapsed=8634s
+[P] test 1025/1965 elapsed=8996s
+[P] test 1050/1965 elapsed=9240s
+[P] test 1075/1965 elapsed=9528s
+[P] test 1100/1965 elapsed=10130s
+[P] test 1125/1965 elapsed=10317s
+[P] test 1150/1965 elapsed=10599s
+[P] test 1175/1965 elapsed=10847s
+[P] test 1200/1965 elapsed=11018s
+[P] test 1225/1965 elapsed=11235s
+[P] test 1250/1965 elapsed=11407s
+[P] test 1275/1965 elapsed=11625s
+[P] test 1300/1965 elapsed=11834s
+[P] test 1325/1965 elapsed=12092s
+[P] test 1350/1965 elapsed=12295s
+[P] test 1375/1965 elapsed=12513s
+[P] test 1400/1965 elapsed=12682s
+[P] test 1425/1965 elapsed=12895s
+[P] test 1450/1965 elapsed=13105s
+[P] test 1475/1965 elapsed=13292s
+[P] test 1500/1965 elapsed=13476s
+[P] test 1525/1965 elapsed=13725s
+[P] test 1550/1965 elapsed=13929s
+[P] test 1575/1965 elapsed=14175s
+[P] test 1600/1965 elapsed=14364s
+[P] test 1625/1965 elapsed=14570s
+[P] test 1650/1965 elapsed=14801s
+[P] test 1675/1965 elapsed=15007s
+[P] test 1700/1965 elapsed=15178s
+[P] test 1725/1965 elapsed=15406s
+[P] test 1750/1965 elapsed=15610s
+[P] test 1775/1965 elapsed=15818s
+[P] test 1800/1965 elapsed=16092s
+[P] test 1825/1965 elapsed=16279s
+[P] test 1850/1965 elapsed=16464s
+[P] test 1875/1965 elapsed=16650s
+[P] test 1900/1965 elapsed=16856s
+[P] test 1925/1965 elapsed=17042s
+[P] test 1950/1965 elapsed=17272s
+[P] test 1965/1965 elapsed=17362s
+[P] test done n=1965 ok=1965 hard=1211 rate=0.6163
+[Pr] test subset=test559rt n=559 done=0 todo=559 workers=8
+[Pr] test 25/559 elapsed=189s
+[Pr] test 50/559 elapsed=388s
+[Pr] test 75/559 elapsed=594s
+[Pr] test 100/559 elapsed=786s
+[Pr] test 125/559 elapsed=969s
+[Pr] test 150/559 elapsed=1224s
+[Pr] test 175/559 elapsed=1408s
+[Pr] test 200/559 elapsed=1591s
+[Pr] test 225/559 elapsed=1817s
+[Pr] test 250/559 elapsed=2096s
+[Pr] test 275/559 elapsed=2314s
+[Pr] test 300/559 elapsed=2468s
+[Pr] test 325/559 elapsed=2690s
+[Pr] test 350/559 elapsed=2871s
+[Pr] test 375/559 elapsed=3043s
+[Pr] test 400/559 elapsed=3265s
+[Pr] test 425/559 elapsed=3445s
+[Pr] test 450/559 elapsed=3633s
+[Pr] test 475/559 elapsed=3820s
+[Pr] test 500/559 elapsed=3979s
+[Pr] test 525/559 elapsed=4176s
+[Pr] test 550/559 elapsed=4416s
+[Pr] test 559/559 elapsed=5275s
+[Pr] test done n=559 ok=559 hard=351 rate=0.6279
+[2026-12-26T02:46:45Z] phase parent_control DONE
+[2026-12-26T02:46:45Z] phase direct DONE
+[2026-12-26T02:46:45Z] RUN analyze: /usr/bin/python3 /data/zhuldz/lunwen/scripts/weekend_appsplus.py analyze
+analyze done: main_table rows 13 paired rows 8
+[2026-12-26T02:46:49Z] END analyze: rc=0 wall=4s
+[2026-12-26T02:46:49Z] phase analyze DONE
+[2026-12-26T02:46:49Z] controller exit

@@ -1,0 +1,68 @@
+{
+ "qid": "5363",
+ "category": "protect",
+ "question": "def tglDf():\n    \"\"\"You've got an array, consisting of n integers a_1, a_2, ..., a_{n}. Also, you've got m queries, the i-th query is described by two integers l_{i}, r_{i}. Numbers l_{i}, r_{i} define a subsegment of the original array, that is, the sequence of numbers a_{l}_{i}, a_{l}_{i} + 1, a_{l}_{i} + 2, ..., a_{r}_{i}. For each query you should check whether the corresponding segment is a ladder. \n\nA ladder is a sequence of integers b_1, b_2, ..., b_{k}, such that it first doesn't decrease, then doesn't increase. In other words, there is such integer x (1 ≤ x ≤ k), that the following inequation fulfills: b_1 ≤ b_2 ≤ ... ≤ b_{x} ≥ b_{x} + 1 ≥ b_{x} + 2... ≥ b_{k}. Note that the non-decreasing and the non-increasing sequences are also considered ladders.\n\n\n-----Input-----\n\nThe first line contains two integers n and m (1 ≤ n, m ≤ 10^5) — the number of array elements and the number of queries. The second line contains the sequence of integers a_1, a_2, ..., a_{n} (1 ≤ a_{i} ≤ 10^9), where number a_{i} stands for the i-th array element.\n\nThe following m lines contain the description of the queries. The i-th line contains the description of the i-th query, consisting of two integers l_{i}, r_{i} (1 ≤ l_{i} ≤ r_{i} ≤ n) — the boundaries of the subsegment of the initial array.\n\nThe numbers in the lines are separated by single spaces.\n\n\n-----Output-----\n\nPrint m lines, in the i-th line print word \"Yes\" (without the quotes), if the subsegment that corresponds to the i-th query is the ladder, or word \"No\" (without the quotes) otherwise. \n\n\n-----Examples-----\nInput\n8 6\n1 2 1 3 3 5 2 1\n1 3\n2 3\n2 4\n8 8\n1 4\n5 8\n\nOutput\nYes\nYes\nNo\nYes\nNo\nYes\n    \"\"\"\n\ndef tglDf():",
+ "parent": {
+  "hard": 1,
+  "soft": 1.0,
+  "finish": "stop",
+  "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0]); m = int(data[1])\n    a = list(map(int, data[2:2+n]))\n    # up[i]: farthest index j such that a[i..j] is non-decreasing\n    up = [0]*n\n    up[n-1] = n-1\n    for i in range(n-2, -1, -1):\n        if a[i] <= a[i+1]:\n            up[i] = up[i+1]\n        else:\n            up[i] = i\n    # down[i]: farthest index j such that a[i..j] is non-increasing\n    down = [0]*n\n    down[n-1] = n-1\n    for i in range(n-2, -1, -1):\n        if a[i] >= a[i+1]:\n            down[i] = down[i+1]\n        else:\n            down[i] = i\n    out = []\n    idx = 2 + n\n    for _ in range(m):\n        l = int(data[idx]); r = int(data[idx+1]); idx += 2\n        L = l - 1; R = r - 1\n        if up[L] >= R or down[L] >= R:\n            out.append(\"Yes\")\n        else:\n            peak = up[L]\n            if peak + 1 <= R and down[peak] >= R:\n                out.append(\"Yes\")\n            else:\n                out.append(\"No\")\n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```",
+  "code_chars": 1106,
+  "usage": {
+   "completion_tokens": 365,
+   "prompt_tokens": 1470,
+   "total_tokens": 1835
+  }
+ },
+ "variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.6666666666666666,
+   "delta": 0.6666666666666666,
+   "code": "Looking at this problem, I need to check if each query subsegment is a \"ladder\" (non-decreasing then non-increasing).\n\n**Key Insight**: For a subsegment `[l, r]` to be a ladder, there must exist a peak position `p` where:\n- The sequence is non-decreasing from `l` to `p`\n- The sequence is non-increasing from `p` to `r`\n\n**Precomputation Strategy**:\n- `inc[i]`: leftmost index `L` such that sequence is non-decreasing from `L` to `i`\n- `dec[i]`: rightmost index `R` such that sequence is non-increasing from `i` to `R`\n\nFor query `[l, r]`: If there exists `p` in `[l, r]` with `inc[p] <= l` and `dec[p] >= r`, it's a ladder. This is equivalent to checking if `max(inc[l..r]) <= l` and `min(dec[l..r]) >= r`, which simplifies to: the leftmost position where `inc[i] <= l` must also have `dec[i] >= r`.\n\nUsing a simpler invariant: compute `left[i]` = leftmost start of non-decreasing run ending at `i`, and `right[i]` = rightmost end of non-increasing run starting at `i`. Then `[l,r]` is a ladder iff `right[l] >= left[r]` (the peak regions overlap).\n\n**Hand-trace with sample** `1 2 1 3 3 5 2 1`:\n- Query `2 4` (values `2 1 3`): `left[4]=3` (run `1,3`), `right[2]=2` (run `2`), `2 < 3` → No ✓\n- Query `1 4` (values `1 2 1 3`): `left[4]=3`, `right[1]=2`, `2 < 3` → No ✓\n- Query `5 8` (values `3 5 2 1`): `left[8]=7`, `right[5]=8`, `8 >= 7` → Yes ✓\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    n = int(data[idx]); idx += 1\n    m = int(data[idx]); idx +\n...[truncated 1327 chars; full text in source journal]",
+   "code_chars": 2827,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 1,
+   "hard": 1,
+   "pass": 1.0,
+   "delta": 1.0,
+   "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0]); m = int(data[1])\n    a = list(map(int, data[2:2+n]))\n    queries = data[2+n:]\n    \n    # inc[i]: furthest index j (0-based) such that a[i..j] is non-decreasing\n    inc = [0]*n\n    inc[n-1] = n-1\n    for i in range(n-2, -1, -1):\n        if a[i] <= a[i+1]:\n            inc[i] = inc[i+1]\n        else:\n            inc[i] = i\n    \n    # dec[i]: furthest index j (0-based) such that a[i..j] is non-increasing\n    dec = [0]*n\n    dec[n-1] = n-1\n    for i in range(n-2, -1, -1):\n        if a[i] >= a[i+1]:\n            dec[i] = dec[i+1]\n        else:\n            dec[i] = i\n    \n    out = []\n    idx = 0\n    for _ in range(m):\n        l = int(queries[idx]); r = int(queries[idx+1]); idx += 2\n        l0 = l-1; r0 = r-1\n        if l0 == r0:\n            out.append(\"Yes\")\n        else:\n            # peak x must satisfy: non-decreasing from l to x, non-increasing from x to r\n            # equivalent: inc[l] >= x and dec[x] >= r for some x in [l, r]\n            # check x = inc[l]: if dec[inc[l]] >= r then Yes\n            if dec[inc[l0]] >= r0:\n                out.append(\"Yes\")\n            else:\n                out.append(\"No\")\n    \n    sys.stdout.write(\"\\n\".join(out))\n\nif __name__ == \"__main__\":\n    solve()\n```",
+   "code_chars": 1339,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.6666666666666666
+  },
+  {
+   "slot": 1,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 2,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 3,
+   "hard": 1,
+   "pass": 1.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/5363/-",
+  "variant_calls": [
+   "A0fix/2/train/5363/0",
+   "A0fix/2/train/5363/1"
+  ]
+ }
+}

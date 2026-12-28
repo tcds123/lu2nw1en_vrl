@@ -1,0 +1,26 @@
+[2026-12-25T10:29:53Z] controller start pid=40493 workers=8
+[2026-12-25T10:29:53Z] RUN gate: /usr/bin/python3 /data/zhuldz/lunwen/scripts/weekend_appsplus.py gate --workers 8
+[2026-12-25T10:29:54Z] END gate: rc=1 wall=0s
+[2026-12-25T10:29:54Z] phase gate not done (attempt 1), backoff
+[2026-12-25T10:30:19Z] controller start pid=41970 workers=8
+[2026-12-25T10:30:19Z] RUN gate: /usr/bin/python3 /data/zhuldz/lunwen/scripts/weekend_appsplus.py gate --workers 8
+[2026-12-25T11:36:02Z] END gate: rc=1 wall=3943s
+[2026-12-25T11:36:02Z] phase gate not done (attempt 1), backoff
+[2026-12-25T11:37:02Z] phase gate DONE
+[2026-12-25T11:37:02Z] RUN mini559: /usr/bin/python3 /data/zhuldz/lunwen/scripts/weekend_appsplus.py mini --arm AR1 --subset mini_dev --skill /data/zhuldz/lunwen/outputs/weekend_20261226/appsplus/diagnosis/candidate_AR1.md --out /data/zhuldz/lunwen/outputs/weekend_20261226/appsplus/mini559/AR1 --workers 8
+[2026-12-25T13:01:38Z] END mini559: rc=0 wall=5076s
+[2026-12-25T13:01:38Z] phase mini559 DONE
+[2026-12-25T13:01:38Z] RUN select: /usr/bin/python3 /data/zhuldz/lunwen/scripts/weekend_appsplus.py select --gate /data/zhuldz/lunwen/outputs/weekend_20261226/appsplus/gate/gate_row.json --mini /data/zhuldz/lunwen/outputs/weekend_20261226/appsplus/mini559/AR1/result.json --out /data/zhuldz/lunwen/outputs/weekend_20261226/appsplus/selection.json
+[2026-12-25T13:01:38Z] END select: rc=0 wall=0s
+[2026-12-25T13:01:38Z] phase select DONE
+[2026-12-25T13:01:38Z] phase freeze DONE
+[2026-12-25T13:44:25Z] phase verify241 DONE
+[2026-12-25T18:19:40Z] EXC in test: TypeError: unsupported operand type(s) for +: 'PosixPath' and 'str'
+[2026-12-25T18:19:40Z] phase test not done (attempt 1), backoff
+[2026-12-25T19:44:25Z] phase test DONE
+[2026-12-26T02:46:45Z] phase parent_control DONE
+[2026-12-26T02:46:45Z] phase direct DONE
+[2026-12-26T02:46:45Z] RUN analyze: /usr/bin/python3 /data/zhuldz/lunwen/scripts/weekend_appsplus.py analyze
+[2026-12-26T02:46:49Z] END analyze: rc=0 wall=4s
+[2026-12-26T02:46:49Z] phase analyze DONE
+[2026-12-26T02:46:49Z] controller exit

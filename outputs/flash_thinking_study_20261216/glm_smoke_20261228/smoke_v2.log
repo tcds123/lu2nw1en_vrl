@@ -1,0 +1,19 @@
+[18:14:44] === GLM smoke v2 启动 ===
+[18:14:44] cfg: model=glm-5.2 base=https://aimpapi.midea.com/t-aigc/aimp-glm/v1 api=aimp
+[18:14:44] glm_backend_patch 已安装
+[18:14:44] EVAL_TEMP=0.3
+[18:14:44] load_split ok n=18
+[18:14:44] S0 skill len=1017 sha8=7bcaad7d
+[18:14:44] 冒烟题: ['202602:22', '202512:8', '202511:16'] (Train18 合法, 不碰 Test106)
+[18:14:44] 冒烟预算: 30 调用, 实际: 3 题 × k=1 = 3 调用
+[18:14:44] ======================================================================
+[18:14:44] 
+题 202602:22 (gold=B)
+[18:17:48]   INFRA dt=183.2s pred='' gold='B' n_pass=0 finish=None trunc=False ct=None reason_chars=None resp_len=0
+[18:17:48]   fail_reason: exception: RuntimeError('Qwen chat call failed after 2 retries: Qwen chat API socket timeout: The read operation timed out')
+[18:17:48] 
+题 202512:8 (gold=E)
+[18:20:51]   INFRA dt=183.2s pred='' gold='E' n_pass=0 finish=None trunc=False ct=None reason_chars=None resp_len=0
+[18:20:51]   fail_reason: exception: RuntimeError('Qwen chat call failed after 2 retries: Qwen chat API socket timeout: The read operation timed out')
+[18:20:51] 
+题 202511:16 (gold=D)

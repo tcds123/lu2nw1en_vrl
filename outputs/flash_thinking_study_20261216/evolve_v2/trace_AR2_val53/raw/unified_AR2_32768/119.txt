@@ -1,0 +1,13 @@
+A supporting functional on the SONC cone can be represented by weights \(w_\gamma\). Dual feasibility requires \(w_\gamma\ge 0\) for even \(\gamma\in\mathcal A\), and for every circuit \((S,\beta)\),
+\[
+w_\beta\le \prod_{s\in S} w_s^{\lambda_s},
+\]
+where \(\beta=\sum_{s\in S}\lambda_s s\).
+
+For a monomial extreme ray \(\mathbb R_+\mathbf x^\alpha\), exposing it requires \(w_\alpha=0\). If a circuit has \(\alpha\in S\) and \(\beta\) even, then the product on the right is \(0\), forcing \(w_\beta\le 0\); since \(\beta\) is even, also \(w_\beta\ge 0\), so \(w_\beta=0\). Hence the monomial ray \(\mathbb R_+\mathbf x^\beta\) also lies in every supporting face containing \(\mathbb R_+\mathbf x^\alpha\), so the latter is not exposed.
+
+Conversely, if no such circuit exists, one can choose \(w_\alpha=0\), positive weights on the other even exponents using strict convexity of \(\gamma\mapsto\|\gamma\|^2\), and negative weights on odd exponents, yielding a functional exposing precisely \(\mathbb R_+\mathbf x^\alpha\).
+
+Thus the exact condition is the existence of a circuit \((S,\beta)\) with \(\alpha\in S\) and even \(\beta\ne\alpha\), which is choice D.
+
+<answer>D</answer>

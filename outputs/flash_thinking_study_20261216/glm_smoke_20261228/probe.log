@@ -1,0 +1,15 @@
+[18:00:55] step0 start
+[18:00:55] step1 cfg ok model=glm-5.2 base=https://aimpapi.midea.com/t-aigc/aimp-glm/v1
+[18:00:56] step2 qwen_backend ok
+[18:00:56] step3 tf_global_v2_math ok EVAL_TEMP=0.3
+[18:00:56] step4 calling load_split ...
+[18:00:56] step5 load_split ok n=18
+[18:00:56] step6 item id=202602:22 keys=['id', 'month', 'no', 'paper_link', 'theorem', 'sketch', 'theorem_type', 'question', 'choices', 'correct_choice', 'source_path']
+[18:00:56] step7 skill loaded len=1017
+[18:00:56] step8 has _build_system=True
+[18:00:56] step9 system len=1507 user len=3621
+[18:00:56] step10 calling chat_target_message (single, max_tokens=2048 for speed) ...
+[18:02:05] step11 chat_target_message DONE dt=69.6s
+[18:02:05]   content[:200]=''
+[18:02:05]   usage={'prompt_tokens': 1942, 'completion_tokens': 2048, 'total_tokens': 3990}
+[18:02:05]   finish_reason=length reasoning_content_len=5769

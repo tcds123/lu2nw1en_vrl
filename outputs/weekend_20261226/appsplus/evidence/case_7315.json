@@ -1,0 +1,68 @@
+{
+ "qid": "7315",
+ "category": "hard",
+ "question": "def zXBcj():\n    \"\"\"Vova plays a computer game known as Mages and Monsters. Vova's character is a mage. Though as he has just started, his character knows no spells.\n\nVova's character can learn new spells during the game. Every spell is characterized by two values x_{i} and y_{i} — damage per second and mana cost per second, respectively. Vova doesn't have to use a spell for an integer amount of seconds. More formally, if he uses a spell with damage x and mana cost y for z seconds, then he will deal x·z damage and spend y·z mana (no rounding). If there is no mana left (mana amount is set in the start of the game and it remains the same at the beginning of every fight), then character won't be able to use any spells. It is prohibited to use multiple spells simultaneously.\n\nAlso Vova can fight monsters. Every monster is characterized by two values t_{j} and h_{j} — monster kills Vova's character in t_{j} seconds and has h_{j} health points. Mana refills after every fight (or Vova's character revives with full mana reserve), so previous fights have no influence on further ones.\n\nVova's character kills a monster, if he deals h_{j} damage to it in no more than t_{j} seconds using his spells (it is allowed to use more than one spell in a fight) and spending no more mana than he had at the beginning of the fight. If monster's health becomes zero exactly in t_{j} seconds (it means that the monster and Vova's character kill each other at the same time), then Vova wins the fight.\n\nYou have to write a program which can answer two types of queries:\n\n  1 x y — Vova's character learns new spell which deals x damage per second and costs y mana per second.  2 t h — Vova fights the monster which kills his character in t seconds and has h health points. \n\nNote that queries are given in a different form. Also remember that Vova's character knows no spells at the beginning of the game.\n\nFor every query of second type you have to determine if Vova is able to win the fight with corresponding monster.\n\n\n-----Input-----\n\nThe first line contains two integer numbers q and m (2 ≤ q ≤ 10^5, 1 ≤ m ≤ 10^12) — the number of queries and the amount of mana at the beginning of every fight.\n\ni-th of each next q lines contains three numbers k_{i}, a_{i} and b_{i} (1 ≤ k_{i} ≤ 2, 1 ≤ a_{i}, b_{i} ≤ 10^6). \n\nUsing them you can restore queries this way: let j be the index of the last query of second type with positive answer (j = 0 if there were none of these).   If k_{i} = 1, then character le\n...[truncated 817 chars; full text in source journal]",
+ "parent": {
+  "hard": 0,
+  "soft": 0.6666666666666666,
+  "finish": "stop",
+  "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    q = int(data[0])\n    m = int(data[1])\n    \n    # Convex hull of spells (x, y) maximizing damage for given mana.\n    # We maintain lower hull: sorted by x ascending, with strictly decreasing y.\n    hull_x = []\n    hull_y = []\n    \n    out = []\n    j = 0  # index of last type-2 query with positive answer\n    \n    idx = 2\n    for _ in range(q):\n        k = int(data[idx])\n        a = int(data[idx + 1])\n        b = int(data[idx + 2])\n        idx += 3\n        \n        if k == 1:\n            x = (a + j) % 1000000 + 1\n            y = (b + j) % 1000000 + 1\n            \n            # Insert (x, y) into convex hull, removing dominated points.\n            # Binary search for position by x.\n            lo, hi = 0, len(hull_x)\n            while lo < hi:\n                mid = (lo + hi) // 2\n                if hull_x[mid] < x:\n                    lo = mid + 1\n                else:\n                    hi = mid\n            pos = lo\n            \n            # If same x exists, keep the one with smaller y.\n            if pos < len(hull_x) and hull_x[pos] == x:\n                if hull_y[pos] <= y:\n                    continue\n                else:\n                    hull_x.pop(pos)\n                    hull_y.pop(pos)\n            \n            # Check if this point is dominated by the hull (above the segment).\n            # Point to the left (pos-1) and right (pos after pop, but we haven't inserted yet).\n            # A point is useless if it lies on or above the line segment between its neighbors.\n            # We check: is (x,y) above line from left neighbor to right neighbor?\n            \n            # Left neighbor index: pos-1, right neighbor index: pos (in current hull before insertion)\n            # But we need to check dominance carefully.\n            \n            # Check if dominated by left and right neighbors\n            dominated = False\n            if pos > 0 and pos < len(hull_x):\n                # Check if (x,y) is above or on segment from (hull_x[pos-1], hull_y[pos-1]) to (hull_x[pos], hull_y[pos])\n                # Cross product: (x - x1)*(y2 - y1) - (y - y1)*(x2 - x1) >= 0 means on or above (for decreasing y)\n                x1, y1 = hull_x[pos - 1], hull_y[pos - 1]\n                x2, y2 = hull_x[pos], hull_y[pos]\n                if (x - x1) * (y2 - y1) - (y - y1) * (x2 - x1) >= 0:\n                    dominated = True\n            \n            if dominated:\n                continue\n            \n            # Remove points to the left that are now dominated\n            while pos > 0:\n                x1, y1 = hull_x[pos - 1], hull_y[pos - 1]\n                # Check if (x1, y1) is above or on segment from (hull_x[pos-2], hull_y[pos-2]) to (x, y)\n                if pos >= 2:\n                    x0, y0 = hull_x[pos - 2], hull_y[pos - 2]\n                    if (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0) >= 0:\n                        hull_x.pop(\n...[truncated 3460 chars; full text in source journal]",
+  "code_chars": 6460,
+  "usage": {
+   "completion_tokens": 1642,
+   "prompt_tokens": 1830,
+   "total_tokens": 3472
+  }
+ },
+ "variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.6666666666666666,
+   "delta": 0.6666666666666666,
+   "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    q = int(data[0])\n    m = int(data[1])\n    \n    # Convex hull of spells (y, x): lower hull, sorted by y increasing.\n    # We maintain points where x is strictly decreasing as y increases.\n    hull = []\n    out = []\n    j = 0  # 1-based index of last type-2 query answered YES\n    \n    idx = 2\n    for _ in range(q):\n        k = int(data[idx]); a = int(data[idx+1]); b = int(data[idx+2])\n        idx += 3\n        \n        if k == 1:\n            x = (a + j) % 1000000 + 1\n            y = (b + j) % 1000000 + 1\n            p = (y, x)\n            # Insert p into lower hull if it is not dominated.\n            # Dominated means there exists a point with y' <= y and x' >= x.\n            # Since hull is sorted by y increasing and x strictly decreasing,\n            # find position via binary search.\n            lo, hi = 0, len(hull)\n            while lo < hi:\n                mid = (lo + hi) // 2\n                if hull[mid][0] < y:\n                    lo = mid + 1\n                else:\n                    hi = mid\n            # lo is index of first point with y >= p.y\n            dominated = False\n            if lo < len(hull) and hull[lo][0] == y:\n                if hull[lo][1] >= x:\n                    dominated = True\n                else:\n                    # replace and re-check left\n                    hull[lo] = p\n            elif lo > 0 and hull[lo-1][1] >= x:\n          \n...[truncated 4866 chars; full text in source journal]",
+   "code_chars": 6366,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.3333333333333333,
+   "delta": 0.3333333333333333,
+   "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    q = int(data[0]); m = int(data[1])\n    out = []\n    j = 0\n    # Maintain spells as dict: y -> max x for that y\n    spells = {}\n    # Maintain sorted list of (y, x) for binary search\n    sorted_spells = []\n    # Maintain prefix max x for sorted spells\n    # We'll use a list of tuples and a parallel prefix_max list\n    # But since we insert incrementally, we can rebuild periodically\n    # However, q up to 1e5, rebuilding every time is O(q^2)\n    # Instead, use a balanced approach: collect spells, sort when needed\n    # But queries are online... \n    # \n    # Alternative: Since we only need max x among spells with y <= Y,\n    # we can maintain a structure that supports:\n    # - insert (x, y)\n    # - query: max x among y <= Y\n    # \n    # We can use a Fenwick tree if we compress y values, but y can be up to 1e6\n    # and we have up to 1e5 spells. Coordinate compression works.\n    # \n    # But y values are generated online with j dependency, so we can't pre-compress.\n    # We can use a dynamic approach: maintain sorted list and rebuild when size doubles.\n    # Or use a simple list and sort on each query - too slow.\n    # \n    # Let's use the \"sqrt decomposition\" or \"rebuild on insert\" approach.\n    # Actually, let's just maintain a sorted list and use bisect.insort - O(n) per insert.\n    # With q=1e5, that's 1e10 worst case. Too slow.\n    # \n    # Better: Use a dict to\n...[truncated 8455 chars; full text in source journal]",
+   "code_chars": 9955,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.6666666666666666
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.3333333333333333
+  },
+  {
+   "slot": 3,
+   "hard": 0,
+   "pass": 0.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/7315/-",
+  "variant_calls": [
+   "A0fix/2/train/7315/0",
+   "A0fix/2/train/7315/2"
+  ]
+ }
+}

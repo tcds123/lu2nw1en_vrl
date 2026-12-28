@@ -1,0 +1,253 @@
+# 诊断报告
+
+## 一、最值得修订的问题：LeetCode 类问题（`class Solution` 骨架）的 I/O 协议缺失
+
+### 证据
+
+| 案例 | 类别 | 现象 |
+|------|------|------|
+| 1348 (letterCombinations) | hard | parent=0, variant0=0, variant1=0，全部失败 |
+| 1430 (numSub) | hard | parent=0, variant0=0, variant1=0，全部失败 |
+| 1537 (uniquePathsWithObstacles) | hard | parent=0, variant0=0, variant1=0，全部失败 |
+| 5729 (findMedianSortedArrays) | hard | parent=0, variant0=0, variant1=0，全部失败 |
+
+### 事实观察
+
+1. **问题签名是 `class Solution` 方法**：四个全失败案例的题目均以 `class Solution: def method(self, ...) -> ...` 形式给出，且无 stdin/stdout 格式说明、无 sample input 格式。
+2. **技能明确禁止 `class Solution`**：当前技能写 "Do NOT write a `class Solution` skeleton unless explicitly requested"。
+3. **模型行为分裂**：
+   - 案例 1348 parent：**忽略** `class Solution`，直接写 `def letterCombinations(digits)` + `main()` 从 stdin 读。但输出格式 `["ad", "ae", ...]` 是猜测的，无依据。
+   - 案例 1430 parent：同样忽略 class，写 `def solve()` 从 stdin 读单个 token，算法正确（`cnt*(cnt+1)//2 % MOD`）。
+   - 案例 1537 parent：**尝试同时写 `class Solution` 和 `def main()`**，代码中出现 `pass` 占位、重复读 stdin、逻辑断裂（`sys.stdin.read()` 被调用多次）。
+   - 案例 5729 parent：写 `def findMedianSortedArrays` + `def main()`，猜测输入格式为 `m nums1... n nums2...`。
+4. **算法本身正确但 I/O 格式不匹配**：
+   - 1430 的算法 `run*(run+1)//2 % MOD` 完全正确，与 variant0/variant1 一致，三者算法相同，全因 I/O 失败。
+   - 5729 的二分算法正确，variant 间算法一致，全因输入格式猜测失败。
+5. **无成功参照**：四个案例中**没有任何一个 variant 成功**（delta 全为 0），因此无法从记录中确认正确的 I/O 格式是什么。
+
+### 诊断
+
+- **规则冲突**：技能说"不要写 class Solution 除非明确要求"，但题目本身**就是** class Solution 签名。模型不确定"题目给出 class Solution"是否算"明确要求"，导致行为分裂。
+- **规则缺失**：技能完全没有规定 LeetCode 风格题目的 stdin 解析格式。这类题目没有 input format 描述，模型必须猜测如何从 stdin 构造参数，而猜测的格式与评测器实际格式不匹配是唯一失败原因。
+- **表述过于抽象**："unless explicitly requested" 中的"explicitly"不够明确——题目签名本身是否构成请求？
+
+### 适用范围
+仅影响 `class Solution` 签名的题目。对 stdin/stdout 格式明确的竞赛题（绝大多数案例）无影响。
+
+### 可能副作用
+若添加 LeetCode I/O 协议规则，需注意不要干扰标准竞赛题的行为。需要明确区分两类题型的判定条件。
+
+### 依据强度
+**强**：4 个独立案例、12 个程序全部失败，且失败模式一致（算法正确、I/O 猜测错误）。**未知**：正确的 I/O 格式是什么——记录中无成功样本可参照。
+
+---
+
+## 二、负数处理中的符号逻辑错误（`str(-n)` vs `str(n)`）
+
+### 证据
+
+| 案例 | 类别 | parent | variant1 | variant0 |
+|------|------|--------|----------|----------|
+| 2158 (TclyR) | rescue | 0.667 | **1.0** | 0.667 |
+
+### 事实观察
+
+1. **parent 程序**：`s = str(-n)`（取绝对值字符串），然后 `cand2 = int(s[:-2] + s[-1])`，最后 `print(-best)`。对输入 `-100003`：`s = "100003"`，`cand1 = int("10000") = 10000`，`cand2 = int("1000" + "3") = 10003`，`best = 10003`，输出 `-10003`。但正确答案是 `-10000`。
+2. **variant1（成功）**：`s = str(n)`（保留负号，`s = "-100003"`），`opt1 = int(s[:-1]) = int("-10000") = -10000`，`opt2 = int(s[:-2] + s[-1]) = int("-1000" + "3") = -10003`，`print(max(-10000, -10003)) = -10000`。正确。
+3. **variant0（失败）**：与 parent 相同的 `str(-n)` + `print(-best)` 逻辑，同样 0.667。
+4. **算法差异**：parent/variant0 对负数取绝对值操作后再取负，引入了 `max` 语义反转——`max(10000, 10003) = 10003` 取负得 `-10003`，而实际应取 `max(-10000, -10003) = -10000`。variant1 直接在带符号字符串上操作，`int()` 自动处理负号，`max` 语义正确。
+
+### 诊断
+
+- **规则存在但未体现**：技能的"Boundary Audit"要求处理边界，但未具体涉及**负数字符串操作中的符号语义**这一常见陷阱。
+- **具体行为缺失**：技能没有"对负数输入，直接在带符号表示上操作而非取绝对值再取负"的指导。
+
+### 适用范围
+仅影响涉及负数字符串操作的题目。
+
+### 依据强度
+**强**：成功与失败程序的唯一差异是 `str(n)` vs `str(-n)`，可直接验证。
+
+---
+
+## 三、BFS 起点处理：网格点位于坐标交点时的多起点 BFS
+
+### 证据
+
+| 案例 | 类别 | parent | variant1 | variant0 |
+|------|------|--------|----------|----------|
+| 2128 (tFrTw) | rescue | 0.667 | **1.0** | 0.667 |
+
+### 事实观察
+
+1. **parent**：从 `(0,0)` 周围 4 个 cell 同时启动 BFS，但代码注释中暴露犹豫（"Wait, ..."），且 BFS 的 wall 阻挡逻辑与起点进入逻辑可能冲突——0.667 表明部分测试因起点处理不当失败。
+2. **variant1（成功）**：将起点定位到**单个 cell**（包含 `(0,0)` 的 cell），使用 `h_blocked`/`v_blocked` 分离垂直/水平墙的表示，BFS 从单一起点出发。
+3. **variant0（失败）**：wall 表示只标记**单条边**（`if X[i+1] == B` 只处理相邻坐标对），对跨越多个 grid cell 的长线段处理不完整，导致 0.667。
+
+### 诊断
+
+- **规则缺失**：技能没有关于"坐标压缩后，起点位于网格交点时如何确定起始 cell"的指导。
+- **表述过于抽象**："Post-Construction Validation" 要求验证复杂结构，但对 BFS flood-fill 类问题的起点选择无具体指导。
+
+### 适用范围
+仅影响坐标压缩 + BFS 的几何可达性问题。
+
+### 依据强度
+**中**：parent 与 variant1 的差异不仅在于起点，还涉及 wall 表示方式，无法完全隔离单一因素。
+
+---
+
+## 四、贪心策略中的边界条件遗漏
+
+### 证据
+
+| 案例 | 类别 | parent | 成功 variant | 差异 |
+|------|------|--------|-------------|------|
+| 3865 (ubvTG) | rescue | 0.333 | variant0=1.0 | 缺少 `has_neighbor` 检查 |
+| 5584 (ZYhkJ) | rescue | 0.333 | variant0=1.0 | 缺少 `p[i]==1` 时同 part 车灯检查 |
+| 5726 (kSzIB) | rescue | 0.333 | variant0=1.0 | 位索引方向/`lower_sum` 计算差异 |
+
+### 事实观察
+
+**案例 3865（机器人循环路径）**：
+- parent：BFS 后直接贪心构造，`k%2==1` 时输出 IMPOSSIBLE，但**未检查起点是否有可达邻居**。当起点被障碍完全包围且 `k` 为偶数时，贪心循环中第一步就找不到 valid move，输出 IMPOSSIBLE——但代码逻辑可能在此之前崩溃或误判。
+- variant0（成功）：显式添加 `has_neighbor` 检查——若无邻居直接输出 IMPOSSIBLE，避免进入贪心循环。
+
+**案例 5584（交通灯）**：
+- parent：只检查"part i 的绿色车灯指向 part j 的绿色行人灯"，即 `l and parts[(i+3)%4][3]`。**遗漏**：part i 自身的行人灯为绿时，part i 的车灯也构成事故（车从 part i 出发可撞到 part i 的行人）。
+- variant0（成功）：额外检查 `parts[j][3]==1` 时 `parts[j][0] or parts[j][1] or parts[j][2]`（同 part 的车灯+行人灯冲突）。
+
+**案例 5726（位掩码最大值）**：
+- parent：`lower_sum = total - prefix_sum - a[i]`，逻辑正确但 0.333 表明部分失败。
+- variant0（成功）：使用 `suffix_pos_sum` 预计算，且在 hand-trace 中发现了位索引方向的错误并修正。parent 可能存在位索引方向错误（`s[i]` 的索引方向与 `a[i]` 的对应关系）。
+
+### 诊断
+
+- **规则存在但未体现**：技能的"Boundary Audit"要求处理 `n=1`、空输入等边界，但未覆盖**"起点无有效邻居"**、**"同元素自身冲突"**这类问题特定边界。
+- **规则过于通用**："Explicitly handle: 1. n=1, 2. Empty input, 3. Division by zero, 4. All identical elements" 是通用边界，无法覆盖问题特定的退化情况。
+
+### 适用范围
+分别影响各自题型（BFS 构造、模拟、位运算贪心）。
+
+### 依据强度
+**强**（3865、5584）：成功 variant 与 parent 的差异是明确的单条检查。**中**（5726）：差异涉及索引方向，需更多代码确认。
+
+---
+
+## 五、复杂算法的推理不充分导致方向性错误
+
+### 证据
+
+| 案例 | 类别 | parent | 成功 variant | 核心差异 |
+|------|------|--------|-------------|---------|
+| 2259 (kGOAJ) | rescue | 0.0 | variant0=1.0 | `b_i = a_i + i` 的值域理解错误 |
+| 5697 (kcoOC) | rescue | 0.0 | variant1=1.0 | 轨道结构按 `gcd(i,m)` 分层 |
+| 6978 (DGBzC) | rescue | 0.0 | variant0=1.0 | 胜负条件简化为 `count_odd > X` |
+| 7180 (OzBWl) | rescue | 0.0 | variant0=1.0 | 贪心 vs 区间调度+DSU |
+
+### 事实观察
+
+**案例 2259（零和子集）**：
+- parent：推理中反复犹豫 `b_i = a_i + i` 的值域——先声称 `1 ≤ b_i ≤ n`，发现矛盾后改为 `1 ≤ b_i ≤ 2i-1`，再发现 `b_1 = -2`（负值），推理链断裂。最终 `finish=length`（输出被截断），程序不完整。
+- variant0（成功）：正确推导 `b_i` 的值域，使用 functional graph 找环，`finish=stop`，程序完整。
+
+**案例 5697（x-mouse 陷阱）**：
+- parent：推理正确识别轨道结构需按 `gcd(i,m)` 分层，但程序实现不完整（`finish=length`）。
+- variant1（成功）：完整实现 `φ(m/d)/ord_{m/d}(x)` 求和。
+
+**案例 6978（石堆游戏）**：
+- parent：冗长的博弈分析，反复推翻自身推理，最终 `finish=length`。
+- variant0（成功）：将胜负条件简化为 `count_odd > X` → Walter 赢，否则 Jesse 赢。两个 sample 均验证通过。
+
+**案例 7180（集合计数）**：
+- parent：推理正确识别贪心策略，但实现不完整（`finish=length`）。
+- variant0（成功）：使用 `z[i]`/`o[i]` 预计算 + DSU 跳过，完整实现。
+
+### 诊断
+
+- **规则存在但未体现**：技能的"Pattern Falsification"要求"List at least 3 candidate relationships"和"Construct a minimal test case that differentiates them"，但 parent 在多个案例中**推理过程中发现矛盾却未停止**，继续生成不完整代码。
+- **"STOP" 规则未生效**：技能说"If your hand-computed result does not match the sample output exactly, STOP"，但 parent 在 2259 中多次发现推理矛盾仍继续生成代码，最终输出截断。
+- **深层原因**：`finish=length` 模式表明模型在推理耗时过长后，代码生成被截断。技能的"Do not write more than 3 paragraphs of reasoning before the code appears"规则**未被遵守**——parent 在这些案例中推理远超 3 段。
+
+### 适用范围
+影响需要复杂数学推理的题目（数论、博弈论、组合优化）。
+
+### 可能副作用
+强化"STOP"规则可能导致模型在可解题目上过早放弃。
+
+### 依据强度
+**强**：4 个案例中 parent 均 `finish=length` 且推理中暴露矛盾，成功 variant 均推理更简洁且 `finish=stop`。
+
+---
+
+## 六、值得保护的已有行为（成功案例支持的技能有效性）
+
+### 证据
+
+| 案例 | 类别 | parent | 说明 |
+|------|------|--------|------|
+| 197 (WkGZy) | protect | **1.0** | 贪心从大到小处理 run 长度，正确 |
+| 244 (kTSEi) | protect | **1.0** | 数字和 mod 9 + 增减路径分析 |
+| 686 (kdjOl) | protect | **1.0** | 双向链表 + path compression 模拟括号编辑器 |
+| 2987 (vBueX) | protect | **1.0** | DAG 最长路 + DFS memoization |
+| 5363 (tglDf) | protect | **1.0** | `up[i]`/`down[i]` 预计算 + O(1) 查询 |
+| 6202 (IHrLn) | protect | **1.0** | 双向扫描分配 rider 到最近 driver |
+
+### 事实观察
+
+1. **Hand-Trace 被执行且有效**：在 protect 类案例中，parent 程序的推理均包含显式的 sample hand-trace（如 197 验证 `c=[6,3,1,0,0,0]` 的 run 分解，686 验证 `RDLD` 操作序列），且 trace 结果与 sample 一致后才生成代码。
+2. **Complexity Budget 被遵守**：
+   - 686：选择双向链表 + path compression 而非朴素模拟，因 `n,m ≤ 5×10^5`。
+   - 5363：预计算 `up`/`down` 数组实现 O(1) 查询，因 `n,m ≤ 10^5`。
+3. **Fast I/O 被正确使用**：244、686、5363、6202 均使用 `sys.stdin.buffer.read().split()` 处理大规模输入。
+4. **Anti-Pattern 显式命名**：197 中 "STOP: Do NOT confuse this with" 未出现但推理中明确对比了"run 贡献 1" vs "run 贡献 L-i+1"两种模型并排除了错误模型。
+5. **Output Format 精确匹配**：5363 输出 "Yes"/"No" 而非 "YES"/"NO"，与题目要求一致。
+
+### 诊断
+
+- 技能的核心机制（hand-trace、complexity budget、fast I/O、output format matching）在标准竞赛题上**有效且可靠**。
+- protect 类案例（6 个全部 1.0）证明技能对 stdin/stdout 格式明确的题目有稳定的正确率。
+
+### 依据强度
+**强**：6 个独立案例，全部满分，行为模式一致。
+
+---
+
+## 七、次要问题：`finish=length` 模式与推理长度控制
+
+### 证据
+
+| 案例 | finish | 推理段数（估计） |
+|------|--------|---------------|
+| 2259 | length | >10 段 |
+| 6978 | length | >8 段 |
+| 7180 | length | >8 段 |
+| 5697 | length | >6 段 |
+
+### 事实观察
+
+所有 `finish=length` 案例的推理均远超技能规定的"3 paragraphs"。模型在推理中反复自我纠正，导致代码生成延迟并被截断。
+
+### 诊断
+
+- **规则存在但未被遵守**："Do not write more than 3 paragraphs of reasoning before the code appears" 是明确的数量约束，但在复杂推理题目中反复被违反。
+- **可能原因**：模型在推理中发现矛盾时，技能的"STOP"指令要求停止，但"停止后做什么"不明确——是放弃还是重新推理？模型选择继续推理，导致超长。
+
+### 适用范围
+影响所有需要深度推理的题目。
+
+### 依据强度
+**强**：4 个 `finish=length` 案例一致显示推理超长。
+
+---
+
+## 总结优先级
+
+| 优先级 | 问题 | 依据强度 | 影响范围 |
+|--------|------|---------|---------|
+| **P0** | LeetCode class Solution I/O 协议缺失 | 强（4案例12程序全失败） | 所有 class Solution 题目 |
+| **P1** | 推理超长导致 `finish=length` | 强（4案例） | 复杂推理题目 |
+| **P1** | "STOP"规则在推理矛盾时未生效 | 强（2259等） | 复杂推理题目 |
+| **P2** | 负数字符串符号处理 | 强（1案例） | 负数操作题目 |
+| **P2** | 问题特定边界条件遗漏 | 强（3案例） | 各自题型 |
+| **P3** | BFS 起点选择（坐标压缩） | 中（1案例） | 几何可达性题目 |

@@ -1,0 +1,71 @@
+{
+ "qid": "7180",
+ "category": "rescue",
+ "question": "def OzBWl():\n    \"\"\"Alice and Bob play a game. The game consists of several sets, and each set consists of several rounds. Each round is won either by Alice or by Bob, and the set ends when one of the players has won $x$ rounds in a row. For example, if Bob won five rounds in a row and $x = 2$, then two sets ends.\n\nYou know that Alice and Bob have already played $n$ rounds, and you know the results of some rounds. For each $x$ from $1$ to $n$, calculate the maximum possible number of sets that could have already finished if each set lasts until one of the players wins $x$ rounds in a row. It is possible that the last set is still not finished — in that case, you should not count it in the answer.\n\n\n-----Input-----\n\nThe first line contains one integer $n$ ($1 \\le n \\le 10^6$) — the number of rounds.\n\nThe second line contains one string $s$ of length $n$ — the descriptions of rounds. If the $i$-th element of the string is 0, then Alice won the $i$-th round; if it is 1, then Bob won the $i$-th round, and if it is ?, then you don't know who won the $i$-th round.\n\n\n-----Output-----\n\nIn the only line print $n$ integers. The $i$-th integer should be equal to the maximum possible number of sets that could have already finished if each set lasts until one of the players wins $i$ rounds in a row.\n\n\n-----Examples-----\nInput\n6\n11?000\n\nOutput\n6 3 2 1 0 0 \n\nInput\n5\n01?01\n\nOutput\n5 1 0 0 0 \n\nInput\n12\n???1??????1?\n\nOutput\n12 6 4 3 2 2 1 1 1 1 1 1 \n\n\n\n-----Note-----\n\nLet's consider the first test case:\n\n  if $x = 1$ and $s = 110000$ or $s = 111000$ then there are six finished sets;  if $x = 2$ and $s = 110000$ then there are three finished sets;  if $x = 3$ and $s = 111000$ then there are two finished sets;  if $x = 4$ and $s = 110000$ then there is one finished set;  if $x = 5$ then there are no finished sets;  if $x = 6$ then there are no finished sets.\n    \"\"\"\n\ndef OzBWl():",
+ "parent": {
+  "hard": 0,
+  "soft": 0.0,
+  "finish": "length",
+  "code": "Let me trace through the examples to understand the problem.\n\nFor x=1: every round ends a set (someone wins 1 in a row), so answer is always n (fill ? to alternate).\n\nFor x=2, s=\"11?000\": fill ?=0 → \"110000\". Sets: \"11\"(Bob wins 2), \"00\"(Alice 2), \"00\"(Alice 2) = 3 sets. ✓\n\nKey insight: We want to maximize sets. Greedy approach: scan left to right, maintain current run of consecutive same winners. When run reaches x, count a set and reset. For ?, choose optimally to extend current run toward x (to finish a set ASAP), but if current run is 0, we can start with either.\n\nThe greedy: if current run > 0, fill ? to match current player (to reach x fastest). If current run == 0, fill ? to start a run (any choice, say match previous set's \"opponent\" or just pick one). Actually when run is 0, the next ? should be chosen to start building toward x — pick either, but to maximize, we want to reach x quickly so fill all consecutive ? the same way.\n\nWait, but when run is 0 and we see ?, we could fill it to match the last winner of previous set to potentially combine... no, after a set ends, run resets to 0. The next character starts fresh.\n\nLet me verify greedy on \"11?000\" x=2: run=0. '1'→run=1(B). '1'→run=2, set++, run=0. '?'→run=0, pick to start: say '0'→run=1(A). '0'→run=2, set++, run=0. '0'→run=1. '0'→run=2, set++. Total 3. ✓\n\nFor x=2, \"01?01\": '0'→1, '1'→reset run=1(B), '?'→run=0... wait '1' breaks the run of '0'. run was 1(A), then '1' makes run=1(B). Then '?'→ match B→run=2, set++, run=0. '0'→1, '1'→1. Total 1. ✓\n\nThe greedy: when current run > 0, fill ? with current player. When run == 0, fill ? with... we need to decide. If we fill to match the previous non-? character that's \"pending\"? Actually when run==0, there's no pending run, so ? starts a new run. To maximize, fill consecutive ? all the same to reach x. But which player? It doesn't matter for count since both can reach x equally. But it might matter for the next known character.\n\nActually when run==0 and we see ?, we should fill to match the *next* determined character's run potential... This gets complex. Let me think: when run==0, filling ? as 'A' starts run toward x for A. The choice affects when the next known char arrives. To maximize sets, we want to complete sets as fast as possible. If we have k consecutive ? with run=0, we can make floor(k/x) sets by filling them all the same. But if a known char follows, we might want to align.\n\nLet me reconsider: the greedy \"fill ? to extend current run; if run==0, fill ? to start a run matching... the last char before reset?\" After a set completes, run=0. The char that completed the set was, say, B. The next ? — should it be B or A? If B, run continues from... no, run reset to 0. Starting B again means run=1. Starting A means run=1. Same. So it doesn't matter for a single ?. But for the following known char, alignment matters.\n\nHmm, let me think about when run==0 and we have ? then a known char c. If we fill ? as c, run=1(c). If we fill ? as not-c, \n...[truncated 48582 chars; full text in source journal]",
+  "code_chars": 51582,
+  "usage": {
+   "completion_tokens": 16384,
+   "prompt_tokens": 1520,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 17904
+  }
+ },
+ "variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0,
+   "delta": 1.0,
+   "code": "Let me trace through the examples to understand the problem.\n\nFor x=1: every round ends a set (someone wins 1 in a row), so answer is always n (we can fill ? to make each round a winner).\n\nFor x=2, s=\"11?000\": We can make it \"110000\". Sets end at positions 2 (11), 4 (00), 6 (00) = 3 sets. The key insight: a set ends at position i if there's a run of x consecutive same winners ending at i. We want to maximize the number of non-overlapping \"end positions\" where each end position i has s[i-x+1..i] all the same character (0 or 1, with ? being flexible).\n\nThis is a greedy interval scheduling problem: for each x, find positions where a run of x can end, then greedily select non-overlapping ones (each selected position blocks the next x-1 positions).\n\nFor each x, valid end positions are i where the window [i-x+1, i] can be made all-0 or all-1. A window can be all-c if it contains no character != c. Precompute for each position the run lengths of \"can be 0\" and \"can be 1\".\n\nLet z[i] = length of longest suffix ending at i that can be all 0 (no '1'), o[i] = same for all 1 (no '0'). Then position i is a valid end for x if max(z[i], o[i]) >= x.\n\nFor greedy: sort valid positions, pick the earliest, skip x-1 ahead. But doing this per x is O(n²/x) total which sums to O(n² log n) — too slow for n=10⁶.\n\n**Key optimization**: For a fixed x, valid positions form a pattern. Use a DSU (union-find) to skip already-blocked positions. When we pick position p, we block [p, p+x-1]. The DSU helps find \n...[truncated 15458 chars; full text in source journal]",
+   "code_chars": 16958,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.6666666666666666,
+   "delta": 0.6666666666666666,
+   "code": "For each $x$, we greedily scan left to right, maintaining a run of consecutive wins by a single player. A `?` extends the current run (or starts one if none active). When a run reaches length $x$, we count a set and reset. The key insight is that a forced win of $x$ consecutive rounds ends the set immediately, so we never need to look back—greedy is optimal because extending a run to $x$ as early as possible can only finish more sets.\n\nThe naive approach is $O(n^2)$ which is too slow for $n = 10^6$. Instead, we use a sieve-like approach: for each starting position $i$, we find the longest run $L_i$ of non-conflicting characters (where `?` is compatible with anything). Then for each $x$, the answer is the number of multiples of $x$ that fit in the greedy partition. We compute this by iterating over all $x$ and accumulating counts at positions $i + k \\cdot x$ where $L_i \\ge x$.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    s = data[1].decode('ascii') if len(data) > 1 else ''\n    \n    # L[i] = length of longest run starting at i where all chars are compatible\n    # (0 and 1 conflict, ? is compatible with both)\n    L = [0] * n\n    L[n-1] = 1\n    for i in range(n-2, -1, -1):\n        c, d = s[i], s[i+1]\n        if c == '?' or d == '?' or c == d:\n            L[i] = L[i+1] + 1\n        else:\n            L[i] = 1\n    \n    # For each x, greedily count sets: at position i, if L[i] >= x,\n    # we can\n...[truncated 935 chars; full text in source journal]",
+   "code_chars": 2435,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.6666666666666666
+  },
+  {
+   "slot": 2,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 3,
+   "hard": 0,
+   "pass": 0.3333333333333333
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/7180/-",
+  "variant_calls": [
+   "A0fix/2/train/7180/0",
+   "A0fix/2/train/7180/1"
+  ]
+ }
+}

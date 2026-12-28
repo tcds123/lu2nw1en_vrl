@@ -1,0 +1,145 @@
+{
+ "experiment": "APPS-Plus weekend 20261226-27 — A0fix-AR1",
+ "T0_utc": "2026-12-25T10:17:00Z",
+ "T0_cst": "2026-12-25 18:17:00 CST",
+ "deadline_utc": "2026-12-27T10:25:00Z",
+ "finished_utc": "2026-12-26T02:49:57Z",
+ "code": {
+  "branch": "for-review-package",
+  "head": "b1b35060ab11a66592bcbb3745b7aaf092b7918d",
+  "new_scripts": [
+   "scripts/weekend_appsplus.py",
+   "scripts/weekend_appsplus_lib/prompting.py",
+   "scripts/weekend_appsplus_text.py",
+   "scripts/weekend_appsplus_controller.py",
+   "scripts/weekend_appsplus_freeze.py",
+   "scripts/weekend_appsplus_run.py",
+   "scripts/weekend_appsplus_analyze.py",
+   "scripts/weekend_appsplus_mechanism.py",
+   "scripts/weekend_appsplus_sim.py"
+  ]
+ },
+ "model": {
+  "name": "glm-5.2",
+  "route": "https://aimpapi.midea.com/t-aigc/aimp-glm/v1",
+  "thinking": false,
+  "solver_temperature": 0.0,
+  "solver_max_tokens": 16384,
+  "k": 1,
+  "editor_temperature": 0.3,
+  "editor_max_tokens": 16384
+ },
+ "parent": {
+  "label": "P_A0fix_R1",
+  "file": "outputs/stage5_a2_main_v1/skills/A0fix_final.md",
+  "file_sha256": "e532394be865782a646dfb40db3e37026a48139f67a6d2a881b067b9fce05924",
+  "clause_sha256": "dafd3d69779d9a61c2440dad6bc851f6ca11a1dd8264bb4e86d8eb732440961c",
+  "chars": 3555,
+  "gate337": "223/337 net +16",
+  "mini559": 347
+ },
+ "evidence": {
+  "n": 24,
+  "cats": {
+   "hard": 6,
+   "protect": 6,
+   "rescue": 12
+  },
+  "sha256": "f735812e7b16c115bb9dee58f179de31cf87855919f8a98a04c17376a24cd1e7",
+  "seed": 42
+ },
+ "diagnosis": {
+  "calls": 1,
+  "chars": 9185,
+  "finish": "stop",
+  "usage": {
+   "completion_tokens": 4381,
+   "prompt_tokens": 47946,
+   "total_tokens": 52327
+  }
+ },
+ "revision": {
+  "calls": 1,
+  "chars": 5557,
+  "finish": "stop",
+  "usage": {
+   "completion_tokens": 1271,
+   "prompt_tokens": 52291,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 53562
+  },
+  "sha256": "39bfe7c19d2e653cf3d64caea8dc42cc21d0decc240da5ee4929c3afa1788060",
+  "clause_sha256": "66617bd4c3591fac378794a319289515232716290236b996a70d3657a71c195e"
+ },
+ "gate337": {
+  "hard_pass": 236,
+  "rescues": 54,
+  "regressions": 25,
+  "uncertain": 0,
+  "net": 29,
+  "promoted": true,
+  "wall_s": 3942.6
+ },
+ "mini559": {
+  "AR1": 361,
+  "P": 347,
+  "tier": "mini_355_364_partial"
+ },
+ "selection": {
+  "winner": "AR1",
+  "rule": "Gate promoted AND Mini559 361 > P 347",
+  "tier": "mini_355_364_partial",
+  "direct_eligible": false
+ },
+ "freeze": {
+  "at": "2026-12-25T13:01:38Z",
+  "winner": "AR1",
+  "final_skill_sha256": "39bfe7c19d2e653cf3d64caea8dc42cc21d0decc240da5ee4929c3afa1788060",
+  "final_clause_sha256": "66617bd4c3591fac378794a319289515232716290236b996a70d3657a71c195e",
+  "chars": 5557
+ },
+ "evaluations": {
+  "mini241": {
+   "AR1": 154,
+   "P": 143,
+   "n": 241
+  },
+  "test1965": {
+   "AR1": 1222,
+   "P": 1211,
+   "n": 1965
+  },
+  "test559rt": {
+   "AR1r": 352,
+   "Pr": 351,
+   "n": 559
+  },
+  "test2765_full": {
+   "AR1": 1728,
+   "P": 1705,
+   "s0": 1607,
+   "a0": 1657,
+   "skillopt": 1888,
+   "skillopt_n": 2764
+  }
+ },
+ "direct": {
+  "triggered": false,
+  "reason": "Mini559 361 < 365 (pre-registered threshold); gate promoted yes"
+ },
+ "evaluation_order": [
+  "Mini241 (formal first slice)",
+  "test1965 (non-Mini800)",
+  "test559rt (Mini800 formal K=1 re-test)",
+  "P control: verify241 → test1965 → test559rt",
+  "analyze"
+ ],
+ "resource_degradation_order": [
+  "Direct extra 241",
+  "Direct itself",
+  "P extra full test",
+  "formal 559 re-test"
+ ]
+}

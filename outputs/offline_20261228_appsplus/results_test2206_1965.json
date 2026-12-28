@@ -1,0 +1,145 @@
+{
+ "Test2206=Test2765-Mini559": {
+  "n": 2206,
+  "AR1_minus_P": {
+   "n": 2206,
+   "a_hard": 1376,
+   "b_hard": 1354,
+   "a_only": 217,
+   "b_only": 195,
+   "both": 1159,
+   "net": 22,
+   "diff_pp": 0.9972801450589301,
+   "ci_lo_pp": -0.7706255666364461,
+   "ci_hi_pp": 2.8105167724388034,
+   "p": 0.3008511621308516
+  },
+  "AR1_minus_S0": {
+   "n": 2206,
+   "a_hard": 1376,
+   "b_hard": 1282,
+   "a_only": 261,
+   "b_only": 167,
+   "both": 1115,
+   "net": 94,
+   "diff_pp": 4.2611060743427025,
+   "ci_lo_pp": 2.447869446962829,
+   "ci_hi_pp": 6.075475974614671,
+   "p": 6.408897575393679e-06
+  },
+  "P_minus_S0": {
+   "n": 2206,
+   "a_hard": 1354,
+   "b_hard": 1282,
+   "a_only": 262,
+   "b_only": 190,
+   "both": 1092,
+   "net": 72,
+   "diff_pp": 3.2638259292837715,
+   "ci_lo_pp": 1.3599274705349047,
+   "ci_hi_pp": 5.122393472348142,
+   "p": 0.000820260282913733
+  }
+ },
+ "Test1965=Test2765-Mini800": {
+  "n": 1965,
+  "AR1_minus_P": {
+   "n": 1965,
+   "a_hard": 1222,
+   "b_hard": 1211,
+   "a_only": 191,
+   "b_only": 180,
+   "both": 1031,
+   "net": 11,
+   "diff_pp": 0.5597964376590331,
+   "ci_lo_pp": -1.3740458015267176,
+   "ci_hi_pp": 2.4427480916030535,
+   "p": 0.6036990349040505
+  },
+  "AR1_minus_S0": {
+   "n": 1965,
+   "a_hard": 1222,
+   "b_hard": 1142,
+   "a_only": 228,
+   "b_only": 148,
+   "both": 994,
+   "net": 80,
+   "diff_pp": 4.071246819338422,
+   "ci_lo_pp": 2.18702290076336,
+   "ci_hi_pp": 6.005089058524173,
+   "p": 4.343062279934569e-05
+  },
+  "P_minus_S0": {
+   "n": 1965,
+   "a_hard": 1211,
+   "b_hard": 1142,
+   "a_only": 233,
+   "b_only": 164,
+   "both": 978,
+   "net": 69,
+   "diff_pp": 3.5114503816793894,
+   "ci_lo_pp": 1.5267175572519083,
+   "ci_hi_pp": 5.4961832061068705,
+   "p": 0.0006249898123640323
+  }
+ },
+ "Test2765": {
+  "n": 2765,
+  "AR1_minus_P": {
+   "n": 2765,
+   "a_hard": 1728,
+   "b_hard": 1705,
+   "a_only": 266,
+   "b_only": 243,
+   "both": 1462,
+   "net": 23,
+   "diff_pp": 0.8318264014466547,
+   "ci_lo_pp": -0.7233273056057866,
+   "ci_hi_pp": 2.423146473779385,
+   "p": 0.32949845789187027
+  },
+  "AR1_minus_S0": {
+   "n": 2765,
+   "a_hard": 1728,
+   "b_hard": 1607,
+   "a_only": 331,
+   "b_only": 210,
+   "both": 1397,
+   "net": 121,
+   "diff_pp": 4.376130198915009,
+   "ci_lo_pp": 2.748643761301989,
+   "ci_hi_pp": 6.039783001808318,
+   "p": 2.2196650417044113e-07
+  },
+  "P_minus_S0": {
+   "n": 2765,
+   "a_hard": 1705,
+   "b_hard": 1607,
+   "a_only": 325,
+   "b_only": 227,
+   "both": 1380,
+   "net": 98,
+   "diff_pp": 3.5443037974683547,
+   "ci_lo_pp": 1.8806509945750454,
+   "ci_hi_pp": 5.244122965641953,
+   "p": 3.492670022887997e-05
+  }
+ },
+ "exposure": {
+  "Test2206_qids_that_were_mini_candidate_sets": {
+   "200": 163,
+   "300": 246,
+   "400": 314,
+   "500": 390,
+   "800": 241
+  },
+  "Test2206_qids_never_in_any_mini_candidate": "",
+  "historical_test_eval_of_test2765_by_skillopt_glm": "true (SkillOpt GLM 2026-12-06 trained on Train785; evaluated separately in crossmodel; not used in selection)",
+  "note": "Test2206 = 2765-559 = 241+1965 = Mini241(verify) + Test1965; it excludes only the 559 Mini559 development set; Mini241 was NOT used for selection of AR1 but was used for verify of frozen AR1",
+  "Test2206_qids_in_minicand_union": 1062,
+  "Test2206_qids_in_no_candidate": 1144,
+  "overlap_train": 0,
+  "overlap_val_gate": 0,
+  "overlap_val": 0
+ }
+}

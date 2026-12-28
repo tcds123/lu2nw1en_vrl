@@ -1,0 +1,68 @@
+{
+ "qid": "686",
+ "category": "protect",
+ "question": "def kdjOl():\n    \"\"\"Recently Polycarp started to develop a text editor that works only with correct bracket sequences (abbreviated as CBS). \n\nNote that a bracket sequence is correct if it is possible to get a correct mathematical expression by adding \"+\"-s and \"1\"-s to it. For example, sequences \"(())()\", \"()\" and \"(()(()))\" are correct, while \")(\", \"(()\" and \"(()))(\" are not. Each bracket in CBS has a pair. For example, in \"(()(()))\":  1st bracket is paired with 8th,  2d bracket is paired with 3d,  3d bracket is paired with 2d,  4th bracket is paired with 7th,  5th bracket is paired with 6th,  6th bracket is paired with 5th,  7th bracket is paired with 4th,  8th bracket is paired with 1st. \n\nPolycarp's editor currently supports only three operations during the use of CBS. The cursor in the editor takes the whole position of one of the brackets (not the position between the brackets!). There are three operations being supported:  «L» — move the cursor one position to the left,  «R» — move the cursor one position to the right,  «D» — delete the bracket in which the cursor is located, delete the bracket it's paired to and all brackets between them (that is, delete a substring between the bracket in which the cursor is located and the one it's paired to). \n\nAfter the operation \"D\" the cursor moves to the nearest bracket to the right (of course, among the non-deleted). If there is no such bracket (that is, the suffix of the CBS was deleted), then the cursor moves to the nearest bracket to the left (of course, among the non-deleted). \n\nThere are pictures illustrated several usages of operation \"D\" below. [Image] \n\nAll incorrect operations (shift cursor over the end of CBS, delete the whole CBS, etc.) are not supported by Polycarp's editor.\n\nPolycarp is very proud of his development, can you implement the functionality of his editor?\n\n\n-----Input-----\n\nThe first line contains three positive integers n, m and p (2 ≤ n ≤ 500 000, 1 ≤ m ≤ 500 000, 1 ≤ p ≤ n) — the number of brackets in the correct bracket sequence, the number of operations and the initial position of cursor. Positions in the sequence are numbered from left to right, starting from one. It is guaranteed that n is even.\n\nIt is followed by the string of n characters \"(\" and \")\" forming the correct bracket sequence.\n\nThen follow a string of m characters \"L\", \"R\" and \"D\" — a sequence of the operations. Operations are carried out one by one from the first to the last. It is guaranteed that the given opera\n...[truncated 1012 chars; full text in source journal]",
+ "parent": {
+  "hard": 1,
+  "soft": 1.0,
+  "finish": "stop",
+  "code": "Looking at this problem, I need to simulate a bracket editor with L/R/D operations efficiently.\n\n**Key observations:**\n1. For D operation: I need to find the matching bracket of the current position. Using a stack on the original string, I can precompute pairs. When deleting, I delete the entire range [min(p, pair), max(p, pair)].\n2. For cursor movement after D: move to nearest non-deleted bracket to the right, or left if none.\n3. For L/R: move to nearest non-deleted bracket in that direction.\n\n**Data structure choice:** Use a doubly-linked list with `left[i]` and `right[i]` arrays. When deleting a range, I need to efficiently skip over deleted elements. Since each element is deleted at most once, I can use path-compression (union-find style) to skip deleted ranges in amortized O(α(n)).\n\n**Hand-trace sample 1:** n=8, m=4, p=5, \"(())()()\", \"RDLD\"\n- Pairs: [2,1,4,3,6,5,8,7] (0-indexed)\n- p=5 (0-idx=4), R→right[4]=5, D: pair[5]=4, delete [4,5], cursor→right[6]=6→but 6 deleted, so left[4]=3. CBS=\"(())()\", cursor at 3 (1-idx=4)\n- L→left[3]=2, D: pair[2]=1, delete [1,2], cursor→right[3]→deleted→left[1]=0(none). CBS=\"()\", cursor at 0 (1-idx=1)\n- Output: \"()\" ✓\n\n**Verification of skip logic:** When finding `right[i]`, if `i` is deleted, recursively find `right[right[i]]` with path compression. Same for `left`.\n\n```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    p = int(data[2]) - 1  # 0-indexed\n    s = data[3].decode('ascii')\n    ops = data[4].decode('ascii') if len(data) > 4 else ''\n    \n    # Compute matching pairs using stack\n    pair = [0] * n\n    stack = []\n    for i in range(n):\n        if s[i] == '(':\n            stack.append(i)\n        else:\n            j = stack.pop()\n            pair[i] = j\n            pair[j] = i\n    \n    # Doubly linked list\n    left = list(range(-1, n - 1))  # left[i] = i-1\n    right = list(range(1, n + 1))  # right[i] = i+1\n    right[n - 1] = -1\n    deleted = [False] * n\n    \n    def find_right(i):\n        if i == -1:\n            return -1\n        if not deleted[i]:\n            return i\n        r = right[i]\n        if r == -1:\n            right[i] = -1\n            return -1\n        res = find_right(r)\n        right[i] = res\n        return res\n    \n    def find_left(i):\n        if i == -1:\n            return -1\n        if not deleted[i]:\n            return i\n        l = left[i]\n        if l == -1:\n            left[i] = -1\n            return -1\n        res = find_left(l)\n        left[i] = res\n        return res\n    \n    for op in ops:\n        if op == 'L':\n            p = find_left(left[p])\n        elif op == 'R':\n            p = find_right(right[p])\n        else:  # 'D'\n            q = pair[p]\n            lo = min(p, q)\n            hi = max(p, q)\n            # Mark deleted\n            for i in range(lo, hi + 1):\n                deleted[i] = True\n            # Update linked list boundaries\n            l_neighbor = find_lef\n...[truncated 1075 chars; full text in source journal]",
+  "code_chars": 4075,
+  "usage": {
+   "completion_tokens": 1128,
+   "prompt_tokens": 1835,
+   "total_tokens": 2963
+  }
+ },
+ "variants": [
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.6666666666666666,
+   "delta": 0.6666666666666666,
+   "code": "```python\nimport sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    n = int(data[0])\n    m = int(data[1])\n    p = int(data[2])\n    s = data[3].decode('ascii')\n    ops = data[4].decode('ascii')\n\n    # Precompute matching bracket pairs using a stack\n    pair = [0] * n\n    stack = []\n    for i, ch in enumerate(s):\n        if ch == '(':\n            stack.append(i)\n        else:\n            j = stack.pop()\n            pair[i] = j\n            pair[j] = i\n\n    # Doubly linked list with sentinels at 0 and n+1\n    nxt = [0] * (n + 2)\n    prv = [0] * (n + 2)\n    for i in range(n + 2):\n        nxt[i] = i + 1\n        prv[i] = i - 1\n    nxt[n + 1] = -1\n    prv[0] = -1\n\n    cur = p  # 1-indexed position\n\n    for op in ops:\n        if op == 'L':\n            cur = prv[cur]\n        elif op == 'R':\n            cur = nxt[cur]\n        else:  # 'D'\n            l = cur\n            r = pair[cur]\n            if l > r:\n                l, r = r, l\n            # Delete [l, r] from the linked list\n            left = prv[l]\n            right = nxt[r]\n            nxt[left] = right\n            prv[right] = left\n            # Cursor moves to nearest bracket to the right, else to the left\n            if right != n + 1:\n                cur = right\n            else:\n                cur = left\n\n    # Reconstruct the final sequence by walking the linked list\n    res = []\n    i = nxt[0]\n    while i != n + 1:\n        res.append(s[i - 1])\n        i = nxt[i]\n\n    sys.stdout.write(''.join(res))\n\nif __nam\n...[truncated 33 chars; full text in source journal]",
+   "code_chars": 1533,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0,
+   "delta": 1.0,
+   "code": "Looking at this problem, I need to:\n1. Parse a CBS and find bracket pairings using a stack\n2. Maintain a doubly-linked list for O(1) neighbor access after deletions\n3. Handle L/R/D operations in O(1) each\n\n**Hand-tracing Sample 1**: `n=8, m=4, p=5`, string `(())()()`, ops `RDLD`\n- Pairs: 1↔4, 2↔3, 5↔6, 7↔8\n- p=5: R→p=6; D at 6 (pair 5,6) deletes 5,6, cursor→7; L→p=4; D at 4 (pair 1,4) deletes 1-4, cursor→7\n- Remaining: positions 7,8 = `()` ✓\n\n**Sample 3**: `n=8, p=8`, ops `LLLLLLDD`\n- 6 L's: 8→7→6→5→4→3→2. D at 2 (pair 2,3) deletes 2,3, cursor→4. D at 4 (pair 1,4) deletes 1,4, cursor→5.\n- Remaining: 5,6,7,8 = `()()` ✓\n\n**D cursor logic**: After deleting range [lo,hi], find nearest non-deleted to right of hi via `next[hi]`. If it's the sentinel (0), go to `prev[lo]`. The sentinel node 0 with `next[0]=1` and `prev[0]=n` handles boundaries cleanly.\n\n```python\nimport sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    p = int(data[2])\n    s = data[3].decode('ascii')\n    ops = data[4].decode('ascii') if len(data) > 4 else ''\n    \n    # Build pair array using stack\n    pair = [0] * (n + 1)\n    stack = []\n    for i in range(n):\n        c = s[i]\n        pos = i + 1\n        if c == '(':\n            stack.append(pos)\n        else:\n            o = stack.pop()\n            pair[pos] = o\n            pair[o] = pos\n    \n    # Doubly linked list with sentinel node 0\n    # next[0] = 1, prev[0] = n, next[n] = \n...[truncated 734 chars; full text in source journal]",
+   "code_chars": 2234,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.6666666666666666
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 3,
+   "hard": 0,
+   "pass": 0.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/686/-",
+  "variant_calls": [
+   "A0fix/2/train/686/1",
+   "A0fix/2/train/686/0"
+  ]
+ }
+}

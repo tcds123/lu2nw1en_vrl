@@ -1,0 +1,68 @@
+{
+ "qid": "1430",
+ "category": "hard",
+ "question": "class Solution:\n    def numSub(self, s: str) -> int:\n            \"\"\"Given a binary string s (a string consisting only of '0' and '1's).\nReturn the number of substrings with all characters 1's.\nSince the answer may be too large, return it modulo 10^9 + 7.\n \nExample 1:\nInput: s = \"0110111\"\nOutput: 9\nExplanation: There are 9 substring in total with only 1's characters.\n\"1\" -> 5 times.\n\"11\" -> 3 times.\n\"111\" -> 1 time.\nExample 2:\nInput: s = \"101\"\nOutput: 2\nExplanation: Substring \"1\" is shown 2 times in s.\n\nExample 3:\nInput: s = \"111111\"\nOutput: 21\nExplanation: Each substring contains only 1's characters.\n\nExample 4:\nInput: s = \"000\"\nOutput: 0\n\n \nConstraints:\n\ns[i] == '0' or s[i] == '1'\n1 <= s.length <= 10^5\n    \"\"\"\n\nclass Solution:\n    def numSub(self, s: str) -> int:",
+ "parent": {
+  "hard": 0,
+  "soft": 0.0,
+  "finish": "stop",
+  "code": "```python\nimport sys\n\ndef solve() -> None:\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        print(0)\n        return\n    s = data[0].decode('ascii')\n    MOD = 10**9 + 7\n    ans = 0\n    cnt = 0\n    for ch in s:\n        if ch == '1':\n            cnt += 1\n        else:\n            if cnt:\n                ans = (ans + cnt * (cnt + 1) // 2) % MOD\n                cnt = 0\n    if cnt:\n        ans = (ans + cnt * (cnt + 1) // 2) % MOD\n    print(ans)\n\nif __name__ == \"__main__\":\n    solve()\n```",
+  "code_chars": 505,
+  "usage": {
+   "completion_tokens": 164,
+   "prompt_tokens": 1204,
+   "total_tokens": 1368
+  }
+ },
+ "variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "```python\nimport sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    s = data[0].decode('ascii')\n    MOD = 10**9 + 7\n    ans = 0\n    run = 0\n    for ch in s:\n        if ch == '1':\n            run += 1\n        else:\n            if run:\n                ans = (ans + run * (run + 1) // 2) % MOD\n                run = 0\n    if run:\n        ans = (ans + run * (run + 1) // 2) % MOD\n    print(ans)\n\nif __name__ == \"__main__\":\n    main()\n```",
+   "code_chars": 478,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "```python\nimport sys\n\nclass Solution:\n    def numSub(self, s: str) -> int:\n        MOD = 10**9 + 7\n        total = 0\n        length = 0\n        for ch in s:\n            if ch == '1':\n                length += 1\n            else:\n                if length:\n                    total = (total + length * (length + 1) // 2) % MOD\n                    length = 0\n        if length:\n            total = (total + length * (length + 1) // 2) % MOD\n        return total\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    s = data[0].decode('ascii')\n    sol = Solution()\n    print(sol.numSub(s))\n\nif __name__ == \"__main__\":\n    main()\n```",
+   "code_chars": 669,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 1,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 3,
+   "hard": 0,
+   "pass": 0.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/1430/-",
+  "variant_calls": [
+   "A0fix/2/train/1430/0",
+   "A0fix/2/train/1430/1"
+  ]
+ }
+}

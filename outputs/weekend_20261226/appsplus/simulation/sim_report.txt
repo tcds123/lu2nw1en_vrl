@@ -1,0 +1,30 @@
+== Gate promotion rule (P net=16) ==
+  net=+17: promoted=True
+  net=+16 shorter: promoted=True
+  net=+16 same/longer: promoted=False
+  net=+5: promoted=False
+  net=+23: promoted=True
+== Selection rule (gate x mini) ==
+  gate_promoted=True mini=348 same=False -> AR1 [mini_348_354_small]
+  gate_promoted=True mini=354 same=False -> AR1 [mini_348_354_small]
+  gate_promoted=True mini=355 same=False -> AR1 [mini_355_364_partial]
+  gate_promoted=True mini=364 same=False -> AR1 [mini_355_364_partial]
+  gate_promoted=True mini=365 same=False -> AR1 [mini_365_387_clear]
+  gate_promoted=True mini=387 same=False -> AR1 [mini_365_387_clear]
+  gate_promoted=True mini=388 same=False -> AR1 [mini_ge388_ge_skillopt_point]
+  gate_promoted=True mini=347 same=False -> P [gate_promoted_mini_not_higher]
+  gate_promoted=True mini=340 same=False -> P [gate_promoted_mini_not_higher]
+  gate_promoted=False mini=347 same=False -> P [gate_not_promoted]
+  gate_promoted=False mini=365 same=False -> P [gate_not_promoted_mini_higher_rank_inconsistent]
+  gate_promoted=False mini=390 same=False -> P [gate_not_promoted_mini_higher_rank_inconsistent]
+  gate_promoted=False mini=380 same=False -> P [gate_not_promoted_mini_higher_rank_inconsistent]
+  gate_promoted=True mini=348 same=True -> P [same_skill]
+  gate_promoted=False mini=0 same=True -> P [same_skill]
+  incomplete mini (500) -> PENDING
+  CI never appears in the rule: verified by code reading (decide has no ci argument)
+== Reuse-key / resume simulation (fake journal) ==
+  fake journal receipts=3 (expect 3; duplicate key reused)
+  resume after deleting qid 2: re-sent keys=['x/1/test/2/-'] (expect only qid 2)
+  manifest drift detected: StopRun: cannot resume with changed manifest
+  empty skill identity ok (identifiable; dispatch must be blocked separately)
+  formal plan: 241 + 1965 + 559 = 2765 (Test2765)

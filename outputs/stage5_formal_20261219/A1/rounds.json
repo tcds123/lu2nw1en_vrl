@@ -1,0 +1,2406 @@
+[
+ {
+  "accepted": true,
+  "applied_patch": [
+   {
+    "action": "add",
+    "after_id": "s0/3",
+    "before_hashes": [],
+    "evidence_ids": [
+     "exp:7d6cad99a265121c5f3e65051944562b5e916dd5596cc3180f361b3af504d440",
+     "exp:8a21fd479ed4d9e5a3bd661402a419419cc5e557132d5e64e217fa196c28a27f",
+     "exp:3c0b6b693a6a81136e78e95fddc85f232c314ed85293302aae0c15202650cc0b"
+    ],
+    "outputs": [
+     {
+      "clause_id": "new/3312edc6694bc5b9f52d282a-complexity-closed-form-formulas",
+      "text": "## Complexity & Closed-Form Formulas\n- When parameters reach 1e9, no per-test-case loop proportional to n or r is acceptable. Replace every summation with its closed form (e.g., m*(m+1)//2) and verify no iteration proportional to the input magnitude remains.\n- For recursive decomposition (e.g., XOR-MST by highest set bit), account for cross-partition bridge costs explicitly; verify small cases (f(2)=1, f(3)=3, f(4)=4) by hand before submitting.\n- Prefer iterative, array-based data structures (flat-array segment trees) over recursive node objects; cache expensive per-element computations (e.g., fast-doubling Fibonacci) by distinct value to avoid OOM/SIGKILL.\n- Apply % MOD after every multiply to keep intermediates bounded.\n"
+     }
+    ],
+    "reason": "Retained evidence shows TLE from missing closed forms, wrong recursive decomposition formulas, and OOM from recursive structures. A dedicated complexity/formula clause addresses these distinct failure modes beyond the general O(n log n) note in s0/3.",
+    "sources": []
+   },
+   {
+    "action": "add",
+    "after_id": "s0/4",
+    "before_hashes": [],
+    "evidence_ids": [
+     "exp:f0d78c04071ba7aa38596eabfb5da63769bbe1648388a3a3a36e6bb6e1b3d9ba",
+     "exp:0827c687db2332f6419d43c3db6f276ff07f9e1e1c33a15823280bf6fd4d9eeb",
+     "exp:eff7bceac983fdb9dd668a259b5d8b34d5e691d94dc23d88aae1856d6dad7cb7",
+     "exp:1513a9aff2d57945d76ddff20dcafadf02c0088bfa691cb90069d507d15f9a40",
+     "exp:e29a8e5fdd671a4fbe87343e5d95f36752c12260a98a043248c7fa0e06f63533"
+    ],
+    "outputs": [
+     {
+      "clause_id": "new/d649d42e8e8a76fd7be3a755-algorithm-design-pitfalls",
+      "text": "## Algorithm Design Pitfalls\n- Do not assume greedy longest-match minimizes piece count in substring-cover-with-reversal problems; if greedy fails the sample, fall back to DP (dp[i] = min pieces to cover t[0..i]) with back-pointer reconstruction. Map reversed-piece indices back to original 1-based positions carefully.\n- In maximum-weight subgraph problems, do not sum per-edge net contributions independently — vertex weights are subtracted once per included vertex, not per incident edge. Use a peeling/Kahn-like process: iteratively remove vertices whose incident edge-weight sum < vertex weight.\n- For neighbor-dependent constraints (e.g., a_i ≤ max(a_{i-1}, a_{i+1})), design DP state that tracks both the previous value AND whether the previous element's constraint is already satisfied by its left neighbor or still needs the right neighbor.\n- For tree reconstruction from edge-cut maxima, run a mandatory O(n^2) validation pass comparing the reconstructed edge-cut multiset against the input; do not output NO based on construction heuristics alone.\n- For exact-max-cost walk counting, use inclusion-exclusion: answer(X) = f(X) - f(X-1) where f(X) counts walks using only edges with weight ≤ X.\n"
+     }
+    ],
+    "reason": "Retained evidence shows repeated algorithm-design failures: greedy assumptions, shared-cost overcounting, missing DP dependencies, and skipped validation. These go beyond generic off-by-one pitfalls and warrant a dedicated clause.",
+    "sources": []
+   }
+  ],
+  "best": 16,
+  "candidate_infra": 0,
+  "candidate_sha256": "ccbf651f3ac67050d929107ffbacce689dead1c701862326403d6410985e8a5d",
+  "committed_sha256": "ccbf651f3ac67050d929107ffbacce689dead1c701862326403d6410985e8a5d",
+  "gate": {
+   "1023": 1,
+   "1032": 1,
+   "1040": 0,
+   "1042": 0,
+   "1051": 1,
+   "106": 0,
+   "1074": 1,
+   "1078": 0,
+   "1106": 0,
+   "1107": 0,
+   "112": 0,
+   "115": 1,
+   "1151": 1,
+   "116": 1,
+   "1184": 0,
+   "12": 1,
+   "1238": 0,
+   "1263": 1,
+   "1392": 0,
+   "1397": 1,
+   "1411": 1,
+   "1462": 0,
+   "1476": 1,
+   "1481": 0,
+   "1488": 1,
+   "1489": 1,
+   "1493": 0,
+   "1497": 1,
+   "1508": 1,
+   "1512": 1,
+   "1543": 1,
+   "1549": 1,
+   "1588": 1,
+   "1593": 1,
+   "1614": 1,
+   "1629": 1,
+   "163": 1,
+   "1674": 1,
+   "1681": 1,
+   "169": 1,
+   "1728": 0,
+   "1743": 1,
+   "1791": 1,
+   "1806": 0,
+   "1809": 1,
+   "1882": 1,
+   "1944": 0,
+   "195": 1,
+   "1972": 1,
+   "1989": 1,
+   "2023": 1,
+   "2039": 0,
+   "2042": 1,
+   "2091": 1,
+   "2108": 1,
+   "211": 1,
+   "2127": 1,
+   "2136": 1,
+   "2141": 0,
+   "2145": 1,
+   "2206": 1,
+   "2236": 1,
+   "2256": 1,
+   "2274": 1,
+   "2320": 1,
+   "2331": 0,
+   "2333": 0,
+   "2351": 1,
+   "2360": 0,
+   "2361": 0,
+   "2375": 1,
+   "2378": 1,
+   "2403": 0,
+   "2412": 1,
+   "2414": 1,
+   "2502": 1,
+   "2513": 1,
+   "2516": 0,
+   "253": 1,
+   "2557": 1,
+   "2567": 1,
+   "257": 1,
+   "2583": 1,
+   "2608": 1,
+   "2657": 1,
+   "2701": 1,
+   "2740": 1,
+   "2780": 1,
+   "2797": 0,
+   "2871": 0,
+   "2920": 0,
+   "2922": 0,
+   "2929": 1,
+   "2944": 1,
+   "2949": 1,
+   "2954": 0,
+   "3004": 0,
+   "3031": 0,
+   "3039": 1,
+   "3064": 0,
+   "3068": 0,
+   "3076": 1,
+   "3077": 1,
+   "3083": 0,
+   "3115": 1,
+   "3124": 1,
+   "3125": 1,
+   "3147": 1,
+   "3166": 0,
+   "3203": 1,
+   "3209": 1,
+   "321": 1,
+   "3222": 0,
+   "3234": 1,
+   "3236": 1,
+   "3239": 0,
+   "3275": 1,
+   "3309": 0,
+   "3362": 1,
+   "3416": 1,
+   "3436": 1,
+   "3520": 1,
+   "3534": 1,
+   "3563": 1,
+   "358": 1,
+   "3594": 1,
+   "3652": 1,
+   "3663": 1,
+   "3687": 1,
+   "369": 0,
+   "3712": 0,
+   "3722": 0,
+   "3730": 1,
+   "3739": 1,
+   "378": 1,
+   "3789": 1,
+   "3819": 1,
+   "3827": 1,
+   "3839": 0,
+   "3846": 1,
+   "3878": 1,
+   "388": 1,
+   "3891": 1,
+   "3914": 0,
+   "3967": 1,
+   "3985": 0,
+   "3988": 1,
+   "3989": 1,
+   "4001": 0,
+   "4034": 1,
+   "4049": 1,
+   "406": 0,
+   "4082": 1,
+   "4127": 1,
+   "4145": 0,
+   "4172": 1,
+   "4190": 1,
+   "4191": 0,
+   "4199": 0,
+   "4209": 0,
+   "4216": 0,
+   "4219": 0,
+   "4232": 0,
+   "424": 1,
+   "4286": 0,
+   "430": 0,
+   "4320": 0,
+   "4331": 1,
+   "4362": 0,
+   "437": 1,
+   "4375": 1,
+   "440": 1,
+   "4414": 0,
+   "45": 1,
+   "4506": 1,
+   "4512": 1,
+   "4513": 0,
+   "4519": 0,
+   "4531": 0,
+   "4556": 1,
+   "4616": 0,
+   "4621": 1,
+   "4624": 1,
+   "4630": 0,
+   "4646": 1,
+   "4653": 1,
+   "4692": 1,
+   "4714": 1,
+   "4794": 1,
+   "4796": 0,
+   "4816": 1,
+   "4862": 0,
+   "4889": 0,
+   "4891": 1,
+   "4924": 1,
+   "4931": 1,
+   "4970": 0,
+   "4977": 0,
+   "5002": 1,
+   "5023": 0,
+   "5073": 1,
+   "5110": 1,
+   "5138": 1,
+   "5213": 0,
+   "5235": 0,
+   "5238": 0,
+   "5259": 1,
+   "5261": 1,
+   "5321": 1,
+   "5322": 1,
+   "5324": 1,
+   "5336": 1,
+   "5353": 1,
+   "5384": 0,
+   "5400": 1,
+   "5445": 0,
+   "5446": 1,
+   "5450": 0,
+   "5484": 1,
+   "5518": 1,
+   "554": 1,
+   "5551": 0,
+   "5566": 1,
+   "5591": 1,
+   "5634": 1,
+   "5651": 1,
+   "5678": 1,
+   "5700": 0,
+   "5704": 1,
+   "5725": 0,
+   "5732": 1,
+   "5739": 1,
+   "5771": 0,
+   "5832": 1,
+   "5836": 1,
+   "5837": 0,
+   "5849": 1,
+   "5864": 1,
+   "5866": 0,
+   "5896": 1,
+   "5906": 0,
+   "5907": 1,
+   "5913": 1,
+   "5937": 1,
+   "5939": 1,
+   "5963": 0,
+   "5981": 1,
+   "5983": 1,
+   "6001": 1,
+   "6012": 1,
+   "6053": 0,
+   "6087": 1,
+   "6089": 0,
+   "6105": 1,
+   "6113": 1,
+   "6157": 0,
+   "6166": 0,
+   "6167": 1,
+   "6173": 0,
+   "6193": 1,
+   "6216": 1,
+   "6242": 0,
+   "6280": 1,
+   "6302": 1,
+   "6326": 0,
+   "6333": 1,
+   "6414": 0,
+   "6433": 1,
+   "6436": 1,
+   "6537": 0,
+   "6540": 1,
+   "656": 0,
+   "6613": 1,
+   "6621": 1,
+   "6666": 1,
+   "6679": 0,
+   "6683": 1,
+   "6772": 1,
+   "6816": 1,
+   "6825": 0,
+   "6840": 0,
+   "6853": 0,
+   "6859": 1,
+   "6867": 0,
+   "6915": 1,
+   "6932": 1,
+   "6934": 1,
+   "6940": 1,
+   "6941": 1,
+   "6959": 1,
+   "6983": 1,
+   "6991": 1,
+   "7008": 0,
+   "7009": 1,
+   "701": 0,
+   "7011": 1,
+   "7016": 1,
+   "7030": 1,
+   "7041": 0,
+   "7043": 1,
+   "705": 0,
+   "706": 1,
+   "7067": 0,
+   "7087": 0,
+   "7102": 1,
+   "7141": 1,
+   "7146": 0,
+   "7155": 0,
+   "7160": 1,
+   "7161": 0,
+   "7171": 0,
+   "7185": 1,
+   "7191": 0,
+   "7199": 1,
+   "72": 0,
+   "7208": 1,
+   "7217": 1,
+   "7218": 0,
+   "7219": 1,
+   "723": 1,
+   "7232": 0,
+   "7313": 1,
+   "7327": 1,
+   "7330": 0,
+   "7337": 1,
+   "7377": 1,
+   "738": 1,
+   "74": 1,
+   "78": 1,
+   "791": 1,
+   "795": 1,
+   "805": 1,
+   "814": 0,
+   "85": 1,
+   "903": 1,
+   "944": 1,
+   "975": 1
+  },
+  "gate_executed": true,
+  "items": [
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "5273"
+   },
+   {
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "3671"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "3840"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "3194"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "4005"
+   },
+   {
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "3296"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "4301"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "1052"
+   },
+   {
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "1784"
+   },
+   {
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "275"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "733"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "5554"
+   },
+   {
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "6074"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "509"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "4955"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "5044"
+   },
+   {
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "5689"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "3612"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "851"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "3918"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "4131"
+   },
+   {
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "6577"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "7205"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "6059"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     2
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "1542"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "812"
+   },
+   {
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "5053"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "1692"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "6116"
+   },
+   {
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "62"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "5629"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "5147"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "4083"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "4370"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "6722"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "2393"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "485"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "6852"
+   },
+   {
+    "candidate_rescues": [
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "4745"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "5060"
+   },
+   {
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "4497"
+   },
+   {
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "4214"
+   },
+   {
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "6623"
+   },
+   {
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "7292"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "624"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "3997"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "2475"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "2591"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "659"
+   },
+   {
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "262"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "4764"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "1080"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "142"
+   },
+   {
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "5310"
+   },
+   {
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "1156"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "752"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "3855"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "6968"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "6955"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "3837"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "2383"
+   },
+   {
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "1988"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "6289"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "4839"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "2600"
+   },
+   {
+    "candidate_rescues": [
+     0,
+     1
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "5250"
+   },
+   {
+    "candidate_rescues": [],
+    "n_candidates_real": 4,
+    "parent_hard": 0,
+    "parent_state": "current_fail",
+    "qid": "3826"
+   },
+   {
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "2461"
+   },
+   {
+    "candidate_rescues": [
+     2,
+     3
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "4752"
+   },
+   {
+    "candidate_rescues": [
+     1,
+     2
+    ],
+    "n_candidates_real": 4,
+    "parent_hard": 1,
+    "parent_state": "current_pass",
+    "qid": "4202"
+   }
+  ],
+  "merge_error": null,
+  "n_validated_evidence": 48,
+  "net": 16,
+  "parent_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+  "patch_error": null,
+  "pool": [
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:66c26e281191e7d87dc260f3e4ef9e60729b35ffedd894afd103d982c300c4e4",
+    "knowledge_id": null,
+    "reason": "Unique trigger/scope for triangle impossibility tasks on sorted arrays. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:491243147902630750dcfee226bb5ef9098281dd87baafe6085754107ac141eb",
+    "knowledge_id": null,
+    "reason": "Unique trigger/scope for handshake-order reconstruction problems. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:d2885b9836203cd5aa63648b88d75bf8256fedca3c01923e3ae8db00176a676a",
+    "knowledge_id": "knw:2d73e1f3f2ef8007caee665f01acc6af1762d4d4e2e3268adb30584aaf6906c0",
+    "reason": "First of three equivalent qid=1784 evidence items. Retained as representative for missing prime factor in multiplicative expected-value DP.",
+    "representative_id": null
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:65c740018809f581d96b3b56fc1ac998085bd6caae944540a4f8408182e2e5d7",
+    "knowledge_id": "knw:2d73e1f3f2ef8007caee665f01acc6af1762d4d4e2e3268adb30584aaf6906c0",
+    "reason": "Equivalent trigger, scope, and behavior to exp:d2885b98... for qid=1784.",
+    "representative_id": "exp:d2885b9836203cd5aa63648b88d75bf8256fedca3c01923e3ae8db00176a676a"
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:9ba952b5ca4dc0055fa15626215ce8d0f97c980368d6e3f4572020abb022449b",
+    "knowledge_id": "knw:2d73e1f3f2ef8007caee665f01acc6af1762d4d4e2e3268adb30584aaf6906c0",
+    "reason": "Equivalent trigger, scope, and behavior to exp:d2885b98... for qid=1784.",
+    "representative_id": "exp:d2885b9836203cd5aa63648b88d75bf8256fedca3c01923e3ae8db00176a676a"
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:2a3128e4ec77aee124323e60bbfea9e3f4523984fc45e9f038757abb5fa1da5d",
+    "knowledge_id": null,
+    "reason": "Unique trigger/scope for bracket-sequence pairing regarding self-contained sequences. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:19062d41f8edefbddf5f0b27568e8d8d83de06f88e0038f3a3fd21e693a5ba2f",
+    "knowledge_id": null,
+    "reason": "Unique trigger/scope for bracket-sequence pairing regarding viable-left classification. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:6a37321982c29017e8f72a20edf171348dd61a9e1b81b993ad71ac3dbd205a9c",
+    "knowledge_id": null,
+    "reason": "Unique trigger/scope for bracket-sequence pairing regarding viable-right classification. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:7d6cad99a265121c5f3e65051944562b5e916dd5596cc3180f361b3af504d440",
+    "knowledge_id": "knw:3312edc6694bc5b9f52d282a3fa24077a3743919f81cdc2137b83a7bd025450f",
+    "reason": "First of three equivalent qid=3918 evidence items. Retained as representative for TLE on grid-shape counting requiring closed-form formulas.",
+    "representative_id": null
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:187e918670c86c7d9e87ccf502838f412941365b598a946bbab8e37ea5ff0652",
+    "knowledge_id": "knw:3312edc6694bc5b9f52d282a3fa24077a3743919f81cdc2137b83a7bd025450f",
+    "reason": "Equivalent trigger, scope, and behavior to exp:7d6cad99... for qid=3918.",
+    "representative_id": "exp:7d6cad99a265121c5f3e65051944562b5e916dd5596cc3180f361b3af504d440"
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:dca0e132536c18613e0666a8b4422e421262e977730ed49403ed7ddeda3d3850",
+    "knowledge_id": "knw:3312edc6694bc5b9f52d282a3fa24077a3743919f81cdc2137b83a7bd025450f",
+    "reason": "Equivalent trigger, scope, and behavior to exp:7d6cad99... for qid=3918.",
+    "representative_id": "exp:7d6cad99a265121c5f3e65051944562b5e916dd5596cc3180f361b3af504d440"
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:e29a8e5fdd671a4fbe87343e5d95f36752c12260a98a043248c7fa0e06f63533",
+    "knowledge_id": "knw:1735efcc698b9d739134bedbe3d527664ea58fd8d1d56513d8be9df5db6128f9",
+    "reason": "First of three equivalent qid=4131 evidence items. Retained as representative for exact-max-cost walk counting via inclusion-exclusion.",
+    "representative_id": null
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:52f8770a12b82bb05bd1f24bd72621e6f177bead9a31ec2212a4e93b98957d25",
+    "knowledge_id": "knw:1735efcc698b9d739134bedbe3d527664ea58fd8d1d56513d8be9df5db6128f9",
+    "reason": "Equivalent trigger, scope, and behavior to exp:e29a8e5f... for qid=4131.",
+    "representative_id": "exp:e29a8e5fdd671a4fbe87343e5d95f36752c12260a98a043248c7fa0e06f63533"
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:fc1840cf0bbb4afb655db55db533e0fcbccc9ba6e19a4712a42c357216aaf1db",
+    "knowledge_id": "knw:1735efcc698b9d739134bedbe3d527664ea58fd8d1d56513d8be9df5db6128f9",
+    "reason": "Equivalent trigger, scope, and behavior to exp:e29a8e5f... for qid=4131.",
+    "representative_id": "exp:e29a8e5fdd671a4fbe87343e5d95f36752c12260a98a043248c7fa0e06f63533"
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:5ea263b430d8182cfea4a308ab1aca80a69d3ec46d82d2c152130a6385d85476",
+    "knowledge_id": null,
+    "reason": "First of three equivalent qid=6577 evidence items. Retained as representative for range-aggregation undercounting due to inclusive endpoint or per-compo logic errors. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:d1a0e6a969b6eb470f0aa3153604c141a715ba0adba6506537901c5f36e30613",
+    "knowledge_id": null,
+    "reason": "Equivalent trigger, scope, and behavior to exp:5ea263b4... for qid=6577. | representative eliminated",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:3ddf17f2fd47ff400789f0af835996e0eea4349cfa011635ab6a819565b58f43",
+    "knowledge_id": null,
+    "reason": "Equivalent trigger, scope, and behavior to exp:5ea263b4... for qid=6577. | representative eliminated",
+    "representative_id": null
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:eff7bceac983fdb9dd668a259b5d8b34d5e691d94dc23d88aae1856d6dad7cb7",
+    "knowledge_id": "knw:a6074ba21ee294fa55d327aa96fed891ea9e99bf6c783159140aed7bb90dcb46",
+    "reason": "Unique trigger/scope for DP overcounting due to missing forward-look dependency.",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:d900528ac2183b484b7216dec6ac9a5e1ef2ca6d8ae0aa22a9d6d2bbc6da6921",
+    "knowledge_id": null,
+    "reason": "First of two equivalent qid=6116 evidence items. Retained as representative for missing fractional collision time due to integer division. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:658091bfe99173a146fe46e6fea5f420baa8086bfda87983762f04867305c72f",
+    "knowledge_id": null,
+    "reason": "Equivalent trigger, scope, and behavior to exp:d900528a... for qid=6116. | representative eliminated",
+    "representative_id": null
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:0827c687db2332f6419d43c3db6f276ff07f9e1e1c33a15823280bf6fd4d9eeb",
+    "knowledge_id": "knw:ae6ac7341e46782776f7da8ef658325776dc743e8d1dfc35644db4aedc68a879",
+    "reason": "Unique trigger/scope for maximum-weight subgraph overcounting shared vertex costs.",
+    "representative_id": null
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:f0d78c04071ba7aa38596eabfb5da63769bbe1648388a3a3a36e6bb6e1b3d9ba",
+    "knowledge_id": "knw:d649d42e8e8a76fd7be3a7558e502b9dad4a1d240b3a472ab97eca67f5de8e49",
+    "reason": "First of two equivalent qid=4745 evidence items. Retained as representative for greedy longest-match failure and index mapping errors in substring-cover-with-reversal.",
+    "representative_id": null
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:782ba5edad626a9149216f89714e3eef10d576b7f8d1f3e52568a895bee19254",
+    "knowledge_id": "knw:d649d42e8e8a76fd7be3a7558e502b9dad4a1d240b3a472ab97eca67f5de8e49",
+    "reason": "Equivalent trigger, scope, and behavior to exp:f0d78c04... for qid=4745.",
+    "representative_id": "exp:f0d78c04071ba7aa38596eabfb5da63769bbe1648388a3a3a36e6bb6e1b3d9ba"
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:56d0a5e20810ef6c4f91391ed6a28c652798b78dad357d88fa979916082c6dca",
+    "knowledge_id": null,
+    "reason": "Unique trigger/scope for stack-sortable permutation completion block ordering. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:66068b611599dc93dac6cdcd42f4855151f5479e0dd19cd4a17cfd396e232aee",
+    "knowledge_id": "knw:e94cc0077d7f8ed20ea5a9a03bebbdf9ed1c89e65ad8992a8cb2894bc982108d",
+    "reason": "Unique trigger/scope for off-by-one in subset-sum witness window.",
+    "representative_id": null
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:8a21fd479ed4d9e5a3bd661402a419419cc5e557132d5e64e217fa196c28a27f",
+    "knowledge_id": "knw:463816e7f7858ef0bbb5682116aa5ecdb831785d24f72afbbfb4835efa711c3b",
+    "reason": "Unique trigger/scope for XOR-complete-graph MST missing bridge-cost term.",
+    "representative_id": null
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:ffd43804b2dbf407e2ad32617b31c285f91dcd2685b905e4a4be7f224c89e9bf",
+    "knowledge_id": "knw:b1d24677d764ca055e154f1ed6128f894e0aa53aa7ba367be2cdbb8843a9ea27",
+    "reason": "First of three equivalent qid=624 evidence items. Retained as representative for balanced-string cost formula evaluating non-divisor k values.",
+    "representative_id": null
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:8ba53721a77b5c340e39432e843f68734385ab325a42a222d8aeb21798e9972f",
+    "knowledge_id": "knw:b1d24677d764ca055e154f1ed6128f894e0aa53aa7ba367be2cdbb8843a9ea27",
+    "reason": "Equivalent trigger, scope, and behavior to exp:ffd43804... for qid=624.",
+    "representative_id": "exp:ffd43804b2dbf407e2ad32617b31c285f91dcd2685b905e4a4be7f224c89e9bf"
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:9a4cb7bfacd75cab293725e4a9c80bba38388f03025773a8620aea78aed8f228",
+    "knowledge_id": "knw:b1d24677d764ca055e154f1ed6128f894e0aa53aa7ba367be2cdbb8843a9ea27",
+    "reason": "Equivalent trigger, scope, and behavior to exp:ffd43804... for qid=624.",
+    "representative_id": "exp:ffd43804b2dbf407e2ad32617b31c285f91dcd2685b905e4a4be7f224c89e9bf"
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:1513a9aff2d57945d76ddff20dcafadf02c0088bfa691cb90069d507d15f9a40",
+    "knowledge_id": "knw:5b4872409b0cbbb4e0b08ce06653a29deba6b804d2fdf4584e0eb4f709d65983",
+    "reason": "First of three equivalent qid=2591 evidence items. Retained as representative for tree reconstruction requiring full validation instead of heuristics.",
+    "representative_id": null
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:6028202cff65aa5f9691df6379743536e26c510d94a250aff0a4069b7146811d",
+    "knowledge_id": "knw:5b4872409b0cbbb4e0b08ce06653a29deba6b804d2fdf4584e0eb4f709d65983",
+    "reason": "Equivalent trigger, scope, and behavior to exp:1513a9af... for qid=2591.",
+    "representative_id": "exp:1513a9aff2d57945d76ddff20dcafadf02c0088bfa691cb90069d507d15f9a40"
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:691a9d7dc76527301d34b556058703f9a2c5b83d150cc349af355d2904b32b2a",
+    "knowledge_id": "knw:5b4872409b0cbbb4e0b08ce06653a29deba6b804d2fdf4584e0eb4f709d65983",
+    "reason": "Equivalent trigger, scope, and behavior to exp:1513a9af... for qid=2591.",
+    "representative_id": "exp:1513a9aff2d57945d76ddff20dcafadf02c0088bfa691cb90069d507d15f9a40"
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:d335f589b60d940c15a8c520fd74ed31594d61cc9341bea1fed7f5d8789a6d53",
+    "knowledge_id": null,
+    "reason": "Unique trigger/scope for pattern-generation using cyclic rotation instead of per-row descending formula. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:94afb83a784a15e97bced87953bc7f5ae4a74d01652684a544ac47a950f10ff1",
+    "knowledge_id": null,
+    "reason": "First of three equivalent qid=752 evidence items. Retained as representative for circular wheel gap queries missing wrap-around distance. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:6c5dcdf9bd4bca1d80077e70601bbef9d6c3feec375640ce426be93969ed1ec0",
+    "knowledge_id": null,
+    "reason": "Equivalent trigger, scope, and behavior to exp:94afb83a... for qid=752. | representative eliminated",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:fe2778a64ca377a3d4c2da9e1b5f2882db696b86f43041f4c087953401cd6ce2",
+    "knowledge_id": null,
+    "reason": "Equivalent trigger, scope, and behavior to exp:94afb83a... for qid=752. | representative eliminated",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:bd9e9bcbb0073c00f0c92d7f8423759ed7c1ff1d089489735be13ae073b81158",
+    "knowledge_id": null,
+    "reason": "First of three equivalent qid=3855 evidence items. Retained as representative for circular arrangement producing large wrap-around gap. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:bb636f188581b8303e1f19576920fc9f59c5e00a63fea9c39a2933392de52571",
+    "knowledge_id": null,
+    "reason": "Equivalent trigger, scope, and behavior to exp:bd9e9bcb... for qid=3855. | representative eliminated",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:2150f262f19b134b72ae45d7d79c5620c81dfa880a7a5a5b05ef155d5c6386e1",
+    "knowledge_id": null,
+    "reason": "Equivalent trigger, scope, and behavior to exp:bd9e9bcb... for qid=3855. | representative eliminated",
+    "representative_id": null
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:e32436d2ddc2b717a186b78b5eb9e1dae08e9a07e7032197e66adc54aa090eeb",
+    "knowledge_id": "knw:e64f976a5fb2f88da33d3b7d0fb9a0d1b8ea1ced388f328ebe4f34a9086e4640",
+    "reason": "First of three equivalent qid=6955 evidence items. Retained as representative for chessboard sub-board query missing suffix-min sweep.",
+    "representative_id": null
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:5526a98914bd1e4ce96c18d709cfc115940ac507ff7100dbd4a936c1208d94c1",
+    "knowledge_id": "knw:e64f976a5fb2f88da33d3b7d0fb9a0d1b8ea1ced388f328ebe4f34a9086e4640",
+    "reason": "Equivalent trigger, scope, and behavior to exp:e32436d2... for qid=6955.",
+    "representative_id": "exp:e32436d2ddc2b717a186b78b5eb9e1dae08e9a07e7032197e66adc54aa090eeb"
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:8f60c8005b1698623fe5f8704d11bd9fc25fd742791d9a07d51cc23a5494cdb9",
+    "knowledge_id": "knw:e64f976a5fb2f88da33d3b7d0fb9a0d1b8ea1ced388f328ebe4f34a9086e4640",
+    "reason": "Equivalent trigger, scope, and behavior to exp:e32436d2... for qid=6955.",
+    "representative_id": "exp:e32436d2ddc2b717a186b78b5eb9e1dae08e9a07e7032197e66adc54aa090eeb"
+   },
+   {
+    "disposition": "retained",
+    "evidence_id": "exp:3c0b6b693a6a81136e78e95fddc85f232c314ed85293302aae0c15202650cc0b",
+    "knowledge_id": "knw:68ea108db38848a7de8a8161fa09a7ad1ff18899d8380ebd1eaca1b4b839e749",
+    "reason": "First of three equivalent qid=1988 evidence items. Retained as representative for OOM/SIGKILL due to recursive segment tree and uncached Fibonacci computation.",
+    "representative_id": null
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:2f97f456660d3693b3bdd9305b2a136f01fb69b13e021ab4d2e989709b195c5a",
+    "knowledge_id": "knw:68ea108db38848a7de8a8161fa09a7ad1ff18899d8380ebd1eaca1b4b839e749",
+    "reason": "Equivalent trigger, scope, and behavior to exp:3c0b6b69... for qid=1988.",
+    "representative_id": "exp:3c0b6b693a6a81136e78e95fddc85f232c314ed85293302aae0c15202650cc0b"
+   },
+   {
+    "disposition": "deduplicated",
+    "evidence_id": "exp:fe13ea4591fa588c7c380666481cccedcbd57be330bbf8c5443d38d56588f7bd",
+    "knowledge_id": "knw:68ea108db38848a7de8a8161fa09a7ad1ff18899d8380ebd1eaca1b4b839e749",
+    "reason": "Equivalent trigger, scope, and behavior to exp:3c0b6b69... for qid=1988.",
+    "representative_id": "exp:3c0b6b693a6a81136e78e95fddc85f232c314ed85293302aae0c15202650cc0b"
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:e5865b0a070adb4bfdd7ca45883fd0000831ddb42af3aacfd5068f87fcd6619c",
+    "knowledge_id": null,
+    "reason": "First of three equivalent qid=2600 evidence items. Retained as representative for radical computation omitting large prime residual after trial division. | eliminated by selection call (pool cap 12)",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:f3a5dbf490485fead7bc6f72c6485ed575d05b42cf661603dcee8a30a57036d4",
+    "knowledge_id": null,
+    "reason": "Equivalent trigger, scope, and behavior to exp:e5865b0a... for qid=2600. | representative eliminated",
+    "representative_id": null
+   },
+   {
+    "disposition": "dropped",
+    "evidence_id": "exp:588551c1158d7122ec1f7fc8e19618066d69a7b84013d21346938defaabe9bc7",
+    "knowledge_id": null,
+    "reason": "Equivalent trigger, scope, and behavior to exp:e5865b0a... for qid=2600. | representative eliminated",
+    "representative_id": null
+   }
+  ],
+  "rescues": 45,
+  "round": 1,
+  "selection_eliminated": [
+   "knw:226007ad56fa5cb429ed825229b9bd3358b3220478a851cef51716821664afeb",
+   "knw:6033874afe694b11438bb68a619cb27341d76375572f0570d1a5c9f8d8d5b282",
+   "knw:c7e7ef8776bd4268499b0913a51a062c1349419a0d67fab298b84a83a09fbaa8",
+   "knw:f253f38b9dcd5cfe57200309ef42d1b78be740afb42cef8195f0f8089f51572d",
+   "knw:08bc2bca180229ba2b119272c9e96a36bc7ea5116244630f58ddcd0bb411fdf8",
+   "knw:8d6abef8ca1fcff36f11ee9698a71048b383c73e6b86c7eb92f4e8dd9a34df81",
+   "knw:5ba45e3089fd94eefaaf05b6333d4d01c8921a645dfb3e623bb3df6bc11326cc",
+   "knw:c10a5cf3db6da633ebbce0d22109b0f024a3daf714138dc90ea126023dbf30f2",
+   "knw:16ff1f8f2840273e157fc041aeee3f833dbee69587d4baaa094397f40d1c1701",
+   "knw:05f7118ace5b62ebf2952ffcb36baf43c70573cf7e988391e623ba17bff1fb17",
+   "knw:9c047088245ccaf838f25354f4c2e1715b7e7bb3375c1123a48d368fa78c0234",
+   "knw:210c99bd9ccb0167deebdfa97252e035ee74e1364b2554200f3aa875de08d1ac"
+  ],
+  "skill": [
+   {
+    "clause_id": "s0/0",
+    "text": "# Competitive Programming Heuristics (stdin/stdout)\n\n"
+   },
+   {
+    "clause_id": "s0/1",
+    "text": "## Input Parsing\n- Read the problem carefully: how many test cases per run? Is the first token `n` (size) or `t` (number of queries)? Misreading this is the #1 cause of wrong-answer.\n- Parse multi-line / multi-token input robustly: read all tokens once into a list, then index, rather than interleaving `input()` calls that assume line boundaries.\n- Decide input types up front: integers vs floats vs strings. Cast once, reuse.\n\n"
+   },
+   {
+    "clause_id": "s0/2",
+    "text": "## Output Format\n- Match the exact output spec: one answer per line vs space-separated; \"YES\"/\"NO\" vs \"Yes\"/\"No\" vs 1/0; trailing spaces; decimal precision.\n- When the spec is ambiguous, follow the sample I/O literally — it is ground truth for format.\n\n"
+   },
+   {
+    "clause_id": "s0/3",
+    "text": "## Correctness Discipline\n- Work through the sample I/O by hand before coding; re-run your solution on it mentally after writing.\n- Check edge cases: empty input, n=1, n=2, all-equal values, negative numbers, maximum n, already-sorted input.\n- Verify the algorithm's correctness argument (greedy choice / invariant / monotonicity) — not just that it \"feels right\".\n- Confirm complexity fits the constraints: n ≤ 10^5 ⇒ O(n log n) is safe, O(n^2) is not; n ≤ 20 ⇒ exponential is fine.\n\n"
+   },
+   {
+    "clause_id": "new/3312edc6694bc5b9f52d282a-complexity-closed-form-formulas",
+    "text": "## Complexity & Closed-Form Formulas\n- When parameters reach 1e9, no per-test-case loop proportional to n or r is acceptable. Replace every summation with its closed form (e.g., m*(m+1)//2) and verify no iteration proportional to the input magnitude remains.\n- For recursive decomposition (e.g., XOR-MST by highest set bit), account for cross-partition bridge costs explicitly; verify small cases (f(2)=1, f(3)=3, f(4)=4) by hand before submitting.\n- Prefer iterative, array-based data structures (flat-array segment trees) over recursive node objects; cache expensive per-element computations (e.g., fast-doubling Fibonacci) by distinct value to avoid OOM/SIGKILL.\n- Apply % MOD after every multiply to keep intermediates bounded.\n"
+   },
+   {
+    "clause_id": "s0/4",
+    "text": "## Common Pitfalls\n- Off-by-one in loops and ranges: `range(n)` vs `range(1, n+1)`; half-open vs closed intervals.\n- Using `==` on floats; scale to integers or use an epsilon when the problem allows.\n- Mutating a shared structure across test cases inside one run — reinitialise per case.\n- Forgetting to flush or printing debug output to stdout (it corrupts the answer stream). Remove all debug prints.\n\n"
+   },
+   {
+    "clause_id": "new/d649d42e8e8a76fd7be3a755-algorithm-design-pitfalls",
+    "text": "## Algorithm Design Pitfalls\n- Do not assume greedy longest-match minimizes piece count in substring-cover-with-reversal problems; if greedy fails the sample, fall back to DP (dp[i] = min pieces to cover t[0..i]) with back-pointer reconstruction. Map reversed-piece indices back to original 1-based positions carefully.\n- In maximum-weight subgraph problems, do not sum per-edge net contributions independently — vertex weights are subtracted once per included vertex, not per incident edge. Use a peeling/Kahn-like process: iteratively remove vertices whose incident edge-weight sum < vertex weight.\n- For neighbor-dependent constraints (e.g., a_i ≤ max(a_{i-1}, a_{i+1})), design DP state that tracks both the previous value AND whether the previous element's constraint is already satisfied by its left neighbor or still needs the right neighbor.\n- For tree reconstruction from edge-cut maxima, run a mandatory O(n^2) validation pass comparing the reconstructed edge-cut multiset against the input; do not output NO based on construction heuristics alone.\n- For exact-max-cost walk counting, use inclusion-exclusion: answer(X) = f(X) - f(X-1) where f(X) counts walks using only edges with weight ≤ X.\n"
+   },
+   {
+    "clause_id": "s0/5",
+    "text": "## Final Check\n- Before submitting, trace the smallest non-trivial case and one boundary case through your code, and confirm the output matches the expected format exactly.\n"
+   }
+  ],
+  "spent": 1025,
+  "true_regressions": 29
+ },
+ {
+  "round": 2,
+  "parent_sha256": "ccbf651f3ac67050d929107ffbacce689dead1c701862326403d6410985e8a5d",
+  "candidate_sha256": "ccbf651f3ac67050d929107ffbacce689dead1c701862326403d6410985e8a5d",
+  "committed_sha256": "ccbf651f3ac67050d929107ffbacce689dead1c701862326403d6410985e8a5d",
+  "skill": [
+   {
+    "clause_id": "s0/0",
+    "text": "# Competitive Programming Heuristics (stdin/stdout)\n\n"
+   },
+   {
+    "clause_id": "s0/1",
+    "text": "## Input Parsing\n- Read the problem carefully: how many test cases per run? Is the first token `n` (size) or `t` (number of queries)? Misreading this is the #1 cause of wrong-answer.\n- Parse multi-line / multi-token input robustly: read all tokens once into a list, then index, rather than interleaving `input()` calls that assume line boundaries.\n- Decide input types up front: integers vs floats vs strings. Cast once, reuse.\n\n"
+   },
+   {
+    "clause_id": "s0/2",
+    "text": "## Output Format\n- Match the exact output spec: one answer per line vs space-separated; \"YES\"/\"NO\" vs \"Yes\"/\"No\" vs 1/0; trailing spaces; decimal precision.\n- When the spec is ambiguous, follow the sample I/O literally — it is ground truth for format.\n\n"
+   },
+   {
+    "clause_id": "s0/3",
+    "text": "## Correctness Discipline\n- Work through the sample I/O by hand before coding; re-run your solution on it mentally after writing.\n- Check edge cases: empty input, n=1, n=2, all-equal values, negative numbers, maximum n, already-sorted input.\n- Verify the algorithm's correctness argument (greedy choice / invariant / monotonicity) — not just that it \"feels right\".\n- Confirm complexity fits the constraints: n ≤ 10^5 ⇒ O(n log n) is safe, O(n^2) is not; n ≤ 20 ⇒ exponential is fine.\n\n"
+   },
+   {
+    "clause_id": "new/3312edc6694bc5b9f52d282a-complexity-closed-form-formulas",
+    "text": "## Complexity & Closed-Form Formulas\n- When parameters reach 1e9, no per-test-case loop proportional to n or r is acceptable. Replace every summation with its closed form (e.g., m*(m+1)//2) and verify no iteration proportional to the input magnitude remains.\n- For recursive decomposition (e.g., XOR-MST by highest set bit), account for cross-partition bridge costs explicitly; verify small cases (f(2)=1, f(3)=3, f(4)=4) by hand before submitting.\n- Prefer iterative, array-based data structures (flat-array segment trees) over recursive node objects; cache expensive per-element computations (e.g., fast-doubling Fibonacci) by distinct value to avoid OOM/SIGKILL.\n- Apply % MOD after every multiply to keep intermediates bounded.\n"
+   },
+   {
+    "clause_id": "s0/4",
+    "text": "## Common Pitfalls\n- Off-by-one in loops and ranges: `range(n)` vs `range(1, n+1)`; half-open vs closed intervals.\n- Using `==` on floats; scale to integers or use an epsilon when the problem allows.\n- Mutating a shared structure across test cases inside one run — reinitialise per case.\n- Forgetting to flush or printing debug output to stdout (it corrupts the answer stream). Remove all debug prints.\n\n"
+   },
+   {
+    "clause_id": "new/d649d42e8e8a76fd7be3a755-algorithm-design-pitfalls",
+    "text": "## Algorithm Design Pitfalls\n- Do not assume greedy longest-match minimizes piece count in substring-cover-with-reversal problems; if greedy fails the sample, fall back to DP (dp[i] = min pieces to cover t[0..i]) with back-pointer reconstruction. Map reversed-piece indices back to original 1-based positions carefully.\n- In maximum-weight subgraph problems, do not sum per-edge net contributions independently — vertex weights are subtracted once per included vertex, not per incident edge. Use a peeling/Kahn-like process: iteratively remove vertices whose incident edge-weight sum < vertex weight.\n- For neighbor-dependent constraints (e.g., a_i ≤ max(a_{i-1}, a_{i+1})), design DP state that tracks both the previous value AND whether the previous element's constraint is already satisfied by its left neighbor or still needs the right neighbor.\n- For tree reconstruction from edge-cut maxima, run a mandatory O(n^2) validation pass comparing the reconstructed edge-cut multiset against the input; do not output NO based on construction heuristics alone.\n- For exact-max-cost walk counting, use inclusion-exclusion: answer(X) = f(X) - f(X-1) where f(X) counts walks using only edges with weight ≤ X.\n"
+   },
+   {
+    "clause_id": "s0/5",
+    "text": "## Final Check\n- Before submitting, trace the smallest non-trivial case and one boundary case through your code, and confirm the output matches the expected format exactly.\n"
+   }
+  ],
+  "applied_patch": [],
+  "patch_error": "PatchIntentError: clause text over 1600 bytes",
+  "merge_error": null,
+  "accepted": false,
+  "pool": [
+   {
+    "evidence_id": "exp:a39fe7769c8cbcb2e45c8737cb6ac3f493e95ae9692ff64308f2cbfe2ea317fb",
+    "disposition": "dropped",
+    "reason": "First of three equivalent qid=7394 evidence items. Retained as representative for derangement/reordering tasks skipping dominance/feasibility checks and emitting invalid permutations for impossible cases. | eliminated by selection call (pool cap 12)",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:a87810df3bc0b5ececdc59c7680baaa080c6581b795c89688f1e54fa5bd38443",
+    "disposition": "dropped",
+    "reason": "Equivalent trigger, scope, and behavior to exp:a39fe776... for qid=7394. | representative eliminated",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:93d882d5f09cd1e184a052bbb8f164fa7b84d5769450831dd2f08b51388c01ea",
+    "disposition": "dropped",
+    "reason": "Equivalent trigger, scope, and behavior to exp:a39fe776... for qid=7394. | representative eliminated",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:fd5f6dc6548e0fe1633eb4ea2928f1d827265cc4024cc6e67fefd76436767ed3",
+    "disposition": "retained",
+    "reason": "Unique trigger/scope for off-by-one in prefix-balance counting of infinite periodic strings omitting the empty prefix (i=0).",
+    "knowledge_id": "knw:2856-empty-prefix-balance",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:3051ec8a00096d7ddb4f67391b8ff742125d7ca161970e43e5a3365b40d21466",
+    "disposition": "retained",
+    "reason": "First of two equivalent qid=7058 evidence items. Retained as representative for delete-one-to-equalize streak problems omitting the single-distinct-color validity condition.",
+    "knowledge_id": "knw:7058-single-color-prefix",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:25391cd4d9be36dc1f2bab51e74846efdcd96d51d201170990ccccc6982f08d5",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:3051ec8a... for qid=7058.",
+    "knowledge_id": "knw:7058-single-color-prefix",
+    "representative_id": "exp:3051ec8a00096d7ddb4f67391b8ff742125d7ca161970e43e5a3365b40d21466"
+   },
+   {
+    "evidence_id": "exp:073b50d9c9f6417aa58e155504ec5fde0f92b020819936293392edba420e2a91",
+    "disposition": "dropped",
+    "reason": "First of three equivalent qid=3210 evidence items. Retained as representative for binary-string-to-alternating-target problems undercounting mismatch blocks by missing the final element or boundary transition. | eliminated by selection call (pool cap 12)",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:b066a5dee37ed36a5e0002fe57e20dc65325b4071d7b7b25d452d481c8f65c5f",
+    "disposition": "dropped",
+    "reason": "Equivalent trigger, scope, and behavior to exp:073b50d9... for qid=3210. | representative eliminated",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:34090b66df491cc411f148765be7fa40d6eada4ca34752a70f23bea9d1c18915",
+    "disposition": "dropped",
+    "reason": "Equivalent trigger, scope, and behavior to exp:073b50d9... for qid=3210. | representative eliminated",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:d5c727f14d37b1d02f7e9b7b7cec7f4454432bf3ca9d6e90b1d861ffb2be7b14",
+    "disposition": "retained",
+    "reason": "First of two equivalent qid=2189 evidence items. Retained as representative for combinatorial binary counting problems with exactly one zero bit overcounting due to digit-DP boundary bugs.",
+    "knowledge_id": "knw:2189-one-zero-bit-count",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:f9c3faa9e121cfc6ff0255c38f1aff0b07cc907a54c282b7264d8785bf63c7c3",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:d5c727f1... for qid=2189.",
+    "knowledge_id": "knw:2189-one-zero-bit-count",
+    "representative_id": "exp:d5c727f14d37b1d02f7e9b7b7cec7f4454432bf3ca9d6e90b1d861ffb2be7b14"
+   },
+   {
+    "evidence_id": "exp:c5f349059a035b5f3028e2fc438944e5c6eba47bee75675c0d7ab36279c51fef",
+    "disposition": "retained",
+    "reason": "First of three equivalent qid=2158 evidence items. Retained as representative for sign-aware digit-deletion maximization problems mishandling negative inputs via floor division.",
+    "knowledge_id": "knw:2158-negative-digit-deletion",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:5e36c695f603fb51d19d8c9170a18ea30154d43a49fd9e1bdc1ec5d88a614942",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:c5f34905... for qid=2158.",
+    "knowledge_id": "knw:2158-negative-digit-deletion",
+    "representative_id": "exp:c5f349059a035b5f3028e2fc438944e5c6eba47bee75675c0d7ab36279c51fef"
+   },
+   {
+    "evidence_id": "exp:68d605be314f3c8de0a64cfa4ab09388ed20e05cf08f231525a30b41cd4820d9",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:c5f34905... for qid=2158.",
+    "knowledge_id": "knw:2158-negative-digit-deletion",
+    "representative_id": "exp:c5f349059a035b5f3028e2fc438944e5c6eba47bee75675c0d7ab36279c51fef"
+   },
+   {
+    "evidence_id": "exp:831828d3d45864c967e9d2b1f06e3fc4dd60d448a027df8480fb742048174497",
+    "disposition": "retained",
+    "reason": "Unique trigger/scope for rooted tree pruning problems with incorrect leaf promotion logic in bottom-up processing.",
+    "knowledge_id": "knw:2295-tree-leaf-pruning",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:d0ed6916882d02fe648c992a27f09ec870d237d22da64cf73ad298c8f97ff815",
+    "disposition": "dropped",
+    "reason": "First of three equivalent qid=1700 evidence items. Retained as representative for shortest-path on residue graphs incorrectly starting from node 0 (empty number) instead of node 1 (digit '1'). | eliminated by selection call (pool cap 12)",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:95c94cef4043def262fdf6d9e5eaf314821c4bdb4ff19f442dd0e3f5fcd065f7",
+    "disposition": "dropped",
+    "reason": "Equivalent trigger, scope, and behavior to exp:d0ed6916... for qid=1700. | representative eliminated",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:4018873f8d11e4264e466d2e67f5f15138bbd7e1df14f41e2d9d62d26de94288",
+    "disposition": "dropped",
+    "reason": "Equivalent trigger, scope, and behavior to exp:d0ed6916... for qid=1700. | representative eliminated",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:7d8231332562eefdcadefa096fe7accc85ed9a36376b7d0e01ba53555982f06f",
+    "disposition": "retained",
+    "reason": "First of two equivalent qid=1927 evidence items. Retained as representative for grid cycle traversal outputting a valid path but in the wrong direction relative to expected output.",
+    "knowledge_id": "knw:1927-cycle-direction",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:11867b036e346c5c7d2dd646ef88ce587002e48eb6aaff53e6e9461ef5f09f9d",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:7d823133... for qid=1927.",
+    "knowledge_id": "knw:1927-cycle-direction",
+    "representative_id": "exp:7d8231332562eefdcadefa096fe7accc85ed9a36376b7d0e01ba53555982f06f"
+   },
+   {
+    "evidence_id": "exp:f9a528e6a37e300571f0dd4601112ced2122ad7db07e0654ddd59bd0044ab7f9",
+    "disposition": "retained",
+    "reason": "Unique trigger/scope for bracket-editor deletion simulation with doubly-linked list truncating output by stopping early or skipping surviving nodes.",
+    "knowledge_id": "knw:686-bracket-dll-traversal",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:95d21b0f4c64418c5a686d555b1d482284babd6e7270e506465dc6c67263c17b",
+    "disposition": "retained",
+    "reason": "First of three equivalent qid=3079 evidence items. Retained as representative for string reconstruction (t = s + remove_a(s)) misidentifying the split point via length instead of non-'a' cumulative count.",
+    "knowledge_id": "knw:3079-remove-a-split",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:b66b7a4d7daffc5ccfc5a4ee1c3d06950e22335ca0e021337cce153a655d258c",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:95d21b0f... for qid=3079.",
+    "knowledge_id": "knw:3079-remove-a-split",
+    "representative_id": "exp:95d21b0f4c64418c5a686d555b1d482284babd6e7270e506465dc6c67263c17b"
+   },
+   {
+    "evidence_id": "exp:1acc4f6625e7fa864ccb7545da3289824437490e8bf110ad7fad9d68a8400f4d",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:95d21b0f... for qid=3079.",
+    "knowledge_id": "knw:3079-remove-a-split",
+    "representative_id": "exp:95d21b0f4c64418c5a686d555b1d482284babd6e7270e506465dc6c67263c17b"
+   },
+   {
+    "evidence_id": "exp:c3b5193e4332782a07872056eed17a556a4a75d57ee293372cb0fd0a32486dab",
+    "disposition": "dropped",
+    "reason": "First of two equivalent qid=6978 evidence items. Retained as representative for two-player pile-removal parity games with inverted or boundary-case errors in the parity-forcing condition. | eliminated by selection call (pool cap 12)",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:8ce72b244abba9ac1839b7deac856d259d0d5296a83cbbed32eb3cef963a6092",
+    "disposition": "dropped",
+    "reason": "Equivalent trigger, scope, and behavior to exp:c3b5193e... for qid=6978. | representative eliminated",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:bc3afa732fc2779a377ce4f0d0138777003d683025d0a46410973955ae13cc9c",
+    "disposition": "retained",
+    "reason": "First of two equivalent qid=3924 evidence items. Retained as representative for graph construction problems missing the feasibility gate m>=n and wrongly constructing infeasible cases.",
+    "knowledge_id": "knw:3924-feasibility-gate-m-lt-n",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:c07bdcd378f1f944ece0f39a99d86f7f2a9491fb469bbe600e1d1edaeb254c06",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:bc3afa73... for qid=3924.",
+    "knowledge_id": "knw:3924-feasibility-gate-m-lt-n",
+    "representative_id": "exp:bc3afa732fc2779a377ce4f0d0138777003d683025d0a46410973955ae13cc9c"
+   },
+   {
+    "evidence_id": "exp:97a3972cce1c27508a0d9691ce6d517afcf83c5781a7c9f6dda0f0b3535361d9",
+    "disposition": "retained",
+    "reason": "First of three equivalent qid=1606 evidence items. Retained as representative for substring appearance counting using incorrect overlap correction instead of the closed-form product.",
+    "knowledge_id": "knw:1606-substring-appearance-count",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:2c0974c2f3b99e5cc5b5c2a7699a98d986150c2ad57c83c11b18bb323513cb1d",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:97a3972c... for qid=1606.",
+    "knowledge_id": "knw:1606-substring-appearance-count",
+    "representative_id": "exp:97a3972cce1c27508a0d9691ce6d517afcf83c5781a7c9f6dda0f0b3535361d9"
+   },
+   {
+    "evidence_id": "exp:f4ac5b042f4cf3f1f03f15ea30456d5ead075666e0dd7950ea5dfea08129fbab",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:97a3972c... for qid=1606.",
+    "knowledge_id": "knw:1606-substring-appearance-count",
+    "representative_id": "exp:97a3972cce1c27508a0d9691ce6d517afcf83c5781a7c9f6dda0f0b3535361d9"
+   },
+   {
+    "evidence_id": "exp:d483ae7f7f5c3bd60d555a686046f909432da849b4c5ace3c3f1b3f468be67f3",
+    "disposition": "retained",
+    "reason": "First of three equivalent qid=6085 evidence items. Retained as representative for geometric-cost profit problems conflating D1 (last positive day) with D2 (peak day) or using non-strict inequality.",
+    "knowledge_id": "knw:6085-profit-extremum-d1-d2",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:c794f32d2accb526d37b0bfb2a6de8e95f400a7ad694524717017f6199ea0f7f",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:d483ae7f... for qid=6085.",
+    "knowledge_id": "knw:6085-profit-extremum-d1-d2",
+    "representative_id": "exp:d483ae7f7f5c3bd60d555a686046f909432da849b4c5ace3c3f1b3f468be67f3"
+   },
+   {
+    "evidence_id": "exp:f4667d5f20f214e96768db26869db50b3b2bbbe6ccf20b9d63e8de13644ef9e9",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:d483ae7f... for qid=6085.",
+    "knowledge_id": "knw:6085-profit-extremum-d1-d2",
+    "representative_id": "exp:d483ae7f7f5c3bd60d555a686046f909432da849b4c5ace3c3f1b3f468be67f3"
+   },
+   {
+    "evidence_id": "exp:fd41605fa63456465873599911f4b43682121d7879835cc800a569885d7372ff",
+    "disposition": "retained",
+    "reason": "First of two equivalent qid=7157 evidence items. Retained as representative for absolute-value matrix reconstruction validating sign assignments only against A[1]=0 instead of all previously fixed A[j].",
+    "knowledge_id": "knw:7157-abs-matrix-sign-assignment",
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:a1e80ed1e3bacd95b941a1c7dba762591ea8605bd8d3fe51dd8928b6aa44b641",
+    "disposition": "deduplicated",
+    "reason": "Equivalent trigger, scope, and behavior to exp:fd41605f... for qid=7157.",
+    "knowledge_id": "knw:7157-abs-matrix-sign-assignment",
+    "representative_id": "exp:fd41605fa63456465873599911f4b43682121d7879835cc800a569885d7372ff"
+   },
+   {
+    "evidence_id": "exp:f9c06ef16fba8864eee8c724b7fc5b802c7206642411a79fa2e80f8746084f91",
+    "disposition": "dropped",
+    "reason": "Unique trigger/scope for sequence output problems computing the first element (x=1 or base case) incorrectly as 1 instead of n or total count. | eliminated by selection call (pool cap 12)",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:731cc7d14ef116db2dc9e5b0613006be9454b910788e59e2fb4a0d17d8340d84",
+    "disposition": "dropped",
+    "reason": "First of three equivalent qid=3865 evidence items. Retained as representative for fixed-length grid cycle construction rejecting solvable cases due to overly strict feasibility conditions. | eliminated by selection call (pool cap 12)",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:f6ef542b9fae696cf72c85baad4ca8894576a5eabba23ab873d12b0f2ba325bf",
+    "disposition": "dropped",
+    "reason": "Equivalent trigger, scope, and behavior to exp:731cc7d1... for qid=3865. | representative eliminated",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:9961d1767e3a22e2f1250a8103d3f3c5cd87ee0e3e1751b187a8c9c4f28b0056",
+    "disposition": "dropped",
+    "reason": "Equivalent trigger, scope, and behavior to exp:731cc7d1... for qid=3865. | representative eliminated",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:706cc416235ff8f32604b7e1d1f2fb4e3e3850b6214a83f35048953072db404a",
+    "disposition": "dropped",
+    "reason": "First of three equivalent qid=5599 evidence items. Retained as representative for pairwise-coprime common divisor selection problems missing the +1 for the always-coprime divisor 1. | eliminated by selection call (pool cap 12)",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:834b95d3c31e876807cb06c8fa88b10497f30f4607de1ef411122ec436b88a3b",
+    "disposition": "dropped",
+    "reason": "Equivalent trigger, scope, and behavior to exp:706cc416... for qid=5599. | representative eliminated",
+    "knowledge_id": null,
+    "representative_id": null
+   },
+   {
+    "evidence_id": "exp:2932b718f97cd3983c92e2ab986d8aa8e87cfbf2bffb89252021d66fb48bc256",
+    "disposition": "dropped",
+    "reason": "Equivalent trigger, scope, and behavior to exp:706cc416... for qid=5599. | representative eliminated",
+    "knowledge_id": null,
+    "representative_id": null
+   }
+  ],
+  "best": 16,
+  "gate": {},
+  "true_regressions": 0,
+  "rescues": 0,
+  "candidate_infra": 0,
+  "spent": 1706,
+  "items": [
+   {
+    "qid": "4367",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "7394",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "4261",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "1714",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "2856",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "2208",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "7058",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     1,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "3069",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "3210",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "5697",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     0,
+     1
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "2128",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "197",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "1348",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "2189",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     0,
+     2
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "3273",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "4054",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "1230",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "1895",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "2158",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "4717",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "619",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "6750",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "2259",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "7001",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "1352",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "2295",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "1700",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "4949",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "6202",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "5829",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "5320",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "1430",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "1927",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     0,
+     1
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "4818",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "686",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     2
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "1537",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "7315",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "7373",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "3769",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "3079",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "2987",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     1
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "244",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "6978",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     1,
+     2
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "2162",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "261",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "3924",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "5726",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "3035",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "5395",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "1606",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "5729",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "6085",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     0,
+     1,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "1002",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "5584",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "6396",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     0,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "707",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "7157",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     1,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "2912",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "7180",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     0
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "3865",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     0,
+     1,
+     2
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "5599",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "6864",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "6207",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "5363",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     1,
+     2
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "5656",
+    "parent_state": "current_pass",
+    "parent_hard": 1,
+    "candidate_rescues": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "4105",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "991",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "3053",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "3427",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   },
+   {
+    "qid": "714",
+    "parent_state": "current_fail",
+    "parent_hard": 0,
+    "candidate_rescues": [],
+    "n_candidates_real": 4
+   }
+  ],
+  "n_validated_evidence": 43,
+  "selection_eliminated": [
+   "knw:7394-dominance-check-derangement",
+   "knw:3210-mismatch-block-count",
+   "knw:1700-residue-graph-source",
+   "knw:6978-parity-game-boundary",
+   "knw:7180-base-case-first-element",
+   "knw:3865-grid-cycle-feasibility",
+   "knw:5599-coprime-divisor-off-by-one"
+  ],
+  "net": null,
+  "gate_executed": false
+ }
+]

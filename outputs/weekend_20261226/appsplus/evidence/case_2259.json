@@ -1,0 +1,71 @@
+{
+ "qid": "2259",
+ "category": "rescue",
+ "question": "def kGOAJ():\n    \"\"\"You are given $n$ integers $a_1, a_2, \\dots, a_n$, such that for each $1\\le i \\le n$ holds $i-n\\le a_i\\le i-1$.\n\nFind some nonempty subset of these integers, whose sum is equal to $0$. It can be shown that such a subset exists under given constraints. If there are several possible subsets with zero-sum, you can find any of them.\n\n\n-----Input-----\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^6$). The description of the test cases follows.\n\nThe first line of each test case contains a single integer $n$ ($1\\le n \\le 10^6$).\n\nThe second line of each test case contains $n$ integers $a_1, a_2, \\dots, a_n$ ($i-n \\le a_i \\le i-1$).\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $10^6$.\n\n\n-----Output-----\n\nFor each test case, output two lines.\n\nIn the first line, output $s$ ($1\\le s \\le n$) — the number of elements in your subset.\n\nIn the second line, output $s$ integers $i_1, i_2, \\dots, i_s$ ($1\\le i_k \\le n$). All integers have to be pairwise different, and $a_{i_1} + a_{i_2} + \\dots + a_{i_s}$ has to be equal to $0$. If there are several possible subsets with zero-sum, you can find any of them.\n\n\n-----Example-----\nInput\n2\n5\n0 1 2 3 4\n4\n-3 1 1 1\n\nOutput\n1\n1 \n4\n1 4 3 2 \n\n\n\n-----Note-----\n\nIn the first example, we get sum is $a_1 = 0$.\n\nIn the second example, we get sum is $a_1 + a_4 + a_3 + a_2 = 0$.\n    \"\"\"\n\ndef kGOAJ():",
+ "parent": {
+  "hard": 0,
+  "soft": 0.0,
+  "finish": "stop",
+  "code": "Looking at this problem, I need to find a subset of integers that sums to 0, where each $a_i$ satisfies $i-n \\le a_i \\le i-1$.\n\n**Key Insight:** Define $b_i = a_i + i$. Then $1 \\le b_i \\le n$, so $b_i$ maps each index to a value in $\\{1, 2, \\ldots, n\\}$. If I build a functional graph where index $i$ points to $b_i$, any cycle in this graph gives a zero-sum subset: if indices $i_1, i_2, \\ldots, i_k$ form a cycle where $b_{i_j} = i_{j+1}$ (and $b_{i_k} = i_1$), then $\\sum a_{i_j} = \\sum (b_{i_j} - i_j) = 0$ since the $b$ values and $i$ values are the same set.\n\n**Algorithm:** Use Floyd's cycle detection (tortoise and hare) on the functional graph starting from any node. Once a cycle is found, extract all nodes in the cycle.\n\n**Verification with sample 2:** $a = [-3, 1, 1, 1]$, so $b = [1, 3, 4, 5]$. But $b_4 = 5 > n=4$... Let me recheck: $b_i = a_i + i$, so $b_4 = 1 + 4 = 5$. The constraint says $a_4 \\le 3$, but $a_4 = 1$ is valid. However $b_4 = 5 > 4$. \n\nWait, the constraint is $i-n \\le a_i \\le i-1$, so $b_i = a_i + i$ gives $1 \\le b_i \\le 2i-1$... that's not bounded by $n$. Let me reconsider: $b_i = a_i + i$ ranges from $1$ to $2i-1$, not necessarily $\\le n$.\n\n**Corrected approach:** $b_i = a_i + i$ satisfies $1 \\le b_i \\le 2i - 1$. The functional graph may have edges to values $> n$. But if $b_i > n$, that node doesn't exist as an index. However, since every node has out-degree 1 and values are in $\\{1, \\ldots, 2n-1\\}$, I need nodes only in $\\{1, \\ldots, n\\}$. Actually, if $b_i \\le n$ always... no. Let me re-examine: $a_i \\le i-1$ means $b_i \\le 2i-1$. For $i = n$, $b_n \\le 2n-1$.\n\nActually the standard solution: $b_i = a_i + i \\in [1, 2i-1]$. Since $b_i \\ge 1$ and we start from node 1, following edges, if we ever reach a node $> n$ we're stuck. But the key observation is that among $n$ nodes each pointing to a value in $\\{1, \\ldots, n\\}$... no, values can exceed $n$.\n\nLet me reconsider: the constraint $i - n \\le a_i$ gives $b_i \\ge 1$, and $a_i \\le i-1$ gives $b_i \\le 2i-1$. The functional graph on nodes $\\{1, \\ldots, n\\}$ has each node pointing to $b_i \\in \\{1, \\ldots, 2i-1\\}$. If $b_i > n$, the edge leaves the graph. But starting from node $n$ (where $b_n \\le 2n-1$), we might leave. \n\nThe correct insight: consider the graph where node $i$ points to $b_i$. Since $b_i \\ge 1$, and we have $n$ nodes, by pigeonhole a cycle must exist *if all $b_i \\le n$*. But $b_i$ can exceed $n$. However, if $b_i > n$ for some $i$, then $a_i > 0$ and is \"large\". The trick: start from any node and follow edges; if we hit a node $> n$, restart from another unvisited node. Eventually we must find a cycle within $\\{1, \\ldots, n\\}$ because... actually we need a different argument.\n\n**Proper solution:** Build graph on $\\{1, \\ldots, n\\}$. Node $i$ has edge to $b_i$ only if $b_i \\le n$. If $b_i > n$, node $i$ has no outgoing edge within the graph. A node with no outgoing edge can't be in a cycle. But we're guaranteed a solution exists. The cycle must exist among nodes w\n...[truncated 2274 chars; full text in source journal]",
+  "code_chars": 5274,
+  "usage": {
+   "completion_tokens": 1650,
+   "prompt_tokens": 1426,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 3076
+  }
+ },
+ "variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0,
+   "delta": 1.0,
+   "code": "Looking at this problem, I need to find a subset of integers that sums to zero, where each $a_i$ satisfies $i-n \\le a_i \\le i-1$.\n\n**Key Insight:** Define $b_i = a_i + i$. Since $i-n \\le a_i \\le i-1$, we get $1 \\le b_i \\le 2n-1$. If I define a function $f(i) = b_i = a_i + i$, then $f$ maps $\\{1, \\ldots, n\\}$ to $\\{1, \\ldots, 2n-1\\}$.\n\n**Critical observation:** If $b_i \\le n$, then $f(i) = b_i$ is a valid index in $\\{1, \\ldots, n\\}$, so I can follow the chain $i \\to b_i \\to b_{b_i} \\to \\ldots$. Since this is a functional graph on a finite set, it must eventually cycle.\n\n**Why a cycle gives zero sum:** If I find a cycle $i_1 \\to i_2 \\to \\ldots \\to i_k \\to i_1$ where $i_{j+1} = b_{i_j} = a_{i_j} + i_j$, then:\n- $i_2 = a_{i_1} + i_1$, so $a_{i_1} = i_2 - i_1$\n- $i_3 = a_{i_2} + i_2$, so $a_{i_2} = i_3 - i_2$\n- ...\n- $i_1 = a_{i_k} + i_k$, so $a_{i_k} = i_1 - i_k$\n\nSumming all: $\\sum a_{i_j} = (i_2 - i_1) + (i_3 - i_2) + \\ldots + (i_1 - i_k) = 0$ (telescoping).\n\n**Hand-trace on sample 2:** $n=4$, $a = [-3, 1, 1, 1]$, $b = [1, 3, 4, 5]$. Start at $i=1$: $1 \\to b_1=1$ (self-loop). Cycle is just $\\{1\\}$, sum = $a_1 = -3 \\ne 0$. \n\nWait, that's wrong. Let me recheck: $b_1 = a_1 + 1 = -3 + 1 = -2$. That's outside $[1, 2n-1]$! \n\nRe-reading: the constraint is $i - n \\le a_i \\le i - 1$. For $i=1, n=4$: $1-4 = -3 \\le a_1 \\le 0$. So $a_1 = -3$ is valid. Then $b_1 = a_1 + 1 = -2$. But I claimed $b_i \\ge 1$... Let me recompute: $a_i \\ge i - n$ means $b_i = a_i + i \\ge 2i - n$. For $i=1$: $b_1 \n...[truncated 4316 chars; full text in source journal]",
+   "code_chars": 5816,
+   "train_finish": "stop"
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0,
+   "delta": 0.0,
+   "code": "```python\nimport sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    idx = 0\n    t = int(data[idx]); idx += 1\n    out = []\n    for _ in range(t):\n        n = int(data[idx]); idx += 1\n        a = [0] * (n + 1)\n        for i in range(1, n + 1):\n            a[i] = int(data[idx]); idx += 1\n        \n        # Immediate zero check\n        found_zero = -1\n        for i in range(1, n + 1):\n            if a[i] == 0:\n                found_zero = i\n                break\n        \n        if found_zero != -1:\n            out.append(\"1\")\n            out.append(str(found_zero))\n            continue\n        \n        # Build functional graph: i -> i + a[i]\n        # Find a cycle\n        visited = [0] * (n + 1)  # 0 = unvisited, >0 = step in current walk\n        path = []\n        result = None\n        \n        for start in range(1, n + 1):\n            if visited[start] != 0:\n                continue\n            \n            path.clear()\n            curr = start\n            while visited[curr] == 0:\n                visited[curr] = len(path) + 1\n                path.append(curr)\n                curr = curr + a[curr]\n            \n            # curr is already visited\n            if visited[curr] >= 1 and visited[curr] <= len(path):\n                # curr is in current path -> cycle found\n                cycle_start_idx = visited[curr] - 1\n                result = path[cycle_start_idx:]\n                break\n            # else: curr was visited in a previous walk, no new cycle\n       \n...[truncated 336 chars; full text in source journal]",
+   "code_chars": 1836,
+   "train_finish": "stop"
+  }
+ ],
+ "all_variants": [
+  {
+   "slot": 0,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 1,
+   "hard": 1,
+   "pass": 1.0
+  },
+  {
+   "slot": 2,
+   "hard": 0,
+   "pass": 0.0
+  },
+  {
+   "slot": 3,
+   "hard": 0,
+   "pass": 0.0
+  }
+ ],
+ "source": {
+  "journal": "/data/zhuldz/lunwen/outputs/stage5_a2_main_v1/A0fix/journal.sqlite",
+  "round": 2,
+  "parent_call": "A0fix/2/parent/2259/-",
+  "variant_calls": [
+   "A0fix/2/train/2259/0",
+   "A0fix/2/train/2259/2"
+  ]
+ }
+}

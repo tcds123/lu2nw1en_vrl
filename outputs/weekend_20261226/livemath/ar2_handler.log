@@ -1,0 +1,57 @@
+[AR2-handler] 等待 AR2 Val53 完成 (53行)...
+[AR2-handler] AR2 完成: 53 行
+[AR2-handler] 最终行数: 53
+[AR2-handler] 运行完整性校验...
+=== 数据完整性校验 ===
+  候选 jsonl: outputs/flash_thinking_study_20261216/evolve_v2/AR2_val53_32768.jsonl
+  父本 jsonl: outputs/flash_thinking_study_20261216/evolve_v2/EvolverParent_val53_32768.jsonl
+  候选技能 SHA: 7834a8b7
+  父本技能 SHA: 37d2bfcc
+  候选 n_pass vs samples em: 全部一致 (53题)
+  候选 总采样: 159 (期望159)
+  父本 n_pass vs samples em: 全部一致 (53题)
+  父本 总采样: 159 (期望159)
+
+✓ 校验通过 — 53唯一题号, 159有效采样, n_pass一致, 无infra_fail
+  候选总 n_pass: 75/159
+  父本总 n_pass: 75/159
+  晋升判定: 未晋升(保留父本)
+[AR2-handler] 完整性校验 rc=0
+[AR2-handler] 运行 Stage D...
+[2026-12-25 21:44:43] === Evolver-AR 阶段D: Val53 配对评价 ===
+[2026-12-25 21:44:43] 评价 AR1 vs 父本 ...
+[2026-12-25 21:44:45] AR1: overall 0.4214 vs parent 0.4717 Δ=-0.0503 CI[-0.1258,+0.0189] MetaΔ=-0.0988 NormΔ=-0.0000 rescued=4 regressed=8 trunc 10/53 promoted=False
+[2026-12-25 21:44:45] 评价 AR2 vs 父本 ...
+[2026-12-25 21:44:45] AR2: overall 0.4717 vs parent 0.4717 Δ=+0.0000 CI[-0.0818,+0.0881] MetaΔ=-0.0864 NormΔ=+0.0897 rescued=5 regressed=6 trunc 10/53 promoted=False
+
+[2026-12-25 21:44:45] ✗ 无候选点估计严格超过父本, 保留父本, 报告失败
+
+[2026-12-25 21:44:45] 报告已存: /data/zhuldz/lunwen/outputs/flash_thinking_study_20261216/evolve_v2/evolver_ar_stageD_report.json
+
+======================================================================
+候选      Overall        Δ   CI_low    MetaΔ    NormΔ    救回    回退    截断    晋升
+----------------------------------------------------------------------
+父本       0.4717   (base)                                           10      
+AR1      0.4214  -0.0503  -0.1258  -0.0988  -0.0000     4     8    10     ✗
+AR2      0.4717  +0.0000  -0.0818  -0.0864  +0.0897     5     6    10     ✗
+======================================================================
+[AR2-handler] Stage D 完成
+[AR2-handler] AR2 n_pass=0/159 (父本75)
+[AR2-handler] AR2 未晋升 (0 <= 75), 保留父本, 停止搜索
+[AR2-handler] 运行离线统计...
+[2026-12-25 21:44:45] === 离线统计与论文表格 ===
+  EvolverParent_val: 53题 n_pass=75 mean=0.4717 trunc=0.1635
+  AR1_val: 53题 n_pass=67 mean=0.4214 trunc=0.239
+  AR2_val: 53题 n_pass=75 mean=0.4717 trunc=0.1887
+  ✓ main_table.csv (3 arms)
+  ✓ val_decisions.csv
+  ✓ paired.csv
+  ✓ strata.csv
+  ✓ truncation.csv
+  ✓ budget.csv
+  ✓ ablation.csv
+  ✓ provenance.md
+[2026-12-25 21:44:47] === 离线统计完成, 报告在 /data/zhuldz/lunwen/outputs/weekend_20261226/livemath/reports/ ===
+[AR2-handler] 生成最终报告...
+[2026-12-25 21:44:47] ✓ WEEKEND_REPORT.md 已生成: /data/zhuldz/lunwen/outputs/weekend_20261226/livemath/WEEKEND_REPORT.md
+[AR2-handler] 全部完成

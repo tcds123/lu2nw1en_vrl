@@ -1,0 +1,315 @@
+{
+"accuracy_full": {
+"s0": {
+"n": 2765,
+"hard": 1607,
+"rate": 0.5811934900542496,
+"stdin": {
+"n": 2474,
+"hard": 1605
+},
+"class_solution": {
+"n": 260,
+"hard": 2
+},
+"fn_style": {
+"n": 31,
+"hard": 0
+}
+},
+"a0": {
+"n": 2765,
+"hard": 1657,
+"rate": 0.5992766726943942,
+"stdin": {
+"n": 2474,
+"hard": 1655
+},
+"class_solution": {
+"n": 260,
+"hard": 2
+},
+"fn_style": {
+"n": 31,
+"hard": 0
+}
+},
+"a1": {
+"n": 2765,
+"hard": 1591,
+"rate": 0.5754068716094033,
+"stdin": {
+"n": 2474,
+"hard": 1588
+},
+"class_solution": {
+"n": 260,
+"hard": 3
+},
+"fn_style": {
+"n": 31,
+"hard": 0
+}
+},
+"skillopt": {
+"n": 2764,
+"hard": 1888,
+"rate": 0.683068017366136,
+"stdin": {
+"n": 2473,
+"hard": 1885
+},
+"class_solution": {
+"n": 260,
+"hard": 3
+},
+"fn_style": {
+"n": 31,
+"hard": 0
+}
+},
+"p": {
+"n": 2765,
+"hard": 1705,
+"rate": 0.6166365280289331,
+"stdin": {
+"n": 2474,
+"hard": 1703
+},
+"class_solution": {
+"n": 260,
+"hard": 2
+},
+"fn_style": {
+"n": 31,
+"hard": 0
+}
+},
+"ar1": {
+"n": 2765,
+"hard": 1728,
+"rate": 0.6249547920433997,
+"stdin": {
+"n": 2474,
+"hard": 1725
+},
+"class_solution": {
+"n": 260,
+"hard": 3
+},
+"fn_style": {
+"n": 31,
+"hard": 0
+}
+}
+},
+"ar1_p_transitions": {
+"P1_AR11": 1462,
+"P0_AR10": 794,
+"P0_AR11": 266,
+"P1_AR10": 243
+},
+"ar1_p_transitions_by_kind": {
+"stdin": {
+"P1_AR11": 1460,
+"P0_AR10": 506,
+"P0_AR11": 265,
+"P1_AR10": 243
+},
+"class_solution": {
+"P0_AR10": 257,
+"P1_AR11": 2,
+"P0_AR11": 1
+},
+"fn_style": {
+"P0_AR10": 31
+}
+}
+}
+--- pairs (full)
+ar1-p                              n=2765 a=1728 b=1705 diff=+0.83 [-0.80,+2.46] p=0.329 a_only=266 b_only=243
+ar1-p|stdin                        n=2474 a=1725 b=1703 diff=+0.89 [-0.89,+2.63] p=0.351 a_only=265 b_only=243
+ar1-p|class_solution               n= 260 a=   3 b=   2 diff=+0.38 [+0.00,+1.15] p=1 a_only=1 b_only=0
+ar1-p|fn_style                     n=  31 a=   0 b=   0 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+ar1-s0                             n=2765 a=1728 b=1607 diff=+4.38 [+2.75,+5.97] p=2.22e-07 a_only=331 b_only=210
+ar1-s0|stdin                       n=2474 a=1725 b=1605 diff=+4.85 [+3.03,+6.71] p=2.73e-07 a_only=330 b_only=210
+ar1-s0|class_solution              n= 260 a=   3 b=   2 diff=+0.38 [+0.00,+1.15] p=1 a_only=1 b_only=0
+ar1-s0|fn_style                    n=  31 a=   0 b=   0 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+ar1-a0                             n=2765 a=1728 b=1657 diff=+2.57 [+0.94,+4.27] p=0.00263 a_only=307 b_only=236
+ar1-a0|stdin                       n=2474 a=1725 b=1655 diff=+2.83 [+1.01,+4.65] p=0.003 a_only=306 b_only=236
+ar1-a0|class_solution              n= 260 a=   3 b=   2 diff=+0.38 [+0.00,+1.15] p=1 a_only=1 b_only=0
+ar1-a0|fn_style                    n=  31 a=   0 b=   0 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+ar1-a1                             n=2765 a=1728 b=1591 diff=+4.95 [+3.29,+6.62] p=1.14e-08 a_only=355 b_only=218
+ar1-a1|stdin                       n=2474 a=1725 b=1588 diff=+5.54 [+3.68,+7.40] p=1.14e-08 a_only=355 b_only=218
+ar1-a1|class_solution              n= 260 a=   3 b=   3 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+ar1-a1|fn_style                    n=  31 a=   0 b=   0 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+ar1-skillopt                       n=2764 a=1727 b=1888 diff=-5.82 [-7.45,-4.23] p=1.95e-12 a_only=182 b_only=343
+ar1-skillopt|stdin                 n=2473 a=1724 b=1885 diff=-6.51 [-8.33,-4.73] p=1.95e-12 a_only=182 b_only=343
+ar1-skillopt|class_solution        n= 260 a=   3 b=   3 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+ar1-skillopt|fn_style              n=  31 a=   0 b=   0 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+p-s0                               n=2765 a=1705 b=1607 diff=+3.54 [+1.92,+5.17] p=3.49e-05 a_only=325 b_only=227
+p-s0|stdin                         n=2474 a=1703 b=1605 diff=+3.96 [+2.10,+5.78] p=3.49e-05 a_only=325 b_only=227
+p-s0|class_solution                n= 260 a=   2 b=   2 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+p-s0|fn_style                      n=  31 a=   0 b=   0 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+p-a0                               n=2765 a=1705 b=1657 diff=+1.74 [+0.07,+3.36] p=0.0442 a_only=297 b_only=249
+p-a0|stdin                         n=2474 a=1703 b=1655 diff=+1.94 [+0.12,+3.80] p=0.0442 a_only=297 b_only=249
+p-a0|class_solution                n= 260 a=   2 b=   2 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+p-a0|fn_style                      n=  31 a=   0 b=   0 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+p-skillopt                         n=2764 a=1705 b=1888 diff=-6.62 [-8.25,-4.99] p=7.15e-15 a_only=187 b_only=370
+p-skillopt|stdin                   n=2473 a=1703 b=1885 diff=-7.36 [-9.22,-5.50] p=9.53e-15 a_only=187 b_only=369
+p-skillopt|class_solution          n= 260 a=   2 b=   3 diff=-0.38 [-1.15,+0.00] p=1 a_only=0 b_only=1
+p-skillopt|fn_style                n=  31 a=   0 b=   0 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+a0-s0                              n=2765 a=1657 b=1607 diff=+1.81 [+0.22,+3.36] p=0.0296 a_only=279 b_only=229
+a0-s0|stdin                        n=2474 a=1655 b=1605 diff=+2.02 [+0.24,+3.76] p=0.0296 a_only=279 b_only=229
+a0-s0|class_solution               n= 260 a=   2 b=   2 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+a0-s0|fn_style                     n=  31 a=   0 b=   0 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+skillopt-s0                        n=2764 a=1888 b=1606 diff=+10.20 [+8.47,+11.87] p=1.66e-31 a_only=442 b_only=160
+skillopt-s0|stdin                  n=2473 a=1885 b=1604 diff=+11.36 [+9.50,+13.26] p=2.45e-31 a_only=441 b_only=160
+skillopt-s0|class_solution         n= 260 a=   3 b=   2 diff=+0.38 [+0.00,+1.15] p=1 a_only=1 b_only=0
+skillopt-s0|fn_style               n=  31 a=   0 b=   0 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+skillopt-a0                        n=2764 a=1888 b=1657 diff=+8.36 [+6.69,+9.99] p=3.74e-23 a_only=393 b_only=162
+skillopt-a0|stdin                  n=2473 a=1885 b=1655 diff=+9.30 [+7.48,+11.16] p=5.31e-23 a_only=392 b_only=162
+skillopt-a0|class_solution         n= 260 a=   3 b=   2 diff=+0.38 [+0.00,+1.15] p=1 a_only=1 b_only=0
+skillopt-a0|fn_style               n=  31 a=   0 b=   0 diff=+0.00 [+0.00,+0.00] p=1 a_only=0 b_only=0
+--- dev pairs
+ar1_dev(weekend mini559)-devbase_s0          n= 559 a= 361 b= 325 diff=+6.44 [+3.04,+10.02] p=0.000534 a_only=70 b_only=34
+ar1_dev(weekend mini559)-devbase_a1          n= 559 a= 361 b= 327 diff=+6.08 [+2.33,+9.84] p=0.00187 a_only=74 b_only=40
+ar1_dev(weekend mini559)-devbase_a0          n= 559 a= 361 b= 329 diff=+5.72 [+2.15,+9.30] p=0.00244 a_only=69 b_only=37
+ar1_dev(weekend mini559)-p_dev_historical    n= 559 a= 361 b= 347 diff=+2.50 [-0.89,+5.90] p=0.18 a_only=54 b_only=40
+ar1_dev(weekend mini559)-a0fix_ext_dev(EXT)  n= 559 a= 361 b= 344 diff=+3.04 [-0.18,+6.26] p=0.0784 a_only=50 b_only=33
+ar1_dev(weekend mini559)-a2_dev(A2)          n= 559 a= 361 b= 306 diff=+9.84 [+6.26,+13.60] p=2.86e-07 a_only=85 b_only=30
+ar1_dev(weekend mini559)-p_formal(559rt)     n= 559 a= 361 b= 351 diff=+1.79 [-1.79,+5.37] p=0.363 a_only=54 b_only=44
+ar1_dev(weekend mini559)-devbase_skillopt    n= 559 a= 361 b= 388 diff=-4.83 [-8.23,-1.43] p=0.00863 a_only=36 b_only=63
+ar1_formal(559rt)-devbase_s0                 n= 559 a= 352 b= 325 diff=+4.83 [+1.07,+8.59] p=0.0141 a_only=70 b_only=43
+ar1_formal(559rt)-devbase_a1                 n= 559 a= 352 b= 327 diff=+4.47 [+0.54,+8.23] p=0.0248 a_only=70 b_only=45
+ar1_formal(559rt)-devbase_a0                 n= 559 a= 352 b= 329 diff=+4.11 [+0.36,+7.87] p=0.038 a_only=68 b_only=45
+ar1_formal(559rt)-p_dev_historical           n= 559 a= 352 b= 347 diff=+0.89 [-2.50,+4.29] p=0.679 a_only=49 b_only=44
+ar1_formal(559rt)-a0fix_ext_dev(EXT)         n= 559 a= 352 b= 344 diff=+1.43 [-1.97,+5.01] p=0.48 a_only=53 b_only=45
+ar1_formal(559rt)-a2_dev(A2)                 n= 559 a= 352 b= 306 diff=+8.23 [+4.29,+12.16] p=6.74e-05 a_only=88 b_only=42
+ar1_formal(559rt)-p_formal(559rt)            n= 559 a= 352 b= 351 diff=+0.18 [-3.22,+3.58] p=1 a_only=49 b_only=48
+ar1_formal(559rt)-devbase_skillopt           n= 559 a= 352 b= 388 diff=-6.44 [-10.02,-3.04] p=0.000469 a_only=33 b_only=69
+ar1_dev-ar1_formal                           n= 559 a= 361 b= 352 diff=+1.61 [-1.79,+4.83] p=0.402 a_only=50 b_only=41
+p_hist-p_formal                              n= 559 a= 347 b= 351 diff=-0.72 [-4.11,+2.68] p=0.752 a_only=43 b_only=47
+ar1_dev-p_dev_hist                           n= 559 a= 361 b= 347 diff=+2.50 [-0.89,+5.90] p=0.18 a_only=54 b_only=40
+ar1_dev-p_formal                             n= 559 a= 361 b= 351 diff=+1.79 [-1.79,+5.37] p=0.363 a_only=54 b_only=44
+ar1_formal-p_formal                          n= 559 a= 352 b= 351 diff=+0.18 [-3.22,+3.58] p=1 a_only=49 b_only=48
+ar1_formal-p_dev_hist                        n= 559 a= 352 b= 347 diff=+0.89 [-2.50,+4.29] p=0.679 a_only=49 b_only=44
+--- repeat sampling
+{
+"ar1_dev_vs_ar1_formal": {
+"n": 559,
+"x_only": 50,
+"y_only": 41,
+"both": 311,
+"neither": 157,
+"disagree": 91,
+"net": 9,
+"phi": 0.6358633736203646,
+"kappa": 0.647777708536729,
+"agreement": 0.8372093023255814
+},
+"p_hist_vs_p_formal": {
+"n": 559,
+"x_only": 43,
+"y_only": 47,
+"both": 304,
+"neither": 165,
+"disagree": 90,
+"net": -4,
+"phi": 0.6713841630133883,
+"kappa": 0.6567931890741396,
+"agreement": 0.8389982110912343
+},
+"ar1_dev_vs_p_hist": {
+"n": 559,
+"x_only": 54,
+"y_only": 40,
+"both": 307,
+"neither": 158,
+"disagree": 94,
+"net": 14,
+"phi": 0.6263304350113866,
+"kappa": 0.6382076316115618,
+"agreement": 0.8318425760286225
+},
+"ar1_dev_vs_p_formal": {
+"n": 559,
+"x_only": 54,
+"y_only": 44,
+"both": 307,
+"neither": 154,
+"disagree": 98,
+"net": 10,
+"phi": 0.5934648832686154,
+"kappa": 0.6211113109153029,
+"agreement": 0.8246869409660107
+},
+"p_hist_vs_ar1_formal": {
+"n": 559,
+"x_only": 44,
+"y_only": 49,
+"both": 303,
+"neither": 163,
+"disagree": 93,
+"net": -5,
+"phi": 0.6491947945745998,
+"kappa": 0.6450260493127489,
+"agreement": 0.8336314847942755
+},
+"p_formal_vs_ar1_formal": {
+"n": 559,
+"x_only": 48,
+"y_only": 49,
+"both": 303,
+"neither": 159,
+"disagree": 97,
+"net": -1,
+"phi": 0.6158440201119882,
+"kappa": 0.6282862489974155,
+"agreement": 0.8264758497316637
+},
+"repro_ar1_dev_rescues_n": 54,
+"repro_ar1_dev_regressions_n": 40,
+"repro_ar1_dev_rescues_reproduced_n": 10,
+"repro_ar1_dev_regressions_reproduced_n": 8,
+"expected_if_random_rescue_rate": {
+"dev_ar1_rate": 0.6457960644007156,
+"formal_ar1_rate": 0.629695885509839
+},
+"dev_rescues_formal_net": 3,
+"dev_regressions_formal_net": -2,
+"overall_formal_net": 1,
+"four_pattern": {
+"11|11": 261,
+"00|00": 125,
+"10|01": 7,
+"10|00": 17,
+"00|10": 13,
+"01|00": 10,
+"01|11": 16,
+"11|10": 20,
+"01|10": 6,
+"10|11": 20,
+"11|01": 19,
+"00|01": 14,
+"01|01": 8,
+"10|10": 10,
+"11|00": 7,
+"00|11": 6
+},
+"label_agree": {
+"dev_AR1pass->formal_AR1pass": 0.8614958448753463,
+"dev_AR1fail->formal_AR1pass": 0.20707070707070707,
+"dev_Ppass->formal_Ppass": 0.8760806916426513,
+"dev_Pfail->formal_Ppass": 0.22169811320754718
+}
+}
+--- complementarity
+test2765_4glm {'k': 4, 'n': 2765, 'oracle_any': 2128, 'oracle_any_rate': 0.769620253164557, 'oracle_all': 1162, 'single_rates': [0.5812, 0.5993, 0.6166, 0.625], 'max_single': 0.6249547920433997}
+test2765_2(P,AR1) {'k': 2, 'n': 2765, 'oracle_any': 1971, 'oracle_any_rate': 0.7128390596745027, 'oracle_all': 1462, 'single_rates': [0.6166, 0.625], 'max_single': 0.6249547920433997}
+test2765_2(S0,SkillOpt) {'k': 2, 'n': 2765, 'oracle_any': 2048, 'oracle_any_rate': 0.7406871609403255, 'oracle_all': 1446, 'single_rates': [0.5812, 0.6828], 'max_single': 0.6828209764918626}
+test2765_2(A0,SkillOpt) {'k': 2, 'n': 2765, 'oracle_any': 2050, 'oracle_any_rate': 0.7414104882459313, 'oracle_all': 1495, 'single_rates': [0.5993, 0.6828], 'max_single': 0.6828209764918626}
+test2765_3(S0,A0,P,SkillOpt) {'k': 4, 'n': 2765, 'oracle_any': 2181, 'oracle_any_rate': 0.7887884267631103, 'oracle_all': 1182, 'single_rates': [0.5812, 0.5993, 0.6166, 0.6828], 'max_single': 0.6828209764918626}
+test2765_3(AR1,P,SkillOpt) {'k': 3, 'n': 2765, 'oracle_any': 2148, 'oracle_any_rate': 0.7768535262206149, 'oracle_all': 1353, 'single_rates': [0.625, 0.6166, 0.6828], 'max_single': 0.6828209764918626}
+dev559_glm_k1_oracle {'k': 6, 'n': 559, 'oracle_any': 436, 'oracle_any_rate': 0.7799642218246869, 'oracle_all': 205, 'single_rates': [0.5814, 0.5886, 0.6208, 0.6154, 0.5474, 0.6458], 'max_single': 0.6457960644007156}
+dev559_oracle(AR1,P,EXT,A0,SkillOpt) {'k': 6, 'n': 559, 'oracle_any': 453, 'oracle_any_rate': 0.8103756708407871, 'oracle_all': 220, 'single_rates': [0.5814, 0.5886, 0.6208, 0.6154, 0.6458, 0.6941], 'max_single': 0.6940966010733453}

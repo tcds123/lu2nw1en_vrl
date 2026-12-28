@@ -1,0 +1,224 @@
+{
+ "protocol_sha256": "6388404fb910067448bceacce98295434c53a18a971a32d371acc688ebf90ac3",
+ "arms": {
+  "s0": {
+   "n": 2765,
+   "n_ok": 2765,
+   "n_infra": 0,
+   "hard_pass": 1607,
+   "rate": 0.5811934900542496,
+   "wilson_lo": 0.5627038568367624,
+   "wilson_hi": 0.5994578294381214,
+   "calls": 2765,
+   "wall_s": 63384.3,
+   "infra_qids": []
+  },
+  "a0": {
+   "n": 2765,
+   "n_ok": 2765,
+   "n_infra": 0,
+   "hard_pass": 1657,
+   "rate": 0.5992766726943942,
+   "wilson_lo": 0.58088538431173,
+   "wilson_hi": 0.6173924904430833,
+   "calls": 2765,
+   "wall_s": 98028.1,
+   "infra_qids": []
+  },
+  "a1": {
+   "n": 2765,
+   "n_ok": 2765,
+   "n_infra": 0,
+   "hard_pass": 1591,
+   "rate": 0.5754068716094033,
+   "wilson_lo": 0.5568911391078226,
+   "wilson_hi": 0.5937133668534837,
+   "calls": 2765,
+   "wall_s": 65000.6,
+   "infra_qids": []
+  },
+  "skillopt": {
+   "n": 2765,
+   "n_ok": 2764,
+   "n_infra": 1,
+   "hard_pass": 1888,
+   "rate": 0.683068017366136,
+   "wilson_lo": 0.665478328287187,
+   "wilson_hi": 0.7001495499833514,
+   "calls": 2765,
+   "wall_s": 115053.7,
+   "infra_qids": [
+    "6627"
+   ]
+  }
+ },
+ "paired_common": {
+  "s0": {
+   "n_common": 2764,
+   "hard_pass_common": 1606,
+   "rate_common": 0.581041968162084,
+   "wilson_lo_common": 0.5625482581987472,
+   "wilson_hi_common": 0.5993107234862344
+  },
+  "a0": {
+   "n_common": 2764,
+   "hard_pass_common": 1657,
+   "rate_common": 0.599493487698987,
+   "wilson_lo_common": 0.5811001872104723,
+   "wilson_hi_common": 0.6176106161974292
+  },
+  "a1": {
+   "n_common": 2764,
+   "hard_pass_common": 1591,
+   "rate_common": 0.5756150506512301,
+   "wilson_lo_common": 0.557096848906996,
+   "wilson_hi_common": 0.593923361683009
+  },
+  "skillopt": {
+   "n_common": 2764,
+   "hard_pass_common": 1888,
+   "rate_common": 0.683068017366136,
+   "wilson_lo_common": 0.665478328287187,
+   "wilson_hi_common": 0.7001495499833514
+  }
+ },
+ "common_valid_n": 2764,
+ "pairs": {
+  "s0_vs_a0": {
+   "b_only_x": 228,
+   "c_only_y": 279,
+   "diff_pp": -1.845,
+   "ci95_lo_pp": -3.437,
+   "ci95_hi_pp": -0.217,
+   "mcnemar_p": 0.02628
+  },
+  "s0_vs_a1": {
+   "b_only_x": 268,
+   "c_only_y": 253,
+   "diff_pp": 0.543,
+   "ci95_lo_pp": -1.085,
+   "ci95_hi_pp": 2.135,
+   "mcnemar_p": 0.53968
+  },
+  "s0_vs_skillopt": {
+   "b_only_x": 160,
+   "c_only_y": 442,
+   "diff_pp": -10.203,
+   "ci95_lo_pp": -11.867,
+   "ci95_hi_pp": -8.502,
+   "mcnemar_p": 1.665e-31
+  },
+  "a0_vs_s0": {
+   "b_only_x": 279,
+   "c_only_y": 228,
+   "diff_pp": 1.845,
+   "ci95_lo_pp": 0.217,
+   "ci95_hi_pp": 3.437,
+   "mcnemar_p": 0.02628
+  },
+  "a0_vs_a1": {
+   "b_only_x": 295,
+   "c_only_y": 229,
+   "diff_pp": 2.388,
+   "ci95_lo_pp": 0.76,
+   "ci95_hi_pp": 4.016,
+   "mcnemar_p": 0.00447
+  },
+  "a0_vs_skillopt": {
+   "b_only_x": 162,
+   "c_only_y": 393,
+   "diff_pp": -8.357,
+   "ci95_lo_pp": -9.986,
+   "ci95_hi_pp": -6.693,
+   "mcnemar_p": 3.744e-23
+  },
+  "a1_vs_s0": {
+   "b_only_x": 253,
+   "c_only_y": 268,
+   "diff_pp": -0.543,
+   "ci95_lo_pp": -2.135,
+   "ci95_hi_pp": 1.085,
+   "mcnemar_p": 0.53968
+  },
+  "a1_vs_a0": {
+   "b_only_x": 229,
+   "c_only_y": 295,
+   "diff_pp": -2.388,
+   "ci95_lo_pp": -4.016,
+   "ci95_hi_pp": -0.76,
+   "mcnemar_p": 0.00447
+  },
+  "a1_vs_skillopt": {
+   "b_only_x": 149,
+   "c_only_y": 446,
+   "diff_pp": -10.745,
+   "ci95_lo_pp": -12.446,
+   "ci95_hi_pp": -9.081,
+   "mcnemar_p": 2.341e-35
+  },
+  "skillopt_vs_s0": {
+   "b_only_x": 442,
+   "c_only_y": 160,
+   "diff_pp": 10.203,
+   "ci95_lo_pp": 8.502,
+   "ci95_hi_pp": 11.867,
+   "mcnemar_p": 1.665e-31
+  },
+  "skillopt_vs_a0": {
+   "b_only_x": 393,
+   "c_only_y": 162,
+   "diff_pp": 8.357,
+   "ci95_lo_pp": 6.693,
+   "ci95_hi_pp": 9.986,
+   "mcnemar_p": 3.744e-23
+  },
+  "skillopt_vs_a1": {
+   "b_only_x": 446,
+   "c_only_y": 149,
+   "diff_pp": 10.745,
+   "ci95_lo_pp": 9.081,
+   "ci95_hi_pp": 12.446,
+   "mcnemar_p": 2.341e-35
+  }
+ },
+ "layered_vs_s0": {
+  "a0": {
+   "s0_pass_kept": "1378/1606",
+   "s0_fail_rescued": "279/1158"
+  },
+  "a1": {
+   "s0_pass_kept": "1338/1606",
+   "s0_fail_rescued": "253/1158"
+  },
+  "skillopt": {
+   "s0_pass_kept": "1446/1606",
+   "s0_fail_rescued": "442/1158"
+  }
+ },
+ "cost": {
+  "s0": {
+   "calls": 2765,
+   "in_tokens": 2834352,
+   "out_tokens": 1773957,
+   "avg_total_per_item": 1666.7
+  },
+  "a0": {
+   "calls": 2765,
+   "in_tokens": 3934822,
+   "out_tokens": 2556862,
+   "avg_total_per_item": 2347.8
+  },
+  "a1": {
+   "calls": 2765,
+   "in_tokens": 4037127,
+   "out_tokens": 1802527,
+   "avg_total_per_item": 2112.0
+  },
+  "skillopt": {
+   "calls": 2765,
+   "in_tokens": 13709097,
+   "out_tokens": 2976795,
+   "avg_total_per_item": 6034.7
+  }
+ }
+}

@@ -1,0 +1,152 @@
+{
+ "run_id": "flash_appsplus_c0_20261227",
+ "created": "2026-12-28T08:31:12Z",
+ "task_book": "outputs/offline_20261228_appsplus/Agent-A_Flash_APPS-Plus_C0_Launch_20261227.md",
+ "task_book_sha256": "5b275a24aa075b61e788556ea4955f031e9969a7da05606eec0c2211e70decfa",
+ "model": {
+  "label": "deepseek-v4-flash",
+  "wire_model": "deepseek_v4",
+  "gateway": "https://aimpapi.midea.com/t-aigc/aimp-deepseek-v4-flash/v1",
+  "credential_file": "/data/zhuldz/lunwen/configs/models_aimp_flash_newgw.local.yaml",
+  "thinking": "off",
+  "reasoning_effort": "none",
+  "solver_temperature": 0.0,
+  "solver_max_tokens": 16384,
+  "k": 1,
+  "editor_temperature": 0.3,
+  "editor_caps": {
+   "distill": 2500,
+   "merge": 8192,
+   "compose": 4096
+  },
+  "rewrite_temps": [
+   0.7,
+   0.8,
+   0.9,
+   0.7
+  ],
+  "rewrite_cap": 4096,
+  "ar_diagnose_temperature": 0.3,
+  "ar_revise_temperature": 0.3,
+  "ar_cap": 16384
+ },
+ "identities": {
+  "S": {
+   "file": "/data/zhuldz/lunwen/outputs/stage5_formal_20261219/FINAL_FREEZE/S0.md",
+   "sha256": "40c8886cc6889c009f1dcfb0f163b497659bf1ce50a79debbbc7a917d671f4d2",
+   "clause_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7"
+  },
+  "K": {
+   "file": "/data/zhuldz/lunwen/rl/train/verl1/outputs/crossmodel_baseline/appsplus-skillopt-flash-20261111-v2/train/best_skill.md",
+   "sha256": "a4f8518ca49e6d0df6d6db6320924d448ff416515d3dca41e06a82aa8ef79bea"
+  }
+ },
+ "data": {
+  "train785": {
+   "file": "/data/zhuldz/lunwen/data/appsplus_seed42_boltonsplit/train/items.json",
+   "sha256": "2fd2b35456b699c708c8850980c45ebc2cab097471cf08051ede674efa932019",
+   "n": 785
+  },
+  "val394": {
+   "file": "/data/zhuldz/lunwen/data/appsplus_seed42_boltonsplit/val/items.json",
+   "sha256": "556675327782f80027bfb161f65e9c701eb4ca176aa06b4b2bac7ab57039d54c"
+  },
+  "test2765": {
+   "file": "/data/zhuldz/lunwen/data/appsplus_seed42_boltonsplit/test/items.json",
+   "sha256": "e864f56a0db9fb5349347db6524ddba10c2a23f75c783d35f00eb875e61ad712",
+   "n": 2765
+  },
+  "gate337_manifest": {
+   "file": "/data/zhuldz/lunwen/docs/stage5_appsplus_manifest_20261216.json",
+   "sha256": "7118ddc76fca4ccae8ddd466fb80d401a69d06aea1b90fabfd6dcae1e5d720e1"
+  },
+  "mini_dev559": {
+   "file": "/data/zhuldz/lunwen/outputs/stage5_mini_benchmark/mini_dev.json",
+   "sha256": "2e369a571601a04127fe672e8be497be5dcffbd78ab3313e8f4a1870c8bfbb86"
+  },
+  "mini_verify241": {
+   "file": "/data/zhuldz/lunwen/outputs/stage5_mini_benchmark/mini_verify.json",
+   "sha256": "ed69402bc048ff07b13e2ca9ac9a9c93859c366090c47a72d00019a8b73ccd63"
+  },
+  "known_13_ref_fail": [
+   "1123",
+   "1213",
+   "2063",
+   "2473",
+   "3131",
+   "3424",
+   "4730",
+   "529",
+   "5611",
+   "562",
+   "6341",
+   "6539",
+   "6939"
+  ]
+ },
+ "protocol": {
+  "name": "C0",
+  "stdin_2474": "stage5_os_sandbox.evaluate_isolated (frozen)",
+  "non_stdin_291": "harness_v2.eval_program (frozen copy)",
+  "harness_v2_sha256": "2527e2e433a006d3843e3d4e0f511f1374949645e178687e9180dfecbb4d436d",
+  "reference_validation": {
+   "class_solution": "249/260",
+   "fn_style": "29/31",
+   "total": "278/291"
+  }
+ },
+ "solver_contract": {
+  "system_template": "You are an expert Python programmer solving competitive-programming problems.\n\n{skill_section}## Task Format\nEach problem statement is shown exactly as written. It may use one of two interfaces:\n- stdin/stdout: the statement specifies input and output; your program reads from standard input and writes the answer to standard output.\n- class Solution / function signature: the statement begins with `class Solution` (a method) or a top-level function `def name(...)`; you must implement exactly that class/method or function (same name and parameters) and return the required value; do not read stdin or print.\nSolve the problem for arbitrary valid inputs under the constraints.\n",
+  "user_template": "## Problem\n{question}\n\n## Instruction\nWrite a complete, self-contained Python program. If the problem gives a `class Solution` or a top-level function signature, implement exactly that interface and return the answer; otherwise read from stdin and write to stdout. Do NOT read from any file. Output the solution inside a single ```python ... ``` code block.",
+  "note": "ONE outer prompt for all arms and all stages; only the skill section differs"
+ },
+ "evolution": {
+  "algorithm": "A0fix two rounds (stage5_a2_run: distill=a0fix, merge=a0fix, compose=legacy-v2, rounds=2, train_n=70, g=4, pool_max=24)",
+  "start": "Flash S0 (S)",
+  "fail_pool_source": "Flash S0 on Train785 (C0), hard==0",
+  "training_order": "random.Random(42) shuffle of sorted(qids)",
+  "gate_population": "gate337 (same 337 qids as stage5 manifest historical_val_gate_eligible; all stdin)",
+  "gate_rule": "net = rescues - regressions - uncertain vs Flash-S0 gate hard; accept if net > best or (net == best and len(candidate) < len(parent)); initial best = 0",
+  "tie_rule": "shorter skill text (parse_skill-rendered length)"
+ },
+ "ar": {
+  "evidence_parent": "final P (exact sha)",
+  "selection": "weekend rule seed 42: 12 rescue / 6 protect / 6 hard, topups in fixed order; no faking",
+  "supplementary": "if records with solver parent == P are insufficient: Train-only collection, up to 70 qids in locked training order, parent + 4 rewrite + 4 train per qid (<=630 logical calls); no distill/merge/compose/gate",
+  "diagnose_revise": "weekend frozen prompts (DIAG_SYSTEM/DIAG_PROMPT, REVISE_SYSTEM/REVISE_PROMPT), 1 call each, temperature 0.3",
+  "gate_r": "R on gate337 vs Flash S0 hard; promoted iff net > P.net or (net == P.net and len(R) < len(P))",
+  "mini559": "P Mini559 (dev) and R Mini559 (dev) only if R gate promoted; F=R iff Mini559_R > Mini559_P strictly"
+ },
+ "selection": {
+  "F": "S if both rounds not promoted; P if R invalid/identical/not promoted/Mini559_R <= Mini559_P; R otherwise",
+  "formal_eval_arms": "unique skills among S, K, P (if exists), R (if valid and != P); F is an alias",
+  "formal_eval": "Test2765, K=1, shuffled seed 42, interleaved across arms"
+ },
+ "budget": {
+  "logical_calls_est": {
+   "S_train785_gate337": 1122,
+   "A0fix_2rounds": 2078,
+   "P_mini559": 559,
+   "AR_diag_revise_gate337_mini559": 898,
+   "formal_4arms_2765": 11060,
+   "base_total": 15717
+  },
+  "logical_calls_max": 16918,
+  "outbound_requests_max": 18000,
+  "tokens_max": 150000000,
+  "tokens_warn": 120000000,
+  "wall_hours_max": 48,
+  "start": "first real outbound API request (quota.json t0_epoch)"
+ },
+ "stop_rules": [
+  "no AR2",
+  "no additional candidates",
+  "no re-selection or skill modification after Test",
+  "keep all results (positive/negative)",
+  "GLM and other frozen assets untouched"
+ ],
+ "isolation": {
+  "train_evidence": "Train785 only; never Gate/Mini/Test items, never GLM evidence/skills, never SkillOpt text inside learning",
+  "output_dir": "/data/zhuldz/lunwen/outputs/flash_appsplus_c0_20261227"
+ }
+}

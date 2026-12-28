@@ -1,0 +1,12 @@
+2026-12-28T10:29:45Z | controller pid=81847 alive=True phase=s0 state=running age_min=23.9 done_keys=['s0_train']
+children=[(81853, 's0 --workers 8')]
+quota requests=1002 tokens=3697345 elapsed_h=1.96 wall_left_h=46.04 rate/min=8.52
+ledger_AR.sqlite: ERR no such table: calls
+ledger_CTRL.sqlite: ERR no such table: calls
+ledger_EVO.sqlite: ERR no such table: calls
+ledger_FORM.sqlite: ERR no such table: calls
+ledger_S0.sqlite: {'receipt': 984, 'reserved': 8}
+ledger_SMOKE.sqlite: {'receipt': 7}
+ledger_SUP.sqlite: ERR no such table: calls
+logs/controller.log last: [2026-12-28T08:46:24Z] RUN s0: /usr/bin/python3 /data/zhuldz/lunwen/outputs/flash_appsplus_c0_20261227/code/fc_runner.py s0 --workers 8
+logs/s0.out last: [S0/gate] 150/337 hard=117 elapsed=1023s
