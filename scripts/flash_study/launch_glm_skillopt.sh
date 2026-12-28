@@ -64,7 +64,7 @@ sys.path.insert(0, '$LUNWEN/rl/train/verl1/skill_evolution')
 sys.path.insert(0, '$LUNWEN/rl/train/verl1/skill_evolution/runf_lib')
 from skillopt.model import qwen_backend
 # 1. 流式补丁 (#182: GLM 长题非流式超时)
-from qwen_stream_patch import install_stream_patch
+from xmodel_skillopt_patch_stream import install_stream_patch
 install_stream_patch()
 print(f"[glm-skillopt] stream patch installed", flush=True)
 # 2. glm_thinking_off_patch (必须在 stream patch 之后: 该流式函数 body=dict(payload) 转发注入的 chat_template_kwargs)

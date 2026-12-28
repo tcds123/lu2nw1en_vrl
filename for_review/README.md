@@ -15,7 +15,14 @@
 > (c) **Flash 原生 Thinking 研究（LiveMath test106, k=3）**：SkillOpt@32K ON +0.170 [0.107,0.239] 显著、Evolver@32K ON +0.110 [0.044,0.176] 显著；优化增益集中于 Meta 题（46），Non-Meta（60）≈0；Thinking 与 skill 优化呈增强交互（+0.044/+0.066）；截断只解释 17–28% 收益；完整报告骨架 `docs/flash_thinking_research_report_skeleton.md`。
 > (d) **回归判题器（Stage 5 统一契约）**：布尔输出兼容 `D5` 与 `v2` 的逐用例语义分歧；Pro/GLM 历史 APPS-Plus 分数仍保持「历史分数、待复核评分/材料绑定」；round3 更正不受影响。
 > (e) **Mini Benchmark 冻结（0 API）**：从 2765 题 Test 构造 800 题代理集（设计 `s0_only`，dev 559 / verify 241 不相交；最差配对 p90 误差 2.26pp ≤ 3pp；800 题调用节省 71.1%）；`docs/mini_benchmark_report.md`、`outputs/stage5_mini_benchmark/`。
-> (f) **当前状态（12-24）**：Execution-Guided v2（GLM, Train-only）已完成：E2−S₀ −2.60pp、E2−E1 +1.56pp（区间均跨零），未触发十轮；Pro SkillOpt 完成（0.2453→0.5377, +0.2925）、Pro Evolver 2c 启动失败已修。
+> (f) **12-24 状态**：Execution-Guided v2（GLM, Train-only）已完成：E2−S₀ −2.60pp、E2−E1 +1.56pp（区间均跨零），未触发十轮；Pro SkillOpt 完成（0.2453→0.5377, +0.2925）、Pro Evolver 2c 启动失败已修。
+
+> **🆕 2026-12-24~27 进展补充（本包正文快照仍为 12-16，以下为之后的新证据；逐项见文末「12-24~27 增量更新」与 `docs/`、`memory/`）**：
+> (g) **APPS-Plus 周末实验 A0fix-AR1（GLM-5.2, 12-25 18:17 → 12-26 10:48 CST）**：父本 P=A0fix R1（`dafd3d69779d`），诊断→修订 1 次生成 AR1（`39bfe7c19d2e`, 5557 chars）；Gate337 236/337 vs P 223/337（net +29, 救回 54 回退 25）晋升；**Test2765 全量 AR1 = 1728/2765 = 62.50%**；**AR1−P +0.83pp [−0.80,+2.46] p=0.33 不显著**；**AR1−S₀ +4.38pp [+2.75,+5.97] p=2.2e-7 显著**；AR1−A0 +2.57pp p=0.0026 显著；**AR1−SkillOpt −5.82pp p=1.95e-12 仍显著落后**。诊断 P0「class Solution 题 I/O 协议缺失」→ AR1 新增对应章节，但 260 道 class-Solution 题上 AR1 3/260 vs P 2/260 无收益；逐条规则因果未隔离。Direct Evidence Synthesis 未触发（Mini559 361 < 365）。
+> (h) **APPS-Plus A2 操作保真知识选择（GLM, main_v1 + ext_v1, 12-24~25）**：A0fix 共同修复有效（vs S₀ +3.94pp）；A2（保留算法/数据结构/题型/伪代码的操作记录，替代泛化过滤）**失败**：Mini559 306 vs A0fix 347（−7.33pp）；A0fix-Extended R3/R4 gate 接受（net 23/19）但 Mini559 344 低于 R1 347（n.s.），池 R1 后饱和（12–13 条通用条）、同池重写 net 方差 ~±9、gate337 与 Mini559 方向不一致。
+> (i) **Flash 线 Evolve v2 + Evolver-AR + Meta 审计（12-24~25）**：Evolve v2 候选 R（父本=SkillOpt 赢家 `b6e74a10`，非 Evolver 赢家）Val53 +0.1006 显著、test106 0.5629 vs 0.5252（+0.0377 CI 跨零，Meta +0.130 / Normal −0.033）→ **随后审计确认 R 用 test106 错误模式做诊断，数据隔离违规 → 标记「探索性二次优化」，不作为正式结果**；另 `meta_set.json` 只含 test46，重新分类得 85 题（train 12 / val 27 / test 46），**此前"Val53 全普通题 / R 不依赖 Meta"的结论已修正（R 的 Val53 增益 84% 来自 Meta 题）**；Evolver-AR 严格只用 train18 诊断（AR1 `2071eb06` 67/159、AR2 `7834a8b7` 75/159，均未晋升父本 E `a650639fd7` 75/159；AR1 Meta −0.0987，AR2 Normal +0.0897 / Meta −0.0864 抵消）→ 保留父本 E，停止搜索，不跑 Test106/消融。
+> (j) **截断统计 bug 修正（12-24 复核）**：`tf_global_v2_math.py` 题级 `truncated` 被末次样本 finish_reason 覆盖 → 题级 bool 系统性少计 14–24 题；正式表格改用 `samples.jsonl` 逐样本重建（任一次 length 即截断）。例：test106 四臂 32K ON 重建截断率 S₀ 39/106、Evolver 32/106、SkillOpt 38/106、R 26/106。
+> (k) **当前状态（12-27 复核）**：Pro Evolver 仍后台运行（PID 91404，Pro API ~50 req/h，gate_trace=0）；GLM 修复了 `launch_glm_{skillopt,evolver}.sh` 的 import 名（`qwen_stream_patch` → `xmodel_skillopt_patch_stream`），等 API 恢复后冒烟；Astra 1124 两份任务书（`for_review/incoming/Astra/1124/`）与 History-Review 已入包。
 
 ---
 
@@ -158,6 +165,9 @@ flowchart TD
 - **3.3.5 AIME（held-out，交付口径外旁注）** → `EXPERIMENTS.md` 3.3.5；AIME26 +2.64 / AIME25 +1.94；AIME24 +10.0 原始证据缺失，仅记忆。cap=8192 为合理默认（消融不显著）。
 - **3.3.6 Thinking 线** → `EXPERIMENTS.md` 3.3.6；"Thinking 不可用"是字段写法 bug（`thinking.type` + 流式），非模型行为；三层（客户端协议/服务端生效/实验表现）须分开。
 - **3.3.7 不可比的历史实验** → `EXPERIMENTS.md` 3.3.7（12-02 Pro −0.71 旧口径、旧 GLM Routed>SkillOpt 已撤、"Flash 全截断=推理太长"部分撤、"LEAF2 最好"不成立、AIME24 +10.0 证据缺失）。
+- **3.3.8 Stage 5 正式 Test 四臂（GLM-5.2, test2765, 12-23 完成）** → 见文末「12-24~27 增量更新」§0.2；S₀ 1607 / A0 1657 / A1 1591 / SkillOpt 1888（共同有效 2764）；A0−S₀ +1.84pp p=0.026 显著，A1−A0 −2.39pp p=0.0045，SkillOpt−S₀ +10.20pp p=1.7e-31。
+- **3.3.9 APPS-Plus 周末 A0fix-AR1（GLM-5.2, test2765, 12-26 完成）** → 见文末「12-24~27 增量更新」§1；AR1 1728/2765=62.50%，AR1−S₀ +4.38pp 显著，AR1−P +0.83pp p=0.33 不显著，AR1−SkillOpt −5.82pp 显著落后。
+- **3.3.10 Flash Evolve v2 / Evolver-AR（LiveMath test106 + Val53, 12-24~25）** → 见文末「12-24~27 增量更新」§2；R 为探索性二次优化（test106 数据隔离违规），不作为正式结果；Evolver-AR AR1/AR2 均未晋升父本 E。
 
 **案例研究（单 run 深挖，见 `EXPERIMENTS.md` 第二部分）**：① Flash 弱基线 +2.68pp 成功；② LiveMath Run F 12 候选全 KEEP-PARENT（含 7ee64290ce 的 vsL/终局重测双口径辨析）；③ Pro 三臂门控分歧（同一候选 net=−3 vs routed=+0.068）；④ G₃(+5.66)→G₄(+0.94) 全局晋升退化（g_lock bug）。
 
@@ -488,4 +498,4 @@ MANIFEST 中 `running-v32-s0-arm`→`completed`（产物已在包内）、`runni
 - 已知问题（`process_evidence/issues/`、§8）中的不重复。
 - 涉及"改变论文结论"请说明并给等价/替代叙事。
 
-> 历史版本归档在 `archive/20261202/`。本版替换 2026-12-15 版；主文档化改写于 2026-12-16。
+> 历史版本归档在 `archive/20261202/`。本版替换 2026-12-15 版；主文档化改写于 2026-12-16。12-24~27 增量见上（§3.3.8–3.3.10 与文末「12-24~27 增量更新」）。

@@ -460,3 +460,64 @@ G₃（Iter1 HY 轴，+5.66）成为全局 G。Iter2 在 OC 轴生成 G₄（在
 | 4 退化 | V3.2 / LiveMath G₃→G₄ | +5.66→+0.94 | 有害编辑+门控 bug | 全局晋升未阻止 delta_local<0 | 有害（non-meta +2.22→−5.56） |
 
 **横切发现**：成功（案例1）出现在最弱模型上；失败（案例2/3）出现在强模型或低信号任务上；退化（案例4）源于全局晋升门控缺陷。门控口径（案例3）和 L/G 竞争设计（案例2）对结果的影响与候选质量相当——**算法的瓶颈不在候选生成，而在选择与累积机制**。
+
+---
+
+## 2026-12-24 ~ 12-27 增量结果（正文快照为 12-16；以下为之后的新证据）
+
+> 完整叙述、口径注与不能 claim 列表见 `docs/update_20261227.md`。此处只列权威表行。
+
+### E1. APPS-Plus 周末实验 A0fix-AR1（GLM-5.2, test2765, 正式；12-26 完成）
+
+| 臂 | Test2765 hard | rate | 来源 |
+|---|---:|---:|---|
+| S₀（手工初始 skill） | 1607/2765 | 58.12% | 历史 Stage 5 |
+| A0（全文重写 Evolver） | 1657/2765 | 59.93% | 历史 Stage 5 |
+| A1（局部条款 patch） | 1591/2765 | 57.54% | 历史 Stage 5 |
+| **P = A0fix R1**（`dafd3d69779d`） | 1705/2765 | 61.66% | 同协议 P 对照（mini241 143 + test1965 1211 + test559 351） |
+| **AR1**（`39bfe7c19d2e`, 5557 chars） | **1728/2765** | **62.50%** | mini241 154 + test1965 1222 + test559 352 |
+| SkillOpt（强基线） | 1888/2764 | 68.31% | 历史 Stage 5（1 题 infra） |
+
+| 配对（test2765 共同有效） | diff | 95% CI | p |
+|---|---:|---|---:|
+| AR1 − S₀ | +4.38pp | [+2.75, +5.97] | 2.22e-7 |
+| AR1 − A0 | +2.57pp | [+0.94, +4.27] | 2.63e-3 |
+| AR1 − P | +0.83pp | [−0.80, +2.46] | 0.329（不显著） |
+| AR1 − SkillOpt（n=2764） | −5.82pp | [−7.42, −4.20] | 1.95e-12 |
+
+- Gate337：AR1 236/337 vs P 223/337（救回 54 / 回退 25 / net +29）→ 晋升；Mini559 AR1 361 vs P 347；Mini241 AR1 154/241（P 143、S₀ 140、SkillOpt 163）。
+- 诊断 P0「class Solution I/O 协议缺失」→ AR1 新增 `LeetCode-Style I/O Protocol` 等章节；但 260 道 class-Solution 题 AR1 3/260 vs P 2/260，**无收益**；逐条规则未做因果隔离。
+- 证据：`outputs/weekend_20261226/appsplus/{WEEKEND_REPORT.md,main_table.csv,paired.csv,preregistration.md}`、`memory/appsplus-weekend-a0fix-ar1-20261225.md`。
+
+### E2. APPS-Plus A2 操作保真知识选择（GLM-5.2, Mini559, 负结果）
+
+| 臂 | Mini559 | vs S₀ |
+|---|---:|---:|
+| S₀ | 325 | — |
+| A0fix（A0 + 共同修复） | 347 | +3.94pp |
+| A2（operation 记录替代泛化过滤） | 306 | **−7.33pp vs A0fix** |
+| A0fix-Extended（R3/R4） | 344 | 与 R1 347 n.s. |
+| P = A0fix R1 | 347 | — |
+
+- 证据：`outputs/stage5_agent_a/FINAL_REPORT_20261225.md`、`outputs/stage5_a2_main_v1/skills/{A2_final.md,A0fix_final.md}`、`memory/agent-a-a2-operational-knowledge-20261224.md`。
+
+### E3. Flash LiveMath：Evolve v2（探索性）与 Evolver-AR（负结果），k=3, 32K ON
+
+| 臂 | Val53（n=159） | test106（n=318） | 备注 |
+|---|---:|---:|---|
+| S₀ `68571cb2a6` | — | 113 (0.3553) | Stage 4 统一评测 |
+| Evolver 赢家 E `a650639fd7`（1823B） | 75 (0.4717) | 148 (0.4654) | 父本 |
+| SkillOpt 赢家 P `b6e74a10`（9039B） | 72 (0.4528) | 167 (0.5252) | R 的实际父本 |
+| R（anti-override, 12692B） | 88 (0.5535) | 179 (0.5629) | **探索性**：用 test106 错误模式诊断（隔离违规） |
+| AR1 `2071eb06`（6953B） | 67 (0.4214) | — | 未晋升（严格 train18 诊断） |
+| AR2 `7834a8b7`（7485B） | 75 (0.4717) | — | 未晋升（Meta −0.0864 / Normal +0.0897 抵消） |
+
+| 配对 | diff | 95% CI | 备注 |
+|---|---:|---|---|
+| R − P（Val53） | +0.1006 | [+0.038, +0.164] | 显著 |
+| R − P（test106） | +0.0377 | [−0.016, +0.094] | 不显著；Meta +0.130 / Normal −0.033 |
+| AR1 − E（Val53） | −0.0503 | [−0.1258, +0.0189] | 未晋升 |
+| AR2 − E（Val53） | 0.0000 | [−0.0818, +0.0881] | 未晋升（严格 n_pass > 75） |
+
+- Meta 标签：全 split 177 题 = 85 Meta（train 12 / val 27 / test 46）；Val53 为 27 Meta / 26 Normal（旧"Val53 全普通题"已修正）。
+- 证据：`outputs/flash_thinking_study_20261216/evolve_v2/REPORT.md`、`outputs/weekend_20261226/livemath/WEEKEND_REPORT.md`、`memory/task1-parent-audit-20261225.md`、`memory/meta-label-audit-20261225.md`、`memory/meta-perq-audit-and-r-isolation-20261225.md`、`memory/evolver-ar-final-result-20261225.md`。

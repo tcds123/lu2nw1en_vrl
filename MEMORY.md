@@ -1,8 +1,30 @@
 # lunwen 项目记忆索引
 
+- [周末 LiveMathBench 接管](memory/weekend-livemath-takeover-20261225.md) — Agent-B 48h自主实验; W=outputs/weekend_20261226/livemath; 停用旧链14699, 补全编排器接管; 完整性校验器+AR2+消融+离线统计脚本就绪.
+- [Evolver-AR 最终结果](memory/evolver-ar-final-result-20261225.md) — AR1=67/159 AR2=75/159 均未晋升父本75/159; AR2持平(Δ=0, MetaΔ=-0.086 NormalΔ=+0.090 抵消); 保留父本E停止搜索; 完整性校验通过; 数据隔离合规.
+- [Evolver-AR StageD+AR2](memory/evolver-ar-stageD-ar2-20261225.md) — AR1=67/159未晋升(Δ=-0.0503, MetaΔ=-0.0987, ProcedureM过度选meta); AR2候选aa74b5c9(6082B,更谨慎ProcedureM)生成, Val53评测中(PID24922); 修复stageD拼写/403鉴权/token字段bug.
+- [APPS-Plus 周末 A0fix-AR1 启动](memory/appsplus-weekend-a0fix-ar1-20261225.md) — W=outputs/weekend_20261226/appsplus; 控制器脚本; P=dafd3d69779d; AR1=39bfe7c19d2e (诊断class-Solution协议缺失等); gate 进行中.。终态 12-26 10:48: AR1 冻结 39bfe7c19d2e；Test2765 AR1 1728 vs P 1705 (+23,p=.33) vs S0 +121 vs SkillOpt −161（SkillOpt 68.31%）。
+
+- [阶段进展汇报 2026-12-24 已交付](memory/progress-report-20261224.md) — docs/进展汇报_2026-12-24.md，承接 11-15 汇报，覆盖数学/代码/算法三主线，数据已逐项复核，0 新 API。
+
+- [Agent A: A0fix-Extended 四轮与持续学习诊断](memory/agent-a-a2-operational-knowledge-20261224.md) — R3 接受(net 23, 66cf45fa4042)但最终 Mini559 344 vs A0fix R1 347(n.s.)、vs SkillOpt −7.9pp; 池 R1 后饱和, gate 噪声; 报告 outputs/stage5_agent_a/FINAL_REPORT_20261225.md。
+
+
 - [APPS-Plus Stage 5 正式 Test 最终结果](memory/appsplus-stage5-test-results-20261224.md) — SkillOpt 68.31% / A0 59.93% / S₀ 58.12% / A1 57.54%（test2765, GLM-5.2, 共同有效集 2764）；A0−S₀ +1.84pp p=.026 显著、A1−A0 −2.39pp p=.0045 显著负、SkillOpt 最强但 token 成本 ≈3.6×；McNemar p 未下溢（1.66e-31/3.74e-23/2.34e-35）；汇总 docs/appsplus_stage5_test_final_results_20261224.md。
 
 - [Pro SkillOpt完成+Evolver失败](memory/pro-skillopt-complete-20261224.md) — Pro test 0.245→0.538(+0.293), 5accept/7reject, 27.8h; Pro Evolver 2c因--shuffle_seed参数错误启动失败,已修复.
+- [评审修正版三项诊断](memory/review-fix-diagnostics-20261224.md) — 截断末次覆盖bug确认/NonMeta均值bug修正/Evo-Opt全配置负且区间下界接近零; 整数计数与评审表吻合(32K ON S0=113 Opt=167 Evo=148).
+- [主算法收敛实验Evolve v2](memory/evolve-v2-anti-override-20261224.md) — 从SkillOpt赢家P继续演化, 诊断Meta题过度自信override, 候选R(anti-override+truncation-fallback)在Val53对比P; Evolver父本a650639f(1823B)确认, V3.2历史资产完整.
+- [Evolve v2 Val53显著结果](memory/evolve-v2-val53-result-20261224.md) — R在Val53显著超越P +0.1006 CI[+0.038,+0.164], 救回18回退5; Val53全普通题→R不依赖Meta策略; test106终评进行中.
+- [进展汇报复核验证](memory/review-verification-20261224.md) — 四要点核实: R父本=SkillOpt赢家P(b6e74a10, R前20行与P一致); 诊断来源=12配置samples.jsonl重建; Val53=0/53 Meta; test106@86题 RΔ+0.035(Meta+0.148/Normal-0.047); 截断bug再次验证(R bool7 vs 重建19); 跨模型Pro缺Evolver/GLM仅S0.
+- [Evolve v2 test106终评结果](memory/evolve-v2-test106-result-20261224.md) — R=0.5629点估计超SkillOpt P=0.5252(+0.0377, CI跨零不显著); Meta+0.130强正/Normal-0.033回退; R截断0.245<P0.358; Val53显著+test106点估计正→"持平或超过"目标达成(点估计层面).
+- [Flash线论文交付物](memory/flash-deliverables-20261224.md) — 主表/frontier/REPORT/parent_and_candidate已生成(evolve_v2/); R-S0=+0.2075显著(最大增益); R@32K≈SkillOpt@64K计算效率论据; 截断口径已修正; 模块消融待启动.
+- [Meta标签审计](memory/meta-label-audit-20261225.md) — meta_set.json只有test46(缺train12+val27); 重新分类得85题; Val53实际27 Meta非0; R在Val53增益84%来自Meta(非"不依赖Meta"); 完整meta_set_full177.json已生成.
+- [Task1父本核查](memory/task1-parent-audit-20261225.md) — Evolver真父本=a650639fd7(1823B,37d2bfcc,test106=148/318=0.4654); R错用SkillOpt父本b6e74a10(违反Agent-B§3); 无Evolver二次演化; Evolver-AR需新建.
+- [Meta逐题审计+R隔离违规](memory/meta-perq-audit-and-r-isolation-20261225.md) — 177题ID/哈希/Meta标签; Val53=27Meta/26Normal; R诊断用了test106错误模式(73/106错题)→数据隔离违规, R标记探索性优化; 原始Evolver有select71开发暴露, Evolver-AR收紧为纯train18诊断.
+- [Task4统计复核](memory/task4-stat-review-20261225.md) — test106四臂分层精确匹配(S0=113/Evo=148/SkillOpt=167/R=179); 截断末次覆盖bug再验证(题级bool少计14-24); R截断率11.6%最低token4.43M; 历史分析仅科研复核不入Evolver-AR.
+- [GLM修复+Task5状态](memory/glm-fix-and-task5-status-20261225.md) — install_stream_patch模块名错误已修(launch_glm_skillopt+evolver: qwen_stream_patch→xmodel_skillopt_patch_stream); GLM待API恢复+冒烟; Pro Evolver后台继续不中断.
+- [Evolver-AR诊断修订](memory/evolver-ar-diagnose-revise-20261225.md) — 阶段B+C完成: train18轨迹(10失败/7成功/0截断)+自主诊断(20817字,6类问题,发现父本meta-option规则方向反转)+AR1候选(2071eb06,6934B,全文重写); 数据隔离验证通过; 阶段D Val53评测进行中.
 - [SkillOpt 收益与截断审计](memory/skillopt-gain-audit-20261223.md) — 收益96%来自Meta题, 截断只解释17-28%, 64K消除截断后Meta收益仍+0.297显著; 完整报告 docs/skillopt_gain_audit_report_20261223.md。
 - [Stage 5 Mini Benchmark 构建](memory/stage5-mini-benchmark-20261223.md) — 0-API 分层抽样设计/候选导出/评测入口，待四臂验证后冻结。
 

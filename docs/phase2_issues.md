@@ -6311,3 +6311,64 @@ python eval_L2_L3_test.py <RUN_DIR>
 - **影响**: Pro Evolver 臂缺失, Pro 三臂实验退化为两臂 (S₀ + SkillOpt). Evolver test106 eval (2d) 因 `evolver_final_skill.md` 不存在被跳过.
 - **教训**: 复制脚本时必须逐行对照原版注释; 编排器应检查 Evolver run 目录是否非空 / final_skill 是否产出, 而非仅看脚本退出码 (set -e 在 tee 管道中不可靠).
 - **状态**: 2d SkillOpt eval 正在运行 (PID 3565). Pro Evolver 需修复后手动重启.
+
+### 2026-12-24: Agent A — A0 轨迹证据流审计发现 (0 API)
+
+- **发现 1（merge 截断后被 F4 重试救回）**：A0 两轮 `A0/*/merge/-/-` base 调用均 `finish_reason=length`（cap 2000，输出 9930/10058 字符，无 `</Experiences>`）；F4 重试 cap 4000 后 stop（15614 字符），`extract_experiences` 因此才拿到 12 条。
+- **发现 2（merge 坍缩）**：A0 R1 与 R2 的 merge prompt 不同（245558 vs 264018 字符，候选列表不同）但两轮 `#c2` 输出**逐字节相同**（15614 字符、usage 3127）。R1#c2 的 usage 带 `cached_tokens=49152`，R2#c2 无 cached 字段。两轮 pool 同为 15585 字符 → 第二轮 210 条新蒸馏信息被完全压平。记录为服务器侧缓存/确定性现象，不作因果解释。
+- **发现 3（泛化过滤把知识抽象掉）**：420 条蒸馏 `[G#]` 产出（378 个不同标题，含 110/82 个反引号代码级字面量），经 merge（`Reject problem-specific` 模板）后只剩 12 条、7 个代码级字面量；最终技能对池条目的 bigram 覆盖率 0.05–0.29、`title_in_skill` 几乎全 False。最终技能 3526 字符、8 节、无一条算法捷径（对照 SkillOpt 17598 字符 / 20 个算法小节）→ 有效知识在「蒸馏→合并」被抽象掉。
+- **发现 4（class Solution 死题）**：Test 260 道 `class Solution` 题在四臂上 257/260 全败（S0 2/260、A0 2/260、SkillOpt 3/260）；非 cls 题上 SkillOpt−S0 = +11.18pp。Train 失败池 326 题中 68 道是 cls 题（如 5273）。这些题在 stdin/stdout 外壳下契约不匹配，会被当作"永远失败"消耗训练/评测预算。
+- **发现 5（ref: A0 R1 的 rescue 统计含 current_pass）**：A0 R1 82 个 rescue 槽中 48 个来自 21 道 `current_pass` 题（父本已过），只有 34 个槽来自 49 道 `current_fail` 题；v3 的 `candidate_rescues` 未区分。A2 runner 的 gate 仍按历史 `s0_hard` 计 net（与 A0 相同口径），train 内的项记 `parent_hard`。
+
+### 2026-12-24: Agent A — A2 runner 的工程问题与处理
+
+- **smoke_v1 timeout 600s** 造成 1 条 reserved（`A2/1/train/3671/2`）→ 按 `stage5_manual_recovery` 记 `accept_infra`（未重放）。
+- **main_v1 A0fix 启动参数错（--merge legacy）**：发现后 kill，留下 8 条 reserved → 8 条 `accept_infra`；原目录归档到 `outputs/stage5_a2_main_v1_aborted_A0fix_legacy_merge/`；以 `--merge a0fix`（A0 CROSS 模板 + cap 8192 修复）重新启动，新 journal。
+- **并发**：`SafeJournal` 用 RLock 保护 sqlite（连接 `check_same_thread=False`）、transport 在锁外 → 8 并发可用；sqlite3 跨线程报错已修。
+- **training pool 含 cls 题** 导致 A2 smoke_v2 distill 返回 `[]`（4 变体全 fail）——与 A0 相同面对，不改池子，记录在案。
+
+## 2026-12-24: Pro Evolver 相对路径产物落在 skill_evolution 目录下
+
+**症状**：手动重试的 Pro Evolver（PID 91404, `launch_pro_evolver.sh`）配置 `--out_dir outputs/flash_thinking_study_20261216/pro_3arm/evolver_run/run_20261224_093147`，但 Run F 实际从 `rl/train/verl1/skill_evolution/` 目录启动（该目录是 evolver 脚本的 cwd），导致相对路径 `outputs/...` 解析到 `rl/train/verl1/skill_evolution/outputs/flash_thinking_study_20261216/pro_3arm/evolver_run/...`，而非项目根的 `outputs/...`。在项目根下查 `pro_3arm/evolver_run/` 只见空目录，误以为产物未产出。
+
+**根因**：`launch_pro_evolver.sh` 用相对路径 `--out_dir`，而 Run F（`skill_evolver_math_f.py`/`run_f.py`）的 cwd 是 `rl/train/verl1/skill_evolution/`（脚本通过 `cd` 切到该目录后执行 python）。相对路径在该 cwd 下解析。
+
+**解决方案/教训**：evolver 启动脚本和后续查询必须用**绝对路径** `--out_dir`，或在脚本里 `cd` 到项目根后再传相对路径。查找 Pro Evolver 产物时要去 `rl/train/verl1/skill_evolution/outputs/...` 而非项目根 `outputs/...`。已确认真实产物在 `rl/train/verl1/skill_evolution/outputs/flash_thinking_study_20261216/pro_3arm/evolver_run/run_20261224_093147/run_20261224_093148/`（含 s0_cache.json 71题、budget_ledger.json、gate_trace.jsonl）。evolution_tree 仍在 `outputs/xmodel/evolution_tree_pro_evolver/`（该路径是绝对路径配置）。
+
+**附**：编排器 2c Pro Evolver 在 12-24 04:36:12→04:36:15 仅 3 秒"完成"是旧脚本 `--shuffle_seed 0` bug 导致的瞬时崩溃，Pro 实际缺 Evolver 臂。手动 retry（PID 91404）补此缺口，截至 16:44 n_requests=350（多为 S₀ precompute 71题×3×重试），刚进入候选生成阶段，Pro API 极慢，预计完整 2 iter×K=4 需 6-12h。
+
+## 2026-12-24: GLM S₀ 评测 105/106 infra_fail (API 失败 + gold 空双重 bug)
+
+**症状**：GLM S₀ test106 评测（PID 72288, Thinking OFF 16K, aimp-glm/v1）完成 106/106，但 mean_pass=0.0，105/106 infra_fail=True，fail_reason 全为 `RuntimeError('Qwen chat call failed after 3 retries')`。仅 1 条 trace（11:14:57 首请求）成功，之后所有 API 调用 3 次重试后失败。整个评测跑 38293s（10.6h）全是超时重试。
+
+**根因1（API）**：GLM API 在第一个成功请求后开始限流/宕机。`QWEN_CHAT_TIMEOUT_SECONDS=1800` 单请求 30 分钟超时，3 次重试 = 单题最多 90 分钟，106 题串行/8 并发导致总耗时 10.6h。GLM aimp-glm/v1 路由稳定性不足。
+
+**根因2（gold 空，已查明非独立 bug）**：GLM S₀ jsonl 的 gold 字段 105/106 为空字符串。经查 `unified_eval_3arm.py:180` gold 取自 `r.get("correct_label")`（run_one 返回值），而非第 157 行的 gold 变量。当 run_one 抛异常（API 失败）时，第 165-168 行 fallback dict 的 `correct_label=""` → gold 空。那 1 个 gold 非空的题 = trace 成功的题。**故 gold 空是 API 失败的副作用，非独立 bug；API 恢复后重跑即自动修复**。
+
+**编排器影响**：编排器 3c GLM SkillOpt（20:06:03→05）和 3d GLM Evolver（20:06:05→07）又是 2 秒瞬时崩溃（同 Pro 2c 模式），GLM 三臂实际全缺。state.json 仍标 glm_done=false（未误标完成，因为 summary 0 分触发了保护？需确认）。
+
+**解决方案**：
+1. API：等 GLM API 恢复后重跑；或切换 GLM 到 Thinking ON 口径（若 GLM thinking.type 已修复）。
+2. gold 空：需检查 `unified_eval_3arm.py` 在 `--route glm` 时为何 gold 不加载——可能是 split items.json 的 answer 字段在 GLM 路径下没被读取，或 GLM 评测用了不同的 gold 加载函数。
+3. 编排器：3c/3d 瞬时崩溃需修复启动脚本（同 Pro 2c 的 --shuffle_seed 类 bug）。
+
+**教训**：跨模型评测前应先做 1 题冒烟（curl 探测 + gold 加载验证），避免 10h 全跑出 0 分。GLM API 稳定性差，需更短超时 + 更早 fail-fast。
+
+## 2026-12-25: GLM SkillOpt install_stream_patch 模块名错误
+
+**症状**：GLM SkillOpt（编排器 3c, 2026-12-24 20:06:03→05 瞬时崩溃）报 `ImportError: cannot import name 'install_stream_patch' from 'qwen_stream_patch'`。
+
+**根因**：`scripts/flash_study/launch_glm_skillopt.sh:67` 写 `from qwen_stream_patch import install_stream_patch`，但模块文件实际叫 `scripts/xmodel_skillopt_patch_stream.py`（`install_stream_patch()` 函数定义在该文件第 20 行）。模块名写错——应为 `from xmodel_skillopt_patch_stream import install_stream_patch`。无 `qwen_stream_patch.py` 文件存在。
+
+**对照**：`scripts/xmodel_skillopt_launch.py:78` 和 `scripts/test_flash_native_thinking.py:11` 都正确用 `from xmodel_skillopt_patch_stream import install_stream_patch`，唯独 `launch_glm_skillopt.sh` 写错。
+
+**解决方案**：修 `launch_glm_skillopt.sh:67` 的模块名。Task 5 待办（Flash Evolver-AR 优先，GLM 修复在 AR 评价等待时做）。
+
+**附**：GLM 用 aimp-glm/v1 路由，Thinking OFF, 16K（GLM 的 enable_thinking 字段有 bug）。launch_glm_arm.sh（S₀ 臂）注释明确"GLM 不用 flash_thinking_patch"——S₀ 臂正常，仅 SkillOpt/Evolver 臂因 stream_patch 崩溃。
+
+### 2026-12-25: Agent A — A0fix-Extended 与若干发现
+
+- **a0fix merge 未做程序截断（池 13 > 12）**：`scripts/stage5_a2_run.py` 的 `_merge` 在 `merge=='a0fix'` 分支直接用 `CROSS_PROBLEM_MERGE_TEMPLATE`（模板说 at most 12）而没有 `merged[:pool_max]` 截断（operational 分支才有）。R1=12 条、R2/R3/R4=13 条。未中途改（任务书要求保持原池容量）。记录以备后续。
+- **resume 机制**：`Journal` 的 manifest 含 `round_qids`，改 rounds 2→4 会 "cannot resume with changed manifest"。新增 `--resume-from <dir>`：从源 journal `rounds` 表重建 incumbent/pool/best/round 计数，manifest 记录 `resume_from` 绑定与 `resume_pool_sha256`，离线验收（对同一 4 轮 schedule 的前 2 轮 prefix 逐题断言）。R3 首次 round_stamp `2026-12-25T04:36:51Z`。
+- **gate 噪声**：A0fix 同池（R2 池与 R3 池 99.5% 同）不同 compose 的 net 为 R2 +5 / R3 +23 / R4 +19（波动 ~±9）；最终技能 Mini559 344 < R1 347（n.s.）。gate 净收益相对 mini559 不可靠。
+- **12-24 的 A2 结论**：A2 操作保真 Mini559 306 (54.74%) vs A0fix 347 → A2 止损（不再重复）。

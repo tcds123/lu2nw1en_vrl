@@ -15,10 +15,22 @@
 ## 🆕 2026-12-23 新增证据（本包正文快照仍为 12-16）
 
 - **Stage 5 正式 v3 两轮（GLM-5.2, 337 Val）**：A1（局部条款 patch）R1 晋升 net=+16（`ccbf651f`）、R2 恢复候选 +9 未超 best；A0（全文重写）R2 晋升 net=+21（`399d041c`）。两臂最终 skill Val 配对差 −5 题，p=0.59 不显著；相对 S₀ 均正 net，真实回归均 29 题。
-- **Stage 5 正式 Test 四臂完成（test2765, GLM-5.2, 同 v3 evaluator 契约, 12-23 21:38）**：S₀ 1607/2765 (0.5812)、A0 1657 (0.5993)、A1 1591 (0.5754)、**SkillOpt 1888/2765 (0.6831，1 题 infra → 共同有效集 2764)**。配对（n=2764）：**A0−S₀ +1.84pp [0.22,3.44] p=0.026 显著**；A1−S₀ −0.54pp p=0.54；**A1−A0 −2.39pp [−4.02,−0.76] p=0.0045 显著负**；SkillOpt−S₀ +10.20pp p=1.66e-31、−A0 +8.36pp p=3.74e-23、−A1 +10.74pp p=2.34e-35。SkillOpt 最强但每题 6035 tokens vs S₀ 1667。A0 有泛化收益；A1 的知识管理机制未带来优势且显著落后 A0；A1 的 Val 提升未迁移至 Test。**仅 GLM-5.2、单模型单协议，不能改写 §RQ8 跨模型结论。** 统计勘误（McNemar log 空间 + 共同有效集口径）见 `docs/appsplus_stage5_test_final_results_20261224.md`。
+- **Stage 5 正式 Test 四臂完成（test2765, GLM-5.2, 同 v3 evaluator 契约, 12-23 21:38）**：S₀ 1607/2765 (0.5812)、A0 1657 (0.5993)、A1 1591 (0.5754)、**SkillOpt 1888/2765 (0.6831，1 题 infra → 共同有效集 2764)**。配对（n=2764）：**A0−S₀ +1.84pp [0.22,3.44] p=0.026 显著**；A1−S₀ −0.54pp p=0.54；**A1−A0 −2.39pp [−4.02,−0.76] p=0.0045 显著负**；SkillOpt−S₀ +10.20pp p=1.66e-31、−A0 +8.36pp p=3.74e-23、−A1 +10.74pp p=2.34e-35。SkillOpt 最强但每题 6035 tokens vs S₀ 1667。A0 有泛化收益；A1 的知识管理机制未带来优势且显著落后 A0；A1 的 Val 提升未迁移至 Test。**仅 GLM-5.2、单模型单协议，不能改写 §RQ8 跨模型结论。** 统计勘误（McNemar log 空间 + 共同有效集口径）见 `docs/update_20261227.md` §0 。
 - **Mini Benchmark 冻结（0 API）**：800 题（`s0_only` 分层，dev 559 / verify 241 不相交），最差配对 p90 误差 2.26pp ≤ 3pp；调用节省 71.1%；`docs/mini_benchmark_report.md`。
 - **Flash 原生 Thinking 研究（LiveMath test106, k=3）**：SkillOpt@32K ON +0.170 [0.107,0.239]、Evolver@32K ON +0.110 [0.044,0.176] 显著；增益集中于 Meta 46 题（Non-Meta 60 题 ≈0）；ON/OFF 交互 +0.044/+0.066（增强非替代）；截断只解释 17–28% 收益；64K 消除截断后 Meta +0.297 仍显著。详见 `docs/flash_thinking_research_report_skeleton.md`、`docs/skillopt_gain_audit_report_20261223.md`。
 - **Execution-Guided v2（GLM-5.2, Train-only, 探索性, 12-24 完成）**：P0 96×2 E2 114/192 vs S₀ 119/192（−2.60pp [−9.38,+4.17]）、E2−E1 +1.56pp、E2−SkillOpt +3.65pp；多稿 48×2 E2−S₀ −6.51pp；未触发十轮。详见 `docs/appsplus_execution_guided_v2_results_20261223.md`。
+
+## 🆕 2026-12-24~27 新增证据（逐项见 `docs/update_20261227.md`）
+
+- **APPS-Plus 周末 A0fix-AR1（GLM-5.2, 12-26 完成，正式）**：父本 P=A0fix R1（`dafd3d69779d`）→ 诊断+修订 1 次 → AR1（`39bfe7c19d2e`, 5557 chars）。Gate337 236/337（net +29, 救回 54 回退 25）晋升；Mini559 361 vs P 347；**Test2765 全量 AR1 1728/2765=62.50%**（P 1705 / S₀ 1607 / A0 1657 / SkillOpt 1888/2764）。
+  - **AR1−S₀ +4.38pp [+2.75,+5.97] p=2.2e-7 显著**；AR1−A0 +2.57pp p=0.0026 显著；**AR1−P +0.83pp [−0.80,+2.46] p=0.33 不显著**；**AR1−SkillOpt −5.82pp p=1.95e-12 显著落后**。
+  - 诊断 P0「class Solution I/O 协议缺失」→ AR1 新增章节，但 260 道 class-Solution 题 AR1 3/260 vs P 2/260 **无收益**；逐条规则因果未隔离（Direct 合成未触发，Mini559 361 < 365）。
+- **A2 操作保真知识选择（GLM, 12-24~25, 负结果）**：A0fix 共同修复 +3.94pp over S₀；**A2 失败**（Mini559 306 vs A0fix 347，−7.33pp）；A0fix-Extended R3/R4 gate 接受但 Mini559 344 低于 R1 347，池 R1 后饱和。
+- **Flash Evolve v2（R）— 已降级为探索性**：R（父本=SkillOpt 赢家 `b6e74a10`）Val53 +0.1006 显著、test106 0.5629 vs 0.5252（+0.0377 CI 跨零，Meta +0.130 / Normal −0.033）；审计确认 **R 用 test106 错误模式做诊断（数据隔离违规）**，不作为正式结果。
+- **Meta 标签审计**：`meta_set.json` 只有 test46 → 重分类 85 题（train 12 / val 27 / test 46）；**"Val53 全普通题 / R 不依赖 Meta" 已修正**（Val53 实为 27 Meta / 26 Normal，R 的 Val53 增益 84% 来自 Meta）。
+- **Evolver-AR（严格 train18 诊断，负结果）**：AR1 67/159、AR2 75/159，均未超父本 E（`a650639fd7`）75/159 → 保留父本、停止搜索；不跑 Test106 / 消融。
+- **截断统计 bug 修正**：`tf_global_v2_math.py` 题级 `truncated` 被末次样本覆盖 → 题级 bool 少计 14–24 题；正式表格改用 samples.jsonl 逐样本重建。
+- **运行态（12-27）**：Pro Evolver 后台（PID 91404）；GLM 启动器 import 名已修；无其它活跃实验。
 
 ## 研究目标
 
@@ -249,6 +261,8 @@
 3. Thinking 不可用是字段 bug [已证实]
 4. 复杂机制（expand/overlay/crossover）在本周期无贡献 [已证实]
 5. 全局晋升可损害泛化（观察），但"叶优于全局"统计证据不足 [描述性]
+6. APPS-Plus A0fix-AR1 在 Test2765 显著优于 S₀（+4.38pp, p=2.2e-7）与 A0（+2.57pp, p=0.0026）[已证实，12-26]
+7. 截断率须从 samples.jsonl 重建（题级 bool 被末次样本覆盖，少计 14–24 题）[已证实，12-24]
 
 **不能 claim**：
 1. ❌ Evolver 优于 SkillOpt（跨模型方向不一致）
@@ -256,3 +270,7 @@
 3. ❌ 复杂机制（树/多算子）有性能贡献（仅工程验证）
 4. ❌ Thinking 根因完全确定（部署侧参数生效待验）
 5. ❌ 方法有跨模型一致性
+6. ❌ AR1 显著优于 A0fix R1（+0.83pp, p=0.33 不显著）或缩小与 SkillOpt 差距（仍 −5.82pp）
+7. ❌ "Val53 全普通题 / R 不依赖 Meta"（已修正：27 Meta / 26 Normal，R 增益 84% 来自 Meta）
+8. ❌ R（Evolve v2）的 test106 结果是无偏泛化（test106 诊断泄漏，探索性）
+9. ❌ A2 操作保真知识选择有效（Mini559 −7.33pp）或 Evolver-AR 有增益（均未晋升父本 E）

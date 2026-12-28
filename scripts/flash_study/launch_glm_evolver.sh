@@ -68,7 +68,7 @@ qwen_backend.TARGET_CONFIG.max_tokens = $MAX_TOKENS
 # 1. GLM 流式补丁 (#182: 非流式长题超时)
 try:
     sys.path.insert(0, '$LUNWEN/scripts')
-    from qwen_stream_patch import install_stream_patch
+    from xmodel_skillopt_patch_stream import install_stream_patch
     install_stream_patch()
     print('[glm-evolver] 流式补丁已安装', flush=True)
 except Exception as e:

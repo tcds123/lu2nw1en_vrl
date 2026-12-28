@@ -40,11 +40,22 @@ Pro 的 S₀ baseline 更低 (0.245 vs 0.349), 但 SkillOpt 提升更大 (+0.293
 - **影响**: Pro 三臂退化为两臂 (S₀ + SkillOpt), Evolver test eval 跳过
 - **详见**: `docs/phase2_issues.md` 2026-12-24 条目
 
-## 2d SkillOpt test106 eval 状态
+## 2d SkillOpt test106 eval 完成 (2026-12-24 09:27)
 
-- 2d SkillOpt eval 正在运行 (PID 3565, unified_eval_3arm.py), 重新在 test106 k=3 @32K 上评估 skillopt_best_skill.md
-- 注意: SkillOpt 内部已有 test 评估 (final test_hard=0.5377), 2d 是编排器的独立统一评估
+- **统一 eval mean_pass = 0.5283** (vs S₀ 0.2987, Δ+0.230)
+- trunc = 23/106 (21.7%), wall=17490s (~4.9h)
+- 注意: SkillOpt 内部 test 评估 final=0.5377, 统一 eval=0.5283 (略低, 采样差异)
 - Evolver eval 因 evolver_final_skill.md 不存在被跳过
+
+## Phase 2 Pro 最终总结
+
+| 臂 | test mean_pass | vs S₀ | 截断率 | 状态 |
+|----|---------------|-------|--------|------|
+| S₀ (2a) | 0.2987 | — | 44.4% | ✅ |
+| SkillOpt (2b+2d) | 0.5283 | +0.230 | 21.7% | ✅ |
+| Evolver (2c) | — | — | — | ❌ 启动失败 |
+
+Pro 三臂退化为两臂 (S₀ + SkillOpt). Pro Evolver 需手动补跑.
 
 ## 待决策
 

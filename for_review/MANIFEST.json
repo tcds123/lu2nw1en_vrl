@@ -1,6 +1,6 @@
 {
   "package_version": "2026-12-15",
-  "generated_at": "2026-12-17T18:27:53+0800",
+  "generated_at": "2026-12-28T09:20:00+0800",
   "description": "Unified experiment index for the Skill self-evolution review package. Every experiment links to result files with sha256 hashes. Numbers from result files where present; from docs/weekly_report_20261215.md for runs whose primary archive is not in the package (noted in key_result.note).",
   "protocol_legend": {
     "test106": "LiveMath independent test set (106 items, k=3) — DO NOT mix with select71",
@@ -1424,6 +1424,159 @@
       },
       "status": "abandoned",
       "conclusion": "GLM NB v2-full: ABANDONED at iter1 (user decision). Not a completed three-arm result."
+    },
+    {
+      "exp_id": "appsplus-glm-stage5-test4arm-20261223",
+      "line": "code/appsplus",
+      "model": "glm-5.2",
+      "method": "Stage 5 formal Test 四臂 (S0/A0/A1/SkillOpt)",
+      "algorithm_version": "Stage 5 v3",
+      "dataset": "APPS-Plus test2765",
+      "eval_protocol": "test2765, GLM-5.2 Thinking OFF, K=1, temp 0",
+      "skill_hash": "A0=399d041c7d33; A1=ccbf651f; S0=607686d272ae",
+      "result_files": [
+        {
+          "path": "docs/appsplus_stage5_test_final_results_20261224.md",
+          "sha256": "301fc9b6c1da1d8c41c75f69498caa619ae84c7de4d35eb202be785cce9bd5ac"
+        }
+      ],
+      "key_result": {
+        "status": "completed",
+        "S0": "1607/2765=58.12%",
+        "A0": "1657/2765=59.93%",
+        "A1": "1591/2765=57.54%",
+        "SkillOpt": "1888/2764=68.31%",
+        "A0-S0": "+1.84pp [0.22,3.44] p=0.026",
+        "A1-A0": "-2.39pp [-4.02,-0.76] p=0.0045",
+        "SkillOpt-S0": "+10.20pp p=1.66e-31",
+        "note": "共同有效集 2764；A0 显著优于 S0，A1 显著落后 A0，SkillOpt 最强但 token ~3.6x"
+      },
+      "status": "completed",
+      "conclusion": "Stage 5 正式 Test（GLM-5.2, test2765）：A0 显著超 S0；A1 的 Val 提升未迁移到 Test；SkillOpt 仍最强；仅单模型单协议。"
+    },
+    {
+      "exp_id": "appsplus-glm-a0fix-ar1-weekend-20261226",
+      "line": "code/appsplus",
+      "model": "glm-5.2",
+      "method": "A0fix-AR1（诊断+修订 1 次，父本 P=A0fix R1）",
+      "algorithm_version": "A0fix + AR1",
+      "dataset": "APPS-Plus test2765",
+      "eval_protocol": "test2765, GLM-5.2 Thinking OFF, K=1, temp 0",
+      "skill_hash": "P=dafd3d69779d; AR1=39bfe7c19d2e (5557 chars)",
+      "result_files": [
+        {
+          "path": "results/stage5_overnight_20261226/appsplus_WEEKEND_REPORT.md",
+          "sha256": "ffea61b6632e4682ff654d46a94ab503f548a3151cb11c3f57e36c1145ffa560"
+        },
+        {
+          "path": "results/stage5_overnight_20261226/test.csv",
+          "sha256": "e46c8804b9c3ed7518ad175e2c4921b1b3f0b6638e0fdba76676458c8aaac70a"
+        },
+        {
+          "path": "results/stage5_overnight_20261226/gate.csv",
+          "sha256": "2a714a47961f91e3bc3abaf9ac9e8f655afb82134a921c11dbe8045301b02ea9"
+        }
+      ],
+      "key_result": {
+        "status": "completed",
+        "Gate337": "AR1 236/337 vs P 223/337 (net +29, 救回 54 回退 25) 晋升",
+        "Mini559": "AR1 361 vs P 347",
+        "Test2765": "AR1 1728/2765=62.50% vs P 1705=61.66%",
+        "AR1-S0": "+4.38pp [2.75,5.97] p=2.2e-7",
+        "AR1-A0": "+2.57pp [0.94,4.27] p=0.0026",
+        "AR1-P": "+0.83pp [-0.80,2.46] p=0.33 不显著",
+        "AR1-SkillOpt": "-5.82pp [-7.42,-4.20] p=1.95e-12",
+        "class-Solution 260题": "AR1 3 vs P 2（无收益）",
+        "note": "Direct Evidence 未触发（Mini559 361<365）；逐条规则因果未隔离"
+      },
+      "status": "completed",
+      "conclusion": "AR1 显著优于 S0/A0，相对 A0fix R1 点估计略高但不显著，仍显著落后 SkillOpt。"
+    },
+    {
+      "exp_id": "appsplus-glm-a2-operational-knowledge-20261224",
+      "line": "code/appsplus",
+      "model": "glm-5.2",
+      "method": "A2 操作保真知识选择 vs A0fix",
+      "algorithm_version": "Stage 5 A2",
+      "dataset": "APPS-Plus Mini559",
+      "eval_protocol": "mini_dev 559, GLM-5.2",
+      "skill_hash": "A2=a44edc132ffc; A0fix=dafd3d69779d; A0fix-Ext=66cf45fa4042",
+      "result_files": [
+        {
+          "path": "results/stage5_overnight_20261226/dev.csv",
+          "sha256": "b60b36fc3a820893b29b15bdb991757dfa27c50fc27bb7ae86cff60b8e8189f8"
+        }
+      ],
+      "key_result": {
+        "status": "negative",
+        "Mini559": "S0 325 / A0fix 347 / A2 306 / A0fix-Ext 344",
+        "A0fix-S0": "+3.94pp",
+        "A2-A0fix": "-7.33pp",
+        "gate": "R3 net +23 / R4 net +19 接受但 Mini559 344 < R1 347",
+        "note": "池 R1 后饱和（12-13 条通用条）；同池重写 net 方差 ~±9；gate337 与 Mini559 方向不一致"
+      },
+      "status": "completed",
+      "conclusion": "A2 操作保真失败；A0fix 共同修复有效但持续积累 R1 后停滞。"
+    },
+    {
+      "exp_id": "livemath-flash-evolve-v2-exploratory-20261224",
+      "line": "math/livemath",
+      "model": "flash",
+      "method": "Evolve v2 R (anti-override + truncation-fallback)",
+      "algorithm_version": "evolve_v2",
+      "dataset": "LiveMath Val53 + test106",
+      "eval_protocol": "test106/val53, k=3, 32K, Thinking ON",
+      "skill_hash": "R=958fa75f; P(SkillOpt 赢家)=b6e74a10",
+      "result_files": [
+        {
+          "path": "results/stage5_overnight_20261226/evolve_v2_REPORT.md",
+          "sha256": "e23faa5fae3da1f931dc78bed2d9770a27b5e3e85f7925aaf64ea30c5864a6c3"
+        },
+        {
+          "path": "results/stage5_overnight_20261226/evolve_v2_flash_main_table.csv",
+          "sha256": "2b382b243cc978e126c3cd56a6f464c882b16778e38de3443b59b4579e987fdd"
+        }
+      ],
+      "key_result": {
+        "status": "exploratory",
+        "Val53": "R 0.5535 vs P 0.4528 (+0.1006 [+0.038,+0.164] 显著)",
+        "test106": "R 0.5629 vs P 0.5252 (+0.0377 [-0.016,+0.094] 不显著)",
+        "Meta46": "+0.1304",
+        "Normal60": "-0.0333",
+        "note": "R 诊断使用 test106 错误模式（数据隔离违规）；R 父本为 SkillOpt 赢家而非 Evolver 赢家 a650639fd7"
+      },
+      "status": "downgraded",
+      "conclusion": "R 标记探索性二次优化，不作为独立 Evolver 正式结果；Meta 标签审计修正 Val53 实际 27 Meta/26 Normal。"
+    },
+    {
+      "exp_id": "livemath-flash-evolver-ar-20261225",
+      "line": "math/livemath",
+      "model": "flash",
+      "method": "Evolver-AR (AR1/AR2，严格 train18 诊断)",
+      "algorithm_version": "evolver_ar",
+      "dataset": "LiveMath Val53",
+      "eval_protocol": "val53, k=3, 32K, Thinking ON",
+      "skill_hash": "父本 E=a650639fd7; AR1=2071eb06; AR2=7834a8b7",
+      "result_files": [
+        {
+          "path": "results/stage5_overnight_20261226/livemath_WEEKEND_REPORT.md",
+          "sha256": "e953953cf6cb0328c32573a121c35126eed52f6119a26806d2d6eae0fa88aaa5"
+        },
+        {
+          "path": "results/stage5_overnight_20261226/livemath_main_table.csv",
+          "sha256": "802092502ef0eef90c6579c273268f5acf88636b920e2821f1bd0879805e6c33"
+        }
+      ],
+      "key_result": {
+        "status": "negative",
+        "Val53": "E 75/159; AR1 67/159 (-0.0503); AR2 75/159 (0.0000)",
+        "晋升": "n_pass>75 严格整数，均未达标",
+        "AR1-Meta": "-0.0987",
+        "AR2": "Normal +0.0897 / Meta -0.0864 抵消",
+        "note": "保留父本 E，停止搜索；不跑 Test106 / 避免消融"
+      },
+      "status": "completed",
+      "conclusion": "Evolver-AR 负结果：两个候选均未晋升父本 E。"
     }
   ],
   "excluded": [
@@ -1458,6 +1611,10 @@
     "Flash 'Thinking full-truncation = model reasoning too long' PARTIALLY RETRACTED: root cause is field-name bug (thinking.type vs enable_thinking) + non-streaming, not model behavior.",
     "'LEAF2 is the best of all methods' NOT SUPPORTED: Run B/E/SkillOpt all >= LEAF2; LEAF2 is only best among v2 mid-skills, and indistinguishable from G1/G3 under shared baseline.",
     "Flash Evolver Arm1 trajectory mislinked to Nov 13 A/A/A pilot (iter3 3abc15e8cf1a); formal Arm1 is A/K/K iter1 9cd6d602e4e6 (tf48-arm1-full-20261117/run_20261118_091052). Old 0.7982/+7.38pp were Pro old Arm1 numbers. (2026-12-17 round3)",
-    "Pro formal Evolved arm skill binding corrected (2026-12-17 round3): packaged evolved_arm_skill/skill_iter3.md = 238530fa93b1 was the Nov25 run iter3 (rejected, 3494 chars) and is kept (renamed ..._NOV25_REJECTED_iter3_WRONG_BINDING.md); formal run log names skill=skill_iter3.md(3525B) = Dec iter3 06ed548f7126 (accepted, 3525 chars/3552B), packaged as skill_iter3_DEC_FORMAL_RUN.md. No prompt-byte receipt: UNRESOLVED-high-confidence."
-  ]
+    "Pro formal Evolved arm skill binding corrected (2026-12-17 round3): packaged evolved_arm_skill/skill_iter3.md = 238530fa93b1 was the Nov25 run iter3 (rejected, 3494 chars) and is kept (renamed ..._NOV25_REJECTED_iter3_WRONG_BINDING.md); formal run log names skill=skill_iter3.md(3525B) = Dec iter3 06ed548f7126 (accepted, 3525 chars/3552B), packaged as skill_iter3_DEC_FORMAL_RUN.md. No prompt-byte receipt: UNRESOLVED-high-confidence.",
+    "R (Evolve v2 anti-override) test106 结果降级为探索性（12-25）：诊断使用 test106 错误模式，数据隔离违规。",
+    "Val53 全普通题 / R 不依赖 Meta 结论已撤回（12-25）：Val53 实为 27 Meta / 26 Normal，R 增益 84% 来自 Meta 题。",
+    "截断统计: 题级 truncated 末次覆盖 bug → 改用 samples.jsonl 重建（12-24 修正）。"
+  ],
+  "last_update": "2026-12-28"
 }
