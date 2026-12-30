@@ -1,0 +1,949 @@
+{
+ "glm_c0": {
+  "model": "GLM-5.2",
+  "reference": "s0",
+  "n": 2765,
+  "states": {
+   "s0_p_ar1": {
+    "order": [
+     "s0",
+     "p",
+     "ar1"
+    ],
+    "counts": {
+     "000": 646,
+     "001": 161,
+     "010": 134,
+     "011": 198,
+     "100": 100,
+     "101": 135,
+     "110": 117,
+     "111": 1274
+    }
+   },
+   "s0_p_f": {
+    "order": [
+     "s0",
+     "p",
+     "f"
+    ],
+    "counts": {
+     "000": 646,
+     "001": 161,
+     "010": 134,
+     "011": 198,
+     "100": 100,
+     "101": 135,
+     "110": 117,
+     "111": 1274
+    }
+   }
+  },
+  "transitions": {
+   "S0_to_P": {
+    "full": {
+     "n": 2765,
+     "s0_pass": 1626,
+     "s0_fail": 1139,
+     "p_pass": 1723,
+     "net_s0_minus_p": -97,
+     "s0_only": 235,
+     "p_only": 332,
+     "both": 1391,
+     "neither": 807,
+     "s0_pass_kept_by_a": 1626,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1391,
+     "s0_pass_lost_by_b": 235,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 332,
+     "decomp": {
+      "a_minus_b_net": -97,
+      "rescue_diff": -332,
+      "regression_diff": -235
+     }
+    },
+    "stdin": {
+     "n": 2474,
+     "s0_pass": 1605,
+     "s0_fail": 869,
+     "p_pass": 1703,
+     "net_s0_minus_p": -98,
+     "s0_only": 227,
+     "p_only": 325,
+     "both": 1378,
+     "neither": 544,
+     "s0_pass_kept_by_a": 1605,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1378,
+     "s0_pass_lost_by_b": 227,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 325,
+     "decomp": {
+      "a_minus_b_net": -98,
+      "rescue_diff": -325,
+      "regression_diff": -227
+     }
+    },
+    "class_solution": {
+     "n": 260,
+     "s0_pass": 5,
+     "s0_fail": 255,
+     "p_pass": 3,
+     "net_s0_minus_p": 2,
+     "s0_only": 4,
+     "p_only": 2,
+     "both": 1,
+     "neither": 253,
+     "s0_pass_kept_by_a": 5,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1,
+     "s0_pass_lost_by_b": 4,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 2,
+     "decomp": {
+      "a_minus_b_net": 2,
+      "rescue_diff": -2,
+      "regression_diff": -4
+     }
+    },
+    "fn_style": {
+     "n": 31,
+     "s0_pass": 16,
+     "s0_fail": 15,
+     "p_pass": 17,
+     "net_s0_minus_p": -1,
+     "s0_only": 4,
+     "p_only": 5,
+     "both": 12,
+     "neither": 10,
+     "s0_pass_kept_by_a": 16,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 12,
+     "s0_pass_lost_by_b": 4,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 5,
+     "decomp": {
+      "a_minus_b_net": -1,
+      "rescue_diff": -5,
+      "regression_diff": -4
+     }
+    }
+   },
+   "P_to_R": {
+    "full": {
+     "n": 2765,
+     "s0_pass": 1626,
+     "s0_fail": 1139,
+     "p_pass": 1723,
+     "r_pass": 1768,
+     "net_p_minus_r": -45,
+     "p_only": 251,
+     "r_only": 296,
+     "both": 1472,
+     "neither": 746,
+     "s0_pass_kept_by_a": 1391,
+     "s0_pass_lost_by_a": 235,
+     "s0_pass_kept_by_b": 1409,
+     "s0_pass_lost_by_b": 217,
+     "s0_fail_rescued_by_a": 332,
+     "s0_fail_rescued_by_b": 359,
+     "decomp": {
+      "a_minus_b_net": -45,
+      "rescue_diff": -27,
+      "regression_diff": 18
+     }
+    },
+    "stdin": {
+     "n": 2474,
+     "s0_pass": 1605,
+     "s0_fail": 869,
+     "p_pass": 1703,
+     "r_pass": 1725,
+     "net_p_minus_r": -22,
+     "p_only": 243,
+     "r_only": 265,
+     "both": 1460,
+     "neither": 506,
+     "s0_pass_kept_by_a": 1378,
+     "s0_pass_lost_by_a": 227,
+     "s0_pass_kept_by_b": 1395,
+     "s0_pass_lost_by_b": 210,
+     "s0_fail_rescued_by_a": 325,
+     "s0_fail_rescued_by_b": 330,
+     "decomp": {
+      "a_minus_b_net": -22,
+      "rescue_diff": -5,
+      "regression_diff": 17
+     }
+    },
+    "class_solution": {
+     "n": 260,
+     "s0_pass": 5,
+     "s0_fail": 255,
+     "p_pass": 3,
+     "r_pass": 27,
+     "net_p_minus_r": -24,
+     "p_only": 3,
+     "r_only": 27,
+     "both": 0,
+     "neither": 230,
+     "s0_pass_kept_by_a": 1,
+     "s0_pass_lost_by_a": 4,
+     "s0_pass_kept_by_b": 2,
+     "s0_pass_lost_by_b": 3,
+     "s0_fail_rescued_by_a": 2,
+     "s0_fail_rescued_by_b": 25,
+     "decomp": {
+      "a_minus_b_net": -24,
+      "rescue_diff": -23,
+      "regression_diff": 1
+     }
+    },
+    "fn_style": {
+     "n": 31,
+     "s0_pass": 16,
+     "s0_fail": 15,
+     "p_pass": 17,
+     "r_pass": 16,
+     "net_p_minus_r": 1,
+     "p_only": 5,
+     "r_only": 4,
+     "both": 12,
+     "neither": 10,
+     "s0_pass_kept_by_a": 12,
+     "s0_pass_lost_by_a": 4,
+     "s0_pass_kept_by_b": 12,
+     "s0_pass_lost_by_b": 4,
+     "s0_fail_rescued_by_a": 5,
+     "s0_fail_rescued_by_b": 4,
+     "decomp": {
+      "a_minus_b_net": 1,
+      "rescue_diff": 1,
+      "regression_diff": 0
+     }
+    }
+   },
+   "S0_to_F": {
+    "full": {
+     "n": 2765,
+     "s0_pass": 1626,
+     "s0_fail": 1139,
+     "f_pass": 1768,
+     "net_s0_minus_f": -142,
+     "s0_only": 217,
+     "f_only": 359,
+     "both": 1409,
+     "neither": 780,
+     "s0_pass_kept_by_a": 1626,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1409,
+     "s0_pass_lost_by_b": 217,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 359,
+     "decomp": {
+      "a_minus_b_net": -142,
+      "rescue_diff": -359,
+      "regression_diff": -217
+     }
+    },
+    "stdin": {
+     "n": 2474,
+     "s0_pass": 1605,
+     "s0_fail": 869,
+     "f_pass": 1725,
+     "net_s0_minus_f": -120,
+     "s0_only": 210,
+     "f_only": 330,
+     "both": 1395,
+     "neither": 539,
+     "s0_pass_kept_by_a": 1605,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1395,
+     "s0_pass_lost_by_b": 210,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 330,
+     "decomp": {
+      "a_minus_b_net": -120,
+      "rescue_diff": -330,
+      "regression_diff": -210
+     }
+    },
+    "class_solution": {
+     "n": 260,
+     "s0_pass": 5,
+     "s0_fail": 255,
+     "f_pass": 27,
+     "net_s0_minus_f": -22,
+     "s0_only": 3,
+     "f_only": 25,
+     "both": 2,
+     "neither": 230,
+     "s0_pass_kept_by_a": 5,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 2,
+     "s0_pass_lost_by_b": 3,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 25,
+     "decomp": {
+      "a_minus_b_net": -22,
+      "rescue_diff": -25,
+      "regression_diff": -3
+     }
+    },
+    "fn_style": {
+     "n": 31,
+     "s0_pass": 16,
+     "s0_fail": 15,
+     "f_pass": 16,
+     "net_s0_minus_f": 0,
+     "s0_only": 4,
+     "f_only": 4,
+     "both": 12,
+     "neither": 11,
+     "s0_pass_kept_by_a": 16,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 12,
+     "s0_pass_lost_by_b": 4,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 4,
+     "decomp": {
+      "a_minus_b_net": 0,
+      "rescue_diff": -4,
+      "regression_diff": -4
+     }
+    }
+   }
+  }
+ },
+ "glm_orig": {
+  "model": "GLM-5.2",
+  "reference": "s0",
+  "n": 2765,
+  "states": {
+   "s0_p_ar1": {
+    "order": [
+     "s0",
+     "p",
+     "ar1"
+    ],
+    "counts": {
+     "000": 698,
+     "001": 135,
+     "010": 129,
+     "011": 196,
+     "100": 96,
+     "101": 131,
+     "110": 114,
+     "111": 1266
+    }
+   },
+   "s0_p_f": {
+    "order": [
+     "s0",
+     "p",
+     "f"
+    ],
+    "counts": {
+     "000": 698,
+     "001": 135,
+     "010": 129,
+     "011": 196,
+     "100": 96,
+     "101": 131,
+     "110": 114,
+     "111": 1266
+    }
+   }
+  },
+  "transitions": {
+   "S0_to_P": {
+    "full": {
+     "n": 2765,
+     "s0_pass": 1607,
+     "s0_fail": 1158,
+     "p_pass": 1705,
+     "net_s0_minus_p": -98,
+     "s0_only": 227,
+     "p_only": 325,
+     "both": 1380,
+     "neither": 833,
+     "s0_pass_kept_by_a": 1607,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1380,
+     "s0_pass_lost_by_b": 227,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 325,
+     "decomp": {
+      "a_minus_b_net": -98,
+      "rescue_diff": -325,
+      "regression_diff": -227
+     }
+    },
+    "stdin": {
+     "n": 2474,
+     "s0_pass": 1605,
+     "s0_fail": 869,
+     "p_pass": 1703,
+     "net_s0_minus_p": -98,
+     "s0_only": 227,
+     "p_only": 325,
+     "both": 1378,
+     "neither": 544,
+     "s0_pass_kept_by_a": 1605,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1378,
+     "s0_pass_lost_by_b": 227,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 325,
+     "decomp": {
+      "a_minus_b_net": -98,
+      "rescue_diff": -325,
+      "regression_diff": -227
+     }
+    },
+    "class_solution": {
+     "n": 260,
+     "s0_pass": 2,
+     "s0_fail": 258,
+     "p_pass": 2,
+     "net_s0_minus_p": 0,
+     "s0_only": 0,
+     "p_only": 0,
+     "both": 2,
+     "neither": 258,
+     "s0_pass_kept_by_a": 2,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 2,
+     "s0_pass_lost_by_b": 0,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 0,
+     "decomp": {
+      "a_minus_b_net": 0,
+      "rescue_diff": 0,
+      "regression_diff": 0
+     }
+    },
+    "fn_style": {
+     "n": 31,
+     "s0_pass": 0,
+     "s0_fail": 31,
+     "p_pass": 0,
+     "net_s0_minus_p": 0,
+     "s0_only": 0,
+     "p_only": 0,
+     "both": 0,
+     "neither": 31,
+     "s0_pass_kept_by_a": 0,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 0,
+     "s0_pass_lost_by_b": 0,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 0,
+     "decomp": {
+      "a_minus_b_net": 0,
+      "rescue_diff": 0,
+      "regression_diff": 0
+     }
+    }
+   },
+   "P_to_R": {
+    "full": {
+     "n": 2765,
+     "s0_pass": 1607,
+     "s0_fail": 1158,
+     "p_pass": 1705,
+     "r_pass": 1728,
+     "net_p_minus_r": -23,
+     "p_only": 243,
+     "r_only": 266,
+     "both": 1462,
+     "neither": 794,
+     "s0_pass_kept_by_a": 1380,
+     "s0_pass_lost_by_a": 227,
+     "s0_pass_kept_by_b": 1397,
+     "s0_pass_lost_by_b": 210,
+     "s0_fail_rescued_by_a": 325,
+     "s0_fail_rescued_by_b": 331,
+     "decomp": {
+      "a_minus_b_net": -23,
+      "rescue_diff": -6,
+      "regression_diff": 17
+     }
+    },
+    "stdin": {
+     "n": 2474,
+     "s0_pass": 1605,
+     "s0_fail": 869,
+     "p_pass": 1703,
+     "r_pass": 1725,
+     "net_p_minus_r": -22,
+     "p_only": 243,
+     "r_only": 265,
+     "both": 1460,
+     "neither": 506,
+     "s0_pass_kept_by_a": 1378,
+     "s0_pass_lost_by_a": 227,
+     "s0_pass_kept_by_b": 1395,
+     "s0_pass_lost_by_b": 210,
+     "s0_fail_rescued_by_a": 325,
+     "s0_fail_rescued_by_b": 330,
+     "decomp": {
+      "a_minus_b_net": -22,
+      "rescue_diff": -5,
+      "regression_diff": 17
+     }
+    },
+    "class_solution": {
+     "n": 260,
+     "s0_pass": 2,
+     "s0_fail": 258,
+     "p_pass": 2,
+     "r_pass": 3,
+     "net_p_minus_r": -1,
+     "p_only": 0,
+     "r_only": 1,
+     "both": 2,
+     "neither": 257,
+     "s0_pass_kept_by_a": 2,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 2,
+     "s0_pass_lost_by_b": 0,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 1,
+     "decomp": {
+      "a_minus_b_net": -1,
+      "rescue_diff": -1,
+      "regression_diff": 0
+     }
+    },
+    "fn_style": {
+     "n": 31,
+     "s0_pass": 0,
+     "s0_fail": 31,
+     "p_pass": 0,
+     "r_pass": 0,
+     "net_p_minus_r": 0,
+     "p_only": 0,
+     "r_only": 0,
+     "both": 0,
+     "neither": 31,
+     "s0_pass_kept_by_a": 0,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 0,
+     "s0_pass_lost_by_b": 0,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 0,
+     "decomp": {
+      "a_minus_b_net": 0,
+      "rescue_diff": 0,
+      "regression_diff": 0
+     }
+    }
+   },
+   "S0_to_F": {
+    "full": {
+     "n": 2765,
+     "s0_pass": 1607,
+     "s0_fail": 1158,
+     "f_pass": 1728,
+     "net_s0_minus_f": -121,
+     "s0_only": 210,
+     "f_only": 331,
+     "both": 1397,
+     "neither": 827,
+     "s0_pass_kept_by_a": 1607,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1397,
+     "s0_pass_lost_by_b": 210,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 331,
+     "decomp": {
+      "a_minus_b_net": -121,
+      "rescue_diff": -331,
+      "regression_diff": -210
+     }
+    },
+    "stdin": {
+     "n": 2474,
+     "s0_pass": 1605,
+     "s0_fail": 869,
+     "f_pass": 1725,
+     "net_s0_minus_f": -120,
+     "s0_only": 210,
+     "f_only": 330,
+     "both": 1395,
+     "neither": 539,
+     "s0_pass_kept_by_a": 1605,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1395,
+     "s0_pass_lost_by_b": 210,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 330,
+     "decomp": {
+      "a_minus_b_net": -120,
+      "rescue_diff": -330,
+      "regression_diff": -210
+     }
+    },
+    "class_solution": {
+     "n": 260,
+     "s0_pass": 2,
+     "s0_fail": 258,
+     "f_pass": 3,
+     "net_s0_minus_f": -1,
+     "s0_only": 0,
+     "f_only": 1,
+     "both": 2,
+     "neither": 257,
+     "s0_pass_kept_by_a": 2,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 2,
+     "s0_pass_lost_by_b": 0,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 1,
+     "decomp": {
+      "a_minus_b_net": -1,
+      "rescue_diff": -1,
+      "regression_diff": 0
+     }
+    },
+    "fn_style": {
+     "n": 31,
+     "s0_pass": 0,
+     "s0_fail": 31,
+     "f_pass": 0,
+     "net_s0_minus_f": 0,
+     "s0_only": 0,
+     "f_only": 0,
+     "both": 0,
+     "neither": 31,
+     "s0_pass_kept_by_a": 0,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 0,
+     "s0_pass_lost_by_b": 0,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 0,
+     "decomp": {
+      "a_minus_b_net": 0,
+      "rescue_diff": 0,
+      "regression_diff": 0
+     }
+    }
+   }
+  }
+ },
+ "flash_c0": {
+  "model": "DeepSeek-V4-Flash",
+  "reference": "s0",
+  "n": 2765,
+  "states": {
+   "s0_p_r": {
+    "order": [
+     "s0",
+     "p",
+     "r"
+    ],
+    "counts": {
+     "000": 256,
+     "001": 76,
+     "010": 90,
+     "011": 258,
+     "100": 69,
+     "101": 98,
+     "110": 112,
+     "111": 1806
+    }
+   },
+   "s0_p_f": {
+    "order": [
+     "s0",
+     "p",
+     "f"
+    ],
+    "counts": {
+     "000": 332,
+     "011": 348,
+     "100": 167,
+     "111": 1918
+    }
+   }
+  },
+  "transitions": {
+   "S0_to_P": {
+    "full": {
+     "n": 2765,
+     "s0_pass": 2085,
+     "s0_fail": 680,
+     "p_pass": 2266,
+     "net_s0_minus_p": -181,
+     "s0_only": 167,
+     "p_only": 348,
+     "both": 1918,
+     "neither": 332,
+     "s0_pass_kept_by_a": 2085,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1918,
+     "s0_pass_lost_by_b": 167,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 348,
+     "decomp": {
+      "a_minus_b_net": -181,
+      "rescue_diff": -348,
+      "regression_diff": -167
+     }
+    },
+    "stdin": {
+     "n": 2474,
+     "s0_pass": 1825,
+     "s0_fail": 649,
+     "p_pass": 2007,
+     "net_s0_minus_p": -182,
+     "s0_only": 160,
+     "p_only": 342,
+     "both": 1665,
+     "neither": 307,
+     "s0_pass_kept_by_a": 1825,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1665,
+     "s0_pass_lost_by_b": 160,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 342,
+     "decomp": {
+      "a_minus_b_net": -182,
+      "rescue_diff": -342,
+      "regression_diff": -160
+     }
+    },
+    "class_solution": {
+     "n": 260,
+     "s0_pass": 236,
+     "s0_fail": 24,
+     "p_pass": 233,
+     "net_s0_minus_p": 3,
+     "s0_only": 6,
+     "p_only": 3,
+     "both": 230,
+     "neither": 21,
+     "s0_pass_kept_by_a": 236,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 230,
+     "s0_pass_lost_by_b": 6,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 3,
+     "decomp": {
+      "a_minus_b_net": 3,
+      "rescue_diff": -3,
+      "regression_diff": -6
+     }
+    },
+    "fn_style": {
+     "n": 31,
+     "s0_pass": 24,
+     "s0_fail": 7,
+     "p_pass": 26,
+     "net_s0_minus_p": -2,
+     "s0_only": 1,
+     "p_only": 3,
+     "both": 23,
+     "neither": 4,
+     "s0_pass_kept_by_a": 24,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 23,
+     "s0_pass_lost_by_b": 1,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 3,
+     "decomp": {
+      "a_minus_b_net": -2,
+      "rescue_diff": -3,
+      "regression_diff": -1
+     }
+    }
+   },
+   "P_to_R": {
+    "full": {
+     "n": 2765,
+     "s0_pass": 2085,
+     "s0_fail": 680,
+     "p_pass": 2266,
+     "r_pass": 2238,
+     "net_p_minus_r": 28,
+     "p_only": 202,
+     "r_only": 174,
+     "both": 2064,
+     "neither": 325,
+     "s0_pass_kept_by_a": 1918,
+     "s0_pass_lost_by_a": 167,
+     "s0_pass_kept_by_b": 1904,
+     "s0_pass_lost_by_b": 181,
+     "s0_fail_rescued_by_a": 348,
+     "s0_fail_rescued_by_b": 334,
+     "decomp": {
+      "a_minus_b_net": 28,
+      "rescue_diff": 14,
+      "regression_diff": -14
+     }
+    },
+    "stdin": {
+     "n": 2474,
+     "s0_pass": 1825,
+     "s0_fail": 649,
+     "p_pass": 2007,
+     "r_pass": 1982,
+     "net_p_minus_r": 25,
+     "p_only": 192,
+     "r_only": 167,
+     "both": 1815,
+     "neither": 300,
+     "s0_pass_kept_by_a": 1665,
+     "s0_pass_lost_by_a": 160,
+     "s0_pass_kept_by_b": 1657,
+     "s0_pass_lost_by_b": 168,
+     "s0_fail_rescued_by_a": 342,
+     "s0_fail_rescued_by_b": 325,
+     "decomp": {
+      "a_minus_b_net": 25,
+      "rescue_diff": 17,
+      "regression_diff": -8
+     }
+    },
+    "class_solution": {
+     "n": 260,
+     "s0_pass": 236,
+     "s0_fail": 24,
+     "p_pass": 233,
+     "r_pass": 228,
+     "net_p_minus_r": 5,
+     "p_only": 9,
+     "r_only": 4,
+     "both": 224,
+     "neither": 23,
+     "s0_pass_kept_by_a": 230,
+     "s0_pass_lost_by_a": 6,
+     "s0_pass_kept_by_b": 224,
+     "s0_pass_lost_by_b": 12,
+     "s0_fail_rescued_by_a": 3,
+     "s0_fail_rescued_by_b": 4,
+     "decomp": {
+      "a_minus_b_net": 5,
+      "rescue_diff": -1,
+      "regression_diff": -6
+     }
+    },
+    "fn_style": {
+     "n": 31,
+     "s0_pass": 24,
+     "s0_fail": 7,
+     "p_pass": 26,
+     "r_pass": 28,
+     "net_p_minus_r": -2,
+     "p_only": 1,
+     "r_only": 3,
+     "both": 25,
+     "neither": 2,
+     "s0_pass_kept_by_a": 23,
+     "s0_pass_lost_by_a": 1,
+     "s0_pass_kept_by_b": 23,
+     "s0_pass_lost_by_b": 1,
+     "s0_fail_rescued_by_a": 3,
+     "s0_fail_rescued_by_b": 5,
+     "decomp": {
+      "a_minus_b_net": -2,
+      "rescue_diff": -2,
+      "regression_diff": 0
+     }
+    }
+   },
+   "S0_to_F": {
+    "full": {
+     "n": 2765,
+     "s0_pass": 2085,
+     "s0_fail": 680,
+     "f_pass": 2266,
+     "net_s0_minus_f": -181,
+     "s0_only": 167,
+     "f_only": 348,
+     "both": 1918,
+     "neither": 332,
+     "s0_pass_kept_by_a": 2085,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1918,
+     "s0_pass_lost_by_b": 167,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 348,
+     "decomp": {
+      "a_minus_b_net": -181,
+      "rescue_diff": -348,
+      "regression_diff": -167
+     }
+    },
+    "stdin": {
+     "n": 2474,
+     "s0_pass": 1825,
+     "s0_fail": 649,
+     "f_pass": 2007,
+     "net_s0_minus_f": -182,
+     "s0_only": 160,
+     "f_only": 342,
+     "both": 1665,
+     "neither": 307,
+     "s0_pass_kept_by_a": 1825,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 1665,
+     "s0_pass_lost_by_b": 160,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 342,
+     "decomp": {
+      "a_minus_b_net": -182,
+      "rescue_diff": -342,
+      "regression_diff": -160
+     }
+    },
+    "class_solution": {
+     "n": 260,
+     "s0_pass": 236,
+     "s0_fail": 24,
+     "f_pass": 233,
+     "net_s0_minus_f": 3,
+     "s0_only": 6,
+     "f_only": 3,
+     "both": 230,
+     "neither": 21,
+     "s0_pass_kept_by_a": 236,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 230,
+     "s0_pass_lost_by_b": 6,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 3,
+     "decomp": {
+      "a_minus_b_net": 3,
+      "rescue_diff": -3,
+      "regression_diff": -6
+     }
+    },
+    "fn_style": {
+     "n": 31,
+     "s0_pass": 24,
+     "s0_fail": 7,
+     "f_pass": 26,
+     "net_s0_minus_f": -2,
+     "s0_only": 1,
+     "f_only": 3,
+     "both": 23,
+     "neither": 4,
+     "s0_pass_kept_by_a": 24,
+     "s0_pass_lost_by_a": 0,
+     "s0_pass_kept_by_b": 23,
+     "s0_pass_lost_by_b": 1,
+     "s0_fail_rescued_by_a": 0,
+     "s0_fail_rescued_by_b": 3,
+     "decomp": {
+      "a_minus_b_net": -2,
+      "rescue_diff": -3,
+      "regression_diff": -1
+     }
+    }
+   }
+  }
+ }
+}

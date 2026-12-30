@@ -1,0 +1,204 @@
+{
+ "model": "GLM-5.2",
+ "journal_tables": [
+  "meta",
+  "calls",
+  "rounds",
+  "artifacts",
+  "round_stamps"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "parent_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+   "candidate_sha256": "dafd3d69779d9a61c2440dad6bc851f6ca11a1dd8264bb4e86d8eb732440961c",
+   "committed_sha256": "dafd3d69779d9a61c2440dad6bc851f6ca11a1dd8264bb4e86d8eb732440961c",
+   "accepted": true,
+   "net": 16,
+   "best": 16,
+   "rescues": 46,
+   "true_regressions": 30,
+   "skill_len": 3555,
+   "candidate_skill_len": 3555,
+   "skill_clauses": 7,
+   "pool_len": 16319,
+   "pool_entries": 12,
+   "merge_meta": {
+    "mode": "a0fix",
+    "len": 16319,
+    "finish": "stop"
+   },
+   "compose_meta": {
+    "mode": "legacy-v2",
+    "len": 3555
+   },
+   "n_items": 70,
+   "n_items_parent_fail": 56,
+   "n_items_with_rescue": 31,
+   "distill_ops": 70,
+   "distill_distinct_titles": 69,
+   "distill_top_titles": [
+    [
+     "Explicit Output Format Specification with Concrete Examples",
+     2
+    ],
+    [
+     "Explicit Return Format Specification for Unit-Test Compatibility",
+     1
+    ],
+    [
+     "Verify Algorithmic Claims Against Sample I/O",
+     1
+    ],
+    [
+     "Warn Against Overfitting Formulas to Sparse Samples",
+     1
+    ],
+    [
+     "Exact Output Format Specification with Examples",
+     1
+    ],
+    [
+     "Enumerate and Falsify Competing Hypotheses from Examples",
+     1
+    ],
+    [
+     "Explicit Algorithmic Invariant Specification with State Transitions",
+     1
+    ],
+    [
+     "Explicit I/O Bridge Specification for Class-Method Problems",
+     1
+    ]
+   ],
+   "pool_titles": [
+    "Algorithmic Invariant and Anti-Pattern Specification",
+    "Enforce Complete Code Generation Without Truncation",
+    "Exact Output Format Matching via Concrete Templates",
+    "Explicit Byte-Level I/O Handling for Fast Parsing",
+    "Explicit Complexity Budgeting with Concrete Calculations",
+    "Explicit Degenerate Case and Boundary Enumeration",
+    "Explicit Execution Interface Specification (Class vs. stdin/stdout)",
+    "Explicit Feasibility Pre-Computation Before Construction",
+    "Mandatory Post-Construction Simulation and Validation",
+    "Mandatory Pre-Coding Hand-Trace of Sample I/O",
+    "Modular Arithmetic and Type Safety Discipline",
+    "Require Exhaustive Enumeration of Candidate Patterns"
+   ]
+  },
+  {
+   "round": 2,
+   "parent_sha256": "dafd3d69779d9a61c2440dad6bc851f6ca11a1dd8264bb4e86d8eb732440961c",
+   "candidate_sha256": "bec08f683f43aba8d171f16f9e4c863fed20297def89e5c55567ee3acd039958",
+   "committed_sha256": "dafd3d69779d9a61c2440dad6bc851f6ca11a1dd8264bb4e86d8eb732440961c",
+   "accepted": false,
+   "net": 5,
+   "best": 16,
+   "rescues": 39,
+   "true_regressions": 34,
+   "skill_len": 3555,
+   "candidate_skill_len": 4522,
+   "skill_clauses": 7,
+   "pool_len": 19097,
+   "pool_entries": 13,
+   "merge_meta": {
+    "mode": "a0fix",
+    "len": 19097,
+    "finish": "stop"
+   },
+   "compose_meta": {
+    "mode": "legacy-v2",
+    "len": 4522
+   },
+   "n_items": 70,
+   "n_items_parent_fail": 44,
+   "n_items_with_rescue": 45,
+   "distill_ops": 70,
+   "distill_distinct_titles": 70,
+   "distill_top_titles": [
+    [
+     "Domain-Specific Anti-Pattern Naming and Confusion Prevention",
+     1
+    ],
+    [
+     "Explicit Output Verification and Fallback Specification",
+     1
+    ],
+    [
+     "Explicit Anti-Patterns with Mathematical Invariants",
+     1
+    ],
+    [
+     "Domain-Specific Subtraction Logic Auditing",
+     1
+    ],
+    [
+     "Mandate Explicit Sample Tracing Before Code Generation",
+     1
+    ],
+    [
+     "Multi-Hypothesis Falsification for Ambiguous Specifications",
+     1
+    ],
+    [
+     "Explicit Enumerative Invariant Specification",
+     1
+    ],
+    [
+     "Explicit Multi-Objective Optimization Constraints",
+     1
+    ]
+   ],
+   "pool_titles": [
+    "Algorithmic Invariant and Anti-Pattern Specification",
+    "Enforce Complete Code Generation Without Truncation",
+    "Exact Output Format Matching via Concrete Templates",
+    "Explicit Complexity Budgeting with Concrete Calculations",
+    "Explicit Degenerate Case and Boundary Enumeration",
+    "Explicit Execution Interface and I/O Contract",
+    "Explicit Feasibility Pre-Computation Before Construction",
+    "Explicit Graph and Spatial Model Verification",
+    "Mandatory Post-Construction Simulation and Validation",
+    "Mandatory Pre-Coding Hand-Trace of Sample I/O",
+    "Modular Arithmetic and Type Safety Discipline",
+    "Multi-Objective and State-Space Expansion Constraints",
+    "Require Exhaustive Enumeration of Candidate Patterns"
+   ],
+   "pool_diff_vs_prev": {
+    "added": [
+     "Explicit Execution Interface and I/O Contract",
+     "Explicit Graph and Spatial Model Verification",
+     "Multi-Objective and State-Space Expansion Constraints"
+    ],
+    "removed": [
+     "Explicit Byte-Level I/O Handling for Fast Parsing",
+     "Explicit Execution Interface Specification (Class vs. stdin/stdout)"
+    ],
+    "kept": [
+     "Algorithmic Invariant and Anti-Pattern Specification",
+     "Enforce Complete Code Generation Without Truncation",
+     "Exact Output Format Matching via Concrete Templates",
+     "Explicit Complexity Budgeting with Concrete Calculations",
+     "Explicit Degenerate Case and Boundary Enumeration",
+     "Explicit Feasibility Pre-Computation Before Construction",
+     "Mandatory Post-Construction Simulation and Validation",
+     "Mandatory Pre-Coding Hand-Trace of Sample I/O",
+     "Modular Arithmetic and Type Safety Discipline",
+     "Require Exhaustive Enumeration of Candidate Patterns"
+    ],
+    "changed_text": [
+     "Algorithmic Invariant and Anti-Pattern Specification",
+     "Enforce Complete Code Generation Without Truncation",
+     "Exact Output Format Matching via Concrete Templates",
+     "Explicit Complexity Budgeting with Concrete Calculations",
+     "Explicit Degenerate Case and Boundary Enumeration",
+     "Explicit Feasibility Pre-Computation Before Construction",
+     "Mandatory Post-Construction Simulation and Validation",
+     "Mandatory Pre-Coding Hand-Trace of Sample I/O",
+     "Modular Arithmetic and Type Safety Discipline"
+    ]
+   }
+  }
+ ],
+ "_con_close": null
+}

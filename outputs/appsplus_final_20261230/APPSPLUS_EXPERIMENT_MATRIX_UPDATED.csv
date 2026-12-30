@@ -1,0 +1,116 @@
+Q_ID,subject,model,item,value,unit,source,status,note
+E01,identity,Flash,arm_S_frozen_sha256,40c8886cc6889c009f1dcfb0f163b497659bf1ce50a79debbbc7a917d671f4d2,sha256,freeze/FREEZE.json,closed,file bytes sha256; analyze identity_check raw-file comparison OK
+E01,identity,Flash,arm_S_chars,1797,chars,freeze/FREEZE.json,closed,
+E01,identity,Flash,arm_K_frozen_sha256,a4f8518ca49e6d0df6d6db6320924d448ff416515d3dca41e06a82aa8ef79bea,sha256,freeze/FREEZE.json,closed,file bytes sha256; analyze identity_check raw-file comparison OK
+E01,identity,Flash,arm_K_chars,2986,chars,freeze/FREEZE.json,closed,
+E01,identity,Flash,arm_P_frozen_sha256,979b1229e4424cfa5bdf2b8a70232821a63015f9c34a08911cdc0625c28a5b08,sha256,freeze/FREEZE.json,closed,P frozen sha is the parse_skill clause digest (= A0fix committed_sha256); file bytes sha is 3fd67b5d…
+E01,identity,Flash,arm_P_chars,7981,chars,freeze/FREEZE.json,closed,
+E01,identity,Flash,arm_R_frozen_sha256,c8c7bf6d1678726834e24cdbffe3469d7473610f97387b919b01982c2a86920c,sha256,freeze/FREEZE.json,closed,file bytes sha256; analyze identity_check raw-file comparison OK
+E01,identity,Flash,arm_R_chars,15827,chars,freeze/FREEZE.json,closed,
+E01,identity,Flash,final_F,P,label,freeze/FREEZE.json,closed,R gate promoted but Mini559 R 471 <= P 474 -> F=P
+E02,evaluation_panel,Flash,arm_S_full_2765,2085/2765 = 0.754069,hard pass@1,stats_flash_c0.json,closed,missing/infra=0
+E02,evaluation_panel,Flash,arm_K_full_2765,2137/2765 = 0.772875,hard pass@1,stats_flash_c0.json,closed,missing/infra=0
+E02,evaluation_panel,Flash,arm_P_full_2765,2266/2765 = 0.81953,hard pass@1,stats_flash_c0.json,closed,missing/infra=0
+E02,evaluation_panel,Flash,arm_R_full_2765,2238/2765 = 0.809403,hard pass@1,stats_flash_c0.json,closed,missing/infra=0
+E02,evaluation_panel,Flash,arm_S_stdin_2474,1825/2474 = 0.737672,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_K_stdin_2474,1877/2474 = 0.75869,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_P_stdin_2474,2007/2474 = 0.811237,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_R_stdin_2474,1982/2474 = 0.801132,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_S_class_260,236/260 = 0.907692,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_K_class_260,236/260 = 0.907692,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_P_class_260,233/260 = 0.896154,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_R_class_260,228/260 = 0.876923,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_S_fn_31,24/31 = 0.774194,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_K_fn_31,24/31 = 0.774194,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_P_fn_31,26/31 = 0.83871,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_R_fn_31,28/31 = 0.903226,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_S_excl_known13_2752,2081/2752 = 0.756177,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_K_excl_known13_2752,2133/2752 = 0.775073,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_P_excl_known13_2752,2262/2752 = 0.821948,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_R_excl_known13_2752,2234/2752 = 0.811773,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_S_no_fn_2734,2061/2734 = 0.753841,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_K_no_fn_2734,2113/2734 = 0.77286,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_P_no_fn_2734,2240/2734 = 0.819312,hard pass@1,stats_flash_c0.json,closed,
+E02,evaluation_panel,Flash,arm_R_no_fn_2734,2210/2734 = 0.808339,hard pass@1,stats_flash_c0.json,closed,
+E02,contrast,Flash,K_vs_S_full,"net +52 (+1.881pp) CI[+0.398,+3.327] p=0.0134",paired bootstrap 10000 seed42 + exact McNemar,stats_flash_c0.json,closed,
+E02,contrast,Flash,P_vs_S_full,"net +181 (+6.546pp) CI[+4.919,+8.137] p=1.1e-15",paired bootstrap 10000 seed42 + exact McNemar,stats_flash_c0.json,closed,
+E02,contrast,Flash,R_vs_S_full,"net +153 (+5.534pp) CI[+3.906,+7.089] p=1.51e-11",paired bootstrap 10000 seed42 + exact McNemar,stats_flash_c0.json,closed,
+E03,evaluation_panel,GLM-5.2,C0_S0,1626/2765 = 0.5881,hard pass@1,offline_20261228_appsplus/results_c0_final.json + glm52_appsplus_per_item_2765.csv,closed,C0: stdin official + 291 harness_v2 offline rescore
+E03,evaluation_panel,GLM-5.2,C0_A0,1670/2765 = 0.6040,hard pass@1,offline_20261228_appsplus/results_c0_final.json + glm52_appsplus_per_item_2765.csv,closed,C0: stdin official + 291 harness_v2 offline rescore
+E03,evaluation_panel,GLM-5.2,C0_A1,1611/2765 = 0.5826,hard pass@1,offline_20261228_appsplus/results_c0_final.json + glm52_appsplus_per_item_2765.csv,closed,C0: stdin official + 291 harness_v2 offline rescore
+E03,evaluation_panel,GLM-5.2,C0_P,1723/2765 = 0.6231,hard pass@1,offline_20261228_appsplus/results_c0_final.json + glm52_appsplus_per_item_2765.csv,closed,C0: stdin official + 291 harness_v2 offline rescore
+E03,evaluation_panel,GLM-5.2,C0_AR1,1768/2765 = 0.6394,hard pass@1,offline_20261228_appsplus/results_c0_final.json + glm52_appsplus_per_item_2765.csv,closed,C0: stdin official + 291 harness_v2 offline rescore
+E03,evaluation_panel,GLM-5.2,C0_SkillOpt,1891/2764 = 0.6842,hard pass@1,offline_20261228_appsplus/results_c0_final.json + glm52_appsplus_per_item_2765.csv,closed,C0: stdin official + 291 harness_v2 offline rescore
+E03,evaluation_panel,GLM-5.2,orig_S0,1607/2765 = 0.5812,hard pass@1,results_c0_final.json,closed,frozen original-protocol score (unchanged)
+E03,evaluation_panel,GLM-5.2,orig_A0,1657/2765 = 0.5993,hard pass@1,results_c0_final.json,closed,frozen original-protocol score (unchanged)
+E03,evaluation_panel,GLM-5.2,orig_A1,1591/2765 = 0.5754,hard pass@1,results_c0_final.json,closed,frozen original-protocol score (unchanged)
+E03,evaluation_panel,GLM-5.2,orig_P,1705/2765 = 0.6166,hard pass@1,results_c0_final.json,closed,frozen original-protocol score (unchanged)
+E03,evaluation_panel,GLM-5.2,orig_AR1,1728/2765 = 0.6250,hard pass@1,results_c0_final.json,closed,frozen original-protocol score (unchanged)
+E03,evaluation_panel,GLM-5.2,orig_SkillOpt,1888/2764 = 0.6831,hard pass@1,results_c0_final.json,closed,frozen original-protocol score (unchanged)
+E03,contrast,GLM-5.2,C0_AR1_vs_P,"+45 (+1.63pp) CI[-0.04,+3.29] p=0.060",net / pp / CI / McNemar,results_c0_final.json,closed,n.s.; orig AR1-P = +23 p=0.33
+E03,contrast,GLM-5.2,C0_AR1_vs_S0,"+142 (+5.14pp) CI[+3.44,+6.80] p=3.6e-9",net / pp / CI / McNemar,results_c0_final.json,closed,
+E03,contrast,GLM-5.2,C0_AR1_vs_SkillOpt,"-124 (-4.49pp) CI[-6.15,-2.82] p=2.1e-7",net / pp / CI / McNemar,results_c0_final.json,closed,
+E04,sensitivity_excl13,Flash,K_vs_S_full_excl13,net +52 p=0.0134,net / p,stats_flash_c0.json,closed,
+E04,sensitivity_excl13,Flash,P_vs_S_full_excl13,net +181 p=1.1e-15,net / p,stats_flash_c0.json,closed,
+E04,sensitivity_excl13,Flash,R_vs_S_full_excl13,net +153 p=1.51e-11,net / p,stats_flash_c0.json,closed,
+E04,sensitivity_exclclass260,Flash,K_vs_S_excl260,net +52 p=0.0129,net / p,stats_flash_c0.json,closed,
+E04,sensitivity_exclclass260,Flash,P_vs_S_excl260,net +184 p=1.92e-16,net / p,stats_flash_c0.json,closed,
+E04,sensitivity_exclclass260,Flash,R_vs_S_excl260,net +161 p=5.01e-13,net / p,stats_flash_c0.json,closed,
+E04,sensitivity_excl13,Flash,known13_hard_by_arm,"{""S"": 4, ""K"": 4, ""P"": 4, ""R"": 4}",count /13,stats_flash_c0.json,closed,all 4 arms 4/13 — same items pass in both
+E04,sensitivity_excl13,GLM-5.2,excl13_AR1_vs_P,+43 (+1.56pp) p=0.072 (n=2752),net / pp / p,results_c0_sensitivity.json,closed,
+E04,sensitivity_excl13,GLM-5.2,excl13_AR1_vs_S0,+141 (+5.12pp) p=4.2e-9,net / pp / p,results_c0_sensitivity.json,closed,
+E05,dev_exposure,Flash,mini_dev559_subset_of_test2765,559,count,mini_dev.json + test items,closed,"Mini559 is a Test2765 dev subset (selection set, not test-free)"
+E05,dev_exposure,Flash,mini_verify241_subset_of_test2765,241,count,mini_verify.json,closed,not used for selection (checkpoint-only)
+E05,dev_exposure,Flash,selection_used,Mini559 P 474 vs R 471 (Gate337 promoted),rule,freeze/FREEZE.json,closed,F=P; Mini559 = Test2765 subset; Test2206/Test1965 panels reported for sensitivity
+E05,dev_exposure,Flash,train_pool_test_overlap,0 (Train785 disjoint from Test2765),count,data splits,closed,Train785 ∩ Test2765 = ∅ by split construction
+E05,near_duplicate,Flash,near_duplicate_audit,"not re-run (see 12-24 audit: 21 near-dup pairs all in test, g shift ≈1 item)",note,memory/ablations-consolidated-20261124.md,carried,reuse of prior audit; no new comparison
+E05,dev_exposure,GLM-5.2,selection_sets,Gate337 (evolver) / Mini559 dev / Selection99 (SkillOpt),sets,review package EXPERIMENTS.json,closed,Mini559/Selection99 are Val-derived; same protocol classes
+E06,cost,Flash,requests_total,15727,outbound requests,state/quota.json,closed,cap 18000; 80978573 tokens; t0 2026-12-28T08:32:07Z
+E06,cost,Flash,tokens_total,80978573,tokens,state/quota.json,closed,
+E06,cost_by_role,Flash,role_parent,140 req / 977087 tok,requests+tokens,state/quota.json,closed,
+E06,cost_by_role,Flash,role_rewrite,560 req / 4353400 tok,requests+tokens,state/quota.json,closed,
+E06,cost_by_role,Flash,role_train,560 req / 3885514 tok,requests+tokens,state/quota.json,closed,
+E06,cost_by_role,Flash,role_distill,140 req / 789724 tok,requests+tokens,state/quota.json,closed,
+E06,cost_by_role,Flash,role_merge,2 req / 140308 tok,requests+tokens,state/quota.json,closed,
+E06,cost_by_role,Flash,role_compose,2 req / 22348 tok,requests+tokens,state/quota.json,closed,
+E06,cost_by_role,Flash,role_gate,674 req / 3565557 tok,requests+tokens,state/quota.json,closed,
+E06,cost_by_role,Flash,role_diagnose,2 req / 91193 tok,requests+tokens,state/quota.json,closed,
+E06,cost_by_role,Flash,role_revise,2 req / 94603 tok,requests+tokens,state/quota.json,closed,
+E06,cost_by_role,Flash,role_solve,13645 req / 67058839 tok,requests+tokens,state/quota.json,closed,
+E06,cost,GLM-5.2,train_A0fix_P_tokens,"6,772,501 (4,690,628 prompt + 2,081,873 completion)",tokens,coverage_cost.json journal_cost.train_A0fix_P,closed,
+E06,cost,GLM-5.2,TEST_EVAL_tokens_sum_4arms,"30,096,164 (S0 4.61M + A0 6.49M + A1 5.84M + SkillOpt 16.69M...)",tokens,coverage_cost.json,closed,see APPSPLUS_FINAL_RESEARCH_SUMMARY §6 for exact sums
+E06,cost,GLM-5.2,skillopt_train_tokens,"19,945,988 (3055 calls)",tokens,coverage_cost.json skillopt_train_summary_token_summary,closed,
+E06,cost,GLM-5.2,AR1_weekend,"gate337 963,234 + diag 52,327 + revise 53,562 + mini559 1,470,071 + ...",tokens,coverage_cost.json,closed,
+E07,transition_S0->P,GLM-5.2,S0->P_full,net=-97,count (direction: first-named minus second),stats_transitions.json,closed,exact 8 states in stats_transitions.json
+E07,transition_P->R,GLM-5.2,P->R_full,net=-45,count (direction: first-named minus second),stats_transitions.json,closed,exact 8 states in stats_transitions.json
+E07,transition_S0->F,GLM-5.2,S0->F_full,net=-142,count (direction: first-named minus second),stats_transitions.json,closed,exact 8 states in stats_transitions.json
+E07,transition_S0->P,Flash,S0->P_full,net=-181,count (direction: first-named minus second),stats_transitions.json,closed,exact 8 states in stats_transitions.json
+E07,transition_P->R,Flash,P->R_full,net=28,count (direction: first-named minus second),stats_transitions.json,closed,exact 8 states in stats_transitions.json
+E07,transition_S0->F,Flash,S0->F_full,net=-181,count (direction: first-named minus second),stats_transitions.json,closed,exact 8 states in stats_transitions.json
+E07,eight_states,GLM-5.2,s0_p_r,"{""000"": 646, ""001"": 161, ""010"": 134, ""011"": 198, ""100"": 100, ""101"": 135, ""110"": 117, ""111"": 1274}",counts,stats_transitions.json,closed,
+E07,eight_states,Flash,s0_p_r,"{""000"": 256, ""001"": 76, ""010"": 90, ""011"": 258, ""100"": 69, ""101"": 98, ""110"": 112, ""111"": 1806}",counts,stats_transitions.json,closed,
+E08,AR1_net_source,GLM-5.2 orig,P->R net / rescue diff / regression diff,net=-23 rescue_diff=-6 regression_diff=17,counts,stats_transitions.json,closed,GLM orig: R 多 6 救回 + 少 17 回退 = +23（17/23 from reduced regressions）; C0: +45 = 27 救回 + 18 少回退; Flash: P 多 14 救回 + 14 少回退 = +28（方向相反，P 优于 R）
+E08,AR1_net_source,GLM-5.2 C0,P->R net / rescue diff / regression diff,net=-45 rescue_diff=-27 regression_diff=18,counts,stats_transitions.json,closed,
+E08,AR1_net_source,Flash C0,P->R net / rescue diff / regression diff,net=28 rescue_diff=14 regression_diff=-14,counts,stats_transitions.json,closed,
+E09,mechanism,Flash,P_gain_by_shape,"stdin +182 (342 rescue / 160 lost), class -3, fn +2",net,stats_transitions.json,closed,P-S0 +181 = stdin 182 - class 3 - fn 2: almost all gain in stdin; class -3 (harness_v2 route)
+E09,mechanism,GLM-5.2,P_gain_by_shape,"stdin +98 (325 rescue/227 lost), class 0, fn 0 (orig); C0 class +2 fn -1",net,stats_transitions.json,closed,
+E09,mechanism,GLM-5.2,P->R class_gain_C0,+24 (27 vs 3) — only under harness_v2; stdin +22 only,net,stats_transitions.json,closed,AR1 diagnosis targeted class-Solution I/O but the orig-protocol gain is 0; under C0 the class gain appears via harness_v2 semantics
+E09,behaviour_vs_knowledge,Flash,assessment,stdin-only gains; no Test-time skill reads test; skill clauses are procedure rules; knowledge acquisition=behavioural,qual,skills + stats,open_analysis,
+E10,lineage,Flash,round1_pool_entries,25,entries,lineage_flash.json,closed,distill_ops=70 distinct_titles=53 accepted=True net=36
+E10,lineage,Flash,round2_pool_entries,25,entries,lineage_flash.json,closed,distill_ops=70 distinct_titles=64 accepted=False net=17
+E11,evidence_chain,Flash,chain,train 70x2 -> distill 70 ops/rnd -> pool 25 (R1) -> skill 14 sections -> Test2765 behavior,chain,lineage_flash.json + freeze,closed,
+E11,evidence_chain,GLM-5.2,chain,train 70x2 -> distill 70 ops/rnd -> pool 12 -> 13 -> skill 3555B -> Test,chain,lineage_glm.json,closed,
+E12,promotion,Flash,R1,accepted True net 36 (best 36) — committed P,status,evolve/rounds.json,closed,
+E12,promotion,Flash,R2,"accepted False net 17 (best 36) — rejected; pool kept/updated (pool 25 -> 25, 22 entries edited)",status,evolve/rounds.json,closed,
+E12,promotion,Flash,R (AR1),gate promoted net 37 vs P 36; Mini559 R 471 <= P 474 -> F=P; R kept as contrast,status,freeze/FREEZE.json,closed,
+E12,promotion,GLM-5.2,A0fix_P,R1 accepted net 16; R2 rejected net 5; AR1 gate 29 (net) promoted; Mini559 361>347 -> AR1 winner,status,evolver_ar1_timeline.md,closed,
+E13,pool_ablation,Flash,preflight_corrected,feasible offline; No-Pool-R2 (reuse parent) 969 calls / ~5.0M tok (measured upper bound 7753534) / ~1.7-2.5h; with parent 1039 calls; merge-compose-gate probe 339 calls / 1829354 tok (R2 measured),preflight,ablation_preflight.json::ablation_cost_est_corrected,closed,old 1938/2078/676/12.76M numbers SUPERSEDED (two-round mixing)
+E13,pool_ablation,Flash,pool_in_prompts,"{""r1"": {""rewrite"": 0, ""merge"": 205, ""compose"": 25}, ""r2"": {""rewrite"": 25, ""merge"": 234, ""compose"": 25}}",markers,ablation_preflight.json,closed,R1 rewrite no pool; R2 rewrite 25; merge current pool R1 0 / R2 25; compose pool 25
+E14,algorithm_spec,both,A0FIX_ALGORITHM_SPEC.md,"delivered (code entry, functions, prompts, dataflow, pool state, synthesis, fallback, promotion, reusable modules, hashes)",doc,A0FIX_ALGORITHM_SPEC.md,closed,
+E14,algorithm_spec,both,core_vs_interface,"core: pool-merge-compose-gate chain, accept rule; interface: dataset/judge/budget/sampling",boundary,A0FIX_ALGORITHM_SPEC.md,closed,
+Q01,original_qid,Flash,Flash C0 完整演化及冻结映射,see E-row detail,mapping,freeze/FREEZE.json + evolve/rounds.json + freeze/final_skill.md,closed,"F=P; P=979b1229 (R1 accepted +36, R2 rejected +17); S/K/R frozen; mapping complete"
+Q02,original_qid,Flash,Flash C0 完整评价面板,see E-row detail,mapping,"eval/scores_{S,K,P,R}.json + stats_flash_c0.json",closed,S 2085 / K 2137 / P 2266 / R 2238 of 2765; panels full/stdin2474/class260/fn31/excl13/no_fn; 0 infra
+Q03,original_qid,GLM-5.2,GLM C0 旧回答重判,see E-row detail,mapping,glm52_appsplus_per_item_2765.csv c0_* + results_c0_final.json,closed,S0 1626 / P 1723 / AR1 1768 / SkillOpt 1891 (n=2764); AR1-P +45 p=0.060
+Q13,original_qid,Flash+GLM-5.2,统计复现、实际成本及有效题分析,see E-row detail,mapping,stats_*.json + quota.json + coverage_cost.json + known13 audit,closed,bootstrap/McNemar reproduced; Flash 15727 req / 80.98M tok; R1 5.48M + R2 8.25M; valid 2765 (0 infra); known13 4/13 all arms
+Q14,original_qid,Flash+GLM-5.2,历史开发暴露与近重复审计,see E-row detail,mapping,mini_dev/mini_verify + 12-24 near-dup audit,closed,"Mini559 subset of Test2765 (selection set); Train785∩Test2765=∅; 21 near-dup pairs (prior audit, not re-run)"
+Q00,original_qid_scheme,-,"original Q04-Q12,Q15-Q19 unverifiable (source doc missing); original Q09 = math line AIME T-G",see APPSPLUS_FINAL_RESEARCH_SUMMARY §1; extended ids E01-E14 used instead,note,总控 2026-12-30 message,unverifiable_original,previous closure numbered extended questions as Q01-Q14; those are now E01-E14; no original id overwritten

@@ -1,0 +1,240 @@
+{
+ "model": "DeepSeek-V4-Flash",
+ "rounds": [
+  {
+   "round": 1,
+   "parent_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+   "candidate_sha256": "979b1229e4424cfa5bdf2b8a70232821a63015f9c34a08911cdc0625c28a5b08",
+   "committed_sha256": "979b1229e4424cfa5bdf2b8a70232821a63015f9c34a08911cdc0625c28a5b08",
+   "accepted": true,
+   "net": 36,
+   "best": 36,
+   "rescues": 55,
+   "true_regressions": 19,
+   "skill_len": 7981,
+   "candidate_skill_len": 7981,
+   "pool_len": 36579,
+   "pool_entries": 25,
+   "merge_meta": {
+    "mode": "a0fix",
+    "len": 36579,
+    "finish": "stop"
+   },
+   "compose_meta": {
+    "mode": "legacy-v2",
+    "len": 7981
+   },
+   "n_items": 70,
+   "n_items_parent_fail": 49,
+   "n_items_with_rescue": 38,
+   "distill_ops": 70,
+   "distill_distinct_titles": 53,
+   "distill_top_titles": [
+    [
+     "Require Hand-Tracing Samples Before Coding",
+     7
+    ],
+    [
+     "Require Complete, Runnable Code Output",
+     4
+    ],
+    [
+     "Mandatory Hand-Trace Before Coding",
+     3
+    ],
+    [
+     "Require a Hand-Trace of Sample I/O Before Coding",
+     3
+    ],
+    [
+     "Require a Complete, Runnable Solution Body",
+     2
+    ],
+    [
+     "Mandatory Hand-Trace of Samples Before Coding",
+     2
+    ],
+    [
+     "Mandate Complete, Runnable Code Output",
+     2
+    ],
+    [
+     "Require a Complete, Runnable Solution Skeleton",
+     2
+    ]
+   ],
+   "pool_titles": [
+    "Anchor the Contract With a Verbatim Signature and Return Type",
+    "Cap Prose Reasoning and Prioritize Code Output",
+    "Decompose Objective Into Baseline Plus Per-Item Delta",
+    "Decompose the Validity Predicate Into Explicit Conjuncts",
+    "Derive and State the Invariant/Predicate Before Coding",
+    "Disambiguate Coordinate Spaces and Index Domains",
+    "Distinguish \"At Least\" From \"Exactly\" and Other Quantifiers",
+    "Enforce Integer-Only Arithmetic With Ceiling/Overflow Discipline",
+    "Enforce Output-Format Discipline With a Single Print",
+    "Enforce a Complexity Budget Derived From Constraints",
+    "Enumerate Boundary, Degenerate, and Adversarial Cases",
+    "Explicitly Exclude the Trivial/Degenerate Solution",
+    "Mandate a Hand-Trace of Samples Before Coding",
+    "Prefer Backward Reconstruction Over Forward Search",
+    "Require a Complete, Runnable Program as the Deliverable",
+    "Require a Correctness Argument, Not Plausibility",
+    "Resolve Ambiguities Explicitly Rather Than Deferring to the Sample",
+    "Separate Algorithmic Correctness From I/O Representation",
+    "Separate Feasibility Check From Construction Path",
+    "Specify Indexing and Bounds-Check Discipline for Nested Structures",
+    "Specify Robust Token-Stream Input Parsing",
+    "Specify the Exact Output Contract Verbatim",
+    "State Constraint Magnitudes to Force Closed-Form Solutions",
+    "Verify Constructed Output Against Input Before Printing",
+    "Warn Against Specific Tempting Wrong Formulas"
+   ]
+  },
+  {
+   "round": 2,
+   "parent_sha256": "979b1229e4424cfa5bdf2b8a70232821a63015f9c34a08911cdc0625c28a5b08",
+   "candidate_sha256": "63d00157ad52d6d855731d9568e2a516e116a34a0e266610ac76da002fe1f1f4",
+   "committed_sha256": "979b1229e4424cfa5bdf2b8a70232821a63015f9c34a08911cdc0625c28a5b08",
+   "accepted": false,
+   "net": 17,
+   "best": 36,
+   "rescues": 38,
+   "true_regressions": 21,
+   "skill_len": 7981,
+   "candidate_skill_len": 8502,
+   "pool_len": 38062,
+   "pool_entries": 25,
+   "merge_meta": {
+    "mode": "a0fix",
+    "len": 38062,
+    "finish": "length"
+   },
+   "compose_meta": {
+    "mode": "legacy-v2",
+    "len": 8502
+   },
+   "n_items": 70,
+   "n_items_parent_fail": 30,
+   "n_items_with_rescue": 51,
+   "distill_ops": 70,
+   "distill_distinct_titles": 64,
+   "distill_top_titles": [
+    [
+     "Mandate Complete Runnable Code Over Analysis",
+     3
+    ],
+    [
+     "Require Complete Runnable Program, Not Truncated Analysis",
+     2
+    ],
+    [
+     "Mandate Hand-Tracing Samples Before Coding",
+     2
+    ],
+    [
+     "Mandate a Complete Runnable Program as the Sole Deliverable",
+     2
+    ],
+    [
+     "Require Complete Runnable Program, No Truncation",
+     2
+    ],
+    [
+     "Require a Complete, Closed Code Block",
+     1
+    ],
+    [
+     "Require Complete Runnable Program With Explicit Termination Guard",
+     1
+    ],
+    [
+     "Mandate a Brute-Force Oracle Cross-Check",
+     1
+    ]
+   ],
+   "pool_titles": [
+    "Anchor the Contract With a Verbatim Signature and Return Type",
+    "Cap Prose Reasoning and Prioritize Code Output",
+    "Decompose Objective Into Baseline Plus Per-Item Delta",
+    "Decompose the Validity Predicate Into Explicit Conjuncts",
+    "Derive and State the Invariant/Predicate Before Coding",
+    "Disambiguate Coordinate Spaces and Index Domains",
+    "Distinguish \"At Least\" From \"Exactly\" and Other Quantifiers",
+    "Enforce Integer-Only Arithmetic With Ceiling/Overflow Discipline",
+    "Enforce Output-Format Discipline With a Single Print",
+    "Enforce a Complexity Budget Derived From Constraints",
+    "Enumerate Boundary, Degenerate, and Adversarial Cases",
+    "Explicitly Exclude the Trivial/Degenerate Solution",
+    "Mandate a Hand-Trace of Samples Before Coding",
+    "Prefer Backward Reconstruction Over Forward Search",
+    "Require a Complete, Runnable Program as the Deliverable",
+    "Require a Correctness Argument, Not Plausibility",
+    "Resolve Ambiguities Explicitly Rather Than Deferring to the Sample",
+    "Separate Algorithmic Correctness From I/O Representation",
+    "Separate Feasibility Check From Construction Path",
+    "Specify Indexing and Bounds-Check Discipline for Nested Structures",
+    "Specify Robust Token-Stream Input Parsing",
+    "Specify the Exact Output Contract Verbatim",
+    "State Constraint Magnitudes to Force Closed-Form Solutions",
+    "Verify Constructed Output Against Input Before Printing",
+    "Warn Against Specific Tempting Wrong Formulas"
+   ],
+   "pool_diff_vs_prev": {
+    "added": [],
+    "removed": [],
+    "kept": [
+     "Anchor the Contract With a Verbatim Signature and Return Type",
+     "Cap Prose Reasoning and Prioritize Code Output",
+     "Decompose Objective Into Baseline Plus Per-Item Delta",
+     "Decompose the Validity Predicate Into Explicit Conjuncts",
+     "Derive and State the Invariant/Predicate Before Coding",
+     "Disambiguate Coordinate Spaces and Index Domains",
+     "Distinguish \"At Least\" From \"Exactly\" and Other Quantifiers",
+     "Enforce Integer-Only Arithmetic With Ceiling/Overflow Discipline",
+     "Enforce Output-Format Discipline With a Single Print",
+     "Enforce a Complexity Budget Derived From Constraints",
+     "Enumerate Boundary, Degenerate, and Adversarial Cases",
+     "Explicitly Exclude the Trivial/Degenerate Solution",
+     "Mandate a Hand-Trace of Samples Before Coding",
+     "Prefer Backward Reconstruction Over Forward Search",
+     "Require a Complete, Runnable Program as the Deliverable",
+     "Require a Correctness Argument, Not Plausibility",
+     "Resolve Ambiguities Explicitly Rather Than Deferring to the Sample",
+     "Separate Algorithmic Correctness From I/O Representation",
+     "Separate Feasibility Check From Construction Path",
+     "Specify Indexing and Bounds-Check Discipline for Nested Structures",
+     "Specify Robust Token-Stream Input Parsing",
+     "Specify the Exact Output Contract Verbatim",
+     "State Constraint Magnitudes to Force Closed-Form Solutions",
+     "Verify Constructed Output Against Input Before Printing",
+     "Warn Against Specific Tempting Wrong Formulas"
+    ],
+    "changed_text": [
+     "Anchor the Contract With a Verbatim Signature and Return Type",
+     "Cap Prose Reasoning and Prioritize Code Output",
+     "Decompose Objective Into Baseline Plus Per-Item Delta",
+     "Decompose the Validity Predicate Into Explicit Conjuncts",
+     "Derive and State the Invariant/Predicate Before Coding",
+     "Disambiguate Coordinate Spaces and Index Domains",
+     "Distinguish \"At Least\" From \"Exactly\" and Other Quantifiers",
+     "Enforce Integer-Only Arithmetic With Ceiling/Overflow Discipline",
+     "Enforce Output-Format Discipline With a Single Print",
+     "Enforce a Complexity Budget Derived From Constraints",
+     "Enumerate Boundary, Degenerate, and Adversarial Cases",
+     "Mandate a Hand-Trace of Samples Before Coding",
+     "Require a Complete, Runnable Program as the Deliverable",
+     "Require a Correctness Argument, Not Plausibility",
+     "Resolve Ambiguities Explicitly Rather Than Deferring to the Sample",
+     "Separate Algorithmic Correctness From I/O Representation",
+     "Separate Feasibility Check From Construction Path",
+     "Specify Indexing and Bounds-Check Discipline for Nested Structures",
+     "Specify Robust Token-Stream Input Parsing",
+     "Specify the Exact Output Contract Verbatim",
+     "Verify Constructed Output Against Input Before Printing",
+     "Warn Against Specific Tempting Wrong Formulas"
+    ]
+   }
+  }
+ ]
+}

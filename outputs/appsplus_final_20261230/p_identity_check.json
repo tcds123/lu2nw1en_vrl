@@ -1,0 +1,94 @@
+{
+ "files": {
+  "S": {
+   "file": "/data/zhuldz/lunwen/outputs/flash_appsplus_c0_20261227/freeze/S0.md",
+   "file_sha256": "40c8886cc6889c009f1dcfb0f163b497659bf1ce50a79debbbc7a917d671f4d2",
+   "clause_sha256": "607686d272ae0d234cac4fc35307a202c9c43be2a20e9fcdc941040c78da57e7",
+   "clauses": 6,
+   "chars": 1797,
+   "bytes": 1811,
+   "freeze_identity": "40c8886cc6889c009f1dcfb0f163b497659bf1ce50a79debbbc7a917d671f4d2",
+   "file_matches_freeze": true,
+   "clause_matches_freeze": false
+  },
+  "K": {
+   "file": "/data/zhuldz/lunwen/outputs/flash_appsplus_c0_20261227/freeze/K_skillopt.md",
+   "file_sha256": "a4f8518ca49e6d0df6d6db6320924d448ff416515d3dca41e06a82aa8ef79bea",
+   "clause_sha256": "b44d479c1297718e7a5f4de6f5831bbcf2e8ee4a438f9aba6339e100746ab569",
+   "clauses": 6,
+   "chars": 2986,
+   "bytes": 3000,
+   "freeze_identity": "a4f8518ca49e6d0df6d6db6320924d448ff416515d3dca41e06a82aa8ef79bea",
+   "file_matches_freeze": true,
+   "clause_matches_freeze": false
+  },
+  "P": {
+   "file": "/data/zhuldz/lunwen/outputs/flash_appsplus_c0_20261227/freeze/P_skill.md",
+   "file_sha256": "3fd67b5dfced73e55e277ecfd2e95e3f2b7742f1c86bca69f73bac051d8b6956",
+   "clause_sha256": "979b1229e4424cfa5bdf2b8a70232821a63015f9c34a08911cdc0625c28a5b08",
+   "clauses": 15,
+   "chars": 7981,
+   "bytes": 8037,
+   "freeze_identity": "979b1229e4424cfa5bdf2b8a70232821a63015f9c34a08911cdc0625c28a5b08",
+   "file_matches_freeze": false,
+   "clause_matches_freeze": true
+  },
+  "R": {
+   "file": "/data/zhuldz/lunwen/outputs/flash_appsplus_c0_20261227/freeze/R_skill.md",
+   "file_sha256": "c8c7bf6d1678726834e24cdbffe3469d7473610f97387b919b01982c2a86920c",
+   "clause_sha256": "dace192b12a47210794bf0eac648053a1484448ca6b16550f0a83efd068fcc1c",
+   "clauses": 16,
+   "chars": 15827,
+   "bytes": 15919,
+   "freeze_identity": "c8c7bf6d1678726834e24cdbffe3469d7473610f97387b919b01982c2a86920c",
+   "file_matches_freeze": true,
+   "clause_matches_freeze": false
+  }
+ },
+ "checks": {
+  "final_skill_bytes_eq_P": true,
+  "round1_candidate_bytes_eq_P": true,
+  "round1_committed_bytes_eq_P": true,
+  "rounds_R1_candidate_text_eq_P": true,
+  "rounds_R1_committed_text_eq_P": true,
+  "rounds_R2_committed_sha_eq_P": true,
+  "rounds_R1_candidate_sha_eq_P_digest": true,
+  "formal_P_requests": 2765,
+  "formal_P_requests_not_embedding_P": 0,
+  "formal_arm_prefixes": [
+   "40c8886cc688",
+   "979b1229e442",
+   "a4f8518ca49e",
+   "c8c7bf6d1678"
+  ],
+  "formal_R_requests": 2765,
+  "formal_R_requests_not_embedding_R": 0,
+  "formal_prefix_to_arm_by_embedded_text": {
+   "40c8886cc688": "S",
+   "979b1229e442": "P",
+   "a4f8518ca49e": "K",
+   "c8c7bf6d1678": "R"
+  },
+  "EVO1_rewrite_S0_block_eq_S0": {
+   "n": 280,
+   "bad": 0
+  },
+  "EVO2_rewrite_S0_block_eq_P": {
+   "n": 280,
+   "bad": 0
+  },
+  "EVO1_gate_skill_eq_P": {
+   "n": 337,
+   "bad": 0
+  },
+  "EVO1_compose_base_ok": true,
+  "EVO2_compose_base_ok": true
+ },
+ "definitions": {
+  "S/K identity in FREEZE.json": "file bytes sha256 (equals clause digest for S/K)",
+  "P/R identity in FREEZE.json": "parse_skill clause digest (sha256 of json([(clause_id, text), ...]))"
+ },
+ "all_checks_pass": true,
+ "p_identity_definition": "FREEZE.json P sha = clause digest 979b1229...; file bytes sha = 3fd67b5d... (same content, different hash definition)",
+ "conclusion": "formal solver injected exactly P text for all 2765 qids; no content mismatch; only hash definition differs"
+}

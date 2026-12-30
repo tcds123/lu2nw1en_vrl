@@ -1,0 +1,231 @@
+{
+ "model": "DeepSeek-V4-Flash",
+ "generated_at": "2026-12-30T09:36:25Z",
+ "pool_in_prompt_by_role": {
+  "r1": {
+   "parent": {
+    "key": "EVO/1/parent/1052/-",
+    "chars": 4203,
+    "pool_entry_markers": 0,
+    "pool_title_markers": 0
+   },
+   "rewrite": {
+    "key": "EVO/1/rewrite/1052/0",
+    "chars": 4356,
+    "pool_entry_markers": 0,
+    "pool_title_markers": 0
+   },
+   "train": {
+    "key": "EVO/1/train/1052/0",
+    "chars": 7588,
+    "pool_entry_markers": 0,
+    "pool_title_markers": 0
+   },
+   "distill": {
+    "key": "EVO/1/distill/1052/-",
+    "chars": 18600,
+    "pool_entry_markers": 1,
+    "pool_title_markers": 1
+   },
+   "merge": {
+    "key": "EVO/1/merge/-/-",
+    "chars": 266821,
+    "pool_entry_markers": 205,
+    "pool_title_markers": 203
+   },
+   "compose": {
+    "key": "EVO/1/compose/-/-",
+    "chars": 38885,
+    "pool_entry_markers": 25,
+    "pool_title_markers": 25
+   },
+   "gate": {
+    "key": "EVO/1/gate/1023/-",
+    "chars": 10410,
+    "pool_entry_markers": 0,
+    "pool_title_markers": 0
+   }
+  },
+  "r2": {
+   "parent": {
+    "key": "EVO/2/parent/1080/-",
+    "chars": 10120,
+    "pool_entry_markers": 0,
+    "pool_title_markers": 0
+   },
+   "rewrite": {
+    "key": "EVO/2/rewrite/1080/0",
+    "chars": 47306,
+    "pool_entry_markers": 25,
+    "pool_title_markers": 25
+   },
+   "train": {
+    "key": "EVO/2/train/1080/0",
+    "chars": 13361,
+    "pool_entry_markers": 0,
+    "pool_title_markers": 0
+   },
+   "distill": {
+    "key": "EVO/2/distill/1080/-",
+    "chars": 18245,
+    "pool_entry_markers": 1,
+    "pool_title_markers": 1
+   },
+   "merge": {
+    "key": "EVO/2/merge/-/-",
+    "chars": 322876,
+    "pool_entry_markers": 234,
+    "pool_title_markers": 232
+   },
+   "compose": {
+    "key": "EVO/2/compose/-/-",
+    "chars": 46552,
+    "pool_entry_markers": 25,
+    "pool_title_markers": 25
+   },
+   "gate": {
+    "key": "EVO/2/gate/1023/-",
+    "chars": 10931,
+    "pool_entry_markers": 0,
+    "pool_title_markers": 0
+   }
+  }
+ },
+ "r2_rewrite_calls_total": 280,
+ "r2_rewrite_calls_with_pool": 280,
+ "r1_rewrite_calls_total": 280,
+ "r1_rewrite_calls_with_pool": 0,
+ "r1_merge_current_pool_entries": 0,
+ "r2_merge_current_pool_entries": 25,
+ "r1_merge_candidate_entries": 203,
+ "r2_merge_candidate_entries": 207,
+ "r1_merge_chars": 266821,
+ "rounds": [
+  {
+   "round": 1,
+   "accepted": true,
+   "net": 36,
+   "best": 36,
+   "candidate_sha256": "979b1229e4424cfa5bdf2b8a70232821a63015f9c34a08911cdc0625c28a5b08",
+   "committed_sha256": "979b1229e4424cfa5bdf2b8a70232821a63015f9c34a08911cdc0625c28a5b08",
+   "candidate_len": 7981,
+   "committed_len": 7981,
+   "pool_entries": 25
+  },
+  {
+   "round": 2,
+   "accepted": false,
+   "net": 17,
+   "best": 36,
+   "candidate_sha256": "63d00157ad52d6d855731d9568e2a516e116a34a0e266610ac76da002fe1f1f4",
+   "committed_sha256": "979b1229e4424cfa5bdf2b8a70232821a63015f9c34a08911cdc0625c28a5b08",
+   "candidate_len": 8502,
+   "committed_len": 7981,
+   "pool_entries": 25
+  }
+ ],
+ "final_P_round": 1,
+ "r2_candidate_sha256": "63d00157ad52d6d855731d9568e2a516e116a34a0e266610ac76da002fe1f1f4",
+ "r2_candidate_gate_receipts": 337,
+ "r2_candidate_test2765_receipts": 0,
+ "p_skill_sections": 14,
+ "r1_pool_titles": 25,
+ "r1_pool_titles_with_section_in_P": 7,
+ "parent_contains_history_knowledge": true,
+ "evo_ledger_tokens_by_role": {
+  "parent": {
+   "n": 140,
+   "mean_tokens": 6979,
+   "sum_tokens": 977087
+  },
+  "rewrite": {
+   "n": 560,
+   "mean_tokens": 7773,
+   "sum_tokens": 4353400
+  },
+  "train": {
+   "n": 560,
+   "mean_tokens": 6938,
+   "sum_tokens": 3885514
+  },
+  "distill": {
+   "n": 140,
+   "mean_tokens": 5640,
+   "sum_tokens": 789724
+  },
+  "merge": {
+   "n": 2,
+   "mean_tokens": 70154,
+   "sum_tokens": 140308
+  },
+  "compose": {
+   "n": 2,
+   "mean_tokens": 11174,
+   "sum_tokens": 22348
+  },
+  "gate": {
+   "n": 674,
+   "mean_tokens": 5290,
+   "sum_tokens": 3565557
+  }
+ },
+ "flash_quota": {
+  "requests": 15727,
+  "tokens": 80978573,
+  "t0_iso": "2026-12-28T08:32:07Z"
+ },
+ "ablation_cost_est_corrected": {
+  "nopool_r2_calls_reuse_parent": 969,
+  "nopool_r2_calls_with_parent_rerun": 1039,
+  "nopool_r2_tokens_reuse_parent_measured_r2": 7753534,
+  "nopool_r2_tokens_with_parent_measured_r2": 8253215,
+  "r1_tokens_total": 5480723,
+  "r2_tokens_total": 8253215,
+  "r2_tokens_by_role": {
+   "parent": 499681,
+   "rewrite": 3690657,
+   "train": 1835037,
+   "distill": 398486,
+   "merge": 76709,
+   "compose": 12137,
+   "gate": 1740508
+  },
+  "r1_tokens_by_role": {
+   "parent": 477406,
+   "rewrite": 662743,
+   "train": 2050477,
+   "distill": 391238,
+   "merge": 63599,
+   "compose": 10211,
+   "gate": 1825049
+  },
+  "merge_compose_gate_r1_calls": 339,
+  "merge_compose_gate_r1_tokens": 1898859,
+  "merge_compose_gate_r2_calls": 339,
+  "merge_compose_gate_r2_tokens": 1829354,
+  "throughput_req_per_min_evolve": 6.37,
+  "throughput_req_per_min_eval": 9.46,
+  "throughput_req_per_min_gate": 7.42,
+  "nopool_r2_hours_at_6.37rpm": 2.54,
+  "nopool_r2_hours_at_9.46rpm": 1.71,
+  "single_candidate_1compose_gate337_calls": 338,
+  "single_candidate_1compose_gate337_tokens": 1835260,
+  "single_candidate_1merge_1compose_gate337_calls": 339,
+  "single_candidate_1merge_1compose_gate337_tokens": 1898859,
+  "mini559_calls": 559,
+  "test2765_calls": 2765,
+  "note": "old ablation_cost_est (1,938/2,078/676/12.76M) used role means over both rounds (n=560 etc.) and is WRONG; use this block"
+ },
+ "ablation_cost_est": {
+  "SUPERSEDED": true,
+  "nopool_r2_calls_min_reuse_parent": 1938,
+  "nopool_r2_calls_full_rerun": 2078,
+  "est_tokens_min": 12755876,
+  "est_tokens_full": 13732936,
+  "est_hours_at_15rpm_min": 2.15,
+  "est_hours_at_15rpm_full": 2.31,
+  "merge_compose_only_calls": 676,
+  "merge_compose_only_est_tokens": 86618,
+  "merge_compose_only_est_hours": 0.75
+ }
+}
